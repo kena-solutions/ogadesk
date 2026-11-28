@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
+import { UrlInput } from '@/components/ui/url-input';
 import { Switch } from '@/components/ui/switch';
 import {
   Select,
@@ -108,6 +109,15 @@ export function CustomFieldInput({
         />
       );
     case 'url':
+      return (
+        <UrlInput
+          value={value}
+          disabled={disabled}
+          placeholder={placeholder ?? 'example.com'}
+          onChange={onChange}
+          inputClassName={cn(base, className)}
+        />
+      );
     case 'email':
     case 'phone':
       return (
@@ -118,7 +128,7 @@ export function CustomFieldInput({
           disabled={disabled}
           placeholder={
             placeholder ??
-            (field.field_type === 'url' ? 'https://' : field.field_type === 'phone' ? '+234...' : 'name@example.com')
+            (field.field_type === 'phone' ? '+234...' : 'name@example.com')
           }
           onChange={(e) => onChange(e.target.value)}
           className={cn(base, className)}

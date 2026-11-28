@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { canEditSettings } from '@/lib/auth/roles';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { UrlInput } from '@/components/ui/url-input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -377,13 +378,12 @@ export function AiConfig({ onSaved }: { onSaved?: () => void } = {}) {
               {provider === 'openai_compatible' && (
                 <div className="space-y-2">
                   <Label htmlFor="ai-base-url">{t('baseUrl')}</Label>
-                  <Input
+                  <UrlInput
                     id="ai-base-url"
                     value={baseUrl}
-                    onChange={(e) => setBaseUrl(e.target.value)}
-                    placeholder="https://api.example.com/v1"
+                    onChange={setBaseUrl}
+                    placeholder="api.example.com/v1"
                     disabled={disabled}
-                    autoComplete="off"
                   />
                   <p className="text-xs text-muted-foreground">{t('baseUrlHint')}</p>
                 </div>

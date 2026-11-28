@@ -11,6 +11,7 @@ import { Check, ImageIcon, Link2, Loader2, Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { UrlInput } from "@/components/ui/url-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
@@ -183,7 +184,7 @@ export function MediaDialog({ open, onOpenChange, currentUrl, library, uploader,
         {t("orLink")}
       </p>
       <div className="flex gap-2">
-        <Input value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://" onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), applyLink())} />
+        <UrlInput value={link} onChange={setLink} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), applyLink())} />
         <Button type="button" variant="outline" onClick={applyLink} disabled={!link.trim()}>
           {t("useLink")}
         </Button>

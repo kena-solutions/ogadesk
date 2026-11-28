@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { UrlInput } from '@/components/ui/url-input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
@@ -281,7 +282,7 @@ function FieldCard({
               <Textarea value={field.consentText ?? ''} disabled={!canEdit} onChange={(e) => patch({ consentText: e.target.value })} rows={2} />
               <div className="space-y-1">
                 <Label className="text-xs text-muted-foreground">{t('privacyUrl')}</Label>
-                <Input value={field.privacyUrl ?? ''} disabled={!canEdit} onChange={(e) => patch({ privacyUrl: e.target.value || undefined })} placeholder="https://" className="h-8" />
+                <UrlInput value={field.privacyUrl ?? ''} disabled={!canEdit} onChange={(v) => patch({ privacyUrl: v || undefined })} />
               </div>
             </div>
           )}

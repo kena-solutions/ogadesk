@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { UrlInput } from '@/components/ui/url-input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -279,12 +280,11 @@ export function AddSourceDialog({
             <>
               <div className="space-y-1.5">
                 <Label htmlFor="ks-url">{type === 'url' ? t('pageUrl') : t('siteUrl')}</Label>
-                <Input
+                <UrlInput
                   id="ks-url"
-                  type="url"
                   value={url}
-                  onChange={(e) => setUrl(e.target.value)}
-                  placeholder={type === 'url' ? 'https://example.com/help/returns' : 'https://example.com'}
+                  onChange={setUrl}
+                  placeholder={type === 'url' ? 'example.com/help/returns' : 'example.com'}
                 />
               </div>
               {type === 'website' && (

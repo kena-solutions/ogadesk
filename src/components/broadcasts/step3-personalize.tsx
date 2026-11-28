@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import { Contact, CustomField, MessageTemplate } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { UrlInput } from '@/components/ui/url-input';
 import {
   Select,
   SelectContent,
@@ -261,12 +262,11 @@ export function Step3Personalize({
           <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
             {t('personalize.imageUrl')}
           </label>
-          <Input
-            type="url"
+          <UrlInput
             value={headerMediaUrl}
-            onChange={(e) => onHeaderMediaUrlChange(e.target.value)}
+            onChange={onHeaderMediaUrlChange}
             placeholder={t('personalize.imageUrlPlaceholder')}
-            className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+            inputClassName="border-border bg-muted text-foreground placeholder:text-muted-foreground"
           />
           <p className="mt-1.5 text-xs text-muted-foreground">
             {t('personalize.headerImageDesc')}

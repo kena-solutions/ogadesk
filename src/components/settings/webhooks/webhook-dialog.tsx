@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { UrlInput } from '@/components/ui/url-input';
 import { Label } from '@/components/ui/label';
 import { WEBHOOK_EVENTS } from '@/lib/webhooks/events';
 import { EVENT_DESC_KEY, EVENT_LABEL_KEY, type Webhook } from './types';
@@ -83,15 +84,13 @@ export function WebhookDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="webhook-url">{t('urlLabel')}</Label>
-            <Input
+            <UrlInput
               id="webhook-url"
-              type="url"
-              inputMode="url"
               autoFocus
               required
               value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://example.com/webhooks/ogadesk"
+              onChange={setUrl}
+              placeholder="example.com/webhooks/ogadesk"
             />
             <p className="text-muted-foreground text-xs">{t('urlHint')}</p>
           </div>

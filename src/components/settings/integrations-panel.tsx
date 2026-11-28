@@ -47,6 +47,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { UrlInput } from '@/components/ui/url-input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
@@ -580,7 +581,7 @@ function AddDialog({ kind, onClose, onCreated }: { kind: Exclude<Kind, 'google_c
             <>
               <div className="space-y-1.5">
                 <Label htmlFor="int-url">{t('mcpUrl')}</Label>
-                <Input id="int-url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/mcp" />
+                <UrlInput id="int-url" value={url} onChange={setUrl} placeholder="example.com/mcp" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="int-token">{t('mcpToken')}</Label>
