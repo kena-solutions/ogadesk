@@ -3036,6 +3036,47 @@
       "keep": "Acha vilivyo",
       "cancel": "Ghairi",
       "apply": "Tumia"
+    },
+    "history": {
+      "button": "Historia",
+      "title": "Matoleo ya awali",
+      "empty": "Bado hakuna matoleo ya awali. Moja huhifadhiwa kila unapobadilisha wakala huyu.",
+      "editedBy": "Imebadilishwa na {name}",
+      "someone": "mwenzako",
+      "changed": "{fields}",
+      "field": {
+        "instructions": "maelekezo",
+        "persona": "tabia",
+        "model": "modeli",
+        "name": "jina",
+        "description": "maelezo",
+        "replies": "mipangilio ya majibu",
+        "knowledge": "maarifa",
+        "channels": "njia",
+        "routing": "inapotumika lini"
+      },
+      "restore": "Rejesha",
+      "restoreConfirm": "Rejesha toleo hili? Mipangilio yako ya sasa huhifadhiwa kwanza, kwa hivyo unaweza kutendua.",
+      "restored": "Toleo limerejeshwa",
+      "restoreFailed": "Imeshindwa kurejesha toleo hili.",
+      "loadFailed": "Imeshindwa kupakia historia.",
+      "seeInstructions": "Tazama maelekezo",
+      "before": "Kabla",
+      "after": "Baada",
+      "empty_text": "(tupu)"
+    },
+    "saveCheck": {
+      "title": "Jaribu badiliko kwanza?",
+      "ask": "Maswali {count} yaliyohifadhiwa yanatumia wakala huyu. Yaendeshwe na badiliko lako kabla ya kuhifadhi?",
+      "runChecks": "Endesha ukaguzi",
+      "saveWithout": "Hifadhi bila kukagua",
+      "running": "Inakagua {done} kati ya {total}…",
+      "runningShort": "Inakagua…",
+      "result": "{ok} kati ya {total} bado ni sawa.",
+      "allSame": "Kila kitu bado kinafanya kazi sawa.",
+      "save": "Hifadhi",
+      "saveAnyway": "Hifadhi hata hivyo",
+      "keepEditing": "Endelea kuhariri"
     }
   },
   "Settings": {

@@ -33,6 +33,8 @@ export interface AgentDto {
   persona_never?: string | null
   tool_integrations?: string[] | null
   source_count: number
+  /** Library sources linked (only when loaded for one agent). */
+  source_ids?: string[]
   created_at: string
   updated_at: string
 }

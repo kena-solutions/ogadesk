@@ -3882,6 +3882,47 @@
       "keep": "Dejar igual",
       "cancel": "Cancelar",
       "apply": "Aplicar"
+    },
+    "history": {
+      "button": "Historial",
+      "title": "Versiones anteriores",
+      "empty": "Aún no hay versiones anteriores. Se guarda una cada vez que cambias este agente.",
+      "editedBy": "Cambiado por {name}",
+      "someone": "un compañero",
+      "changed": "{fields}",
+      "field": {
+        "instructions": "instrucciones",
+        "persona": "personalidad",
+        "model": "modelo",
+        "name": "nombre",
+        "description": "descripción",
+        "replies": "ajustes de respuesta",
+        "knowledge": "conocimiento",
+        "channels": "canales",
+        "routing": "cuándo se usa"
+      },
+      "restore": "Restaurar",
+      "restoreConfirm": "¿Restaurar esta versión? Tu configuración actual se guarda antes, así que puedes deshacerlo.",
+      "restored": "Versión restaurada",
+      "restoreFailed": "No se pudo restaurar esta versión.",
+      "loadFailed": "No se pudo cargar el historial.",
+      "seeInstructions": "Ver las instrucciones",
+      "before": "Antes",
+      "after": "Después",
+      "empty_text": "(vacío)"
+    },
+    "saveCheck": {
+      "title": "¿Probar el cambio primero?",
+      "ask": "{count, plural, =1 {# pregunta guardada usa este agente} other {# preguntas guardadas usan este agente}}. ¿Ejecutarlas con tu cambio antes de guardar?",
+      "runChecks": "Ejecutar comprobaciones",
+      "saveWithout": "Guardar sin comprobar",
+      "running": "Comprobando {done} de {total}…",
+      "runningShort": "Comprobando…",
+      "result": "{ok} de {total} siguen igual.",
+      "allSame": "Todo sigue comportándose igual.",
+      "save": "Guardar",
+      "saveAnyway": "Guardar de todos modos",
+      "keepEditing": "Seguir editando"
     }
   },
   "Interactive": {

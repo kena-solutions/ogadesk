@@ -3882,6 +3882,47 @@
       "keep": "Manter",
       "cancel": "Cancelar",
       "apply": "Aplicar"
+    },
+    "history": {
+      "button": "Histórico",
+      "title": "Versões anteriores",
+      "empty": "Ainda não há versões anteriores. Uma é salva a cada alteração deste agente.",
+      "editedBy": "Alterado por {name}",
+      "someone": "um colega",
+      "changed": "{fields}",
+      "field": {
+        "instructions": "instruções",
+        "persona": "personalidade",
+        "model": "modelo",
+        "name": "nome",
+        "description": "descrição",
+        "replies": "configurações de resposta",
+        "knowledge": "conhecimento",
+        "channels": "canais",
+        "routing": "quando é usado"
+      },
+      "restore": "Restaurar",
+      "restoreConfirm": "Restaurar esta versão? Sua configuração atual é salva antes, então você pode desfazer.",
+      "restored": "Versão restaurada",
+      "restoreFailed": "Não foi possível restaurar esta versão.",
+      "loadFailed": "Não foi possível carregar o histórico.",
+      "seeInstructions": "Ver as instruções",
+      "before": "Antes",
+      "after": "Depois",
+      "empty_text": "(vazio)"
+    },
+    "saveCheck": {
+      "title": "Testar a mudança primeiro?",
+      "ask": "{count, plural, =1 {# pergunta salva usa este agente} other {# perguntas salvas usam este agente}}. Executá-las com sua mudança antes de salvar?",
+      "runChecks": "Executar verificações",
+      "saveWithout": "Salvar sem verificar",
+      "running": "Verificando {done} de {total}…",
+      "runningShort": "Verificando…",
+      "result": "{ok} de {total} continuam iguais.",
+      "allSame": "Tudo continua se comportando igual.",
+      "save": "Salvar",
+      "saveAnyway": "Salvar mesmo assim",
+      "keepEditing": "Continuar editando"
     }
   },
   "Interactive": {

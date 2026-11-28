@@ -3036,6 +3036,47 @@
       "keep": "بدون تغيير",
       "cancel": "إلغاء",
       "apply": "تطبيق"
+    },
+    "history": {
+      "button": "السجل",
+      "title": "الإصدارات السابقة",
+      "empty": "لا توجد إصدارات سابقة بعد. يُحفظ إصدار عند كل تغيير لهذا الوكيل.",
+      "editedBy": "غيّره {name}",
+      "someone": "زميل",
+      "changed": "{fields}",
+      "field": {
+        "instructions": "التعليمات",
+        "persona": "الشخصية",
+        "model": "النموذج",
+        "name": "الاسم",
+        "description": "الوصف",
+        "replies": "إعدادات الرد",
+        "knowledge": "المعرفة",
+        "channels": "القنوات",
+        "routing": "متى يُستخدم"
+      },
+      "restore": "استعادة",
+      "restoreConfirm": "استعادة هذا الإصدار؟ يُحفظ إعدادك الحالي أولاً فيمكنك التراجع.",
+      "restored": "تمت استعادة الإصدار",
+      "restoreFailed": "تعذرت استعادة هذا الإصدار.",
+      "loadFailed": "تعذر تحميل السجل.",
+      "seeInstructions": "عرض التعليمات",
+      "before": "قبل",
+      "after": "بعد",
+      "empty_text": "(فارغ)"
+    },
+    "saveCheck": {
+      "title": "تجربة التغيير أولاً؟",
+      "ask": "{count} أسئلة محفوظة تستخدم هذا الوكيل. هل تشغّلها مع تغييرك قبل الحفظ؟",
+      "runChecks": "تشغيل الفحوصات",
+      "saveWithout": "حفظ دون فحص",
+      "running": "فحص {done} من {total}…",
+      "runningShort": "جارٍ الفحص…",
+      "result": "{ok} من {total} بقيت كما هي.",
+      "allSame": "كل شيء لا يزال يعمل كما هو.",
+      "save": "حفظ",
+      "saveAnyway": "احفظ على أي حال",
+      "keepEditing": "متابعة التعديل"
     }
   },
   "Settings": {

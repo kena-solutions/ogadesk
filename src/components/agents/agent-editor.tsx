@@ -20,6 +20,8 @@ import { AgentChecks } from './agent-checks';
 import { AddSourceDialog } from './add-source-dialog';
 import { SOURCE_ICON, StatusPill } from './knowledge-library';
 import { memberLabel } from '@/lib/account/members';
+import { AgentHistory } from './agent-history';
+import { AgentSaveCheck, type TrialCase } from './agent-save-check';
 import type { AccountMember } from '@/types';
 import type { AgentDto } from '@/lib/ai/agents-client';
 import type { AgentChannel, AgentRouting, KnowledgeMode } from '@/lib/ai/agents';
@@ -137,8 +139,27 @@ export function AgentEditor({
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const disabled = !canEdit || saving;
 
+  // Saving a change that could alter answers: offer to try it on the saved Checks first (skippable).
+  const [trial, setTrial] = useState<TrialCase[] | null>(null);
+  const answerFields = ['system_prompt', 'persona_gender', 'persona_tone', 'persona_behaviour', 'persona_avoid', 'persona_never'] as const;
+  const changesAnswers = () =>
+    !!agent &&
+    (answerFields.some((k) => (form[k] || '') !== (agent[k] ?? '')) || (!usesPlatform && (form.model.trim() || '') !== (agent.model ?? '')));
+
+  const trySave = async () => {
+    if (!form.name.trim()) return void toast.error(t('nameRequired'));
+    if (agent && canEdit && changesAnswers()) {
+      const res = await fetch(`/api/ai/evals?agent_id=${agent.id}`, { cache: 'no-store' }).catch(() => null);
+      const data = res?.ok ? await res.json().catch(() => ({})) : {};
+      const cases = (data.cases ?? []) as TrialCase[];
+      if (cases.length > 0) return void setTrial(cases.map((c) => ({ id: c.id, question: c.question })));
+    }
+    await save();
+  };
+
   const save = async () => {
     if (!form.name.trim()) return void toast.error(t('nameRequired'));
+    setTrial(null);
     setSaving(true);
     try {
       const res = await fetch(agent ? `/api/ai/agents/${agent.id}` : '/api/ai/agents', {
@@ -182,12 +203,24 @@ export function AgentEditor({
         <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2">
           <ArrowLeft className="mr-1.5 h-4 w-4" /> {t('allAgents')}
         </Button>
-        {agent && !agent.is_default && canEdit && (
-          <Button variant="ghost" size="sm" onClick={remove} disabled={deleting} className="text-destructive hover:text-destructive">
-            {deleting ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1.5 h-4 w-4" />}
-            {t('delete')}
-          </Button>
-        )}
+        <div className="flex items-center gap-1">
+          {agent && canEdit && (
+            <AgentHistory
+              agent={agent}
+              members={members}
+              onRestored={(restored) => {
+                setForm(toForm(restored));
+                onSaved(restored);
+              }}
+            />
+          )}
+          {agent && !agent.is_default && canEdit && (
+            <Button variant="ghost" size="sm" onClick={remove} disabled={deleting} className="text-destructive hover:text-destructive">
+              {deleting ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1.5 h-4 w-4" />}
+              {t('delete')}
+            </Button>
+          )}
+        </div>
       </div>
 
       <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
@@ -421,7 +454,7 @@ export function AgentEditor({
 
           {canEdit && (
             <div className="flex justify-end">
-              <Button onClick={save} disabled={saving}>
+              <Button onClick={() => void trySave()} disabled={saving}>
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {agent ? t('save') : t('create')}
               </Button>
@@ -448,6 +481,14 @@ export function AgentEditor({
           </TabsContent>
         )}
       </Tabs>
+      {trial && agent && (
+        <AgentSaveCheck
+          cases={trial}
+          draft={{ ...form, model: form.model.trim() || null }}
+          onSave={() => void save()}
+          onCancel={() => setTrial(null)}
+        />
+      )}
     </div>
   );
 }

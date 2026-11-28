@@ -3882,6 +3882,47 @@
       "keep": "Keep as is",
       "cancel": "Cancel",
       "apply": "Apply"
+    },
+    "history": {
+      "button": "History",
+      "title": "Earlier versions",
+      "empty": "No earlier versions yet. One is saved each time you change this agent.",
+      "editedBy": "Changed by {name}",
+      "someone": "a teammate",
+      "changed": "{fields}",
+      "field": {
+        "instructions": "instructions",
+        "persona": "personality",
+        "model": "model",
+        "name": "name",
+        "description": "description",
+        "replies": "reply settings",
+        "knowledge": "knowledge",
+        "channels": "channels",
+        "routing": "when it is used"
+      },
+      "restore": "Restore",
+      "restoreConfirm": "Restore this version? Your current setup is saved first, so you can undo it.",
+      "restored": "Version restored",
+      "restoreFailed": "Couldn't restore this version.",
+      "loadFailed": "Couldn't load the history.",
+      "seeInstructions": "See the instructions",
+      "before": "Before",
+      "after": "After",
+      "empty_text": "(empty)"
+    },
+    "saveCheck": {
+      "title": "Try your change first?",
+      "ask": "{count, plural, =1 {# saved question uses this agent} other {# saved questions use this agent}}. Run them with your change before saving?",
+      "runChecks": "Run checks",
+      "saveWithout": "Save without checking",
+      "running": "Checking {done} of {total}…",
+      "runningShort": "Checking…",
+      "result": "{ok} of {total} still the same.",
+      "allSame": "Everything still behaves the same.",
+      "save": "Save",
+      "saveAnyway": "Save anyway",
+      "keepEditing": "Keep editing"
     }
   },
   "Interactive": {

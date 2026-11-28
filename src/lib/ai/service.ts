@@ -13,6 +13,7 @@ import { SOURCE_COLUMNS, queueSourceSync, runKnowledgeQueue, type SourceRow } fr
 import { IN_REQUEST_BUDGET_MS, SOURCE_LIST_COLUMNS } from './ingest/route-helpers'
 import { parseSourceInput, type SourceInputError } from './ingest/source-input'
 import { minSimilarity, retrieveKnowledge } from './knowledge'
+import { changesVersionedFields, saveVersion, type AgentSnapshot } from './versions'
 
 /** Most agents a workspace may have; keeps routing and the UI sane. */
 export const MAX_AGENTS = 20
@@ -134,7 +135,7 @@ export async function createAgent(db: SupabaseClient, accountId: string, actorId
   return ok({ ...row, source_count: 0, handoff_member_ids: pool ?? [], handoff_agent_id: pool?.[0] ?? row.handoff_agent_id ?? null })
 }
 
-export async function updateAgent(db: SupabaseClient, accountId: string, id: string, body: unknown): Promise<Result<Record<string, unknown>>> {
+export async function updateAgent(db: SupabaseClient, accountId: string, id: string, body: unknown, actorId?: string | null): Promise<Result<Record<string, unknown>>> {
   const parsed = parseAgentInput(body, { partial: true })
   if ('error' in parsed) return no(400, parsed.error)
   const { handoff_member_ids: _ignored, ...columns } = parsed.data
@@ -147,6 +148,11 @@ export async function updateAgent(db: SupabaseClient, accountId: string, id: str
   void _legacy
   let row: Record<string, unknown> | null = null
   if (Object.keys(plain).length > 0) {
+    // Keep the setup as it was, so this edit can be undone.
+    const before = await getAgent(db, accountId, id)
+    if (before.ok && changesVersionedFields(before.data, plain)) {
+      await saveVersion(db, accountId, id, before.data, (before.data.source_ids as string[] | undefined) ?? [], actorId)
+    }
     const { data, error } = await db.from('ai_agents').update(plain).eq('id', id).eq('account_id', accountId).select(AGENT_SELECT).maybeSingle()
     if (error) return no(500, 'failed')
     if (!data) return no(404, 'not_found')
@@ -209,8 +215,52 @@ export async function bulkAgents(db: SupabaseClient, accountId: string, input: u
   return ok(result)
 }
 
+export interface AgentVersionRow {
+  id: string
+  created_at: string
+  created_by: string | null
+  snapshot: AgentSnapshot
+}
+
+/** The agent's saved setups, newest first. */
+export async function listAgentVersions(db: SupabaseClient, accountId: string, id: string): Promise<Result<AgentVersionRow[]>> {
+  const { data, error } = await db
+    .from('ai_agent_versions')
+    .select('id, created_at, created_by, snapshot')
+    .eq('account_id', accountId)
+    .eq('agent_id', id)
+    .order('created_at', { ascending: false })
+    .limit(30)
+  if (error) return no(500, 'failed')
+  return ok((data ?? []) as AgentVersionRow[])
+}
+
+/** Put a saved setup back. The current setup is saved first (through the normal edit path), so a restore can be undone. */
+export async function restoreAgentVersion(db: SupabaseClient, accountId: string, id: string, versionId: string, actorId?: string | null): Promise<Result<Record<string, unknown>>> {
+  const { data: version } = await db
+    .from('ai_agent_versions')
+    .select('snapshot')
+    .eq('id', versionId)
+    .eq('agent_id', id)
+    .eq('account_id', accountId)
+    .maybeSingle()
+  if (!version) return no(404, 'not_found')
+  const snap = version.snapshot as AgentSnapshot
+  const { source_ids: sourceIds, ...fields } = snap
+  const updated = await updateAgent(db, accountId, id, fields, actorId)
+  if (!updated.ok) return updated
+  if (fields.knowledge_mode === 'selected' && Array.isArray(sourceIds)) {
+    // Sources deleted since then are skipped.
+    const { data: found } = sourceIds.length > 0 ? await db.from('ai_knowledge_sources').select('id').eq('account_id', accountId).in('id', sourceIds) : { data: [] }
+    const keep = ((found ?? []) as { id: string }[]).map((r) => r.id)
+    const linked = await setAgentKnowledge(db, accountId, id, keep, actorId)
+    if (!linked.ok) return linked
+  }
+  return getAgent(db, accountId, id)
+}
+
 /** Replace the library sources an agent is linked to (used when its knowledge_mode is 'selected'). */
-export async function setAgentKnowledge(db: SupabaseClient, accountId: string, id: string, sourceIdsInput: unknown): Promise<Result<{ source_ids: string[] }>> {
+export async function setAgentKnowledge(db: SupabaseClient, accountId: string, id: string, sourceIdsInput: unknown, actorId?: string | null): Promise<Result<{ source_ids: string[] }>> {
   const sourceIds = parseIdList(sourceIdsInput)
   if (!sourceIds) return no(400, 'source_ids_required')
   const { data: agent } = await db.from('ai_agents').select('id').eq('id', id).eq('account_id', accountId).maybeSingle()
@@ -224,6 +274,10 @@ export async function setAgentKnowledge(db: SupabaseClient, accountId: string, i
   const want = new Set(sourceIds)
   const toAdd = sourceIds.filter((s) => !have.has(s))
   const toRemove = [...have].filter((s) => !want.has(s))
+  if (toAdd.length > 0 || toRemove.length > 0) {
+    const before = await getAgent(db, accountId, id)
+    if (before.ok) await saveVersion(db, accountId, id, before.data, [...have], actorId)
+  }
   if (toAdd.length > 0) {
     const { error } = await db.from('ai_agent_knowledge').insert(toAdd.map((source_id) => ({ agent_id: id, source_id, account_id: accountId })))
     if (error) return no(500, 'failed')

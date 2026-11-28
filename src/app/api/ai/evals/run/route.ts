@@ -21,7 +21,7 @@ export async function POST(request: Request) {
     const limit = checkRateLimit(`ai-evals-run:${userId}`, RATE_LIMITS.aiDraft)
     if (!limit.success) return rateLimitResponse(limit)
 
-    const body = (await request.json().catch(() => null)) as { case_id?: unknown } | null
+    const body = (await request.json().catch(() => null)) as { case_id?: unknown; draft?: unknown } | null
     const caseId = typeof body?.case_id === 'string' ? body.case_id : ''
     if (!caseId) return NextResponse.json({ error: t('common.invalidRequestBody') }, { status: 400 })
 
@@ -34,16 +34,20 @@ export async function POST(request: Request) {
     const expected = parseExpected(row?.expected)
     if (!row || !expected) return NextResponse.json({ error: t('ai.evals.notFound') }, { status: 404 })
 
-    const observed = await runAgentOnQuestion(supabase, accountId, row.agent_id as string, row.question as string)
+    // With a `draft` (the editor's unsaved setup) this is a trial: same comparison, nothing stored.
+    const draft = body?.draft && typeof body.draft === 'object' ? body.draft : undefined
+    const observed = await runAgentOnQuestion(supabase, accountId, row.agent_id as string, row.question as string, draft)
     if (!observed) return NextResponse.json({ error: t('ai.noAgentConfigured'), code: 'ai_not_configured' }, { status: 400 })
 
     const result: EvalResult = { ...observed, status: evaluateCase(expected, observed), ran_at: new Date().toISOString() }
-    const { error } = await supabase
-      .from('ai_eval_cases')
-      .update({ last_result: result, last_run_at: result.ran_at })
-      .eq('id', caseId)
-      .eq('account_id', accountId)
-    if (error) console.error('[ai/evals run] storing the result failed:', error)
+    if (draft === undefined) {
+      const { error } = await supabase
+        .from('ai_eval_cases')
+        .update({ last_result: result, last_run_at: result.ran_at })
+        .eq('id', caseId)
+        .eq('account_id', accountId)
+      if (error) console.error('[ai/evals run] storing the result failed:', error)
+    }
     return NextResponse.json({ result })
   } catch (err) {
     if (err instanceof AiError) return NextResponse.json({ error: err.message, code: err.code }, { status: err.status })

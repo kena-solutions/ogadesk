@@ -24,7 +24,7 @@ export async function PATCH(request: Request, { params }: Params) {
     const { supabase, accountId, userId } = await requireRole('admin')
     const limit = checkRateLimit(`ai-agents:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
-    const r = await updateAgent(supabase, accountId, (await params).id, await request.json().catch(() => null))
+    const r = await updateAgent(supabase, accountId, (await params).id, await request.json().catch(() => null), userId)
     if (!r.ok) return agentServiceErrorResponse(r, 'ai.agents.saveFailed')
     return NextResponse.json({ agent: r.data })
   } catch (err) {

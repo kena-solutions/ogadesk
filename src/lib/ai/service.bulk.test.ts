@@ -13,6 +13,8 @@ function fakeDb(agents: { id: string; is_default: boolean }[]) {
       let id = ''
       const chain: Record<string, unknown> = {
         select: () => chain,
+        order: () => chain,
+        insert: () => Promise.resolve({ error: null }),
         update: (p: Record<string, unknown>) => ((mode = 'update'), (payload = p), chain),
         delete: () => ((mode = 'delete'), chain),
         eq: (col: string, v: string) => {
@@ -26,7 +28,7 @@ function fakeDb(agents: { id: string; is_default: boolean }[]) {
         },
         then: (resolve: (v: unknown) => void) => {
           if (mode === 'delete') deleted.push(id)
-          resolve({ error: null })
+          resolve({ data: [], error: null })
         },
       }
       return chain

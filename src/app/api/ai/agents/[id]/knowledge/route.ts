@@ -18,7 +18,7 @@ export async function PUT(request: Request, { params }: Params) {
     const limit = checkRateLimit(`ai-agents:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
     const body = await request.json().catch(() => null)
-    const r = await setAgentKnowledge(supabase, accountId, (await params).id, body?.source_ids)
+    const r = await setAgentKnowledge(supabase, accountId, (await params).id, body?.source_ids, userId)
     if (!r.ok) return agentServiceErrorResponse(r, 'ai.agents.linkFailed')
     return NextResponse.json(r.data)
   } catch (err) {

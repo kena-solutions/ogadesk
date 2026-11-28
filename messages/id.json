@@ -3036,6 +3036,47 @@
       "keep": "Biarkan",
       "cancel": "Batal",
       "apply": "Terapkan"
+    },
+    "history": {
+      "button": "Riwayat",
+      "title": "Versi sebelumnya",
+      "empty": "Belum ada versi sebelumnya. Satu disimpan setiap kali agen ini diubah.",
+      "editedBy": "Diubah oleh {name}",
+      "someone": "rekan tim",
+      "changed": "{fields}",
+      "field": {
+        "instructions": "instruksi",
+        "persona": "kepribadian",
+        "model": "model",
+        "name": "nama",
+        "description": "deskripsi",
+        "replies": "pengaturan balasan",
+        "knowledge": "pengetahuan",
+        "channels": "saluran",
+        "routing": "kapan digunakan"
+      },
+      "restore": "Pulihkan",
+      "restoreConfirm": "Pulihkan versi ini? Pengaturan saat ini disimpan dulu, sehingga bisa dibatalkan.",
+      "restored": "Versi dipulihkan",
+      "restoreFailed": "Gagal memulihkan versi ini.",
+      "loadFailed": "Gagal memuat riwayat.",
+      "seeInstructions": "Lihat instruksi",
+      "before": "Sebelum",
+      "after": "Sesudah",
+      "empty_text": "(kosong)"
+    },
+    "saveCheck": {
+      "title": "Coba perubahan dulu?",
+      "ask": "{count} pertanyaan tersimpan memakai agen ini. Jalankan dengan perubahan Anda sebelum menyimpan?",
+      "runChecks": "Jalankan pemeriksaan",
+      "saveWithout": "Simpan tanpa memeriksa",
+      "running": "Memeriksa {done} dari {total}…",
+      "runningShort": "Memeriksa…",
+      "result": "{ok} dari {total} masih sama.",
+      "allSame": "Semuanya masih berperilaku sama.",
+      "save": "Simpan",
+      "saveAnyway": "Tetap simpan",
+      "keepEditing": "Lanjut mengedit"
     }
   },
   "Settings": {

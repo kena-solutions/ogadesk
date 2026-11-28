@@ -3882,6 +3882,47 @@
       "keep": "Ne pas changer",
       "cancel": "Annuler",
       "apply": "Appliquer"
+    },
+    "history": {
+      "button": "Historique",
+      "title": "Versions précédentes",
+      "empty": "Aucune version précédente. Une est enregistrée à chaque modification de cet agent.",
+      "editedBy": "Modifié par {name}",
+      "someone": "un collègue",
+      "changed": "{fields}",
+      "field": {
+        "instructions": "instructions",
+        "persona": "personnalité",
+        "model": "modèle",
+        "name": "nom",
+        "description": "description",
+        "replies": "réglages de réponse",
+        "knowledge": "connaissances",
+        "channels": "canaux",
+        "routing": "quand il est utilisé"
+      },
+      "restore": "Restaurer",
+      "restoreConfirm": "Restaurer cette version ? Votre configuration actuelle est d’abord enregistrée, vous pourrez annuler.",
+      "restored": "Version restaurée",
+      "restoreFailed": "Impossible de restaurer cette version.",
+      "loadFailed": "Impossible de charger l'historique.",
+      "seeInstructions": "Voir les instructions",
+      "before": "Avant",
+      "after": "Après",
+      "empty_text": "(vide)"
+    },
+    "saveCheck": {
+      "title": "Essayer le changement d’abord ?",
+      "ask": "{count, plural, =1 {# question enregistrée utilise cet agent} other {# questions enregistrées utilisent cet agent}}. Les lancer avec votre changement avant d’enregistrer ?",
+      "runChecks": "Lancer les vérifications",
+      "saveWithout": "Enregistrer sans vérifier",
+      "running": "Vérification {done} sur {total}…",
+      "runningShort": "Vérification…",
+      "result": "{ok} sur {total} sont restées identiques.",
+      "allSame": "Tout se comporte toujours pareil.",
+      "save": "Enregistrer",
+      "saveAnyway": "Enregistrer quand même",
+      "keepEditing": "Continuer à modifier"
     }
   },
   "Interactive": {

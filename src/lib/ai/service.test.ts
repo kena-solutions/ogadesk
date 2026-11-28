@@ -4,7 +4,7 @@ vi.mock('./ingest/pipeline', () => ({ SOURCE_COLUMNS: 'id, type', queueSourceSyn
 vi.mock('./config', () => ({ loadEmbeddingsKey: async () => ({ key: null, corrupt: false }) }))
 vi.mock('./knowledge', () => ({ minSimilarity: () => 0.3, retrieveKnowledge: async () => [] }))
 
-import { createAgent, createSource, deleteAgent, searchKnowledge, setAgentKnowledge } from './service'
+import { createAgent, createSource, deleteAgent, restoreAgentVersion, searchKnowledge, setAgentKnowledge, updateAgent } from './service'
 
 type Rows = Record<string, Record<string, unknown>[]>
 
@@ -82,5 +82,37 @@ describe('AI service', () => {
     expect(await createSource(db, db, 'acc', 'u1', { type: 'file' })).toMatchObject({ ok: false, code: 'file_upload_only' })
     expect(await searchKnowledge(db, 'acc', { query: '  ' })).toMatchObject({ ok: false, code: 'query_required' })
     expect(await searchKnowledge(db, 'acc', { query: 'opening hours' })).toMatchObject({ ok: true, data: { semantic: false, hits: [] } })
+  })
+
+  describe('agent versions', () => {
+    const agentRow = { id: 'a1', account_id: 'acc', name: 'Asa', system_prompt: 'old rules', is_active: true, knowledge_mode: 'selected' }
+
+    it('saves the setup as it was before a change to the instructions', async () => {
+      const { db, inserts } = fakeDb({ ai_agents: [agentRow], ai_agent_knowledge: [{ agent_id: 'a1', source_id: 's1' }] })
+      const r = await updateAgent(db, 'acc', 'a1', { system_prompt: 'new rules' }, 'u1')
+      expect(r.ok).toBe(true)
+      const v = inserts.find((i) => i.table === 'ai_agent_versions')
+      expect(v?.row).toMatchObject({ account_id: 'acc', agent_id: 'a1', created_by: 'u1', snapshot: { system_prompt: 'old rules', source_ids: ['s1'] } })
+    })
+
+    it('saves nothing when only the on/off switch changes, or the value is the same', async () => {
+      const a = fakeDb({ ai_agents: [agentRow] })
+      await updateAgent(a.db, 'acc', 'a1', { is_active: false })
+      const b = fakeDb({ ai_agents: [agentRow] })
+      await updateAgent(b.db, 'acc', 'a1', { system_prompt: 'old rules' })
+      expect(a.inserts.some((i) => i.table === 'ai_agent_versions')).toBe(false)
+      expect(b.inserts.some((i) => i.table === 'ai_agent_versions')).toBe(false)
+    })
+
+    it('restores an earlier setup through the normal edit path (so the current one is saved first)', async () => {
+      const { db, inserts } = fakeDb({
+        ai_agents: [agentRow],
+        ai_agent_versions: [{ id: 'v1', agent_id: 'a1', account_id: 'acc', snapshot: { name: 'Asa', system_prompt: 'first rules', knowledge_mode: 'all' } }],
+      })
+      const r = await restoreAgentVersion(db, 'acc', 'a1', 'v1', 'u1')
+      expect(r.ok).toBe(true)
+      expect(inserts.find((i) => i.table === 'ai_agent_versions')?.row).toMatchObject({ snapshot: { system_prompt: 'old rules' } })
+      expect(await restoreAgentVersion(db, 'acc', 'a1', 'nope')).toMatchObject({ ok: false, code: 'not_found' })
+    })
   })
 })
