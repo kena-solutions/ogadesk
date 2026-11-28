@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       .maybeSingle();
     if (existing) return ok(existing);
 
-    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
+    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
     const { data, error } = await ctx.supabase
       .from('tags')
       .insert({ account_id: ctx.accountId, user_id: userId, name, color })

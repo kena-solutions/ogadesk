@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     if (!parsed.ok) return fail('bad_request', parsed.error, 400);
 
     const tags = Array.isArray(body.tags) ? body.tags.filter((t): t is string => typeof t === 'string' && t.trim() !== '').map((t) => t.trim()) : [];
-    const auditUserId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
+    const auditUserId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
     const out = await importContacts(ctx.supabase, ctx.accountId, auditUserId, parsed.rows, {
       tags,
       dryRun: body.dry_run === true,

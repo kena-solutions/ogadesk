@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getAssistantName } from "@/lib/ai/assistant-name";
 import { DashboardShell } from "./dashboard-shell";
 
 // Server layout whose only job is to declare "do not index" metadata
@@ -19,10 +20,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function DashboardLayout({
+export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <DashboardShell>{children}</DashboardShell>;
+  // The assistant's name is set by the platform admin; cached for a minute in-process, so this is not a DB hit per page.
+  const assistantName = await getAssistantName();
+  return <DashboardShell assistantName={assistantName}>{children}</DashboardShell>;
 }

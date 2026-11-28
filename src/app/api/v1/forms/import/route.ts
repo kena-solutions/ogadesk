@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   try {
     const ctx = await requireApiKey(request, 'forms:manage');
     const body = await request.json().catch(() => null);
-    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
+    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
     const { form, warnings } = await importForm(ctx.supabase, ctx.accountId, userId, body);
     return ok({ form: serializeForm(form, publicOrigin(request), true), warnings }, 201);
   } catch (err) {

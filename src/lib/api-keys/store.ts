@@ -23,6 +23,8 @@ export interface ApiKeyRow {
   scopes: string[];
   expires_at: string | null;
   revoked_at: string | null;
+  /** 'assistant' = the in-app assistant's per-user key; 'oauth' = an OAuth-connected app. Null = a normal key. */
+  managed_by?: 'assistant' | 'oauth' | null;
 }
 
 /**
@@ -37,7 +39,7 @@ export async function findActiveKeyByHash(
 ): Promise<ApiKeyRow | null> {
   const { data, error } = await supabaseAdmin()
     .from('api_keys')
-    .select('id, account_id, created_by, name, scopes, expires_at, revoked_at')
+    .select('id, account_id, created_by, name, scopes, expires_at, revoked_at, managed_by')
     .eq('key_hash', hash)
     .maybeSingle();
 

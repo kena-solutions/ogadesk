@@ -131,7 +131,7 @@ export async function POST(request: Request) {
       recipients = phones.map((to) => ({ to, params: shared }));
     }
 
-    const auditUserId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
+    const auditUserId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
 
     // Every recipient is one billable template message: refuse up front if the
     // plan's monthly allowance can't cover the whole broadcast.

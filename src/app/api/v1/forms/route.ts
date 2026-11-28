@@ -30,7 +30,7 @@ export async function POST(request: Request) {
     const b = (await request.json().catch(() => null)) as { template?: unknown; name?: unknown } | null;
     const template = typeof b?.template === 'string' ? b.template : 'blank';
     const name = typeof b?.name === 'string' ? b.name : undefined;
-    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
+    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
     const form = await createFormFromTemplate(ctx.supabase, ctx.accountId, userId, { template, name });
     return ok(serializeForm(form, publicOrigin(request), true), 201);
   } catch (err) {

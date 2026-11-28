@@ -24,6 +24,7 @@ export const featureUseCases = {
   'nav.aiAgents': NON_DEV,
   'nav.inbox': NON_DEV, // developers work through the API, not conversations
   'nav.flows': NON_DEV,
+  'nav.ai': ALL, // the in-app assistant helps every use case (developers use it to set up keys, webhooks, forms)
 
   // Dashboard widgets
   'widget.replyQueue': ['support', 'sales'],
@@ -45,6 +46,7 @@ export const featureUseCases = {
   'action.createBroadcast': ['marketing', 'sales'],
   'action.aiTools': NON_DEV, // AI agents tagging, ticketing and creating deals in chats
   'action.aiFollowups': NON_DEV, // AI agents nudging quiet customers
+  'action.aiAssistant': ALL, // the floating assistant button and Ctrl/Cmd+J
 
   // Settings / onboarding
   'card.developerChecklist': ['developer'],

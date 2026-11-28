@@ -199,6 +199,9 @@ export const RATE_LIMITS = {
    *  key past the provider's own rate limit. 60/min ≈ three busy agents
    *  drafting flat-out. */
   aiDraftAccount: { limit: 60, windowMs: 60_000 },
+  /** In-app assistant messages, per person and per workspace (each can fan out into many tool calls). */
+  assistantChat: { limit: 20, windowMs: 60_000 },
+  assistantChatAccount: { limit: 60, windowMs: 60_000 },
   /** AI auto-reply generation, per account. The per-conversation cap
    *  (`auto_reply_max_per_conversation`) bounds one thread; this bounds
    *  the whole account across threads, so a burst of inbound from many

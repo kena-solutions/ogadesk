@@ -84,7 +84,7 @@ export async function POST(request: Request) {
     if (!stage) return fail('bad_request', 'stage_id does not belong to that pipeline', 400);
     if (!contact) return fail('not_found', 'Contact not found', 404);
 
-    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
+    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
     const { data, error } = await ctx.supabase
       .from('deals')
       .insert({

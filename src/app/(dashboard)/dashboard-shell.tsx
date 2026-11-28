@@ -16,6 +16,7 @@ import { OnboardingDialog } from "@/components/onboarding/onboarding-dialog";
 import { ReferralAttribution } from "@/components/partner/referral-attribution";
 import { CommandPalette } from "@/components/command-palette/command-palette";
 import { UpgradeHost } from "@/components/billing/upgrade-host";
+import { AssistantProvider } from "@/components/assistant/assistant-provider";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 import { useTotalUnread } from "@/hooks/use-total-unread";
 import { useUnreadTitle } from "@/hooks/use-unread-title";
@@ -25,7 +26,7 @@ import { isFeatureEnabled } from "@/lib/features/use-cases";
 // itself can stay a server component and export metadata (noindex) -
 // client components can't export Next's metadata object.
 
-function DashboardShellInner({ children }: { children: React.ReactNode }) {
+function DashboardShellInner({ children, assistantName }: { children: React.ReactNode; assistantName: string }) {
   const { user, loading } = useAuth();
   const router = useRouter();
   const t = useTranslations("DashboardShell");
@@ -55,7 +56,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   if (!user) return null;
 
   return (
-    <SignedInShell sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} closeSidebar={closeSidebar}>
+    <SignedInShell sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} closeSidebar={closeSidebar} assistantName={assistantName}>
       {children}
     </SignedInShell>
   );
@@ -68,11 +69,13 @@ function SignedInShell({
   sidebarOpen,
   setSidebarOpen,
   closeSidebar,
+  assistantName,
 }: {
   children: React.ReactNode;
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
   closeSidebar: () => void;
+  assistantName: string;
 }) {
   // Workspaces without the inbox (developer-only) get no unread count or tab-title prefix.
   const { useCases } = useAuth();
@@ -85,6 +88,7 @@ function SignedInShell({
   //    input, a badge) is clipped and scrolled by its nearest *positioned* ancestor. Without one it escapes <main>, makes
   //    the whole document scrollable and the sidebar slides away (seen on Settings → Billing).
   return (
+    <AssistantProvider name={assistantName}>
     <div className="relative flex h-screen overflow-clip bg-background">
       {/* Reports this tab's online/away presence once we know a user is
           signed in. Headless, renders nothing. */}
@@ -118,13 +122,14 @@ function SignedInShell({
         </main>
       </div>
     </div>
+    </AssistantProvider>
   );
 }
 
-export function DashboardShell({ children }: { children: React.ReactNode }) {
+export function DashboardShell({ children, assistantName }: { children: React.ReactNode; assistantName: string }) {
   return (
     <AuthProvider>
-      <DashboardShellInner>{children}</DashboardShellInner>
+      <DashboardShellInner assistantName={assistantName}>{children}</DashboardShellInner>
     </AuthProvider>
   );
 }

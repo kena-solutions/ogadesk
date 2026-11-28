@@ -115,8 +115,11 @@ export function serializeContact(row: Record<string, unknown>): ApiContact {
  */
 export async function resolveAuditUserId(
   db: SupabaseClient,
-  accountId: string
+  accountId: string,
+  /** A managed key (the in-app assistant) acts as a real person: attribute to them instead. */
+  actingUserId?: string | null
 ): Promise<string> {
+  if (actingUserId) return actingUserId;
   const { data: config } = await db
     .from('whatsapp_config')
     .select('user_id')

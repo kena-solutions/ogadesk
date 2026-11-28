@@ -51,6 +51,8 @@ export interface ApiKeyContext {
   scopes: string[];
   /** Who minted the key (null if that user was later removed). */
   createdBy: string | null;
+  /** Set for keys the app manages itself (the in-app assistant, OAuth connectors). */
+  managedBy: 'assistant' | 'oauth' | null;
 }
 
 /**
@@ -120,7 +122,8 @@ export async function requireApiKey(
 
   // Plan gate: the public API is a plan feature. Throws FeatureLockedError,
   // which `toApiErrorResponse` turns into a 402 `plan_limit`.
-  await assertFeature(supabaseAdmin(), row.account_id, 'public_api');
+  // The in-app assistant's own key is not "API access": it works on every plan (its own credits/trial apply).
+  if (row.managed_by !== 'assistant') await assertFeature(supabaseAdmin(), row.account_id, 'public_api');
 
   touchLastUsed(row.id);
 
@@ -131,5 +134,6 @@ export async function requireApiKey(
     keyId: row.id,
     scopes: row.scopes,
     createdBy: row.created_by,
+    managedBy: row.managed_by ?? null,
   };
 }

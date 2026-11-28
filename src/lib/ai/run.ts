@@ -29,8 +29,8 @@ const t = getT('LibErrors')
 //                   estimated cost and every attempt, so the admin can monitor spend and failovers.
 // ============================================================
 
-export type RunMode = 'auto_reply' | 'draft' | 'playground'
-const PURPOSE: Record<RunMode, AiPurpose> = { auto_reply: 'chat', draft: 'draft', playground: 'playground' }
+export type RunMode = 'auto_reply' | 'draft' | 'playground' | 'assistant'
+const PURPOSE: Record<RunMode, AiPurpose> = { auto_reply: 'chat', draft: 'draft', playground: 'playground', assistant: 'chat' }
 
 export interface RunArgs {
   config: AiConfig
@@ -66,7 +66,7 @@ export interface RunResult extends GenerateResult {
 }
 
 type RouteEntry = { id: string; kind: string; name: string; model: string; reason: string | null }
-type CreditStatus = { allowed: boolean; reason: string | null; used: number; limit: number | null; remaining: number | null; percent: number }
+type CreditStatus = { allowed: boolean; reason: string | null; trial?: boolean; used: number; limit: number | null; remaining: number | null; percent: number }
 
 export interface RunDeps {
   admin: () => SupabaseClient
@@ -91,9 +91,10 @@ const rpc = async <T>(db: SupabaseClient, fn: string, args: Record<string, unkno
 }
 
 /** What the plan allows. Fails CLOSED (an error means no platform call): this protects spend, not the customer's own key. */
-export async function platformCredits(admin: SupabaseClient, accountId: string): Promise<CreditStatus> {
+export async function platformCredits(admin: SupabaseClient, accountId: string, mode?: RunMode): Promise<CreditStatus> {
   try {
-    return await rpc<CreditStatus>(admin, 'ai_credit_status', { p_account: accountId })
+    // The in-app assistant has a small monthly trial on plans without AI credits (migration 151).
+    return await rpc<CreditStatus>(admin, mode === 'assistant' ? 'assistant_credit_status' : 'ai_credit_status', { p_account: accountId })
   } catch (e) {
     console.error('[ai] credit check failed:', e instanceof Error ? e.message : e)
     throw new AiError(t('ai.unavailable'), { code: 'ai_unavailable', status: 503 })
@@ -135,7 +136,7 @@ export async function runGeneration(db: SupabaseClient, args: RunArgs, deps: Run
   }
 
   const admin = deps.admin()
-  const credits = await platformCredits(admin, accountId)
+  const credits = await platformCredits(admin, accountId, mode)
   if (!credits.allowed) throw creditError(credits)
 
   const route = (await rpc<RouteEntry[]>(admin, 'ai_route', { p_purpose: PURPOSE[mode] })) ?? []

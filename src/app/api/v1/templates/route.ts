@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       return fail('bad_request', 'Request body must be a JSON object', 400);
     }
 
-    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
+    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
     const res = await submitTemplateForAccount(
       ctx.supabase,
       ctx.accountId,

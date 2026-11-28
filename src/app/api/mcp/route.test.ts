@@ -10,7 +10,7 @@ vi.mock('@/lib/auth/api-context', async () => {
     extractKey: actual.extractKey,
     requireApiKey: vi.fn(async () => {
       if (auth.mode === 'bad') throw new ApiError('unauthorized', 'Invalid API key', 401)
-      return { supabase: {}, accountId: 'a1', keyId: 'k1', scopes: ['contacts:read'], createdBy: null, authType: 'api_key' }
+      return { supabase: {}, accountId: 'a1', keyId: 'k1', scopes: ['contacts:read'], createdBy: null, managedBy: null, authType: 'api_key' }
     }),
   }
 })

@@ -54,7 +54,7 @@ export async function POST(request: Request) {
       .is('plan_archived_at', null);
     await assertWithinLimit(ctx.supabase, ctx.accountId, 'flows', count ?? 0);
 
-    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
+    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
     const triggerConfig = (b.trigger_config as Record<string, unknown> | undefined) ?? {};
     const entry = typeof b.entry_node_id === 'string' ? b.entry_node_id : null;
     const nodes = (b.nodes as FlowNodeInput[] | undefined) ?? [];

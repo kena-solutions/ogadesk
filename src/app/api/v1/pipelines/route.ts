@@ -67,7 +67,7 @@ export async function POST(request: Request) {
       .eq('account_id', ctx.accountId);
     await assertWithinLimit(ctx.supabase, ctx.accountId, 'pipelines', count ?? 0);
 
-    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
+    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
     const { data: pipeline, error } = await ctx.supabase
       .from('pipelines')
       .insert({ account_id: ctx.accountId, user_id: userId, name, kind })

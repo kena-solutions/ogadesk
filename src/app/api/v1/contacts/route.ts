@@ -116,7 +116,7 @@ export async function POST(request: Request) {
       return fail('bad_request', "'phone' or 'email' is required", 400);
     }
 
-    const auditUserId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
+    const auditUserId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
 
     const fields = {
       name: typeof body.name === 'string' ? body.name : undefined,

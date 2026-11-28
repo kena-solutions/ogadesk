@@ -72,7 +72,7 @@ export async function POST(request: Request) {
       .is('plan_archived_at', null);
     await assertWithinLimit(ctx.supabase, ctx.accountId, 'automations', count ?? 0);
 
-    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
+    const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
     const { data: automation, error } = await ctx.supabase
       .from('automations')
       .insert({

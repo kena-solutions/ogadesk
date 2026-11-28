@@ -120,7 +120,7 @@ export async function PATCH(
     }
 
     if (Array.isArray(body.tags)) {
-      const auditUserId = await resolveAuditUserId(ctx.supabase, ctx.accountId);
+      const auditUserId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
       await setContactTags(
         ctx.supabase,
         ctx.accountId,

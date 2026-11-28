@@ -36,6 +36,8 @@ Workspaces pick use cases at onboarding (`accounts.use_cases`, editable in Setti
 | nav.broadcasts | marketing, sales |
 | nav.automations | support, sales, marketing |
 | nav.aiAgents | support, sales, marketing (developers don't need it) |
+| nav.ai | all four (the in-app assistant helps every use case) |
+| action.aiAssistant | all four (floating assistant button, Ctrl/Cmd+J) |
 | nav.inbox, nav.flows | support, sales, marketing |
 | widget.replyQueue | support, sales |
 | widget.pipeline | sales, support |
