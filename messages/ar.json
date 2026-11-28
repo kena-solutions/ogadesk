@@ -2670,7 +2670,8 @@
       "webChat": "دردشة الموقع",
       "wholeLibrary": "المكتبة كاملة",
       "sources": "{count, plural, =0 {لا معرفة} =1 {مصدر واحد} other {# مصادر}}",
-      "test": "اختبار"
+      "test": "اختبار",
+      "selectAll": "تحديد الكل"
     },
     "editor": {
       "nameRequired": "سمِّ الوكيل.",
@@ -2747,7 +2748,9 @@
         "always": "دائمًا"
       },
       "handoffRotation": "{count, plural, =1 {يذهب إلى هذا الشخص عند اتصاله} other {بالتناوب إلى من هو متصل ({count})}}",
-      "useWhen": "استخدم هذا الوكيل عندما…"
+      "useWhen": "استخدم هذا الوكيل عندما…",
+      "repliesTitle": "الردود",
+      "maxRepliesUnlimited": "بلا حد"
     },
     "tools": {
       "title": "التكاملات التي يمكن لهذا الوكيل استخدامها",
@@ -3008,6 +3011,25 @@
         "now_handoff": "يحوّل الآن",
         "now_answers": "يجيب الآن"
       }
+    },
+    "bulk": {
+      "selected": "تم تحديد {count}",
+      "turnOn": "تشغيل",
+      "turnOff": "إيقاف",
+      "editSettings": "تعديل الإعدادات",
+      "delete": "حذف",
+      "clear": "إلغاء التحديد",
+      "confirmDelete": "حذف {count} وكلاء؟ لا يمكن التراجع.",
+      "done": "تم تحديث {count} وكلاء",
+      "defaultKept": "تم الإبقاء على الوكيل الافتراضي: لا يمكن حذفه.",
+      "someFailed": "تعذر تحديث {count} وكلاء.",
+      "failed": "تعذر تحديث الوكلاء.",
+      "dialogTitle": "تعديل {count} وكلاء",
+      "dialogHint": "يُطبَّق ما تغيّره فقط.",
+      "channels": "القنوات",
+      "keep": "بدون تغيير",
+      "cancel": "إلغاء",
+      "apply": "تطبيق"
     }
   },
   "Settings": {

@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { canEditSettings } from '@/lib/auth/roles';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { AgentsBulkBar } from './agents-bulk-bar';
 import { RoutingTest } from './routing-test';
 import { AgentEditor, type AgentPreset } from './agent-editor';
 import { AGENT_TEMPLATE_IDS, AGENT_TEMPLATES, type AgentTemplateId } from '@/lib/ai/agent-templates';
@@ -23,10 +25,12 @@ const TEMPLATE_ICONS: Record<AgentTemplateId, typeof Bot> = {
   admin: ShieldCheck,
 };
 
-export function AgentsPanel({ configured, workspaceModel, onGoToSettings, onDetailChange }: {
+export function AgentsPanel({ configured, workspaceModel, usesPlatform = false, onGoToSettings, onDetailChange }: {
   /** The workspace has a provider key. */
   configured: boolean;
   workspaceModel: string | null;
+  /** The workspace uses OgaDesk's own AI (no model to pick). */
+  usesPlatform?: boolean;
   onGoToSettings: () => void;
   /** True while an agent or the template picker is open. */
   onDetailChange?: (open: boolean) => void;
@@ -36,6 +40,7 @@ export function AgentsPanel({ configured, workspaceModel, onGoToSettings, onDeta
   const canEdit = accountRole ? canEditSettings(accountRole) : false;
   const [agents, setAgents] = useState<AgentDto[] | null>(null);
   const [members, setMembers] = useState<AccountMember[]>([]);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
   // undefined = list, null = new agent, string = editing that agent.
   const [editing, setEditing] = useState<string | null | undefined>(undefined);
   const [editorTab, setEditorTab] = useState<'setup' | 'knowledge' | 'playground'>('setup');
@@ -84,6 +89,7 @@ export function AgentsPanel({ configured, workspaceModel, onGoToSettings, onDeta
         members={members}
         canEdit={canEdit}
         workspaceModel={workspaceModel}
+        usesPlatform={usesPlatform}
         initialTab={editorTab}
         preset={editing ? null : preset}
         onBack={() => setEditing(undefined)}
@@ -148,7 +154,16 @@ export function AgentsPanel({ configured, workspaceModel, onGoToSettings, onDeta
       )}
 
       {agents !== null && agents.length > 0 && (
-        <div className="flex justify-end gap-2">
+        <div className="flex items-center justify-end gap-2">
+          {canEdit && agents.length > 1 && (
+            <label className="mr-auto flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+              <Checkbox
+                checked={selected.size === agents.length}
+                onCheckedChange={(v) => setSelected(v === true ? new Set(agents.map((a) => a.id)) : new Set())}
+              />
+              {t('selectAll')}
+            </label>
+          )}
           {agents.length > 1 && <RoutingTest agents={agents} />}
           {canEdit && (
             <Button size="sm" onClick={startNew}>
@@ -156,6 +171,18 @@ export function AgentsPanel({ configured, workspaceModel, onGoToSettings, onDeta
             </Button>
           )}
         </div>
+      )}
+
+      {canEdit && selected.size > 0 && (
+        <AgentsBulkBar
+          ids={[...selected]}
+          members={members}
+          onClear={() => setSelected(new Set())}
+          onChanged={() => {
+            changed();
+            void load();
+          }}
+        />
       )}
 
       {agents === null ? (
@@ -183,7 +210,24 @@ export function AgentsPanel({ configured, workspaceModel, onGoToSettings, onDeta
                 a.is_active ? 'border-border' : 'border-dashed border-border opacity-75',
               )}
             >
-              <button type="button" onClick={() => { setEditorTab('setup'); setEditing(a.id); }} className="text-left">
+              <div className="flex items-start gap-2.5">
+              {canEdit && agents.length > 1 && (
+                <span className="mt-0.5 flex">
+                  <Checkbox
+                    checked={selected.has(a.id)}
+                    onCheckedChange={(v) =>
+                      setSelected((cur) => {
+                        const next = new Set(cur);
+                        if (v === true) next.add(a.id);
+                        else next.delete(a.id);
+                        return next;
+                      })
+                    }
+                    aria-label={a.name}
+                  />
+                </span>
+              )}
+              <button type="button" onClick={() => { setEditorTab('setup'); setEditing(a.id); }} className="min-w-0 flex-1 text-left">
                 <div className="flex items-center gap-2">
                   <span className="truncate font-medium text-foreground hover:underline">{a.name}</span>
                   {a.is_default && (
@@ -196,9 +240,9 @@ export function AgentsPanel({ configured, workspaceModel, onGoToSettings, onDeta
                   {a.description || t('noDescription')}
                 </p>
               </button>
+              </div>
               <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
                 <Chip on={a.is_active}>{a.is_active ? t('active') : t('inactive')}</Chip>
-                <Chip on={a.auto_reply_enabled}>{a.auto_reply_enabled ? t('autoReplyOn') : t('draftsOnly')}</Chip>
                 {a.channels.includes('whatsapp') && (
                   <Chip on><MessageCircle className="mr-0.5 h-3 w-3" />{t('whatsapp')}</Chip>
                 )}

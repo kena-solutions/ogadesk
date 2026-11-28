@@ -3516,7 +3516,8 @@
       "webChat": "웹사이트 채팅",
       "wholeLibrary": "전체 라이브러리",
       "sources": "출처 {count}개",
-      "test": "테스트"
+      "test": "테스트",
+      "selectAll": "모두 선택"
     },
     "editor": {
       "nameRequired": "에이전트 이름을 입력하세요.",
@@ -3593,7 +3594,9 @@
         "always": "항상"
       },
       "handoffRotation": "{count, plural, =1 {접속 중일 때 이 사람에게 전달} other {접속 중인 사람에게 순서대로 전달 ({count}명)}}",
-      "useWhen": "이 에이전트를 쓰는 경우…"
+      "useWhen": "이 에이전트를 쓰는 경우…",
+      "repliesTitle": "답변",
+      "maxRepliesUnlimited": "무제한"
     },
     "tools": {
       "title": "이 에이전트가 사용할 수 있는 통합",
@@ -3854,6 +3857,25 @@
         "now_handoff": "이제 넘김",
         "now_answers": "이제 답함"
       }
+    },
+    "bulk": {
+      "selected": "{count}개 선택됨",
+      "turnOn": "켜기",
+      "turnOff": "끄기",
+      "editSettings": "설정 편집",
+      "delete": "삭제",
+      "clear": "선택 해제",
+      "confirmDelete": "에이전트 {count}개를 삭제할까요? 되돌릴 수 없습니다.",
+      "done": "에이전트 {count}개 업데이트됨",
+      "defaultKept": "기본 에이전트는 삭제할 수 없어 유지되었습니다.",
+      "someFailed": "에이전트 {count}개를 업데이트하지 못했습니다.",
+      "failed": "에이전트를 업데이트하지 못했습니다.",
+      "dialogTitle": "에이전트 {count}개 편집",
+      "dialogHint": "변경한 항목만 적용됩니다.",
+      "channels": "채널",
+      "keep": "그대로 두기",
+      "cancel": "취소",
+      "apply": "적용"
     }
   },
   "Interactive": {

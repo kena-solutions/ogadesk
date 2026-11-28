@@ -21,7 +21,8 @@ export interface AiAgentRow {
   model: string | null
   system_prompt: string | null
   auto_reply_enabled: boolean
-  auto_reply_max_per_conversation: number
+  /** null = unlimited. */
+  auto_reply_max_per_conversation: number | null
   handoff_agent_id: string | null
   channels: string[] | null
   priority: number

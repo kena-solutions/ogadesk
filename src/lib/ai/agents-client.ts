@@ -14,7 +14,8 @@ export interface AgentDto {
   model: string | null
   system_prompt: string | null
   auto_reply_enabled: boolean
-  auto_reply_max_per_conversation: number
+  /** null = unlimited. */
+  auto_reply_max_per_conversation: number | null
   handoff_agent_id: string | null
   /** Humans handoffs rotate across, in order. */
   handoff_member_ids?: string[]

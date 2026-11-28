@@ -3516,7 +3516,8 @@
       "webChat": "Chat do site",
       "wholeLibrary": "Biblioteca inteira",
       "sources": "{count, plural, =0 {Sem conhecimento} =1 {# fonte} other {# fontes}}",
-      "test": "Testar"
+      "test": "Testar",
+      "selectAll": "Selecionar tudo"
     },
     "editor": {
       "nameRequired": "Dê um nome ao agente.",
@@ -3593,7 +3594,9 @@
         "always": "Sempre"
       },
       "handoffRotation": "{count, plural, =1 {Vai para esta pessoa quando estiver online} other {Em rodízio para quem estiver online ({count})}}",
-      "useWhen": "Usar este agente quando…"
+      "useWhen": "Usar este agente quando…",
+      "repliesTitle": "Respostas",
+      "maxRepliesUnlimited": "Ilimitado"
     },
     "tools": {
       "title": "Integrações que este agente pode usar",
@@ -3854,6 +3857,25 @@
         "now_handoff": "Agora transfere",
         "now_answers": "Agora responde"
       }
+    },
+    "bulk": {
+      "selected": "{count} selecionados",
+      "turnOn": "Ativar",
+      "turnOff": "Desativar",
+      "editSettings": "Editar configurações",
+      "delete": "Excluir",
+      "clear": "Limpar",
+      "confirmDelete": "Excluir {count} agentes? Isso não pode ser desfeito.",
+      "done": "{count} agentes atualizados",
+      "defaultKept": "O agente padrão foi mantido: ele não pode ser excluído.",
+      "someFailed": "Não foi possível atualizar {count} agentes.",
+      "failed": "Não foi possível atualizar os agentes.",
+      "dialogTitle": "Editar {count} agentes",
+      "dialogHint": "Só o que você mudar será aplicado.",
+      "channels": "Canais",
+      "keep": "Manter",
+      "cancel": "Cancelar",
+      "apply": "Aplicar"
     }
   },
   "Interactive": {

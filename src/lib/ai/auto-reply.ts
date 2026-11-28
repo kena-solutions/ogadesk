@@ -114,7 +114,8 @@ export async function dispatchInboundToAiReply(
 
     // The reply limit for this chat is reached: a person takes over (notified, with a note), instead of the bot
     // going quiet and leaving the customer unanswered. The atomic claim below is the authoritative cap check.
-    if ((conv.ai_reply_count ?? 0) >= config.autoReplyMaxPerConversation) {
+    const replyCap = config.autoReplyMaxPerConversation ?? null
+    if (replyCap !== null && (conv.ai_reply_count ?? 0) >= replyCap) {
       await handOffConversation(db, { accountId, conversationId, contactId, config, messages, replyCount: conv.ai_reply_count ?? 0, question, knowledge: [] }, 'reply_cap', false)
       return
     }
@@ -158,12 +159,16 @@ export async function dispatchInboundToAiReply(
     )
 
     const platform = personaPrompt(await loadPlatformPrompt(db), config.persona, config.agentName)
-    const systemPrompt = buildSystemPrompt({
-      userPrompt: config.systemPrompt,
-      mode: 'auto_reply',
-      knowledge,
-      platform,
-    })
+    // The reply that uses the last allowed slot must close the conversation properly (a teammate takes over), not
+    // leave the customer hanging; the handoff itself follows the send.
+    const isFinalReply = replyCap !== null && (conv.ai_reply_count ?? 0) + 1 >= replyCap
+    const systemPrompt =
+      buildSystemPrompt({
+        userPrompt: config.systemPrompt,
+        mode: 'auto_reply',
+        knowledge,
+        platform,
+      }) + (isFinalReply ? `\n\n${FINAL_REPLY_RULE}` : '')
 
     // The business's connected tools (plan feature `ai_tools`, the agent's allowed integrations). null = none.
     const tools = await loadToolRuntime(db, {
@@ -225,7 +230,7 @@ export async function dispatchInboundToAiReply(
       'claim_ai_reply_slot',
       {
         conversation_id: conversationId,
-        max_replies: config.autoReplyMaxPerConversation,
+        max_replies: replyCap ?? NO_REPLY_LIMIT,
       },
     )
     if (claimErr) {
@@ -247,7 +252,7 @@ export async function dispatchInboundToAiReply(
           .select('assigned_agent_id, ai_autoreply_disabled, ai_reply_count')
           .eq('id', conversationId)
           .maybeSingle()
-        if (now && !now.assigned_agent_id && !now.ai_autoreply_disabled && (now.ai_reply_count ?? 0) >= config.autoReplyMaxPerConversation) {
+        if (now && !now.assigned_agent_id && !now.ai_autoreply_disabled && replyCap !== null && (now.ai_reply_count ?? 0) >= replyCap) {
           await handOff(false, 'reply_cap')
         }
       }
@@ -272,10 +277,18 @@ export async function dispatchInboundToAiReply(
       sourcesCount: knowledge.length, topScore: knowledge[0]?.score ?? null, question,
     })
     if (pendingApproval) await handOff(true, 'tool_approval')
+    else if (isFinalReply) await handOff(false, 'reply_cap')
   } catch (err) {
     console.error('[ai auto-reply] dispatch failed:', err)
   }
 }
+
+/** Added to the prompt on the last reply the agent may send in a conversation. */
+const FINAL_REPLY_RULE =
+  "This is your last message in this conversation. Answer what you can, then tell the customer clearly that a teammate will take over from here and follow up with them. Do not ask them another question."
+
+/** claim_ai_reply_slot takes an integer; this is "no limit". */
+const NO_REPLY_LIMIT = 2147483647
 
 interface HandoffContext {
   accountId: string

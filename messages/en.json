@@ -3516,7 +3516,8 @@
       "webChat": "Website chat",
       "wholeLibrary": "Whole library",
       "sources": "{count, plural, =0 {No knowledge} =1 {# source} other {# sources}}",
-      "test": "Test"
+      "test": "Test",
+      "selectAll": "Select all"
     },
     "editor": {
       "nameRequired": "Give the agent a name.",
@@ -3593,7 +3594,9 @@
         "always": "Always"
       },
       "handoffRotation": "{count, plural, =1 {Goes to this person when online} other {In turn to whoever is online ({count})}}",
-      "useWhen": "Use this agent when…"
+      "useWhen": "Use this agent when…",
+      "repliesTitle": "Replies",
+      "maxRepliesUnlimited": "Unlimited"
     },
     "tools": {
       "title": "Integrations this agent can use",
@@ -3854,6 +3857,25 @@
         "now_handoff": "Now hands off",
         "now_answers": "Now answers"
       }
+    },
+    "bulk": {
+      "selected": "{count} selected",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "editSettings": "Edit settings",
+      "delete": "Delete",
+      "clear": "Clear",
+      "confirmDelete": "Delete {count} agents? This can't be undone.",
+      "done": "Updated {count} agents",
+      "defaultKept": "The default agent was kept: it can't be deleted.",
+      "someFailed": "{count} agents couldn't be updated.",
+      "failed": "Couldn't update the agents.",
+      "dialogTitle": "Edit {count} agents",
+      "dialogHint": "Only what you change is applied.",
+      "channels": "Channels",
+      "keep": "Keep as is",
+      "cancel": "Cancel",
+      "apply": "Apply"
     }
   },
   "Interactive": {

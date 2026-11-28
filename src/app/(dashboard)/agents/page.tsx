@@ -24,6 +24,7 @@ export default function AgentsPage() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [configured, setConfigured] = useState(false);
   const [workspaceModel, setWorkspaceModel] = useState<string | null>(null);
+  const [usesPlatform, setUsesPlatform] = useState(false);
 
   const loadConfig = useCallback(async () => {
     try {
@@ -31,6 +32,7 @@ export default function AgentsPage() {
       const data = await res.json().catch(() => ({}));
       setConfigured(Boolean(data?.configured));
       setWorkspaceModel(typeof data?.model === 'string' ? data.model : null);
+      setUsesPlatform(data?.uses_platform === true);
       return Boolean(data?.configured);
     } catch {
       return false;
@@ -82,6 +84,7 @@ export default function AgentsPage() {
             <AgentsPanel
               configured={configured}
               workspaceModel={workspaceModel}
+              usesPlatform={usesPlatform}
               onGoToSettings={() => setTab('settings')}
               onDetailChange={setDetailOpen}
             />

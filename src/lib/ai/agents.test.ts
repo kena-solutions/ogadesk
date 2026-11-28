@@ -147,7 +147,7 @@ describe('routing rules', () => {
 })
 
 describe('parseRouting', () => {
-  it('keeps valid tag ids, keywords and hours; drops the rest', () => {
+  it('keeps valid tag ids and keywords; drops the rest (business hours are retired)', () => {
     expect(
       parseRouting({
         tags: ['11111111-1111-1111-1111-111111111111', 'nope', '11111111-1111-1111-1111-111111111111'],
@@ -157,7 +157,6 @@ describe('parseRouting', () => {
     ).toEqual({
       tags: ['11111111-1111-1111-1111-111111111111'],
       keywords: ['invoice', 'Refund'],
-      hours: { enabled: true, days: [1, 2], from: '08:30', to: '17:00' },
     })
   })
 

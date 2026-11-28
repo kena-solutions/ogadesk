@@ -3516,7 +3516,8 @@
       "webChat": "Chat du site",
       "wholeLibrary": "Toute la bibliothèque",
       "sources": "{count, plural, =0 {Aucune connaissance} =1 {# source} other {# sources}}",
-      "test": "Tester"
+      "test": "Tester",
+      "selectAll": "Tout sélectionner"
     },
     "editor": {
       "nameRequired": "Donnez un nom à l'agent.",
@@ -3593,7 +3594,9 @@
         "always": "Toujours"
       },
       "handoffRotation": "{count, plural, =1 {Va à cette personne quand elle est en ligne} other {À tour de rôle à qui est en ligne ({count})}}",
-      "useWhen": "Utiliser cet agent quand…"
+      "useWhen": "Utiliser cet agent quand…",
+      "repliesTitle": "Réponses",
+      "maxRepliesUnlimited": "Illimité"
     },
     "tools": {
       "title": "Intégrations que cet agent peut utiliser",
@@ -3854,6 +3857,25 @@
         "now_handoff": "Transfère maintenant",
         "now_answers": "Répond maintenant"
       }
+    },
+    "bulk": {
+      "selected": "{count} sélectionnés",
+      "turnOn": "Activer",
+      "turnOff": "Désactiver",
+      "editSettings": "Modifier les réglages",
+      "delete": "Supprimer",
+      "clear": "Désélectionner",
+      "confirmDelete": "Supprimer {count} agents ? Cette action est irréversible.",
+      "done": "{count} agents mis à jour",
+      "defaultKept": "L'agent par défaut a été conservé : il ne peut pas être supprimé.",
+      "someFailed": "{count} agents n'ont pas pu être mis à jour.",
+      "failed": "Impossible de mettre à jour les agents.",
+      "dialogTitle": "Modifier {count} agents",
+      "dialogHint": "Seuls vos changements sont appliqués.",
+      "channels": "Canaux",
+      "keep": "Ne pas changer",
+      "cancel": "Annuler",
+      "apply": "Appliquer"
     }
   },
   "Interactive": {

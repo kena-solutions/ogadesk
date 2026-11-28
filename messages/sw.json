@@ -2670,7 +2670,8 @@
       "webChat": "Gumzo la tovuti",
       "wholeLibrary": "Maktaba yote",
       "sources": "{count, plural, =0 {Hakuna maarifa} =1 {Chanzo #} other {Vyanzo #}}",
-      "test": "Jaribu"
+      "test": "Jaribu",
+      "selectAll": "Chagua zote"
     },
     "editor": {
       "nameRequired": "Mpe wakala jina.",
@@ -2747,7 +2748,9 @@
         "always": "Kila wakati"
       },
       "handoffRotation": "{count, plural, =1 {Huenda kwa mtu huyu akiwa mtandaoni} other {Kwa zamu kwa aliye mtandaoni ({count})}}",
-      "useWhen": "Tumia wakala huyu wakati…"
+      "useWhen": "Tumia wakala huyu wakati…",
+      "repliesTitle": "Majibu",
+      "maxRepliesUnlimited": "Bila kikomo"
     },
     "tools": {
       "title": "Miunganisho ambayo wakala huyu anaweza kutumia",
@@ -3008,6 +3011,25 @@
         "now_handoff": "Sasa inapeleka",
         "now_answers": "Sasa inajibu"
       }
+    },
+    "bulk": {
+      "selected": "{count} zimechaguliwa",
+      "turnOn": "Washa",
+      "turnOff": "Zima",
+      "editSettings": "Hariri mipangilio",
+      "delete": "Futa",
+      "clear": "Ondoa uteuzi",
+      "confirmDelete": "Futa mawakala {count}? Haiwezi kutenduliwa.",
+      "done": "Mawakala {count} wamesasishwa",
+      "defaultKept": "Wakala chaguo-msingi ameachwa: hawezi kufutwa.",
+      "someFailed": "Mawakala {count} hawakusasishwa.",
+      "failed": "Imeshindwa kusasisha mawakala.",
+      "dialogTitle": "Hariri mawakala {count}",
+      "dialogHint": "Ulichobadilisha pekee ndicho kinachotumika.",
+      "channels": "Njia",
+      "keep": "Acha vilivyo",
+      "cancel": "Ghairi",
+      "apply": "Tumia"
     }
   },
   "Settings": {

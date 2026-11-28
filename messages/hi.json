@@ -2670,7 +2670,8 @@
       "webChat": "वेबसाइट चैट",
       "wholeLibrary": "पूरी लाइब्रेरी",
       "sources": "{count, plural, =0 {कोई नॉलेज नहीं} =1 {# स्रोत} other {# स्रोत}}",
-      "test": "टेस्ट"
+      "test": "टेस्ट",
+      "selectAll": "सभी चुनें"
     },
     "editor": {
       "nameRequired": "एजेंट को नाम दें।",
@@ -2747,7 +2748,9 @@
         "always": "हमेशा"
       },
       "handoffRotation": "{count, plural, =1 {ऑनलाइन होने पर इसी व्यक्ति को जाएगा} other {जो ऑनलाइन है उसे बारी-बारी से ({count})}}",
-      "useWhen": "इस एजेंट का उपयोग तब करें जब…"
+      "useWhen": "इस एजेंट का उपयोग तब करें जब…",
+      "repliesTitle": "जवाब",
+      "maxRepliesUnlimited": "असीमित"
     },
     "tools": {
       "title": "इंटीग्रेशन जिन्हें यह एजेंट इस्तेमाल कर सकता है",
@@ -3008,6 +3011,25 @@
         "now_handoff": "अब सौंपता है",
         "now_answers": "अब जवाब देता है"
       }
+    },
+    "bulk": {
+      "selected": "{count} चुने गए",
+      "turnOn": "चालू करें",
+      "turnOff": "बंद करें",
+      "editSettings": "सेटिंग बदलें",
+      "delete": "हटाएँ",
+      "clear": "चयन हटाएँ",
+      "confirmDelete": "{count} एजेंट हटाएँ? यह वापस नहीं हो सकता।",
+      "done": "{count} एजेंट अपडेट हुए",
+      "defaultKept": "डिफ़ॉल्ट एजेंट रखा गया: उसे हटाया नहीं जा सकता।",
+      "someFailed": "{count} एजेंट अपडेट नहीं हो सके।",
+      "failed": "एजेंट अपडेट नहीं हो सके।",
+      "dialogTitle": "{count} एजेंट बदलें",
+      "dialogHint": "सिर्फ़ आपके बदलाव लागू होंगे।",
+      "channels": "चैनल",
+      "keep": "जैसा है रखें",
+      "cancel": "रद्द करें",
+      "apply": "लागू करें"
     }
   },
   "Settings": {

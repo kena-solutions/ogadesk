@@ -19,7 +19,8 @@ export interface AgentTemplate {
   id: AgentTemplateId
   system_prompt: string
   channels: AgentChannel[]
-  auto_reply_max_per_conversation: number
+  /** null = unlimited (the default for every template). */
+  auto_reply_max_per_conversation: number | null
 }
 
 const SHARED_RULES = `
@@ -35,12 +36,12 @@ export const AGENT_TEMPLATES: Record<AgentTemplateId, AgentTemplate> = {
     id: 'blank',
     system_prompt: '',
     channels: ['whatsapp', 'web_chat'],
-    auto_reply_max_per_conversation: 3,
+    auto_reply_max_per_conversation: null,
   },
   support: {
     id: 'support',
     channels: ['whatsapp', 'web_chat'],
-    auto_reply_max_per_conversation: 6,
+    auto_reply_max_per_conversation: null,
     system_prompt: `You are the customer support assistant for our business.
 
 Your job:
@@ -59,7 +60,7 @@ ${SHARED_RULES}`,
   sales: {
     id: 'sales',
     channels: ['whatsapp', 'web_chat'],
-    auto_reply_max_per_conversation: 5,
+    auto_reply_max_per_conversation: null,
     system_prompt: `You are the sales assistant for our business.
 
 Your job:
@@ -79,7 +80,7 @@ ${SHARED_RULES}`,
   marketing: {
     id: 'marketing',
     channels: ['whatsapp', 'web_chat'],
-    auto_reply_max_per_conversation: 4,
+    auto_reply_max_per_conversation: null,
     system_prompt: `You are the marketing assistant for our business. Customers often message you after seeing an ad, a broadcast or a post.
 
 Your job:
@@ -98,7 +99,7 @@ ${SHARED_RULES}`,
   admin: {
     id: 'admin',
     channels: ['whatsapp', 'web_chat'],
-    auto_reply_max_per_conversation: 4,
+    auto_reply_max_per_conversation: null,
     system_prompt: `You are the front-desk (admin) assistant for our business. You handle account, billing, booking and order-status questions.
 
 Your job:

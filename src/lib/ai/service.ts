@@ -173,6 +173,42 @@ export async function deleteAgent(db: SupabaseClient, accountId: string, id: str
   return ok({ id, deleted: true })
 }
 
+export const BULK_MAX = 50
+/** The settings several agents can share and be edited together. */
+const BULK_PATCH_KEYS = ['channels', 'reply_mode', 'knowledge_mode', 'handoff_member_ids', 'auto_reply_max_per_conversation', 'tool_integrations'] as const
+
+export type BulkAgentRequest = { ids: string[]; action: 'on' | 'off' | 'delete' | 'update'; patch?: Record<string, unknown> }
+export interface BulkAgentResult {
+  done: string[]
+  /** Agents left alone, with why ("default_undeletable", "not_found", ...). */
+  skipped: { id: string; code: string }[]
+}
+
+/** Apply one change to several agents (turn on/off, delete, or edit shared settings). Each agent is handled on its own. */
+export async function bulkAgents(db: SupabaseClient, accountId: string, input: unknown): Promise<Result<BulkAgentResult>> {
+  const b = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
+  const ids = parseIdList(b.ids, BULK_MAX + 1)
+  if (!ids || ids.length === 0 || ids.length > BULK_MAX) return no(400, 'empty_update')
+  const action = b.action
+  let body: Record<string, unknown> | null = null
+  if (action === 'on') body = { is_active: true, auto_reply_enabled: true }
+  else if (action === 'off') body = { is_active: false, auto_reply_enabled: false }
+  else if (action === 'update') {
+    const patch = (b.patch && typeof b.patch === 'object' ? b.patch : {}) as Record<string, unknown>
+    body = {}
+    for (const k of BULK_PATCH_KEYS) if (k in patch) body[k] = patch[k]
+    if (Object.keys(body).length === 0) return no(400, 'empty_update')
+  } else if (action !== 'delete') return no(400, 'empty_update')
+
+  const result: BulkAgentResult = { done: [], skipped: [] }
+  for (const id of ids) {
+    const r = action === 'delete' ? await deleteAgent(db, accountId, id) : await updateAgent(db, accountId, id, body)
+    if (r.ok) result.done.push(id)
+    else result.skipped.push({ id, code: r.code })
+  }
+  return ok(result)
+}
+
 /** Replace the library sources an agent is linked to (used when its knowledge_mode is 'selected'). */
 export async function setAgentKnowledge(db: SupabaseClient, accountId: string, id: string, sourceIdsInput: unknown): Promise<Result<{ source_ids: string[] }>> {
   const sourceIds = parseIdList(sourceIdsInput)

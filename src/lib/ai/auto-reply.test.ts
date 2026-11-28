@@ -358,6 +358,30 @@ describe('dispatchInboundToAiReply, eligibility gates', () => {
     )
   })
 
+  it('makes the last allowed reply a goodbye, sends it, then hands the chat to a person', async () => {
+    h.state.conv = { assigned_agent_id: null, ai_autoreply_disabled: false, ai_reply_count: 2 }
+    await dispatchInboundToAiReply(ARGS)
+    const systemPrompt = h.generateReply.mock.calls[0][0].systemPrompt as string
+    expect(systemPrompt).toContain('This is your last message')
+    expect(h.engineSendText).toHaveBeenCalledWith(expect.objectContaining({ text: 'Hello!' }))
+    expect(h.state.updatePayload).toMatchObject({ ai_autoreply_disabled: true })
+    expect(h.logAiReply).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ outcome: 'handoff', handoffReason: 'reply_cap' }),
+    )
+  })
+
+  it('never caps, and never says goodbye, when the agent has no reply limit', async () => {
+    h.loadAgentConfig.mockResolvedValue(aiConfig({ autoReplyMaxPerConversation: null }))
+    h.state.conv = { assigned_agent_id: null, ai_autoreply_disabled: false, ai_reply_count: 500 }
+    await dispatchInboundToAiReply(ARGS)
+    const systemPrompt = h.generateReply.mock.calls[0][0].systemPrompt as string
+    expect(systemPrompt).not.toContain('This is your last message')
+    expect(h.state.rpcCalls[0]).toEqual({ name: 'claim_ai_reply_slot', args: { conversation_id: 'conv-1', max_replies: 2147483647 } })
+    expect(h.engineSendText).toHaveBeenCalled()
+    expect(h.logAiReply).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ outcome: 'handoff' }))
+  })
+
   it('skips when there is nothing to reply to', async () => {
     h.buildConversationContext.mockResolvedValue([])
     await dispatchInboundToAiReply(ARGS)

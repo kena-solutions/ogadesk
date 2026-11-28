@@ -24,7 +24,8 @@ export interface AiConfig {
   autoReplyEnabled: boolean
   /** 'fallback' (default) = stay silent when a flow/automation already replied. */
   replyMode?: 'fallback' | 'always'
-  autoReplyMaxPerConversation: number
+  /** Replies the AI may send per conversation; null = no limit. */
+  autoReplyMaxPerConversation: number | null
   /** Where auto-reply hands a conversation off when the model bails: an
    *  agent's `auth.users.id`, or null to leave it unassigned (drop into
    *  the shared queue). */

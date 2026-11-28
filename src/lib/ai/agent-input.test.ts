@@ -11,8 +11,8 @@ describe('parseAgentInput', () => {
         is_active: true,
         model: null,
         system_prompt: null,
-        auto_reply_enabled: false,
-        auto_reply_max_per_conversation: 3,
+        auto_reply_enabled: true,
+        auto_reply_max_per_conversation: null,
         handoff_agent_id: null,
         channels: ['whatsapp', 'web_chat'],
         priority: 0,
@@ -27,6 +27,24 @@ describe('parseAgentInput', () => {
     })
   })
 
+  it('has no reply limit unless a number is given, and an agent that is on auto-replies', () => {
+    const limit = (v: unknown) => {
+      const out = parseAgentInput({ auto_reply_max_per_conversation: v }, { partial: true })
+      return 'data' in out ? out.data.auto_reply_max_per_conversation : 'error'
+    }
+    expect(limit(null)).toBeNull()
+    expect(limit('')).toBeNull()
+    expect(limit(0)).toBe(1)
+    expect(limit(7.9)).toBe(7)
+    const make = (b: object) => {
+      const out = parseAgentInput({ name: 'A', ...b }, { partial: false })
+      return 'data' in out ? out.data.auto_reply_enabled : 'error'
+    }
+    expect(make({})).toBe(true)
+    expect(make({ is_active: false })).toBe(false)
+    expect(make({ auto_reply_enabled: false })).toBe(false)
+  })
+
   it('keeps only the fields sent on update', () => {
     expect(parseAgentInput({ priority: 7, channels: ['web_chat', 'fax'] }, { partial: true })).toEqual({
       data: { priority: 7, channels: ['web_chat'] },
@@ -34,8 +52,8 @@ describe('parseAgentInput', () => {
   })
 
   it('clamps numbers and rejects bad values', () => {
-    const out = parseAgentInput({ auto_reply_max_per_conversation: 99, priority: -500 }, { partial: true })
-    expect(out).toEqual({ data: { auto_reply_max_per_conversation: 20, priority: -100 } })
+    const out = parseAgentInput({ auto_reply_max_per_conversation: 999, priority: -500 }, { partial: true })
+    expect(out).toEqual({ data: { auto_reply_max_per_conversation: 100, priority: -100 } })
     expect(parseAgentInput({ knowledge_mode: 'some' }, { partial: true })).toEqual({ error: 'knowledge_mode_invalid' })
     expect(parseAgentInput({ name: 'x'.repeat(81) }, { partial: true })).toEqual({ error: 'name_too_long' })
     expect(parseAgentInput({ name: '   ' }, { partial: true })).toEqual({ error: 'name_required' })

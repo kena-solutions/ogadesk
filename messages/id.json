@@ -2670,7 +2670,8 @@
       "webChat": "Obrolan situs web",
       "wholeLibrary": "Seluruh pustaka",
       "sources": "{count, plural, =0 {Tanpa pengetahuan} other {# sumber}}",
-      "test": "Uji"
+      "test": "Uji",
+      "selectAll": "Pilih semua"
     },
     "editor": {
       "nameRequired": "Beri nama agen.",
@@ -2747,7 +2748,9 @@
         "always": "Selalu"
       },
       "handoffRotation": "{count, plural, =1 {Ke orang ini saat online} other {Bergiliran ke yang sedang online ({count})}}",
-      "useWhen": "Gunakan agen ini saat…"
+      "useWhen": "Gunakan agen ini saat…",
+      "repliesTitle": "Balasan",
+      "maxRepliesUnlimited": "Tanpa batas"
     },
     "tools": {
       "title": "Integrasi yang boleh dipakai agen ini",
@@ -3008,6 +3011,25 @@
         "now_handoff": "Kini meneruskan",
         "now_answers": "Kini menjawab"
       }
+    },
+    "bulk": {
+      "selected": "{count} dipilih",
+      "turnOn": "Aktifkan",
+      "turnOff": "Nonaktifkan",
+      "editSettings": "Ubah pengaturan",
+      "delete": "Hapus",
+      "clear": "Batal pilih",
+      "confirmDelete": "Hapus {count} agen? Tindakan ini tidak bisa dibatalkan.",
+      "done": "{count} agen diperbarui",
+      "defaultKept": "Agen default dipertahankan: tidak bisa dihapus.",
+      "someFailed": "{count} agen gagal diperbarui.",
+      "failed": "Gagal memperbarui agen.",
+      "dialogTitle": "Ubah {count} agen",
+      "dialogHint": "Hanya yang Anda ubah yang diterapkan.",
+      "channels": "Saluran",
+      "keep": "Biarkan",
+      "cancel": "Batal",
+      "apply": "Terapkan"
     }
   },
   "Settings": {

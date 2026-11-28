@@ -13,7 +13,8 @@ export interface AgentWrite {
   model?: string | null
   system_prompt?: string | null
   auto_reply_enabled?: boolean
-  auto_reply_max_per_conversation?: number
+  /** null = unlimited. */
+  auto_reply_max_per_conversation?: number | null
   handoff_agent_id?: string | null
   channels?: AgentChannel[]
   priority?: number
@@ -43,7 +44,6 @@ export const MAX_HANDOFF_MEMBERS = 20
 export const MAX_ROUTING_TAGS = 20
 export const MAX_ROUTING_KEYWORDS = 20
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
-const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
 
 /** Clean a routing body: known parts only, bounded; null when it holds no rule at all. */
 export function parseRouting(input: unknown): AgentRouting | null {
@@ -55,16 +55,6 @@ export function parseRouting(input: unknown): AgentRouting | null {
   const keywords = Array.isArray(b.keywords) ? b.keywords : typeof b.keywords === 'string' ? b.keywords.split(/[\n,]/) : []
   const kw = keywords.filter((k): k is string => typeof k === 'string').map((k) => k.trim().slice(0, 60)).filter(Boolean)
   if (kw.length > 0) out.keywords = Array.from(new Set(kw)).slice(0, MAX_ROUTING_KEYWORDS)
-  const h = b.hours && typeof b.hours === 'object' ? (b.hours as Record<string, unknown>) : null
-  if (h && h.enabled === true) {
-    const days = Array.isArray(h.days) ? h.days.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6) : [1, 2, 3, 4, 5]
-    out.hours = {
-      enabled: true,
-      days: Array.from(new Set(days)),
-      from: typeof h.from === 'string' && HHMM.test(h.from) ? h.from : '09:00',
-      to: typeof h.to === 'string' && HHMM.test(h.to) ? h.to : '17:00',
-    }
-  }
   return Object.keys(out).length > 0 ? out : null
 }
 export const AGENT_NAME_MAX = 80
@@ -101,10 +91,15 @@ export function parseAgentInput(
     if (prompt && prompt.length > AGENT_PROMPT_MAX) return { error: 'prompt_too_long' }
     out.system_prompt = prompt
   }
-  if (!partial || has('auto_reply_enabled')) out.auto_reply_enabled = b.auto_reply_enabled === true
+  // One switch: an agent that is on answers by itself, so a new agent's auto-reply follows is_active unless the
+  // caller (the public API) says otherwise.
+  if (has('auto_reply_enabled')) out.auto_reply_enabled = b.auto_reply_enabled === true
+  else if (!partial) out.auto_reply_enabled = out.is_active !== false
+  // No limit unless a number is given (1-100).
   if (!partial || has('auto_reply_max_per_conversation')) {
-    const n = Number(b.auto_reply_max_per_conversation)
-    out.auto_reply_max_per_conversation = Number.isFinite(n) ? Math.min(20, Math.max(1, Math.floor(n))) : 3
+    const raw = b.auto_reply_max_per_conversation
+    const n = raw === null || raw === '' || raw === undefined ? NaN : Number(raw)
+    out.auto_reply_max_per_conversation = Number.isFinite(n) ? Math.min(100, Math.max(1, Math.floor(n))) : null
   }
   if (!partial || has('handoff_agent_id')) out.handoff_agent_id = optionalText(b.handoff_agent_id)
   if (!partial || has('channels')) {

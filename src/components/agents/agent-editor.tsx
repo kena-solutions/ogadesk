@@ -40,10 +40,10 @@ interface Form {
   system_prompt: string;
   auto_reply_enabled: boolean;
   reply_mode: 'fallback' | 'always';
-  auto_reply_max_per_conversation: number;
+  /** null = unlimited. */
+  auto_reply_max_per_conversation: number | null;
   handoff_member_ids: string[];
   channels: AgentChannel[];
-  priority: number;
   routing: AgentRouting;
   persona_gender: string;
   persona_tone: string;
@@ -71,13 +71,11 @@ function toForm(a: AgentDto | null, preset?: AgentPreset | null): Form {
     is_active: a?.is_active ?? true,
     model: a?.model ?? '',
     system_prompt: a?.system_prompt ?? preset?.system_prompt ?? '',
-    auto_reply_enabled: a?.auto_reply_enabled ?? false,
+    auto_reply_enabled: a?.is_active ?? true,
     reply_mode: a?.reply_mode === 'always' ? 'always' : 'fallback',
-    auto_reply_max_per_conversation:
-      a?.auto_reply_max_per_conversation ?? preset?.auto_reply_max_per_conversation ?? 3,
+    auto_reply_max_per_conversation: a ? a.auto_reply_max_per_conversation : (preset?.auto_reply_max_per_conversation ?? null),
     handoff_member_ids: a?.handoff_member_ids ?? (a?.handoff_agent_id ? [a.handoff_agent_id] : []),
     channels: a?.channels ?? preset?.channels ?? ['whatsapp', 'web_chat'],
-    priority: a?.priority ?? 0,
     routing: a?.routing ?? {},
     persona_gender: a?.persona_gender ?? '',
     persona_tone: a?.persona_tone ?? '',
@@ -92,6 +90,7 @@ export function AgentEditor({
   members,
   canEdit,
   workspaceModel,
+  usesPlatform = false,
   initialTab = 'setup',
   preset,
   onBack,
@@ -104,6 +103,8 @@ export function AgentEditor({
   canEdit: boolean;
   /** The workspace model, shown as the default. */
   workspaceModel: string | null;
+  /** The workspace uses OgaDesk's own AI, so there is no model to choose. */
+  usesPlatform?: boolean;
   initialTab?: SubTab;
   /** Template to start a new agent from. */
   preset?: AgentPreset | null;
@@ -220,23 +221,25 @@ export function AgentEditor({
               <CardTitle className="text-base">{t('identity')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className={usesPlatform ? 'space-y-1.5' : 'grid gap-4 sm:grid-cols-2'}>
                 <div className="space-y-1.5">
                   <Label htmlFor="ag-name">{t('name')}</Label>
                   <Input id="ag-name" value={form.name} onChange={(e) => set('name', e.target.value)} placeholder={defaults?.name || t('namePlaceholder')} maxLength={80} disabled={disabled} />
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="ag-model">
-                    {t('model')} <span className="font-normal text-muted-foreground">{t('optional')}</span>
-                  </Label>
-                  <Input
-                    id="ag-model"
-                    value={form.model}
-                    onChange={(e) => set('model', e.target.value)}
-                    placeholder={workspaceModel ? t('modelDefault', { model: workspaceModel }) : ''}
-                    disabled={disabled}
-                  />
-                </div>
+                {!usesPlatform && (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="ag-model">
+                      {t('model')} <span className="font-normal text-muted-foreground">{t('optional')}</span>
+                    </Label>
+                    <Input
+                      id="ag-model"
+                      value={form.model}
+                      onChange={(e) => set('model', e.target.value)}
+                      placeholder={workspaceModel ? t('modelDefault', { model: workspaceModel }) : ''}
+                      disabled={disabled}
+                    />
+                  </div>
+                )}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="ag-desc">
@@ -259,11 +262,17 @@ export function AgentEditor({
                 <div>
                   <p className="text-sm font-medium text-foreground">{t('active')}</p>
                 </div>
-                <Switch checked={form.is_active} onCheckedChange={(v) => set('is_active', v)} disabled={disabled} />
+                <Switch
+                  checked={form.is_active}
+                  onCheckedChange={(v) => setForm((f) => ({ ...f, is_active: v, auto_reply_enabled: v }))}
+                  disabled={disabled}
+                />
               </div>
             </CardContent>
           </Card>
 
+          {form.is_active && (
+          <>
           <Card>
             <CardHeader>
               <CardTitle className="text-base">{t('personaTitle')}</CardTitle>
@@ -311,42 +320,20 @@ export function AgentEditor({
                 <p className="text-sm font-medium text-foreground">{t('useWhen')}</p>
                 <RoutingRules value={form.routing} onChange={(r) => set('routing', r)} disabled={disabled} />
               </div>
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <Label htmlFor="ag-priority">{t('priority')}</Label>
-                  <p className="text-xs text-muted-foreground">{t('priorityDesc')}</p>
-                </div>
-                <Input
-                  id="ag-priority"
-                  type="number"
-                  min={-100}
-                  max={100}
-                  value={form.priority}
-                  onChange={(e) => set('priority', Math.min(100, Math.max(-100, Number(e.target.value) || 0)))}
-                  className="w-20"
-                  disabled={disabled}
-                />
-              </div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle className="text-base">{t('autoReplyTitle')}</CardTitle>
+              <CardTitle className="text-base">{t('repliesTitle')}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
-                <div>
-                  <p className="text-sm font-medium text-foreground">{t('autoReply')}</p>
-                </div>
-                <Switch checked={form.auto_reply_enabled} onCheckedChange={(v) => set('auto_reply_enabled', v)} disabled={disabled} />
-              </div>
               <div className="flex items-center justify-between gap-4">
                 <Label htmlFor="ag-when">{t('replyWhen')}</Label>
                 <Select
                   value={form.reply_mode}
                   onValueChange={(v) => v && set('reply_mode', v as 'fallback' | 'always')}
-                  disabled={disabled || !form.auto_reply_enabled}
+                  disabled={disabled}
                 >
                   <SelectTrigger id="ag-when" className="min-w-56">
                     <SelectValue>{t(`replyWhenOption.${form.reply_mode}`)}</SelectValue>
@@ -365,11 +352,15 @@ export function AgentEditor({
                   id="ag-max"
                   type="number"
                   min={1}
-                  max={20}
-                  value={form.auto_reply_max_per_conversation}
-                  onChange={(e) => set('auto_reply_max_per_conversation', Math.min(20, Math.max(1, Number(e.target.value) || 1)))}
-                  className="w-20"
-                  disabled={disabled || !form.auto_reply_enabled}
+                  max={100}
+                  value={form.auto_reply_max_per_conversation ?? ''}
+                  placeholder={t('maxRepliesUnlimited')}
+                  onChange={(e) => {
+                    const n = Math.floor(Number(e.target.value));
+                    set('auto_reply_max_per_conversation', e.target.value === '' || !Number.isFinite(n) || n < 1 ? null : Math.min(100, n));
+                  }}
+                  className="w-28"
+                  disabled={disabled}
                 />
               </div>
               <div className="space-y-1.5">
@@ -391,7 +382,7 @@ export function AgentEditor({
                                   : form.handoff_member_ids.filter((id) => id !== m.user_id),
                               )
                             }
-                            disabled={disabled || !form.auto_reply_enabled}
+                            disabled={disabled}
                           />
                           <span className="truncate text-foreground">{memberLabel(m)}</span>
                         </label>
@@ -405,6 +396,8 @@ export function AgentEditor({
               </div>
             </CardContent>
           </Card>
+          </>
+          )}
 
           {canEdit && (
             <div className="flex justify-end">
