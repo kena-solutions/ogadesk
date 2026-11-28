@@ -34,6 +34,8 @@ export const featureUseCases = {
   'action.createDeal': ['sales'],
   'action.createTicket': ['support'],
   'action.sendTemplate': ['marketing', 'sales'],
+  'action.aiTools': NON_DEV, // AI agents tagging, ticketing and creating deals in chats
+  'action.aiFollowups': NON_DEV, // AI agents nudging quiet customers
 
   // Settings / onboarding
   'card.developerChecklist': ['developer'],

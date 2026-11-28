@@ -3618,7 +3618,18 @@
       "safetyHint": "Dans les brouillons, les actions ne sont jamais exécutées : l’IA les suggère seulement. Dans le bac à sable, les outils de lecture s’exécutent et les actions sont seulement décrites.",
       "save": "Enregistrer",
       "saved": "Enregistré",
-      "saveFailed": "Enregistrement impossible. Veuillez réessayer."
+      "saveFailed": "Enregistrement impossible. Veuillez réessayer.",
+      "actionsTitle": "Ce qu’il peut faire dans une discussion",
+      "actionsDescription": "Tout est activé par défaut. Désactivez ce que cet agent ne doit pas faire.",
+      "action": {
+        "tag_contact": "Étiqueter le client",
+        "save_contact_details": "Enregistrer son nom, e-mail ou entreprise",
+        "create_ticket": "Ouvrir un ticket",
+        "create_deal": "Créer une affaire"
+      },
+      "asksTeammate": "Un collègue l’approuve d’abord.",
+      "anyTag": "Peut utiliser n’importe lequel de vos tags. Choisissez-en pour limiter.",
+      "onlyTags": "Seulement ces tags :"
     },
     "library": {
       "addSource": "Ajouter une source",

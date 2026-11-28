@@ -3618,7 +3618,18 @@
       "safetyHint": "초안에서는 작업이 실행되지 않고 AI가 제안만 합니다. 플레이그라운드에서는 조회 도구가 실행되고 작업은 설명만 됩니다.",
       "save": "저장",
       "saved": "저장됨",
-      "saveFailed": "저장하지 못했습니다. 다시 시도하세요."
+      "saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
+      "actionsTitle": "채팅에서 할 수 있는 일",
+      "actionsDescription": "기본적으로 모두 켜져 있습니다. 이 에이전트가 하지 않았으면 하는 것은 끄세요.",
+      "action": {
+        "tag_contact": "고객에게 태그 달기",
+        "save_contact_details": "이름, 이메일, 회사 저장",
+        "create_ticket": "티켓 열기",
+        "create_deal": "거래 만들기"
+      },
+      "asksTeammate": "팀원이 먼저 승인합니다.",
+      "anyTag": "모든 태그를 사용할 수 있습니다. 일부를 선택해 제한하세요.",
+      "onlyTags": "다음 태그만:"
     },
     "library": {
       "addSource": "출처 추가",

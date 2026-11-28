@@ -103,7 +103,7 @@ export async function POST(request: Request) {
     // Read tools really run; actions are only described ("would run"). The calls are returned so the tester sees them.
     const toolCalls: { name: string; arguments: Record<string, unknown>; result: string; isError: boolean }[] = []
     const runtime = await loadToolRuntime(supabaseAdmin(), {
-      accountId, conversationId: null, agentId: config.agentId ?? null, mode: 'playground', allowedIntegrations: config.toolIntegrations ?? null,
+      accountId, conversationId: null, agentId: config.agentId ?? null, mode: 'playground', allowedIntegrations: config.toolIntegrations ?? null, actions: config.actions ?? null,
     })
     const tools = runtime && {
       ...runtime,

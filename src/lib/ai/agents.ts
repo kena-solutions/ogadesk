@@ -7,6 +7,7 @@
 // ============================================================
 
 import { isWithinHours, type ChatHours } from '@/lib/hours'
+import type { AgentActions } from './tools/crm-actions'
 
 export type AgentChannel = 'whatsapp' | 'web_chat'
 export type KnowledgeMode = 'all' | 'selected'
@@ -25,6 +26,8 @@ export interface AiAgentRow {
   auto_reply_max_per_conversation: number | null
   /** Tokens the agent may use per month; null = no limit. */
   monthly_token_cap?: number | null
+  /** Built-in CRM actions; null = all on (see tools/crm.ts). */
+  actions?: AgentActions | null
   handoff_agent_id: string | null
   channels: string[] | null
   priority: number
@@ -44,7 +47,7 @@ export interface AiAgentRow {
 }
 
 export const AGENT_COLUMNS =
-  'id, name, is_active, is_default, model, system_prompt, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, channels, priority, knowledge_mode, reply_mode, routing, created_at, persona_gender, persona_tone, persona_behaviour, persona_avoid, persona_never, tool_integrations, monthly_token_cap'
+  'id, name, is_active, is_default, model, system_prompt, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, channels, priority, knowledge_mode, reply_mode, routing, created_at, persona_gender, persona_tone, persona_behaviour, persona_avoid, persona_never, tool_integrations, monthly_token_cap, actions'
 
 export const AGENT_CHANNELS: readonly AgentChannel[] = ['whatsapp', 'web_chat']
 

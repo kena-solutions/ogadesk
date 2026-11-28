@@ -110,15 +110,26 @@ export async function runGeneration(db: SupabaseClient, args: RunArgs, deps: Run
   const { config, accountId, mode } = args
   const loop = newLoopState()
   if (config.source !== 'platform') {
-    const out = args.tools?.specs.length
-      ? await (async () => {
-          const r = await runToolLoop((turns, noTools) => deps.callTools(config.provider as AiAdapter, {
-            apiKey: config.apiKey, model: config.model, baseUrl: config.baseUrl, timeoutMs: aiRequestTimeoutMs(), systemPrompt: args.systemPrompt,
-            messages: args.messages, turns, tools: args.tools!.specs, noTools,
-          }), args.tools!, loop)
-          return parseGeneration(r.text, r.usage)
-        })()
-      : await generateReply({ config, systemPrompt: args.systemPrompt, messages: args.messages })
+    const plain = () => generateReply({ config, systemPrompt: args.systemPrompt, messages: args.messages })
+    let out: Awaited<ReturnType<typeof plain>>
+    const tools = args.tools
+    if (tools?.specs.length) {
+      try {
+        const r = await runToolLoop((turns, noTools) => deps.callTools(config.provider as AiAdapter, {
+          apiKey: config.apiKey, model: config.model, baseUrl: config.baseUrl, timeoutMs: aiRequestTimeoutMs(), systemPrompt: args.systemPrompt,
+          messages: args.messages, turns, tools: tools.specs, noTools,
+        }), tools, loop)
+        out = parseGeneration(r.text, r.usage)
+      } catch (e) {
+        // Every agent now has built-in actions, so a provider that can't do tool calls must not stop replies: when the
+        // tool-enabled call failed before anything ran, answer without tools instead.
+        if (loop.executed > 0 || loop.pendingApproval) throw e
+        console.warn('[ai run] tool-enabled call failed, answering without tools:', e instanceof Error ? e.message : e)
+        out = await plain()
+      }
+    } else {
+      out = await plain()
+    }
     void deps.log(db, { accountId, conversationId: args.conversationId, mode, provider: config.provider, model: config.model, usage: out.usage, agentId: args.agentId ?? null })
     return { ...out, source: 'own', instanceId: null, attempts: [], pendingApproval: loop.pendingApproval, toolsExecuted: loop.executed }
   }

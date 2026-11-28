@@ -4,6 +4,7 @@
 // checked by the route (it needs the DB).
 // ============================================================
 
+import { parseActions, type AgentActions } from './tools/crm-actions'
 import { normalizeChannels, type AgentRouting, type AgentChannel, type KnowledgeMode, type ReplyMode } from './agents'
 
 export interface AgentWrite {
@@ -20,6 +21,8 @@ export interface AgentWrite {
   priority?: number
   /** Tokens per month; null = no limit. */
   monthly_token_cap?: number | null
+  /** Built-in CRM actions; null = all on. */
+  actions?: AgentActions | null
   knowledge_mode?: KnowledgeMode
   reply_mode?: ReplyMode
   routing?: AgentRouting | null
@@ -107,6 +110,7 @@ export function parseAgentInput(
   if (!partial || has('channels')) {
     out.channels = has('channels') ? normalizeChannels(b.channels) : ['whatsapp', 'web_chat']
   }
+  if (has('actions')) out.actions = parseActions(b.actions)
   if (has('monthly_token_cap')) {
     const raw = b.monthly_token_cap
     const n = raw === null || raw === '' || raw === undefined ? NaN : Number(raw)

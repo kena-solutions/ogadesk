@@ -57,6 +57,16 @@ describe('parseAgentInput', () => {
     expect(parseAgentInput({ name: 'x' }, { partial: true })).toEqual({ data: { name: 'x' } })
   })
 
+  it('reads the actions setting: null means all on, unknown actions are dropped', () => {
+    const actions = (v: unknown) => {
+      const out = parseAgentInput({ actions: v }, { partial: true })
+      return 'data' in out ? out.data.actions : 'error'
+    }
+    expect(actions(null)).toBeNull()
+    expect(actions({ create_deal: { enabled: false }, hack: { enabled: true } })).toEqual({ create_deal: { enabled: false } })
+    expect(parseAgentInput({ name: 'x' }, { partial: true })).toEqual({ data: { name: 'x' } })
+  })
+
   it('keeps only the fields sent on update', () => {
     expect(parseAgentInput({ priority: 7, channels: ['web_chat', 'fax'] }, { partial: true })).toEqual({
       data: { priority: 7, channels: ['web_chat'] },

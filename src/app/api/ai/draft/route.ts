@@ -123,7 +123,7 @@ export async function POST(request: Request) {
     // Usage is logged inside, through the service role (the log has no `authenticated` INSERT policy).
     // Drafts may look things up with read tools; actions are never run from a draft (only suggested).
     const tools = await loadToolRuntime(supabaseAdmin(), {
-      accountId, conversationId, agentId: config.agentId ?? null, mode: 'draft', allowedIntegrations: config.toolIntegrations ?? null,
+      accountId, conversationId, agentId: config.agentId ?? null, mode: 'draft', allowedIntegrations: config.toolIntegrations ?? null, actions: config.actions ?? null,
     })
     const { text, toolsExecuted } = await runGeneration(supabaseAdmin(), {
       config, systemPrompt, messages, accountId, conversationId, mode: 'draft', agentId: config.agentId ?? null, tools,

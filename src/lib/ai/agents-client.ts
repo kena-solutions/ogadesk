@@ -3,6 +3,7 @@
 // (agent picker, message badges) doesn't refetch on every thread switch.
 // ============================================================
 
+import type { AgentActions } from './tools/crm-actions';
 import type { AgentChannel, AgentRouting, KnowledgeMode, ReplyMode } from './agents'
 
 export interface AgentDto {
@@ -18,6 +19,8 @@ export interface AgentDto {
   auto_reply_max_per_conversation: number | null
   /** Tokens per month; null = no limit. */
   monthly_token_cap?: number | null
+  /** Built-in CRM actions; null = all on. */
+  actions?: AgentActions | null
   handoff_agent_id: string | null
   /** Humans handoffs rotate across, in order. */
   handoff_member_ids?: string[]

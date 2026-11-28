@@ -3618,7 +3618,18 @@
       "safetyHint": "In drafts, actions are never run; the AI only suggests them. In the playground, read tools run and actions are only described.",
       "save": "Save",
       "saved": "Saved",
-      "saveFailed": "Could not save. Please try again."
+      "saveFailed": "Could not save. Please try again.",
+      "actionsTitle": "What it can do in a chat",
+      "actionsDescription": "All on by default. Turn off anything you don’t want this agent to do.",
+      "action": {
+        "tag_contact": "Tag the customer",
+        "save_contact_details": "Save their name, email or company",
+        "create_ticket": "Open a ticket",
+        "create_deal": "Create a deal"
+      },
+      "asksTeammate": "A teammate approves it first.",
+      "anyTag": "Can use any of your tags. Pick some to limit it.",
+      "onlyTags": "Only these tags:"
     },
     "library": {
       "addSource": "Add source",

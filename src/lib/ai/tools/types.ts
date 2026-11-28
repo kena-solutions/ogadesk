@@ -36,6 +36,8 @@ export interface ToolOutcome {
   content: string
   isError?: boolean
   pendingApproval?: boolean
+  /** A built-in CRM action (tag, ticket, ...): changes data but isn't a source of facts for the reply. */
+  internal?: boolean
 }
 
 export interface ToolRuntime {

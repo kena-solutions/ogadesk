@@ -2772,7 +2772,18 @@
       "safetyHint": "Di draf, tindakan tidak pernah dijalankan; AI hanya menyarankannya. Di playground, alat baca berjalan dan tindakan hanya dijelaskan.",
       "save": "Simpan",
       "saved": "Tersimpan",
-      "saveFailed": "Gagal menyimpan. Silakan coba lagi."
+      "saveFailed": "Gagal menyimpan. Silakan coba lagi.",
+      "actionsTitle": "Yang bisa dilakukan di obrolan",
+      "actionsDescription": "Semua aktif secara default. Matikan yang tidak ingin dilakukan agen ini.",
+      "action": {
+        "tag_contact": "Beri tag pada pelanggan",
+        "save_contact_details": "Simpan nama, email, atau perusahaan",
+        "create_ticket": "Buka tiket",
+        "create_deal": "Buat kesepakatan"
+      },
+      "asksTeammate": "Rekan tim menyetujui dulu.",
+      "anyTag": "Boleh memakai tag apa saja. Pilih beberapa untuk membatasi.",
+      "onlyTags": "Hanya tag ini:"
     },
     "library": {
       "addSource": "Tambah sumber",

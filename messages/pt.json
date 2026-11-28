@@ -3618,7 +3618,18 @@
       "safetyHint": "Em rascunhos, ações nunca são executadas; a IA apenas as sugere. No ambiente de testes, ferramentas de leitura rodam e ações são apenas descritas.",
       "save": "Salvar",
       "saved": "Salvo",
-      "saveFailed": "Não foi possível salvar. Tente novamente."
+      "saveFailed": "Não foi possível salvar. Tente novamente.",
+      "actionsTitle": "O que pode fazer em um chat",
+      "actionsDescription": "Tudo ativado por padrão. Desative o que você não quer que este agente faça.",
+      "action": {
+        "tag_contact": "Etiquetar o cliente",
+        "save_contact_details": "Salvar nome, e-mail ou empresa",
+        "create_ticket": "Abrir um ticket",
+        "create_deal": "Criar um negócio"
+      },
+      "asksTeammate": "Um colega aprova antes.",
+      "anyTag": "Pode usar qualquer uma das suas etiquetas. Escolha algumas para limitar.",
+      "onlyTags": "Somente estas etiquetas:"
     },
     "library": {
       "addSource": "Adicionar fonte",

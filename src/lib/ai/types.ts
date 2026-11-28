@@ -6,6 +6,8 @@
 // whether the account is on OpenAI or Anthropic.
 // ============================================================
 
+import type { AgentActions } from './tools/crm-actions'
+
 export type AiProvider = 'openai' | 'anthropic' | 'openai_compatible'
 
 /**
@@ -28,6 +30,8 @@ export interface AiConfig {
   autoReplyMaxPerConversation: number | null
   /** Tokens the agent may use per month; null/absent = no limit. */
   monthlyTokenCap?: number | null
+  /** Built-in CRM actions the agent may take; null/absent = all on. */
+  actions?: AgentActions | null
   /** Where auto-reply hands a conversation off when the model bails: an
    *  agent's `auth.users.id`, or null to leave it unassigned (drop into
    *  the shared queue). */

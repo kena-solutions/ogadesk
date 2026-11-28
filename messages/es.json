@@ -3618,7 +3618,18 @@
       "safetyHint": "En los borradores, las acciones nunca se ejecutan; la IA solo las sugiere. En el área de pruebas, las herramientas de lectura se ejecutan y las acciones solo se describen.",
       "save": "Guardar",
       "saved": "Guardado",
-      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "actionsTitle": "Qué puede hacer en un chat",
+      "actionsDescription": "Todo activado por defecto. Desactiva lo que no quieras que haga este agente.",
+      "action": {
+        "tag_contact": "Etiquetar al cliente",
+        "save_contact_details": "Guardar su nombre, correo o empresa",
+        "create_ticket": "Abrir un ticket",
+        "create_deal": "Crear un trato"
+      },
+      "asksTeammate": "Un compañero lo aprueba antes.",
+      "anyTag": "Puede usar cualquiera de tus etiquetas. Elige algunas para limitarlo.",
+      "onlyTags": "Solo estas etiquetas:"
     },
     "library": {
       "addSource": "Añadir fuente",

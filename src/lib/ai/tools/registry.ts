@@ -8,6 +8,7 @@ import { runPaystackTool } from './executors/paystack'
 import { runCalendarTool } from './executors/google-calendar'
 import type { ToolCall, ToolOutcome, ToolRuntime, ToolSpec } from './types'
 import { capOutput } from './types'
+import { loadCrmRuntime, type AgentActions } from './crm'
 
 // Which tools the AI may use for one reply, and how a call is executed and recorded.
 //   - plan feature `ai_tools` must be on (else no tools at all)
@@ -46,6 +47,8 @@ export interface ToolContext {
   mode: ToolMode
   /** ai_agents.tool_integrations: null = all integrations. */
   allowedIntegrations?: string[] | null
+  /** ai_agents.actions: the built-in CRM actions (null = all on). */
+  actions?: AgentActions | null
 }
 
 export const APPROVAL_TTL_MS = 24 * 3_600_000
@@ -133,10 +136,27 @@ async function markIntegration(db: SupabaseClient, id: string, ok: boolean, erro
 }
 
 /**
- * The tools available for one reply, or null when there are none (plan without ai_tools, nothing connected, agent not
- * allowed). `db` must be the service-role client (secrets are not readable otherwise).
+ * The tools available for one reply, or null when there are none: the business's connected integrations (plan feature
+ * `ai_tools`) plus the built-in CRM actions (tag, contact details, ticket, deal). `db` must be the service-role client
+ * (secrets are not readable otherwise).
  */
 export async function loadToolRuntime(db: SupabaseClient, ctx: ToolContext, deps: { fetch?: typeof fetch; now?: () => number } = {}): Promise<ToolRuntime | null> {
+  const [integrations, crm] = await Promise.all([
+    loadIntegrationRuntime(db, ctx, deps),
+    loadCrmRuntime(db, { accountId: ctx.accountId, conversationId: ctx.conversationId, agentId: ctx.agentId, mode: ctx.mode, actions: ctx.actions }, { now: deps.now }),
+  ])
+  if (!crm) return integrations
+  if (!integrations) return crm
+  const crmNames = new Set(crm.specs.map((s) => s.name))
+  return {
+    specs: [...integrations.specs, ...crm.specs],
+    execute: (call) => (crmNames.has(call.name) ? crm.execute(call) : integrations.execute(call)),
+    maxRounds: Math.max(integrations.maxRounds ?? 4, crm.maxRounds ?? 4),
+  }
+}
+
+/** Tools from the business's connected integrations, or null when there are none (plan without ai_tools, nothing connected, agent not allowed). */
+async function loadIntegrationRuntime(db: SupabaseClient, ctx: ToolContext, deps: { fetch?: typeof fetch; now?: () => number } = {}): Promise<ToolRuntime | null> {
   try {
     const ent = await getEntitlements(db, ctx.accountId)
     if (ent.features.ai_tools !== true) return null

@@ -157,6 +157,7 @@ export async function loadAgentConfig(
     replyMode: agent.reply_mode === 'always' ? 'always' : 'fallback',
     autoReplyMaxPerConversation: agent.auto_reply_max_per_conversation,
     monthlyTokenCap: agent.monthly_token_cap ?? null,
+    actions: agent.actions ?? null,
     handoffAgentId: agent.handoff_agent_id,
     agentId: agent.id,
     agentName: agent.name,

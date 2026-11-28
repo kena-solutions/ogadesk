@@ -2772,7 +2772,18 @@
       "safetyHint": "Kwenye rasimu, vitendo haviendeshwi kamwe; AI inavipendekeza tu. Kwenye uwanja wa majaribio, zana za kusoma zinaendeshwa na vitendo vinaelezwa tu.",
       "save": "Hifadhi",
       "saved": "Imehifadhiwa",
-      "saveFailed": "Imeshindwa kuhifadhi. Tafadhali jaribu tena."
+      "saveFailed": "Imeshindwa kuhifadhi. Tafadhali jaribu tena.",
+      "actionsTitle": "Anachoweza kufanya kwenye gumzo",
+      "actionsDescription": "Yote yamewashwa kwa chaguo-msingi. Zima usichotaka wakala huyu afanye.",
+      "action": {
+        "tag_contact": "Weka tagi kwa mteja",
+        "save_contact_details": "Hifadhi jina, barua pepe au kampuni",
+        "create_ticket": "Fungua tiketi",
+        "create_deal": "Unda mpango wa mauzo"
+      },
+      "asksTeammate": "Mwenzako huidhinisha kwanza.",
+      "anyTag": "Anaweza kutumia tagi yoyote. Chagua baadhi kuweka kikomo.",
+      "onlyTags": "Tagi hizi pekee:"
     },
     "library": {
       "addSource": "Ongeza chanzo",

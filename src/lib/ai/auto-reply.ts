@@ -182,7 +182,7 @@ export async function dispatchInboundToAiReply(
 
     // The business's connected tools (plan feature `ai_tools`, the agent's allowed integrations). null = none.
     const tools = await loadToolRuntime(db, {
-      accountId, conversationId, agentId: config.agentId ?? null, mode: 'auto_reply', allowedIntegrations: config.toolIntegrations ?? null,
+      accountId, conversationId, agentId: config.agentId ?? null, mode: 'auto_reply', allowedIntegrations: config.toolIntegrations ?? null, actions: config.actions ?? null,
     })
 
     // One entry point: the business's own key, or the platform's provider chain with failover and plan credits.

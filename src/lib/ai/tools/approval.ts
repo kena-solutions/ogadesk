@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { capOutput } from './types'
 import { executeIntegrationTool, redact, type IntegrationRow, type ToolRow } from './registry'
+import { CRM_ACTION_IDS, runCrmAction, type CrmActionId } from './crm'
 
 // A teammate approves or rejects an action the AI asked for (ai_tool_calls.status = 'pending_approval').
 //   approve: claim the row (only one teammate wins), run the action as the teammate ('manual'), store the result
@@ -26,6 +27,8 @@ interface PendingRow {
   integration_id: string | null
   tool_name: string
   conversation_id: string | null
+  /** Set for a built-in CRM action (ticket, deal); null for an integration tool. */
+  builtin: string | null
 }
 
 export async function decideToolCall(
@@ -36,7 +39,7 @@ export async function decideToolCall(
   const now = deps.now ?? Date.now
   const { data: call } = await db
     .from('ai_tool_calls')
-    .select('id, status, expires_at, arguments, tool_id, integration_id, tool_name, conversation_id')
+    .select('id, status, expires_at, arguments, tool_id, integration_id, tool_name, conversation_id, builtin')
     .eq('id', args.callId)
     .eq('account_id', args.accountId)
     .maybeSingle<PendingRow>()
@@ -63,6 +66,17 @@ export async function decideToolCall(
   const fail = async (msg: string) => {
     await db.from('ai_tool_calls').update({ status: 'error', error: msg.slice(0, 300), arguments: safeArgs }).eq('id', call.id)
     return { status: 'error' as const, result: msg, toolName: call.tool_name, conversationId: call.conversation_id }
+  }
+  if (call.builtin) {
+    if (!(CRM_ACTION_IDS as readonly string[]).includes(call.builtin)) return fail('The action no longer exists.')
+    const started = now()
+    const out = await runCrmAction(db, { accountId: args.accountId, conversationId: call.conversation_id, id: call.builtin as CrmActionId, args: call.arguments ?? {} })
+    const text = capOutput(out.text)
+    await db
+      .from('ai_tool_calls')
+      .update({ status: out.isError ? 'error' : 'approved', result: text.slice(0, 2000), error: out.isError ? text.slice(0, 300) : null, duration_ms: now() - started, arguments: safeArgs })
+      .eq('id', call.id)
+    return { status: out.isError ? 'error' : 'approved', result: text, toolName: call.tool_name, conversationId: call.conversation_id }
   }
   if (!call.tool_id || !call.integration_id) return fail('The tool no longer exists.')
   const [{ data: integration }, { data: tool }] = await Promise.all([

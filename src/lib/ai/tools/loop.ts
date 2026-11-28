@@ -54,7 +54,8 @@ export async function runToolLoop(
         } else {
           try {
             outcome = await tools.execute(c)
-            state.executed++
+            // Built-in CRM actions are not evidence for the reply, so they don't count (the grounding check still runs).
+            if (!outcome.internal) state.executed++
           } catch (e) {
             outcome = { content: `The tool failed: ${e instanceof Error ? e.message : 'error'}`, isError: true }
           }
