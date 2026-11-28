@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ChevronDown, ClipboardList, Copy, Loader2, MessageCircle, MoreHorizontal, Plus, Upload } from "lucide-react";
+import { ChevronDown, ClipboardList, Copy, Loader2, MessageCircle, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { GatedButton } from "@/components/ui/gated-button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "@/components/dashboard/empty-state";
 import { useAuth } from "@/hooks/use-auth";
@@ -29,6 +30,8 @@ import { TEMPLATE_SLUGS } from "@/lib/forms/template-slugs";
 import { ShareDialog } from "@/components/forms/share-dialog";
 import { rowActions, type RowAction } from "@/components/forms/row-actions";
 import { FormStatsCell } from "@/components/forms/form-stats";
+import { bulkActions, type BulkAction } from "@/components/forms/bulk-actions";
+import { FormsBulkActionsMenu } from "@/components/forms/bulk-actions-menu";
 import { parseFormStats } from "@/lib/forms/stats";
 
 interface FormListRow {
@@ -65,6 +68,9 @@ export default function FormsPage() {
   // One confirmation dialog for every destructive row action.
   const [confirm, setConfirm] = useState<{ action: "archive" | "unpublish" | "delete"; form: FormListRow } | null>(null);
   const [working, setWorking] = useState(false);
+  // Multi-select: ids from either the live list or the Archived list, never both.
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkConfirm, setBulkConfirm] = useState<"archive" | "unpublish" | "delete" | null>(null);
 
   const load = useCallback(async () => {
     if (!accountId) return;
@@ -104,24 +110,6 @@ export default function FormsPage() {
     const json = (await res.json().catch(() => ({}))) as { form?: { id: string }; error?: string };
     if (!res.ok || !json.form) return toast.error(json.error ?? t("duplicateFailed"));
     router.push(`/forms/${json.form.id}`);
-  }
-
-  async function importFile(file: File | undefined) {
-    if (!file) return;
-    setWorking(true);
-    try {
-      const doc = JSON.parse(await file.text());
-      const res = await fetch("/api/forms/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(doc) });
-      const json = (await res.json().catch(() => ({}))) as { form?: { id: string }; warnings?: string[]; error?: string };
-      if (!res.ok || !json.form) return void toast.error(json.error ?? t("importFailed"));
-      toast.success(t("importOk"));
-      if ((json.warnings ?? []).length > 0) toast.warning(t("importWarnings", { count: json.warnings!.length }), { description: json.warnings!.join(" ") });
-      router.push(`/forms/${json.form.id}`);
-    } catch {
-      toast.error(t("importFailed"));
-    } finally {
-      setWorking(false);
-    }
   }
 
   async function call(url: string, init: RequestInit, okKey: string) {
@@ -170,6 +158,56 @@ export default function FormsPage() {
       case "restore":
         return void call(`/api/forms/${f.id}/restore`, { method: "POST" }, "restored");
     }
+  }
+
+  const archivedIds = useMemo(() => new Set(archivedRows.map((f) => f.id)), [archivedRows]);
+  const selectedRows = useMemo(() => [...(forms ?? []), ...archivedRows].filter((f) => selected.has(f.id)), [forms, archivedRows, selected]);
+  const selArchived = selectedRows.length > 0 && selectedRows.every((f) => archivedIds.has(f.id));
+
+  function toggle(id: string, on: boolean) {
+    setSelected((prev) => {
+      // Switching lists starts a new selection so the bar is never ambiguous.
+      const next = new Set(prev.size > 0 && archivedIds.has(id) !== archivedIds.has([...prev][0]) ? [] : prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  async function runBulk(action: BulkAction) {
+    const rows = selectedRows;
+    const json = { "Content-Type": "application/json" };
+    const jobs = rows.flatMap((f): Promise<Response>[] => {
+      switch (action) {
+        case "publish":
+          return f.status === "active" ? [] : [fetch(`/api/forms/${f.id}`, { method: "PATCH", headers: json, body: JSON.stringify({ status: "active" }) })];
+        case "unpublish":
+          return f.status !== "active" ? [] : [fetch(`/api/forms/${f.id}`, { method: "PATCH", headers: json, body: JSON.stringify({ status: "paused" }) })];
+        case "duplicate":
+          return [fetch(`/api/forms/${f.id}/duplicate`, { method: "POST" })];
+        case "archive":
+          return [fetch(`/api/forms/${f.id}`, { method: "DELETE" })];
+        case "restore":
+          return [fetch(`/api/forms/${f.id}/restore`, { method: "POST" })];
+        case "delete":
+          return [fetch(`/api/forms/${f.id}?permanent=1`, { method: "DELETE" })];
+      }
+    });
+    setWorking(true);
+    const results = await Promise.all(jobs.map((j) => j.then((r) => r.ok).catch(() => false)));
+    setWorking(false);
+    const failed = results.filter((ok) => !ok).length;
+    const done = results.length - failed;
+    if (failed > 0) toast.error(t("bulk.partial", { done, failed }));
+    else toast.success(t("bulk.done", { count: done }));
+    setSelected(new Set());
+    setBulkConfirm(null);
+    await load();
+  }
+
+  function onBulkAction(a: BulkAction) {
+    if (a === "archive" || a === "unpublish" || a === "delete") return setBulkConfirm(a);
+    void runBulk(a);
   }
 
   async function runConfirmed() {
@@ -249,14 +287,46 @@ export default function FormsPage() {
         </div>
       ) : null}
 
+      {selected.size > 0 && (
+        <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-muted/40 px-4 py-2">
+          <p className="text-sm text-foreground">{t("bulk.selectedCount", { count: selected.size })}</p>
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())} className="text-muted-foreground hover:text-foreground">
+              {t("bulk.clear")}
+            </Button>
+            {(() => {
+              const b = bulkActions({ statuses: selectedRows.map((f) => f.status), archived: selArchived, canManage, canDelete });
+              return (
+                <>
+                  <FormsBulkActionsMenu items={b.menu} disabled={working} onAction={onBulkAction} />
+                  <GatedButton variant="destructive" size="sm" canAct={b.danger.enabled} gateReason={tGate("reasons.manageForms")} disabled={working} onClick={() => onBulkAction(b.danger.action)}>
+                    <Trash2 className="size-4" />
+                    {t(selArchived ? "bulk.deleteSelected" : "bulk.archiveSelected")}
+                  </GatedButton>
+                </>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
       {forms.length === 0 ? (
         <EmptyState title={t("emptyTitle")} hint={t("emptyHint")} icon={ClipboardList} />
       ) : (
         <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          <li className="flex items-center gap-3 px-4 py-2 text-xs text-muted-foreground">
+            <Checkbox
+              aria-label={t("bulk.selectAll")}
+              checked={forms.length > 0 && forms.every((f) => selected.has(f.id))}
+              onCheckedChange={(on) => setSelected(on ? new Set(forms.map((f) => f.id)) : new Set())}
+            />
+            {t("bulk.selectAll")}
+          </li>
           {forms.map((f) => {
             const s = stats.get(f.id) ?? null;
             return (
               <li key={f.id} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50">
+                <Checkbox aria-label={f.name} checked={selected.has(f.id)} onCheckedChange={(on) => toggle(f.id, Boolean(on))} />
                 <button type="button" onClick={() => router.push(`/forms/${f.id}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
                   <span title={f.kind === "support" ? t("kindSupport") : t("kindLead")} className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
                     {f.kind === "support" ? <MessageCircle className="size-4" /> : <ClipboardList className="size-4" />}
@@ -303,6 +373,7 @@ export default function FormsPage() {
             <ul className="divide-y divide-border border-t border-border">
               {archivedRows.map((f) => (
                 <li key={f.id} className="flex items-center gap-3 px-4 py-2.5">
+                  <Checkbox aria-label={f.name} checked={selected.has(f.id)} onCheckedChange={(on) => toggle(f.id, Boolean(on))} />
                   <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{f.name}</span>
                   <RowMenu form={f} archived />
                 </li>
@@ -312,7 +383,7 @@ export default function FormsPage() {
         </div>
       )}
 
-      <NewFormDialog open={newOpen} onOpenChange={setNewOpen} onCreated={(id) => router.push(`/forms/${id}`)} onImport={(file) => { setNewOpen(false); void importFile(file); }} importDisabled={!canManage || working} />
+      <NewFormDialog open={newOpen} onOpenChange={setNewOpen} onCreated={(id) => router.push(`/forms/${id}`)} />
 
       {shareFor && (
         <ShareDialog
@@ -323,6 +394,24 @@ export default function FormsPage() {
           published={shareFor.status === "active"}
         />
       )}
+
+      <Dialog open={!!bulkConfirm} onOpenChange={(o) => !o && !working && setBulkConfirm(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{bulkConfirm ? t(`bulk.confirm.${bulkConfirm}.title`, { count: selected.size }) : ""}</DialogTitle>
+            <DialogDescription>{bulkConfirm ? t(`bulk.confirm.${bulkConfirm}.body`) : ""}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" disabled={working} onClick={() => setBulkConfirm(null)}>
+              {t("cancel")}
+            </Button>
+            <Button variant={bulkConfirm === "unpublish" ? "default" : "destructive"} disabled={working} onClick={() => bulkConfirm && void runBulk(bulkConfirm)}>
+              {working ? <Loader2 className="size-4 animate-spin" /> : null}
+              {bulkConfirm ? t(`bulk.confirm.${bulkConfirm}.cta`) : ""}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!confirm} onOpenChange={(o) => !o && !working && setConfirm(null)}>
         <DialogContent className="sm:max-w-md">
@@ -345,7 +434,7 @@ export default function FormsPage() {
   );
 }
 
-function NewFormDialog({ open, onOpenChange, onCreated, onImport, importDisabled }: { open: boolean; onOpenChange: (o: boolean) => void; onCreated: (id: string) => void; onImport: (file: File | undefined) => void; importDisabled: boolean }) {
+function NewFormDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (o: boolean) => void; onCreated: (id: string) => void }) {
   const t = useTranslations("Forms.new");
   const ts = useTranslations("Forms.templates");
   const [kind, setKind] = useState<"lead" | "support" | null>(null);
@@ -395,11 +484,6 @@ function NewFormDialog({ open, onOpenChange, onCreated, onImport, importDisabled
               <div className="text-sm font-medium">{t("supportTitle")}</div>
               <div className="mt-1 text-xs text-muted-foreground">{t("supportHint")}</div>
             </button>
-            <label className={`flex items-center justify-center gap-1.5 text-xs text-muted-foreground sm:col-span-2 ${importDisabled ? "pointer-events-none opacity-60" : "cursor-pointer hover:text-foreground"}`}>
-              <Upload className="size-3.5" />
-              {t("importFromFile")}
-              <input type="file" accept="application/json,.json" className="sr-only" disabled={importDisabled} onChange={(e) => { onImport(e.target.files?.[0]); e.target.value = ""; }} />
-            </label>
           </div>
         ) : (
           <div className="space-y-3">

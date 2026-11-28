@@ -4777,9 +4777,6 @@
           "cta": "Delete permanently"
         }
       },
-      "importOk": "Form imported as a draft",
-      "importWarnings": "{count, plural, one {# thing was} other {# things were}} skipped",
-      "importFailed": "That file could not be imported",
       "heldBanner": "{count, plural, one {# lead is waiting} other {# leads are waiting}} because you reached your plan limit. Open a form’s Results to release them, or upgrade.",
       "seePlans": "See plans",
       "import": "Import",
@@ -4798,7 +4795,38 @@
       "statsTitle": "Last {days} days",
       "leadsLabel": "leads",
       "summary": "Last 30 days: {leads} leads · {views} views",
-      "summaryConversion": "{value}% conversion"
+      "summaryConversion": "{value}% conversion",
+      "bulk": {
+        "selectedCount": "{count, plural, one {# form selected} other {# forms selected}}",
+        "clear": "Clear",
+        "selectAll": "Select all",
+        "actions": "Actions",
+        "publish": "Publish",
+        "unpublish": "Unpublish",
+        "duplicate": "Duplicate",
+        "restore": "Restore",
+        "archiveSelected": "Archive selected",
+        "deleteSelected": "Delete selected",
+        "done": "{count, plural, one {# form updated} other {# forms updated}}",
+        "partial": "{done} updated, {failed} failed",
+        "confirm": {
+          "archive": {
+            "title": "Archive {count, plural, one {# form} other {# forms}}?",
+            "body": "They stop accepting leads and leave your list. Leads already collected are kept. You can restore them from Archived.",
+            "cta": "Archive"
+          },
+          "unpublish": {
+            "title": "Unpublish {count, plural, one {# form} other {# forms}}?",
+            "body": "Visitors will see that the forms are not available until you publish them again. Leads already collected are kept.",
+            "cta": "Unpublish"
+          },
+          "delete": {
+            "title": "Delete {count, plural, one {# form} other {# forms}} permanently?",
+            "body": "This deletes the forms and all of their submissions. Contacts already created stay in Contacts. This cannot be undone.",
+            "cta": "Delete permanently"
+          }
+        }
+      }
     },
     "new": {
       "title": "New form",
@@ -4811,8 +4839,7 @@
       "nameHint": "Optionally name it first; you can rename it later.",
       "namePlaceholder": "Form name",
       "failed": "Could not create the form",
-      "back": "Back",
-      "importFromFile": "Or import a form from a file"
+      "back": "Back"
     },
     "templates": {
       "blank": {
@@ -4846,6 +4873,18 @@
       "support_chat": {
         "name": "Live chat",
         "description": "Real-time chat on your website, with an Online badge."
+      },
+      "feedback": {
+        "name": "Take feedback",
+        "description": "What worked and what to improve."
+      },
+      "waitlist": {
+        "name": "Product waitlist",
+        "description": "Name and email to join a launch list."
+      },
+      "sales": {
+        "name": "Talk to sales",
+        "description": "Company, email and what they need."
       }
     },
     "editor": {
@@ -5308,6 +5347,27 @@
       "greeting": "Chat with us",
       "chatGreeting": "Hello, how can I help you?",
       "chatOffline": "We're offline right now. Leave a message and we'll reply as soon as we can."
+    },
+    "feedback": {
+      "name": "Take feedback",
+      "description": "What worked and what to improve.",
+      "title": "Share your feedback",
+      "intro": "Tell us what is working and what is not.",
+      "thanks": "Thank you for your feedback!"
+    },
+    "waitlist": {
+      "name": "Product waitlist",
+      "description": "Name and email to join a launch list.",
+      "title": "Join the waitlist",
+      "intro": "Be the first to know when we launch.",
+      "thanks": "You are on the list! We will message you at launch."
+    },
+    "sales": {
+      "name": "Talk to sales",
+      "description": "Company, email and what they need.",
+      "title": "Talk to our sales team",
+      "intro": "Tell us about your needs and we will get back to you.",
+      "thanks": "Thanks! Our sales team will be in touch shortly."
     }
   },
   "Onboarding": {

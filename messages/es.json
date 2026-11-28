@@ -4777,9 +4777,6 @@
           "cta": "Eliminar definitivamente"
         }
       },
-      "importOk": "Formulario importado como borrador",
-      "importWarnings": "{count, plural, one {# elemento omitido} other {# elementos omitidos}}",
-      "importFailed": "No se pudo importar ese archivo",
       "heldBanner": "{count, plural, one {# lead en espera} other {# leads en espera}} porque alcanzaste el límite de tu plan. Abre los Resultados de un formulario para liberarlos, o mejora el plan.",
       "seePlans": "Ver planes",
       "import": "Importar",
@@ -4798,7 +4795,38 @@
       "statsTitle": "Últimos {days} días",
       "leadsLabel": "leads",
       "summary": "Últimos 30 días: {leads} leads · {views} visitas",
-      "summaryConversion": "{value}% de conversión"
+      "summaryConversion": "{value}% de conversión",
+      "bulk": {
+        "selectedCount": "{count, plural, one {# formulario seleccionado} other {# formularios seleccionados}}",
+        "clear": "Borrar",
+        "selectAll": "Seleccionar todo",
+        "actions": "Acciones",
+        "publish": "Publicar",
+        "unpublish": "Despublicar",
+        "duplicate": "Duplicar",
+        "restore": "Restaurar",
+        "archiveSelected": "Archivar selección",
+        "deleteSelected": "Eliminar selección",
+        "done": "{count, plural, one {# formulario actualizado} other {# formularios actualizados}}",
+        "partial": "{done} actualizados, {failed} con error",
+        "confirm": {
+          "archive": {
+            "title": "¿Archivar {count, plural, one {# formulario} other {# formularios}}?",
+            "body": "Dejan de aceptar leads y salen de tu lista. Los leads ya recogidos se conservan. Puedes restaurarlos desde Archivados.",
+            "cta": "Archivar"
+          },
+          "unpublish": {
+            "title": "¿Despublicar {count, plural, one {# formulario} other {# formularios}}?",
+            "body": "Los visitantes verán que los formularios no están disponibles hasta que los publiques de nuevo. Los leads ya recogidos se conservan.",
+            "cta": "Despublicar"
+          },
+          "delete": {
+            "title": "¿Eliminar {count, plural, one {# formulario} other {# formularios}} para siempre?",
+            "body": "Se eliminan los formularios y todos sus envíos. Los contactos ya creados siguen en Contactos. No se puede deshacer.",
+            "cta": "Eliminar para siempre"
+          }
+        }
+      }
     },
     "new": {
       "title": "Nuevo formulario",
@@ -4811,8 +4839,7 @@
       "nameHint": "Puedes ponerle nombre ahora o cambiarlo después.",
       "namePlaceholder": "Nombre del formulario",
       "failed": "No se pudo crear el formulario",
-      "back": "Atrás",
-      "importFromFile": "O importar un formulario desde un archivo"
+      "back": "Atrás"
     },
     "templates": {
       "blank": {
@@ -4846,6 +4873,18 @@
       "support_chat": {
         "name": "Chat en vivo",
         "description": "Chat en tiempo real en tu sitio web, con insignia En línea."
+      },
+      "feedback": {
+        "name": "Recoger opiniones",
+        "description": "Qué funciona y qué mejorar."
+      },
+      "waitlist": {
+        "name": "Lista de espera",
+        "description": "Nombre y correo para unirse a la lista de lanzamiento."
+      },
+      "sales": {
+        "name": "Hablar con ventas",
+        "description": "Empresa, correo y lo que necesitan."
       }
     },
     "editor": {
@@ -5308,6 +5347,27 @@
       "greeting": "Chatea con nosotros",
       "chatGreeting": "Hola, ¿en qué puedo ayudarte?",
       "chatOffline": "Ahora estamos fuera de línea. Déjanos un mensaje y te responderemos en cuanto podamos."
+    },
+    "feedback": {
+      "name": "Recoger opiniones",
+      "description": "Qué funciona y qué mejorar.",
+      "title": "Comparte tu opinión",
+      "intro": "Cuéntanos qué funciona y qué no.",
+      "thanks": "¡Gracias por tu opinión!"
+    },
+    "waitlist": {
+      "name": "Lista de espera",
+      "description": "Nombre y correo para unirse a la lista de lanzamiento.",
+      "title": "Únete a la lista de espera",
+      "intro": "Sé el primero en enterarte del lanzamiento.",
+      "thanks": "¡Estás en la lista! Te escribiremos en el lanzamiento."
+    },
+    "sales": {
+      "name": "Hablar con ventas",
+      "description": "Empresa, correo y lo que necesitan.",
+      "title": "Habla con nuestro equipo de ventas",
+      "intro": "Cuéntanos qué necesitas y te responderemos.",
+      "thanks": "¡Gracias! Nuestro equipo de ventas te contactará pronto."
     }
   },
   "Onboarding": {

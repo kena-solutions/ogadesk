@@ -207,6 +207,7 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
         kind={meta.kind}
+        formName={state.name}
         settings={state.settings}
         data={data}
         canEdit={canEdit}

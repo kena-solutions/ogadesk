@@ -8,7 +8,7 @@ import { formSettingsSchema } from './types'
 
 const t = getT('StarterForms')
 
-export type FormTemplateSlug = 'blank' | 'support' | 'support_chat' | 'contact' | 'newsletter' | 'webinar' | 'quote' | 'event'
+export type FormTemplateSlug = 'blank' | 'support' | 'support_chat' | 'contact' | 'newsletter' | 'webinar' | 'quote' | 'event' | 'feedback' | 'waitlist' | 'sales'
 
 export interface FormTemplate {
   slug: FormTemplateSlug
@@ -115,6 +115,33 @@ export function getFormTemplate(slug: string): FormTemplate | null {
         description: t('event.description'),
         fields: [phone, name(), consent()],
         settings: settings({ title: t('event.title'), description: t('event.intro') }),
+      }
+    case 'feedback':
+      return {
+        slug: 'feedback',
+        kind: 'lead',
+        name: t('feedback.name'),
+        description: t('feedback.description'),
+        fields: [phone, name(false), message(true), consent()],
+        settings: settings({ title: t('feedback.title'), description: t('feedback.intro'), success: { action: 'message', message: t('feedback.thanks') } }),
+      }
+    case 'waitlist':
+      return {
+        slug: 'waitlist',
+        kind: 'lead',
+        name: t('waitlist.name'),
+        description: t('waitlist.description'),
+        fields: [phone, name(), email(true), consent()],
+        settings: settings({ title: t('waitlist.title'), description: t('waitlist.intro'), success: { action: 'message', message: t('waitlist.thanks') } }),
+      }
+    case 'sales':
+      return {
+        slug: 'sales',
+        kind: 'lead',
+        name: t('sales.name'),
+        description: t('sales.description'),
+        fields: [phone, name(), email(true), company, message(), consent()],
+        settings: settings({ title: t('sales.title'), description: t('sales.intro'), success: { action: 'message', message: t('sales.thanks') } }),
       }
     case 'blank':
       return {

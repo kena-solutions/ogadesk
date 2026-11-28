@@ -4944,6 +4944,27 @@
       "greeting": "Chat dengan kami",
       "chatGreeting": "Halo, ada yang bisa saya bantu?",
       "chatOffline": "Kami sedang offline. Tinggalkan pesan dan kami akan membalas secepatnya."
+    },
+    "feedback": {
+      "name": "Kumpulkan masukan",
+      "description": "Apa yang berhasil dan apa yang perlu diperbaiki.",
+      "title": "Bagikan masukan Anda",
+      "intro": "Ceritakan apa yang berjalan baik dan apa yang tidak.",
+      "thanks": "Terima kasih atas masukan Anda!"
+    },
+    "waitlist": {
+      "name": "Daftar tunggu produk",
+      "description": "Nama dan email untuk masuk daftar peluncuran.",
+      "title": "Gabung daftar tunggu",
+      "intro": "Jadi yang pertama tahu saat kami meluncur.",
+      "thanks": "Anda sudah masuk daftar! Kami akan mengirim pesan saat peluncuran."
+    },
+    "sales": {
+      "name": "Bicara dengan sales",
+      "description": "Perusahaan, email, dan kebutuhan mereka.",
+      "title": "Bicara dengan tim sales kami",
+      "intro": "Ceritakan kebutuhan Anda dan kami akan menghubungi.",
+      "thanks": "Terima kasih! Tim sales kami akan segera menghubungi Anda."
     }
   },
   "Forms": {
@@ -5008,9 +5029,6 @@
           "cta": "Hapus permanen"
         }
       },
-      "importOk": "Formulir diimpor sebagai draf",
-      "importWarnings": "{count, plural, other {# hal dilewati}}",
-      "importFailed": "Berkas itu tidak dapat diimpor",
       "heldBanner": "{count, plural, other {# prospek menunggu}} karena Anda mencapai batas paket. Buka Hasil formulir untuk melepaskannya, atau tingkatkan paket.",
       "seePlans": "Lihat paket",
       "import": "Impor",
@@ -5029,7 +5047,38 @@
       "statsTitle": "{days} hari terakhir",
       "leadsLabel": "prospek",
       "summary": "30 hari terakhir: {leads} prospek · {views} tampilan",
-      "summaryConversion": "konversi {value}%"
+      "summaryConversion": "konversi {value}%",
+      "bulk": {
+        "selectedCount": "{count, plural, other {# formulir dipilih}}",
+        "clear": "Hapus pilihan",
+        "selectAll": "Pilih semua",
+        "actions": "Tindakan",
+        "publish": "Terbitkan",
+        "unpublish": "Batal terbitkan",
+        "duplicate": "Duplikat",
+        "restore": "Pulihkan",
+        "archiveSelected": "Arsipkan yang dipilih",
+        "deleteSelected": "Hapus yang dipilih",
+        "done": "{count, plural, other {# formulir diperbarui}}",
+        "partial": "{done} diperbarui, {failed} gagal",
+        "confirm": {
+          "archive": {
+            "title": "Arsipkan {count, plural, other {# formulir}}?",
+            "body": "Tidak lagi menerima lead dan hilang dari daftar Anda. Lead yang sudah terkumpul tetap tersimpan. Anda bisa memulihkannya dari Diarsipkan.",
+            "cta": "Arsipkan"
+          },
+          "unpublish": {
+            "title": "Batalkan penerbitan {count, plural, other {# formulir}}?",
+            "body": "Pengunjung akan melihat formulir tidak tersedia sampai Anda menerbitkannya lagi. Lead yang sudah terkumpul tetap tersimpan.",
+            "cta": "Batal terbitkan"
+          },
+          "delete": {
+            "title": "Hapus {count, plural, other {# formulir}} secara permanen?",
+            "body": "Ini menghapus formulir dan semua kiriman. Kontak yang sudah dibuat tetap ada di Kontak. Tidak bisa dibatalkan.",
+            "cta": "Hapus permanen"
+          }
+        }
+      }
     },
     "new": {
       "title": "Formulir baru",
@@ -5042,8 +5091,7 @@
       "nameHint": "Beri nama dulu jika mau; bisa diganti nanti.",
       "namePlaceholder": "Nama formulir",
       "failed": "Tidak dapat membuat formulir",
-      "back": "Kembali",
-      "importFromFile": "Atau impor formulir dari berkas"
+      "back": "Kembali"
     },
     "templates": {
       "blank": {
@@ -5077,6 +5125,18 @@
       "support_chat": {
         "name": "Obrolan langsung",
         "description": "Obrolan real-time di situs web Anda, dengan lencana Online."
+      },
+      "feedback": {
+        "name": "Kumpulkan masukan",
+        "description": "Apa yang berhasil dan apa yang perlu diperbaiki."
+      },
+      "waitlist": {
+        "name": "Daftar tunggu produk",
+        "description": "Nama dan email untuk masuk daftar peluncuran."
+      },
+      "sales": {
+        "name": "Bicara dengan sales",
+        "description": "Perusahaan, email, dan kebutuhan mereka."
       }
     },
     "editor": {

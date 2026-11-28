@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { UrlInput } from '@/components/ui/url-input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
@@ -26,6 +27,8 @@ interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   kind: FormKind;
+  /** The form's name; its slug is the suggested tag. */
+  formName?: string;
   settings: FormSettings;
   data: FormEditorData;
   canEdit: boolean;
@@ -42,6 +45,17 @@ interface Props {
   patch: (p: Record<string, unknown>) => void;
 }
 
+/** "Contact us" -> "contact-us" (accents stripped). */
+function tagSuggestion(name: string): string {
+  return name
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+}
+
 function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
@@ -53,7 +67,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 }
 
 /** One side sheet. Four things up front; everything else under "More options". */
-export function SettingsSheet({ open, onOpenChange, kind, settings, data, canEdit, advanced, verifyAvailability = null, hasRequiredEmail = false, onVerifyTemplateCreated, liveChat = false, patch }: Props) {
+export function SettingsSheet({ open, onOpenChange, kind, formName = '', settings, data, canEdit, advanced, verifyAvailability = null, hasRequiredEmail = false, onVerifyTemplateCreated, liveChat = false, patch }: Props) {
   const t = useTranslations('Forms.settings');
   const [more, setMore] = useState(false);
   const s = settings;
@@ -94,7 +108,7 @@ export function SettingsSheet({ open, onOpenChange, kind, settings, data, canEdi
           )}
           {s.success.action === 'redirect' && (
             <Row label={t('redirectUrl')} hint={t('redirectHint')}>
-              <Input disabled={!canEdit} value={s.success.redirectUrl ?? ''} placeholder="https://" onChange={(e) => patch({ success: { redirectUrl: e.target.value || undefined } })} />
+              <UrlInput disabled={!canEdit} value={s.success.redirectUrl ?? ''} onChange={(v) => patch({ success: { redirectUrl: v || undefined } })} />
             </Row>
           )}
           {s.success.action === 'whatsapp' && (
@@ -117,7 +131,7 @@ export function SettingsSheet({ open, onOpenChange, kind, settings, data, canEdi
             <Input
               disabled={!canEdit}
               value={s.autoTag ?? ''}
-              placeholder={t('tagPlaceholder')}
+              placeholder={tagSuggestion(formName) || t('tagPlaceholder')}
               onChange={(e) => patch({ autoTag: e.target.value === '' ? null : e.target.value })}
             />
           </Row>

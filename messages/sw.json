@@ -4944,6 +4944,27 @@
       "greeting": "Ongea nasi",
       "chatGreeting": "Habari, nikusaidie nini?",
       "chatOffline": "Hatupo mtandaoni sasa. Acha ujumbe nasi tutajibu haraka iwezekanavyo."
+    },
+    "feedback": {
+      "name": "Kusanya maoni",
+      "description": "Kilichofanya kazi na cha kuboresha.",
+      "title": "Shiriki maoni yako",
+      "intro": "Tuambie kinachofanya kazi na kisichofanya.",
+      "thanks": "Asante kwa maoni yako!"
+    },
+    "waitlist": {
+      "name": "Orodha ya kusubiri bidhaa",
+      "description": "Jina na barua pepe kujiunga na orodha ya uzinduzi.",
+      "title": "Jiunge na orodha ya kusubiri",
+      "intro": "Kuwa wa kwanza kujua tunapozindua.",
+      "thanks": "Uko kwenye orodha! Tutakutumia ujumbe wakati wa uzinduzi."
+    },
+    "sales": {
+      "name": "Ongea na mauzo",
+      "description": "Kampuni, barua pepe na wanachohitaji.",
+      "title": "Ongea na timu yetu ya mauzo",
+      "intro": "Tuambie mahitaji yako nasi tutawasiliana nawe.",
+      "thanks": "Asante! Timu yetu ya mauzo itawasiliana nawe hivi karibuni."
     }
   },
   "Forms": {
@@ -5008,9 +5029,6 @@
           "cta": "Futa kabisa"
         }
       },
-      "importOk": "Fomu imeingizwa kama rasimu",
-      "importWarnings": "{count, plural, one {Kitu # kimerukwa} other {Vitu # vimerukwa}}",
-      "importFailed": "Faili hiyo haikuweza kuingizwa",
       "heldBanner": "{count, plural, one {Mteja mtarajiwa # anasubiri} other {Wateja watarajiwa # wanasubiri}} kwa sababu umefikia kikomo cha mpango wako. Fungua Matokeo ya fomu kuwaachilia, au pandisha.",
       "seePlans": "Tazama mipango",
       "import": "Ingiza",
@@ -5029,7 +5047,38 @@
       "statsTitle": "Siku {days} zilizopita",
       "leadsLabel": "wateja",
       "summary": "Siku 30 zilizopita: wateja {leads} · mitazamo {views}",
-      "summaryConversion": "ubadilishaji {value}%"
+      "summaryConversion": "ubadilishaji {value}%",
+      "bulk": {
+        "selectedCount": "{count, plural, one {Fomu # imechaguliwa} other {Fomu # zimechaguliwa}}",
+        "clear": "Futa",
+        "selectAll": "Chagua zote",
+        "actions": "Vitendo",
+        "publish": "Chapisha",
+        "unpublish": "Ondoa kuchapishwa",
+        "duplicate": "Nakili",
+        "restore": "Rejesha",
+        "archiveSelected": "Hifadhi zilizochaguliwa",
+        "deleteSelected": "Futa zilizochaguliwa",
+        "done": "{count, plural, one {Fomu # imesasishwa} other {Fomu # zimesasishwa}}",
+        "partial": "{done} zimesasishwa, {failed} zimeshindwa",
+        "confirm": {
+          "archive": {
+            "title": "Kuhifadhi {count, plural, one {fomu #} other {fomu #}}?",
+            "body": "Hazipokei tena wateja watarajiwa na zinaondoka kwenye orodha yako. Wateja waliokusanywa wanabaki. Unaweza kuzirejesha kutoka Zilizohifadhiwa.",
+            "cta": "Hifadhi"
+          },
+          "unpublish": {
+            "title": "Kuondoa kuchapishwa kwa {count, plural, one {fomu #} other {fomu #}}?",
+            "body": "Wageni wataona fomu hazipatikani hadi uzichapishe tena. Wateja waliokusanywa wanabaki.",
+            "cta": "Ondoa kuchapishwa"
+          },
+          "delete": {
+            "title": "Kufuta {count, plural, one {fomu #} other {fomu #}} kabisa?",
+            "body": "Hii inafuta fomu na majibu yake yote. Anwani zilizoundwa tayari zinabaki kwenye Anwani. Haiwezi kutenduliwa.",
+            "cta": "Futa kabisa"
+          }
+        }
+      }
     },
     "new": {
       "title": "Fomu mpya",
@@ -5042,8 +5091,7 @@
       "nameHint": "Unaweza kuipa jina kwanza; unaweza kulibadilisha baadaye.",
       "namePlaceholder": "Jina la fomu",
       "failed": "Imeshindwa kuunda fomu",
-      "back": "Rudi",
-      "importFromFile": "Au ingiza fomu kutoka faili"
+      "back": "Rudi"
     },
     "templates": {
       "blank": {
@@ -5077,6 +5125,18 @@
       "support_chat": {
         "name": "Gumzo la moja kwa moja",
         "description": "Gumzo la papo hapo kwenye tovuti yako, lenye beji ya Mtandaoni."
+      },
+      "feedback": {
+        "name": "Kusanya maoni",
+        "description": "Kilichofanya kazi na cha kuboresha."
+      },
+      "waitlist": {
+        "name": "Orodha ya kusubiri bidhaa",
+        "description": "Jina na barua pepe kujiunga na orodha ya uzinduzi."
+      },
+      "sales": {
+        "name": "Ongea na mauzo",
+        "description": "Kampuni, barua pepe na wanachohitaji."
       }
     },
     "editor": {

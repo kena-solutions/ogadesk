@@ -4777,9 +4777,6 @@
           "cta": "영구 삭제"
         }
       },
-      "importOk": "양식을 초안으로 가져왔습니다",
-      "importWarnings": "{count, plural, other {#개 항목을 건너뛰었습니다}}",
-      "importFailed": "해당 파일을 가져오지 못했습니다",
       "heldBanner": "{count, plural, other {리드 #개가 대기 중입니다}}: 요금제 한도에 도달했습니다. 양식의 결과에서 해제하거나 업그레이드하세요.",
       "seePlans": "요금제 보기",
       "import": "가져오기",
@@ -4798,7 +4795,38 @@
       "statsTitle": "최근 {days}일",
       "leadsLabel": "리드",
       "summary": "최근 30일: 리드 {leads}개 · 조회 {views}회",
-      "summaryConversion": "전환율 {value}%"
+      "summaryConversion": "전환율 {value}%",
+      "bulk": {
+        "selectedCount": "{count, plural, other {양식 #개 선택됨}}",
+        "clear": "선택 해제",
+        "selectAll": "모두 선택",
+        "actions": "작업",
+        "publish": "게시",
+        "unpublish": "게시 취소",
+        "duplicate": "복제",
+        "restore": "복원",
+        "archiveSelected": "선택 항목 보관",
+        "deleteSelected": "선택 항목 삭제",
+        "done": "{count, plural, other {양식 #개 업데이트됨}}",
+        "partial": "{done}개 업데이트, {failed}개 실패",
+        "confirm": {
+          "archive": {
+            "title": "{count, plural, other {양식 #개}}를 보관할까요?",
+            "body": "더 이상 리드를 받지 않고 목록에서 사라집니다. 이미 수집된 리드는 유지됩니다. 보관함에서 복원할 수 있습니다.",
+            "cta": "보관"
+          },
+          "unpublish": {
+            "title": "{count, plural, other {양식 #개}}의 게시를 취소할까요?",
+            "body": "다시 게시할 때까지 방문자에게 양식을 사용할 수 없다고 표시됩니다. 이미 수집된 리드는 유지됩니다.",
+            "cta": "게시 취소"
+          },
+          "delete": {
+            "title": "{count, plural, other {양식 #개}}를 영구 삭제할까요?",
+            "body": "양식과 모든 제출 내용이 삭제됩니다. 이미 생성된 연락처는 연락처에 남습니다. 되돌릴 수 없습니다.",
+            "cta": "영구 삭제"
+          }
+        }
+      }
     },
     "new": {
       "title": "새 양식",
@@ -4811,8 +4839,7 @@
       "nameHint": "지금 이름을 정하거나 나중에 바꿀 수 있습니다.",
       "namePlaceholder": "양식 이름",
       "failed": "양식을 만들지 못했습니다",
-      "back": "뒤로",
-      "importFromFile": "또는 파일에서 양식 가져오기"
+      "back": "뒤로"
     },
     "templates": {
       "blank": {
@@ -4846,6 +4873,18 @@
       "support_chat": {
         "name": "라이브 채팅",
         "description": "온라인 배지가 있는 웹사이트 실시간 채팅."
+      },
+      "feedback": {
+        "name": "피드백 받기",
+        "description": "잘된 점과 개선할 점."
+      },
+      "waitlist": {
+        "name": "제품 대기자 명단",
+        "description": "이름과 이메일로 출시 알림 명단에 등록."
+      },
+      "sales": {
+        "name": "영업팀과 상담",
+        "description": "회사, 이메일, 필요한 내용."
       }
     },
     "editor": {
@@ -5308,6 +5347,27 @@
       "greeting": "채팅으로 문의하세요",
       "chatGreeting": "안녕하세요, 무엇을 도와드릴까요?",
       "chatOffline": "지금은 오프라인입니다. 메시지를 남겨주시면 가능한 한 빨리 답변드리겠습니다."
+    },
+    "feedback": {
+      "name": "피드백 받기",
+      "description": "잘된 점과 개선할 점.",
+      "title": "피드백을 남겨 주세요",
+      "intro": "잘되고 있는 점과 아쉬운 점을 알려 주세요.",
+      "thanks": "피드백 감사합니다!"
+    },
+    "waitlist": {
+      "name": "제품 대기자 명단",
+      "description": "이름과 이메일로 출시 알림 명단에 등록.",
+      "title": "대기자 명단에 등록하세요",
+      "intro": "출시 소식을 가장 먼저 받아보세요.",
+      "thanks": "명단에 등록되었습니다! 출시 때 메시지를 보내드릴게요."
+    },
+    "sales": {
+      "name": "영업팀과 상담",
+      "description": "회사, 이메일, 필요한 내용.",
+      "title": "영업팀과 상담하기",
+      "intro": "필요한 내용을 알려 주시면 연락드리겠습니다.",
+      "thanks": "감사합니다! 영업팀이 곧 연락드리겠습니다."
     }
   },
   "Onboarding": {
