@@ -146,6 +146,8 @@ export function resolveFormDoc(doc: FormDoc, target: TargetNames): { fields: For
     settings.notify = { mode: 'all' }
     warnings.push('Notifications were reset to the whole team.')
   }
+  const success = settings.success as { whatsappConfigId?: string } | undefined
+  if (success?.whatsappConfigId !== undefined) delete success.whatsappConfigId
   if (settings.whatsappConfigId !== undefined) {
     delete settings.whatsappConfigId
     warnings.push('The WhatsApp number choice was dropped (it uses your default number).')

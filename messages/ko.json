@@ -5211,7 +5211,14 @@
       },
       "verifyCreateTemplate": "인증 템플릿 만들기",
       "verifyTemplateSent": "템플릿을 제출했습니다. Meta는 보통 몇 분에서 하루 안에 승인합니다.",
-      "verifyTemplateFailed": "템플릿을 만들지 못했습니다"
+      "verifyTemplateFailed": "템플릿을 만들지 못했습니다",
+      "chatWith": "WhatsApp 채팅을 열 번호",
+      "chatWithHint": "제출 후 방문자가 채팅하게 될 번호입니다.",
+      "chatWithDefault": "기본 번호",
+      "chatWithOther": "번호 직접 입력",
+      "chatWithManualHint": "채팅할 번호를 입력하세요. 방문자가 이 번호로 메시지를 보냅니다.",
+      "chatNumberPlaceholder": "전화번호",
+      "chatNumberInvalid": "올바른 번호를 입력하세요."
     },
     "support": {
       "askName": "이름 묻기",

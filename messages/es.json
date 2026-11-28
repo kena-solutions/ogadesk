@@ -5211,7 +5211,14 @@
       },
       "verifyCreateTemplate": "Crear la plantilla de verificación",
       "verifyTemplateSent": "Plantilla enviada. Meta suele aprobarla en minutos o en un día.",
-      "verifyTemplateFailed": "No se pudo crear la plantilla"
+      "verifyTemplateFailed": "No se pudo crear la plantilla",
+      "chatWith": "Abrir el chat de WhatsApp con",
+      "chatWithHint": "El número con el que los visitantes chatean al enviar.",
+      "chatWithDefault": "Número predeterminado",
+      "chatWithOther": "Escribir un número manualmente",
+      "chatWithManualHint": "Escribe el número con el que chatear. Los visitantes le escribirán.",
+      "chatNumberPlaceholder": "Número de teléfono",
+      "chatNumberInvalid": "Introduce un número válido."
     },
     "support": {
       "askName": "Pedir su nombre",

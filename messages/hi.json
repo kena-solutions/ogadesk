@@ -5463,7 +5463,14 @@
       },
       "verifyCreateTemplate": "सत्यापन टेम्पलेट बनाएँ",
       "verifyTemplateSent": "टेम्पलेट भेजा गया। Meta आमतौर पर कुछ मिनटों से एक दिन में मंज़ूरी देता है।",
-      "verifyTemplateFailed": "टेम्पलेट नहीं बन सका"
+      "verifyTemplateFailed": "टेम्पलेट नहीं बन सका",
+      "chatWith": "WhatsApp चैट किस नंबर पर खुले",
+      "chatWithHint": "सबमिट के बाद विज़िटर जिस नंबर पर चैट करते हैं।",
+      "chatWithDefault": "डिफ़ॉल्ट नंबर",
+      "chatWithOther": "नंबर मैन्युअली डालें",
+      "chatWithManualHint": "चैट के लिए नंबर लिखें। विज़िटर इसी नंबर पर संदेश भेजेंगे।",
+      "chatNumberPlaceholder": "फ़ोन नंबर",
+      "chatNumberInvalid": "सही नंबर डालें।"
     },
     "support": {
       "askName": "उनका नाम पूछें",

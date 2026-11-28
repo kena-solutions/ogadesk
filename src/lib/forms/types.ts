@@ -126,6 +126,10 @@ export const formSettingsSchema = z
         whatsappText: longText.optional(),
         /** Show "we'll message you shortly" under the WhatsApp button. */
         followUpLine: z.boolean().optional(),
+        /** Which connected WhatsApp number the visitor's chat opens (default: the first one). */
+        whatsappConfigId: z.string().uuid().optional(),
+        /** A number typed by hand, digits only with the country code. Wins over the connection above. */
+        whatsappNumber: z.string().regex(/^\d{8,15}$/).optional(),
       })
       .strict()
       .default({ action: 'message' }),

@@ -16,6 +16,7 @@ import { resolveConversationByPhone } from '@/lib/whatsapp/resolve-conversation'
 import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 
 import { loadFormDefinitions, type FormDefinitions } from './definitions'
+import { chatNumber } from './chat-number'
 import { scoreAnswers } from './scoring'
 import { consumeProof, effectiveVerifyMode, type VerifiedInfo } from './verify'
 import {
@@ -260,7 +261,7 @@ export async function submitForm(
     .single()
   if (insErr || !inserted) return { result: { status: 'unavailable' } }
 
-  const business = await businessNumber(db, form.account_id, settings.whatsappConfigId)
+  const business = await chatNumber(db, form.account_id, settings)
   const text = renderWhatsappText(settings.success.whatsappText, {
     name: v.name,
     message: v.message,
@@ -310,13 +311,6 @@ function successInfo(
   }
 }
 
-async function businessNumber(db: Db, accountId: string, configId?: string): Promise<string | null> {
-  let q = db.from('whatsapp_config').select('display_phone_number').eq('account_id', accountId)
-  if (configId) q = q.eq('id', configId)
-  const { data } = await q.limit(1)
-  const row = (data ?? [])[0] as { display_phone_number?: string | null } | undefined
-  return row?.display_phone_number ?? null
-}
 
 interface PrecheckResult extends Prechecked {
   held: boolean

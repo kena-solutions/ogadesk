@@ -5211,7 +5211,14 @@
       },
       "verifyCreateTemplate": "Criar o modelo de verificação",
       "verifyTemplateSent": "Modelo enviado. A Meta costuma aprovar em minutos ou em um dia.",
-      "verifyTemplateFailed": "Não foi possível criar o modelo"
+      "verifyTemplateFailed": "Não foi possível criar o modelo",
+      "chatWith": "Abrir o chat do WhatsApp com",
+      "chatWithHint": "O número com o qual os visitantes conversam após enviar.",
+      "chatWithDefault": "Número padrão",
+      "chatWithOther": "Digitar um número manualmente",
+      "chatWithManualHint": "Digite o número para conversar. Os visitantes enviarão mensagem para ele.",
+      "chatNumberPlaceholder": "Número de telefone",
+      "chatNumberInvalid": "Digite um número válido."
     },
     "support": {
       "askName": "Pedir o nome",

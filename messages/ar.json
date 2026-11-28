@@ -5463,7 +5463,14 @@
       },
       "verifyCreateTemplate": "إنشاء قالب التحقق",
       "verifyTemplateSent": "تم إرسال القالب. تعتمده Meta عادةً خلال دقائق إلى يوم.",
-      "verifyTemplateFailed": "تعذّر إنشاء القالب"
+      "verifyTemplateFailed": "تعذّر إنشاء القالب",
+      "chatWith": "فتح محادثة واتساب مع",
+      "chatWithHint": "الرقم الذي يراسله الزوار بعد الإرسال.",
+      "chatWithDefault": "الرقم الافتراضي",
+      "chatWithOther": "إدخال رقم يدويًا",
+      "chatWithManualHint": "اكتب الرقم الذي ستتم المحادثة معه. سيراسله الزوار.",
+      "chatNumberPlaceholder": "رقم الهاتف",
+      "chatNumberInvalid": "أدخل رقمًا صالحًا."
     },
     "support": {
       "askName": "اطلب اسمه",

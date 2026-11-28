@@ -5211,7 +5211,14 @@
       },
       "verifyCreateTemplate": "Create the verification template",
       "verifyTemplateSent": "Template submitted. Meta usually approves it within minutes to a day.",
-      "verifyTemplateFailed": "Could not create the template"
+      "verifyTemplateFailed": "Could not create the template",
+      "chatWith": "Open WhatsApp chat with",
+      "chatWithHint": "The number visitors chat with after they submit.",
+      "chatWithDefault": "Default number",
+      "chatWithOther": "Enter a number manually",
+      "chatWithManualHint": "Type the number to chat with. Visitors will message it.",
+      "chatNumberPlaceholder": "Phone number",
+      "chatNumberInvalid": "Enter a valid number."
     },
     "support": {
       "askName": "Ask for their name",

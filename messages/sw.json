@@ -5463,7 +5463,14 @@
       },
       "verifyCreateTemplate": "Unda kiolezo cha uthibitisho",
       "verifyTemplateSent": "Kiolezo kimetumwa. Meta kwa kawaida hukiidhinisha ndani ya dakika chache hadi siku moja.",
-      "verifyTemplateFailed": "Imeshindwa kuunda kiolezo"
+      "verifyTemplateFailed": "Imeshindwa kuunda kiolezo",
+      "chatWith": "Fungua gumzo la WhatsApp na",
+      "chatWithHint": "Nambari ambayo wageni huzungumza nayo baada ya kutuma.",
+      "chatWithDefault": "Nambari chaguomsingi",
+      "chatWithOther": "Weka nambari mwenyewe",
+      "chatWithManualHint": "Andika nambari ya kuzungumza nayo. Wageni watatuma ujumbe kwake.",
+      "chatNumberPlaceholder": "Nambari ya simu",
+      "chatNumberInvalid": "Weka nambari sahihi."
     },
     "support": {
       "askName": "Uliza jina lao",

@@ -15,7 +15,8 @@ import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { COUNTRIES } from '@/lib/forms/countries';
+import { CountrySelect } from '@/components/country-select';
+import { COUNTRIES, DEFAULT_COUNTRY, normalizeFormPhone, splitInternational } from '@/lib/forms/countries';
 import type { FormKind, FormSettings } from '@/lib/forms/types';
 import type { VerifyAvailability } from '@/lib/forms/verify';
 import { cn } from '@/lib/utils';
@@ -54,6 +55,85 @@ function tagSuggestion(name: string): string {
     .replace(/[^\p{L}\p{N}]+/gu, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 40)
+}
+
+const MANUAL = '__manual__';
+
+/** "Continue in WhatsApp": which connected number the visitor's chat opens, or a number typed by hand. */
+function ChatNumberPicker({
+  disabled,
+  connections,
+  configId,
+  number,
+  onChange,
+}: {
+  disabled: boolean;
+  connections: FormEditorData['connections'];
+  configId?: string;
+  number?: string;
+  onChange: (v: { whatsappConfigId?: string; whatsappNumber?: string }) => void;
+}) {
+  const t = useTranslations('Forms.settings');
+  const initial = number ? splitInternational(`+${number}`) : null;
+  const [manual, setManual] = useState(Boolean(number));
+  const [iso, setIso] = useState(initial?.iso ?? DEFAULT_COUNTRY);
+  const [text, setText] = useState(initial?.national ?? '');
+  const [invalid, setInvalid] = useState(false);
+
+  function typed(nextText: string, nextIso: string) {
+    setText(nextText);
+    setIso(nextIso);
+    const e164 = nextText.trim() ? normalizeFormPhone(nextText, nextIso) : null;
+    setInvalid(Boolean(nextText.trim()) && !e164);
+    onChange({ whatsappConfigId: undefined, whatsappNumber: e164 ? e164.slice(1) : undefined });
+  }
+
+  return (
+    <Row label={t('chatWith')} hint={manual ? t('chatWithManualHint') : t('chatWithHint')}>
+      <select
+        className={selectCls}
+        disabled={disabled}
+        value={manual ? MANUAL : (configId ?? '')}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v === MANUAL) {
+            setManual(true);
+            onChange({ whatsappConfigId: undefined, whatsappNumber: undefined });
+            return;
+          }
+          setManual(false);
+          setText('');
+          setInvalid(false);
+          onChange({ whatsappConfigId: v || undefined, whatsappNumber: undefined });
+        }}
+      >
+        <option value="">{t('chatWithDefault')}</option>
+        {connections.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.name}
+          </option>
+        ))}
+        <option value={MANUAL}>{t('chatWithOther')}</option>
+      </select>
+      {manual && (
+        <div className="mt-2 space-y-1">
+          <div className="flex gap-2">
+            <CountrySelect value={iso} onChange={(next) => typed(text, next)} disabled={disabled} />
+            <Input
+              type="tel"
+              inputMode="tel"
+              disabled={disabled}
+              value={text}
+              placeholder={t('chatNumberPlaceholder')}
+              aria-invalid={invalid}
+              onChange={(e) => typed(e.target.value, iso)}
+            />
+          </div>
+          {invalid && <p className="text-xs text-destructive">{t('chatNumberInvalid')}</p>}
+        </div>
+      )}
+    </Row>
+  );
 }
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
@@ -116,6 +196,13 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
               <Row label={t('whatsappText')} hint={t('whatsappHint', { name: '{{name}}', message: '{{message}}' })}>
                 <Textarea rows={3} disabled={!canEdit} value={s.success.whatsappText ?? ''} onChange={(e) => patch({ success: { whatsappText: e.target.value } })} />
               </Row>
+              <ChatNumberPicker
+                disabled={!canEdit}
+                connections={data.connections}
+                configId={s.success.whatsappConfigId}
+                number={s.success.whatsappNumber}
+                onChange={(v) => patch({ success: v })}
+              />
               <label className="flex items-center gap-2 text-sm">
                 <Switch disabled={!canEdit} checked={s.success.followUpLine !== false} onCheckedChange={(on) => patch({ success: { followUpLine: on } })} />
                 {t('followUp')}

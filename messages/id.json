@@ -5463,7 +5463,14 @@
       },
       "verifyCreateTemplate": "Buat templat verifikasi",
       "verifyTemplateSent": "Templat dikirim. Meta biasanya menyetujuinya dalam beberapa menit hingga sehari.",
-      "verifyTemplateFailed": "Tidak dapat membuat templat"
+      "verifyTemplateFailed": "Tidak dapat membuat templat",
+      "chatWith": "Buka obrolan WhatsApp dengan",
+      "chatWithHint": "Nomor yang dihubungi pengunjung setelah mengirim.",
+      "chatWithDefault": "Nomor default",
+      "chatWithOther": "Masukkan nomor secara manual",
+      "chatWithManualHint": "Ketik nomor untuk obrolan. Pengunjung akan mengirim pesan ke nomor ini.",
+      "chatNumberPlaceholder": "Nomor telepon",
+      "chatNumberInvalid": "Masukkan nomor yang valid."
     },
     "support": {
       "askName": "Tanyakan nama",
