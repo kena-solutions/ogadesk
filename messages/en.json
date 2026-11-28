@@ -3602,7 +3602,13 @@
       "repliesTitle": "Replies",
       "maxRepliesUnlimited": "Unlimited",
       "monthlyCap": "Monthly AI limit (tokens)",
-      "monthlyCapNone": "No limit"
+      "monthlyCapNone": "No limit",
+      "followup": "Nudge quiet customers",
+      "followupHint": "Sends one friendly message if the customer doesn’t reply. WhatsApp, 8am to 8pm.",
+      "followupOff": "Off",
+      "followupAfter": "After {hours, plural, =1 {# hour} other {# hours}}",
+      "followupTag": "Only chats tagged",
+      "followupAnyChat": "Any chat"
     },
     "tools": {
       "title": "Integrations this agent can use",
@@ -3848,7 +3854,8 @@
       "checksPassing": "Checks: {ok} of {total} same",
       "goodReplies": "Replies teammates liked",
       "saveAsCheck": "Save as check",
-      "checkSaved": "Saved"
+      "checkSaved": "Saved",
+      "nudgesSent": "{count, plural, =1 {# nudge sent} other {# nudges sent}}"
     },
     "checks": {
       "title": "Checks",

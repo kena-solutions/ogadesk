@@ -8,7 +8,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 //   - logAiReply: one best-effort row per attempt, for the Insights tab.
 // ============================================================
 
-export type ReplyOutcome = 'replied' | 'handoff' | 'skipped_fallback' | 'error'
+export type ReplyOutcome = 'replied' | 'handoff' | 'skipped_fallback' | 'error' | 'followup'
 export type HandoffReason = 'model' | 'reply_cap' | 'tool_approval' | 'ungrounded' | 'budget'
 
 /** When the customer message being answered arrived. Falls back to the latest customer message. */

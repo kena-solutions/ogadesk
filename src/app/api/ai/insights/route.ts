@@ -45,11 +45,17 @@ export async function GET(request: Request) {
       }
       checks.set(c.agent_id, row)
     }
+    // Nudges sent to quiet customers, per agent.
+    const since = new Date(Date.now() - days * 86_400_000).toISOString()
+    const { data: nudgeRows } = await supabase.from('ai_reply_log').select('agent_id').eq('account_id', accountId).eq('outcome', 'followup').gte('created_at', since).limit(5000)
+    const followups: Record<string, number> = {}
+    for (const r of (nudgeRows ?? []) as { agent_id: string | null }[]) if (r.agent_id) followups[r.agent_id] = (followups[r.agent_id] ?? 0) + 1
     return NextResponse.json({
       days,
       ...(stats.data as Record<string, unknown>),
       feedback: feedback.error ? { agents: [], down: [], up: [] } : feedback.data,
       checks: Object.fromEntries(checks),
+      followups,
     })
   } catch (err) {
     return toErrorResponse(err)

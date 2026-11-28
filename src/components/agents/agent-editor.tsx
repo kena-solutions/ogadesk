@@ -26,6 +26,10 @@ import type { AccountMember } from '@/types';
 import type { AgentDto } from '@/lib/ai/agents-client';
 import type { AgentChannel, AgentRouting, KnowledgeMode } from '@/lib/ai/agents';
 import { RoutingRules } from './routing-rules';
+import { useAuth } from '@/hooks/use-auth';
+import { createClient } from '@/lib/supabase/client';
+import { isFeatureEnabled } from '@/lib/features/use-cases';
+import type { Tag } from '@/types';
 import type { SourceDto } from '@/lib/ai/knowledge-client';
 import type { AgentTemplate } from '@/lib/ai/agent-templates';
 
@@ -46,6 +50,9 @@ interface Form {
   auto_reply_max_per_conversation: number | null;
   /** Tokens per month; null = no limit. */
   monthly_token_cap: number | null;
+  /** Hours of silence before one nudge; null = off. */
+  followup_after_hours: number | null;
+  followup_tag_id: string | null;
   handoff_member_ids: string[];
   channels: AgentChannel[];
   routing: AgentRouting;
@@ -78,6 +85,8 @@ function toForm(a: AgentDto | null, preset?: AgentPreset | null): Form {
     auto_reply_enabled: a?.is_active ?? true,
     reply_mode: a?.reply_mode === 'always' ? 'always' : 'fallback',
     monthly_token_cap: a?.monthly_token_cap ?? null,
+    followup_after_hours: a?.followup_after_hours ?? null,
+    followup_tag_id: a?.followup_tag_id ?? null,
     auto_reply_max_per_conversation: a ? a.auto_reply_max_per_conversation : (preset?.auto_reply_max_per_conversation ?? null),
     handoff_member_ids: a?.handoff_member_ids ?? (a?.handoff_agent_id ? [a.handoff_agent_id] : []),
     channels: a?.channels ?? preset?.channels ?? ['whatsapp', 'web_chat'],
@@ -122,6 +131,21 @@ export function AgentEditor({
   const [form, setForm] = useState<Form>(() => toForm(agent, agent ? null : preset));
   const [saving, setSaving] = useState(false);
   const [checksVersion, setChecksVersion] = useState(0);
+  const { useCases } = useAuth();
+  const canFollowUp = isFeatureEnabled('action.aiFollowups', useCases);
+  const [tags, setTags] = useState<Tag[]>([]);
+  useEffect(() => {
+    if (!canFollowUp) return;
+    let alive = true;
+    void createClient()
+      .from('tags')
+      .select('*')
+      .order('name')
+      .then(({ data }) => alive && setTags((data ?? []) as Tag[]));
+    return () => {
+      alive = false;
+    };
+  }, [canFollowUp]);
   // The platform's default persona: shown as the placeholders of the optional persona fields (empty = use it).
   const [defaults, setDefaults] = useState<PersonaDefaults | null>(null);
   useEffect(() => {
@@ -399,6 +423,55 @@ export function AgentEditor({
                   disabled={disabled}
                 />
               </div>
+              {canFollowUp && (
+                <div className="space-y-3 rounded-md border border-border p-3">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <Label htmlFor="ag-followup">{t('followup')}</Label>
+                      <p className="text-xs text-muted-foreground">{t('followupHint')}</p>
+                    </div>
+                    <Select
+                      value={String(form.followup_after_hours ?? 0)}
+                      onValueChange={(v) => set('followup_after_hours', v && Number(v) > 0 ? Number(v) : null)}
+                      disabled={disabled}
+                    >
+                      <SelectTrigger id="ag-followup" className="min-w-36">
+                        <SelectValue>{form.followup_after_hours ? t('followupAfter', { hours: form.followup_after_hours }) : t('followupOff')}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="0">{t('followupOff')}</SelectItem>
+                        {[2, 6, 20].map((h) => (
+                          <SelectItem key={h} value={String(h)}>
+                            {t('followupAfter', { hours: h })}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  {form.followup_after_hours && tags.length > 0 && (
+                    <div className="flex items-center justify-between gap-4">
+                      <Label htmlFor="ag-followup-tag">{t('followupTag')}</Label>
+                      <Select
+                        value={form.followup_tag_id ?? 'any'}
+                        onValueChange={(v) => set('followup_tag_id', v && v !== 'any' ? v : null)}
+                        disabled={disabled}
+                      >
+                        <SelectTrigger id="ag-followup-tag" className="min-w-36">
+                          <SelectValue>{tags.find((x) => x.id === form.followup_tag_id)?.name ?? t('followupAnyChat')}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="any">{t('followupAnyChat')}</SelectItem>
+                          {tags.map((tag) => (
+                            <SelectItem key={tag.id} value={tag.id}>
+                              {tag.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+                </div>
+              )}
               <div className="flex items-center justify-between gap-4">
                 <Label htmlFor="ag-cap">{t('monthlyCap')}</Label>
                 <Input

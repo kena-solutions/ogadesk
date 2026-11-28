@@ -21,6 +21,8 @@ export interface AgentDto {
   monthly_token_cap?: number | null
   /** Built-in CRM actions; null = all on. */
   actions?: AgentActions | null
+  followup_after_hours?: number | null
+  followup_tag_id?: string | null
   handoff_agent_id: string | null
   /** Humans handoffs rotate across, in order. */
   handoff_member_ids?: string[]

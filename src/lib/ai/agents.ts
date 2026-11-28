@@ -28,6 +28,8 @@ export interface AiAgentRow {
   monthly_token_cap?: number | null
   /** Built-in CRM actions; null = all on (see tools/crm.ts). */
   actions?: AgentActions | null
+  followup_after_hours?: number | null
+  followup_tag_id?: string | null
   handoff_agent_id: string | null
   channels: string[] | null
   priority: number
@@ -47,7 +49,7 @@ export interface AiAgentRow {
 }
 
 export const AGENT_COLUMNS =
-  'id, name, is_active, is_default, model, system_prompt, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, channels, priority, knowledge_mode, reply_mode, routing, created_at, persona_gender, persona_tone, persona_behaviour, persona_avoid, persona_never, tool_integrations, monthly_token_cap, actions'
+  'id, name, is_active, is_default, model, system_prompt, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, channels, priority, knowledge_mode, reply_mode, routing, created_at, persona_gender, persona_tone, persona_behaviour, persona_avoid, persona_never, tool_integrations, monthly_token_cap, actions, followup_after_hours, followup_tag_id'
 
 export const AGENT_CHANNELS: readonly AgentChannel[] = ['whatsapp', 'web_chat']
 

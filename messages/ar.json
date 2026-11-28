@@ -2756,7 +2756,13 @@
       "repliesTitle": "الردود",
       "maxRepliesUnlimited": "بلا حد",
       "monthlyCap": "الحد الشهري للذكاء الاصطناعي (رموز)",
-      "monthlyCapNone": "بلا حد"
+      "monthlyCapNone": "بلا حد",
+      "followup": "تنبيه العملاء الصامتين",
+      "followupHint": "يرسل رسالة ودية واحدة إذا لم يرد العميل. واتساب، من 8 صباحًا إلى 8 مساءً.",
+      "followupOff": "متوقف",
+      "followupAfter": "بعد {hours} ساعات",
+      "followupTag": "المحادثات الموسومة فقط",
+      "followupAnyChat": "أي محادثة"
     },
     "tools": {
       "title": "التكاملات التي يمكن لهذا الوكيل استخدامها",
@@ -3002,7 +3008,8 @@
       "checksPassing": "الفحوصات: {ok} من {total} كما هي",
       "goodReplies": "ردود أعجبت الفريق",
       "saveAsCheck": "حفظ كفحص",
-      "checkSaved": "تم الحفظ"
+      "checkSaved": "تم الحفظ",
+      "nudgesSent": "تم إرسال {count} تنبيهات"
     },
     "checks": {
       "title": "الفحوصات",

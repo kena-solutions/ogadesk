@@ -3602,7 +3602,13 @@
       "repliesTitle": "답변",
       "maxRepliesUnlimited": "무제한",
       "monthlyCap": "월간 AI 한도(토큰)",
-      "monthlyCapNone": "제한 없음"
+      "monthlyCapNone": "제한 없음",
+      "followup": "조용한 고객에게 알림",
+      "followupHint": "고객이 답하지 않으면 친근한 메시지를 한 번 보냅니다. WhatsApp, 오전 8시~오후 8시.",
+      "followupOff": "끔",
+      "followupAfter": "{hours}시간 후",
+      "followupTag": "다음 태그가 있는 채팅만",
+      "followupAnyChat": "모든 채팅"
     },
     "tools": {
       "title": "이 에이전트가 사용할 수 있는 통합",
@@ -3848,7 +3854,8 @@
       "checksPassing": "점검: {total}개 중 {ok}개 동일",
       "goodReplies": "팀이 좋아한 답변",
       "saveAsCheck": "점검으로 저장",
-      "checkSaved": "저장됨"
+      "checkSaved": "저장됨",
+      "nudgesSent": "알림 {count}건 전송"
     },
     "checks": {
       "title": "점검",

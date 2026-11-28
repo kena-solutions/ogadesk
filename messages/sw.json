@@ -2756,7 +2756,13 @@
       "repliesTitle": "Majibu",
       "maxRepliesUnlimited": "Bila kikomo",
       "monthlyCap": "Kikomo cha AI cha mwezi (tokeni)",
-      "monthlyCapNone": "Bila kikomo"
+      "monthlyCapNone": "Bila kikomo",
+      "followup": "Wakumbushe wateja waliotulia",
+      "followupHint": "Hutuma ujumbe mmoja wa kirafiki mteja asipojibu. WhatsApp, saa 2 asubuhi hadi saa 2 usiku.",
+      "followupOff": "Imezimwa",
+      "followupAfter": "Baada ya saa {hours}",
+      "followupTag": "Mazungumzo yenye tagi pekee",
+      "followupAnyChat": "Mazungumzo yoyote"
     },
     "tools": {
       "title": "Miunganisho ambayo wakala huyu anaweza kutumia",
@@ -3002,7 +3008,8 @@
       "checksPassing": "Ukaguzi: {ok} kati ya {total} sawa",
       "goodReplies": "Majibu yaliyopendwa na timu",
       "saveAsCheck": "Hifadhi kama ukaguzi",
-      "checkSaved": "Imehifadhiwa"
+      "checkSaved": "Imehifadhiwa",
+      "nudgesSent": "Vikumbusho {count} vimetumwa"
     },
     "checks": {
       "title": "Ukaguzi",

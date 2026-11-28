@@ -2756,7 +2756,13 @@
       "repliesTitle": "जवाब",
       "maxRepliesUnlimited": "असीमित",
       "monthlyCap": "मासिक AI सीमा (टोकन)",
-      "monthlyCapNone": "कोई सीमा नहीं"
+      "monthlyCapNone": "कोई सीमा नहीं",
+      "followup": "शांत ग्राहकों को याद दिलाएँ",
+      "followupHint": "ग्राहक जवाब न दे तो एक दोस्ताना संदेश भेजता है। WhatsApp, सुबह 8 से रात 8 बजे तक।",
+      "followupOff": "बंद",
+      "followupAfter": "{hours} घंटे बाद",
+      "followupTag": "केवल इस टैग वाली चैट",
+      "followupAnyChat": "कोई भी चैट"
     },
     "tools": {
       "title": "इंटीग्रेशन जिन्हें यह एजेंट इस्तेमाल कर सकता है",
@@ -3002,7 +3008,8 @@
       "checksPassing": "जाँच: {total} में से {ok} समान",
       "goodReplies": "टीम को पसंद आए जवाब",
       "saveAsCheck": "जाँच के रूप में सेव करें",
-      "checkSaved": "सेव हुआ"
+      "checkSaved": "सेव हुआ",
+      "nudgesSent": "{count} याद दिलाने वाले संदेश भेजे"
     },
     "checks": {
       "title": "जाँचें",

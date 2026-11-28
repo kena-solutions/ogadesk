@@ -3602,7 +3602,13 @@
       "repliesTitle": "Respuestas",
       "maxRepliesUnlimited": "Sin límite",
       "monthlyCap": "Límite mensual de IA (tokens)",
-      "monthlyCapNone": "Sin límite"
+      "monthlyCapNone": "Sin límite",
+      "followup": "Dar un empujón a clientes callados",
+      "followupHint": "Envía un mensaje amable si el cliente no responde. WhatsApp, de 8 a 20 h.",
+      "followupOff": "Desactivado",
+      "followupAfter": "Tras {hours, plural, =1 {# hora} other {# horas}}",
+      "followupTag": "Solo chats con la etiqueta",
+      "followupAnyChat": "Cualquier chat"
     },
     "tools": {
       "title": "Integraciones que puede usar este agente",
@@ -3848,7 +3854,8 @@
       "checksPassing": "Comprobaciones: {ok} de {total} iguales",
       "goodReplies": "Respuestas que gustaron al equipo",
       "saveAsCheck": "Guardar como comprobación",
-      "checkSaved": "Guardada"
+      "checkSaved": "Guardada",
+      "nudgesSent": "{count, plural, =1 {# recordatorio enviado} other {# recordatorios enviados}}"
     },
     "checks": {
       "title": "Comprobaciones",

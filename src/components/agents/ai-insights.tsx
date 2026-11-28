@@ -17,6 +17,8 @@ interface Insights {
   gaps: { question: string; count: number; agent_id: string | null }[];
   sources: { title: string; count: number }[];
   checks?: Record<string, { passing: number; ran: number; total: number }>;
+  /** Nudges sent to quiet customers, per agent. */
+  followups?: Record<string, number>;
   feedback?: {
     agents: { agent_id: string | null; up: number; down: number }[];
     down: FeedbackItem[];
@@ -142,6 +144,9 @@ export function AiInsights() {
                     <p className="mt-2 text-center text-xs text-muted-foreground">
                       {t('checksPassing', { ok: data.checks[a.agent_id].passing, total: data.checks[a.agent_id].ran })}
                     </p>
+                  ) : null}
+                  {a.agent_id && data.followups?.[a.agent_id] ? (
+                    <p className="mt-2 text-center text-xs text-muted-foreground">{t('nudgesSent', { count: data.followups[a.agent_id] })}</p>
                   ) : null}
                   <p className="mt-3 text-xs text-muted-foreground">
                     {t('avgSources', { avg: (a.avg_sources ?? 0).toFixed(1) })}

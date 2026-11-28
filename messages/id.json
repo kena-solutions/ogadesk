@@ -2756,7 +2756,13 @@
       "repliesTitle": "Balasan",
       "maxRepliesUnlimited": "Tanpa batas",
       "monthlyCap": "Batas AI bulanan (token)",
-      "monthlyCapNone": "Tanpa batas"
+      "monthlyCapNone": "Tanpa batas",
+      "followup": "Ingatkan pelanggan yang diam",
+      "followupHint": "Mengirim satu pesan ramah jika pelanggan tidak membalas. WhatsApp, pukul 08.00-20.00.",
+      "followupOff": "Mati",
+      "followupAfter": "Setelah {hours} jam",
+      "followupTag": "Hanya obrolan bertag",
+      "followupAnyChat": "Semua obrolan"
     },
     "tools": {
       "title": "Integrasi yang boleh dipakai agen ini",
@@ -3002,7 +3008,8 @@
       "checksPassing": "Pemeriksaan: {ok} dari {total} sama",
       "goodReplies": "Balasan yang disukai tim",
       "saveAsCheck": "Simpan sebagai pemeriksaan",
-      "checkSaved": "Tersimpan"
+      "checkSaved": "Tersimpan",
+      "nudgesSent": "{count} pengingat terkirim"
     },
     "checks": {
       "title": "Pemeriksaan",

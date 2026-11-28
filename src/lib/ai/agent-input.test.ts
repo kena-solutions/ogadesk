@@ -67,6 +67,19 @@ describe('parseAgentInput', () => {
     expect(parseAgentInput({ name: 'x' }, { partial: true })).toEqual({ data: { name: 'x' } })
   })
 
+  it('reads the follow-up setting: off unless 1-20 hours, and a valid tag id', () => {
+    const out = (b: object) => {
+      const r = parseAgentInput(b, { partial: true })
+      return 'data' in r ? r.data : 'error'
+    }
+    expect(out({ followup_after_hours: null })).toEqual({ followup_after_hours: null })
+    expect(out({ followup_after_hours: 0 })).toEqual({ followup_after_hours: null })
+    expect(out({ followup_after_hours: 6 })).toEqual({ followup_after_hours: 6 })
+    expect(out({ followup_after_hours: 99 })).toEqual({ followup_after_hours: 20 })
+    expect(out({ followup_tag_id: '11111111-1111-1111-1111-111111111111' })).toEqual({ followup_tag_id: '11111111-1111-1111-1111-111111111111' })
+    expect(out({ followup_tag_id: 'nope' })).toEqual({ followup_tag_id: null })
+  })
+
   it('keeps only the fields sent on update', () => {
     expect(parseAgentInput({ priority: 7, channels: ['web_chat', 'fax'] }, { partial: true })).toEqual({
       data: { priority: 7, channels: ['web_chat'] },

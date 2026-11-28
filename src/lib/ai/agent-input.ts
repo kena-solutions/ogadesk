@@ -23,6 +23,9 @@ export interface AgentWrite {
   monthly_token_cap?: number | null
   /** Built-in CRM actions; null = all on. */
   actions?: AgentActions | null
+  /** "Nudge quiet customers": hours of silence before one follow-up (1-20); null = off. */
+  followup_after_hours?: number | null
+  followup_tag_id?: string | null
   knowledge_mode?: KnowledgeMode
   reply_mode?: ReplyMode
   routing?: AgentRouting | null
@@ -111,6 +114,12 @@ export function parseAgentInput(
     out.channels = has('channels') ? normalizeChannels(b.channels) : ['whatsapp', 'web_chat']
   }
   if (has('actions')) out.actions = parseActions(b.actions)
+  if (has('followup_after_hours')) {
+    const raw = b.followup_after_hours
+    const n = raw === null || raw === '' || raw === undefined ? NaN : Number(raw)
+    out.followup_after_hours = Number.isFinite(n) && n >= 1 ? Math.min(20, Math.floor(n)) : null
+  }
+  if (has('followup_tag_id')) out.followup_tag_id = typeof b.followup_tag_id === 'string' && UUID_RE.test(b.followup_tag_id) ? b.followup_tag_id : null
   if (has('monthly_token_cap')) {
     const raw = b.monthly_token_cap
     const n = raw === null || raw === '' || raw === undefined ? NaN : Number(raw)
