@@ -45,6 +45,18 @@ describe('parseAgentInput', () => {
     expect(make({ auto_reply_enabled: false })).toBe(false)
   })
 
+  it('treats the monthly AI limit as optional, with a floor', () => {
+    const cap = (v: unknown) => {
+      const out = parseAgentInput({ monthly_token_cap: v }, { partial: true })
+      return 'data' in out ? out.data.monthly_token_cap : 'error'
+    }
+    expect(cap(null)).toBeNull()
+    expect(cap('')).toBeNull()
+    expect(cap(5)).toBe(1000)
+    expect(cap(250000.7)).toBe(250000)
+    expect(parseAgentInput({ name: 'x' }, { partial: true })).toEqual({ data: { name: 'x' } })
+  })
+
   it('keeps only the fields sent on update', () => {
     expect(parseAgentInput({ priority: 7, channels: ['web_chat', 'fax'] }, { partial: true })).toEqual({
       data: { priority: 7, channels: ['web_chat'] },

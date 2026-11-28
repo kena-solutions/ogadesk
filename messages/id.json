@@ -2648,7 +2648,11 @@
       "tokensPerDay": "Token per hari",
       "byModel": "Menurut model",
       "modelCalls": "{tokens} token · {count, plural, other {# panggilan}}",
-      "partialWindow": "Menampilkan sebagian periode, penggunaan cukup tinggi sehingga hanya catatan terbaru yang diringkas di sini."
+      "partialWindow": "Menampilkan sebagian periode, penggunaan cukup tinggi sehingga hanya catatan terbaru yang diringkas di sini.",
+      "byAgent": "Per agen",
+      "agentCalls": "{count} panggilan",
+      "capReached": "Batas bulanan tercapai: obrolan dialihkan ke orang.",
+      "capUsed": "{used} dari {cap} dipakai bulan ini"
     },
     "tabAgents": "Agen",
     "tabKnowledge": "Pengetahuan",
@@ -2750,7 +2754,9 @@
       "handoffRotation": "{count, plural, =1 {Ke orang ini saat online} other {Bergiliran ke yang sedang online ({count})}}",
       "useWhen": "Gunakan agen ini saat…",
       "repliesTitle": "Balasan",
-      "maxRepliesUnlimited": "Tanpa batas"
+      "maxRepliesUnlimited": "Tanpa batas",
+      "monthlyCap": "Batas AI bulanan (token)",
+      "monthlyCapNone": "Tanpa batas"
     },
     "tools": {
       "title": "Integrasi yang boleh dipakai agen ini",
@@ -4836,7 +4842,8 @@
       "model": "Tidak yakin dengan jawabannya.",
       "reply_cap": "Batas balasan chat ini tercapai.",
       "tool_approval": "Ada tindakan yang butuh persetujuan.",
-      "ungrounded": "Tidak bisa memverifikasi jawabannya dengan pengetahuan Anda."
+      "ungrounded": "Tidak bisa memverifikasi jawabannya dengan pengetahuan Anda.",
+      "budget": "Agen ini telah memakai batas AI bulanannya."
     },
     "customerSaid": "Pelanggan:",
     "aiLastSaid": "Balasan terakhir AI:",

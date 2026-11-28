@@ -118,4 +118,17 @@ describe('GET /api/ai/usage', () => {
     expect(res.body.truncated).toBe(true)
     expect(res.body.totals.calls).toBe(10_000)
   })
+
+  it('counts playground and embedding rows as "other" instead of failing', async () => {
+    h.rows = [
+      { ...row('2026-05-18T10:00:00Z', 5), mode: 'playground' },
+      { ...row('2026-05-18T10:00:00Z', 7), mode: 'embed' },
+      row('2026-05-18T10:00:00Z', 3),
+    ]
+    const res = await get('days=1')
+    const body = res.body as unknown as { by_mode: Record<string, { calls: number; tokens: number }> }
+    expect(res.status).toBe(200)
+    expect(body.by_mode.other).toEqual({ calls: 2, tokens: 12 })
+    expect(body.by_mode.draft).toEqual({ calls: 1, tokens: 3 })
+  })
 })

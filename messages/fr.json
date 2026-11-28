@@ -3494,7 +3494,11 @@
       "tokensPerDay": "Jetons par jour",
       "byModel": "Par modèle",
       "modelCalls": "{tokens} jetons · {count, plural, one {# appel} other {# appels}}",
-      "partialWindow": "Fenêtre partielle affichée : l'utilisation est si élevée que seuls les enregistrements les plus récents sont résumés ici."
+      "partialWindow": "Fenêtre partielle affichée : l'utilisation est si élevée que seuls les enregistrements les plus récents sont résumés ici.",
+      "byAgent": "Par agent",
+      "agentCalls": "{count} appels",
+      "capReached": "Limite mensuelle atteinte : les discussions passent à une personne.",
+      "capUsed": "{used} sur {cap} utilisés ce mois-ci"
     },
     "tabAgents": "Agents",
     "tabKnowledge": "Connaissances",
@@ -3596,7 +3600,9 @@
       "handoffRotation": "{count, plural, =1 {Va à cette personne quand elle est en ligne} other {À tour de rôle à qui est en ligne ({count})}}",
       "useWhen": "Utiliser cet agent quand…",
       "repliesTitle": "Réponses",
-      "maxRepliesUnlimited": "Illimité"
+      "maxRepliesUnlimited": "Illimité",
+      "monthlyCap": "Limite mensuelle d’IA (tokens)",
+      "monthlyCapNone": "Aucune limite"
     },
     "tools": {
       "title": "Intégrations que cet agent peut utiliser",
@@ -4708,7 +4714,8 @@
       "model": "Elle n'était pas sûre de la réponse.",
       "reply_cap": "La limite de réponses de cette discussion est atteinte.",
       "tool_approval": "Une action nécessite une approbation.",
-      "ungrounded": "Elle n'a pas pu vérifier sa réponse avec vos connaissances."
+      "ungrounded": "Elle n'a pas pu vérifier sa réponse avec vos connaissances.",
+      "budget": "Cet agent a atteint sa limite mensuelle d'IA."
     },
     "customerSaid": "Client :",
     "aiLastSaid": "Dernière réponse de l’IA :",

@@ -119,9 +119,7 @@ export async function runGeneration(db: SupabaseClient, args: RunArgs, deps: Run
           return parseGeneration(r.text, r.usage)
         })()
       : await generateReply({ config, systemPrompt: args.systemPrompt, messages: args.messages })
-    if (mode !== 'playground') {
-      void deps.log(db, { accountId, conversationId: args.conversationId, mode, provider: config.provider, model: config.model, usage: out.usage, agentId: args.agentId ?? null })
-    }
+    void deps.log(db, { accountId, conversationId: args.conversationId, mode, provider: config.provider, model: config.model, usage: out.usage, agentId: args.agentId ?? null })
     return { ...out, source: 'own', instanceId: null, attempts: [], pendingApproval: loop.pendingApproval, toolsExecuted: loop.executed }
   }
 

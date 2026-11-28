@@ -36,7 +36,17 @@ interface UsageResponse {
   by_mode: {
     auto_reply: { calls: number; tokens: number };
     draft: { calls: number; tokens: number };
+    other: { calls: number; tokens: number };
   };
+  by_agent: {
+    id: string;
+    name: string;
+    calls: number;
+    tokens: number;
+    /** The agent's monthly limit and what it used this month (null = no limit). */
+    monthly_cap: number | null;
+    month_tokens: number | null;
+  }[];
   by_model: {
     model: string;
     provider: string;
@@ -179,6 +189,42 @@ export function AiUsageCard() {
                 className="h-[200px]"
               />
             </div>
+
+            {data.by_agent.length > 0 && (
+              <div>
+                <p className="mb-2 text-xs font-medium text-muted-foreground">{t('byAgent')}</p>
+                <ul className="divide-y divide-border rounded-md border border-border">
+                  {data.by_agent.map((a) => {
+                    const pct = a.monthly_cap ? Math.min(100, Math.round(((a.month_tokens ?? 0) / a.monthly_cap) * 100)) : null;
+                    return (
+                      <li key={a.id} className="space-y-1.5 px-3 py-2 text-sm">
+                        <div className="flex items-center justify-between gap-3">
+                          <span className="min-w-0 truncate text-foreground">{a.name}</span>
+                          <span className="flex-shrink-0 tabular-nums text-muted-foreground">
+                            {t('agentCalls', { count: a.calls })} · {formatCompactNumber(a.tokens)}
+                          </span>
+                        </div>
+                        {pct !== null && a.monthly_cap && (
+                          <div className="space-y-1">
+                            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                              <div
+                                className={pct >= 100 ? 'h-full bg-destructive' : pct >= 80 ? 'h-full bg-amber-500' : 'h-full bg-primary'}
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                            <p className={pct >= 80 ? 'text-xs text-amber-600 dark:text-amber-400' : 'text-xs text-muted-foreground'}>
+                              {pct >= 100
+                                ? t('capReached')
+                                : t('capUsed', { used: formatCompactNumber(a.month_tokens ?? 0), cap: formatCompactNumber(a.monthly_cap) })}
+                            </p>
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
 
             {data.by_model.length > 0 && (
               <div>

@@ -18,6 +18,8 @@ export interface AgentWrite {
   handoff_agent_id?: string | null
   channels?: AgentChannel[]
   priority?: number
+  /** Tokens per month; null = no limit. */
+  monthly_token_cap?: number | null
   knowledge_mode?: KnowledgeMode
   reply_mode?: ReplyMode
   routing?: AgentRouting | null
@@ -104,6 +106,11 @@ export function parseAgentInput(
   if (!partial || has('handoff_agent_id')) out.handoff_agent_id = optionalText(b.handoff_agent_id)
   if (!partial || has('channels')) {
     out.channels = has('channels') ? normalizeChannels(b.channels) : ['whatsapp', 'web_chat']
+  }
+  if (has('monthly_token_cap')) {
+    const raw = b.monthly_token_cap
+    const n = raw === null || raw === '' || raw === undefined ? NaN : Number(raw)
+    out.monthly_token_cap = Number.isFinite(n) ? Math.min(1_000_000_000, Math.max(1000, Math.floor(n))) : null
   }
   if (!partial || has('priority')) {
     const p = Number(b.priority)

@@ -3494,7 +3494,11 @@
       "tokensPerDay": "Tokens per day",
       "byModel": "By model",
       "modelCalls": "{tokens} tok · {count, plural, =1 {# call} other {# calls}}",
-      "partialWindow": "Showing a partial window, usage is high enough that only the most recent records are summarized here."
+      "partialWindow": "Showing a partial window, usage is high enough that only the most recent records are summarized here.",
+      "byAgent": "By agent",
+      "agentCalls": "{count} calls",
+      "capReached": "Monthly limit reached: chats go to a person.",
+      "capUsed": "{used} of {cap} used this month"
     },
     "tabAgents": "Agents",
     "tabKnowledge": "Knowledge",
@@ -3596,7 +3600,9 @@
       "handoffRotation": "{count, plural, =1 {Goes to this person when online} other {In turn to whoever is online ({count})}}",
       "useWhen": "Use this agent when…",
       "repliesTitle": "Replies",
-      "maxRepliesUnlimited": "Unlimited"
+      "maxRepliesUnlimited": "Unlimited",
+      "monthlyCap": "Monthly AI limit (tokens)",
+      "monthlyCapNone": "No limit"
     },
     "tools": {
       "title": "Integrations this agent can use",
@@ -3942,7 +3948,8 @@
       "model": "It wasn't sure of the answer.",
       "reply_cap": "The reply limit for this chat was reached.",
       "tool_approval": "An action needs approval.",
-      "ungrounded": "It couldn't verify its answer against your knowledge."
+      "ungrounded": "It couldn't verify its answer against your knowledge.",
+      "budget": "This agent used its monthly AI limit."
     },
     "customerSaid": "Customer:",
     "aiLastSaid": "AI’s last reply:",

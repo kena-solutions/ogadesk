@@ -16,7 +16,8 @@ const DEFAULT_WINDOW_DAYS = 30
 
 interface UsageRow {
   created_at: string
-  mode: 'auto_reply' | 'draft'
+  mode: string
+  agent_id: string | null
   provider: string
   model: string
   prompt_tokens: number
@@ -58,7 +59,7 @@ export async function GET(request: Request) {
           supabase
             .from('ai_usage_log')
             .select(
-              'created_at, mode, provider, model, prompt_tokens, completion_tokens, total_tokens',
+              'created_at, mode, agent_id, provider, model, prompt_tokens, completion_tokens, total_tokens',
             )
             .eq('account_id', accountId)
             .gte('created_at', since.toISOString())
@@ -84,10 +85,13 @@ export async function GET(request: Request) {
     let totalTokens = 0
 
     // Per-mode + per-model tallies.
+    // `other` = playground tests, Checks and knowledge embeddings.
     const byMode = {
       auto_reply: { calls: 0, tokens: 0 },
       draft: { calls: 0, tokens: 0 },
+      other: { calls: 0, tokens: 0 },
     }
+    const agentMap = new Map<string, { calls: number; tokens: number }>()
     const modelMap = new Map<
       string,
       { model: string; provider: string; calls: number; tokens: number }
@@ -105,9 +109,16 @@ export async function GET(request: Request) {
       completionTokens += r.completion_tokens
       totalTokens += r.total_tokens
 
-      // `mode` is DB-CHECK-constrained to these two values.
-      byMode[r.mode].calls += 1
-      byMode[r.mode].tokens += r.total_tokens
+      const modeKey = r.mode === 'auto_reply' || r.mode === 'draft' ? r.mode : 'other'
+      byMode[modeKey].calls += 1
+      byMode[modeKey].tokens += r.total_tokens
+
+      if (r.agent_id) {
+        const a = agentMap.get(r.agent_id) ?? { calls: 0, tokens: 0 }
+        a.calls += 1
+        a.tokens += r.total_tokens
+        agentMap.set(r.agent_id, a)
+      }
 
       const mk = `${r.provider}:${r.model}`
       const m =
@@ -126,6 +137,26 @@ export async function GET(request: Request) {
 
     const byModel = [...modelMap.values()].sort((a, b) => b.tokens - a.tokens)
 
+    // Per agent: names, plus this month's use against the agent's monthly limit (when it has one).
+    const { data: agentRows } = await supabase
+      .from('ai_agents')
+      .select('id, name, monthly_token_cap')
+      .eq('account_id', accountId)
+    const byAgent = await Promise.all(
+      ((agentRows ?? []) as { id: string; name: string; monthly_token_cap: number | null }[])
+        .filter((a) => agentMap.has(a.id) || a.monthly_token_cap)
+        .map(async (a) => {
+          let monthTokens: number | null = null
+          if (a.monthly_token_cap) {
+            const { data } = await supabase.rpc('ai_agent_month_tokens', { p_agent: a.id })
+            monthTokens = Number(data ?? 0)
+          }
+          const t = agentMap.get(a.id) ?? { calls: 0, tokens: 0 }
+          return { id: a.id, name: a.name, calls: t.calls, tokens: t.tokens, monthly_cap: a.monthly_token_cap, month_tokens: monthTokens }
+        }),
+    )
+    byAgent.sort((a, b) => b.tokens - a.tokens)
+
     return NextResponse.json({
       window_days: days,
       time_zone: timeZone,
@@ -138,6 +169,7 @@ export async function GET(request: Request) {
       },
       by_mode: byMode,
       by_model: byModel,
+      by_agent: byAgent,
       daily: [...daily.values()],
     })
   } catch (err) {

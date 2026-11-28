@@ -3494,7 +3494,11 @@
       "tokensPerDay": "일별 토큰",
       "byModel": "모델별",
       "modelCalls": "{tokens} 토큰 · 호출 {count}회",
-      "partialWindow": "일부 기간만 표시 중, 사용량이 많아 최근 기록만 요약되었습니다."
+      "partialWindow": "일부 기간만 표시 중, 사용량이 많아 최근 기록만 요약되었습니다.",
+      "byAgent": "에이전트별",
+      "agentCalls": "호출 {count}회",
+      "capReached": "월간 한도에 도달: 채팅은 사람에게 넘어갑니다.",
+      "capUsed": "이번 달 {cap} 중 {used} 사용"
     },
     "tabAgents": "에이전트",
     "tabKnowledge": "지식",
@@ -3596,7 +3600,9 @@
       "handoffRotation": "{count, plural, =1 {접속 중일 때 이 사람에게 전달} other {접속 중인 사람에게 순서대로 전달 ({count}명)}}",
       "useWhen": "이 에이전트를 쓰는 경우…",
       "repliesTitle": "답변",
-      "maxRepliesUnlimited": "무제한"
+      "maxRepliesUnlimited": "무제한",
+      "monthlyCap": "월간 AI 한도(토큰)",
+      "monthlyCapNone": "제한 없음"
     },
     "tools": {
       "title": "이 에이전트가 사용할 수 있는 통합",
@@ -3942,7 +3948,8 @@
       "model": "답에 확신이 없었습니다.",
       "reply_cap": "이 대화의 응답 한도에 도달했습니다.",
       "tool_approval": "승인이 필요한 작업이 있습니다.",
-      "ungrounded": "답변을 지식과 대조해 확인하지 못했습니다."
+      "ungrounded": "답변을 지식과 대조해 확인하지 못했습니다.",
+      "budget": "이 에이전트가 월간 AI 한도를 모두 사용했습니다."
     },
     "customerSaid": "고객:",
     "aiLastSaid": "AI의 마지막 응답:",

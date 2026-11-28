@@ -2648,7 +2648,11 @@
       "tokensPerDay": "Tokeni kwa siku",
       "byModel": "Kwa modeli",
       "modelCalls": "tokeni {tokens} · {count, plural, =1 {mwito #} other {miito #}}",
-      "partialWindow": "Inaonyesha kipindi kwa sehemu, matumizi ni makubwa kiasi kwamba ni rekodi za karibuni tu zinazofupishwa hapa."
+      "partialWindow": "Inaonyesha kipindi kwa sehemu, matumizi ni makubwa kiasi kwamba ni rekodi za karibuni tu zinazofupishwa hapa.",
+      "byAgent": "Kwa wakala",
+      "agentCalls": "simu {count}",
+      "capReached": "Kikomo cha mwezi kimefikiwa: mazungumzo huenda kwa mtu.",
+      "capUsed": "{used} kati ya {cap} zimetumika mwezi huu"
     },
     "tabAgents": "Mawakala",
     "tabKnowledge": "Maarifa",
@@ -2750,7 +2754,9 @@
       "handoffRotation": "{count, plural, =1 {Huenda kwa mtu huyu akiwa mtandaoni} other {Kwa zamu kwa aliye mtandaoni ({count})}}",
       "useWhen": "Tumia wakala huyu wakati…",
       "repliesTitle": "Majibu",
-      "maxRepliesUnlimited": "Bila kikomo"
+      "maxRepliesUnlimited": "Bila kikomo",
+      "monthlyCap": "Kikomo cha AI cha mwezi (tokeni)",
+      "monthlyCapNone": "Bila kikomo"
     },
     "tools": {
       "title": "Miunganisho ambayo wakala huyu anaweza kutumia",
@@ -4836,7 +4842,8 @@
       "model": "Haikuwa na uhakika wa jibu.",
       "reply_cap": "Kikomo cha majibu cha mazungumzo haya kimefikiwa.",
       "tool_approval": "Kitendo kinahitaji idhini.",
-      "ungrounded": "Haikuweza kuthibitisha jibu lake kwa maarifa yako."
+      "ungrounded": "Haikuweza kuthibitisha jibu lake kwa maarifa yako.",
+      "budget": "Wakala huyu amefikia kikomo chake cha AI cha mwezi."
     },
     "customerSaid": "Mteja:",
     "aiLastSaid": "Jibu la mwisho la AI:",

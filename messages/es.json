@@ -3494,7 +3494,11 @@
       "tokensPerDay": "Tokens por día",
       "byModel": "Por modelo",
       "modelCalls": "{tokens} tok · {count, plural, =1 {# llamada} other {# llamadas}}",
-      "partialWindow": "Se muestra una ventana parcial: el uso es tan alto que aquí solo se resumen los registros más recientes."
+      "partialWindow": "Se muestra una ventana parcial: el uso es tan alto que aquí solo se resumen los registros más recientes.",
+      "byAgent": "Por agente",
+      "agentCalls": "{count} llamadas",
+      "capReached": "Límite mensual alcanzado: los chats pasan a una persona.",
+      "capUsed": "{used} de {cap} usados este mes"
     },
     "tabAgents": "Agentes",
     "tabKnowledge": "Conocimiento",
@@ -3596,7 +3600,9 @@
       "handoffRotation": "{count, plural, =1 {Va a esta persona cuando esté en línea} other {Por turnos a quien esté en línea ({count})}}",
       "useWhen": "Usar este agente cuando…",
       "repliesTitle": "Respuestas",
-      "maxRepliesUnlimited": "Sin límite"
+      "maxRepliesUnlimited": "Sin límite",
+      "monthlyCap": "Límite mensual de IA (tokens)",
+      "monthlyCapNone": "Sin límite"
     },
     "tools": {
       "title": "Integraciones que puede usar este agente",
@@ -3942,7 +3948,8 @@
       "model": "No estaba seguro de la respuesta.",
       "reply_cap": "Se alcanzó el límite de respuestas de este chat.",
       "tool_approval": "Una acción necesita aprobación.",
-      "ungrounded": "No pudo verificar su respuesta con tu conocimiento."
+      "ungrounded": "No pudo verificar su respuesta con tu conocimiento.",
+      "budget": "Este agente usó su límite mensual de IA."
     },
     "customerSaid": "Cliente:",
     "aiLastSaid": "Última respuesta de la IA:",

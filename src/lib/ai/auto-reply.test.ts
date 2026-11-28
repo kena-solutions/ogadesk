@@ -18,6 +18,7 @@ const h = vi.hoisted(() => ({
     autoResponders: [] as { id: string }[],
     replied: false as boolean,
     claim: true as boolean,
+    monthTokens: 0 as number,
     updatePayload: null as Record<string, unknown> | null,
     updates: [] as { payload: Record<string, unknown>; isNull: string[] }[],
     rpcCalls: [] as { name: string; args: unknown }[],
@@ -64,6 +65,11 @@ vi.mock('./admin-client', () => ({
           limit: () =>
             Promise.resolve({ data: h.state.autoResponders, error: null }),
         }
+        return chain
+      }
+      if (table === 'ai_agent_handoff_members') {
+        // .select().eq().order() → an agent with no handoff pool
+        const chain = { select: () => chain, eq: () => chain, order: () => Promise.resolve({ data: [], error: null }) }
         return chain
       }
       if (table === 'messages') {
@@ -115,6 +121,7 @@ vi.mock('./admin-client', () => ({
     },
     rpc: (name: string, args: unknown) => {
       h.state.rpcCalls.push({ name, args })
+      if (name === 'ai_agent_month_tokens') return Promise.resolve({ data: h.state.monthTokens, error: null })
       return Promise.resolve({ data: h.state.claim, error: null })
     },
   }),
@@ -156,6 +163,7 @@ beforeEach(() => {
   h.state.replied = false
   h.logAiReply.mockReset()
   h.state.claim = true
+  h.state.monthTokens = 0
   h.state.blocked = false
   h.state.updatePayload = null
   h.state.updates = []
@@ -380,6 +388,25 @@ describe('dispatchInboundToAiReply, eligibility gates', () => {
     expect(h.state.rpcCalls[0]).toEqual({ name: 'claim_ai_reply_slot', args: { conversation_id: 'conv-1', max_replies: 2147483647 } })
     expect(h.engineSendText).toHaveBeenCalled()
     expect(h.logAiReply).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ outcome: 'handoff' }))
+  })
+
+  it('hands the chat to a person, without answering, once the agent used its monthly AI limit', async () => {
+    h.loadAgentConfig.mockResolvedValue(aiConfig({ agentId: 'agent-1', monthlyTokenCap: 10_000 }))
+    h.state.monthTokens = 10_000
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).not.toHaveBeenCalled()
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.logAiReply).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ outcome: 'handoff', handoffReason: 'budget' }),
+    )
+  })
+
+  it('keeps answering while the agent is under its monthly AI limit', async () => {
+    h.loadAgentConfig.mockResolvedValue(aiConfig({ agentId: 'agent-1', monthlyTokenCap: 10_000 }))
+    h.state.monthTokens = 9_999
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalled()
   })
 
   it('skips when there is nothing to reply to', async () => {

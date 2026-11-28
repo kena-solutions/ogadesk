@@ -120,6 +120,16 @@ export async function dispatchInboundToAiReply(
       return
     }
 
+    // An agent with a monthly AI limit hands chats to a person once it has used it up (fails open if the count can't
+    // be read: a bookkeeping error must not silence the agent).
+    if (config.monthlyTokenCap && config.agentId) {
+      const { data: used, error: usedErr } = await db.rpc('ai_agent_month_tokens', { p_agent: config.agentId })
+      if (!usedErr && Number(used ?? 0) >= config.monthlyTokenCap) {
+        await handOffConversation(db, { accountId, conversationId, contactId, config, messages, replyCount: conv.ai_reply_count ?? 0, question, knowledge: [] }, 'budget', false)
+        return
+      }
+    }
+
     // Account-wide throttle on the shared BYO key. The per-conversation
     // cap bounds one thread; this bounds a burst across many threads (a
     // marketing blast landing 200 replies at once) so we never run the

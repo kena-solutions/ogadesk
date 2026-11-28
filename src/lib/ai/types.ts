@@ -26,6 +26,8 @@ export interface AiConfig {
   replyMode?: 'fallback' | 'always'
   /** Replies the AI may send per conversation; null = no limit. */
   autoReplyMaxPerConversation: number | null
+  /** Tokens the agent may use per month; null/absent = no limit. */
+  monthlyTokenCap?: number | null
   /** Where auto-reply hands a conversation off when the model bails: an
    *  agent's `auth.users.id`, or null to leave it unassigned (drop into
    *  the shared queue). */

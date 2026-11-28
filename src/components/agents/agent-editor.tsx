@@ -42,6 +42,8 @@ interface Form {
   reply_mode: 'fallback' | 'always';
   /** null = unlimited. */
   auto_reply_max_per_conversation: number | null;
+  /** Tokens per month; null = no limit. */
+  monthly_token_cap: number | null;
   handoff_member_ids: string[];
   channels: AgentChannel[];
   routing: AgentRouting;
@@ -73,6 +75,7 @@ function toForm(a: AgentDto | null, preset?: AgentPreset | null): Form {
     system_prompt: a?.system_prompt ?? preset?.system_prompt ?? '',
     auto_reply_enabled: a?.is_active ?? true,
     reply_mode: a?.reply_mode === 'always' ? 'always' : 'fallback',
+    monthly_token_cap: a?.monthly_token_cap ?? null,
     auto_reply_max_per_conversation: a ? a.auto_reply_max_per_conversation : (preset?.auto_reply_max_per_conversation ?? null),
     handoff_member_ids: a?.handoff_member_ids ?? (a?.handoff_agent_id ? [a.handoff_agent_id] : []),
     channels: a?.channels ?? preset?.channels ?? ['whatsapp', 'web_chat'],
@@ -360,6 +363,23 @@ export function AgentEditor({
                     set('auto_reply_max_per_conversation', e.target.value === '' || !Number.isFinite(n) || n < 1 ? null : Math.min(100, n));
                   }}
                   className="w-28"
+                  disabled={disabled}
+                />
+              </div>
+              <div className="flex items-center justify-between gap-4">
+                <Label htmlFor="ag-cap">{t('monthlyCap')}</Label>
+                <Input
+                  id="ag-cap"
+                  type="number"
+                  min={1000}
+                  step={1000}
+                  value={form.monthly_token_cap ?? ''}
+                  placeholder={t('monthlyCapNone')}
+                  onChange={(e) => {
+                    const n = Math.floor(Number(e.target.value));
+                    set('monthly_token_cap', e.target.value === '' || !Number.isFinite(n) || n < 1 ? null : n);
+                  }}
+                  className="w-36"
                   disabled={disabled}
                 />
               </div>
