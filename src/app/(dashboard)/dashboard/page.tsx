@@ -161,7 +161,9 @@ function DashboardPageInner() {
     [overview, now],
   )
 
-  const showLayout = !(data && needsSetup(data.setup))
+  // The generic checklist replaces the grid until the first conversation; workspaces without the inbox
+  // (developer-only) always get their dashboard, and DeveloperChecklist is their guide.
+  const showLayout = !(data && needsSetup(data.setup) && isFeatureEnabled('setup.generic', useCases))
   const enabled = (id: WidgetId) => isFeatureEnabled(WIDGET_FEATURE[id], useCases)
   const visible = visibleWidgets(layout).filter(enabled)
   const widgets: Record<WidgetId, () => ReactNode> = {
@@ -205,7 +207,7 @@ function DashboardPageInner() {
       />
 
       {/* Only renders for workspaces that picked "Developer API". */}
-      <DeveloperChecklist />
+      {isFeatureEnabled('card.developerChecklist', useCases) && <DeveloperChecklist />}
 
       {!showLayout && data ? (
         <SetupChecklist setup={data.setup} />

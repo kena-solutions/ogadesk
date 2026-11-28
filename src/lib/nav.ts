@@ -32,13 +32,13 @@ export interface NavItem {
 
 export const navItems: NavItem[] = [
   { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
-  { href: "/inbox", labelKey: "inbox", icon: MessageSquare },
+  { href: "/inbox", labelKey: "inbox", icon: MessageSquare, feature: "nav.inbox" },
   { href: "/contacts", labelKey: "contacts", icon: Users },
   { href: "/forms", labelKey: "forms", icon: ClipboardList, feature: "nav.forms" },
   { href: "/pipelines", labelKey: "pipelines", icon: GitBranch, feature: "nav.pipelines" },
   { href: "/broadcasts", labelKey: "broadcasts", icon: Radio, feature: "nav.broadcasts" },
   { href: "/automations", labelKey: "automations", icon: Zap, feature: "nav.automations" },
-  { href: "/flows", labelKey: "flows", icon: Workflow, beta: true },
+  { href: "/flows", labelKey: "flows", icon: Workflow, beta: true, feature: "nav.flows" },
   { href: "/agents", labelKey: "aiAgents", icon: Bot, feature: "nav.aiAgents" },
 ];
 

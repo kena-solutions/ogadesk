@@ -18,6 +18,20 @@ describe('isFeatureEnabled', () => {
   })
 })
 
+describe('developer-only workspaces', () => {
+  const dev = ['developer']
+  it('hide the inbox, flows and conversation widgets', () => {
+    for (const f of ['nav.inbox', 'nav.flows', 'widget.team', 'widget.activity', 'widget.kpis', 'tile.inbox', 'setup.generic', 'action.createFlow'] as const) {
+      expect(isFeatureEnabled(f, dev)).toBe(false)
+    }
+    expect(isFeatureEnabled('card.developerChecklist', dev)).toBe(true)
+  })
+  it('keep them when another use case or none is picked', () => {
+    expect(isFeatureEnabled('nav.inbox', ['developer', 'support'])).toBe(true)
+    expect(isFeatureEnabled('nav.flows', [])).toBe(true)
+  })
+})
+
 describe('pipelineKindsFor', () => {
   it('filters by sales-only or support-only, otherwise all', () => {
     expect(pipelineKindsFor(['sales'])).toEqual(['sales'])

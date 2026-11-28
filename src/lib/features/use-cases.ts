@@ -22,11 +22,18 @@ export const featureUseCases = {
   'nav.broadcasts': ['marketing', 'sales'],
   'nav.automations': NON_DEV,
   'nav.aiAgents': NON_DEV,
+  'nav.inbox': NON_DEV, // developers work through the API, not conversations
+  'nav.flows': NON_DEV,
 
   // Dashboard widgets
   'widget.replyQueue': ['support', 'sales'],
   'widget.pipeline': ['sales', 'support'],
   'widget.campaigns': ['marketing', 'sales'],
+  'widget.kpis': NON_DEV,
+  'widget.team': NON_DEV,
+  'widget.activity': NON_DEV,
+  'tile.inbox': NON_DEV, // attention tiles: waiting, unassigned, reply windows closing
+  'setup.generic': NON_DEV, // generic WhatsApp/contacts/template/teammate checklist
   'kpi.dealsWon': ['sales'],
   'kpi.broadcasts': ['marketing'],
 
@@ -34,6 +41,8 @@ export const featureUseCases = {
   'action.createDeal': ['sales'],
   'action.createTicket': ['support'],
   'action.sendTemplate': ['marketing', 'sales'],
+  'action.createFlow': NON_DEV,
+  'action.createBroadcast': ['marketing', 'sales'],
   'action.aiTools': NON_DEV, // AI agents tagging, ticketing and creating deals in chats
   'action.aiFollowups': NON_DEV, // AI agents nudging quiet customers
 

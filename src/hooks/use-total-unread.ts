@@ -13,12 +13,13 @@ import { applyUnreadChange, type UnreadChange } from "@/lib/inbox/unread-set";
  * Lives on its own realtime channel (distinct from the inbox page's
  * "inbox-realtime") so both can coexist without sharing state.
  */
-export function useTotalUnread(): number {
+export function useTotalUnread(enabled = true): number {
   const [total, setTotal] = useState(0);
 
   const unreadIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
+    if (!enabled) return;
     const supabase = createClient();
     let cancelled = false;
 
@@ -61,7 +62,7 @@ export function useTotalUnread(): number {
       cancelled = true;
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [enabled]);
 
-  return total;
+  return enabled ? total : 0;
 }

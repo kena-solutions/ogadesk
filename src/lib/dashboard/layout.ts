@@ -23,6 +23,9 @@ export const WIDGET_FEATURE: Partial<Record<WidgetId, FeatureId>> = {
   replyQueue: 'widget.replyQueue',
   pipeline: 'widget.pipeline',
   campaigns: 'widget.campaigns',
+  kpis: 'widget.kpis',
+  team: 'widget.team',
+  activity: 'widget.activity',
 }
 
 /** Width on the 6-column xl grid; narrower screens collapse (see WIDGET_SPAN). */

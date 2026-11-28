@@ -19,6 +19,7 @@ import { UpgradeHost } from "@/components/billing/upgrade-host";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 import { useTotalUnread } from "@/hooks/use-total-unread";
 import { useUnreadTitle } from "@/hooks/use-unread-title";
+import { isFeatureEnabled } from "@/lib/features/use-cases";
 
 // Auth-gated dashboard shell. Extracted from the layout so the layout
 // itself can stay a server component and export metadata (noindex) -
@@ -73,7 +74,9 @@ function SignedInShell({
   setSidebarOpen: (open: boolean) => void;
   closeSidebar: () => void;
 }) {
-  const totalUnread = useTotalUnread();
+  // Workspaces without the inbox (developer-only) get no unread count or tab-title prefix.
+  const { useCases } = useAuth();
+  const totalUnread = useTotalUnread(isFeatureEnabled("nav.inbox", useCases));
   useUnreadTitle(totalUnread);
 
   // The shell must never move; only <main> scrolls. Two things keep it that way:

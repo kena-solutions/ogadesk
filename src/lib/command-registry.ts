@@ -27,6 +27,7 @@ import {
 
 import type { CanAction } from '@/hooks/use-can';
 import { bottomNavItems, navItems } from '@/lib/nav';
+import type { FeatureId } from '@/lib/features/use-cases';
 import type { SettingsSection } from '@/components/settings/settings-sections';
 
 export interface QuickAction {
@@ -38,18 +39,20 @@ export interface QuickAction {
   href: string;
   /** Hidden from roles that lack this capability. */
   can?: CanAction;
+  /** Use-case gate (src/lib/features/use-cases.ts). Omitted = always shown. */
+  feature?: FeatureId;
   /** Extra search words (English), matched in any locale. */
   keywords: string;
 }
 
 export const QUICK_ACTIONS: QuickAction[] = [
   { id: 'new-contact', labelKey: 'newContact', icon: UserPlus, href: '/contacts?new=1', can: 'send-messages', keywords: 'add contact customer lead person' },
-  { id: 'new-deal', labelKey: 'newDeal', icon: GitBranch, href: '/pipelines?new=1', can: 'send-messages', keywords: 'add deal opportunity sale' },
+  { id: 'new-deal', labelKey: 'newDeal', icon: GitBranch, href: '/pipelines?new=1', can: 'send-messages', feature: 'action.createDeal', keywords: 'add deal opportunity sale' },
   { id: 'import-contacts', labelKey: 'importContacts', icon: Upload, href: '/contacts?import=1', can: 'send-messages', keywords: 'upload csv spreadsheet' },
   { id: 'create-form', labelKey: 'createForm', icon: ClipboardList, href: '/forms?new=1', can: 'manage-forms', keywords: 'new form lead capture support button' },
-  { id: 'create-broadcast', labelKey: 'createBroadcast', icon: Radio, href: '/broadcasts/new', can: 'send-messages', keywords: 'new broadcast campaign bulk message send' },
+  { id: 'create-broadcast', labelKey: 'createBroadcast', icon: Radio, href: '/broadcasts/new', can: 'send-messages', feature: 'action.createBroadcast', keywords: 'new broadcast campaign bulk message send' },
   { id: 'create-automation', labelKey: 'createAutomation', icon: Zap, href: '/automations/new', can: 'send-messages', keywords: 'new automation rule trigger workflow' },
-  { id: 'create-flow', labelKey: 'createFlow', icon: Workflow, href: '/flows?new=1', can: 'send-messages', keywords: 'new flow chatbot bot' },
+  { id: 'create-flow', labelKey: 'createFlow', icon: Workflow, href: '/flows?new=1', can: 'send-messages', feature: 'action.createFlow', keywords: 'new flow chatbot bot' },
   { id: 'new-pipeline', labelKey: 'newPipeline', icon: GitBranch, href: '/pipelines?newPipeline=1', can: 'edit-settings', keywords: 'create pipeline stages board' },
   { id: 'invite-team', labelKey: 'inviteTeam', icon: UsersRound, href: '/settings?tab=members&invite=1', can: 'manage-members', keywords: 'invite teammate member agent add user' },
 ];

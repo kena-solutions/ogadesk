@@ -5,6 +5,8 @@ import { useState, type ComponentType, type ReactNode } from 'react'
 import { AlertTriangle, ChevronRight, Clock, MessageSquare, UserPlus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
+import { useAuth } from '@/hooks/use-auth'
+import { isFeatureEnabled } from '@/lib/features/use-cases'
 import type { DashboardOverview } from '@/lib/dashboard/overview'
 import { minutesBetween } from '@/lib/dashboard/overview'
 import { cn } from '@/lib/utils'
@@ -66,11 +68,17 @@ export function AttentionRow({
   const t = useTranslations('Dashboard.overview.attention')
   const formatDuration = useFormatDuration()
   const [failedOpen, setFailedOpen] = useState(false)
+  const { useCases } = useAuth()
+  // Developer-only workspaces have no inbox: only the failed-messages tile applies.
+  const showInbox = isFeatureEnabled('tile.inbox', useCases)
+  const count = showInbox ? 4 : 1
+  const gridCols = count === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-1'
+  const grid = `grid grid-cols-1 gap-3 sm:grid-cols-2 ${gridCols}`
 
   if (!data) {
     return (
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
+      <div className={grid}>
+        {Array.from({ length: count }).map((_, i) => (
           <Skeleton key={i} className="h-[66px] rounded-xl" />
         ))}
       </div>
@@ -81,7 +89,8 @@ export function AttentionRow({
   const oldest = a.oldestWaitingSince ? formatDuration(minutesBetween(a.oldestWaitingSince, now)) : null
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className={grid}>
+      {showInbox && (<>
       <Link href="/inbox?filter=waiting" className={TILE_CLASS}>
         <TileBody
           icon={MessageSquare}
@@ -113,6 +122,7 @@ export function AttentionRow({
           meta={t('closingMeta')}
         />
       </Link>
+      </>)}
       <button type="button" className={TILE_CLASS} onClick={() => setFailedOpen(true)}>
         <TileBody
           icon={AlertTriangle}

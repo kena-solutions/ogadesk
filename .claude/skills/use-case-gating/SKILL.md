@@ -36,17 +36,25 @@ Workspaces pick use cases at onboarding (`accounts.use_cases`, editable in Setti
 | nav.broadcasts | marketing, sales |
 | nav.automations | support, sales, marketing |
 | nav.aiAgents | support, sales, marketing (developers don't need it) |
+| nav.inbox, nav.flows | support, sales, marketing |
 | widget.replyQueue | support, sales |
 | widget.pipeline | sales, support |
 | widget.campaigns | marketing, sales |
+| widget.kpis, widget.team, widget.activity | support, sales, marketing |
+| tile.inbox (waiting, unassigned, reply windows closing) | support, sales, marketing |
+| setup.generic (generic setup checklist that replaces the dashboard until the first chat) | support, sales, marketing |
 | kpi.dealsWon | sales |
 | kpi.broadcasts | marketing |
 | action.createDeal | sales |
 | action.createTicket | support |
 | action.sendTemplate | marketing, sales |
+| action.createFlow | support, sales, marketing |
+| action.createBroadcast | marketing, sales |
 | card.developerChecklist | developer |
 
-Always-on (untagged): Dashboard, Inbox, Contacts, Flows, Partner program, Settings.
+Always-on (untagged): Dashboard, Contacts, Partner program, Settings, Message volume and Failed messages on the dashboard.
+
+A developer-only workspace therefore gets no Inbox or Flows, no unread count in the tab title, and a dashboard with Failed messages, Message volume and the Developer checklist. Palette quick actions (`QuickAction.feature` in `src/lib/command-registry.ts`) are gated the same way.
 
 ## Checklist when adding a feature
 

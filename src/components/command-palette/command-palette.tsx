@@ -131,6 +131,7 @@ export function CommandPalette() {
     const out: Entry[] = [];
     for (const a of QUICK_ACTIONS) {
       if (a.can && !can[a.can]) continue;
+      if (!isFeatureEnabled(a.feature, useCases)) continue;
       out.push({
         id: `action:${a.id}`,
         group: 'actions',
