@@ -5896,6 +5896,7 @@
     "pricing": "요금",
     "solutions": "솔루션",
     "templates": "메시지 템플릿",
+    "formTemplates": "양식 템플릿",
     "linkGenerator": "WhatsApp 링크 생성기",
     "apiDocs": "API 문서",
     "blog": "블로그",

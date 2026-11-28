@@ -9,6 +9,7 @@ export function footerColumns(to: (path: string) => string, lang: string = 'en')
       { key: 'pricing', href: `${to('/')}#pricing` },
       { key: 'solutions', href: fr ? '/fr/solutions/crm-whatsapp' : '/solutions/whatsapp-crm' },
       { key: 'templates', href: '/templates' },
+      { key: 'formTemplates', href: '/form-templates' },
       { key: 'linkGenerator', href: '/free-tools/whatsapp-link-generator' },
       { key: 'signupSync', href: '/solutions/sync-app-signups-to-crm' },
       { key: 'whatsappPricing', href: fr ? '/fr/solutions/tarifs-api-whatsapp-business' : '/solutions/whatsapp-business-api-pricing' },

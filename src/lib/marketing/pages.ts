@@ -1,3 +1,4 @@
+import { FORM_PAGES } from './form-pages'
 import { MARKET_RATES, RATES_CHECKED, RATES_CURRENCY, RATES_EFFECTIVE } from './whatsapp-rates'
 
 // Content for the public marketing pages (/solutions/*, /compare/*). English only on purpose:
@@ -2057,5 +2058,7 @@ MARKETING_PAGES.push(
     related: ['respond-io-alternative', 'trengo-alternative', 'wati-alternative'],
   }),
 )
+
+MARKETING_PAGES.push(...FORM_PAGES)
 
 export const getMarketingPage = (kind: MarketingPage['kind'], slug: string) => MARKETING_PAGES.find((p) => p.kind === kind && p.slug === slug)
