@@ -926,8 +926,18 @@
           "pipeline": "Pipeline",
           "team": "Tim",
           "campaigns": "Kampanye",
-          "activity": "Aktivitas terbaru"
+          "activity": "Aktivitas terbaru",
+          "aiResults": "Hasil AI"
         }
+      },
+      "aiResults": {
+        "title": "Hasil AI",
+        "description": "30 hari terakhir",
+        "link": "Detail",
+        "empty": "Belum ada obrolan AI.",
+        "resolved": "Diselesaikan AI",
+        "rate": "Tingkat penyelesaian",
+        "hours": "Jam dihemat"
       }
     }
   },
@@ -3096,6 +3106,35 @@
       "save": "Simpan",
       "saveAnyway": "Tetap simpan",
       "keepEditing": "Lanjut mengedit"
+    },
+    "results": {
+      "title": "Hasil",
+      "definition": "Selesai = AI menjawab, tidak pernah menyerahkan, tidak ada rekan yang menulis, dan percakapan ditutup atau pelanggan diam selama 24 jam.",
+      "export": "Ekspor CSV",
+      "resolved": "Diselesaikan AI",
+      "ofChats": "dari {count} obrolan",
+      "resolutionRate": "Tingkat penyelesaian",
+      "handedOffCount": "{count} diserahkan ke rekan",
+      "hoursSaved": "Jam dihemat",
+      "estimate": "Perkiraan, sekitar",
+      "minutesPerChat": "Menit per obrolan",
+      "minutes": "mnt / obrolan",
+      "costPerResolved": "Biaya per obrolan selesai",
+      "costNote": "Tampil jika memakai OgaDesk AI",
+      "actionsCount": "{count} tindakan dilakukan",
+      "chartLabel": "Obrolan per hari: selesai dan diserahkan",
+      "handedOff": "Diserahkan",
+      "agent": "Agen",
+      "open": "Masih terbuka",
+      "topReason": "Alasan utama penyerahan",
+      "saveFailed": "Gagal menyimpan",
+      "reason": {
+        "model": "Tidak yakin",
+        "reply_cap": "Batas balasan tercapai",
+        "tool_approval": "Tindakan perlu persetujuan",
+        "ungrounded": "Jawaban tidak dapat diverifikasi",
+        "budget": "Batas AI bulanan terpakai"
+      }
     }
   },
   "Settings": {
@@ -5822,7 +5861,9 @@
         "limitReached": "Satu agen bisa punya hingga {max} pemeriksaan",
         "notFound": "Pemeriksaan tidak ditemukan",
         "nothingToAccept": "Jalankan pemeriksaan dulu"
-      }
+      },
+      "resultsFailed": "Gagal memuat hasil AI",
+      "minutesInvalid": "Menit per obrolan harus bilangan bulat 1 sampai 240."
     },
     "automations": {
       "copyName": "{name} (Salinan)",

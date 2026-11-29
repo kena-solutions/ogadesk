@@ -31,6 +31,7 @@ export const featureUseCases = {
   'widget.pipeline': ['sales', 'support'],
   'widget.campaigns': ['marketing', 'sales'],
   'widget.kpis': NON_DEV,
+  'widget.aiResults': NON_DEV,
   'widget.team': NON_DEV,
   'widget.activity': NON_DEV,
   'tile.inbox': NON_DEV, // attention tiles: waiting, unassigned, reply windows closing

@@ -926,8 +926,18 @@
           "pipeline": "पाइपलाइन",
           "team": "टीम",
           "campaigns": "कैंपेन",
-          "activity": "हाल की गतिविधि"
+          "activity": "हाल की गतिविधि",
+          "aiResults": "AI परिणाम"
         }
+      },
+      "aiResults": {
+        "title": "AI परिणाम",
+        "description": "पिछले 30 दिन",
+        "link": "विवरण",
+        "empty": "अभी कोई AI चैट नहीं।",
+        "resolved": "AI ने हल किए",
+        "rate": "समाधान दर",
+        "hours": "बचाए गए घंटे"
       }
     }
   },
@@ -3096,6 +3106,35 @@
       "save": "सेव करें",
       "saveAnyway": "फिर भी सेव करें",
       "keepEditing": "संपादन जारी रखें"
+    },
+    "results": {
+      "title": "परिणाम",
+      "definition": "हल = AI ने जवाब दिया, कभी आगे नहीं सौंपा, किसी साथी ने चैट में नहीं लिखा, और वह बंद है या ग्राहक 24 घंटे से शांत है।",
+      "export": "CSV निर्यात करें",
+      "resolved": "AI ने हल किए",
+      "ofChats": "{count} चैट में से",
+      "resolutionRate": "समाधान दर",
+      "handedOffCount": "{count} साथी को सौंपे",
+      "hoursSaved": "बचाए गए घंटे",
+      "estimate": "अनुमान, प्रति चैट",
+      "minutesPerChat": "प्रति चैट मिनट",
+      "minutes": "मिनट / चैट",
+      "costPerResolved": "हल की गई चैट पर लागत",
+      "costNote": "OgaDesk AI उपयोग करने पर दिखता है",
+      "actionsCount": "{count} कार्य किए गए",
+      "chartLabel": "प्रतिदिन चैट: हल और सौंपी गई",
+      "handedOff": "सौंपी गई",
+      "agent": "एजेंट",
+      "open": "अभी खुली",
+      "topReason": "मुख्य कारण",
+      "saveFailed": "सहेजा नहीं जा सका",
+      "reason": {
+        "model": "निश्चित नहीं था",
+        "reply_cap": "उत्तर सीमा पूरी",
+        "tool_approval": "कार्य को मंज़ूरी चाहिए थी",
+        "ungrounded": "उत्तर सत्यापित नहीं हो सका",
+        "budget": "मासिक AI सीमा उपयोग हुई"
+      }
     }
   },
   "Settings": {
@@ -5822,7 +5861,9 @@
         "limitReached": "एक एजेंट की अधिकतम {max} जाँचें हो सकती हैं",
         "notFound": "जाँच नहीं मिली",
         "nothingToAccept": "पहले जाँच चलाएँ"
-      }
+      },
+      "resultsFailed": "AI परिणाम लोड नहीं हो सके",
+      "minutesInvalid": "प्रति चैट मिनट 1 से 240 के बीच पूर्ण संख्या होनी चाहिए।"
     },
     "automations": {
       "copyName": "{name} (कॉपी)",

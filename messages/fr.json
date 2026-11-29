@@ -368,8 +368,18 @@
           "pipeline": "Pipeline",
           "team": "Équipe",
           "campaigns": "Campagnes",
-          "activity": "Activité récente"
+          "activity": "Activité récente",
+          "aiResults": "Résultats de l’IA"
         }
+      },
+      "aiResults": {
+        "title": "Résultats de l’IA",
+        "description": "30 derniers jours",
+        "link": "Détails",
+        "empty": "Pas encore de discussions IA.",
+        "resolved": "Résolus par l’IA",
+        "rate": "Taux de résolution",
+        "hours": "Heures économisées"
       }
     }
   },
@@ -3973,6 +3983,35 @@
       "save": "Enregistrer",
       "saveAnyway": "Enregistrer quand même",
       "keepEditing": "Continuer à modifier"
+    },
+    "results": {
+      "title": "Résultats",
+      "definition": "Résolu = l’IA a répondu, n’a jamais transféré, aucun collègue n’a écrit dans la discussion, et elle est fermée ou le client est silencieux depuis 24 heures.",
+      "export": "Exporter en CSV",
+      "resolved": "Résolus par l’IA",
+      "ofChats": "sur {count} discussions",
+      "resolutionRate": "Taux de résolution",
+      "handedOffCount": "{count} transférés à un collègue",
+      "hoursSaved": "Heures économisées",
+      "estimate": "Estimation, à",
+      "minutesPerChat": "Minutes par discussion",
+      "minutes": "min / discussion",
+      "costPerResolved": "Coût par discussion résolue",
+      "costNote": "Affiché avec OgaDesk AI",
+      "actionsCount": "{count, plural, =1 {# action effectuée} other {# actions effectuées}}",
+      "chartLabel": "Discussions par jour : résolues et transférées",
+      "handedOff": "Transférés",
+      "agent": "Agent",
+      "open": "Encore ouverts",
+      "topReason": "Principal motif de transfert",
+      "saveFailed": "Enregistrement impossible",
+      "reason": {
+        "model": "Pas sûr de la réponse",
+        "reply_cap": "Limite de réponses atteinte",
+        "tool_approval": "Une action demandait une validation",
+        "ungrounded": "Réponse non vérifiable",
+        "budget": "Limite mensuelle d’IA atteinte"
+      }
     }
   },
   "Interactive": {
@@ -4514,7 +4553,9 @@
         "limitReached": "Un agent peut avoir jusqu'à {max} vérifications",
         "notFound": "Vérification introuvable",
         "nothingToAccept": "Lancez d'abord la vérification"
-      }
+      },
+      "resultsFailed": "Impossible de charger les résultats de l’IA",
+      "minutesInvalid": "Les minutes par discussion doivent être un entier de 1 à 240."
     },
     "automations": {
       "copyName": "{name} (Copie)",

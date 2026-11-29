@@ -38,6 +38,7 @@ import { WidgetFrame } from '@/components/dashboard/widget-frame'
 
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
 import { AttentionRow } from '@/components/dashboard/attention-row'
+import { AiResultsCard } from '@/components/dashboard/ai-results-card'
 import { CampaignsCard } from '@/components/dashboard/campaigns-card'
 import { KpiRow } from '@/components/dashboard/kpi-row'
 import { MessageVolumeCard } from '@/components/dashboard/message-volume-card'
@@ -174,6 +175,7 @@ function DashboardPageInner() {
     pipeline: () => <PipelineCard data={data} currency={defaultCurrency} />,
     team: () => <TeamCard data={data} now={now} />,
     campaigns: () => <CampaignsCard data={data} />,
+    aiResults: () => <AiResultsCard />,
     activity: () => <ActivityFeed items={activity} loading={activityLoading} />,
   }
 

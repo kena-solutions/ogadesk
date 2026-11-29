@@ -14,6 +14,7 @@ export const WIDGET_IDS = [
   'pipeline',
   'team',
   'campaigns',
+  'aiResults',
   'activity',
 ] as const
 export type WidgetId = (typeof WIDGET_IDS)[number]
@@ -23,6 +24,7 @@ export const WIDGET_FEATURE: Partial<Record<WidgetId, FeatureId>> = {
   replyQueue: 'widget.replyQueue',
   pipeline: 'widget.pipeline',
   campaigns: 'widget.campaigns',
+  aiResults: 'widget.aiResults',
   kpis: 'widget.kpis',
   team: 'widget.team',
   activity: 'widget.activity',
@@ -39,6 +41,7 @@ export const WIDGET_SIZE: Record<WidgetId, WidgetSize> = {
   pipeline: 'third',
   team: 'third',
   campaigns: 'third',
+  aiResults: 'third',
   activity: 'full',
 }
 

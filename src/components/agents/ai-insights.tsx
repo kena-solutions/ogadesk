@@ -9,6 +9,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AddSourceDialog } from './add-source-dialog';
+import { AiResultsBlock } from './ai-results';
 import { fetchAgents, type AgentDto } from '@/lib/ai/agents-client';
 
 interface Insights {
@@ -119,6 +120,8 @@ export function AiInsights() {
         </p>
       ) : (
         <>
+          <AiResultsBlock days={days} agentName={agentName} />
+
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {data.agents.map((a) => {
               const answered = a.replied + a.handoff;

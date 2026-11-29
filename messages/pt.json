@@ -368,8 +368,18 @@
           "pipeline": "Pipeline",
           "team": "Equipe",
           "campaigns": "Campanhas",
-          "activity": "Atividade recente"
+          "activity": "Atividade recente",
+          "aiResults": "Resultados da IA"
         }
+      },
+      "aiResults": {
+        "title": "Resultados da IA",
+        "description": "Últimos 30 dias",
+        "link": "Detalhes",
+        "empty": "Ainda não há chats com IA.",
+        "resolved": "Resolvidos pela IA",
+        "rate": "Taxa de resolução",
+        "hours": "Horas economizadas"
       }
     }
   },
@@ -3973,6 +3983,35 @@
       "save": "Salvar",
       "saveAnyway": "Salvar mesmo assim",
       "keepEditing": "Continuar editando"
+    },
+    "results": {
+      "title": "Resultados",
+      "definition": "Resolvido = a IA respondeu, nunca transferiu, nenhum colega escreveu no chat, e ele está fechado ou o cliente está quieto há 24 horas.",
+      "export": "Exportar CSV",
+      "resolved": "Resolvidos pela IA",
+      "ofChats": "de {count} chats",
+      "resolutionRate": "Taxa de resolução",
+      "handedOffCount": "{count} passados a um colega",
+      "hoursSaved": "Horas economizadas",
+      "estimate": "Estimativa, a",
+      "minutesPerChat": "Minutos por chat",
+      "minutes": "min / chat",
+      "costPerResolved": "Custo por chat resolvido",
+      "costNote": "Exibido com o OgaDesk AI",
+      "actionsCount": "{count, plural, =1 {# ação realizada} other {# ações realizadas}}",
+      "chartLabel": "Chats por dia: resolvidos e transferidos",
+      "handedOff": "Transferidos",
+      "agent": "Agente",
+      "open": "Ainda abertos",
+      "topReason": "Principal motivo de transferência",
+      "saveFailed": "Não foi possível salvar",
+      "reason": {
+        "model": "Não tinha certeza",
+        "reply_cap": "Limite de respostas atingido",
+        "tool_approval": "Ação precisava de aprovação",
+        "ungrounded": "Não conseguiu verificar a resposta",
+        "budget": "Limite mensal de IA usado"
+      }
     }
   },
   "Interactive": {
@@ -4539,7 +4578,9 @@
         "limitReached": "Um agente pode ter até {max} verificações",
         "notFound": "Verificação não encontrada",
         "nothingToAccept": "Execute a verificação primeiro"
-      }
+      },
+      "resultsFailed": "Falha ao carregar os resultados da IA",
+      "minutesInvalid": "Os minutos por chat devem ser um número inteiro de 1 a 240."
     },
     "automations": {
       "copyName": "{name} (Cópia)",

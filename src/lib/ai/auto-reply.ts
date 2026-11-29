@@ -66,6 +66,7 @@ export async function dispatchInboundToAiReply(
     inboundMessageId,
   } = args
 
+  let errorContext: { accountId: string; agentId: string | null; conversationId: string } | null = null
   try {
     const db = supabaseAdmin()
 
@@ -86,6 +87,7 @@ export async function dispatchInboundToAiReply(
       contextLoader: () => loadRoutingContext(db, { accountId, conversationId, contactId }),
     })
     if (!config || !config.autoReplyEnabled) return
+    errorContext = { accountId, agentId: config.agentId ?? null, conversationId }
     // Blocked contacts, and contacts a lower plan archived, get no AI reply (and no LLM spend / typing indicator).
     const { data: blockedRow } = await db
       .from('contacts')
@@ -290,6 +292,8 @@ export async function dispatchInboundToAiReply(
     else if (isFinalReply) await handOff(false, 'reply_cap')
   } catch (err) {
     console.error('[ai auto-reply] dispatch failed:', err)
+    // Failures show in Results; best-effort, and only once the agent is known (a lookup error before that has no agent).
+    if (errorContext) await logAiReply(supabaseAdmin(), { ...errorContext, outcome: 'error' })
   }
 }
 

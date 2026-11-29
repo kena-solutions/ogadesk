@@ -368,8 +368,18 @@
           "pipeline": "파이프라인",
           "team": "팀",
           "campaigns": "캠페인",
-          "activity": "최근 활동"
+          "activity": "최근 활동",
+          "aiResults": "AI 성과"
         }
+      },
+      "aiResults": {
+        "title": "AI 성과",
+        "description": "최근 30일",
+        "link": "자세히",
+        "empty": "아직 AI 채팅이 없습니다.",
+        "resolved": "AI가 해결",
+        "rate": "해결률",
+        "hours": "절약한 시간"
       }
     }
   },
@@ -3973,6 +3983,35 @@
       "save": "저장",
       "saveAnyway": "그래도 저장",
       "keepEditing": "계속 편집"
+    },
+    "results": {
+      "title": "성과",
+      "definition": "해결됨 = AI가 답했고, 인계하지 않았으며, 팀원이 대화에 쓰지 않았고, 종료되었거나 고객이 24시간 동안 조용한 경우.",
+      "export": "CSV 내보내기",
+      "resolved": "AI가 해결",
+      "ofChats": "채팅 {count}건 중",
+      "resolutionRate": "해결률",
+      "handedOffCount": "{count}건 팀원에게 인계",
+      "hoursSaved": "절약한 시간",
+      "estimate": "추정, 채팅당",
+      "minutesPerChat": "채팅당 분",
+      "minutes": "분 / 채팅",
+      "costPerResolved": "해결된 채팅당 비용",
+      "costNote": "OgaDesk AI 사용 시 표시",
+      "actionsCount": "작업 {count}건 수행",
+      "chartLabel": "일별 채팅: 해결 및 인계",
+      "handedOff": "인계됨",
+      "agent": "에이전트",
+      "open": "진행 중",
+      "topReason": "주요 인계 사유",
+      "saveFailed": "저장할 수 없습니다",
+      "reason": {
+        "model": "확신하지 못함",
+        "reply_cap": "답변 한도 도달",
+        "tool_approval": "작업 승인 필요",
+        "ungrounded": "답변을 확인할 수 없음",
+        "budget": "월간 AI 한도 사용"
+      }
     }
   },
   "Interactive": {
@@ -4539,7 +4578,9 @@
         "limitReached": "에이전트당 점검은 최대 {max}개입니다",
         "notFound": "점검을 찾을 수 없습니다",
         "nothingToAccept": "먼저 점검을 실행하세요"
-      }
+      },
+      "resultsFailed": "AI 성과를 불러오지 못했습니다",
+      "minutesInvalid": "채팅당 분은 1~240 사이의 정수여야 합니다."
     },
     "automations": {
       "copyName": "{name} (복사본)",

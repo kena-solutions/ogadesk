@@ -368,8 +368,18 @@
           "pipeline": "Pipeline",
           "team": "Team",
           "campaigns": "Campaigns",
-          "activity": "Recent activity"
+          "activity": "Recent activity",
+          "aiResults": "AI results"
         }
+      },
+      "aiResults": {
+        "title": "AI results",
+        "description": "Last 30 days",
+        "link": "Details",
+        "empty": "No AI chats yet.",
+        "resolved": "Resolved by AI",
+        "rate": "Resolution rate",
+        "hours": "Hours saved"
       }
     }
   },
@@ -3973,6 +3983,35 @@
       "save": "Save",
       "saveAnyway": "Save anyway",
       "keepEditing": "Keep editing"
+    },
+    "results": {
+      "title": "Results",
+      "definition": "Resolved = the AI answered, never handed off, no teammate wrote in the chat, and it is closed or the customer has been quiet for 24 hours.",
+      "export": "Export CSV",
+      "resolved": "Resolved by AI",
+      "ofChats": "of {count} chats",
+      "resolutionRate": "Resolution rate",
+      "handedOffCount": "{count} handed to a teammate",
+      "hoursSaved": "Hours saved",
+      "estimate": "Estimate, at",
+      "minutesPerChat": "Minutes per chat",
+      "minutes": "min / chat",
+      "costPerResolved": "Cost per resolved chat",
+      "costNote": "Shown when you use OgaDesk AI",
+      "actionsCount": "{count, plural, =1 {# action taken} other {# actions taken}}",
+      "chartLabel": "Chats per day: resolved and handed off",
+      "handedOff": "Handed off",
+      "agent": "Agent",
+      "open": "Still open",
+      "topReason": "Main handoff reason",
+      "saveFailed": "Could not save",
+      "reason": {
+        "model": "It wasn't sure",
+        "reply_cap": "Reply limit reached",
+        "tool_approval": "Action needed approval",
+        "ungrounded": "Couldn't verify the answer",
+        "budget": "Monthly AI limit used"
+      }
     }
   },
   "Interactive": {
@@ -4539,7 +4578,9 @@
         "limitReached": "An agent can have up to {max} checks",
         "notFound": "Check not found",
         "nothingToAccept": "Run the check first"
-      }
+      },
+      "resultsFailed": "Failed to load AI results",
+      "minutesInvalid": "Minutes per chat must be a whole number from 1 to 240."
     },
     "automations": {
       "copyName": "{name} (Copy)",

@@ -42,7 +42,7 @@ Workspaces pick use cases at onboarding (`accounts.use_cases`, editable in Setti
 | widget.replyQueue | support, sales |
 | widget.pipeline | sales, support |
 | widget.campaigns | marketing, sales |
-| widget.kpis, widget.team, widget.activity | support, sales, marketing |
+| widget.kpis, widget.team, widget.activity, widget.aiResults | support, sales, marketing |
 | tile.inbox (waiting, unassigned, reply windows closing) | support, sales, marketing |
 | setup.generic (generic setup checklist that replaces the dashboard until the first chat) | support, sales, marketing |
 | kpi.dealsWon | sales |

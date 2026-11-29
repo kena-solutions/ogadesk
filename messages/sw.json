@@ -926,8 +926,18 @@
           "pipeline": "Mfumo wa mauzo",
           "team": "Timu",
           "campaigns": "Kampeni",
-          "activity": "Shughuli za hivi karibuni"
+          "activity": "Shughuli za hivi karibuni",
+          "aiResults": "Matokeo ya AI"
         }
+      },
+      "aiResults": {
+        "title": "Matokeo ya AI",
+        "description": "Siku 30 zilizopita",
+        "link": "Maelezo",
+        "empty": "Bado hakuna mazungumzo ya AI.",
+        "resolved": "Zilizotatuliwa na AI",
+        "rate": "Kiwango cha utatuzi",
+        "hours": "Saa zilizookolewa"
       }
     }
   },
@@ -3096,6 +3106,35 @@
       "save": "Hifadhi",
       "saveAnyway": "Hifadhi hata hivyo",
       "keepEditing": "Endelea kuhariri"
+    },
+    "results": {
+      "title": "Matokeo",
+      "definition": "Imetatuliwa = AI ilijibu, haikukabidhi kwa mtu, hakuna mwenzako aliyeandika, na mazungumzo yamefungwa au mteja amenyamaza kwa saa 24.",
+      "export": "Hamisha CSV",
+      "resolved": "Zilizotatuliwa na AI",
+      "ofChats": "kati ya mazungumzo {count}",
+      "resolutionRate": "Kiwango cha utatuzi",
+      "handedOffCount": "{count} zilikabidhiwa kwa mwenzako",
+      "hoursSaved": "Saa zilizookolewa",
+      "estimate": "Makadirio, kwa",
+      "minutesPerChat": "Dakika kwa mazungumzo",
+      "minutes": "dak / mazungumzo",
+      "costPerResolved": "Gharama kwa mazungumzo yaliyotatuliwa",
+      "costNote": "Huonekana ukitumia OgaDesk AI",
+      "actionsCount": "Vitendo {count} vimefanywa",
+      "chartLabel": "Mazungumzo kwa siku: yaliyotatuliwa na kukabidhiwa",
+      "handedOff": "Zilizokabidhiwa",
+      "agent": "Wakala",
+      "open": "Bado wazi",
+      "topReason": "Sababu kuu ya kukabidhi",
+      "saveFailed": "Imeshindwa kuhifadhi",
+      "reason": {
+        "model": "Haikuwa na uhakika",
+        "reply_cap": "Kikomo cha majibu kimefikiwa",
+        "tool_approval": "Kitendo kilihitaji idhini",
+        "ungrounded": "Haikuweza kuthibitisha jibu",
+        "budget": "Kikomo cha AI cha mwezi kimetumika"
+      }
     }
   },
   "Settings": {
@@ -5822,7 +5861,9 @@
         "limitReached": "Wakala anaweza kuwa na hadi ukaguzi {max}",
         "notFound": "Ukaguzi haukupatikana",
         "nothingToAccept": "Endesha ukaguzi kwanza"
-      }
+      },
+      "resultsFailed": "Imeshindwa kupakia matokeo ya AI",
+      "minutesInvalid": "Dakika kwa mazungumzo lazima ziwe nambari kamili 1 hadi 240."
     },
     "automations": {
       "copyName": "{name} (Nakala)",
