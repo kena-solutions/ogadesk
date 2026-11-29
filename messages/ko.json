@@ -5928,7 +5928,8 @@
       "copyId": "ID 복사",
       "copied": "복사했습니다.",
       "usage": "API에서 사용",
-      "manageChat": "라이브 채팅 관리"
+      "manageChat": "라이브 채팅 관리",
+      "manageForm": "양식 관리"
     },
     "webChatCard": {
       "title": "웹사이트 채팅",
@@ -5939,7 +5940,8 @@
       "liveSubtitle": "라이브 채팅 · {status}",
       "active": "활성",
       "paused": "일시중지",
-      "draft": "초안"
+      "draft": "초안",
+      "whatsappSubtitle": "WhatsApp 양식 · {status}"
     },
     "connectCard": {
       "title": "{name} 연결",
@@ -6238,7 +6240,26 @@
         "description": "Twilio로 전 세계에 SMS를 보내고 받으세요."
       }
     },
-    "notLiveNote": "이 통합은 현재 꺼져 있습니다."
+    "notLiveNote": "이 통합은 현재 꺼져 있습니다.",
+    "credentials": {
+      "title": "앱 자격 증명",
+      "usingOwn": "내 앱 자격 증명을 사용 중입니다.",
+      "needOwn": "이 통합에는 내 앱 자격 증명이 필요합니다. 아래에 입력해 연결하세요.",
+      "usingPlatform": "OgaDesk 앱을 사용 중입니다. 내 앱을 쓰려면 아래에 입력하세요.",
+      "platformMissing": "OgaDesk 앱이 아직 설정되지 않았습니다. 아래에 내 자격 증명을 입력하세요.",
+      "save": "자격 증명 저장",
+      "usePlatform": "OgaDesk 앱 다시 사용",
+      "saved": "자격 증명을 저장했습니다.",
+      "removed": "이제 OgaDesk 앱을 사용합니다.",
+      "failed": "자격 증명을 저장하지 못했습니다.",
+      "help": "비밀 값은 암호화되어 저장되며 다시 표시되지 않습니다. 변경해도 이미 연결된 계정은 해제되지 않습니다.",
+      "fields": {
+        "client_id": "클라이언트 ID",
+        "client_secret": "클라이언트 시크릿",
+        "app_id": "앱 ID",
+        "app_secret": "앱 시크릿"
+      }
+    }
   },
   "CommandPalette": {
     "title": "검색",

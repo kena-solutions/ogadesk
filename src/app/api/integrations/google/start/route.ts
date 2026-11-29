@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server'
 import { requireRole } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { integrationIsLive } from '@/lib/integrations/live'
-import { metaValue } from '@/lib/platform-config'
+import { resolveCredentials } from '@/lib/integrations/credentials'
 import { publicOrigin } from '@/lib/seo'
 import { assertCanAddIntegration } from '@/lib/integrations/manage'
 import { authUrl, signState } from '@/lib/integrations/google-oauth'
@@ -28,7 +28,7 @@ export async function GET(request: Request) {
         throw e
       }
     }
-    const clientId = await metaValue('GOOGLE_OAUTH_CLIENT_ID', db)
+    const clientId = (await resolveCredentials(db, ctx.accountId, 'google_calendar')).values?.client_id
     const secret = process.env.ENCRYPTION_KEY
     if (!clientId || !secret) return back('not_configured')
     const state = await signState({ aid: ctx.accountId, uid: ctx.userId }, secret)

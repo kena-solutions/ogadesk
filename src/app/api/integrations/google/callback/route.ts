@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server'
 
 import { requireRole } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
-import { metaValue } from '@/lib/platform-config'
+import { resolveCredentials } from '@/lib/integrations/credentials'
 import { publicOrigin } from '@/lib/seo'
 import { exchangeCode, verifyState } from '@/lib/integrations/google-oauth'
 import { googleRedirectPath, saveGoogleConnection } from '@/lib/integrations/google-connect'
@@ -26,7 +26,9 @@ export async function GET(request: Request) {
     if (ctx.accountId !== state.aid || ctx.userId !== state.uid) return back('expired')
 
     const db = supabaseAdmin()
-    const [clientId, clientSecret] = await Promise.all([metaValue('GOOGLE_OAUTH_CLIENT_ID', db), metaValue('GOOGLE_OAUTH_CLIENT_SECRET', db)])
+    const creds = (await resolveCredentials(db, ctx.accountId, 'google_calendar')).values
+    const clientId = creds?.client_id
+    const clientSecret = creds?.client_secret
     if (!clientId || !clientSecret) return back('not_configured')
 
     const tokens = await exchangeCode({ code, clientId, clientSecret, redirectUri: `${origin}${googleRedirectPath}` })

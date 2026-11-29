@@ -397,7 +397,8 @@
       "copyId": "Nakili ID",
       "copied": "Imenakiliwa.",
       "usage": "Matumizi katika API",
-      "manageChat": "Simamia gumzo la moja kwa moja"
+      "manageChat": "Simamia gumzo la moja kwa moja",
+      "manageForm": "Simamia fomu"
     },
     "webChatCard": {
       "title": "Gumzo la tovuti",
@@ -408,7 +409,8 @@
       "liveSubtitle": "Gumzo la moja kwa moja · {status}",
       "active": "Linatumika",
       "paused": "Limesitishwa",
-      "draft": "Rasimu"
+      "draft": "Rasimu",
+      "whatsappSubtitle": "Fomu ya WhatsApp · {status}"
     },
     "connectCard": {
       "title": "Unganisha {name}",
@@ -707,7 +709,26 @@
         "description": "Tuma na upokee SMS duniani kote kupitia Twilio."
       }
     },
-    "notLiveNote": "Muunganisho huu umezimwa kwa sasa."
+    "notLiveNote": "Muunganisho huu umezimwa kwa sasa.",
+    "credentials": {
+      "title": "Vitambulisho vya programu",
+      "usingOwn": "Unatumia vitambulisho vya programu yako mwenyewe.",
+      "needOwn": "Muunganisho huu unahitaji vitambulisho vya programu yako mwenyewe. Viongeze hapa chini ili kuunganisha.",
+      "usingPlatform": "Unatumia programu ya OgaDesk. Ongeza yako hapa chini ili kutumia programu yako.",
+      "platformMissing": "Programu ya OgaDesk haijaandaliwa bado. Ongeza vitambulisho vyako hapa chini.",
+      "save": "Hifadhi vitambulisho",
+      "usePlatform": "Tumia programu ya OgaDesk tena",
+      "saved": "Vitambulisho vimehifadhiwa.",
+      "removed": "Sasa unatumia programu ya OgaDesk.",
+      "failed": "Imeshindwa kuhifadhi vitambulisho.",
+      "help": "Siri huhifadhiwa zikiwa zimesimbwa na hazionyeshwi tena. Kuzibadilisha hakukatishi akaunti zilizounganishwa tayari.",
+      "fields": {
+        "client_id": "Kitambulisho cha mteja",
+        "client_secret": "Siri ya mteja",
+        "app_id": "Kitambulisho cha programu",
+        "app_secret": "Siri ya programu"
+      }
+    }
   },
   "CommandPalette": {
     "title": "Tafuta",

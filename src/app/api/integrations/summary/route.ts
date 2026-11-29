@@ -16,9 +16,13 @@ export async function GET() {
       ctx.supabase.from('api_keys').select('id', { count: 'exact', head: true }).eq('account_id', ctx.accountId).is('revoked_at', null),
       ctx.supabase.from('webhook_endpoints').select('id', { count: 'exact', head: true }).eq('account_id', ctx.accountId).is('plan_archived_at', null),
     ])
-    const liveChats = (forms.data ?? [])
-      .filter((f) => isLiveChatForm(f as Pick<FormRow, 'kind' | 'settings'>))
-      .map((f) => ({ id: f.id as string, name: f.name as string, status: f.status as string }))
+    // Every support form (live chat or WhatsApp button), newest first; `mode` tells them apart.
+    const liveChats = (forms.data ?? []).map((f) => ({
+      id: f.id as string,
+      name: f.name as string,
+      status: f.status as string,
+      mode: isLiveChatForm(f as Pick<FormRow, 'kind' | 'settings'>) ? ('live_chat' as const) : ('whatsapp' as const),
+    }))
     return NextResponse.json({ liveChats, apiKeys: keys.count ?? 0, webhooks: hooks.count ?? 0 })
   } catch (err) {
     return integrationError(err, 'GET /api/integrations/summary')

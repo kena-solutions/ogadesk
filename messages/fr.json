@@ -5928,7 +5928,8 @@
       "copyId": "Copier l'ID",
       "copied": "Copié.",
       "usage": "Utilisation dans l'API",
-      "manageChat": "Gérer le chat en direct"
+      "manageChat": "Gérer le chat en direct",
+      "manageForm": "Gérer le formulaire"
     },
     "webChatCard": {
       "title": "Chat du site",
@@ -5939,7 +5940,8 @@
       "liveSubtitle": "Chat en direct · {status}",
       "active": "Actif",
       "paused": "En pause",
-      "draft": "Brouillon"
+      "draft": "Brouillon",
+      "whatsappSubtitle": "Formulaire WhatsApp · {status}"
     },
     "connectCard": {
       "title": "Connecter {name}",
@@ -6238,7 +6240,26 @@
         "description": "Envoyez et recevez des SMS dans le monde entier avec Twilio."
       }
     },
-    "notLiveNote": "Cette intégration est désactivée pour le moment."
+    "notLiveNote": "Cette intégration est désactivée pour le moment.",
+    "credentials": {
+      "title": "Identifiants de l'app",
+      "usingOwn": "Vous utilisez les identifiants de votre propre app.",
+      "needOwn": "Cette intégration nécessite les identifiants de votre propre app. Ajoutez-les ci-dessous pour vous connecter.",
+      "usingPlatform": "Vous utilisez l'app d'OgaDesk. Ajoutez la vôtre ci-dessous pour utiliser votre propre app.",
+      "platformMissing": "L'app d'OgaDesk n'est pas encore configurée. Ajoutez vos identifiants ci-dessous.",
+      "save": "Enregistrer les identifiants",
+      "usePlatform": "Réutiliser l'app d'OgaDesk",
+      "saved": "Identifiants enregistrés.",
+      "removed": "L'app d'OgaDesk est de nouveau utilisée.",
+      "failed": "Impossible d'enregistrer les identifiants.",
+      "help": "Les secrets sont stockés chiffrés et ne sont plus jamais affichés. Les modifier ne déconnecte pas les comptes déjà connectés.",
+      "fields": {
+        "client_id": "ID client",
+        "client_secret": "Secret client",
+        "app_id": "ID de l'app",
+        "app_secret": "Secret de l'app"
+      }
+    }
   },
   "CommandPalette": {
     "title": "Rechercher",

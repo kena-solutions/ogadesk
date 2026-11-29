@@ -5928,7 +5928,8 @@
       "copyId": "Copiar ID",
       "copied": "Copiado.",
       "usage": "Uso na API",
-      "manageChat": "Gerenciar chat ao vivo"
+      "manageChat": "Gerenciar chat ao vivo",
+      "manageForm": "Gerenciar formulário"
     },
     "webChatCard": {
       "title": "Chat do site",
@@ -5939,7 +5940,8 @@
       "liveSubtitle": "Chat ao vivo · {status}",
       "active": "Ativo",
       "paused": "Pausado",
-      "draft": "Rascunho"
+      "draft": "Rascunho",
+      "whatsappSubtitle": "Formulário do WhatsApp · {status}"
     },
     "connectCard": {
       "title": "Conectar {name}",
@@ -6238,7 +6240,26 @@
         "description": "Envie e receba SMS em todo o mundo pela Twilio."
       }
     },
-    "notLiveNote": "Esta integração está desativada no momento."
+    "notLiveNote": "Esta integração está desativada no momento.",
+    "credentials": {
+      "title": "Credenciais do app",
+      "usingOwn": "Usando as credenciais do seu próprio app.",
+      "needOwn": "Esta integração precisa das credenciais do seu próprio app. Adicione-as abaixo para conectar.",
+      "usingPlatform": "Usando o app da OgaDesk. Adicione o seu abaixo para usar seu próprio app.",
+      "platformMissing": "O app da OgaDesk ainda não está configurado. Adicione suas credenciais abaixo.",
+      "save": "Salvar credenciais",
+      "usePlatform": "Usar o app da OgaDesk novamente",
+      "saved": "Credenciais salvas.",
+      "removed": "Agora usando o app da OgaDesk.",
+      "failed": "Não foi possível salvar as credenciais.",
+      "help": "Os segredos são armazenados criptografados e nunca são exibidos novamente. Alterá-los não desconecta contas já conectadas.",
+      "fields": {
+        "client_id": "ID do cliente",
+        "client_secret": "Segredo do cliente",
+        "app_id": "ID do app",
+        "app_secret": "Segredo do app"
+      }
+    }
   },
   "CommandPalette": {
     "title": "Pesquisar",

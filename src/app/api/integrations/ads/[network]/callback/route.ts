@@ -6,7 +6,7 @@ import { NextResponse } from 'next/server'
 
 import { requireRole } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
-import { metaValue } from '@/lib/platform-config'
+import { resolveCredentials } from '@/lib/integrations/credentials'
 import { publicOrigin } from '@/lib/seo'
 import { verifyState } from '@/lib/integrations/google-oauth'
 import { exchangeMetaCode, exchangeTiktokCode, listMetaAccounts, listTiktokAccounts, type AdAccount } from '@/lib/ads/connect'
@@ -32,10 +32,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ netw
     if (ctx.accountId !== state.aid || ctx.userId !== state.uid) return back('expired')
 
     const db = supabaseAdmin()
-    const [appId, appSecret] = await Promise.all([
-      metaValue(network === 'meta' ? 'META_APP_ID' : 'TIKTOK_APP_ID', db),
-      metaValue(network === 'meta' ? 'META_APP_SECRET' : 'TIKTOK_APP_SECRET', db),
-    ])
+    const creds = (await resolveCredentials(db, ctx.accountId, network === 'meta' ? 'meta_ads' : 'tiktok_ads')).values
+    const appId = creds?.app_id
+    const appSecret = creds?.app_secret
     if (!appId || !appSecret) return back('not_configured')
 
     let accessToken: string

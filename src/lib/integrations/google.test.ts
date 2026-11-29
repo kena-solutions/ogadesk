@@ -2,11 +2,12 @@ import { describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 vi.mock('@/lib/platform-config', () => ({ metaValue: async (k: string) => (k === 'GOOGLE_OAUTH_CLIENT_ID' ? 'cid' : 'csecret') }))
+vi.mock('@/lib/integrations/credentials', () => ({ resolveCredentials: async () => ({ mode: 'platform', source: 'platform', values: { client_id: 'cid', client_secret: 'csecret' } }) }))
 import { authUrl, exchangeCode, signState, verifyState } from './google-oauth'
 import { calendarConfig, freeSlots, runCalendarTool, zonedToUtc, formatLocal } from '@/lib/ai/tools/executors/google-calendar'
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
-const db = { from: () => ({ update: () => ({ eq: async () => ({}) }) }) } as unknown as SupabaseClient
+const db = { from: () => ({ update: () => ({ eq: async () => ({}) }), select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { account_id: 'acct' } }) }) }) }) } as unknown as SupabaseClient
 
 describe('OAuth state', () => {
   it('round-trips, and rejects tampering, a wrong secret and expiry', async () => {

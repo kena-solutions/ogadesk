@@ -22,6 +22,7 @@ import {
 import { catalogItem, type CatalogItem } from '@/lib/integrations/catalog';
 import { AdsConnection, type AdsReport } from './ads-connection';
 import { ConversionsConnection } from './conversions-connection';
+import { CredentialsPanel, type KeyStatus } from './credentials-panel';
 import { LogoTile } from './brand-logo';
 import {
   EMPTY_SUMMARY,
@@ -34,7 +35,8 @@ import {
 interface ListResponse {
   integrations: Integration[];
   usage: Usage;
-  live?: Record<string, boolean>;
+  live?: Record<string, boolean>
+  keys?: Record<string, KeyStatus>;
   platform?: {
     google_calendar?: boolean;
     meta_ads?: boolean;
@@ -233,6 +235,11 @@ export function IntegrationDetail({ id }: { id: string }) {
                 />
               )}
             </Panel>
+            {data?.keys?.[item.id] && data.keys[item.id].mode !== 'platform' && !notLive ? (
+              <Panel title={t('credentials.title')}>
+                <CredentialsPanel id={item.id} status={data.keys[item.id]} onChange={() => void load()} />
+              </Panel>
+            ) : null}
             {guideKeys.length > 0 ? (
               <Panel title={t('guide.title')}>
                 <ol className="text-muted-foreground space-y-3 text-sm">

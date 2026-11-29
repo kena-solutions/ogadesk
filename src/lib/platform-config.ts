@@ -30,7 +30,7 @@ export const META_KEYS = [
 export type MetaKey = (typeof META_KEYS)[number]
 
 /** Admin-console on/off switch for one integration (Platform settings → Integrations): `INTEGRATION_ENABLED_<ID>`. */
-export type IntegrationFlagKey = `INTEGRATION_ENABLED_${string}`
+export type IntegrationFlagKey = `INTEGRATION_ENABLED_${string}` | `INTEGRATION_KEYS_${string}`
 
 export const PLATFORM_CONFIG_TTL_MS = 60_000
 

@@ -2,7 +2,7 @@
 
 import { LimitNudge } from "@/components/billing/limit-nudge";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -61,7 +61,11 @@ export default function FormsPage() {
   const [usage, setUsage] = useState<Usage | null>(null);
   const [newOpen, setNewOpen] = useState(false);
   // Command palette "Create form" links here with ?new=1.
-  useUrlAction("new", () => setNewOpen(true), canManage);
+  const searchParams = useSearchParams();
+  const initialKind = searchParams.get("kind") === "support" ? "support" : searchParams.get("kind") === "lead" ? "lead" : null;
+  // `?new=1&kind=support` (from Integrations → Add account → Website Chat) opens straight on the template step.
+  const [startKind, setStartKind] = useState<"lead" | "support" | null>(null);
+  useUrlAction("new", () => { setStartKind(initialKind); setNewOpen(true); }, canManage);
   const [archivedRows, setArchivedRows] = useState<FormListRow[]>([]);
   const [showArchived, setShowArchived] = useState(false);
   const [shareFor, setShareFor] = useState<FormListRow | null>(null);
@@ -383,7 +387,7 @@ export default function FormsPage() {
         </div>
       )}
 
-      <NewFormDialog open={newOpen} onOpenChange={setNewOpen} onCreated={(id) => router.push(`/forms/${id}`)} />
+      <NewFormDialog open={newOpen} initialKind={startKind} onOpenChange={(o) => { setNewOpen(o); if (!o) setStartKind(null); }} onCreated={(id) => router.push(`/forms/${id}`)} />
 
       {shareFor && (
         <ShareDialog
@@ -434,7 +438,7 @@ export default function FormsPage() {
   );
 }
 
-function NewFormDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpenChange: (o: boolean) => void; onCreated: (id: string) => void }) {
+function NewFormDialog({ open, initialKind, onOpenChange, onCreated }: { open: boolean; initialKind: "lead" | "support" | null; onOpenChange: (o: boolean) => void; onCreated: (id: string) => void }) {
   const t = useTranslations("Forms.new");
   const ts = useTranslations("Forms.templates");
   const [kind, setKind] = useState<"lead" | "support" | null>(null);
@@ -442,11 +446,10 @@ function NewFormDialog({ open, onOpenChange, onCreated }: { open: boolean; onOpe
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!open) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setKind(null);
-      setName("");
-    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setKind(open ? initialKind : null);
+    if (!open) setName("");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   async function create(template: string) {

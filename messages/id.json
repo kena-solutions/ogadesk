@@ -397,7 +397,8 @@
       "copyId": "Salin ID",
       "copied": "Disalin.",
       "usage": "Penggunaan di API",
-      "manageChat": "Kelola live chat"
+      "manageChat": "Kelola live chat",
+      "manageForm": "Kelola formulir"
     },
     "webChatCard": {
       "title": "Chat situs web",
@@ -408,7 +409,8 @@
       "liveSubtitle": "Live chat · {status}",
       "active": "Aktif",
       "paused": "Dijeda",
-      "draft": "Draf"
+      "draft": "Draf",
+      "whatsappSubtitle": "Formulir WhatsApp · {status}"
     },
     "connectCard": {
       "title": "Hubungkan {name}",
@@ -707,7 +709,26 @@
         "description": "Kirim dan terima SMS ke seluruh dunia lewat Twilio."
       }
     },
-    "notLiveNote": "Integrasi ini sedang dinonaktifkan."
+    "notLiveNote": "Integrasi ini sedang dinonaktifkan.",
+    "credentials": {
+      "title": "Kredensial aplikasi",
+      "usingOwn": "Menggunakan kredensial aplikasi Anda sendiri.",
+      "needOwn": "Integrasi ini memerlukan kredensial aplikasi Anda sendiri. Tambahkan di bawah untuk terhubung.",
+      "usingPlatform": "Menggunakan aplikasi OgaDesk. Tambahkan milik Anda di bawah untuk memakai aplikasi sendiri.",
+      "platformMissing": "Aplikasi OgaDesk belum disiapkan. Tambahkan kredensial Anda di bawah.",
+      "save": "Simpan kredensial",
+      "usePlatform": "Gunakan aplikasi OgaDesk lagi",
+      "saved": "Kredensial disimpan.",
+      "removed": "Sekarang memakai aplikasi OgaDesk.",
+      "failed": "Kredensial tidak dapat disimpan.",
+      "help": "Rahasia disimpan terenkripsi dan tidak ditampilkan lagi. Mengubahnya tidak memutus akun yang sudah terhubung.",
+      "fields": {
+        "client_id": "ID klien",
+        "client_secret": "Rahasia klien",
+        "app_id": "ID aplikasi",
+        "app_secret": "Rahasia aplikasi"
+      }
+    }
   },
   "CommandPalette": {
     "title": "Cari",

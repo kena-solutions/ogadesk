@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { metaValue } from '@/lib/platform-config'
+import { resolveCredentials } from '@/lib/integrations/credentials'
 import { GoogleAuthError, refreshAccessToken } from '@/lib/integrations/google-oauth'
 
 // Google Calendar tools for the AI (the business connected its own calendar with "Connect with Google"):
@@ -153,7 +153,10 @@ async function accessToken(db: SupabaseClient, integrationId: string, refreshTok
   const hit = tokenCache.get(integrationId)
   if (hit && hit.expiresAt > nowMs + 60_000) return hit.token
   if (!refreshToken) throw new GoogleAuthError('Google Calendar needs to be connected again.', 'invalid_grant')
-  const [clientId, clientSecret] = await Promise.all([metaValue('GOOGLE_OAUTH_CLIENT_ID', db), metaValue('GOOGLE_OAUTH_CLIENT_SECRET', db)])
+  const { data: owner } = await db.from('integrations').select('account_id').eq('id', integrationId).maybeSingle()
+  const creds = owner ? (await resolveCredentials(db, owner.account_id as string, 'google_calendar')).values : null
+  const clientId = creds?.client_id
+  const clientSecret = creds?.client_secret
   if (!clientId || !clientSecret) throw new GoogleAuthError('Google sign-in is not set up on this platform yet.')
   try {
     const t = await refreshAccessToken({ refreshToken, clientId, clientSecret }, f)

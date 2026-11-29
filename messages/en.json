@@ -5928,7 +5928,8 @@
       "copyId": "Copy ID",
       "copied": "Copied.",
       "usage": "Usage in API",
-      "manageChat": "Manage live chat"
+      "manageChat": "Manage live chat",
+      "manageForm": "Manage form"
     },
     "webChatCard": {
       "title": "Website Chat",
@@ -5939,7 +5940,8 @@
       "liveSubtitle": "Live chat · {status}",
       "active": "Active",
       "paused": "Paused",
-      "draft": "Draft"
+      "draft": "Draft",
+      "whatsappSubtitle": "WhatsApp form · {status}"
     },
     "connectCard": {
       "title": "Connect {name}",
@@ -6238,7 +6240,26 @@
         "description": "Send and receive SMS worldwide via Twilio."
       }
     },
-    "notLiveNote": "This integration is switched off for now."
+    "notLiveNote": "This integration is switched off for now.",
+    "credentials": {
+      "title": "App credentials",
+      "usingOwn": "Using your own app credentials.",
+      "needOwn": "This integration needs your own app credentials. Add them below to connect.",
+      "usingPlatform": "Using OgaDesk's app. Add your own below to use your own app instead.",
+      "platformMissing": "OgaDesk's app is not set up yet. Add your own credentials below.",
+      "save": "Save credentials",
+      "usePlatform": "Use OgaDesk's app again",
+      "saved": "Credentials saved.",
+      "removed": "Now using OgaDesk's app.",
+      "failed": "Could not save the credentials.",
+      "help": "Secrets are stored encrypted and are never shown again. Changing them does not disconnect accounts that are already connected.",
+      "fields": {
+        "client_id": "Client ID",
+        "client_secret": "Client secret",
+        "app_id": "App ID",
+        "app_secret": "App secret"
+      }
+    }
   },
   "CommandPalette": {
     "title": "Search",

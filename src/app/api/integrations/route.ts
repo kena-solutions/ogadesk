@@ -10,7 +10,7 @@ import { NextResponse } from 'next/server'
 import { getCurrentAccount, requireRole } from '@/lib/auth/account'
 import { getEntitlements } from '@/lib/billing/entitlements'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
-import { metaValue } from '@/lib/platform-config'
+import { credentialStatus, SPECS } from '@/lib/integrations/credentials'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import {
   INTEGRATION_PUBLIC_COLUMNS,
@@ -47,17 +47,19 @@ export async function GET() {
     // Whether the platform admin has added the OAuth app each sign-in-based integration needs (the UI disables
     // Connect and explains why when not).
     const adminDb = supabaseAdmin()
-    const [googleClientId, metaId, metaSecret, tiktokId, tiktokSecret] = await Promise.all(
-      (['GOOGLE_OAUTH_CLIENT_ID', 'META_APP_ID', 'META_APP_SECRET', 'TIKTOK_APP_ID', 'TIKTOK_APP_SECRET'] as const).map((k) => metaValue(k, adminDb).catch(() => undefined)),
-    )
+    const specIds = Object.keys(SPECS)
+    const statuses = await Promise.all(specIds.map((id) => credentialStatus(adminDb, ctx.accountId, id)))
+    const keys = Object.fromEntries(specIds.map((id, i) => [id, statuses[i]]))
+    // Usable here = the mode allows a key that exists (platform's, or this workspace's own), and sealing works.
+    const usable = (id: string) => {
+      const k = keys[id]!
+      return !!process.env.ENCRYPTION_KEY && (k.mode === 'customer' ? k.own : k.mode === 'both' ? k.own || k.platform : k.platform)
+    }
     const live = await liveMap(adminDb)
     return NextResponse.json({
       live,
-      platform: {
-        google_calendar: !!googleClientId && !!process.env.ENCRYPTION_KEY,
-        meta_ads: !!metaId && !!metaSecret && !!process.env.ENCRYPTION_KEY,
-        tiktok_ads: !!tiktokId && !!tiktokSecret && !!process.env.ENCRYPTION_KEY,
-      },
+      keys,
+      platform: { google_calendar: usable('google_calendar'), meta_ads: usable('meta_ads'), tiktok_ads: usable('tiktok_ads') },
       integrations: (ints.data ?? []).map((i) => ({ ...i, tools: byIntegration.get(i.id as string) ?? [] })),
       usage: {
         used: (ints.data ?? []).filter((i) => !(NON_AI_KINDS as readonly string[]).includes(i.kind as string)).length,

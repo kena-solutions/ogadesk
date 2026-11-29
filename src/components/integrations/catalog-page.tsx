@@ -28,7 +28,7 @@ export interface WhatsAppConnection {
 }
 
 export interface Summary {
-  liveChats: { id: string; name: string; status: string }[]
+  liveChats: { id: string; name: string; status: string; mode: 'live_chat' | 'whatsapp' }[]
   apiKeys: number
   webhooks: number
 }
@@ -40,7 +40,7 @@ export type ItemState = 'connected' | 'attention' | 'paused' | 'not_connected' |
 export function itemState(item: CatalogItem, integrations: Integration[], whatsapp: WhatsAppConnection[], summary: Summary = EMPTY_SUMMARY): ItemState {
   if (item.status === 'coming_soon') return 'coming_soon'
   if (item.id === 'whatsapp') return whatsapp.length > 0 ? 'connected' : 'not_connected'
-  if (item.id === 'web_chat') return summary.liveChats.some((c) => c.status === 'active') ? 'connected' : 'not_connected'
+  if (item.id === 'web_chat') return summary.liveChats.some((c) => c.status === 'active' && c.mode === 'live_chat') ? 'connected' : 'not_connected'
   if (item.id === 'webhooks') return summary.webhooks > 0 ? 'connected' : 'not_connected'
   if (item.id === 'api_keys') return summary.apiKeys > 0 ? 'connected' : 'not_connected'
   if (!item.kind) return 'none'
@@ -134,7 +134,7 @@ function ChannelAccountCard({ item, title, subtitle, id, manageHref, manageLabel
 export function CatalogPage() {
   const t = useTranslations('Integrations')
   const tg = useTranslations('Settings.integrations.google')
-  const [tab, setTab] = useState<CatalogCategory>('channels')
+  const [picked, setPicked] = useState<CatalogCategory>('channels')
   const [integrations, setIntegrations] = useState<Integration[]>([])
   const [whatsapp, setWhatsapp] = useState<WhatsAppConnection[]>([])
   const [loading, setLoading] = useState(true)
@@ -176,6 +176,10 @@ export function CatalogPage() {
   // `live` is the platform admin's switch per integration (console → Integrations); missing = shown.
   const visible = useMemo(() => CATALOG.filter((i) => live[i.id] !== false && isFeatureEnabled(i.feature, useCases)), [useCases, live])
   const counts = useMemo(() => countsByCategory(visible), [visible])
+  // A category with nothing in it is not shown; if the picked one empties out (admin switched things off), fall back.
+  const tabs = CATEGORIES.filter((c) => c === 'all' || counts[c] > 0)
+  const tab = tabs.includes(picked) ? picked : (tabs[0] ?? 'all')
+  const setTab = setPicked
   const items = tab === 'all' ? visible : visible.filter((i) => i.category === tab)
   const whatsappItem = catalogItem('whatsapp')!
   const webChatItem = catalogItem('web_chat')!
@@ -191,7 +195,7 @@ export function CatalogPage() {
       </header>
 
       <div role="tablist" className="bg-muted/60 flex gap-1 overflow-x-auto rounded-xl p-1.5">
-        {CATEGORIES.map((c) => (
+        {tabs.map((c) => (
           <button
             key={c}
             type="button"
@@ -234,7 +238,7 @@ export function CatalogPage() {
             />
           ))}
           {live.web_chat === false ? null : summary.liveChats.length === 0 ? (
-            <ChannelAccountCard item={webChatItem} title={t('webChatCard.title')} subtitle={t('webChatCard.setUp')} manageHref="/forms" manageLabel={t('webChatCard.manage')} />
+            <ChannelAccountCard item={webChatItem} title={t('webChatCard.title')} subtitle={t('webChatCard.setUp')} manageHref="/forms?new=1&kind=support" manageLabel={t('webChatCard.manage')} />
           ) : (
             summary.liveChats.map((c) => (
               <ChannelAccountCard
@@ -242,9 +246,9 @@ export function CatalogPage() {
                 item={webChatItem}
                 id={c.id}
                 title={c.name}
-                subtitle={t('webChatCard.liveSubtitle', { status: t(`webChatCard.${c.status === 'active' ? 'active' : c.status === 'paused' ? 'paused' : 'draft'}`) })}
+                subtitle={t(c.mode === 'whatsapp' ? 'webChatCard.whatsappSubtitle' : 'webChatCard.liveSubtitle', { status: t(`webChatCard.${c.status === 'active' ? 'active' : c.status === 'paused' ? 'paused' : 'draft'}`) })}
                 manageHref={`/forms/${c.id}`}
-                manageLabel={t('channelMenu.manageChat')}
+                manageLabel={t(c.mode === 'whatsapp' ? 'channelMenu.manageForm' : 'channelMenu.manageChat')}
               />
             ))
           )}
@@ -281,7 +285,7 @@ export function CatalogPage() {
                   {soon ? (
                     <div className="flex items-center gap-3 rounded-lg p-3 opacity-60">{row}</div>
                   ) : (
-                    <Link href={item.href ?? `/integrations/${item.id}`} className="hover:bg-muted flex items-center gap-3 rounded-lg p-3">
+                    <Link href={item.id === 'web_chat' ? '/forms?new=1&kind=support' : (item.href ?? `/integrations/${item.id}`)} className="hover:bg-muted flex items-center gap-3 rounded-lg p-3">
                       {row}
                     </Link>
                   )}
