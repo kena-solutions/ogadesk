@@ -79,7 +79,7 @@ describe('hosted MCP server', () => {
   it('adds write tools only with their scope', async () => {
     const t = await names(await connect(['contacts:write', 'messages:send', 'broadcasts:send']))
     expect(t).toEqual(
-      ['create_contact', 'create_tag', 'get_broadcast', 'import_contacts', 'list_broadcasts', 'list_tags', 'send_broadcast', 'send_message', 'update_contact', 'whoami'].sort(),
+      ['create_contact', 'create_tag', 'delete_tag', 'get_broadcast', 'import_contacts', 'list_broadcasts', 'list_tags', 'send_broadcast', 'send_message', 'update_contact', 'update_tag', 'whoami'].sort(),
     )
   })
 

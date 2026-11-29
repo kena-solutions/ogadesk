@@ -64,6 +64,8 @@ export async function GET() {
       .from('api_keys')
       .select(SAFE_COLUMNS)
       .eq('account_id', ctx.accountId)
+      // Keys the app manages itself (the assistant's, connected AI apps') are not part of this list; connected apps have their own.
+      .is('managed_by', null)
       .order('created_at', { ascending: false });
 
     if (error) {

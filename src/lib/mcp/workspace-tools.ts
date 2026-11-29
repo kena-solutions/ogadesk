@@ -24,6 +24,16 @@ export function registerWorkspaceTools(server: McpServer, api: ApiClient, scopes
       run(async () => api.getWorkspace()),
     )
     server.registerTool(
+      'list_channels',
+      {
+        title: 'List channels',
+        description: 'Where this workspace talks to customers: its WhatsApp connections (phone, business name, status, any registration problem). Website live chat widgets are forms: use list_forms.',
+        inputSchema: {},
+        annotations: { ...READ, title: 'List channels' },
+      },
+      run(async () => api.listChannels()),
+    )
+    server.registerTool(
       'list_invitations',
       {
         title: 'List invitations',

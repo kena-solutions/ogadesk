@@ -12,6 +12,7 @@ import { extractKey, requireApiKey } from '@/lib/auth/api-context'
 import { toApiErrorResponse } from '@/lib/api/v1/respond'
 import { assertFeature, FeatureLockedError } from '@/lib/billing/entitlements'
 import { createWacrmMcpServer } from '@/lib/mcp/server'
+import { publicOrigin } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +21,7 @@ const CORS = {
   'Access-Control-Allow-Methods': 'POST, GET, DELETE, OPTIONS',
   'Access-Control-Allow-Headers':
     'Authorization, X-API-Key, Content-Type, Accept, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID',
-  'Access-Control-Expose-Headers': 'Mcp-Session-Id',
+  'Access-Control-Expose-Headers': 'Mcp-Session-Id, WWW-Authenticate',
 }
 
 function withCors(res: Response): Response {
@@ -49,7 +50,8 @@ async function handle(original: Request): Promise<Response> {
     ctx = await requireApiKey(request)
   } catch (err) {
     const res = toApiErrorResponse(err)
-    if (res.status === 401) res.headers.set('WWW-Authenticate', 'Bearer realm="wacrm"')
+    // resource_metadata lets an AI app that only knows this URL discover how to sign in (OAuth), instead of asking for a key.
+    if (res.status === 401) res.headers.set('WWW-Authenticate', `Bearer realm="wacrm", resource_metadata="${publicOrigin(request)}/.well-known/oauth-protected-resource"`)
     return withCors(res)
   }
 

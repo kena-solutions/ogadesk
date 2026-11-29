@@ -3338,7 +3338,38 @@
       "saved": "Saved",
       "saveFailed": "Could not save"
     },
-    "adminOnlySection": "Only admins and owners can manage this section."
+    "adminOnlySection": "Only admins and owners can manage this section.",
+    "connectAi": {
+      "title": "Connect your AI",
+      "description": "Use Claude, ChatGPT or Cursor with this workspace. Add one link, sign in and approve. No key to copy.",
+      "urlLabel": "Connection link",
+      "clients": "AI apps",
+      "upgradeNote": "Connecting an AI app is not included in your plan.",
+      "upgrade": "Upgrade plan",
+      "signInNote": "You will be asked to sign in and choose what to share. You can disconnect any time below.",
+      "jsonLabel": "Add to your Cursor MCP settings",
+      "commandLabel": "Run this in your terminal",
+      "connectedTitle": "Connected apps",
+      "none": "No AI apps connected yet.",
+      "meta": "{access} permissions · connected {date}",
+      "lastUsed": "last used {date}",
+      "neverUsed": "not used yet",
+      "disconnect": "Disconnect",
+      "disconnected": "{name} disconnected",
+      "failed": "Something went wrong. Please try again.",
+      "client": {
+        "claude": "Claude",
+        "chatgpt": "ChatGPT",
+        "cursor": "Cursor",
+        "claudeCode": "Claude Code"
+      },
+      "steps": {
+        "claude": "In Claude, open Settings, then Connectors, choose Add custom connector, paste the link above and press Connect.",
+        "chatgpt": "In ChatGPT, open Settings, then Connectors, turn on developer mode, create a connector and paste the link above.",
+        "cursor": "In Cursor, open Settings, then MCP, add a new server and paste this. Cursor opens a sign-in window the first time.",
+        "claudeCode": "In your terminal, add the server with the command below, then type /mcp in Claude Code and choose OgaDesk to sign in."
+      }
+    }
   },
   "SignupPage": {
     "passwordsMismatch": "Passwords do not match",
@@ -5987,6 +6018,33 @@
     "suggestMarketingBroadcast": "Plan a broadcast to my customers",
     "suggestMarketingSignup": "Create a newsletter signup form",
     "suggestDevKey": "Create an API key for my app",
-    "suggestDevWebhook": "Set up a webhook for new messages"
+    "suggestDevWebhook": "Set up a webhook for new messages",
+    "mic": "Speak your request",
+    "micStop": "Stop listening"
+  },
+  "OauthConnect": {
+    "errorTitle": "This link cannot be used",
+    "badRequest": "This connection request is incomplete or not supported. Go back to the app and try again.",
+    "unknownApp": "This app is not recognised, so nothing was shared. Go back to the app and try again.",
+    "planTitle": "Your plan does not include AI connections",
+    "planBody": "{app} wants to connect, but connecting AI apps is not part of your current plan.",
+    "upgrade": "Upgrade plan",
+    "title": "Connect {app} to OgaDesk",
+    "via": "Sending you back to {host}",
+    "intro": "{app} is asking to work in your workspace {workspace}, as you.",
+    "accessLabel": "What should it be able to do?",
+    "note": "It only gets what your role allows, and you can disconnect it any time in Settings. Sending messages to customers is only available when you choose the last option.",
+    "allow": "Allow",
+    "deny": "Cancel",
+    "preset": {
+      "read": "Look only",
+      "builder": "Look and set things up",
+      "full": "Everything my role can do"
+    },
+    "presetBody": {
+      "read": "Read contacts, conversations, forms, flows and settings. Changes nothing. ({count} permissions)",
+      "builder": "Also create and edit forms, automations, flows, pipelines and AI agents. ({count} permissions)",
+      "full": "Also send messages and broadcasts, manage contacts and workspace settings. ({count} permissions)"
+    }
   }
 }

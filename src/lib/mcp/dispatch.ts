@@ -19,6 +19,9 @@ import { GET as broadcastsGet, POST as broadcastsPost } from '@/app/api/v1/broad
 import { GET as broadcastGet } from '@/app/api/v1/broadcasts/[id]/route'
 import { GET as templatesGet, POST as templatesPost } from '@/app/api/v1/templates/route'
 import { GET as tagsGet, POST as tagsPost } from '@/app/api/v1/tags/route'
+import { PATCH as tagPatch, DELETE as tagDelete } from '@/app/api/v1/tags/[id]/route'
+import { GET as channelsGet } from '@/app/api/v1/channels/route'
+import { GET as aiChecksGet } from '@/app/api/v1/ai/checks/route'
 import { GET as teamGet } from '@/app/api/v1/team/route'
 import { PATCH as memberPatch, DELETE as memberDelete } from '@/app/api/v1/team/[id]/route'
 import { GET as workspaceGet, PATCH as workspacePatch } from '@/app/api/v1/workspace/route'
@@ -188,6 +191,10 @@ export function createApiClient(authorization: string) {
     listFormSubmissions: (id: string, q: Record<string, string | number | undefined>) =>
       call(authorization, formSubmissionsGet as Handler, 'GET', `/forms/${enc(id)}/submissions`, { id, query: q }),
     createTag: (body: unknown) => call(authorization, tagsPost as Handler, 'POST', '/tags', { body }),
+    updateTag: (id: string, body: unknown) => call(authorization, tagPatch as Handler, 'PATCH', `/tags/${enc(id)}`, { id, body }),
+    deleteTag: (id: string) => call(authorization, tagDelete as Handler, 'DELETE', `/tags/${enc(id)}`, { id }),
+    listChannels: () => call(authorization, channelsGet as Handler, 'GET', '/channels'),
+    listAiChecks: (q: Record<string, string | number | undefined>) => call(authorization, aiChecksGet as Handler, 'GET', '/ai/checks', { query: q }),
     listTeam: () => call(authorization, teamGet as Handler, 'GET', '/team'),
     updateMember: (id: string, body: unknown) => call(authorization, memberPatch as Handler, 'PATCH', `/team/${enc(id)}`, { id, body }),
     removeMember: (id: string) => call(authorization, memberDelete as Handler, 'DELETE', `/team/${enc(id)}`, { id }),

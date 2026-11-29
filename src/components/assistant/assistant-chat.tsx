@@ -4,13 +4,14 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUp, Check, ExternalLink, Loader2, Maximize2, PanelRight, Plus, Sparkles, Trash2, X } from 'lucide-react'
+import { ArrowUp, Check, ExternalLink, Loader2, Maximize2, Mic, PanelRight, Plus, Sparkles, Square, Trash2, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/use-auth'
 import { cn } from '@/lib/utils'
 import { AssistantAvatar } from './avatar'
 import { ReplyText } from './format'
+import { useDictation } from './use-dictation'
 import { useAssistantChat, type ChatSummary, type UiMessage, type UiPart } from './use-assistant-chat'
 
 export type AssistantLayout = 'drawer' | 'modal' | 'page'
@@ -56,7 +57,12 @@ export function AssistantChat({ layout, name, onClose, onToggleLayout, initialPr
     if (initialPrompt && !sent.current) { sent.current = true; void chat.send(initialPrompt) }
   }, [initialPrompt]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const submit = () => { const v = input; if (!v.trim() || chat.busy) return; setInput(''); void chat.send(v) }
+  // Dictation fills the box as you speak; what was typed before you started stays in front of it.
+  const dictBase = useRef('')
+  const dictation = useDictation(locale, (transcript) => setInput(`${dictBase.current}${dictBase.current && transcript ? ' ' : ''}${transcript}`))
+  const toggleMic = () => { if (dictation.listening) dictation.stop(); else { dictBase.current = input.trim(); dictation.start() } }
+
+  const submit = () => { const v = input; if (!v.trim() || chat.busy) return; if (dictation.listening) dictation.stop(); setInput(''); void chat.send(v) }
   const credits = chat.credits
   const creditLabel = credits && credits.limit !== null && credits.remaining !== null
     ? t(credits.trial ? 'trialLeft' : 'creditsLeft', { count: Math.max(0, credits.remaining).toLocaleString() }) : null
@@ -107,6 +113,11 @@ export function AssistantChat({ layout, name, onClose, onToggleLayout, initialPr
                 placeholder={t('askPlaceholder', { name })}
                 className="max-h-40 min-h-7 flex-1 resize-none bg-transparent py-1 text-sm outline-none placeholder:text-muted-foreground"
               />
+              {dictation.supported && (
+                <Button type="button" variant={dictation.listening ? 'destructive' : 'ghost'} size="icon-sm" onClick={toggleMic} aria-pressed={dictation.listening} aria-label={dictation.listening ? t('micStop') : t('mic')} title={dictation.listening ? t('micStop') : t('mic')}>
+                  {dictation.listening ? <Square className="animate-pulse" /> : <Mic />}
+                </Button>
+              )}
               <Button size="icon-sm" onClick={submit} disabled={!input.trim() || chat.busy} aria-label={t('send')}>
                 {chat.busy ? <Loader2 className="animate-spin" /> : <ArrowUp />}
               </Button>

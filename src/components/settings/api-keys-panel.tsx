@@ -23,6 +23,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { useAuth } from '@/hooks/use-auth';
 import { presetFor } from '@/lib/api-keys/presets';
 import { SettingsPanelHead } from './settings-panel-head';
+import { ConnectAiCard } from './api-keys/connect-ai-card';
 import { ConnectDialog } from './api-keys/connect-dialog';
 import { KeyDialog } from './api-keys/key-dialog';
 import { PasswordDialog } from './api-keys/password-dialog';
@@ -135,6 +136,8 @@ export function ApiKeysPanel() {
           </div>
         }
       />
+
+      <ConnectAiCard mcpIncluded={mcpIncluded} />
 
       {keys.length === 0 ? (
         <Card>

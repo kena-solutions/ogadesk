@@ -23,6 +23,8 @@ const exempt = new Map<string, string>([
   ["automation_pending_executions", "service-only"],
   ["form_events", "service-only"],
   ["otp_verifications", "service-only"],
+  ["oauth_grants", "service-only (connected AI apps; the app API filters by workspace)"],
+  ["oauth_codes", "service-only (one-time sign-in codes)"],
   ["pending_message_statuses", "service-only"],
   ["coupon_redemptions", "service-only (admin and billing functions only)"],
   ["trial_grants", "service-only (the trial rules; one trial per person)"],

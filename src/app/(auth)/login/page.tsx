@@ -18,6 +18,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { BrandMark } from "@/components/brand-logo";
+import { safeNextPath } from "@/lib/auth/callback";
 import { GoogleButton, OrDivider, useLoginOptions } from "@/components/auth/google-button";
 import { LastUsedBadge } from "@/components/auth/last-used-badge";
 import { rememberAuthMethod, useLastAuthMethod } from "@/lib/auth/last-method";
@@ -41,6 +42,9 @@ function LoginPageInner() {
   // account. After a successful sign-in we send them to the join
   // page to accept rather than to /dashboard.
   const inviteToken = searchParams.get("invite");
+  // Where to land after signing in (e.g. the approval screen when an AI app is connecting). Same-site paths only.
+  const rawNext = searchParams.get("next");
+  const returnTo = rawNext ? safeNextPath(rawNext, "") || null : null;
   const t = useTranslations("LoginPage");
   // Set by /auth/callback when an emailed link (confirmation, password
   // reset) could not be turned into a session - see src/lib/auth/callback.ts.
@@ -92,7 +96,7 @@ function LoginPageInner() {
     rememberAuthMethod("email");
     const destination = inviteToken
       ? `/join/${encodeURIComponent(inviteToken)}`
-      : "/dashboard";
+      : returnTo || "/dashboard";
     window.location.href = destination;
   };
 
@@ -129,6 +133,7 @@ function LoginPageInner() {
               <GoogleButton
                 label={t("continueWithGoogle")}
                 inviteToken={inviteToken}
+                returnTo={returnTo}
                 onError={setError}
                 lastUsedLabel={options.password && lastMethod === "google" ? t("lastUsed") : undefined}
               />

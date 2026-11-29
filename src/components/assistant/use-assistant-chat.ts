@@ -9,7 +9,7 @@ import type { ServerEvent } from '@/lib/assistant/chat'
 // switches saved chats (own rows only, via RLS), and decides approvals.
 
 export type UiPart =
-  | { type: 'text'; text: string }
+  | { type: 'text'; text: string; live?: boolean }
   | { type: 'tool'; name: string; label: string; state: 'running' | 'done' | 'failed'; summary: string; link: string | null }
   | { type: 'approval'; id: string; tool: string; summary: string; state: 'pending' | 'running' | 'done' | 'failed' | 'cancelled'; message?: string; link?: string | null }
   | { type: 'notice'; kind: string; message: string }
@@ -81,7 +81,13 @@ export function useAssistantChat(opts: { pathname: string; locale: string }) {
         return at === -1 ? [...p, done] : p.map((x, i) => (i === at ? done : x))
       }); break
       case 'approval': patchLast((p) => [...p, { type: 'approval', id: e.id, tool: e.tool, summary: e.summary, state: 'pending' }]); break
-      case 'text': patchLast((p) => [...p, { type: 'text', text: e.text }]); break
+      case 'text_delta': patchLast((p) => {
+        const last = p[p.length - 1]
+        return last && last.type === 'text' && last.live ? [...p.slice(0, -1), { ...last, text: last.text + e.text }] : [...p, { type: 'text', text: e.text, live: true }]
+      }); break
+      case 'text_reset': patchLast((p) => p.filter((x) => !(x.type === 'text' && x.live))); break
+      // The finished reply replaces whatever was streamed (or is added whole when the provider did not stream).
+      case 'text': patchLast((p) => [...p.filter((x) => !(x.type === 'text' && x.live)), { type: 'text', text: e.text }]); break
       case 'notice': patchLast((p) => [...p, { type: 'notice', kind: e.kind, message: e.message }]); break
       case 'done': setBusy(false); void refreshCredits(); void refreshChats(); break
     }

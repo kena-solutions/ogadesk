@@ -20,6 +20,13 @@ export interface ToolCallArgs {
   tools: ToolSpec[]
   /** Ask the model to answer without tools (last round). */
   noTools?: boolean
+  /** Live text for the person watching (the in-app assistant). `reset` means: forget what you were shown, a new attempt starts. */
+  stream?: TextStream
+}
+
+export interface TextStream {
+  delta: (text: string) => void
+  reset: () => void
 }
 
 const parseArgs = (raw: unknown): Record<string, unknown> => {
@@ -68,6 +75,47 @@ export function parseOpenAi(data: OpenAiToolResponse | null): ToolModelResult {
     toolCalls,
     usage: normalizeUsage({ prompt: data?.usage?.prompt_tokens, completion: data?.usage?.completion_tokens, total: data?.usage?.total_tokens }),
   }
+}
+
+/**
+ * Read an OpenAI-style server-sent-events body into the same result a normal call gives, telling `stream` about each piece
+ * of text as it arrives. Tool-call arguments arrive in fragments keyed by index; they are joined and parsed at the end.
+ */
+export async function parseOpenAiStream(body: ReadableStream<Uint8Array>, stream: TextStream | undefined): Promise<ToolModelResult> {
+  const reader = body.getReader()
+  const decoder = new TextDecoder()
+  let buf = ''
+  let text = ''
+  let usage: OpenAiToolResponse['usage'] | undefined
+  const calls = new Map<number, { id?: string; name?: string; args: string }>()
+  const handle = (line: string) => {
+    if (!line.startsWith('data:')) return
+    const payload = line.slice(5).trim()
+    if (!payload || payload === '[DONE]') return
+    let j: { choices?: { delta?: { content?: string | null; tool_calls?: { index?: number; id?: string; function?: { name?: string; arguments?: string } }[] } }[]; usage?: OpenAiToolResponse['usage'] }
+    try { j = JSON.parse(payload) } catch { return }
+    if (j.usage) usage = j.usage
+    const d = j.choices?.[0]?.delta
+    if (typeof d?.content === 'string' && d.content) { text += d.content; stream?.delta(d.content) }
+    for (const tc of d?.tool_calls ?? []) {
+      const i = tc.index ?? 0
+      const cur = calls.get(i) ?? { args: '' }
+      if (tc.id) cur.id = tc.id
+      if (tc.function?.name) cur.name = (cur.name ?? '') + tc.function.name
+      if (tc.function?.arguments) cur.args += tc.function.arguments
+      calls.set(i, cur)
+    }
+  }
+  for (;;) {
+    const { value, done } = await reader.read()
+    if (done) break
+    buf += decoder.decode(value, { stream: true })
+    let nl: number
+    while ((nl = buf.indexOf('\n')) !== -1) { handle(buf.slice(0, nl).replace(/\r$/, '')); buf = buf.slice(nl + 1) }
+  }
+  if (buf) handle(buf.replace(/\r$/, ''))
+  const toolCalls: ToolCall[] = [...calls.entries()].sort((a, b) => a[0] - b[0]).filter(([, c]) => c.name).map(([i, c]) => ({ id: c.id || `call_${i}`, name: c.name!, arguments: parseArgs(c.args) }))
+  return { text, toolCalls, usage: normalizeUsage({ prompt: usage?.prompt_tokens, completion: usage?.completion_tokens, total: usage?.total_tokens }) }
 }
 
 // ---------------------------------------------------------------- Anthropic
@@ -139,6 +187,12 @@ export async function callModelWithTools(adapter: AiAdapter, a: ToolCallArgs, fe
     body = openAiBody(a, 'max_tokens')
     label = 'OpenAI-compatible provider'
   }
+  // Live text only where the provider speaks OpenAI-style streaming; Anthropic answers in one piece.
+  const streaming = Boolean(a.stream) && adapter !== 'anthropic'
+  if (streaming) {
+    a.stream!.reset()
+    body = { ...(body as Record<string, unknown>), stream: true, stream_options: { include_usage: true } }
+  }
   let res: Response
   try {
     res = await fetchImpl(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'manual', signal: AbortSignal.timeout(a.timeoutMs) })
@@ -146,8 +200,18 @@ export async function callModelWithTools(adapter: AiAdapter, a: ToolCallArgs, fe
     throw toNetworkError(err)
   }
   if (!res.ok) throw await providerHttpError(label, res)
-  const data = await res.json().catch(() => null)
-  const out = adapter === 'anthropic' ? parseAnthropic(data as AnthropicToolResponse | null) : parseOpenAi(data as OpenAiToolResponse | null)
+  let out: ToolModelResult
+  if (streaming && res.body) {
+    try {
+      out = await parseOpenAiStream(res.body, a.stream)
+    } catch (err) {
+      a.stream!.reset() // this attempt failed part-way; the next one starts from nothing
+      throw toNetworkError(err)
+    }
+  } else {
+    const data = await res.json().catch(() => null)
+    out = adapter === 'anthropic' ? parseAnthropic(data as AnthropicToolResponse | null) : parseOpenAi(data as OpenAiToolResponse | null)
+  }
   if (!out.text.trim() && out.toolCalls.length === 0) throw new AiError(`${label} returned an empty reply.`, { code: 'empty_response' })
   return out
 }

@@ -50,6 +50,7 @@ const NOT_DOCUMENTED_YET = [
   /^\/automations/,
   /^\/flows/,
   /^\/tags/,
+  /^\/channels$/, // read-only list of WhatsApp connections; documented in the MCP tool list
   /^\/team/,
   /^\/custom-fields/,
   /^\/tables/,

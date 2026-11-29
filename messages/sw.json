@@ -4386,7 +4386,38 @@
       "resendFailed": "Imeshindwa kutuma tena",
       "resentFailedResponse": "Imetumwa tena, lakini endpoint imeshindwa: {reason}"
     },
-    "adminOnlySection": "Wasimamizi na wamiliki pekee ndio wanaweza kusimamia sehemu hii."
+    "adminOnlySection": "Wasimamizi na wamiliki pekee ndio wanaweza kusimamia sehemu hii.",
+    "connectAi": {
+      "title": "Unganisha AI yako",
+      "description": "Tumia Claude, ChatGPT au Cursor na nafasi hii ya kazi. Ongeza kiungo kimoja, ingia na uidhinishe. Hakuna ufunguo wa kunakili.",
+      "urlLabel": "Kiungo cha muunganisho",
+      "clients": "Programu za AI",
+      "upgradeNote": "Kuunganisha programu za AI hakujumuishwa kwenye mpango wako.",
+      "upgrade": "Pandisha mpango",
+      "signInNote": "Utaombwa kuingia na kuchagua cha kushiriki. Unaweza kukata muunganisho wakati wowote hapa chini.",
+      "jsonLabel": "Ongeza kwenye mipangilio ya MCP ya Cursor",
+      "commandLabel": "Endesha hii kwenye terminal yako",
+      "connectedTitle": "Programu zilizounganishwa",
+      "none": "Bado hakuna programu ya AI iliyounganishwa.",
+      "meta": "ruhusa {access} · imeunganishwa {date}",
+      "lastUsed": "ilitumika mwisho {date}",
+      "neverUsed": "haijatumika bado",
+      "disconnect": "Kata muunganisho",
+      "disconnected": "{name} imekatwa",
+      "failed": "Hitilafu imetokea. Tafadhali jaribu tena.",
+      "client": {
+        "claude": "Claude",
+        "chatgpt": "ChatGPT",
+        "cursor": "Cursor",
+        "claudeCode": "Claude Code"
+      },
+      "steps": {
+        "claude": "Kwenye Claude, fungua Mipangilio, kisha Viunganishi, chagua Ongeza kiunganishi maalum, bandika kiungo hapo juu na ubonyeze Unganisha.",
+        "chatgpt": "Kwenye ChatGPT, fungua Mipangilio, kisha Viunganishi, washa hali ya msanidi, tengeneza kiunganishi na ubandike kiungo hapo juu.",
+        "cursor": "Kwenye Cursor, fungua Mipangilio, kisha MCP, ongeza seva mpya na ubandike hii. Cursor hufungua dirisha la kuingia mara ya kwanza.",
+        "claudeCode": "Kwenye terminal, ongeza seva kwa amri iliyo hapa chini, kisha andika /mcp kwenye Claude Code na uchague OgaDesk ili uingie."
+      }
+    }
   },
   "Validation": {
     "flows": {
@@ -5987,6 +6018,33 @@
     "suggestMarketingBroadcast": "Panga tangazo kwa wateja wangu",
     "suggestMarketingSignup": "Tengeneza fomu ya kujiunga na jarida",
     "suggestDevKey": "Tengeneza ufunguo wa API kwa programu yangu",
-    "suggestDevWebhook": "Weka webhook kwa ujumbe mpya"
+    "suggestDevWebhook": "Weka webhook kwa ujumbe mpya",
+    "mic": "Sema ombi lako",
+    "micStop": "Acha kusikiliza"
+  },
+  "OauthConnect": {
+    "errorTitle": "Kiungo hiki hakiwezi kutumika",
+    "badRequest": "Ombi hili la muunganisho halijakamilika au halitumiki. Rudi kwenye programu na ujaribu tena.",
+    "unknownApp": "Programu hii haijatambuliwa, kwa hivyo hakuna kilichoshirikiwa. Rudi kwenye programu na ujaribu tena.",
+    "planTitle": "Mpango wako haujumuishi miunganisho ya AI",
+    "planBody": "{app} inataka kuunganishwa, lakini kuunganisha programu za AI si sehemu ya mpango wako wa sasa.",
+    "upgrade": "Pandisha mpango",
+    "title": "Unganisha {app} na OgaDesk",
+    "via": "Tunakurudisha kwenye {host}",
+    "intro": "{app} inaomba kufanya kazi kwenye nafasi yako ya kazi {workspace}, kama wewe.",
+    "accessLabel": "Iruhusiwe kufanya nini?",
+    "note": "Inapata tu kile ambacho jukumu lako linaruhusu, na unaweza kuikata wakati wowote kwenye Mipangilio. Kutuma ujumbe kwa wateja kunapatikana tu ukichagua chaguo la mwisho.",
+    "allow": "Ruhusu",
+    "deny": "Ghairi",
+    "preset": {
+      "read": "Kuangalia tu",
+      "builder": "Kuangalia na kuweka mipangilio",
+      "full": "Kila kitu ambacho jukumu langu linaruhusu"
+    },
+    "presetBody": {
+      "read": "Kusoma anwani, mazungumzo, fomu, mtiririko na mipangilio. Haibadilishi chochote. (ruhusa {count})",
+      "builder": "Pia kutengeneza na kuhariri fomu, otomatiki, mtiririko, mifumo ya mauzo na mawakala wa AI. (ruhusa {count})",
+      "full": "Pia kutuma ujumbe na matangazo, kusimamia anwani na mipangilio. (ruhusa {count})"
+    }
   }
 }

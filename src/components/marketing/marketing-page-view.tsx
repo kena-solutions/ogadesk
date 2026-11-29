@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { Check } from 'lucide-react'
+import { AssistantAvatar } from '@/components/assistant/avatar'
 import { BlogShell } from '@/components/blog/blog-shell'
 import { Breadcrumbs } from '@/components/blog/parts'
 import { buttonVariants } from '@/components/ui/button'
@@ -59,6 +60,7 @@ export function MarketingPageView({ page }: { page: MarketingPage }) {
 
       <header className="mx-auto max-w-3xl py-10 text-center sm:py-14">
         {page.comingSoon && <p className="mb-3"><span className="rounded-full bg-amber-400 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-950">{u.comingSoon}</span></p>}
+        {page.slug === 'ai-assistant' && <AssistantAvatar className="mx-auto mb-4 size-20 shadow-md" />}
         <p className="text-sm font-semibold uppercase tracking-wide text-primary">{page.eyebrow}</p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-5xl">{page.h1}</h1>
         <p className="mt-5 text-lg text-muted-foreground">{page.lead}</p>

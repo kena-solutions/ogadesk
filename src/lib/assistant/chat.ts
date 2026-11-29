@@ -18,6 +18,8 @@ export type ServerEvent =
   | AssistantEvent
   | { type: 'conversation'; id: string; title: string }
   | { type: 'text'; text: string }
+  | { type: 'text_delta'; text: string }
+  | { type: 'text_reset' }
   | { type: 'notice'; kind: 'upgrade' | 'unavailable' | 'paused'; message: string }
   | { type: 'done'; messageId: string | null; credits: { used: number; limit: number | null; trial: boolean } | null }
 
@@ -122,7 +124,8 @@ export async function runAssistantTurn(db: SupabaseClient, input: TurnInput): Pr
       workspaceName: (ws.data as { name?: string } | null)?.name ?? null, useCases: pickUseCases((ws.data as { use_cases?: unknown } | null)?.use_cases), plan: credits.trial ? 'free (trial)' : null, role,
       pathname: input.pathname, locale: input.locale, whatsappConnected: whatsapp,
     })
-    const result = await runGeneration(db, { config: PLATFORM_CONFIG, systemPrompt, messages: history, accountId, conversationId: null, mode: 'assistant', tools: runtime })
+    const result = await runGeneration(db, { config: PLATFORM_CONFIG, systemPrompt, messages: history, accountId, conversationId: null, mode: 'assistant', tools: runtime,
+      stream: { delta: (text) => emit({ type: 'text_delta', text }), reset: () => emit({ type: 'text_reset' }) } })
     const text = result.text.trim()
     if (text) { parts.push({ type: 'text', text }); emit({ type: 'text', text }) }
     const after = await platformCredits(db, accountId, 'assistant').catch(() => null)

@@ -1,3 +1,6 @@
+/** The footer entry whose label is the assistant's own name rather than a translation. */
+export const ASSISTANT_LINK_KEY = 'assistant'
+
 export type FooterLink = { key: string; href: string }
 export type FooterColumn = { title: string; links: FooterLink[] }
 
@@ -7,6 +10,8 @@ export function footerColumns(to: (path: string) => string, lang: string = 'en')
   return [
     { title: 'product', links: [
       { key: 'pricing', href: `${to('/')}#pricing` },
+      // Labelled with the assistant's name (set by the platform admin), see SiteFooter.
+      { key: ASSISTANT_LINK_KEY, href: '/solutions/ai-assistant' },
       { key: 'solutions', href: fr ? '/fr/solutions/crm-whatsapp' : '/solutions/whatsapp-crm' },
       { key: 'templates', href: '/templates' },
       { key: 'formTemplates', href: '/form-templates' },

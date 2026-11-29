@@ -108,6 +108,26 @@ export function registerBuilderTools(server: McpServer, api: ApiClient, scopes: 
       },
       run(async (a) => api.createTag(a)),
     )
+    server.registerTool(
+      'update_tag',
+      {
+        title: 'Update tag',
+        description: 'Rename or recolour a tag. Contacts keep it.',
+        inputSchema: { id: z.string(), name: z.string().optional().describe('New name, max 50 chars.'), color: z.string().optional().describe('Hex like #3b82f6.') },
+        annotations: { ...WRITE, title: 'Update tag' },
+      },
+      run(async ({ id, ...rest }) => api.updateTag(id, rest)),
+    )
+    server.registerTool(
+      'delete_tag',
+      {
+        title: 'Delete tag',
+        description: 'Delete a tag and remove it from every contact. Automations and flows that used it will no longer match. Confirm with the user first.',
+        inputSchema: { id: z.string(), confirm: z.boolean().describe('Must be true. Confirm with the user first; this cannot be undone.') },
+        annotations: { ...DESTRUCTIVE, title: 'Delete tag' },
+      },
+      run(async ({ id, confirm }) => (confirm === true ? api.deleteTag(id) : errorResult('Refusing: confirm must be true. This removes the tag from every contact. Ask the user, then call again with confirm=true.'))),
+    )
   }
   if (hasAny(scopes, ['automations:read', 'flows:read', 'pipelines:read', 'workspace:read'])) {
     server.registerTool(

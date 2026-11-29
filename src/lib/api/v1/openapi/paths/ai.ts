@@ -59,6 +59,11 @@ const agentProps: Record<string, OpenApiObject> = {
 
 export const aiPaths: PathItems = {
   '/ai/agent-templates': { get: op('listAiAgentTemplates', 'List agent templates', 'ai:read', 'Starting points for a new agent: support, sales, marketing and admin.') },
+  '/ai/checks': {
+    get: op('listAiChecks', 'List AI checks', 'ai:read', 'The saved questions an agent is re-tested against, each with how it came out last time, plus a `summary` count by result. Filter with `agent_id`. Running checks is done in the app because it spends AI credits.', {
+      parameters: [{ name: 'agent_id', in: 'query', required: false, description: 'Only this agent.', schema: { type: 'string', format: 'uuid' } }],
+    }),
+  },
   '/ai/agents': {
     get: op('listAiAgents', 'List AI agents', 'ai:read', 'The workspace AI agents, default first, with their linked knowledge source counts.'),
     post: op('createAiAgent', 'Create an AI agent', 'ai:write', 'At most 20 per workspace; the first becomes the default. Provider keys are set in the app.', {

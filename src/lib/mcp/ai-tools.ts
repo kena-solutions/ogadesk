@@ -49,6 +49,11 @@ export function registerAiTools(server: McpServer, api: ApiClient, scopes: strin
       run(async () => api.listAiAgents()),
     )
     server.registerTool(
+      'list_ai_checks',
+      { title: 'List AI checks', description: 'The saved questions an AI agent is re-tested against (Checks), with how each came out last time (same, changed, now hands over, now answers, or not run) and a summary count. Filter with agent_id. Running them happens in the app.', inputSchema: { agent_id: z.string().optional() }, annotations: { ...READ, title: 'List AI checks' } },
+      run(async (a) => api.listAiChecks({ agent_id: a.agent_id })),
+    )
+    server.registerTool(
       'get_ai_agent',
       { title: 'Get AI agent', description: 'One agent with its full settings and linked knowledge source_ids.', inputSchema: { id: z.string() }, annotations: { ...READ, title: 'Get AI agent' } },
       run(async ({ id }) => api.getAiAgent(id)),

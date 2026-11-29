@@ -4386,7 +4386,38 @@
       "resendFailed": "Tidak dapat mengirim ulang",
       "resentFailedResponse": "Dikirim ulang, tetapi endpoint gagal: {reason}"
     },
-    "adminOnlySection": "Hanya admin dan pemilik yang dapat mengelola bagian ini."
+    "adminOnlySection": "Hanya admin dan pemilik yang dapat mengelola bagian ini.",
+    "connectAi": {
+      "title": "Hubungkan AI Anda",
+      "description": "Gunakan Claude, ChatGPT, atau Cursor dengan ruang kerja ini. Tambahkan satu tautan, masuk, dan setujui. Tanpa menyalin kunci.",
+      "urlLabel": "Tautan koneksi",
+      "clients": "Aplikasi AI",
+      "upgradeNote": "Menghubungkan aplikasi AI tidak termasuk dalam paket Anda.",
+      "upgrade": "Tingkatkan paket",
+      "signInNote": "Anda akan diminta masuk dan memilih apa yang dibagikan. Anda bisa memutus koneksi kapan saja di bawah.",
+      "jsonLabel": "Tambahkan ke pengaturan MCP Cursor",
+      "commandLabel": "Jalankan ini di terminal Anda",
+      "connectedTitle": "Aplikasi terhubung",
+      "none": "Belum ada aplikasi AI yang terhubung.",
+      "meta": "{access} izin · terhubung {date}",
+      "lastUsed": "terakhir dipakai {date}",
+      "neverUsed": "belum dipakai",
+      "disconnect": "Putuskan",
+      "disconnected": "{name} diputuskan",
+      "failed": "Terjadi kesalahan. Silakan coba lagi.",
+      "client": {
+        "claude": "Claude",
+        "chatgpt": "ChatGPT",
+        "cursor": "Cursor",
+        "claudeCode": "Claude Code"
+      },
+      "steps": {
+        "claude": "Di Claude, buka Pengaturan, lalu Konektor, pilih Tambah konektor kustom, tempel tautan di atas, dan tekan Hubungkan.",
+        "chatgpt": "Di ChatGPT, buka Pengaturan, lalu Konektor, aktifkan mode pengembang, buat konektor, dan tempel tautan di atas.",
+        "cursor": "Di Cursor, buka Pengaturan, lalu MCP, tambahkan server baru dan tempel ini. Cursor membuka jendela masuk saat pertama kali.",
+        "claudeCode": "Di terminal, tambahkan server dengan perintah di bawah, lalu ketik /mcp di Claude Code dan pilih OgaDesk untuk masuk."
+      }
+    }
   },
   "Validation": {
     "flows": {
@@ -5987,6 +6018,33 @@
     "suggestMarketingBroadcast": "Rencanakan siaran untuk pelanggan saya",
     "suggestMarketingSignup": "Buat formulir pendaftaran newsletter",
     "suggestDevKey": "Buat kunci API untuk aplikasi saya",
-    "suggestDevWebhook": "Siapkan webhook untuk pesan baru"
+    "suggestDevWebhook": "Siapkan webhook untuk pesan baru",
+    "mic": "Ucapkan permintaan Anda",
+    "micStop": "Berhenti mendengarkan"
+  },
+  "OauthConnect": {
+    "errorTitle": "Tautan ini tidak dapat digunakan",
+    "badRequest": "Permintaan koneksi ini tidak lengkap atau tidak didukung. Kembali ke aplikasi dan coba lagi.",
+    "unknownApp": "Aplikasi ini tidak dikenali, jadi tidak ada yang dibagikan. Kembali ke aplikasi dan coba lagi.",
+    "planTitle": "Paket Anda tidak mencakup koneksi AI",
+    "planBody": "{app} ingin terhubung, tetapi menghubungkan aplikasi AI bukan bagian dari paket Anda saat ini.",
+    "upgrade": "Tingkatkan paket",
+    "title": "Hubungkan {app} ke OgaDesk",
+    "via": "Mengembalikan Anda ke {host}",
+    "intro": "{app} meminta bekerja di ruang kerja {workspace} atas nama Anda.",
+    "accessLabel": "Apa yang boleh dilakukannya?",
+    "note": "Hanya mendapat yang diizinkan peran Anda, dan Anda bisa memutusnya kapan saja di Pengaturan. Mengirim pesan ke pelanggan hanya tersedia pada opsi terakhir.",
+    "allow": "Izinkan",
+    "deny": "Batal",
+    "preset": {
+      "read": "Hanya melihat",
+      "builder": "Melihat dan menyiapkan",
+      "full": "Semua yang bisa dilakukan peran saya"
+    },
+    "presetBody": {
+      "read": "Membaca kontak, percakapan, formulir, alur, dan pengaturan. Tidak mengubah apa pun. ({count} izin)",
+      "builder": "Juga membuat dan mengedit formulir, otomatisasi, alur, pipeline, dan agen AI. ({count} izin)",
+      "full": "Juga mengirim pesan dan siaran, mengelola kontak dan pengaturan. ({count} izin)"
+    }
   }
 }

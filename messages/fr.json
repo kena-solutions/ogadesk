@@ -3338,7 +3338,38 @@
       "saved": "Enregistré",
       "saveFailed": "Impossible d'enregistrer"
     },
-    "adminOnlySection": "Seuls les administrateurs et propriétaires peuvent gérer cette section."
+    "adminOnlySection": "Seuls les administrateurs et propriétaires peuvent gérer cette section.",
+    "connectAi": {
+      "title": "Connectez votre IA",
+      "description": "Utilisez Claude, ChatGPT ou Cursor avec cet espace de travail. Ajoutez un lien, connectez-vous et approuvez. Aucune clé à copier.",
+      "urlLabel": "Lien de connexion",
+      "clients": "Applications IA",
+      "upgradeNote": "La connexion d’applications IA n’est pas incluse dans votre forfait.",
+      "upgrade": "Changer de forfait",
+      "signInNote": "On vous demandera de vous connecter et de choisir ce que vous partagez. Vous pouvez vous déconnecter à tout moment ci-dessous.",
+      "jsonLabel": "À ajouter dans les paramètres MCP de Cursor",
+      "commandLabel": "Exécutez ceci dans votre terminal",
+      "connectedTitle": "Applications connectées",
+      "none": "Aucune application IA connectée pour l’instant.",
+      "meta": "{access} autorisations · connectée le {date}",
+      "lastUsed": "dernière utilisation le {date}",
+      "neverUsed": "pas encore utilisée",
+      "disconnect": "Déconnecter",
+      "disconnected": "{name} déconnectée",
+      "failed": "Une erreur s’est produite. Veuillez réessayer.",
+      "client": {
+        "claude": "Claude",
+        "chatgpt": "ChatGPT",
+        "cursor": "Cursor",
+        "claudeCode": "Claude Code"
+      },
+      "steps": {
+        "claude": "Dans Claude, ouvrez Paramètres, puis Connecteurs, choisissez Ajouter un connecteur personnalisé, collez le lien ci-dessus et appuyez sur Connecter.",
+        "chatgpt": "Dans ChatGPT, ouvrez Paramètres, puis Connecteurs, activez le mode développeur, créez un connecteur et collez le lien ci-dessus.",
+        "cursor": "Dans Cursor, ouvrez Paramètres, puis MCP, ajoutez un serveur et collez ceci. Cursor ouvre une fenêtre de connexion la première fois.",
+        "claudeCode": "Dans votre terminal, ajoutez le serveur avec la commande ci-dessous, puis tapez /mcp dans Claude Code et choisissez OgaDesk pour vous connecter."
+      }
+    }
   },
   "SignupPage": {
     "passwordsMismatch": "Les mots de passe ne correspondent pas",
@@ -5987,6 +6018,33 @@
     "suggestMarketingBroadcast": "Préparer une diffusion à mes clients",
     "suggestMarketingSignup": "Créer un formulaire d’inscription à la newsletter",
     "suggestDevKey": "Créer une clé API pour mon application",
-    "suggestDevWebhook": "Configurer un webhook pour les nouveaux messages"
+    "suggestDevWebhook": "Configurer un webhook pour les nouveaux messages",
+    "mic": "Dicter votre demande",
+    "micStop": "Arrêter l’écoute"
+  },
+  "OauthConnect": {
+    "errorTitle": "Ce lien ne peut pas être utilisé",
+    "badRequest": "Cette demande de connexion est incomplète ou non prise en charge. Retournez dans l’application et réessayez.",
+    "unknownApp": "Cette application n’est pas reconnue, rien n’a été partagé. Retournez dans l’application et réessayez.",
+    "planTitle": "Votre forfait n’inclut pas les connexions IA",
+    "planBody": "{app} veut se connecter, mais la connexion d’applications IA ne fait pas partie de votre forfait actuel.",
+    "upgrade": "Changer de forfait",
+    "title": "Connecter {app} à OgaDesk",
+    "via": "Retour vers {host}",
+    "intro": "{app} demande à travailler dans votre espace {workspace}, en votre nom.",
+    "accessLabel": "Que doit-elle pouvoir faire ?",
+    "note": "Elle n’obtient que ce que votre rôle permet, et vous pouvez la déconnecter à tout moment dans les paramètres. L’envoi de messages aux clients n’est possible qu’avec la dernière option.",
+    "allow": "Autoriser",
+    "deny": "Annuler",
+    "preset": {
+      "read": "Consulter seulement",
+      "builder": "Consulter et configurer",
+      "full": "Tout ce que mon rôle permet"
+    },
+    "presetBody": {
+      "read": "Lire contacts, conversations, formulaires, flux et paramètres. Ne modifie rien. ({count} autorisations)",
+      "builder": "Créer et modifier aussi formulaires, automatisations, flux, pipelines et agents IA. ({count} autorisations)",
+      "full": "Envoyer aussi des messages et des diffusions, gérer les contacts et les paramètres. ({count} autorisations)"
+    }
   }
 }

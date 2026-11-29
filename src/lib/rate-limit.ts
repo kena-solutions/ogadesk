@@ -200,6 +200,8 @@ export const RATE_LIMITS = {
    *  drafting flat-out. */
   aiDraftAccount: { limit: 60, windowMs: 60_000 },
   /** In-app assistant messages, per person and per workspace (each can fan out into many tool calls). */
+  /** Anonymous OAuth endpoints (client registration, token exchange), per address. */
+  oauthPublic: { limit: 30, windowMs: 60_000 },
   assistantChat: { limit: 20, windowMs: 60_000 },
   assistantChatAccount: { limit: 60, windowMs: 60_000 },
   /** AI auto-reply generation, per account. The per-conversation cap

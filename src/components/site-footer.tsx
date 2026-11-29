@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { BrandLogo } from '@/components/brand-logo'
-import { footerColumns } from '@/components/footer-links'
+import { AssistantAvatar } from '@/components/assistant/avatar'
+import { ASSISTANT_LINK_KEY, footerColumns } from '@/components/footer-links'
 import { isLocale } from '@/i18n/locales'
+import { getAssistantName } from '@/lib/ai/assistant-name'
 import { BRAND_NAME } from '@/lib/brand'
 import { localizedPath } from '@/lib/seo'
 
@@ -11,6 +13,7 @@ export async function SiteFooter() {
   const raw = await getLocale()
   const locale = isLocale(raw) ? raw : 'en'
   const t = await getTranslations('Footer')
+  const assistantName = await getAssistantName()
   const columns = footerColumns((path) => localizedPath(locale, path), locale)
   return (
     <footer className="border-t bg-muted/20">
@@ -33,7 +36,13 @@ export async function SiteFooter() {
               <ul className="mt-4 space-y-2.5 text-sm">
                 {col.links.map((l) => (
                   <li key={l.key}>
-                    <Link href={l.href} className="text-muted-foreground hover:text-foreground">{t(l.key)}</Link>
+                    {l.key === ASSISTANT_LINK_KEY ? (
+                      <Link href={l.href} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+                        <AssistantAvatar className="size-4" />{assistantName}
+                      </Link>
+                    ) : (
+                      <Link href={l.href} className="text-muted-foreground hover:text-foreground">{t(l.key)}</Link>
+                    )}
                   </li>
                 ))}
               </ul>

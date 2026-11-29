@@ -15,6 +15,7 @@ import { runToolLoop, newLoopState } from './tools/loop'
 import { aiRequestTimeoutMs } from './defaults'
 import { callModelWithTools, type ToolCallArgs } from './tools/provider-tools'
 import type { ToolModelResult, ToolRuntime } from './tools/types'
+import type { TextStream } from './tools/provider-tools'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('LibErrors')
@@ -42,6 +43,8 @@ export interface RunArgs {
   agentId?: string | null
   /** Tools the model may call (integrations). Absent = plain text generation, exactly as before. */
   tools?: ToolRuntime | null
+  /** Live text while the reply is being written (the in-app assistant). Needs tools, and a provider that streams. */
+  stream?: TextStream
 }
 
 export interface Attempt {
@@ -118,7 +121,7 @@ export async function runGeneration(db: SupabaseClient, args: RunArgs, deps: Run
       try {
         const r = await runToolLoop((turns, noTools) => deps.callTools(config.provider as AiAdapter, {
           apiKey: config.apiKey, model: config.model, baseUrl: config.baseUrl, timeoutMs: aiRequestTimeoutMs(), systemPrompt: args.systemPrompt,
-          messages: args.messages, turns, tools: tools.specs, noTools,
+          messages: args.messages, turns, tools: tools.specs, noTools, stream: args.stream,
         }), tools, loop)
         out = parseGeneration(r.text, r.usage)
       } catch (e) {
@@ -158,7 +161,7 @@ export async function runGeneration(db: SupabaseClient, args: RunArgs, deps: Run
       const result = args.tools?.specs.length
         ? await runToolLoop((turns, noTools) => deps.callTools(type.adapter, {
             apiKey: secrets.api_key, model: row.model, baseUrl, timeoutMs: row.timeoutMs, systemPrompt: args.systemPrompt,
-            messages: args.messages, turns, tools: args.tools!.specs, noTools,
+            messages: args.messages, turns, tools: args.tools!.specs, noTools, stream: args.stream,
           }), args.tools, loop)
         : await deps.call(type.adapter, { apiKey: secrets.api_key, model: row.model, systemPrompt: args.systemPrompt, messages: args.messages, timeoutMs: row.timeoutMs, baseUrl })
       attempt.ok = true

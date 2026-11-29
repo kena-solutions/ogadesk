@@ -59,11 +59,14 @@ function GoogleIcon() {
 export function GoogleButton({
   label,
   inviteToken,
+  returnTo,
   onError,
   lastUsedLabel,
 }: {
   label: string;
   inviteToken: string | null;
+  /** A validated same-site path to land on after signing in (e.g. the AI-connect approval screen). */
+  returnTo?: string | null;
   onError: (message: string) => void;
   /** Shown as a "Last used" pill when Google was the last method on this browser. */
   lastUsedLabel?: string;
@@ -75,7 +78,7 @@ export function GoogleButton({
     rememberAuthMethod("google");
     const next = inviteToken
       ? `/join/${encodeURIComponent(inviteToken)}`
-      : "/dashboard";
+      : returnTo || "/dashboard";
     const redirectTo =
       `${window.location.origin}/auth/callback` +
       `?next=${encodeURIComponent(next)}&${OAUTH_FLOW_PARAM}=${OAUTH_FLOW_VALUE}`;

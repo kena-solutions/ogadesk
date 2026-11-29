@@ -3338,7 +3338,38 @@
       "saved": "Guardado",
       "saveFailed": "No se pudo guardar"
     },
-    "adminOnlySection": "Solo los administradores y propietarios pueden gestionar esta sección."
+    "adminOnlySection": "Solo los administradores y propietarios pueden gestionar esta sección.",
+    "connectAi": {
+      "title": "Conecta tu IA",
+      "description": "Usa Claude, ChatGPT o Cursor con este espacio de trabajo. Añade un enlace, inicia sesión y aprueba. Sin claves que copiar.",
+      "urlLabel": "Enlace de conexión",
+      "clients": "Apps de IA",
+      "upgradeNote": "Conectar apps de IA no está incluido en tu plan.",
+      "upgrade": "Mejorar plan",
+      "signInNote": "Se te pedirá iniciar sesión y elegir qué compartir. Puedes desconectar cuando quieras más abajo.",
+      "jsonLabel": "Añade esto a los ajustes MCP de Cursor",
+      "commandLabel": "Ejecuta esto en tu terminal",
+      "connectedTitle": "Apps conectadas",
+      "none": "Aún no hay apps de IA conectadas.",
+      "meta": "{access} permisos · conectada el {date}",
+      "lastUsed": "último uso el {date}",
+      "neverUsed": "sin usar todavía",
+      "disconnect": "Desconectar",
+      "disconnected": "{name} desconectada",
+      "failed": "Algo salió mal. Inténtalo de nuevo.",
+      "client": {
+        "claude": "Claude",
+        "chatgpt": "ChatGPT",
+        "cursor": "Cursor",
+        "claudeCode": "Claude Code"
+      },
+      "steps": {
+        "claude": "En Claude, abre Ajustes, luego Conectores, elige Añadir conector personalizado, pega el enlace de arriba y pulsa Conectar.",
+        "chatgpt": "En ChatGPT, abre Ajustes, luego Conectores, activa el modo desarrollador, crea un conector y pega el enlace de arriba.",
+        "cursor": "En Cursor, abre Ajustes, luego MCP, añade un servidor nuevo y pega esto. Cursor abre una ventana de inicio de sesión la primera vez.",
+        "claudeCode": "En tu terminal, añade el servidor con el comando de abajo, luego escribe /mcp en Claude Code y elige OgaDesk para iniciar sesión."
+      }
+    }
   },
   "SignupPage": {
     "passwordsMismatch": "Las contraseñas no coinciden",
@@ -5987,6 +6018,33 @@
     "suggestMarketingBroadcast": "Planificar una difusión a mis clientes",
     "suggestMarketingSignup": "Crear un formulario de suscripción al boletín",
     "suggestDevKey": "Crear una clave de API para mi app",
-    "suggestDevWebhook": "Configurar un webhook para mensajes nuevos"
+    "suggestDevWebhook": "Configurar un webhook para mensajes nuevos",
+    "mic": "Dicta tu petición",
+    "micStop": "Dejar de escuchar"
+  },
+  "OauthConnect": {
+    "errorTitle": "Este enlace no se puede usar",
+    "badRequest": "Esta solicitud de conexión está incompleta o no es compatible. Vuelve a la app e inténtalo de nuevo.",
+    "unknownApp": "No se reconoce esta app, así que no se compartió nada. Vuelve a la app e inténtalo de nuevo.",
+    "planTitle": "Tu plan no incluye conexiones de IA",
+    "planBody": "{app} quiere conectarse, pero conectar apps de IA no forma parte de tu plan actual.",
+    "upgrade": "Mejorar plan",
+    "title": "Conectar {app} a OgaDesk",
+    "via": "Te devolveremos a {host}",
+    "intro": "{app} pide trabajar en tu espacio {workspace}, como tú.",
+    "accessLabel": "¿Qué debería poder hacer?",
+    "note": "Solo obtiene lo que permite tu rol y puedes desconectarla cuando quieras en Ajustes. Enviar mensajes a clientes solo está disponible con la última opción.",
+    "allow": "Permitir",
+    "deny": "Cancelar",
+    "preset": {
+      "read": "Solo consultar",
+      "builder": "Consultar y configurar",
+      "full": "Todo lo que permite mi rol"
+    },
+    "presetBody": {
+      "read": "Leer contactos, conversaciones, formularios, flujos y ajustes. No cambia nada. ({count} permisos)",
+      "builder": "También crear y editar formularios, automatizaciones, flujos, pipelines y agentes de IA. ({count} permisos)",
+      "full": "También enviar mensajes y difusiones, gestionar contactos y ajustes. ({count} permisos)"
+    }
   }
 }
