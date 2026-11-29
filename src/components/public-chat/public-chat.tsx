@@ -14,6 +14,7 @@ import {
   reconnectDelay,
   retryLocal,
   type ConversationSummary,
+  type FaqItem,
   type LocalMessage,
   quickReplies,
 } from '@/lib/chat/client-state';
@@ -154,15 +155,34 @@ export function PublicChat({
   const status = preview ? previewSt : liveStatus;
   const [intro, setIntro] = useState<{ text: string; phase: 'typing' | 'details' } | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-  const faqs = useMemo(() => config.chat?.faqs ?? [], [config.chat?.faqs]);
+  // The editor preview shows the whole widget with sample data, so the owner sees what visitors get.
+  const [previewNow] = useState(() => Date.now());
+  const realFaqs = useMemo(() => config.chat?.faqs ?? [], [config.chat?.faqs]);
+  const sampleFaqs = preview && realFaqs.length === 0 && config.chat?.showFaq !== false;
+  const faqs = useMemo<FaqItem[]>(
+    () =>
+      sampleFaqs
+        ? [
+            { id: 'sample-1', question: t.chatSampleFaqQ1, answer: t.chatSampleFaqA1 },
+            { id: 'sample-2', question: t.chatSampleFaqQ2, answer: t.chatSampleFaqA2 },
+          ]
+        : realFaqs,
+    [realFaqs, sampleFaqs, t],
+  );
   const hasFaq = faqs.length > 0;
-  const [stage, setStage] = useState<'loading' | 'home' | 'prechat' | 'chat' | 'unavailable'>(preview ? (hasFaq ? 'home' : 'prechat') : 'loading');
+  const [stage, setStage] = useState<'loading' | 'home' | 'prechat' | 'chat' | 'unavailable'>(preview ? 'home' : 'loading');
   const [tab, setTab] = useState<HomeTab>('home');
-  // The editor preview follows the owner's FAQ edits live.
-  useEffect(() => {
-    if (preview) setStage((cur) => (cur === 'home' || cur === 'prechat' ? (hasFaq ? 'home' : 'prechat') : cur));
-  }, [hasFaq, preview]);
-  const [history, setHistory] = useState<ConversationSummary[]>([]);
+  const [realHistory, setHistory] = useState<ConversationSummary[]>([]);
+  const history = useMemo<ConversationSummary[]>(
+    () =>
+      preview
+        ? [
+            { id: 'sample-chat-1', status: 'open', created_at: new Date(previewNow - 2 * 3600_000).toISOString(), last_message_at: new Date(previewNow - 2 * 3600_000).toISOString(), preview: t.chatSampleChat1, last_sender: 'team' },
+            { id: 'sample-chat-2', status: 'closed', created_at: new Date(previewNow - 3 * 86_400_000).toISOString(), last_message_at: new Date(previewNow - 3 * 86_400_000).toISOString(), preview: t.chatSampleChat2, last_sender: 'you' },
+          ]
+        : realHistory,
+    [preview, previewNow, realHistory, t],
+  );
   // True when the next chat must be a separate conversation (the visitor already has one).
   const startingNew = useRef(false);
   const [messages, setMessages] = useState<LocalMessage[]>([]);
@@ -433,6 +453,7 @@ export function PublicChat({
 
   const send = useCallback(
     (text: string, file: File | null, replyId?: string) => {
+      if (preview) return; // nothing is sent from the editor preview
       const clientId = randomId();
       pendingSends.current.set(clientId, { text, file, replyId });
       const local: LocalMessage = {
@@ -448,7 +469,7 @@ export function PublicChat({
       setMessages((cur) => addLocal(cur, local));
       void postMessage(clientId, text, file, replyId);
     },
-    [postMessage],
+    [postMessage, preview],
   );
 
   const retry = useCallback(
@@ -516,6 +537,15 @@ export function PublicChat({
 
   const openConversation = useCallback(
     async (id: string) => {
+      if (preview) {
+        const at = (ms: number) => new Date(previewNow - ms).toISOString();
+        setMessages([
+          { id: 's1', sender_type: 'customer', content_type: 'text', content_text: id === 'sample-chat-2' ? t.chatSampleChat2 : t.chatSampleChat1, media_url: null, ai_generated: false, created_at: at(120_000) },
+          { id: 's2', sender_type: 'agent', content_type: 'text', content_text: t.chatSampleReply, media_url: null, sender_name: 'Ada', ai_generated: false, created_at: at(60_000) },
+        ]);
+        setStage('chat');
+        return;
+      }
       const cur = sessionRef.current;
       if (!cur) return;
       if (id === cur.conversationId) {
@@ -547,7 +577,7 @@ export function PublicChat({
         setNotice(t.generic_error);
       }
     },
-    [api, config.publicId, t.generic_error],
+    [api, config.publicId, preview, previewNow, t],
   );
 
   const introTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -638,11 +668,11 @@ export function PublicChat({
       ) : stage === 'home' ? (
         <>
           {activeTab === 'chats' ? (
-            <ChatsTabView t={t} accent={accent} history={history} locale={config.language} onOpen={openConversation} onNew={startNew} />
+            <ChatsTabView sampleLabel={preview ? t.chatSampleCaption : undefined} t={t} accent={accent} history={history} locale={config.language} onOpen={openConversation} onNew={startNew} />
           ) : activeTab === 'help' ? (
-            <FaqTabView t={t} accent={accent} faqs={faqs} onNew={startNew} />
+            <FaqTabView t={t} accent={accent} faqs={faqs} onNew={startNew} sampleLabel={sampleFaqs ? t.chatSampleCaption : undefined} />
           ) : (
-            <HomeTabView t={t} accent={accent} greeting={greeting} history={history} locale={config.language} hasFaq={hasFaq} onNew={startNew} onOpen={openConversation} onSeeAll={() => setTab('chats')} onHelp={() => setTab('help')} />
+            <HomeTabView sampleLabel={preview ? t.chatSampleCaption : undefined} t={t} accent={accent} greeting={greeting} history={history} locale={config.language} hasFaq={hasFaq} onNew={startNew} onOpen={openConversation} onSeeAll={() => setTab('chats')} onHelp={() => setTab('help')} />
           )}
           {notice ? (
             <p role="alert" className="px-4 pb-1 text-xs text-red-500" onClick={() => setNotice(null)}>

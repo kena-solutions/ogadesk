@@ -66,6 +66,14 @@ export interface PublicStrings {
   chatYou: string
   chatAllCategories: string
   chatSeeAll: string
+  chatSampleChat1: string
+  chatSampleChat2: string
+  chatSampleReply: string
+  chatSampleCaption: string
+  chatSampleFaqQ1: string
+  chatSampleFaqA1: string
+  chatSampleFaqQ2: string
+  chatSampleFaqA2: string
   verifyTitle: string
   verifyWhatsapp: string
   verifyEmail: string
@@ -145,6 +153,14 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     chatYou: "You",
     chatAllCategories: "All",
     chatSeeAll: "See all",
+    chatSampleChat1: "Where is my order?",
+    chatSampleChat2: "Can I change my plan?",
+    chatSampleReply: "Thanks for reaching out! Let me check that for you.",
+    chatSampleCaption: "Sample (preview only)",
+    chatSampleFaqQ1: "How do I track my order?",
+    chatSampleFaqA1: "Open your confirmation email and tap the tracking link.",
+    chatSampleFaqQ2: "What are your opening hours?",
+    chatSampleFaqA2: "We reply Monday to Friday, 9am to 5pm.",
     verifyTitle: `Confirm it's you`,
     verifyWhatsapp: `Enter the code we sent to your WhatsApp ({to})`,
     verifyEmail: `Enter the code we sent to your email ({to})`,
@@ -222,6 +238,14 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     chatYou: "Tú",
     chatAllCategories: "Todas",
     chatSeeAll: "Ver todas",
+    chatSampleChat1: "¿Dónde está mi pedido?",
+    chatSampleChat2: "¿Puedo cambiar mi plan?",
+    chatSampleReply: "¡Gracias por escribirnos! Lo reviso ahora mismo.",
+    chatSampleCaption: "Ejemplo (solo vista previa)",
+    chatSampleFaqQ1: "¿Cómo sigo mi pedido?",
+    chatSampleFaqA1: "Abre el correo de confirmación y pulsa el enlace de seguimiento.",
+    chatSampleFaqQ2: "¿Cuál es su horario?",
+    chatSampleFaqA2: "Respondemos de lunes a viernes, de 9:00 a 17:00.",
     verifyTitle: `Confirma que eres tú`,
     verifyWhatsapp: `Introduce el código que enviamos a tu WhatsApp ({to})`,
     verifyEmail: `Introduce el código que enviamos a tu correo ({to})`,
@@ -299,6 +323,14 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     chatYou: "Vous",
     chatAllCategories: "Toutes",
     chatSeeAll: "Tout voir",
+    chatSampleChat1: "Où est ma commande ?",
+    chatSampleChat2: "Puis-je changer d'offre ?",
+    chatSampleReply: "Merci de nous avoir écrit ! Je vérifie cela pour vous.",
+    chatSampleCaption: "Exemple (aperçu uniquement)",
+    chatSampleFaqQ1: "Comment suivre ma commande ?",
+    chatSampleFaqA1: "Ouvrez l'e-mail de confirmation et cliquez sur le lien de suivi.",
+    chatSampleFaqQ2: "Quels sont vos horaires ?",
+    chatSampleFaqA2: "Nous répondons du lundi au vendredi, de 9 h à 17 h.",
     verifyTitle: `Confirmez que c'est vous`,
     verifyWhatsapp: `Saisissez le code envoyé sur votre WhatsApp ({to})`,
     verifyEmail: `Saisissez le code envoyé à votre e-mail ({to})`,
@@ -376,6 +408,14 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     chatYou: "Você",
     chatAllCategories: "Todas",
     chatSeeAll: "Ver todas",
+    chatSampleChat1: "Onde está o meu pedido?",
+    chatSampleChat2: "Posso mudar o meu plano?",
+    chatSampleReply: "Obrigado pelo contacto! Vou verificar isso para você.",
+    chatSampleCaption: "Exemplo (apenas pré-visualização)",
+    chatSampleFaqQ1: "Como acompanho o meu pedido?",
+    chatSampleFaqA1: "Abra o e-mail de confirmação e toque no link de rastreamento.",
+    chatSampleFaqQ2: "Qual é o horário de atendimento?",
+    chatSampleFaqA2: "Respondemos de segunda a sexta, das 9h às 17h.",
     verifyTitle: `Confirme que é você`,
     verifyWhatsapp: `Digite o código enviado ao seu WhatsApp ({to})`,
     verifyEmail: `Digite o código enviado ao seu e-mail ({to})`,
@@ -453,6 +493,14 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     chatYou: "나",
     chatAllCategories: "전체",
     chatSeeAll: "모두 보기",
+    chatSampleChat1: "주문이 어디 있나요?",
+    chatSampleChat2: "요금제를 바꿀 수 있나요?",
+    chatSampleReply: "문의해 주셔서 감사합니다! 바로 확인해 드릴게요.",
+    chatSampleCaption: "예시 (미리보기 전용)",
+    chatSampleFaqQ1: "주문을 어떻게 추적하나요?",
+    chatSampleFaqA1: "확인 이메일을 열고 추적 링크를 누르세요.",
+    chatSampleFaqQ2: "운영 시간이 어떻게 되나요?",
+    chatSampleFaqA2: "평일 오전 9시부터 오후 5시까지 답변드립니다.",
     verifyTitle: `본인 확인`,
     verifyWhatsapp: `WhatsApp으로 보낸 코드를 입력하세요 ({to})`,
     verifyEmail: `이메일로 보낸 코드를 입력하세요 ({to})`,

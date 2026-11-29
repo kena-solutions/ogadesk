@@ -5406,6 +5406,7 @@
       "faqRemove": "Supprimer",
       "faqUp": "Monter",
       "faqDown": "Descendre",
+      "faqHidden": "Masqué pour les visiteurs. Vos {count} questions sont conservées.",
       "onlineMode": "Statut en ligne",
       "onlineAuto": "En ligne quand un agent est en ligne (par défaut)",
       "onlineAlways": "Toujours en ligne",

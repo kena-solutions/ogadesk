@@ -6012,6 +6012,7 @@
       "faqRemove": "Ondoa",
       "faqUp": "Juu",
       "faqDown": "Chini",
+      "faqHidden": "Imefichwa kwa wageni. Maswali yako {count} yamehifadhiwa.",
       "onlineMode": "Hali ya mtandaoni",
       "onlineAuto": "Mtandaoni wakala akiwa mtandaoni (chaguomsingi)",
       "onlineAlways": "Mtandaoni kila wakati",

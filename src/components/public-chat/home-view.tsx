@@ -39,8 +39,9 @@ export function ConversationRow({ c, t, locale, onOpen }: { c: ConversationSumma
 }
 
 export function HomeTabView({
-  t, accent, greeting, history, locale, hasFaq, onNew, onOpen, onSeeAll, onHelp,
+  t, accent, greeting, history, locale, hasFaq, onNew, onOpen, onSeeAll, onHelp, sampleLabel,
 }: {
+  sampleLabel?: string;
   t: PublicStrings; accent: string; greeting: string; history: ConversationSummary[]; locale: string; hasFaq: boolean;
   onNew: () => void; onOpen: (id: string) => void; onSeeAll: () => void; onHelp: () => void;
 }) {
@@ -48,6 +49,7 @@ export function HomeTabView({
   return (
     <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
       <p className="text-base font-semibold">{greeting}</p>
+      {sampleLabel && history.length > 0 ? <p className="rounded-md bg-[var(--og-warn-bg)] px-2 py-1 text-[11px] text-[color:var(--og-warn-fg)]">{sampleLabel}</p> : null}
       <StartButton t={t} accent={accent} onClick={onNew} />
       {recent.length > 0 ? (
         <section aria-label={t.chatPrevious} className="space-y-2">
@@ -70,10 +72,11 @@ export function HomeTabView({
   );
 }
 
-export function ChatsTabView({ t, history, locale, onOpen, onNew, accent }: { t: PublicStrings; history: ConversationSummary[]; locale: string; onOpen: (id: string) => void; onNew: () => void; accent: string }) {
+export function ChatsTabView({ t, history, locale, onOpen, onNew, accent, sampleLabel }: { sampleLabel?: string; t: PublicStrings; history: ConversationSummary[]; locale: string; onOpen: (id: string) => void; onNew: () => void; accent: string }) {
   const list = sortConversations(history);
   return (
     <div className="flex-1 space-y-2 overflow-y-auto px-4 py-4">
+      {sampleLabel ? <p className="rounded-md bg-[var(--og-warn-bg)] px-2 py-1 text-[11px] text-[color:var(--og-warn-fg)]">{sampleLabel}</p> : null}
       <h2 className="text-xs font-semibold uppercase tracking-wide text-[color:var(--og-muted)]">{t.chatPrevious}</h2>
       {list.length === 0 ? <p className="py-6 text-center text-sm text-[color:var(--og-muted)]">{t.chatNoPrevious}</p> : list.map((c) => <ConversationRow key={c.id} c={c} t={t} locale={locale} onOpen={onOpen} />)}
       <div className="pt-2"><StartButton t={t} accent={accent} onClick={onNew} /></div>
@@ -81,7 +84,7 @@ export function ChatsTabView({ t, history, locale, onOpen, onNew, accent }: { t:
   );
 }
 
-export function FaqTabView({ t, accent, faqs, onNew }: { t: PublicStrings; accent: string; faqs: FaqItem[]; onNew: () => void }) {
+export function FaqTabView({ t, accent, faqs, onNew, sampleLabel }: { t: PublicStrings; accent: string; faqs: FaqItem[]; onNew: () => void; sampleLabel?: string }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -89,6 +92,7 @@ export function FaqTabView({ t, accent, faqs, onNew }: { t: PublicStrings; accen
   const shown = useMemo(() => filterFaqs(faqs, query, category), [faqs, query, category]);
   return (
     <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+      {sampleLabel ? <p className="rounded-md bg-[var(--og-warn-bg)] px-2 py-1 text-[11px] text-[color:var(--og-warn-fg)]">{sampleLabel}</p> : null}
       <input
         type="search"
         value={query}

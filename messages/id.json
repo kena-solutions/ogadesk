@@ -6012,6 +6012,7 @@
       "faqRemove": "Hapus",
       "faqUp": "Naik",
       "faqDown": "Turun",
+      "faqHidden": "Disembunyikan dari pengunjung. {count} pertanyaan Anda tetap tersimpan.",
       "onlineMode": "Status online",
       "onlineAuto": "Online saat agen online (bawaan)",
       "onlineAlways": "Selalu online",

@@ -33,14 +33,13 @@ function config(over: Partial<PublicFormConfig> = {}): PublicFormConfig {
 }
 
 describe('PublicChat intro (preview render)', () => {
-  it('opens with the owner\'s greeting, the Online badge and a message box only (details come after the first message)', () => {
+  it('opens on the home screen with the owner\'s greeting and the Online badge', () => {
     const html = renderToString(<PublicChat config={config()} preview />)
     expect(html).toContain('Hello there, what do you need?')
     expect(html).toContain('Online')
     expect(html).toContain('Chat with us')
+    expect(html).toContain('Start a new conversation')
     expect(html).not.toContain('id="ogc-name"')
-    expect(html).not.toContain('id="ogc-phone"')
-    expect(html).toContain('<textarea')
   })
 
   it('after the first message asks only for the details the widget wants, with optional/required marks', () => {
@@ -92,9 +91,21 @@ describe('PublicChat home screen (preview render)', () => {
     expect(html).toContain('Help')
     expect(html).not.toContain('<textarea')
   })
-  it('keeps today\'s message box for a widget with no FAQs', () => {
+})
+
+describe('PublicChat editor preview shows the whole widget', () => {
+  it('shows home, sample previous conversations and the Chats and Help tabs even with no FAQs', () => {
     const html = renderToString(<PublicChat config={config()} preview />)
-    expect(html).toContain('<textarea')
-    expect(html).not.toContain('Start a new conversation')
+    expect(html).toContain('Start a new conversation')
+    expect(html).toContain('Previous conversations')
+    expect(html).toContain('Where is my order?')
+    expect(html).toContain('Chats')
+    expect(html).toContain('Help')
+    expect(html).not.toContain('<textarea')
+  })
+  it('leaves the Help tab out when the owner switched it off', () => {
+    const html = renderToString(<PublicChat config={config({ chat: { ...config().chat!, faqs: [], showFaq: false } })} preview />)
+    expect(html).toContain('Start a new conversation')
+    expect(html).not.toContain('>Help<')
   })
 })
