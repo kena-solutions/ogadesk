@@ -9,6 +9,10 @@
 		"nodejs_compat",
 		"global_fetch_strictly_public"
 	],
+	// Cloudflare rejects a Worker whose source maps exceed 60 MiB, and this bundle is right at that size
+	// (the deploy failed with error 10021 at 61.6 MiB). The maps only make Cloudflare-side stack traces
+	// prettier; browser crash reports use Sentry's own upload (next.config.ts). Turn back on after the bundle shrinks.
+	"upload_source_maps": false,
 	"routes": [
 		{
 			"pattern": "ogadesk.com",
