@@ -61,7 +61,7 @@ export function parseSourceInput(
   const type = b.type as SourceType
   if (!SOURCE_TYPES.includes(type)) return { error: 'type_invalid' }
   const requestedName = str(b.name).slice(0, NAME_MAX)
-  const sync = SYNC_INTERVALS.includes(b.sync_interval as SyncInterval) ? (b.sync_interval as SyncInterval) : 'none'
+  const sync = SYNC_INTERVALS.includes(b.sync_interval as SyncInterval) ? (b.sync_interval as SyncInterval) : b.sync_interval === undefined ? 'weekly' : 'none'
 
   switch (type) {
     case 'text': {

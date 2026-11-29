@@ -3792,7 +3792,15 @@
       "testRun": "Rechercher",
       "testKeywordOnly": "Recherche par mots-clés uniquement. Ajoutez une clé d’embeddings dans Paramètres pour chercher aussi par le sens.",
       "testNoHits": "Rien de pertinent n'a été trouvé. Un agent transférerait cette question à votre équipe.",
-      "testFailed": "Impossible de lancer la recherche."
+      "testFailed": "Impossible de lancer la recherche.",
+      "health": {
+        "keyBroken": "Votre clé d’embeddings est illisible : la recherche utilise seulement les mots-clés. Saisissez-la à nouveau dans les Paramètres.",
+        "keywordOnly": "La recherche ne repose que sur les mots-clés. Ajoutez une clé d’embeddings dans les Paramètres, ou passez à OgaDesk AI, pour une recherche plus fine.",
+        "catchingUp": "{count, plural, =1 {# document est encore recherché} other {# documents sont encore recherchés}} par mots-clés seulement. Mise à niveau automatique.",
+        "failed": "{count, plural, =1 {# source n’a pas pu se synchroniser} other {# sources n’ont pas pu se synchroniser}}.",
+        "stale": "{count, plural, =1 {# source est} other {# sources sont}} obsolète(s). Resynchronisez-les pour actualiser les réponses.",
+        "fixNow": "Mettre à niveau"
+      }
     },
     "templates": {
       "title": "Partir d'un modèle",
@@ -3897,7 +3905,13 @@
       "goodReplies": "Réponses appréciées par l’équipe",
       "saveAsCheck": "Enregistrer comme vérification",
       "checkSaved": "Enregistrée",
-      "nudgesSent": "{count, plural, =1 {# relance envoyée} other {# relances envoyées}}"
+      "nudgesSent": "{count, plural, =1 {# relance envoyée} other {# relances envoyées}}",
+      "dismiss": "Ignorer",
+      "gapKind": {
+        "no_match": "Aucun résultat",
+        "unverified": "Réponse non vérifiable",
+        "weak": "Correspondance faible"
+      }
     },
     "checks": {
       "title": "Vérifications",
@@ -4506,7 +4520,8 @@
         "saveDocFailed": "Échec de l'enregistrement du document",
         "savedIndexFailed": "Enregistré, mais l'indexation sémantique a échoué ({message}). La recherche lexicale fonctionne toujours ; utilisez Réindexer pour réessayer.",
         "savedNotIndexed": "Enregistré, mais l'indexation a échoué ({message}). Le document n'est pas encore consultable ; utilisez Réindexer pour réessayer.",
-        "savedKeywordOnly": "Enregistré avec la recherche par mots-clés uniquement : votre clé d'embeddings n'a pas pu être déchiffrée (vérifiez ENCRYPTION_KEY, puis saisissez de nouveau la clé)."
+        "savedKeywordOnly": "Enregistré avec la recherche par mots-clés uniquement : votre clé d'embeddings n'a pas pu être déchiffrée (vérifiez ENCRYPTION_KEY, puis saisissez de nouveau la clé).",
+        "healthFailed": "Impossible de vérifier la bibliothèque de connaissances"
       },
       "agents": {
         "loadFailed": "Impossible de charger les agents IA",
@@ -4555,7 +4570,9 @@
         "nothingToAccept": "Lancez d'abord la vérification"
       },
       "resultsFailed": "Impossible de charger les résultats de l’IA",
-      "minutesInvalid": "Les minutes par discussion doivent être un entier de 1 à 240."
+      "minutesInvalid": "Les minutes par discussion doivent être un entier de 1 à 240.",
+      "gapInvalid": "Une question et un état (traitée ou ignorée) sont requis.",
+      "gapFailed": "Impossible de mettre à jour la question"
     },
     "automations": {
       "copyName": "{name} (Copie)",

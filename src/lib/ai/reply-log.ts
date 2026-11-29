@@ -9,6 +9,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 // ============================================================
 
 export type ReplyOutcome = 'replied' | 'handoff' | 'skipped_fallback' | 'error' | 'followup'
+export type RetrievalMode = 'semantic' | 'keyword' | 'both' | 'none'
 export type HandoffReason = 'model' | 'reply_cap' | 'tool_approval' | 'ungrounded' | 'budget'
 
 /** When the customer message being answered arrived. Falls back to the latest customer message. */
@@ -80,6 +81,10 @@ export interface AiReplyLogEntry {
   assignedTo?: string | null
   sourcesCount?: number
   topScore?: number | null
+  /** How the excerpts were found; null when no search ran. */
+  retrievalMode?: RetrievalMode | null
+  /** Whether embeddings (semantic search) were available for this reply. */
+  embeddingsOn?: boolean | null
   /** The customer's message; trimmed. */
   question?: string | null
 }
@@ -96,6 +101,8 @@ export async function logAiReply(db: SupabaseClient, e: AiReplyLogEntry): Promis
       assigned_to: e.assignedTo ?? null,
       sources_count: e.sourcesCount ?? 0,
       top_score: e.topScore ?? null,
+      retrieval_mode: e.retrievalMode ?? null,
+      embeddings_on: e.embeddingsOn ?? null,
       question: e.question ? e.question.trim().slice(0, 300) : null,
     })
     if (error) console.error('[ai reply log] insert failed:', error)

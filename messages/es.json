@@ -3792,7 +3792,15 @@
       "testRun": "Buscar",
       "testKeywordOnly": "Solo búsqueda por palabras clave. Añade una clave de embeddings en Ajustes para buscar también por significado.",
       "testNoHits": "No se encontró nada relevante. Un agente pasaría esta pregunta a tu equipo.",
-      "testFailed": "No se pudo hacer la búsqueda."
+      "testFailed": "No se pudo hacer la búsqueda.",
+      "health": {
+        "keyBroken": "No se puede leer tu clave de embeddings, así que la búsqueda usa solo palabras clave. Vuelve a introducirla en Ajustes.",
+        "keywordOnly": "La búsqueda solo coincide por palabras clave. Añade una clave de embeddings en Ajustes, o cambia a OgaDesk AI, para una búsqueda más inteligente.",
+        "catchingUp": "{count, plural, =1 {# documento se busca} other {# documentos se buscan}} aún solo por palabras clave. Se actualizan automáticamente.",
+        "failed": "{count, plural, =1 {# fuente falló al sincronizar} other {# fuentes fallaron al sincronizar}}.",
+        "stale": "{count, plural, =1 {# fuente está} other {# fuentes están}} desactualizada(s). Vuelve a sincronizarlas para refrescar las respuestas.",
+        "fixNow": "Actualizar ahora"
+      }
     },
     "templates": {
       "title": "Empieza con una plantilla",
@@ -3897,7 +3905,13 @@
       "goodReplies": "Respuestas que gustaron al equipo",
       "saveAsCheck": "Guardar como comprobación",
       "checkSaved": "Guardada",
-      "nudgesSent": "{count, plural, =1 {# recordatorio enviado} other {# recordatorios enviados}}"
+      "nudgesSent": "{count, plural, =1 {# recordatorio enviado} other {# recordatorios enviados}}",
+      "dismiss": "Descartar",
+      "gapKind": {
+        "no_match": "Nada coincidió",
+        "unverified": "No se pudo verificar la respuesta",
+        "weak": "Coincidencia débil"
+      }
     },
     "checks": {
       "title": "Comprobaciones",
@@ -4531,7 +4545,8 @@
         "saveDocFailed": "Error al guardar el documento",
         "savedIndexFailed": "Guardado, pero la indexación semántica falló ({message}). La búsqueda por palabras clave sigue funcionando; usa Reindexar para reintentar.",
         "savedNotIndexed": "Guardado, pero la indexación falló ({message}). El documento aún no aparece en las búsquedas; usa Reindexar para reintentar.",
-        "savedKeywordOnly": "Guardado solo con búsqueda por palabras clave: no se pudo descifrar tu clave de embeddings (revisa ENCRYPTION_KEY y vuelve a ingresar la clave)."
+        "savedKeywordOnly": "Guardado solo con búsqueda por palabras clave: no se pudo descifrar tu clave de embeddings (revisa ENCRYPTION_KEY y vuelve a ingresar la clave).",
+        "healthFailed": "No se pudo comprobar la biblioteca de conocimiento"
       },
       "agents": {
         "loadFailed": "No se pudieron cargar los agentes de IA",
@@ -4580,7 +4595,9 @@
         "nothingToAccept": "Ejecuta primero la comprobación"
       },
       "resultsFailed": "No se pudieron cargar los resultados de la IA",
-      "minutesInvalid": "Los minutos por chat deben ser un número entero de 1 a 240."
+      "minutesInvalid": "Los minutos por chat deben ser un número entero de 1 a 240.",
+      "gapInvalid": "Se requieren una pregunta y un estado (respondida o descartada).",
+      "gapFailed": "No se pudo actualizar la pregunta"
     },
     "automations": {
       "copyName": "{name} (Copia)",

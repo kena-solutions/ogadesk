@@ -309,3 +309,14 @@ export function sourceRefs(hits: KnowledgeHit[]): KnowledgeSourceRef[] {
   }
   return out
 }
+
+/**
+ * How a set of excerpts was found: 'both' if any hit matched both searches or the set mixes the two, otherwise the
+ * single kind, or 'none' when there are no hits. Used to log whether semantic search was doing any work.
+ */
+export function retrievalMode(hits: KnowledgeHit[]): 'semantic' | 'keyword' | 'both' | 'none' {
+  if (hits.length === 0) return 'none'
+  const kinds = new Set(hits.map((h) => h.matchedBy))
+  if (kinds.has('both') || (kinds.has('semantic') && kinds.has('keyword'))) return 'both'
+  return kinds.has('semantic') ? 'semantic' : 'keyword'
+}

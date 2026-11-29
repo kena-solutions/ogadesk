@@ -2,7 +2,7 @@ import { isBlocked, isPlanArchived } from '@/lib/contacts/block-guard'
 import { supabaseAdmin } from './admin-client'
 import { loadAgentConfig } from './config'
 import { buildConversationContext } from './context'
-import { retrieveKnowledge, sourceRefs } from './knowledge'
+import { embedderOf, retrievalMode, retrieveKnowledge, sourceRefs } from './knowledge'
 import { runGeneration } from './run'
 import { loadPlatformPrompt, personaPrompt } from './persona'
 import { buildSystemPrompt } from './defaults'
@@ -287,6 +287,7 @@ export async function dispatchInboundToAiReply(
     await logAiReply(db, {
       accountId, agentId: config.agentId, conversationId, outcome: 'replied',
       sourcesCount: knowledge.length, topScore: knowledge[0]?.score ?? null, question,
+      retrievalMode: retrievalMode(knowledge), embeddingsOn: embedderOf(config) !== null,
     })
     if (pendingApproval) await handOff(true, 'tool_approval')
     else if (isFinalReply) await handOff(false, 'reply_cap')
@@ -344,6 +345,7 @@ async function handOffConversation(
   await logAiReply(db, {
     accountId, agentId: config.agentId, conversationId, outcome: 'handoff', handoffReason: reason,
     assignedTo, sourcesCount: knowledge.length, topScore: knowledge[0]?.score ?? null, question,
+    retrievalMode: retrievalMode(knowledge), embeddingsOn: embedderOf(config) !== null,
   })
 }
 

@@ -2915,7 +2915,15 @@
       "testRun": "Tafuta",
       "testKeywordOnly": "Utafutaji wa maneno muhimu pekee. Ongeza ufunguo wa embeddings kwenye Mipangilio ili kutafuta pia kwa maana.",
       "testNoHits": "Hakuna kinachohusika kilichopatikana. Wakala angepeleka swali hili kwa timu yako.",
-      "testFailed": "Imeshindwa kutafuta."
+      "testFailed": "Imeshindwa kutafuta.",
+      "health": {
+        "keyBroken": "Ufunguo wako wa embeddings hausomeki, kwa hivyo utafutaji unatumia maneno muhimu pekee. Uweke tena kwenye Mipangilio.",
+        "keywordOnly": "Utafutaji unalingana na maneno muhimu pekee. Weka ufunguo wa embeddings kwenye Mipangilio, au tumia OgaDesk AI, kwa utafutaji bora.",
+        "catchingUp": "Nyaraka {count} bado zinatafutwa kwa maneno muhimu pekee. Zitaboreshwa kiotomatiki.",
+        "failed": "Vyanzo {count} vimeshindwa kusawazisha.",
+        "stale": "Vyanzo {count} vimepitwa na wakati. Visawazishe upya ili kusasisha majibu.",
+        "fixNow": "Boresha sasa"
+      }
     },
     "templates": {
       "title": "Anza na kiolezo",
@@ -3020,7 +3028,13 @@
       "goodReplies": "Majibu yaliyopendwa na timu",
       "saveAsCheck": "Hifadhi kama ukaguzi",
       "checkSaved": "Imehifadhiwa",
-      "nudgesSent": "Vikumbusho {count} vimetumwa"
+      "nudgesSent": "Vikumbusho {count} vimetumwa",
+      "dismiss": "Ondoa",
+      "gapKind": {
+        "no_match": "Hakuna kilicholingana",
+        "unverified": "Jibu halikuthibitishwa",
+        "weak": "Mlinganisho dhaifu"
+      }
     },
     "checks": {
       "title": "Ukaguzi",
@@ -5814,7 +5828,8 @@
         "saveDocFailed": "Imeshindwa kuhifadhi hati",
         "savedIndexFailed": "Imehifadhiwa, lakini uorodheshaji wa kimaana umeshindwa ({message}). Utafutaji wa maandishi bado unafanya kazi; tumia Orodhesha upya kujaribu tena.",
         "savedNotIndexed": "Imehifadhiwa, lakini uorodheshaji umeshindwa ({message}). Hati bado haitafutiki; tumia Orodhesha upya kujaribu tena.",
-        "savedKeywordOnly": "Imehifadhiwa kwa utafutaji wa maneno muhimu tu, ufunguo wako wa embeddings haukuweza kusimbuliwa (angalia ENCRYPTION_KEY, kisha weka ufunguo tena)."
+        "savedKeywordOnly": "Imehifadhiwa kwa utafutaji wa maneno muhimu tu, ufunguo wako wa embeddings haukuweza kusimbuliwa (angalia ENCRYPTION_KEY, kisha weka ufunguo tena).",
+        "healthFailed": "Imeshindwa kukagua maktaba ya maarifa"
       },
       "agents": {
         "loadFailed": "Imeshindwa kupakia mawakala wa AI",
@@ -5863,7 +5878,9 @@
         "nothingToAccept": "Endesha ukaguzi kwanza"
       },
       "resultsFailed": "Imeshindwa kupakia matokeo ya AI",
-      "minutesInvalid": "Dakika kwa mazungumzo lazima ziwe nambari kamili 1 hadi 240."
+      "minutesInvalid": "Dakika kwa mazungumzo lazima ziwe nambari kamili 1 hadi 240.",
+      "gapInvalid": "Swali na hali (limejibiwa au limeondolewa) vinahitajika.",
+      "gapFailed": "Imeshindwa kusasisha swali"
     },
     "automations": {
       "copyName": "{name} (Nakala)",

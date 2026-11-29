@@ -35,6 +35,11 @@ describe('parseSourceInput', () => {
     expect(parse({ type: 'file', file: { ...file, text: '' } })).toEqual({ error: 'file_empty' })
   })
 
+  it('keeps web pages fresh weekly unless told otherwise', () => {
+    expect(parse({ type: 'url', url: 'https://www.acme.com/help/' })).toMatchObject({ data: { syncInterval: 'weekly' } })
+    expect(parse({ type: 'url', url: 'https://www.acme.com/help/', sync_interval: 'none' })).toMatchObject({ data: { syncInterval: 'none' } })
+  })
+
   it('queues a web page with a readable default name', () => {
     expect(parse({ type: 'url', url: 'https://www.acme.com/help/returns/', sync_interval: 'weekly' })).toMatchObject({
       data: { name: 'acme.com/help/returns', syncInterval: 'weekly', document: { url: 'https://www.acme.com/help/returns/' } },

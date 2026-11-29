@@ -40,6 +40,7 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { AddSourceDialog, QaEditor, SyncSelect } from './add-source-dialog';
 import { KnowledgeTestSearch } from './knowledge-test-search';
+import { KnowledgeHealth } from './knowledge-health';
 import type { SourceDetailDto, SourceDocumentDto, SourceDto, SourceStatus } from '@/lib/ai/knowledge-client';
 import { KNOWLEDGE_LIMITS, type SourceType, type SyncInterval } from '@/lib/ai/ingest/limits';
 
@@ -200,6 +201,8 @@ export function KnowledgeLibrary() {
           )}
         </div>
       </div>
+
+      {isAdmin && (sources ?? []).length > 0 && <KnowledgeHealth refreshKey={sources} onReindex={reindexAll} reindexing={reindexing} />}
 
       {(sources ?? []).length > 0 && <KnowledgeTestSearch />}
 

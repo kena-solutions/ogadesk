@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { runKnowledgeQueue } from '@/lib/ai/ingest/pipeline'
+import { requeueKeywordOnly } from '@/lib/ai/ingest/backfill'
 
 /** Leaves headroom under the cron runner's 50 s job timeout. */
 const RUN_BUDGET_MS = 40_000
@@ -25,6 +26,8 @@ export async function POST(request: Request) {
 
   try {
     const admin = supabaseAdmin()
+    // Documents that were stored without embeddings get another try once their account can embed.
+    await requeueKeywordOnly(admin).catch((err) => console.error('[knowledge cron] embedding backfill failed:', err))
     const stats = await runKnowledgeQueue(admin, { deadline: Date.now() + RUN_BUDGET_MS })
     // Once a day (the 03:00 UTC tick), drop AI reply-log rows older than the Insights window.
     const now = new Date()

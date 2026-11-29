@@ -69,7 +69,7 @@ export function AddSourceDialog({
   const [maxPages, setMaxPages] = useState<number>(KNOWLEDGE_LIMITS.defaultWebsitePages);
   const [include, setInclude] = useState('');
   const [exclude, setExclude] = useState('');
-  const [sync, setSync] = useState<SyncInterval>('none');
+  const [sync, setSync] = useState<SyncInterval>('weekly');
   const [busy, setBusy] = useState<null | 'reading' | 'uploading' | 'indexing'>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -92,7 +92,7 @@ export function AddSourceDialog({
     setMaxPages(KNOWLEDGE_LIMITS.defaultWebsitePages);
     setInclude('');
     setExclude('');
-    setSync('none');
+    setSync('weekly');
   };
 
   const close = (next: boolean) => {

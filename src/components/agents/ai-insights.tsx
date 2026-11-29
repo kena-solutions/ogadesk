@@ -11,11 +11,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { AddSourceDialog } from './add-source-dialog';
 import { AiResultsBlock } from './ai-results';
 import { fetchAgents, type AgentDto } from '@/lib/ai/agents-client';
+import type { GapKind } from '@/lib/ai/gaps';
 
 interface Insights {
   days: number;
   agents: { agent_id: string | null; replied: number; handoff: number; skipped: number; error: number; avg_sources: number | null }[];
-  gaps: { question: string; count: number; agent_id: string | null }[];
+  gaps: { question: string; count: number; agent_id: string | null; kind?: GapKind }[];
   sources: { title: string; count: number }[];
   checks?: Record<string, { passing: number; ran: number; total: number }>;
   /** Nudges sent to quiet customers, per agent. */
@@ -66,6 +67,16 @@ export function AiInsights() {
     const json = await res.json().catch(() => ({}));
     if (!res.ok) return void toast.error(json.error ?? t('loadFailed'));
     setSavedChecks((s) => new Set(s).add(f.id));
+  };
+
+  const markGap = async (q: string, state: 'answered' | 'dismissed') => {
+    const res = await fetch('/api/ai/gaps', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q, state }),
+    });
+    if (!res.ok) toast.error(t('loadFailed'));
+    void load();
   };
 
   const load = useCallback(async () => {
@@ -171,12 +182,18 @@ export function AiInsights() {
                     <div className="min-w-0">
                       <p className="truncate text-foreground">{g.question}</p>
                       <p className="text-xs text-muted-foreground">
+                        {g.kind ? `${t(`gapKind.${g.kind}`)} · ` : ''}
                         {t('askedTimes', { count: g.count })} · {agentName(g.agent_id)}
                       </p>
                     </div>
-                    <Button size="sm" variant="outline" onClick={() => setQuestion(g.question)}>
-                      <Plus className="mr-1.5 h-4 w-4" /> {t('addAnswer')}
-                    </Button>
+                    <div className="flex shrink-0 gap-1.5">
+                      <Button size="sm" variant="ghost" onClick={() => void markGap(g.question, 'dismissed')}>
+                        {t('dismiss')}
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => setQuestion(g.question)}>
+                        <Plus className="mr-1.5 h-4 w-4" /> {t('addAnswer')}
+                      </Button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -261,8 +278,11 @@ export function AiInsights() {
         onOpenChange={(o) => !o && setQuestion(null)}
         initialQuestion={question ?? undefined}
         onCreated={() => {
+          // A question from the gaps list is answered now: it leaves the list until customers ask it again.
+          const answered = question && data?.gaps.some((g) => g.question === question) ? question : null;
           setQuestion(null);
-          void load();
+          if (answered) void markGap(answered, 'answered');
+          else void load();
         }}
       />
     </div>

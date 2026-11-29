@@ -3792,7 +3792,15 @@
       "testRun": "Search",
       "testKeywordOnly": "Keyword search only. Add an embeddings key in Settings to also match by meaning.",
       "testNoHits": "Nothing relevant was found. An agent would hand this question to your team.",
-      "testFailed": "Couldn't run the search."
+      "testFailed": "Couldn't run the search.",
+      "health": {
+        "keyBroken": "Your embeddings key can't be read, so search uses keywords only. Enter it again in Settings.",
+        "keywordOnly": "Search matches keywords only. Add an embeddings key in Settings, or switch to OgaDesk AI, for smarter matching.",
+        "catchingUp": "{count, plural, =1 {# document is} other {# documents are}} still searched by keywords only. They are upgraded automatically.",
+        "failed": "{count, plural, =1 {# source failed to sync} other {# sources failed to sync}}.",
+        "stale": "{count, plural, =1 {# source is} other {# sources are}} out of date. Resync them to refresh the answers.",
+        "fixNow": "Upgrade now"
+      }
     },
     "templates": {
       "title": "Start from a template",
@@ -3897,7 +3905,13 @@
       "goodReplies": "Replies teammates liked",
       "saveAsCheck": "Save as check",
       "checkSaved": "Saved",
-      "nudgesSent": "{count, plural, =1 {# nudge sent} other {# nudges sent}}"
+      "nudgesSent": "{count, plural, =1 {# nudge sent} other {# nudges sent}}",
+      "dismiss": "Dismiss",
+      "gapKind": {
+        "no_match": "Nothing matched",
+        "unverified": "Couldn't verify the answer",
+        "weak": "Weak match"
+      }
     },
     "checks": {
       "title": "Checks",
@@ -4531,7 +4545,8 @@
         "saveDocFailed": "Failed to save document",
         "savedIndexFailed": "Saved, but semantic indexing failed ({message}). Lexical search still works; use Reindex to retry.",
         "savedNotIndexed": "Saved, but indexing failed ({message}). The document is not searchable yet; use Reindex to retry.",
-        "savedKeywordOnly": "Saved with keyword search only, your embeddings key could not be decrypted (check ENCRYPTION_KEY, then re-enter the key)."
+        "savedKeywordOnly": "Saved with keyword search only, your embeddings key could not be decrypted (check ENCRYPTION_KEY, then re-enter the key).",
+        "healthFailed": "Failed to check the knowledge library"
       },
       "agents": {
         "loadFailed": "Failed to load AI agents",
@@ -4580,7 +4595,9 @@
         "nothingToAccept": "Run the check first"
       },
       "resultsFailed": "Failed to load AI results",
-      "minutesInvalid": "Minutes per chat must be a whole number from 1 to 240."
+      "minutesInvalid": "Minutes per chat must be a whole number from 1 to 240.",
+      "gapInvalid": "A question and a state (answered or dismissed) are required.",
+      "gapFailed": "Failed to update the question"
     },
     "automations": {
       "copyName": "{name} (Copy)",

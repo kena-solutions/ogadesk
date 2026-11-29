@@ -2915,7 +2915,15 @@
       "testRun": "Cari",
       "testKeywordOnly": "Hanya pencarian kata kunci. Tambahkan kunci embeddings di Pengaturan agar juga mencari berdasarkan makna.",
       "testNoHits": "Tidak ada yang relevan. Agen akan meneruskan pertanyaan ini ke tim Anda.",
-      "testFailed": "Pencarian gagal dijalankan."
+      "testFailed": "Pencarian gagal dijalankan.",
+      "health": {
+        "keyBroken": "Kunci embeddings Anda tidak dapat dibaca, jadi pencarian hanya memakai kata kunci. Masukkan lagi di Pengaturan.",
+        "keywordOnly": "Pencarian hanya mencocokkan kata kunci. Tambahkan kunci embeddings di Pengaturan, atau beralih ke OgaDesk AI, agar lebih cerdas.",
+        "catchingUp": "{count} dokumen masih dicari dengan kata kunci saja. Akan ditingkatkan otomatis.",
+        "failed": "{count} sumber gagal disinkronkan.",
+        "stale": "{count} sumber sudah usang. Sinkronkan ulang untuk menyegarkan jawaban.",
+        "fixNow": "Tingkatkan sekarang"
+      }
     },
     "templates": {
       "title": "Mulai dari templat",
@@ -3020,7 +3028,13 @@
       "goodReplies": "Balasan yang disukai tim",
       "saveAsCheck": "Simpan sebagai pemeriksaan",
       "checkSaved": "Tersimpan",
-      "nudgesSent": "{count} pengingat terkirim"
+      "nudgesSent": "{count} pengingat terkirim",
+      "dismiss": "Abaikan",
+      "gapKind": {
+        "no_match": "Tidak ada yang cocok",
+        "unverified": "Jawaban tak terverifikasi",
+        "weak": "Kecocokan lemah"
+      }
     },
     "checks": {
       "title": "Pemeriksaan",
@@ -5814,7 +5828,8 @@
         "saveDocFailed": "Gagal menyimpan dokumen",
         "savedIndexFailed": "Disimpan, tetapi pengindeksan semantik gagal ({message}). Pencarian teks tetap berfungsi; gunakan Indeks ulang untuk mencoba lagi.",
         "savedNotIndexed": "Disimpan, tetapi pengindeksan gagal ({message}). Dokumen belum dapat dicari; gunakan Indeks ulang untuk mencoba lagi.",
-        "savedKeywordOnly": "Disimpan dengan pencarian kata kunci saja, kunci embedding Anda tidak dapat didekripsi (periksa ENCRYPTION_KEY, lalu masukkan ulang kunci)."
+        "savedKeywordOnly": "Disimpan dengan pencarian kata kunci saja, kunci embedding Anda tidak dapat didekripsi (periksa ENCRYPTION_KEY, lalu masukkan ulang kunci).",
+        "healthFailed": "Gagal memeriksa pustaka pengetahuan"
       },
       "agents": {
         "loadFailed": "Gagal memuat agen AI",
@@ -5863,7 +5878,9 @@
         "nothingToAccept": "Jalankan pemeriksaan dulu"
       },
       "resultsFailed": "Gagal memuat hasil AI",
-      "minutesInvalid": "Menit per obrolan harus bilangan bulat 1 sampai 240."
+      "minutesInvalid": "Menit per obrolan harus bilangan bulat 1 sampai 240.",
+      "gapInvalid": "Pertanyaan dan status (dijawab atau diabaikan) wajib diisi.",
+      "gapFailed": "Gagal memperbarui pertanyaan"
     },
     "automations": {
       "copyName": "{name} (Salinan)",

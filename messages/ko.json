@@ -3792,7 +3792,15 @@
       "testRun": "검색",
       "testKeywordOnly": "키워드 검색만 사용 중입니다. 설정에서 임베딩 키를 추가하면 의미로도 찾습니다.",
       "testNoHits": "관련 내용을 찾지 못했습니다. 에이전트는 이 질문을 팀에 넘깁니다.",
-      "testFailed": "검색하지 못했습니다."
+      "testFailed": "검색하지 못했습니다.",
+      "health": {
+        "keyBroken": "임베딩 키를 읽을 수 없어 검색이 키워드만 사용합니다. 설정에서 다시 입력하세요.",
+        "keywordOnly": "검색이 키워드만 일치시킵니다. 더 똑똑한 검색을 위해 설정에서 임베딩 키를 추가하거나 OgaDesk AI로 전환하세요.",
+        "catchingUp": "문서 {count}건이 아직 키워드로만 검색됩니다. 자동으로 업그레이드됩니다.",
+        "failed": "소스 {count}개 동기화 실패.",
+        "stale": "소스 {count}개가 오래되었습니다. 다시 동기화하여 답변을 새로 고치세요.",
+        "fixNow": "지금 업그레이드"
+      }
     },
     "templates": {
       "title": "템플릿으로 시작",
@@ -3897,7 +3905,13 @@
       "goodReplies": "팀이 좋아한 답변",
       "saveAsCheck": "점검으로 저장",
       "checkSaved": "저장됨",
-      "nudgesSent": "알림 {count}건 전송"
+      "nudgesSent": "알림 {count}건 전송",
+      "dismiss": "무시",
+      "gapKind": {
+        "no_match": "일치 없음",
+        "unverified": "답변 확인 불가",
+        "weak": "약한 일치"
+      }
     },
     "checks": {
       "title": "점검",
@@ -4531,7 +4545,8 @@
         "saveDocFailed": "문서를 저장하지 못했습니다",
         "savedIndexFailed": "저장되었지만 의미 기반 색인에 실패했습니다({message}). 키워드 검색은 계속 작동합니다. 재색인을 사용해 다시 시도하세요.",
         "savedNotIndexed": "저장되었지만 색인에 실패했습니다({message}). 아직 문서를 검색할 수 없습니다. 재색인을 사용해 다시 시도하세요.",
-        "savedKeywordOnly": "키워드 검색만으로 저장되었습니다, 임베딩 키를 복호화할 수 없습니다(ENCRYPTION_KEY를 확인한 후 키를 다시 입력하세요)."
+        "savedKeywordOnly": "키워드 검색만으로 저장되었습니다, 임베딩 키를 복호화할 수 없습니다(ENCRYPTION_KEY를 확인한 후 키를 다시 입력하세요).",
+        "healthFailed": "지식 라이브러리를 확인하지 못했습니다"
       },
       "agents": {
         "loadFailed": "AI 에이전트를 불러오지 못했습니다",
@@ -4580,7 +4595,9 @@
         "nothingToAccept": "먼저 점검을 실행하세요"
       },
       "resultsFailed": "AI 성과를 불러오지 못했습니다",
-      "minutesInvalid": "채팅당 분은 1~240 사이의 정수여야 합니다."
+      "minutesInvalid": "채팅당 분은 1~240 사이의 정수여야 합니다.",
+      "gapInvalid": "질문과 상태(답변됨 또는 무시됨)가 필요합니다.",
+      "gapFailed": "질문을 업데이트하지 못했습니다"
     },
     "automations": {
       "copyName": "{name} (복사본)",

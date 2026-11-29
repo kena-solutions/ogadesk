@@ -22,15 +22,17 @@ export async function GET(request: Request) {
     const raw = Number(new URL(request.url).searchParams.get('days'))
     const days = Number.isFinite(raw) ? Math.min(90, Math.max(1, Math.floor(raw))) : 30
 
-    const [stats, feedback] = await Promise.all([
+    const [stats, feedback, gaps] = await Promise.all([
       supabase.rpc('ai_agent_stats', { p_account: accountId, p_days: days }),
       supabase.rpc('ai_feedback_summary', { p_account: accountId, p_days: days }),
+      supabase.rpc('ai_knowledge_gaps', { p_account: accountId, p_days: days }),
     ])
     if (stats.error) {
       console.error('[ai/insights] stats failed:', stats.error)
       return NextResponse.json({ error: t('ai.insightsFailed') }, { status: 500 })
     }
     // Ratings are a bonus: if that function isn't there yet, the rest still shows.
+    if (gaps.error) console.error('[ai/insights] gaps failed, using the basic list:', gaps.error)
     if (feedback.error) console.error('[ai/insights] feedback summary failed:', feedback.error)
 
     // How many of each agent's saved checks passed on their last run.
@@ -53,6 +55,8 @@ export async function GET(request: Request) {
     return NextResponse.json({
       days,
       ...(stats.data as Record<string, unknown>),
+      // Gaps v2 (no match, unverified, weak match; answered ones hidden). Falls back to the plain list from the stats.
+      ...(gaps.error ? {} : { gaps: gaps.data }),
       feedback: feedback.error ? { agents: [], down: [], up: [] } : feedback.data,
       checks: Object.fromEntries(checks),
       followups,

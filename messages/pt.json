@@ -3792,7 +3792,15 @@
       "testRun": "Buscar",
       "testKeywordOnly": "Só busca por palavras-chave. Adicione uma chave de embeddings em Configurações para buscar também pelo significado.",
       "testNoHits": "Nada relevante foi encontrado. Um agente passaria esta pergunta para sua equipe.",
-      "testFailed": "Não foi possível fazer a busca."
+      "testFailed": "Não foi possível fazer a busca.",
+      "health": {
+        "keyBroken": "Sua chave de embeddings não pode ser lida, então a busca usa só palavras-chave. Digite-a novamente em Configurações.",
+        "keywordOnly": "A busca usa só palavras-chave. Adicione uma chave de embeddings em Configurações, ou mude para o OgaDesk AI, para uma busca mais inteligente.",
+        "catchingUp": "{count, plural, =1 {# documento ainda é buscado} other {# documentos ainda são buscados}} só por palavras-chave. Eles são atualizados automaticamente.",
+        "failed": "{count, plural, =1 {# fonte falhou ao sincronizar} other {# fontes falharam ao sincronizar}}.",
+        "stale": "{count, plural, =1 {# fonte está} other {# fontes estão}} desatualizada(s). Sincronize novamente para atualizar as respostas.",
+        "fixNow": "Atualizar agora"
+      }
     },
     "templates": {
       "title": "Comece com um modelo",
@@ -3897,7 +3905,13 @@
       "goodReplies": "Respostas que a equipe curtiu",
       "saveAsCheck": "Salvar como verificação",
       "checkSaved": "Salva",
-      "nudgesSent": "{count, plural, =1 {# lembrete enviado} other {# lembretes enviados}}"
+      "nudgesSent": "{count, plural, =1 {# lembrete enviado} other {# lembretes enviados}}",
+      "dismiss": "Dispensar",
+      "gapKind": {
+        "no_match": "Nada correspondeu",
+        "unverified": "Resposta não verificada",
+        "weak": "Correspondência fraca"
+      }
     },
     "checks": {
       "title": "Verificações",
@@ -4531,7 +4545,8 @@
         "saveDocFailed": "Falha ao salvar o documento",
         "savedIndexFailed": "Salvo, mas a indexação semântica falhou ({message}). A busca por palavras-chave continua funcionando; use Reindexar para tentar novamente.",
         "savedNotIndexed": "Salvo, mas a indexação falhou ({message}). O documento ainda não pode ser encontrado na busca; use Reindexar para tentar novamente.",
-        "savedKeywordOnly": "Salvo apenas com busca por palavras-chave, não foi possível descriptografar sua chave de embeddings (verifique a ENCRYPTION_KEY e informe a chave novamente)."
+        "savedKeywordOnly": "Salvo apenas com busca por palavras-chave, não foi possível descriptografar sua chave de embeddings (verifique a ENCRYPTION_KEY e informe a chave novamente).",
+        "healthFailed": "Falha ao verificar a biblioteca de conhecimento"
       },
       "agents": {
         "loadFailed": "Não foi possível carregar os agentes de IA",
@@ -4580,7 +4595,9 @@
         "nothingToAccept": "Execute a verificação primeiro"
       },
       "resultsFailed": "Falha ao carregar os resultados da IA",
-      "minutesInvalid": "Os minutos por chat devem ser um número inteiro de 1 a 240."
+      "minutesInvalid": "Os minutos por chat devem ser um número inteiro de 1 a 240.",
+      "gapInvalid": "É necessária uma pergunta e um estado (respondida ou dispensada).",
+      "gapFailed": "Falha ao atualizar a pergunta"
     },
     "automations": {
       "copyName": "{name} (Cópia)",
