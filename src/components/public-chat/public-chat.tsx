@@ -27,6 +27,7 @@ import type { PublicFormConfig } from '@/lib/forms/public-config';
 import { stringsFor } from '@/lib/forms/public-strings';
 import { themeVars } from '@/lib/forms/theme';
 import { sendFormEvent } from '@/lib/chat/form-event';
+import { linkify } from '@/lib/chat/linkify';
 import { ChatsTabView, FaqTabView, HomeTabView, TabBar, type HomeTab } from './home-view';
 
 // ============================================================
@@ -1016,7 +1017,19 @@ function Bubble({ m, accent, aiLabel, failedLabel, onRetry }: { m: LocalMessage;
               <img src={m.media_url} alt="" className="mb-1 max-h-56 rounded-lg object-cover" />
             </a>
           ) : null}
-          {m.content_text ? <p className="whitespace-pre-wrap break-words">{m.content_text}</p> : null}
+          {m.content_text ? (
+            <p className="whitespace-pre-wrap break-words">
+              {linkify(m.content_text).map((part, i) =>
+                part.type === 'link' ? (
+                  <a key={i} href={part.href} target="_blank" rel="noopener noreferrer nofollow" className="underline underline-offset-2 hover:opacity-80">
+                    {part.text}
+                  </a>
+                ) : (
+                  <span key={i}>{part.text}</span>
+                ),
+              )}
+            </p>
+          ) : null}
         </div>
         {m.local === 'failed' ? (
           <button type="button" onClick={onRetry} className="mt-0.5 px-1 text-[11px] text-red-500 underline">
