@@ -220,7 +220,7 @@ export async function buildPublicConfig(db: SupabaseClient, form: FormRow): Prom
           : undefined,
     chat:
       form.kind === 'support' && w?.mode === 'live_chat'
-        ? { greeting: settings.chat?.greeting, offlineText: settings.chat?.offlineText, showOnlineBadge: settings.chat?.showOnlineBadge !== false, onlineMode: settings.chat?.onlineMode ?? 'auto', showTyping: settings.chat?.showTyping !== false, allowSkip: settings.chat?.allowSkip === true, faqs: settings.chat?.showFaq === false ? [] : (settings.chat?.faqs ?? []) }
+        ? { greeting: settings.chat?.greeting, offlineText: settings.chat?.offlineText, showOnlineBadge: settings.chat?.showOnlineBadge !== false, onlineMode: settings.chat?.onlineMode ?? 'auto', showTyping: settings.chat?.showTyping !== false, allowSkip: settings.chat?.allowSkip === true, faqs: settings.chat?.showFaq === false ? [] : (settings.chat?.faqs ?? []).filter((f) => f.question.trim() && f.answer.trim()) }
         : undefined,
     fields: pub,
   }

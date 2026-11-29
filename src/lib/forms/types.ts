@@ -205,8 +205,9 @@ export const formSettingsSchema = z
             z
               .object({
                 id: z.string().trim().min(1).max(40),
-                question: z.string().trim().min(1).max(200),
-                answer: z.string().trim().min(1).max(2000),
+                /** May be empty while the owner is typing; blank rows are dropped on save and never shown. */
+                question: z.string().trim().max(200),
+                answer: z.string().trim().max(2000),
                 category: z.string().trim().max(40).optional(),
               })
               .strict(),

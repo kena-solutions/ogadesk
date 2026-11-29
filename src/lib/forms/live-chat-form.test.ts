@@ -51,11 +51,12 @@ describe('embed script', () => {
 })
 
 describe('live-chat FAQs in settings', () => {
-  it('accepts up to 30 FAQs and rejects blank or oversized ones', async () => {
+  it('accepts up to 30 FAQs and tolerates blank rows and rejects oversized ones', async () => {
     const { formSettingsSchema } = await import('./types')
     const ok = formSettingsSchema.safeParse({ chat: { faqs: [{ id: 'a', question: 'Q?', answer: 'A.', category: 'Billing' }], showFaq: true } })
     expect(ok.success).toBe(true)
-    expect(formSettingsSchema.safeParse({ chat: { faqs: [{ id: 'a', question: '', answer: 'A.' }] } }).success).toBe(false)
+    // A half-typed row must still parse, or the editor would reset every setting to its default.
+    expect(formSettingsSchema.safeParse({ chat: { faqs: [{ id: 'a', question: '', answer: '' }] } }).success).toBe(true)
     expect(formSettingsSchema.safeParse({ chat: { faqs: Array.from({ length: 31 }, (_, i) => ({ id: `f${i}`, question: 'Q', answer: 'A' })) } }).success).toBe(false)
     expect(formSettingsSchema.safeParse({ chat: { faqs: [{ id: 'a', question: 'Q', answer: 'x'.repeat(2001) }] } }).success).toBe(false)
   })

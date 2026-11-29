@@ -25,6 +25,7 @@ import { PhoneInput } from '@/components/public-form/phone-input';
 import type { PublicFormConfig } from '@/lib/forms/public-config';
 import { stringsFor } from '@/lib/forms/public-strings';
 import { themeVars } from '@/lib/forms/theme';
+import { sendFormEvent } from '@/lib/chat/form-event';
 import { ChatsTabView, FaqTabView, HomeTabView, TabBar, type HomeTab } from './home-view';
 
 // ============================================================
@@ -290,7 +291,8 @@ export function PublicChat({
   useEffect(() => {
     if (!panelOpen || preview) return;
     void fetchStatus();
-  }, [fetchStatus, panelOpen, preview]);
+    sendFormEvent(config.publicId, 'view', visitorId.current); // the widget was opened: counts in the form's stats
+  }, [config.publicId, fetchStatus, panelOpen, preview]);
 
   // Keep the Online badge fresh while the panel is open.
   useEffect(() => {
@@ -563,6 +565,7 @@ export function PublicChat({
     async (text: string) => {
       const body = text.trim();
       if (!status) return;
+      if (!preview) sendFormEvent(config.publicId, 'start', visitorId.current);
       setNotice(null);
       if (asked === 0) {
         if (preview) return;

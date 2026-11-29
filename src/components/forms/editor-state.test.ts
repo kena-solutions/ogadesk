@@ -96,3 +96,14 @@ describe('typing spaces in settings', () => {
     expect(mergeSettings(s, { title: 'A ' }).title).toBe('A ')
   })
 })
+
+describe('live chat FAQ editing', () => {
+  it('adding a blank FAQ row keeps the widget in live-chat mode and its other settings', () => {
+    const base = parseFormSettings({ widget: { mode: 'live_chat', color: '#702c9a' }, chat: { greeting: 'Hi there' } })
+    const next = mergeSettings(base, { chat: { faqs: [{ id: 'faq_1', question: '', answer: '' }] } })
+    expect(next.widget?.mode).toBe('live_chat')
+    expect(next.widget?.color).toBe('#702c9a')
+    expect(next.chat?.greeting).toBe('Hi there')
+    expect(next.chat?.faqs).toHaveLength(1)
+  })
+})

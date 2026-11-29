@@ -5,6 +5,7 @@ import { after } from 'next/server'
 import { z } from 'zod'
 
 import { chatJson, chatPreflight, loadChatForm } from '@/lib/chat/http'
+import { recordChatLead } from '@/lib/chat/lead'
 import { chatSecret } from '@/lib/chat/secret'
 import { CHAT_MESSAGE_COLUMNS, loadSenderNames, toChatMessageView, type ChatMessageRow } from '@/lib/chat/message-view'
 import { signChatToken, VISITOR_TOKEN_TTL_S } from '@/lib/chat/token'
@@ -122,6 +123,22 @@ export async function POST(request: Request, { params }: { params: Promise<{ pub
       content: { text: body.message, clientId: body.clientId },
       announceNew: { widgetName: form.name, label },
     })
+
+    // A new person starting a chat is a lead: count it in the widget's stats and Results (best effort).
+    if (thread.contactCreated) {
+      await recordChatLead(db, {
+        accountId: form.account_id,
+        formId: form.id,
+        formVersion: form.version,
+        contactId: thread.contactId,
+        visitorId: body.visitorId,
+        fields,
+        name,
+        email,
+        phone,
+        message: body.message,
+      })
+    }
 
     // Support ticket for the chat, when the widget asks for one. No-op if
     // the chat already has an open ticket; never blocks the chat.
