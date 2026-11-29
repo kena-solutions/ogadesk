@@ -339,6 +339,368 @@
     "visitorTyping": "{name} anaandika…",
     "visitorOnline": "Yupo mtandaoni sasa"
   },
+  "Integrations": {
+    "title": "Miunganisho",
+    "description": "Unganisha eneo lako la kazi na zana zako na uendeshe kazi kiotomatiki kati ya zana.",
+    "request": "Omba muunganisho",
+    "back": "Rudi kwenye miunganisho",
+    "adminOnly": "Wasimamizi pekee ndio wanaweza kudhibiti miunganisho.",
+    "tabs": {
+      "channels": "Njia",
+      "all": "Zote",
+      "ai": "AI",
+      "productivity": "Tija",
+      "developer": "Msanidi",
+      "sales_crm": "Mauzo na CRM",
+      "advertising": "Matangazo",
+      "commerce": "Biashara",
+      "payments": "Malipo",
+      "sms": "SMS"
+    },
+    "categoryLabel": {
+      "channels": "Njia",
+      "ai": "AI",
+      "productivity": "Tija",
+      "developer": "Msanidi",
+      "sales_crm": "Mauzo na CRM",
+      "advertising": "Matangazo",
+      "commerce": "Biashara mtandaoni",
+      "payments": "Malipo",
+      "sms": "SMS"
+    },
+    "status": {
+      "connected": "Imeunganishwa",
+      "notConnected": "Haijaunganishwa",
+      "comingSoon": "Inakuja hivi karibuni",
+      "attention": "Inahitaji uangalizi",
+      "paused": "Imesitishwa"
+    },
+    "connectedCount": "{count} imeunganishwa",
+    "connect": "Unganisha",
+    "manage": "Dhibiti",
+    "open": "Fungua",
+    "comingSoonNote": "Muunganisho huu uko kwenye mpango wetu. Tumia Omba muunganisho kutuambia unaupenda kwanza.",
+    "addAccount": "Ongeza akaunti",
+    "addAccountTitle": "Ongeza njia",
+    "addAccountBody": "Chagua cha kuunganisha.",
+    "channelHelp": {
+      "whatsapp": "Unganisha nambari ya biashara",
+      "web_chat": "Ongeza gumzo la moja kwa moja kwenye tovuti yako",
+      "facebook_page": "Unganisha ukurasa mpya wa Facebook",
+      "instagram": "Unganisha akaunti ya biashara ya Instagram",
+      "telegram": "Unganisha bot ili kuzungumza na kuendesha kazi kiotomatiki kwenye Telegram"
+    },
+    "whatsappConnected": "WhatsApp · {phone}",
+    "channelMenu": {
+      "manage": "Dhibiti nambari",
+      "copyId": "Nakili ID",
+      "copied": "Imenakiliwa.",
+      "usage": "Matumizi katika API"
+    },
+    "webChatCard": {
+      "title": "Gumzo la tovuti",
+      "subtitle": "Gumzo la moja kwa moja · fomu",
+      "manage": "Fungua fomu",
+      "help": "Gumzo la tovuti hujengwa kutoka kwa fomu yenye wijeti ya gumzo la moja kwa moja. Liunde au lihariri chini ya Fomu."
+    },
+    "connectCard": {
+      "title": "Unganisha {name}",
+      "signIn": "Ingia na Google",
+      "connectNow": "Unganisha {name}",
+      "addAnother": "Ongeza nyingine",
+      "openSettings": "Fungua mipangilio"
+    },
+    "googleNotConfigured": "Kuingia kwa Google bado hakujawekwa kwenye jukwaa hili. Msimamizi wa jukwaa lazima aongeze Client ID na siri ya Google OAuth (Console → Mipangilio ya jukwaa → Miunganisho) kabla maeneo ya kazi hayajaunganisha Google Calendar.",
+    "connection": {
+      "title": "Hali ya muunganisho",
+      "state": "Hali",
+      "lastSync": "Shughuli ya mwisho",
+      "never": "Kamwe",
+      "events": "Miito ya AI (saa 24)",
+      "quota": "Matumizi ya mpango",
+      "unlimited": "Bila kikomo"
+    },
+    "log": {
+      "title": "Kumbukumbu ya hivi karibuni ya uwasilishaji",
+      "empty": "Hakuna shughuli ya hivi karibuni bado."
+    },
+    "guide": {
+      "title": "Mwongozo wa usanidi"
+    },
+    "conversions": {
+      "how": {
+        "meta": "Iambie Meta ni mazungumzo gani ya Click-to-WhatsApp yaliyokuwa wateja watarajiwa na mauzo, ili matangazo yako yapate watu wengi zaidi kama wao. Tunalinganisha kwa kitambulisho cha kubofya ambacho Meta hutuma na ujumbe wa kwanza, kwa hivyo ni mazungumzo yaliyoanzia kwenye tangazo pekee yanaweza kuripotiwa.",
+        "tiktok": "Iambie TikTok ni wateja watarajiwa na mauzo gani yalitokana na matangazo yako, ili ipate watu wengi zaidi kama wao. Tunatuma nambari ya simu na barua pepe zilizofichwa kwa hash (kamwe si thamani halisi)."
+      },
+      "dataset": {
+        "meta": "ID ya seti ya data",
+        "tiktok": "ID ya seti ya matukio"
+      },
+      "token": "Tokeni ya ufikiaji",
+      "tokenKept": "Imehifadhiwa ({hint}). Iache wazi ili kuiweka",
+      "testCode": "Msimbo wa tukio la majaribio",
+      "optional": "hiari",
+      "testCodeHelp": "Kutoka Events Manager → Test events. Inahitajika tu kutuma tukio la majaribio.",
+      "save": "Hifadhi",
+      "connect": "Unganisha {name}",
+      "saved": "Imehifadhiwa.",
+      "failed": "Hilo halikufanya kazi. Tafadhali jaribu tena.",
+      "needsReauth": "Tokeni ya ufikiaji ilikataliwa. Bandika mpya.",
+      "events": {
+        "title": "Tunachotuma",
+        "lead": "Mteja mtarajiwa",
+        "won": "Ununuzi",
+        "leadHelp": {
+          "meta": "Wakati dili inapoundwa kwenye mfumo wa mauzo.",
+          "tiktok": "Wakati dili inapoundwa kwenye mfumo wa mauzo (hutumwa kama SubmitForm)."
+        },
+        "wonHelp": {
+          "meta": "Wakati dili inawekwa alama kuwa imeshinda, pamoja na thamani yake.",
+          "tiktok": "Wakati dili inawekwa alama kuwa imeshinda, pamoja na thamani yake."
+        }
+      },
+      "sendTest": "Tuma tukio la majaribio",
+      "testSent": "Tukio la majaribio limetumwa. Angalia Test events kwenye Events Manager.",
+      "remove": "Tenganisha",
+      "confirmRemove": "Bofya tena ili kutenganisha",
+      "removed": "Imetenganishwa."
+    },
+    "ads": {
+      "notConfigured": "Kuingia kwa {name} bado hakujawekwa kwenye jukwaa hili. Msimamizi wa jukwaa lazima aongeze vitambulisho vya programu (Console → Mipangilio ya jukwaa → Miunganisho) kabla maeneo ya kazi hayajaunganisha.",
+      "connect": "Unganisha {name}",
+      "reconnect": "Unganisha tena",
+      "needsReauth": "Kuingia kumeisha muda au kumebatilishwa. Unganisha tena ili kuendelea kusawazisha matumizi.",
+      "reportAccount": "Akaunti ya matangazo ya kuripotiwa",
+      "pickAccount": "Chagua akaunti ya matangazo",
+      "syncNow": "Sawazisha sasa",
+      "synced": "Safu {count} zimesawazishwa.",
+      "syncFailed": "Usawazishaji umeshindwa.",
+      "disconnect": "Tenganisha",
+      "confirmDisconnect": "Bofya tena ili kutenganisha",
+      "disconnected": "Imetenganishwa. Matumizi ya awali yanahifadhiwa.",
+      "lastSynced": "Mwisho kusawazishwa {time}",
+      "neverSynced": "Bado haijasawazishwa. Usawazishaji wa kwanza hufanyika ndani ya saa moja, au bonyeza Sawazisha sasa.",
+      "report": {
+        "title": "Matumizi, siku {days} zilizopita",
+        "spend": "Matumizi",
+        "clicks": "Mabofyo",
+        "conversations": "Mazungumzo",
+        "costPer": "Gharama kwa mazungumzo",
+        "campaign": "Kampeni",
+        "empty": "Hakuna matumizi bado. Akaunti ya matangazo ikichaguliwa na kusawazishwa, itaonekana hapa.",
+        "tiktokNote": "Matangazo ya TikTok hayabebi kitambulisho cha tangazo hadi WhatsApp, kwa hivyo gharama kwa mazungumzo inapatikana kwa matangazo ya Meta pekee.",
+        "none": "—"
+      },
+      "result": {
+        "connected": "Imeunganishwa.",
+        "reconnected": "Imeunganishwa tena.",
+        "denied": "Ufikiaji haukutolewa.",
+        "expired": "Kuingia kumeisha muda. Tafadhali jaribu tena.",
+        "not_configured": "Kuingia bado hakujawekwa kwenye jukwaa hili.",
+        "no_accounts": "Hakuna akaunti ya matangazo iliyoshirikiwa. Chagua angalau moja unapoingia.",
+        "error": "Imeshindwa kuunganisha. Tafadhali jaribu tena."
+      }
+    },
+    "inbox": {
+      "title": "Miunganisho",
+      "actions": {
+        "book_now": "Weka nafasi sasa",
+        "payment_link": "Tuma kiungo cha malipo"
+      },
+      "help": {
+        "book_now": "Ongeza miadi kwenye {name}. Saa ni kwa saa za eneo la kalenda yako.",
+        "payment_link": "Tengeneza kiungo cha malipo kwenye akaunti yako ya {name} ili kumtumia mteja huyu."
+      },
+      "fields": {
+        "title": "Kichwa",
+        "start": "Kuanza",
+        "duration_minutes": "Muda (dakika)",
+        "customer_name": "Jina la mteja",
+        "customer_email": "Barua pepe ya mteja (hutuma mwaliko)",
+        "notes": "Maelezo",
+        "amount": "Kiasi",
+        "description": "Ni kwa ajili ya nini",
+        "date": "Tarehe"
+      },
+      "appointmentWith": "Miadi na {name}",
+      "optional": "hiari",
+      "freeTimesOn": "Angalia nyakati zisizo na shughuli tarehe",
+      "checkTimes": "Onyesha nyakati zisizo na shughuli",
+      "done": "Imekamilika",
+      "failed": "Hilo halikufanya kazi. Tafadhali jaribu tena.",
+      "copyLink": "Nakili kiungo",
+      "copied": "Imenakiliwa",
+      "close": "Funga",
+      "cancel": "Ghairi"
+    },
+    "catalog": {
+      "whatsapp": {
+        "description": "Unganisha nambari ya WhatsApp Business ili kuzungumza na wateja, kutuma violezo na kuendesha matangazo ya kundi.",
+        "steps": {
+          "1": "Fungua Dhibiti nambari na uchague Unganisha na Meta.",
+          "2": "Ingia na wasifu wa Facebook unaosimamia akaunti yako ya WhatsApp Business na uchague nambari.",
+          "3": "Jitumie ujumbe ili kuthibitisha unafika kwenye Kikasha."
+        }
+      },
+      "web_chat": {
+        "description": "Ongeza wijeti ya gumzo la moja kwa moja kwenye tovuti yako na uwajibu wageni kutoka Kikasha.",
+        "steps": {
+          "1": "Fungua Fomu na uunde fomu kutoka kwa kiolezo cha Gumzo la moja kwa moja.",
+          "2": "Nakili kijisehemu cha kupachika kwenye tovuti yako.",
+          "3": "Wageni wanaokuandikia huonekana kwenye Kikasha kama Gumzo la tovuti."
+        }
+      },
+      "facebook_page": {
+        "description": "Jibu ujumbe wa Ukurasa wa Facebook kutoka Kikasha kile kile."
+      },
+      "instagram": {
+        "description": "Jibu DM za Instagram kutoka Kikasha kile kile."
+      },
+      "telegram": {
+        "description": "Unganisha bot ya Telegram ili kuzungumza na kuendesha kazi kiotomatiki kwenye Telegram."
+      },
+      "claude": {
+        "description": "Claude ya Anthropic huwezesha majibu ya AI, utafutaji wa wavuti na miito ya vitendakazi."
+      },
+      "openai": {
+        "description": "Wezesha majibu mahiri, utafutaji wa faili, utafutaji wa wavuti na miito ya vitendakazi."
+      },
+      "gemini": {
+        "description": "Gemini huwezesha majibu ya AI kwa msingi wa Google Search na utafutaji wa faili."
+      },
+      "deepseek": {
+        "description": "DeepSeek huwezesha majibu ya AI yenye gharama nafuu na miito ya vitendakazi."
+      },
+      "google_calendar": {
+        "description": "Acha AI iangalie nyakati zisizo na shughuli na kuweka mikutano, na uongeze kitendo cha Weka nafasi sasa kwenye Kikasha.",
+        "steps": {
+          "1": "Bofya Ingia na Google na uruhusu ufikiaji wa kalenda.",
+          "2": "Weka siku zako za kazi, saa na muda wa miadi.",
+          "3": "Kwenye wakala wa AI, ruhusu zana za Google Calendar ili iweze kuangalia nyakati na kuweka nafasi."
+        }
+      },
+      "google_sheets": {
+        "description": "Sawazisha anwani mpya na ubadilishaji kwenye lahajedwali."
+      },
+      "slack": {
+        "description": "Pata arifa kwenye Slack matukio muhimu yanapotokea."
+      },
+      "zoom": {
+        "description": "Tengeneza mikutano ya Zoom kiotomatiki yenye viungo vya kujiunga kwa nafasi zilizowekwa."
+      },
+      "mcp": {
+        "description": "Unganisha seva yoyote ya MCP. Tunaorodhesha zana zake ili AI iweze kuzitumia inapojibu.",
+        "steps": {
+          "1": "Ongeza URL ya seva na, ikihitajika, tokeni ya ufikiaji.",
+          "2": "Tunaorodhesha zana zake. Chagua zipi AI inaweza kutumia.",
+          "3": "Weka alama kwenye zana kama kitendo ili kuhitaji idhini ya mwenzako."
+        }
+      },
+      "http": {
+        "description": "Elezea miito kwa API yako mwenyewe: kuangalia oda, kuongeza mteja mtarajiwa, kuweka nafasi.",
+        "steps": {
+          "1": "Unganisha na uongeze vichwa au funguo zozote za API (huhifadhiwa zikiwa zimesimbwa).",
+          "2": "Ongeza kitendo kwa kila endpoint ambayo AI inaweza kuita.",
+          "3": "Tumia Jaribu kuijaribu kabla ya kuiwasha."
+        }
+      },
+      "webhooks": {
+        "description": "Tuma matukio kama ujumbe mpya na uwasilishaji wa fomu kwenye URL yako mwenyewe."
+      },
+      "api_keys": {
+        "description": "Unda funguo za API na uunganishe Claude, ChatGPT au Cursor kwenye eneo lako la kazi."
+      },
+      "hubspot": {
+        "description": "Sawazisha anwani na madili na HubSpot."
+      },
+      "zapier": {
+        "description": "Anzisha Zaps kutoka matukio ya OgaDesk na uunganishe maelfu ya programu."
+      },
+      "meta_ads": {
+        "description": "Unganisha akaunti yako ya matangazo ili kuona matumizi na gharama kwa mazungumzo kando ya mazungumzo yanayotokana na matangazo.",
+        "steps": {
+          "1": "Bofya Unganisha Meta Ads, ingia na wasifu wa Facebook unaosimamia akaunti ya matangazo, na uweke alama akaunti za matangazo za kushiriki.",
+          "2": "Ikiwa akaunti kadhaa za matangazo zilishirikiwa, chagua ile ambayo eneo hili la kazi litaripoti matumizi yake.",
+          "3": "Matumizi yanaonekana kwenye ukurasa huu, kando ya mazungumzo yanayotokana na matangazo. Usawazishaji wa kwanza hufanyika ndani ya saa moja."
+        }
+      },
+      "meta_conversion_leads": {
+        "description": "Iambie Meta kila mteja mtarajiwa wa Facebook alivyoishia, ili matangazo yako ya wateja watarajiwa yapate watu wanaoweza kuwa wateja.",
+        "steps": {
+          "1": "Kwenye Events Manager, fungua seti yako ya data na unakili ID yake, kisha utengeneze tokeni ya ufikiaji ya Conversions API.",
+          "2": "Bandika vyote viwili hapa. Chagua matukio ya kutuma: Mteja mtarajiwa dili inapoundwa, Ununuzi inaposhinda.",
+          "3": "Baada ya hapo tunaripoti kila moja kwa Meta kiotomatiki. Tumia msimbo wa tukio la majaribio kukagua kwanza."
+        }
+      },
+      "tiktok_ads": {
+        "description": "Unganisha akaunti yako ya matangazo ya TikTok ili kuona matumizi na gharama kwa mazungumzo kando ya mazungumzo yanayotokana na matangazo.",
+        "steps": {
+          "1": "Bofya Unganisha TikTok Ads na uingie kwa akaunti ya TikTok for Business inayomiliki matangazo.",
+          "2": "Chagua akaunti ya mtangazaji ya kuripotiwa.",
+          "3": "Matumizi ya TikTok yanaonekana kwenye ukurasa huu. Usawazishaji wa kwanza hufanyika ndani ya saa moja."
+        }
+      },
+      "tiktok_conversions": {
+        "description": "Rudisha matokeo ya wateja watarajiwa kwa TikTok ili matangazo yako yafikie watu wanaoweza kununua.",
+        "steps": {
+          "1": "Kwenye TikTok Events Manager, unda seti ya matukio ya CRM na unakili ID yake, kisha utengeneze tokeni ya ufikiaji.",
+          "2": "Bandika vyote viwili hapa. Chagua matukio ya kutuma: Mteja mtarajiwa dili inapoundwa, Ununuzi inaposhinda.",
+          "3": "Tunatuma kila matokeo kwa TikTok yanapotokea, na simu na barua pepe zilizofichwa kwa hash. Tumia msimbo wa tukio la majaribio kukagua kwanza."
+        }
+      },
+      "google_ads": {
+        "description": "Unganisha Google Ads ili kuona matumizi na gharama kwa mazungumzo kando ya mazungumzo yanayotokana na matangazo.",
+        "steps": {
+          "1": "Bofya Unganisha Google Ads na uingie kwa akaunti ya Google yenye ufikiaji wa akaunti ya matangazo.",
+          "2": "Chagua akaunti ya mteja ya kuripotiwa.",
+          "3": "Fungua Ripoti → Matangazo kuona matumizi ya Google kando ya mazungumzo yako."
+        }
+      },
+      "google_conversions": {
+        "description": "Rudisha matokeo ya wateja watarajiwa kwa Google Ads kama ubadilishaji nje ya mtandao ili zabuni ijifunze mteja halisi anavyoonekana.",
+        "steps": {
+          "1": "Unganisha Google Ads na uchague kitendo cha ubadilishaji cha kupakia.",
+          "2": "Chagua hatua ipi ya mfumo inamaanisha imehitimu na ipi inamaanisha imeshinda.",
+          "3": "Tunapakia kila matokeo na kitambulisho cha kubofya cha mteja mtarajiwa yanapotokea."
+        }
+      },
+      "shopify": {
+        "description": "Anzisha mtiririko kutoka kwa oda na usawazishe wateja."
+      },
+      "woocommerce": {
+        "description": "Anzisha mtiririko kutoka kwa oda za WooCommerce na usawazishe wateja."
+      },
+      "paystack": {
+        "description": "Acha AI itengeneze viungo vya malipo kwenye akaunti yako ya Paystack na ikague malipo, na utume kiungo cha malipo kutoka Kikasha.",
+        "steps": {
+          "1": "Kwenye Paystack, fungua Mipangilio → Funguo za API na unakili ufunguo wako wa siri. Tumia ufunguo wa majaribio (sk_test_…) kujaribu kwanza.",
+          "2": "Bofya Unganisha Paystack na ubandike ufunguo. Tunauthibitisha kabla ya kuhifadhi.",
+          "3": "Kwenye wakala wa AI, ruhusu zana za Paystack. Kuunda kiungo ni kitendo kinachoidhinishwa na mwenzako."
+        }
+      },
+      "flutterwave": {
+        "description": "Kusanya malipo ya kadi, uhamisho wa benki na pesa za simu kwenye gumzo ukitumia Flutterwave."
+      },
+      "stripe": {
+        "description": "Kusanya malipo ya kadi kwenye gumzo ukitumia Stripe."
+      },
+      "paypal": {
+        "description": "Tuma viungo vya malipo vya PayPal na ufuatilie hali ya malipo."
+      },
+      "mercadopago": {
+        "description": "Kusanya malipo ya Amerika ya Kusini ukitumia Mercado Pago Checkout Pro."
+      },
+      "sms_http": {
+        "description": "Unganisha mtoa huduma yeyote wa SMS kupitia URL maalum ya kutuma ya HTTP."
+      },
+      "plivo": {
+        "description": "Tuma na upokee SMS kupitia Plivo."
+      },
+      "twilio": {
+        "description": "Tuma na upokee SMS duniani kote kupitia Twilio."
+      }
+    }
+  },
   "CommandPalette": {
     "title": "Tafuta",
     "description": "Tafuta kurasa, mipangilio na rekodi, au anza kitu kipya.",

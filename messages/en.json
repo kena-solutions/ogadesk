@@ -5956,6 +5956,112 @@
     "guide": {
       "title": "Setup guide"
     },
+    "conversions": {
+      "how": {
+        "meta": "Tell Meta which Click-to-WhatsApp chats became leads and sales, so your ads find more people like them. We match on the click id Meta sends with the first message, so only chats that started from an ad can be reported.",
+        "tiktok": "Tell TikTok which leads and sales came from your ads, so it finds more people like them. We send a hashed phone number and email (never the plain values)."
+      },
+      "dataset": {
+        "meta": "Dataset ID",
+        "tiktok": "Event set ID"
+      },
+      "token": "Access token",
+      "tokenKept": "Saved ({hint}). Leave empty to keep it",
+      "testCode": "Test event code",
+      "optional": "optional",
+      "testCodeHelp": "From Events Manager → Test events. Needed only to send a test event.",
+      "save": "Save",
+      "connect": "Connect {name}",
+      "saved": "Saved.",
+      "failed": "That did not work. Please try again.",
+      "needsReauth": "The access token was rejected. Paste a new one.",
+      "events": {
+        "title": "What we send",
+        "lead": "Lead",
+        "won": "Purchase",
+        "leadHelp": {
+          "meta": "When a deal is created in a sales pipeline.",
+          "tiktok": "When a deal is created in a sales pipeline (sent as SubmitForm)."
+        },
+        "wonHelp": {
+          "meta": "When a deal is marked won, with its value.",
+          "tiktok": "When a deal is marked won, with its value."
+        }
+      },
+      "sendTest": "Send test event",
+      "testSent": "Test event sent. Check Test events in Events Manager.",
+      "remove": "Disconnect",
+      "confirmRemove": "Click again to disconnect",
+      "removed": "Disconnected."
+    },
+    "ads": {
+      "notConfigured": "{name} sign-in is not set up on this platform yet. A platform admin must add the app credentials (Console → Platform settings → Integrations) before workspaces can connect.",
+      "connect": "Connect {name}",
+      "reconnect": "Reconnect",
+      "needsReauth": "The sign-in expired or was revoked. Reconnect to keep spend syncing.",
+      "reportAccount": "Ad account to report on",
+      "pickAccount": "Choose an ad account",
+      "syncNow": "Sync now",
+      "synced": "Synced {count} rows.",
+      "syncFailed": "Sync failed.",
+      "disconnect": "Disconnect",
+      "confirmDisconnect": "Click again to disconnect",
+      "disconnected": "Disconnected. Past spend is kept.",
+      "lastSynced": "Last synced {time}",
+      "neverSynced": "Not synced yet. The first sync runs within the hour, or press Sync now.",
+      "report": {
+        "title": "Spend, last {days} days",
+        "spend": "Spend",
+        "clicks": "Clicks",
+        "conversations": "Conversations",
+        "costPer": "Cost per conversation",
+        "campaign": "Campaign",
+        "empty": "No spend yet. Once an ad account is chosen and synced, it shows here.",
+        "tiktokNote": "TikTok ads do not carry an ad id into WhatsApp, so cost per conversation is only available for Meta ads.",
+        "none": "—"
+      },
+      "result": {
+        "connected": "Connected.",
+        "reconnected": "Reconnected.",
+        "denied": "Access was not granted.",
+        "expired": "The sign-in expired. Please try again.",
+        "not_configured": "Sign-in is not set up on this platform yet.",
+        "no_accounts": "No ad accounts were shared. Pick at least one when signing in.",
+        "error": "Could not connect. Please try again."
+      }
+    },
+    "inbox": {
+      "title": "Integrations",
+      "actions": {
+        "book_now": "Book now",
+        "payment_link": "Send payment link"
+      },
+      "help": {
+        "book_now": "Add an appointment to {name}. The time is in your calendar's time zone.",
+        "payment_link": "Create a payment link on your {name} account to send to this customer."
+      },
+      "fields": {
+        "title": "Title",
+        "start": "Start",
+        "duration_minutes": "Length (minutes)",
+        "customer_name": "Customer name",
+        "customer_email": "Customer email (sends an invitation)",
+        "notes": "Notes",
+        "amount": "Amount",
+        "description": "What it is for",
+        "date": "Date"
+      },
+      "appointmentWith": "Appointment with {name}",
+      "optional": "optional",
+      "freeTimesOn": "Check free times on",
+      "checkTimes": "Show free times",
+      "done": "Done",
+      "failed": "That did not work. Please try again.",
+      "copyLink": "Copy link",
+      "copied": "Copied",
+      "close": "Close",
+      "cancel": "Cancel"
+    },
     "catalog": {
       "whatsapp": {
         "description": "Connect a WhatsApp Business number to chat with customers, send templates and run broadcasts.",
@@ -6044,15 +6150,15 @@
         "steps": {
           "1": "Click Connect Meta Ads, sign in with the Facebook profile that manages the ad account, and tick the ad accounts to share.",
           "2": "If several ad accounts were shared, choose the one whose spend this workspace reports on.",
-          "3": "Open Reports → Ads to see spend beside your ad-referred conversations. The first sync runs within the hour."
+          "3": "Spend appears on this page, beside your ad-referred conversations. The first sync runs within the hour."
         }
       },
       "meta_conversion_leads": {
         "description": "Tell Meta how each Facebook lead turned out, so your lead ads find people more likely to become customers.",
         "steps": {
-          "1": "Connect your Meta ad account and pick the dataset (pixel) for your lead ads.",
-          "2": "Choose which pipeline stage means qualified and which means won.",
-          "3": "When a lead reaches that stage we send the result back to Meta automatically."
+          "1": "In Events Manager, open your dataset and copy its ID, then generate a Conversions API access token.",
+          "2": "Paste both here. Choose which events to send: a Lead when a deal is created, a Purchase when it is won.",
+          "3": "From then on we report each one to Meta automatically. Use a test event code to check it first."
         }
       },
       "tiktok_ads": {
@@ -6060,15 +6166,15 @@
         "steps": {
           "1": "Click Connect TikTok Ads and sign in with the TikTok for Business account that owns the ads.",
           "2": "Choose the advertiser account to report on.",
-          "3": "Open Reports → Ads to see TikTok spend beside your conversations."
+          "3": "TikTok spend appears on this page. The first sync runs within the hour."
         }
       },
       "tiktok_conversions": {
         "description": "Send lead outcomes back to TikTok so your ads reach people more likely to buy.",
         "steps": {
-          "1": "Connect TikTok Ads and pick the pixel or event source.",
-          "2": "Choose which pipeline stage means qualified and which means won.",
-          "3": "We send each outcome to TikTok as it happens."
+          "1": "In TikTok Events Manager, create a CRM event set and copy its ID, then generate an access token.",
+          "2": "Paste both here. Choose which events to send: a Lead when a deal is created, a Purchase when it is won.",
+          "3": "We send each outcome to TikTok as it happens, with hashed phone and email. Use a test event code to check it first."
         }
       },
       "google_ads": {

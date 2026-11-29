@@ -1,0 +1,271 @@
+'use client'
+
+// One integration's page (/integrations/[id]): header with logo and state, a Connect card (the sign-in / key form
+// for a connectable one, the connected accounts with their tools, or a roadmap note), Connection status, a Setup
+// guide and the recent delivery log (AI tool calls through this integration).
+
+import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
+import { ArrowLeft, ExternalLink, Loader2 } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import { api, AddDialog, IntegrationCard, type Call, type Integration, type Usage } from '@/components/settings/integrations-panel'
+import { catalogItem, type CatalogItem } from '@/lib/integrations/catalog'
+import { AdsConnection, type AdsReport } from './ads-connection'
+import { ConversionsConnection } from './conversions-connection'
+import { LogoTile } from './brand-logo'
+import { itemState, StatusPill } from './catalog-page'
+
+interface ListResponse {
+  integrations: Integration[]
+  usage: Usage
+  platform?: { google_calendar?: boolean; meta_ads?: boolean; tiktok_ads?: boolean }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const fmt = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="bg-card rounded-2xl border p-6 shadow-xs">
+      <h2 className="font-heading mb-4 text-xl font-semibold">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+export function IntegrationDetail({ id }: { id: string }) {
+  const t = useTranslations('Integrations')
+  const item = catalogItem(id)
+  const [data, setData] = useState<ListResponse | null>(null)
+  const [calls, setCalls] = useState<Call[]>([])
+  const [loading, setLoading] = useState(true)
+  const [adding, setAdding] = useState(false)
+  const [report, setReport] = useState<AdsReport | null>(null)
+  const [now] = useState(() => Date.now())
+
+  const load = useCallback(async () => {
+    const [list, activity, ads] = await Promise.allSettled([
+      api<ListResponse>('/api/integrations'),
+      api<{ calls: Call[] }>('/api/integrations/activity'),
+      id === 'meta_ads' || id === 'tiktok_ads' || id === 'meta_conversion_leads' || id === 'tiktok_conversions' ? api<AdsReport>('/api/ads/report') : Promise.resolve(null),
+    ])
+    if (list.status === 'fulfilled') setData(list.value)
+    if (activity.status === 'fulfilled') setCalls(activity.value.calls)
+    if (ads.status === 'fulfilled') setReport(ads.value)
+    setLoading(false)
+  }, [id])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  // The network sends the admin back to ?ads=<result> after sign-in.
+  const tAdsResult = useTranslations('Integrations.ads.result')
+  useEffect(() => {
+    const r = new URLSearchParams(window.location.search).get('ads')
+    if (!r) return
+    ;(r === 'connected' || r === 'reconnected' ? toast.success : toast.error)(tAdsResult(r))
+    const u = new URL(window.location.href)
+    u.searchParams.delete('ads')
+    window.history.replaceState(null, '', u.toString())
+  }, [tAdsResult])
+
+  if (!item) {
+    return (
+      <div className="space-y-4">
+        <Link href="/integrations" className="text-muted-foreground inline-flex items-center gap-2 text-sm hover:underline">
+          <ArrowLeft className="size-4" />
+          {t('back')}
+        </Link>
+        <p className="text-muted-foreground text-sm">404</p>
+      </div>
+    )
+  }
+
+  const rows = data && item.kind ? data.integrations.filter((i) => i.kind === item.kind) : []
+  const state = itemState(item, data?.integrations ?? [], [])
+  const rowIds = new Set(rows.map((r) => r.id))
+  const isConv = item.kind === 'meta_conversions' || item.kind === 'tiktok_conversions'
+  const isAds = item.kind === 'meta_ads' || item.kind === 'tiktok_ads' || isConv // both log syncs/events to integration_sync_log
+  const adsLog = (report?.syncLog ?? []).filter((l) => rowIds.has(l.integration_id))
+  const myCalls = calls.filter((c) => c.integration_id && rowIds.has(c.integration_id))
+  const events24h = isAds ? adsLog.filter((l) => now - new Date(l.created_at).getTime() < DAY_MS).length : myCalls.filter((c) => now - new Date(c.created_at).getTime() < DAY_MS).length
+  const lastSync = rows.map((r) => r.last_ok_at).filter(Boolean).sort().pop() ?? null
+  const usage = data?.usage
+  const guideKeys = ['1', '2', '3', '4'].filter((n) => t.has(`catalog.${item.id}.steps.${n}`))
+  const googleMissing = item.kind === 'google_calendar' && data?.platform?.google_calendar === false
+
+  return (
+    <div className="space-y-6">
+      <Link href="/integrations" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm">
+        <ArrowLeft className="size-4" />
+        {t('back')}
+      </Link>
+
+      <header className="flex items-start gap-4">
+        <LogoTile item={item} size="lg" />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-heading text-3xl font-semibold tracking-tight">{item.name}</h1>
+            <StatusPill state={state} />
+          </div>
+          <p className="text-muted-foreground mt-1 text-sm">{t(`catalog.${item.id}.description`)}</p>
+        </div>
+      </header>
+
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <Loader2 className="text-primary size-6 animate-spin" />
+        </div>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="space-y-6">
+            <Panel title={t('connectCard.title', { name: item.name })}>
+              {isConv ? (
+                <ConversionsConnection network={item.kind === 'meta_conversions' ? 'meta' : 'tiktok'} name={item.name} row={rows[0]} onChange={() => void load()} />
+              ) : isAds ? (
+                <AdsConnection
+                  network={item.kind === 'meta_ads' ? 'meta' : 'tiktok'}
+                  name={item.name}
+                  row={rows[0]}
+                  platformOk={data?.platform?.[item.kind as 'meta_ads' | 'tiktok_ads'] !== false}
+                  report={report}
+                  onChange={() => void load()}
+                />
+              ) : (
+                <ConnectBody item={item} rows={rows} googleMissing={googleMissing} onAdd={() => setAdding(true)} onChange={() => void load()} />
+              )}
+            </Panel>
+            {guideKeys.length > 0 ? (
+              <Panel title={t('guide.title')}>
+                <ol className="text-muted-foreground space-y-3 text-sm">
+                  {guideKeys.map((n, idx) => (
+                    <li key={n}>
+                      {idx + 1}. {t(`catalog.${item.id}.steps.${n}`)}
+                    </li>
+                  ))}
+                </ol>
+              </Panel>
+            ) : null}
+          </div>
+
+          <div className="space-y-6">
+            <Panel title={t('connection.title')}>
+              <dl className="space-y-3 text-sm">
+                <div className="flex items-center justify-between">
+                  <dt>{t('connection.state')}</dt>
+                  <dd>
+                    <StatusPill state={state === 'none' ? 'not_connected' : state} />
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <dt>{t('connection.lastSync')}</dt>
+                  <dd className="font-mono">{lastSync ? fmt(lastSync) : t('connection.never')}</dd>
+                </div>
+                <div className="flex items-center justify-between">
+                  <dt>{t('connection.events')}</dt>
+                  <dd className="font-mono">{events24h}</dd>
+                </div>
+                {item.kind && usage ? (
+                  <div>
+                    <div className="text-muted-foreground flex items-center justify-between text-xs">
+                      <span>{t('connection.quota')}</span>
+                      <span>{usage.limit === null ? t('connection.unlimited') : `${Math.min(100, Math.round((usage.used / Math.max(1, usage.limit)) * 100))}%`}</span>
+                    </div>
+                    <div className="bg-muted mt-1.5 h-1.5 overflow-hidden rounded-full">
+                      <div className="bg-primary h-full" style={{ width: usage.limit === null ? '0%' : `${Math.min(100, (usage.used / Math.max(1, usage.limit)) * 100)}%` }} />
+                    </div>
+                  </div>
+                ) : null}
+              </dl>
+            </Panel>
+            <Panel title={t('log.title')}>
+              {isAds ? (
+                adsLog.length === 0 ? (
+                  <p className="text-muted-foreground text-sm">{t('log.empty')}</p>
+                ) : (
+                  <ul className="divide-border divide-y text-sm">
+                    {adsLog.slice(0, 6).map((l) => (
+                      <li key={l.id} className="flex items-center justify-between gap-2 py-2">
+                        <span className="min-w-0 flex-1 truncate">{l.status === 'ok' ? `${l.rows_count} rows` : l.message}</span>
+                        <span className="text-muted-foreground text-xs">{l.status}</span>
+                        <span className="text-muted-foreground text-xs">{fmt(l.created_at)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              ) : myCalls.length === 0 ? (
+                <p className="text-muted-foreground text-sm">{t('log.empty')}</p>
+              ) : (
+                <ul className="divide-border divide-y text-sm">
+                  {myCalls.slice(0, 6).map((c) => (
+                    <li key={c.id} className="flex items-center justify-between gap-2 py-2">
+                      <span className="min-w-0 flex-1 truncate">{c.tool_name}</span>
+                      <span className="text-muted-foreground text-xs">{c.status}</span>
+                      <span className="text-muted-foreground text-xs">{fmt(c.created_at)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Panel>
+          </div>
+        </div>
+      )}
+
+      {adding && item.kind && item.kind !== 'google_calendar' && !isAds ? (
+        <AddDialog
+          kind={item.kind as 'mcp' | 'http' | 'paystack'}
+          onClose={() => setAdding(false)}
+          onCreated={() => {
+            setAdding(false)
+            void load()
+          }}
+        />
+      ) : null}
+    </div>
+  )
+}
+
+function ConnectBody({ item, rows, googleMissing, onAdd, onChange }: { item: CatalogItem; rows: Integration[]; googleMissing: boolean; onAdd: () => void; onChange: () => void }) {
+  const t = useTranslations('Integrations')
+
+  if (item.status === 'coming_soon') return <p className="text-muted-foreground text-sm">{t('comingSoonNote')}</p>
+
+  if (!item.kind) {
+    return (
+      <div className="space-y-3">
+        {item.id === 'web_chat' ? <p className="text-muted-foreground text-sm">{t('webChatCard.help')}</p> : null}
+        {item.href ? (
+          <Button render={<Link href={item.href} />}>
+            <ExternalLink className="size-4" />
+            {item.id === 'whatsapp' ? t('channelMenu.manage') : t('connectCard.openSettings')}
+          </Button>
+        ) : null}
+      </div>
+    )
+  }
+
+  const multi = item.kind === 'mcp' || item.kind === 'http'
+  const canAddMore = multi || rows.length === 0
+
+  return (
+    <div className="space-y-4">
+      {googleMissing ? <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-900 dark:bg-amber-950/30">{t('googleNotConfigured')}</p> : null}
+      {canAddMore ? (
+        item.kind === 'google_calendar' ? (
+          <Button disabled={googleMissing} onClick={() => (window.location.href = '/api/integrations/google/start')}>
+            {t('connectCard.signIn')}
+          </Button>
+        ) : (
+          <Button onClick={onAdd}>{rows.length > 0 ? t('connectCard.addAnother') : t('connectCard.connectNow', { name: item.name })}</Button>
+        )
+      ) : null}
+      {rows.map((r) => (
+        <IntegrationCard key={r.id} integration={r} onChange={onChange} onRemoved={onChange} />
+      ))}
+    </div>
+  )
+}

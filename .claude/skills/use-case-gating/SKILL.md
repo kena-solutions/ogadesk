@@ -37,6 +37,7 @@ Workspaces pick use cases at onboarding (`accounts.use_cases`, editable in Setti
 | nav.automations | support, sales, marketing |
 | nav.aiAgents | support, sales, marketing (developers don't need it) |
 | nav.ai | all four (the in-app assistant helps every use case) |
+| nav.integrations | all four (channels, payments, calendar and API tools matter to every use case) |
 | action.aiAssistant | all four (floating assistant button, Ctrl/Cmd+J) |
 | nav.inbox, nav.flows | support, sales, marketing |
 | widget.replyQueue | support, sales |
@@ -48,6 +49,8 @@ Workspaces pick use cases at onboarding (`accounts.use_cases`, editable in Setti
 | kpi.dealsWon | sales |
 | kpi.broadcasts | marketing |
 | action.createDeal | sales |
+| action.integrationActions | support, sales (Book now / Send payment link in the contact panel) |
+| card.conversions | marketing, sales (Meta / TikTok conversion feeds) |
 | action.createTicket | support |
 | action.sendTemplate | marketing, sales |
 | action.createFlow | support, sales, marketing |

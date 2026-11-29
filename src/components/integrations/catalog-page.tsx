@@ -1,0 +1,265 @@
+'use client'
+
+// The Integrations catalog (/integrations): category tabs with counts, one card per integration with its logo
+// and connection state, and for Channels an "Add account" tile plus the connected channel accounts.
+
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { useTranslations } from 'next-intl'
+import { toast } from 'sonner'
+import { Copy, Loader2, MoreVertical, PlusCircle, Settings2 } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { api, type Integration } from '@/components/settings/integrations-panel'
+import { useAuth } from '@/hooks/use-auth'
+import { isFeatureEnabled } from '@/lib/features/use-cases'
+import { cn } from '@/lib/utils'
+import { CATALOG, CATEGORIES, catalogItem, countsByCategory, type CatalogCategory, type CatalogItem } from '@/lib/integrations/catalog'
+import { BrandLogo, LogoTile } from './brand-logo'
+
+interface WhatsAppConnection {
+  id: string
+  label: string | null
+  verified_name: string | null
+  display_phone_number: string | null
+  status: string | null
+}
+
+export type ItemState = 'connected' | 'attention' | 'paused' | 'not_connected' | 'coming_soon' | 'none'
+
+/** Connection state of one catalog entry, from the workspace's integrations and WhatsApp numbers. */
+export function itemState(item: CatalogItem, integrations: Integration[], whatsapp: WhatsAppConnection[]): ItemState {
+  if (item.status === 'coming_soon') return 'coming_soon'
+  if (item.id === 'whatsapp') return whatsapp.length > 0 ? 'connected' : 'not_connected'
+  if (!item.kind) return 'none'
+  const rows = integrations.filter((i) => (i.kind as string) === item.kind)
+  if (rows.length === 0) return 'not_connected'
+  if (rows.some((r) => r.status === 'connected')) return 'connected'
+  if (rows.every((r) => r.status === 'disabled')) return 'paused'
+  return 'attention'
+}
+
+export function StatusPill({ state }: { state: ItemState }) {
+  const t = useTranslations('Integrations.status')
+  if (state === 'none') return null
+  const label = { connected: t('connected'), attention: t('attention'), paused: t('paused'), not_connected: t('notConnected'), coming_soon: t('comingSoon') }[state]
+  const tone =
+    state === 'connected'
+      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
+      : state === 'attention'
+        ? 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300'
+        : 'bg-muted text-muted-foreground'
+  const dot = state === 'connected' ? 'bg-emerald-500' : state === 'attention' ? 'bg-red-500' : 'bg-muted-foreground/60'
+  return (
+    <span className={cn('inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium', tone)}>
+      <span className={cn('size-1.5 rounded-full', dot)} />
+      {label}
+    </span>
+  )
+}
+
+function CatalogCard({ item, state }: { item: CatalogItem; state: ItemState }) {
+  const t = useTranslations('Integrations')
+  const action = state === 'coming_soon' ? null : state === 'connected' || state === 'attention' || state === 'paused' ? t('manage') : state === 'none' ? t('open') : t('connect')
+  return (
+    <Link
+      href={`/integrations/${item.id}`}
+      className={cn(
+        'bg-card hover:border-primary/40 group flex flex-col gap-3 rounded-2xl border p-5 shadow-xs transition hover:shadow-sm',
+        state === 'coming_soon' && 'opacity-80',
+      )}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <LogoTile item={item} />
+        <StatusPill state={state} />
+      </div>
+      <div className="min-w-0">
+        <h3 className="truncate text-base font-semibold">{item.name}</h3>
+        <span className="bg-muted text-muted-foreground mt-1 inline-block rounded-md px-2 py-0.5 text-[11px]">{t(`categoryLabel.${item.category}`)}</span>
+      </div>
+      <p className="text-muted-foreground line-clamp-2 min-h-10 text-sm">{t(`catalog.${item.id}.description`)}</p>
+      <div className="mt-auto flex items-center justify-between border-t pt-3 text-sm">
+        <span className="text-muted-foreground">{state === 'connected' ? t('status.connected') : state === 'coming_soon' ? t('status.comingSoon') : state === 'none' ? '' : t('status.notConnected')}</span>
+        {action ? <span className="text-primary font-medium group-hover:underline">{action}</span> : null}
+      </div>
+    </Link>
+  )
+}
+
+function ChannelAccountCard({ item, title, subtitle, id, manageHref }: { item: CatalogItem; title: string; subtitle: string; id?: string; manageHref: string }) {
+  const t = useTranslations('Integrations')
+  return (
+    <div className="bg-card relative flex flex-col items-center gap-2 rounded-2xl border p-5 pt-8 text-center shadow-xs">
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="absolute top-2 right-2" aria-label={title} />}>
+          <MoreVertical className="size-4" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem render={<Link href={manageHref} />}>
+            <Settings2 className="size-4" />
+            {t('channelMenu.manage')}
+          </DropdownMenuItem>
+          {id ? (
+            <DropdownMenuItem
+              onClick={() => {
+                void navigator.clipboard.writeText(id).then(() => toast.success(t('channelMenu.copied')))
+              }}
+            >
+              <Copy className="size-4" />
+              {t('channelMenu.copyId')}
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <LogoTile item={item} size="lg" />
+      <h3 className="text-base font-semibold">{title}</h3>
+      <p className="text-muted-foreground text-sm">{subtitle}</p>
+    </div>
+  )
+}
+
+export function CatalogPage() {
+  const t = useTranslations('Integrations')
+  const tg = useTranslations('Settings.integrations.google')
+  const [tab, setTab] = useState<CatalogCategory>('channels')
+  const [integrations, setIntegrations] = useState<Integration[]>([])
+  const [whatsapp, setWhatsapp] = useState<WhatsAppConnection[]>([])
+  const [loading, setLoading] = useState(true)
+  const [picker, setPicker] = useState(false)
+
+  const load = useCallback(async () => {
+    const [ints, wa] = await Promise.allSettled([
+      api<{ integrations: Integration[] }>('/api/integrations'),
+      api<{ connections: WhatsAppConnection[] }>('/api/whatsapp/connections'),
+    ])
+    if (ints.status === 'fulfilled') setIntegrations(ints.value.integrations)
+    if (wa.status === 'fulfilled') setWhatsapp(wa.value.connections)
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  // Google redirects back to /integrations?google=… after the consent screen.
+  useEffect(() => {
+    const g = new URLSearchParams(window.location.search).get('google')
+    if (!g) return
+    const ok = g === 'connected' || g === 'reconnected'
+    ;(ok ? toast.success : toast.error)(tg(g))
+    const u = new URL(window.location.href)
+    u.searchParams.delete('google')
+    window.history.replaceState(null, '', u.toString())
+  }, [tg])
+
+  const { useCases } = useAuth()
+  const visible = useMemo(() => CATALOG.filter((i) => isFeatureEnabled(i.feature, useCases)), [useCases])
+  const counts = useMemo(() => countsByCategory(visible), [visible])
+  const items = tab === 'all' ? visible : visible.filter((i) => i.category === tab)
+  const whatsappItem = catalogItem('whatsapp')!
+  const webChatItem = catalogItem('web_chat')!
+
+  return (
+    <section className="space-y-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-3xl font-semibold tracking-tight">{t('title')}</h1>
+          <p className="text-muted-foreground mt-2 text-sm">{t('description')}</p>
+        </div>
+        <Button variant="outline" render={<a href="mailto:support@ogadesk.com?subject=Integration%20request" />} className="uppercase tracking-wide">
+          {t('request')}
+        </Button>
+      </header>
+
+      <div role="tablist" className="bg-muted/60 flex gap-1 overflow-x-auto rounded-xl p-1.5">
+        {CATEGORIES.map((c) => (
+          <button
+            key={c}
+            type="button"
+            role="tab"
+            aria-selected={tab === c}
+            onClick={() => setTab(c)}
+            className={cn(
+              'flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition',
+              tab === c ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            {t(`tabs.${c}`)}
+            <span className="text-muted-foreground/70 text-xs">{counts[c]}</span>
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <div className="flex justify-center py-12">
+          <Loader2 className="text-primary size-6 animate-spin" />
+        </div>
+      ) : tab === 'channels' ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <button
+            type="button"
+            onClick={() => setPicker(true)}
+            className="border-primary/60 text-primary hover:bg-primary/5 flex min-h-56 flex-col items-center justify-center gap-3 rounded-2xl border bg-transparent text-lg transition"
+          >
+            <PlusCircle className="size-8" />
+            {t('addAccount')}
+          </button>
+          {whatsapp.map((w) => (
+            <ChannelAccountCard
+              key={w.id}
+              item={whatsappItem}
+              id={w.id}
+              title={w.label || w.verified_name || 'WhatsApp'}
+              subtitle={`WhatsApp${w.display_phone_number ? ` · ${w.display_phone_number}` : ''}`}
+              manageHref="/settings?tab=whatsapp"
+            />
+          ))}
+          <ChannelAccountCard item={webChatItem} title={t('webChatCard.title')} subtitle={t('webChatCard.subtitle')} manageHref="/forms" />
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item) => (
+            <CatalogCard key={item.id} item={item} state={itemState(item, integrations, whatsapp)} />
+          ))}
+        </div>
+      )}
+
+      <Dialog open={picker} onOpenChange={setPicker}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t('addAccountTitle')}</DialogTitle>
+            <DialogDescription>{t('addAccountBody')}</DialogDescription>
+          </DialogHeader>
+          <ul className="space-y-1">
+            {CATALOG.filter((i) => i.category === 'channels').map((item) => {
+              const soon = item.status === 'coming_soon'
+              const row = (
+                <>
+                  <BrandLogo item={item} className="size-7" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium">{item.name}</span>
+                    <span className="text-muted-foreground block text-xs">{t(`channelHelp.${item.id}`)}</span>
+                  </span>
+                  {soon ? <span className="text-muted-foreground text-xs">{t('status.comingSoon')}</span> : null}
+                </>
+              )
+              return (
+                <li key={item.id}>
+                  {soon ? (
+                    <div className="flex items-center gap-3 rounded-lg p-3 opacity-60">{row}</div>
+                  ) : (
+                    <Link href={item.href ?? `/integrations/${item.id}`} className="hover:bg-muted flex items-center gap-3 rounded-lg p-3">
+                      {row}
+                    </Link>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </DialogContent>
+      </Dialog>
+    </section>
+  )
+}

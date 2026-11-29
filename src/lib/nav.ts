@@ -1,5 +1,6 @@
 import type { FeatureId } from "@/lib/features/use-cases";
 import {
+  Blocks,
   Bot,
   ClipboardList,
   Gift,
@@ -42,6 +43,7 @@ export const navItems: NavItem[] = [
   { href: "/flows", labelKey: "flows", icon: Workflow, beta: true, feature: "nav.flows" },
   { href: "/agents", labelKey: "aiAgents", icon: Bot, feature: "nav.aiAgents" },
   { href: "/ai", labelKey: "assistant", icon: Sparkles, feature: "nav.ai" },
+  { href: "/integrations", labelKey: "integrations", icon: Blocks, feature: "nav.integrations" },
 ];
 
 export const bottomNavItems: NavItem[] = [

@@ -28,6 +28,8 @@ import {
 } from 'lucide-react';
 
 import { RequireRole } from '@/components/auth/require-role';
+import { LogoTile } from '@/components/integrations/brand-logo';
+import { catalogItem } from '@/lib/integrations/catalog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -55,7 +57,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { SettingsPanelHead } from './settings-panel-head';
 
-type Kind = 'mcp' | 'http' | 'google_calendar' | 'paystack';
+export type Kind = 'mcp' | 'http' | 'google_calendar' | 'paystack';
 type ToolKind = 'read' | 'action';
 type FieldType = 'string' | 'number' | 'integer' | 'boolean';
 
@@ -72,7 +74,7 @@ interface Tool {
   source: 'discovered' | 'defined' | 'builtin';
   config: { method?: string; url?: string };
 }
-interface Integration {
+export interface Integration {
   id: string;
   kind: Kind;
   name: string;
@@ -83,14 +85,15 @@ interface Integration {
   last_error: string | null;
   tools: Tool[];
 }
-interface Usage {
+export interface Usage {
   used: number;
   limit: number | null;
   enabled: boolean;
   plan: string;
 }
-interface Call {
+export interface Call {
   id: string;
+  integration_id?: string | null;
   tool_name: string;
   mode: string;
   kind: ToolKind;
@@ -110,7 +113,7 @@ interface Field {
 
 const KIND_ICON: Record<Kind, typeof Plug> = { mcp: Plug, http: Globe, google_calendar: Calendar, paystack: CreditCard };
 
-async function api<T>(url: string, init?: RequestInit): Promise<T> {
+export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) } });
   const payload = (await res.json().catch(() => ({}))) as T & { error?: string };
   if (!res.ok) throw new Error(payload.error || `HTTP ${res.status}`);
@@ -282,9 +285,9 @@ export function IntegrationsPanel() {
 
 // ---------------------------------------------------------------- one integration
 
-function IntegrationCard({ integration: i, onChange, onRemoved }: { integration: Integration; onChange: (i: Integration) => void; onRemoved: () => void }) {
+export function IntegrationCard({ integration: i, onChange, onRemoved }: { integration: Integration; onChange: (i: Integration) => void; onRemoved: () => void }) {
   const t = useTranslations('Settings.integrations');
-  const Icon = KIND_ICON[i.kind];
+  const item = catalogItem(i.kind);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
@@ -372,9 +375,7 @@ function IntegrationCard({ integration: i, onChange, onRemoved }: { integration:
     <Card>
       <CardContent className="space-y-4 p-4">
         <div className="flex items-start gap-3">
-          <div className="bg-muted flex size-9 shrink-0 items-center justify-center rounded-md">
-            <Icon className="size-4" />
-          </div>
+          {item ? <LogoTile item={item} /> : null}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-medium">{i.name}</span>
@@ -535,7 +536,7 @@ function HeaderRows({ rows, onChange, hints }: { rows: { name: string; value: st
   );
 }
 
-function AddDialog({ kind, onClose, onCreated }: { kind: Exclude<Kind, 'google_calendar'>; onClose: () => void; onCreated: (i: Integration) => void }) {
+export function AddDialog({ kind, onClose, onCreated }: { kind: Exclude<Kind, 'google_calendar'>; onClose: () => void; onCreated: (i: Integration) => void }) {
   const t = useTranslations('Settings.integrations');
   const [name, setName] = useState(kind === 'paystack' ? 'Paystack' : '');
   const [url, setUrl] = useState('');
@@ -967,7 +968,7 @@ function TestDialog({ integrationId, tool, onClose }: { integrationId: string; t
 
 // ---------------------------------------------------------------- activity
 
-function ActivityList() {
+export function ActivityList() {
   const t = useTranslations('Settings.integrations');
   const [calls, setCalls] = useState<Call[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);

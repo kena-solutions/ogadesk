@@ -339,6 +339,368 @@
     "visitorTyping": "{name} sedang mengetik…",
     "visitorOnline": "Sedang online"
   },
+  "Integrations": {
+    "title": "Integrasi",
+    "description": "Hubungkan workspace Anda ke tool Anda dan otomatiskan lintas tool.",
+    "request": "Minta integrasi",
+    "back": "Kembali ke integrasi",
+    "adminOnly": "Hanya admin yang dapat mengelola integrasi.",
+    "tabs": {
+      "channels": "Kanal",
+      "all": "Semua",
+      "ai": "AI",
+      "productivity": "Produktivitas",
+      "developer": "Developer",
+      "sales_crm": "Penjualan & CRM",
+      "advertising": "Iklan",
+      "commerce": "Perdagangan",
+      "payments": "Pembayaran",
+      "sms": "SMS"
+    },
+    "categoryLabel": {
+      "channels": "Kanal",
+      "ai": "AI",
+      "productivity": "Produktivitas",
+      "developer": "Developer",
+      "sales_crm": "Penjualan & CRM",
+      "advertising": "Iklan",
+      "commerce": "E-commerce",
+      "payments": "Pembayaran",
+      "sms": "SMS"
+    },
+    "status": {
+      "connected": "Terhubung",
+      "notConnected": "Belum terhubung",
+      "comingSoon": "Segera hadir",
+      "attention": "Perlu perhatian",
+      "paused": "Dijeda"
+    },
+    "connectedCount": "{count} terhubung",
+    "connect": "Hubungkan",
+    "manage": "Kelola",
+    "open": "Buka",
+    "comingSoonNote": "Integrasi ini ada di rencana kami. Gunakan Minta integrasi untuk memberi tahu kami bahwa Anda menginginkannya lebih dulu.",
+    "addAccount": "Tambah akun",
+    "addAccountTitle": "Tambah kanal",
+    "addAccountBody": "Pilih apa yang ingin dihubungkan.",
+    "channelHelp": {
+      "whatsapp": "Hubungkan nomor bisnis",
+      "web_chat": "Tambahkan live chat ke situs web Anda",
+      "facebook_page": "Hubungkan halaman Facebook baru",
+      "instagram": "Hubungkan akun Instagram bisnis",
+      "telegram": "Hubungkan bot untuk chat dan otomatisasi di Telegram"
+    },
+    "whatsappConnected": "WhatsApp · {phone}",
+    "channelMenu": {
+      "manage": "Kelola nomor",
+      "copyId": "Salin ID",
+      "copied": "Disalin.",
+      "usage": "Penggunaan di API"
+    },
+    "webChatCard": {
+      "title": "Chat situs web",
+      "subtitle": "Live chat · formulir",
+      "manage": "Buka formulir",
+      "help": "Chat situs web dibuat dari formulir dengan widget live chat. Buat atau ubah di Formulir."
+    },
+    "connectCard": {
+      "title": "Hubungkan {name}",
+      "signIn": "Masuk dengan Google",
+      "connectNow": "Hubungkan {name}",
+      "addAnother": "Tambah lagi",
+      "openSettings": "Buka pengaturan"
+    },
+    "googleNotConfigured": "Login Google belum diatur di platform ini. Admin platform harus menambahkan Client ID dan secret Google OAuth (Konsol → Pengaturan platform → Integrasi) sebelum workspace dapat menghubungkan Google Calendar.",
+    "connection": {
+      "title": "Status koneksi",
+      "state": "Status",
+      "lastSync": "Aktivitas terakhir",
+      "never": "Tidak pernah",
+      "events": "Panggilan AI (24 jam)",
+      "quota": "Penggunaan paket",
+      "unlimited": "Tak terbatas"
+    },
+    "log": {
+      "title": "Log pengiriman terbaru",
+      "empty": "Belum ada aktivitas terbaru."
+    },
+    "guide": {
+      "title": "Panduan penyiapan"
+    },
+    "conversions": {
+      "how": {
+        "meta": "Beri tahu Meta chat Click-to-WhatsApp mana yang menjadi lead dan penjualan agar iklan Anda menemukan lebih banyak orang seperti mereka. Kami mencocokkan lewat click id yang dikirim Meta bersama pesan pertama, jadi hanya chat yang berawal dari iklan yang bisa dilaporkan.",
+        "tiktok": "Beri tahu TikTok lead dan penjualan mana yang berasal dari iklan Anda agar menemukan lebih banyak orang seperti mereka. Kami mengirim nomor telepon dan email yang di-hash (tidak pernah nilai aslinya)."
+      },
+      "dataset": {
+        "meta": "ID dataset",
+        "tiktok": "ID set event"
+      },
+      "token": "Token akses",
+      "tokenKept": "Tersimpan ({hint}). Kosongkan untuk mempertahankan",
+      "testCode": "Kode event uji",
+      "optional": "opsional",
+      "testCodeHelp": "Dari Events Manager → Test events. Hanya diperlukan untuk mengirim event uji.",
+      "save": "Simpan",
+      "connect": "Hubungkan {name}",
+      "saved": "Tersimpan.",
+      "failed": "Itu tidak berhasil. Silakan coba lagi.",
+      "needsReauth": "Token akses ditolak. Tempel yang baru.",
+      "events": {
+        "title": "Yang kami kirim",
+        "lead": "Lead",
+        "won": "Pembelian",
+        "leadHelp": {
+          "meta": "Saat deal dibuat di pipeline penjualan.",
+          "tiktok": "Saat deal dibuat di pipeline penjualan (dikirim sebagai SubmitForm)."
+        },
+        "wonHelp": {
+          "meta": "Saat deal ditandai menang, beserta nilainya.",
+          "tiktok": "Saat deal ditandai menang, beserta nilainya."
+        }
+      },
+      "sendTest": "Kirim event uji",
+      "testSent": "Event uji terkirim. Periksa Test events di Events Manager.",
+      "remove": "Putuskan",
+      "confirmRemove": "Klik lagi untuk memutuskan",
+      "removed": "Terputus."
+    },
+    "ads": {
+      "notConfigured": "Login {name} belum diatur di platform ini. Admin platform harus menambahkan kredensial aplikasi (Konsol → Pengaturan platform → Integrasi) sebelum workspace dapat terhubung.",
+      "connect": "Hubungkan {name}",
+      "reconnect": "Hubungkan ulang",
+      "needsReauth": "Login kedaluwarsa atau dicabut. Hubungkan ulang agar sinkronisasi biaya tetap berjalan.",
+      "reportAccount": "Akun iklan untuk laporan",
+      "pickAccount": "Pilih akun iklan",
+      "syncNow": "Sinkronkan sekarang",
+      "synced": "{count} baris disinkronkan.",
+      "syncFailed": "Sinkronisasi gagal.",
+      "disconnect": "Putuskan",
+      "confirmDisconnect": "Klik lagi untuk memutuskan",
+      "disconnected": "Terputus. Biaya sebelumnya tetap disimpan.",
+      "lastSynced": "Terakhir disinkronkan {time}",
+      "neverSynced": "Belum disinkronkan. Sinkronisasi pertama berjalan dalam satu jam, atau tekan Sinkronkan sekarang.",
+      "report": {
+        "title": "Biaya, {days} hari terakhir",
+        "spend": "Biaya",
+        "clicks": "Klik",
+        "conversations": "Percakapan",
+        "costPer": "Biaya per percakapan",
+        "campaign": "Kampanye",
+        "empty": "Belum ada biaya. Setelah akun iklan dipilih dan disinkronkan, akan tampil di sini.",
+        "tiktokNote": "Iklan TikTok tidak membawa ID iklan ke WhatsApp, sehingga biaya per percakapan hanya tersedia untuk iklan Meta.",
+        "none": "—"
+      },
+      "result": {
+        "connected": "Terhubung.",
+        "reconnected": "Terhubung kembali.",
+        "denied": "Akses tidak diberikan.",
+        "expired": "Login kedaluwarsa. Silakan coba lagi.",
+        "not_configured": "Login belum diatur di platform ini.",
+        "no_accounts": "Tidak ada akun iklan yang dibagikan. Pilih setidaknya satu saat masuk.",
+        "error": "Tidak dapat terhubung. Silakan coba lagi."
+      }
+    },
+    "inbox": {
+      "title": "Integrasi",
+      "actions": {
+        "book_now": "Pesan sekarang",
+        "payment_link": "Kirim tautan pembayaran"
+      },
+      "help": {
+        "book_now": "Tambahkan janji ke {name}. Waktu mengikuti zona waktu kalender Anda.",
+        "payment_link": "Buat tautan pembayaran di akun {name} Anda untuk dikirim ke pelanggan ini."
+      },
+      "fields": {
+        "title": "Judul",
+        "start": "Mulai",
+        "duration_minutes": "Durasi (menit)",
+        "customer_name": "Nama pelanggan",
+        "customer_email": "Email pelanggan (mengirim undangan)",
+        "notes": "Catatan",
+        "amount": "Jumlah",
+        "description": "Untuk apa",
+        "date": "Tanggal"
+      },
+      "appointmentWith": "Janji dengan {name}",
+      "optional": "opsional",
+      "freeTimesOn": "Cek waktu kosong pada",
+      "checkTimes": "Tampilkan waktu kosong",
+      "done": "Selesai",
+      "failed": "Itu tidak berhasil. Silakan coba lagi.",
+      "copyLink": "Salin tautan",
+      "copied": "Disalin",
+      "close": "Tutup",
+      "cancel": "Batal"
+    },
+    "catalog": {
+      "whatsapp": {
+        "description": "Hubungkan nomor WhatsApp Business untuk chat dengan pelanggan, mengirim template, dan menjalankan broadcast.",
+        "steps": {
+          "1": "Buka Kelola nomor lalu pilih Hubungkan dengan Meta.",
+          "2": "Masuk dengan profil Facebook yang mengelola akun WhatsApp Business Anda dan pilih nomornya.",
+          "3": "Kirim pesan ke diri sendiri untuk memastikan pesan masuk ke Kotak masuk."
+        }
+      },
+      "web_chat": {
+        "description": "Tambahkan widget live chat ke situs web Anda dan balas pengunjung dari Kotak masuk.",
+        "steps": {
+          "1": "Buka Formulir dan buat formulir dari template Live chat.",
+          "2": "Salin potongan embed ke situs web Anda.",
+          "3": "Pengunjung yang menulis kepada Anda muncul di Kotak masuk sebagai Chat situs web."
+        }
+      },
+      "facebook_page": {
+        "description": "Balas pesan Halaman Facebook dari Kotak masuk yang sama."
+      },
+      "instagram": {
+        "description": "Balas DM Instagram dari Kotak masuk yang sama."
+      },
+      "telegram": {
+        "description": "Hubungkan bot Telegram untuk chat dan otomatisasi di Telegram."
+      },
+      "claude": {
+        "description": "Claude dari Anthropic menjalankan balasan AI, pencarian web, dan pemanggilan fungsi."
+      },
+      "openai": {
+        "description": "Jalankan balasan cerdas, pencarian file, pencarian web, dan pemanggilan fungsi."
+      },
+      "gemini": {
+        "description": "Gemini menjalankan balasan AI dengan grounding Google Search dan pencarian file."
+      },
+      "deepseek": {
+        "description": "DeepSeek menjalankan balasan AI yang hemat biaya dan pemanggilan fungsi."
+      },
+      "google_calendar": {
+        "description": "Biarkan AI mengecek waktu kosong dan memesan rapat, serta tambahkan aksi Pesan sekarang di Kotak masuk.",
+        "steps": {
+          "1": "Klik Masuk dengan Google dan izinkan akses kalender.",
+          "2": "Atur hari kerja, jam kerja, dan durasi janji Anda.",
+          "3": "Di agen AI, izinkan tool Google Calendar agar dapat mengecek waktu dan memesan."
+        }
+      },
+      "google_sheets": {
+        "description": "Sinkronkan kontak baru dan konversi ke spreadsheet."
+      },
+      "slack": {
+        "description": "Dapatkan notifikasi di Slack saat peristiwa penting terjadi."
+      },
+      "zoom": {
+        "description": "Buat rapat Zoom otomatis dengan tautan bergabung untuk pemesanan."
+      },
+      "mcp": {
+        "description": "Hubungkan server MCP apa pun. Kami mendaftar tool-nya agar AI dapat memakainya saat membalas.",
+        "steps": {
+          "1": "Tambahkan URL server dan, jika perlu, token akses.",
+          "2": "Kami mendaftar tool-nya. Pilih mana yang boleh dipakai AI.",
+          "3": "Tandai tool sebagai aksi agar memerlukan persetujuan rekan tim."
+        }
+      },
+      "http": {
+        "description": "Deskripsikan panggilan ke API Anda sendiri: cek pesanan, tambah lead, pesan slot.",
+        "steps": {
+          "1": "Hubungkan dan tambahkan header atau kunci API apa pun (disimpan terenkripsi).",
+          "2": "Tambahkan aksi untuk setiap endpoint yang boleh dipanggil AI.",
+          "3": "Gunakan Uji untuk mencobanya sebelum diaktifkan."
+        }
+      },
+      "webhooks": {
+        "description": "Kirim event seperti pesan baru dan pengiriman formulir ke URL Anda sendiri."
+      },
+      "api_keys": {
+        "description": "Buat kunci API dan hubungkan Claude, ChatGPT, atau Cursor ke workspace Anda."
+      },
+      "hubspot": {
+        "description": "Sinkronkan kontak dan deal dengan HubSpot."
+      },
+      "zapier": {
+        "description": "Picu Zap dari event OgaDesk dan hubungkan ribuan aplikasi."
+      },
+      "meta_ads": {
+        "description": "Hubungkan akun iklan Anda untuk melihat biaya dan biaya per percakapan di samping chat dari iklan.",
+        "steps": {
+          "1": "Klik Hubungkan Meta Ads, masuk dengan profil Facebook yang mengelola akun iklan, lalu centang akun iklan yang ingin dibagikan.",
+          "2": "Jika beberapa akun iklan dibagikan, pilih yang biayanya dilaporkan workspace ini.",
+          "3": "Biaya muncul di halaman ini, di samping percakapan dari iklan. Sinkronisasi pertama berjalan dalam satu jam."
+        }
+      },
+      "meta_conversion_leads": {
+        "description": "Beri tahu Meta hasil setiap lead Facebook agar iklan lead Anda menemukan orang yang lebih mungkin menjadi pelanggan.",
+        "steps": {
+          "1": "Di Events Manager, buka dataset Anda dan salin ID-nya, lalu buat token akses Conversions API.",
+          "2": "Tempel keduanya di sini. Pilih event yang dikirim: Lead saat deal dibuat, Pembelian saat deal menang.",
+          "3": "Setelah itu kami melaporkan masing-masing ke Meta secara otomatis. Gunakan kode event uji untuk memeriksanya dulu."
+        }
+      },
+      "tiktok_ads": {
+        "description": "Hubungkan akun iklan TikTok Anda untuk melihat biaya dan biaya per percakapan di samping chat dari iklan.",
+        "steps": {
+          "1": "Klik Hubungkan TikTok Ads dan masuk dengan akun TikTok for Business pemilik iklan.",
+          "2": "Pilih akun pengiklan untuk laporan.",
+          "3": "Biaya TikTok muncul di halaman ini. Sinkronisasi pertama berjalan dalam satu jam."
+        }
+      },
+      "tiktok_conversions": {
+        "description": "Kirim hasil lead kembali ke TikTok agar iklan Anda menjangkau orang yang lebih mungkin membeli.",
+        "steps": {
+          "1": "Di TikTok Events Manager, buat set event CRM dan salin ID-nya, lalu buat token akses.",
+          "2": "Tempel keduanya di sini. Pilih event yang dikirim: Lead saat deal dibuat, Pembelian saat deal menang.",
+          "3": "Kami mengirim setiap hasil ke TikTok saat terjadi, dengan telepon dan email yang di-hash. Gunakan kode event uji untuk memeriksanya dulu."
+        }
+      },
+      "google_ads": {
+        "description": "Hubungkan Google Ads untuk melihat biaya dan biaya per percakapan di samping chat dari iklan.",
+        "steps": {
+          "1": "Klik Hubungkan Google Ads dan masuk dengan akun Google yang punya akses ke akun iklan.",
+          "2": "Pilih akun pelanggan untuk laporan.",
+          "3": "Buka Laporan → Iklan untuk melihat biaya Google di samping percakapan Anda."
+        }
+      },
+      "google_conversions": {
+        "description": "Kirim hasil lead kembali ke Google Ads sebagai konversi offline agar bidding belajar seperti apa pelanggan sungguhan.",
+        "steps": {
+          "1": "Hubungkan Google Ads dan pilih aksi konversi tujuan unggahan.",
+          "2": "Pilih tahap pipeline mana yang berarti terkualifikasi dan mana yang berarti menang.",
+          "3": "Kami mengunggah setiap hasil dengan click ID lead saat terjadi."
+        }
+      },
+      "shopify": {
+        "description": "Picu flow dari pesanan dan sinkronkan pelanggan."
+      },
+      "woocommerce": {
+        "description": "Picu flow dari pesanan WooCommerce dan sinkronkan pelanggan."
+      },
+      "paystack": {
+        "description": "Biarkan AI membuat tautan pembayaran di akun Paystack Anda dan memeriksa pembayaran, serta kirim tautan pembayaran dari Kotak masuk.",
+        "steps": {
+          "1": "Di Paystack, buka Pengaturan → Kunci API dan salin kunci rahasia Anda. Gunakan kunci uji (sk_test_…) untuk mencoba dulu.",
+          "2": "Klik Hubungkan Paystack dan tempel kuncinya. Kami memeriksanya sebelum menyimpan.",
+          "3": "Di agen AI, izinkan tool Paystack. Membuat tautan adalah aksi yang disetujui rekan tim."
+        }
+      },
+      "flutterwave": {
+        "description": "Terima pembayaran kartu, transfer bank, dan mobile money di chat dengan Flutterwave."
+      },
+      "stripe": {
+        "description": "Terima pembayaran kartu di chat dengan Stripe."
+      },
+      "paypal": {
+        "description": "Kirim tautan checkout PayPal dan lacak status pembayaran."
+      },
+      "mercadopago": {
+        "description": "Terima pembayaran Amerika Latin dengan Mercado Pago Checkout Pro."
+      },
+      "sms_http": {
+        "description": "Hubungkan penyedia SMS apa pun lewat URL kirim HTTP khusus."
+      },
+      "plivo": {
+        "description": "Kirim dan terima SMS lewat Plivo."
+      },
+      "twilio": {
+        "description": "Kirim dan terima SMS ke seluruh dunia lewat Twilio."
+      }
+    }
+  },
   "CommandPalette": {
     "title": "Cari",
     "description": "Cari halaman, pengaturan, dan data, atau mulai sesuatu yang baru.",

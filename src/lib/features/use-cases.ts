@@ -24,6 +24,7 @@ export const featureUseCases = {
   'nav.aiAgents': NON_DEV,
   'nav.inbox': NON_DEV, // developers work through the API, not conversations
   'nav.flows': NON_DEV,
+  'nav.integrations': ALL, // channels, payments, calendar and API tools matter to every use case
   'nav.ai': ALL, // the in-app assistant helps every use case (developers use it to set up keys, webhooks, forms)
 
   // Dashboard widgets
@@ -47,7 +48,10 @@ export const featureUseCases = {
   'action.createBroadcast': ['marketing', 'sales'],
   'action.aiTools': NON_DEV, // AI agents tagging, ticketing and creating deals in chats
   'action.aiFollowups': NON_DEV, // AI agents nudging quiet customers
+  'action.integrationActions': ['support', 'sales'], // Book now / Send payment link in the contact panel
   'action.aiAssistant': ALL, // the floating assistant button and Ctrl/Cmd+J
+
+  'card.conversions': ['marketing', 'sales'], // Meta / TikTok conversion feeds on the Integrations page
 
   // Settings / onboarding
   'card.developerChecklist': ['developer'],

@@ -13,7 +13,6 @@
 
 import {
   Bell,
-  Blocks,
   ClipboardList,
   GitBranch,
   Radio,
@@ -68,7 +67,6 @@ export interface ExtraPage {
 /** Dashboard pages that are not in the sidebar. */
 export const EXTRA_PAGES: ExtraPage[] = [
   { href: '/notifications', labelKey: 'notifications', icon: Bell, keywords: 'alerts activity bell' },
-  { href: '/integrations', labelKey: 'integrations', icon: Blocks, keywords: 'integrations ai tools mcp http action paystack payment link google calendar connect' },
 ];
 
 /** Search aliases for settings tabs (English; matched in any locale). */

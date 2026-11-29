@@ -5868,6 +5868,368 @@
       "invalidPhone": "Informe o número com + e código do país, ex. +2348012345678."
     }
   },
+  "Integrations": {
+    "title": "Integrações",
+    "description": "Conecte seu workspace às suas ferramentas e automatize entre elas.",
+    "request": "Solicitar integração",
+    "back": "Voltar às integrações",
+    "adminOnly": "Somente administradores podem gerenciar integrações.",
+    "tabs": {
+      "channels": "Canais",
+      "all": "Todos",
+      "ai": "IA",
+      "productivity": "Produtividade",
+      "developer": "Desenvolvedor",
+      "sales_crm": "Vendas e CRM",
+      "advertising": "Publicidade",
+      "commerce": "Comércio",
+      "payments": "Pagamentos",
+      "sms": "SMS"
+    },
+    "categoryLabel": {
+      "channels": "Canal",
+      "ai": "IA",
+      "productivity": "Produtividade",
+      "developer": "Desenvolvedor",
+      "sales_crm": "Vendas e CRM",
+      "advertising": "Publicidade",
+      "commerce": "E-commerce",
+      "payments": "Pagamentos",
+      "sms": "SMS"
+    },
+    "status": {
+      "connected": "Conectado",
+      "notConnected": "Não conectado",
+      "comingSoon": "Em breve",
+      "attention": "Requer atenção",
+      "paused": "Pausado"
+    },
+    "connectedCount": "{count} conectado(s)",
+    "connect": "Conectar",
+    "manage": "Gerenciar",
+    "open": "Abrir",
+    "comingSoonNote": "Esta integração está no nosso roteiro. Use Solicitar integração para nos dizer que você a quer primeiro.",
+    "addAccount": "Adicionar conta",
+    "addAccountTitle": "Adicionar um canal",
+    "addAccountBody": "Escolha o que conectar.",
+    "channelHelp": {
+      "whatsapp": "Conecte um número comercial",
+      "web_chat": "Adicione chat ao vivo ao seu site",
+      "facebook_page": "Conecte uma nova página do Facebook",
+      "instagram": "Conecte uma conta comercial do Instagram",
+      "telegram": "Conecte um bot para conversar e automatizar no Telegram"
+    },
+    "whatsappConnected": "WhatsApp · {phone}",
+    "channelMenu": {
+      "manage": "Gerenciar número",
+      "copyId": "Copiar ID",
+      "copied": "Copiado.",
+      "usage": "Uso na API"
+    },
+    "webChatCard": {
+      "title": "Chat do site",
+      "subtitle": "Chat ao vivo · formulários",
+      "manage": "Abrir formulários",
+      "help": "O chat do site é criado a partir de um formulário com o widget de chat ao vivo. Crie ou edite em Formulários."
+    },
+    "connectCard": {
+      "title": "Conectar {name}",
+      "signIn": "Entrar com o Google",
+      "connectNow": "Conectar {name}",
+      "addAnother": "Adicionar outro",
+      "openSettings": "Abrir configurações"
+    },
+    "googleNotConfigured": "O login do Google ainda não foi configurado nesta plataforma. Um administrador da plataforma precisa adicionar o ID e o segredo do cliente OAuth do Google (Console → Configurações da plataforma → Integrações) para que os workspaces conectem o Google Agenda.",
+    "connection": {
+      "title": "Status da conexão",
+      "state": "Estado",
+      "lastSync": "Última atividade",
+      "never": "Nunca",
+      "events": "Chamadas de IA (24h)",
+      "quota": "Uso do plano",
+      "unlimited": "Ilimitado"
+    },
+    "log": {
+      "title": "Registro de entregas recentes",
+      "empty": "Ainda não há atividade recente."
+    },
+    "guide": {
+      "title": "Guia de configuração"
+    },
+    "conversions": {
+      "how": {
+        "meta": "Diga à Meta quais conversas de Click-to-WhatsApp viraram leads e vendas, para que seus anúncios encontrem mais pessoas como elas. Fazemos a correspondência pelo ID de clique que a Meta envia com a primeira mensagem, então só conversas iniciadas por um anúncio podem ser reportadas.",
+        "tiktok": "Diga ao TikTok quais leads e vendas vieram dos seus anúncios, para que ele encontre mais pessoas como elas. Enviamos telefone e e-mail com hash (nunca os valores originais)."
+      },
+      "dataset": {
+        "meta": "ID do conjunto de dados",
+        "tiktok": "ID do conjunto de eventos"
+      },
+      "token": "Token de acesso",
+      "tokenKept": "Salvo ({hint}). Deixe vazio para manter",
+      "testCode": "Código de evento de teste",
+      "optional": "opcional",
+      "testCodeHelp": "No Gerenciador de eventos → Eventos de teste. Necessário apenas para enviar um evento de teste.",
+      "save": "Salvar",
+      "connect": "Conectar {name}",
+      "saved": "Salvo.",
+      "failed": "Não funcionou. Tente novamente.",
+      "needsReauth": "O token de acesso foi rejeitado. Cole um novo.",
+      "events": {
+        "title": "O que enviamos",
+        "lead": "Lead",
+        "won": "Compra",
+        "leadHelp": {
+          "meta": "Quando um negócio é criado em um funil de vendas.",
+          "tiktok": "Quando um negócio é criado em um funil de vendas (enviado como SubmitForm)."
+        },
+        "wonHelp": {
+          "meta": "Quando um negócio é marcado como ganho, com o seu valor.",
+          "tiktok": "Quando um negócio é marcado como ganho, com o seu valor."
+        }
+      },
+      "sendTest": "Enviar evento de teste",
+      "testSent": "Evento de teste enviado. Verifique em Eventos de teste no Gerenciador de eventos.",
+      "remove": "Desconectar",
+      "confirmRemove": "Clique novamente para desconectar",
+      "removed": "Desconectado."
+    },
+    "ads": {
+      "notConfigured": "O login do {name} ainda não foi configurado nesta plataforma. Um administrador da plataforma precisa adicionar as credenciais do app (Console → Configurações da plataforma → Integrações) para que os workspaces possam conectar.",
+      "connect": "Conectar {name}",
+      "reconnect": "Reconectar",
+      "needsReauth": "O login expirou ou foi revogado. Reconecte para continuar sincronizando os gastos.",
+      "reportAccount": "Conta de anúncios para o relatório",
+      "pickAccount": "Escolha uma conta de anúncios",
+      "syncNow": "Sincronizar agora",
+      "synced": "{count} linhas sincronizadas.",
+      "syncFailed": "Falha na sincronização.",
+      "disconnect": "Desconectar",
+      "confirmDisconnect": "Clique novamente para desconectar",
+      "disconnected": "Desconectado. Os gastos anteriores são mantidos.",
+      "lastSynced": "Última sincronização {time}",
+      "neverSynced": "Ainda não sincronizado. A primeira sincronização ocorre dentro de uma hora, ou clique em Sincronizar agora.",
+      "report": {
+        "title": "Gastos, últimos {days} dias",
+        "spend": "Gastos",
+        "clicks": "Cliques",
+        "conversations": "Conversas",
+        "costPer": "Custo por conversa",
+        "campaign": "Campanha",
+        "empty": "Ainda sem gastos. Depois de escolher e sincronizar uma conta de anúncios, eles aparecem aqui.",
+        "tiktokNote": "Os anúncios do TikTok não levam um ID de anúncio para o WhatsApp, então o custo por conversa só está disponível para anúncios da Meta.",
+        "none": "—"
+      },
+      "result": {
+        "connected": "Conectado.",
+        "reconnected": "Reconectado.",
+        "denied": "O acesso não foi concedido.",
+        "expired": "O login expirou. Tente novamente.",
+        "not_configured": "O login ainda não foi configurado nesta plataforma.",
+        "no_accounts": "Nenhuma conta de anúncios foi compartilhada. Escolha pelo menos uma ao entrar.",
+        "error": "Não foi possível conectar. Tente novamente."
+      }
+    },
+    "inbox": {
+      "title": "Integrações",
+      "actions": {
+        "book_now": "Agendar agora",
+        "payment_link": "Enviar link de pagamento"
+      },
+      "help": {
+        "book_now": "Adicione um compromisso em {name}. O horário está no fuso horário da sua agenda.",
+        "payment_link": "Crie um link de pagamento na sua conta {name} para enviar a este cliente."
+      },
+      "fields": {
+        "title": "Título",
+        "start": "Início",
+        "duration_minutes": "Duração (minutos)",
+        "customer_name": "Nome do cliente",
+        "customer_email": "E-mail do cliente (envia um convite)",
+        "notes": "Notas",
+        "amount": "Valor",
+        "description": "Para que serve",
+        "date": "Data"
+      },
+      "appointmentWith": "Compromisso com {name}",
+      "optional": "opcional",
+      "freeTimesOn": "Ver horários livres em",
+      "checkTimes": "Mostrar horários livres",
+      "done": "Concluído",
+      "failed": "Não funcionou. Tente novamente.",
+      "copyLink": "Copiar link",
+      "copied": "Copiado",
+      "close": "Fechar",
+      "cancel": "Cancelar"
+    },
+    "catalog": {
+      "whatsapp": {
+        "description": "Conecte um número do WhatsApp Business para conversar com clientes, enviar modelos e fazer transmissões.",
+        "steps": {
+          "1": "Abra Gerenciar número e escolha Conectar com a Meta.",
+          "2": "Entre com o perfil do Facebook que gerencia sua conta do WhatsApp Business e escolha o número.",
+          "3": "Envie uma mensagem para você mesmo para confirmar que ela chega na Caixa de entrada."
+        }
+      },
+      "web_chat": {
+        "description": "Adicione um widget de chat ao vivo ao seu site e responda aos visitantes pela Caixa de entrada.",
+        "steps": {
+          "1": "Abra Formulários e crie um formulário a partir do modelo de Chat ao vivo.",
+          "2": "Copie o código de incorporação para o seu site.",
+          "3": "Os visitantes que escrevem para você aparecem na Caixa de entrada como Chat do site."
+        }
+      },
+      "facebook_page": {
+        "description": "Responda mensagens da Página do Facebook na mesma Caixa de entrada."
+      },
+      "instagram": {
+        "description": "Responda mensagens diretas do Instagram na mesma Caixa de entrada."
+      },
+      "telegram": {
+        "description": "Conecte um bot do Telegram para conversar e automatizar no Telegram."
+      },
+      "claude": {
+        "description": "O Claude da Anthropic alimenta respostas de IA, busca na web e chamadas de função."
+      },
+      "openai": {
+        "description": "Alimente respostas inteligentes, busca de arquivos, busca na web e chamadas de função."
+      },
+      "gemini": {
+        "description": "O Gemini alimenta respostas de IA com fundamentação no Google Search e busca de arquivos."
+      },
+      "deepseek": {
+        "description": "O DeepSeek alimenta respostas de IA econômicas e chamadas de função."
+      },
+      "google_calendar": {
+        "description": "Deixe a IA verificar horários livres e agendar reuniões, e adicione uma ação Agendar agora na Caixa de entrada.",
+        "steps": {
+          "1": "Clique em Entrar com o Google e permita o acesso à agenda.",
+          "2": "Defina seus dias e horários de trabalho e a duração dos compromissos.",
+          "3": "Em um agente de IA, permita as ferramentas do Google Agenda para que ele verifique horários e agende."
+        }
+      },
+      "google_sheets": {
+        "description": "Sincronize novos contatos e conversões com uma planilha."
+      },
+      "slack": {
+        "description": "Receba notificações no Slack quando eventos importantes acontecerem."
+      },
+      "zoom": {
+        "description": "Crie reuniões do Zoom automaticamente com links de acesso para os agendamentos."
+      },
+      "mcp": {
+        "description": "Conecte qualquer servidor MCP. Listamos suas ferramentas para que a IA as use ao responder.",
+        "steps": {
+          "1": "Adicione a URL do servidor e, se necessário, um token de acesso.",
+          "2": "Listamos as ferramentas. Escolha quais a IA pode usar.",
+          "3": "Marque uma ferramenta como ação para exigir a aprovação de um colega."
+        }
+      },
+      "http": {
+        "description": "Descreva chamadas à sua própria API: consultar um pedido, adicionar um lead, reservar um horário.",
+        "steps": {
+          "1": "Conecte e adicione cabeçalhos ou chaves de API (armazenados criptografados).",
+          "2": "Adicione uma ação para cada endpoint que a IA pode chamar.",
+          "3": "Use Testar para experimentar antes de ativar."
+        }
+      },
+      "webhooks": {
+        "description": "Envie eventos como novas mensagens e envios de formulário para a sua própria URL."
+      },
+      "api_keys": {
+        "description": "Crie chaves de API e conecte Claude, ChatGPT ou Cursor ao seu workspace."
+      },
+      "hubspot": {
+        "description": "Sincronize contatos e negócios com o HubSpot."
+      },
+      "zapier": {
+        "description": "Dispare Zaps com eventos do OgaDesk e conecte milhares de apps."
+      },
+      "meta_ads": {
+        "description": "Conecte sua conta de anúncios para ver gastos e custo por conversa ao lado das conversas vindas dos anúncios.",
+        "steps": {
+          "1": "Clique em Conectar Meta Ads, entre com o perfil do Facebook que gerencia a conta de anúncios e marque as contas de anúncios a compartilhar.",
+          "2": "Se várias contas de anúncios foram compartilhadas, escolha aquela cujos gastos este workspace reporta.",
+          "3": "Os gastos aparecem nesta página, ao lado das conversas vindas dos anúncios. A primeira sincronização ocorre dentro de uma hora."
+        }
+      },
+      "meta_conversion_leads": {
+        "description": "Diga à Meta como cada lead do Facebook terminou, para que seus anúncios de leads encontrem pessoas com mais chance de virar clientes.",
+        "steps": {
+          "1": "No Gerenciador de eventos, abra seu conjunto de dados, copie o ID e gere um token de acesso da API de Conversões.",
+          "2": "Cole os dois aqui. Escolha quais eventos enviar: um Lead quando um negócio é criado, uma Compra quando ele é ganho.",
+          "3": "A partir daí, reportamos cada um à Meta automaticamente. Use um código de evento de teste para verificar antes."
+        }
+      },
+      "tiktok_ads": {
+        "description": "Conecte sua conta de anúncios do TikTok para ver gastos e custo por conversa ao lado das conversas vindas dos anúncios.",
+        "steps": {
+          "1": "Clique em Conectar TikTok Ads e entre com a conta TikTok for Business dona dos anúncios.",
+          "2": "Escolha a conta de anunciante para o relatório.",
+          "3": "Os gastos do TikTok aparecem nesta página. A primeira sincronização ocorre dentro de uma hora."
+        }
+      },
+      "tiktok_conversions": {
+        "description": "Envie os resultados dos leads de volta ao TikTok para que seus anúncios alcancem pessoas com mais chance de comprar.",
+        "steps": {
+          "1": "No Gerenciador de eventos do TikTok, crie um conjunto de eventos de CRM, copie o ID e gere um token de acesso.",
+          "2": "Cole os dois aqui. Escolha quais eventos enviar: um Lead quando um negócio é criado, uma Compra quando ele é ganho.",
+          "3": "Enviamos cada resultado ao TikTok assim que acontece, com telefone e e-mail com hash. Use um código de evento de teste para verificar antes."
+        }
+      },
+      "google_ads": {
+        "description": "Conecte o Google Ads para ver gastos e custo por conversa ao lado das conversas vindas dos anúncios.",
+        "steps": {
+          "1": "Clique em Conectar Google Ads e entre com a conta Google que tem acesso à conta de anúncios.",
+          "2": "Escolha a conta de cliente para o relatório.",
+          "3": "Abra Relatórios → Anúncios para ver os gastos do Google ao lado das suas conversas."
+        }
+      },
+      "google_conversions": {
+        "description": "Envie os resultados dos leads de volta ao Google Ads como conversões offline para que os lances aprendam como é um cliente real.",
+        "steps": {
+          "1": "Conecte o Google Ads e escolha a ação de conversão para enviar.",
+          "2": "Escolha qual etapa do funil significa qualificado e qual significa ganho.",
+          "3": "Enviamos cada resultado com o ID de clique do lead assim que acontece."
+        }
+      },
+      "shopify": {
+        "description": "Dispare fluxos a partir de pedidos e sincronize clientes."
+      },
+      "woocommerce": {
+        "description": "Dispare fluxos a partir de pedidos do WooCommerce e sincronize clientes."
+      },
+      "paystack": {
+        "description": "Deixe a IA criar links de pagamento na sua própria conta Paystack e verificar pagamentos, e envie um link de pagamento pela Caixa de entrada.",
+        "steps": {
+          "1": "No Paystack, abra Configurações → Chaves de API e copie sua chave secreta. Use uma chave de teste (sk_test_…) para experimentar primeiro.",
+          "2": "Clique em Conectar Paystack e cole a chave. Verificamos antes de salvar.",
+          "3": "Em um agente de IA, permita as ferramentas do Paystack. Criar um link é uma ação aprovada por um colega."
+        }
+      },
+      "flutterwave": {
+        "description": "Receba pagamentos com cartão, transferência bancária e dinheiro móvel no chat com a Flutterwave."
+      },
+      "stripe": {
+        "description": "Receba pagamentos com cartão no chat com a Stripe."
+      },
+      "paypal": {
+        "description": "Envie links de checkout do PayPal e acompanhe o status do pagamento."
+      },
+      "mercadopago": {
+        "description": "Receba pagamentos latino-americanos com o Mercado Pago Checkout Pro."
+      },
+      "sms_http": {
+        "description": "Conecte qualquer provedor de SMS por meio de uma URL de envio HTTP personalizada."
+      },
+      "plivo": {
+        "description": "Envie e receba SMS pela Plivo."
+      },
+      "twilio": {
+        "description": "Envie e receba SMS em todo o mundo pela Twilio."
+      }
+    }
+  },
   "CommandPalette": {
     "title": "Pesquisar",
     "description": "Pesquise páginas, configurações e registros, ou comece algo novo.",
