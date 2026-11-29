@@ -164,10 +164,8 @@ export function CatalogPage() {
   return (
     <section className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-3xl font-semibold tracking-tight">{t('title')}</h1>
-          <p className="text-muted-foreground mt-2 text-sm">{t('description')}</p>
-        </div>
+        {/* The top bar already shows the page title, so no second "Integrations" heading here. */}
+        <p className="text-muted-foreground max-w-2xl text-sm">{t('description')}</p>
         <Button variant="outline" render={<a href="mailto:support@ogadesk.com?subject=Integration%20request" />} className="uppercase tracking-wide">
           {t('request')}
         </Button>
