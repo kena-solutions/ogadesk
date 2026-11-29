@@ -6486,7 +6486,8 @@
     "statusWaiting": "{count} inasubiri idhini yako",
     "statusFailed": "{count} imeshindwa",
     "statusVerified": "{count} imethibitishwa",
-    "verifiedTick": "Imethibitishwa"
+    "verifiedTick": "Imethibitishwa",
+    "dragHint": "buruta kuhamisha"
   },
   "OauthConnect": {
     "errorTitle": "Kiungo hiki hakiwezi kutumika",

@@ -6486,7 +6486,8 @@
     "statusWaiting": "{count} بانتظار موافقتك",
     "statusFailed": "فشل {count}",
     "statusVerified": "تم التحقق من {count}",
-    "verifiedTick": "تم التحقق"
+    "verifiedTick": "تم التحقق",
+    "dragHint": "اسحب لتحريكه"
   },
   "OauthConnect": {
     "errorTitle": "لا يمكن استخدام هذا الرابط",

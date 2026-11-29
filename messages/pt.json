@@ -6486,7 +6486,8 @@
     "statusWaiting": "{count} aguardando sua aprovação",
     "statusFailed": "{count} com falha",
     "statusVerified": "{count} verificado(s)",
-    "verifiedTick": "Verificado"
+    "verifiedTick": "Verificado",
+    "dragHint": "arraste para mover"
   },
   "OauthConnect": {
     "errorTitle": "Este link não pode ser usado",

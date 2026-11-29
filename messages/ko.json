@@ -6486,7 +6486,8 @@
     "statusWaiting": "{count}개 승인 대기 중",
     "statusFailed": "{count}개 실패",
     "statusVerified": "{count}개 확인됨",
-    "verifiedTick": "확인됨"
+    "verifiedTick": "확인됨",
+    "dragHint": "드래그하여 이동"
   },
   "OauthConnect": {
     "errorTitle": "이 링크는 사용할 수 없습니다",

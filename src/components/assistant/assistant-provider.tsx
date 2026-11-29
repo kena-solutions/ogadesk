@@ -8,7 +8,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useAuth } from '@/hooks/use-auth'
 import { isFeatureEnabled } from '@/lib/features/use-cases'
 import { cn } from '@/lib/utils'
-import { AssistantAvatar } from './avatar'
+import { AssistantLauncher } from './assistant-launcher'
 import type { AssistantLayout } from './assistant-chat'
 
 const AssistantChat = dynamic(() => import('./assistant-chat').then((m) => m.AssistantChat), { ssr: false })
@@ -64,12 +64,7 @@ export function AssistantProvider({ name, children }: { name: string; children: 
     <Ctx.Provider value={value}>
       {children}
       {enabled && !onAssistantPage && !open && (
-        <button
-          type="button" onClick={() => openAssistant()} aria-label={t('openAssistant', { name })} title={`${t('openAssistant', { name })} (Ctrl/⌘ J)`}
-          className="fixed bottom-5 right-5 z-40 rounded-full shadow-lg ring-2 ring-background transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/50 max-lg:bottom-20"
-        >
-          <AssistantAvatar className="size-12" />
-        </button>
+        <AssistantLauncher label={t('openAssistant', { name })} hint={`Ctrl/⌘ J · ${t('dragHint')}`} onOpen={() => openAssistant()} />
       )}
       {showOverlay && (
         <>

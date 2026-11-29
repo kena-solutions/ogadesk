@@ -6486,7 +6486,8 @@
     "statusWaiting": "{count} आपकी मंज़ूरी का इंतज़ार कर रहे हैं",
     "statusFailed": "{count} विफल",
     "statusVerified": "{count} सत्यापित",
-    "verifiedTick": "सत्यापित"
+    "verifiedTick": "सत्यापित",
+    "dragHint": "हिलाने के लिए खींचें"
   },
   "OauthConnect": {
     "errorTitle": "यह लिंक इस्तेमाल नहीं हो सकता",

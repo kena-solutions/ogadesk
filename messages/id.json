@@ -6486,7 +6486,8 @@
     "statusWaiting": "{count} menunggu persetujuan Anda",
     "statusFailed": "{count} gagal",
     "statusVerified": "{count} terverifikasi",
-    "verifiedTick": "Terverifikasi"
+    "verifiedTick": "Terverifikasi",
+    "dragHint": "seret untuk memindahkan"
   },
   "OauthConnect": {
     "errorTitle": "Tautan ini tidak dapat digunakan",
