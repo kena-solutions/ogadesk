@@ -204,6 +204,16 @@ export async function bulkAgents(db: SupabaseClient, accountId: string, input: u
     body = {}
     for (const k of BULK_PATCH_KEYS) if (k in patch) body[k] = patch[k]
     if (Object.keys(body).length === 0) return no(400, 'empty_update')
+  } else if (action === 'knowledge_add' || action === 'knowledge_remove') {
+    const sourceIds = parseIdList(b.source_ids)
+    if (!sourceIds || sourceIds.length === 0) return no(400, 'source_ids_required')
+    const result: BulkAgentResult = { done: [], skipped: [] }
+    for (const id of ids) {
+      const r = await changeAgentKnowledge(db, accountId, id, sourceIds, action === 'knowledge_add' ? 'add' : 'remove')
+      if (r.ok) result.done.push(id)
+      else result.skipped.push({ id, code: r.code })
+    }
+    return ok(result)
   } else if (action !== 'delete') return no(400, 'empty_update')
 
   const result: BulkAgentResult = { done: [], skipped: [] }
@@ -213,6 +223,31 @@ export async function bulkAgents(db: SupabaseClient, accountId: string, input: u
     else result.skipped.push({ id, code: r.code })
   }
   return ok(result)
+}
+
+/**
+ * Add sources to, or take them off, one agent's knowledge without touching the rest of its selection. An agent that
+ * uses the whole library already has every source, so adding changes nothing; removing from it switches it to the
+ * selected sources (the whole library minus the removed ones), so the removal means something.
+ */
+async function changeAgentKnowledge(db: SupabaseClient, accountId: string, id: string, sourceIds: string[], op: 'add' | 'remove', actorId?: string | null): Promise<Result<{ source_ids: string[] }>> {
+  const { data: agent } = await db.from('ai_agents').select('knowledge_mode').eq('id', id).eq('account_id', accountId).maybeSingle()
+  if (!agent) return no(404, 'not_found')
+  const usesAll = (agent as { knowledge_mode: string }).knowledge_mode !== 'selected'
+  if (usesAll && op === 'add') return ok({ source_ids: [] })
+
+  let current: string[]
+  if (usesAll) {
+    const { data: all } = await db.from('ai_knowledge_sources').select('id').eq('account_id', accountId)
+    current = ((all ?? []) as { id: string }[]).map((r) => r.id)
+    const switched = await updateAgent(db, accountId, id, { knowledge_mode: 'selected' }, actorId)
+    if (!switched.ok) return switched
+  } else {
+    const { data: linked } = await db.from('ai_agent_knowledge').select('source_id').eq('agent_id', id)
+    current = ((linked ?? []) as { source_id: string }[]).map((r) => r.source_id)
+  }
+  const next = op === 'add' ? [...new Set([...current, ...sourceIds])] : current.filter((s) => !sourceIds.includes(s))
+  return setAgentKnowledge(db, accountId, id, next, actorId)
 }
 
 export interface AgentVersionRow {

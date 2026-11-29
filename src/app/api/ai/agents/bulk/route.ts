@@ -6,7 +6,8 @@ import { bulkAgents } from '@/lib/ai/service'
 
 /**
  * POST /api/ai/agents/bulk  (admin+): change several agents at once.
- * Body: { ids: string[], action: 'on' | 'off' | 'delete' | 'update', patch?: { channels, reply_mode, ... } }
+ * Body: { ids: string[], action: 'on' | 'off' | 'delete' | 'update' | 'knowledge_add' | 'knowledge_remove',
+ * patch?: { channels, reply_mode, ... }, source_ids?: string[] (for the two knowledge actions) }
  * Each agent is handled on its own; the response lists the ones done and the ones skipped (e.g. the default agent
  * can't be deleted).
  */

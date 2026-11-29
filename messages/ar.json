@@ -3085,7 +3085,17 @@
       "channels": "القنوات",
       "keep": "بدون تغيير",
       "cancel": "إلغاء",
-      "apply": "تطبيق"
+      "apply": "تطبيق",
+      "actions": "إجراءات",
+      "addKnowledge": "إضافة معرفة",
+      "removeKnowledge": "إزالة معرفة",
+      "addKnowledgeTitle": "إضافة معرفة إلى {count} وكلاء",
+      "removeKnowledgeTitle": "إزالة معرفة من {count} وكلاء",
+      "addKnowledgeHint": "تبقى بقية معرفتهم. الوكلاء الذين يستخدمون المكتبة كاملة لا يتغيرون.",
+      "removeKnowledgeHint": "تبقى بقية معرفتهم. الوكيل الذي كان يستخدم المكتبة كاملة يحتفظ بكل المصادر الأخرى.",
+      "noSources": "لا توجد مصادر معرفة بعد. أضف بعضها في تبويب المعرفة.",
+      "addKnowledgeRun": "{count, plural, =0 {إضافة} other {إضافة {count} مصادر}}",
+      "removeKnowledgeRun": "{count, plural, =0 {إزالة} other {إزالة {count} مصادر}}"
     },
     "history": {
       "button": "السجل",

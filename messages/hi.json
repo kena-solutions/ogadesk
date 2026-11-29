@@ -3085,7 +3085,17 @@
       "channels": "चैनल",
       "keep": "जैसा है रखें",
       "cancel": "रद्द करें",
-      "apply": "लागू करें"
+      "apply": "लागू करें",
+      "actions": "कार्रवाइयाँ",
+      "addKnowledge": "ज्ञान जोड़ें",
+      "removeKnowledge": "ज्ञान हटाएँ",
+      "addKnowledgeTitle": "{count} एजेंट में ज्ञान जोड़ें",
+      "removeKnowledgeTitle": "{count} एजेंट से ज्ञान हटाएँ",
+      "addKnowledgeHint": "उनका बाकी ज्ञान बना रहता है। जो एजेंट पूरी लाइब्रेरी इस्तेमाल करते हैं, वे नहीं बदलते।",
+      "removeKnowledgeHint": "उनका बाकी ज्ञान बना रहता है। पूरी लाइब्रेरी वाला एजेंट बाकी सभी स्रोत रखता है।",
+      "noSources": "अभी कोई ज्ञान स्रोत नहीं। ज्ञान टैब में जोड़ें।",
+      "addKnowledgeRun": "{count, plural, =0 {जोड़ें} other {{count} स्रोत जोड़ें}}",
+      "removeKnowledgeRun": "{count, plural, =0 {हटाएँ} other {{count} स्रोत हटाएँ}}"
     },
     "history": {
       "button": "इतिहास",

@@ -3085,7 +3085,17 @@
       "channels": "Njia",
       "keep": "Acha vilivyo",
       "cancel": "Ghairi",
-      "apply": "Tumia"
+      "apply": "Tumia",
+      "actions": "Vitendo",
+      "addKnowledge": "Ongeza maarifa",
+      "removeKnowledge": "Ondoa maarifa",
+      "addKnowledgeTitle": "Ongeza maarifa kwa wakala {count}",
+      "removeKnowledgeTitle": "Ondoa maarifa kwa wakala {count}",
+      "addKnowledgeHint": "Maarifa yao mengine yanabaki. Wakala wanaotumia maktaba yote hawabadiliki.",
+      "removeKnowledgeHint": "Maarifa yao mengine yanabaki. Wakala aliyetumia maktaba yote anabaki na vyanzo vingine vyote.",
+      "noSources": "Bado hakuna vyanzo vya maarifa. Viongeze kwenye kichupo cha Maarifa.",
+      "addKnowledgeRun": "{count, plural, =0 {Ongeza} other {Ongeza vyanzo {count}}}",
+      "removeKnowledgeRun": "{count, plural, =0 {Ondoa} other {Ondoa vyanzo {count}}}"
     },
     "history": {
       "button": "Historia",

@@ -3962,7 +3962,17 @@
       "channels": "Channels",
       "keep": "Keep as is",
       "cancel": "Cancel",
-      "apply": "Apply"
+      "apply": "Apply",
+      "actions": "Actions",
+      "addKnowledge": "Add knowledge",
+      "removeKnowledge": "Remove knowledge",
+      "addKnowledgeTitle": "{count, plural, =1 {Add knowledge to # agent} other {Add knowledge to # agents}}",
+      "removeKnowledgeTitle": "{count, plural, =1 {Remove knowledge from # agent} other {Remove knowledge from # agents}}",
+      "addKnowledgeHint": "Their other knowledge stays. Agents that already use the whole library are unchanged.",
+      "removeKnowledgeHint": "Their other knowledge stays. An agent that used the whole library keeps every other source.",
+      "noSources": "No knowledge sources yet. Add some in the Knowledge tab.",
+      "addKnowledgeRun": "{count, plural, =0 {Add} =1 {Add # source} other {Add # sources}}",
+      "removeKnowledgeRun": "{count, plural, =0 {Remove} =1 {Remove # source} other {Remove # sources}}"
     },
     "history": {
       "button": "History",

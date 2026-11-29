@@ -3962,7 +3962,17 @@
       "channels": "Canais",
       "keep": "Manter",
       "cancel": "Cancelar",
-      "apply": "Aplicar"
+      "apply": "Aplicar",
+      "actions": "Ações",
+      "addKnowledge": "Adicionar conhecimento",
+      "removeKnowledge": "Remover conhecimento",
+      "addKnowledgeTitle": "{count, plural, =1 {Adicionar conhecimento a # agente} other {Adicionar conhecimento a # agentes}}",
+      "removeKnowledgeTitle": "{count, plural, =1 {Remover conhecimento de # agente} other {Remover conhecimento de # agentes}}",
+      "addKnowledgeHint": "O restante do conhecimento deles permanece. Agentes que já usam toda a biblioteca não mudam.",
+      "removeKnowledgeHint": "O restante do conhecimento deles permanece. Um agente que usava toda a biblioteca mantém as demais fontes.",
+      "noSources": "Ainda não há fontes de conhecimento. Adicione na aba Conhecimento.",
+      "addKnowledgeRun": "{count, plural, =0 {Adicionar} =1 {Adicionar # fonte} other {Adicionar # fontes}}",
+      "removeKnowledgeRun": "{count, plural, =0 {Remover} =1 {Remover # fonte} other {Remover # fontes}}"
     },
     "history": {
       "button": "Histórico",

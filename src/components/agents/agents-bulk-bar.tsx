@@ -3,26 +3,29 @@
 // Appears above the agents list when some agents are ticked: turn them on or off, delete them, or change the
 // settings they share (channels, when to reply, reply limit, who gets handoffs) in one go.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Loader2, Power, PowerOff, SlidersHorizontal, Trash2, X } from 'lucide-react';
+import { BookMinus, BookPlus, ChevronDown, Loader2, Power, PowerOff, SlidersHorizontal, Trash2, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { memberLabel } from '@/lib/account/members';
 import type { AgentChannel } from '@/lib/ai/agents';
+import type { SourceDto } from '@/lib/ai/knowledge-client';
 import type { AccountMember } from '@/types';
 
 const CHANNELS: AgentChannel[] = ['whatsapp', 'web_chat'];
 
 type BulkBody =
   | { action: 'on' | 'off' | 'delete' }
-  | { action: 'update'; patch: Record<string, unknown> };
+  | { action: 'update'; patch: Record<string, unknown> }
+  | { action: 'knowledge_add' | 'knowledge_remove'; source_ids: string[] };
 
 interface BulkResponse {
   done?: string[];
@@ -45,6 +48,7 @@ export function AgentsBulkBar({
   const t = useTranslations('Agents.bulk');
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
+  const [knowledge, setKnowledge] = useState<'add' | 'remove' | null>(null);
 
   const run = async (key: string, body: BulkBody): Promise<boolean> => {
     setBusy(key);
@@ -79,17 +83,32 @@ export function AgentsBulkBar({
     <>
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
         <span className="mr-1 text-sm font-medium text-foreground">{t('selected', { count: ids.length })}</span>
-        <Button size="sm" variant="outline" disabled={!!busy} onClick={() => void run('on', { action: 'on' })}>
-          {busy === 'on' ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Power className="mr-1.5 h-4 w-4" />}
-          {t('turnOn')}
-        </Button>
-        <Button size="sm" variant="outline" disabled={!!busy} onClick={() => void run('off', { action: 'off' })}>
-          {busy === 'off' ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <PowerOff className="mr-1.5 h-4 w-4" />}
-          {t('turnOff')}
-        </Button>
-        <Button size="sm" variant="outline" disabled={!!busy} onClick={() => setEditing(true)}>
-          <SlidersHorizontal className="mr-1.5 h-4 w-4" /> {t('editSettings')}
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger disabled={!!busy} render={<Button variant="outline" size="sm" className="border-border text-foreground" />}>
+            {busy && busy !== 'delete' ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
+            {t('actions')}
+            <ChevronDown className="size-3.5" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="bg-popover border-border">
+            <DropdownMenuItem onClick={() => void run('on', { action: 'on' })}>
+              <Power className="size-4" /> {t('turnOn')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => void run('off', { action: 'off' })}>
+              <PowerOff className="size-4" /> {t('turnOff')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => setKnowledge('add')}>
+              <BookPlus className="size-4" /> {t('addKnowledge')}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setKnowledge('remove')}>
+              <BookMinus className="size-4" /> {t('removeKnowledge')}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => setEditing(true)}>
+              <SlidersHorizontal className="size-4" /> {t('editSettings')}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
         <Button size="sm" variant="outline" disabled={!!busy} onClick={() => void remove()} className="text-destructive hover:text-destructive">
           {busy === 'delete' ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1.5 h-4 w-4" />}
           {t('delete')}
@@ -98,6 +117,21 @@ export function AgentsBulkBar({
           <X className="mr-1 h-4 w-4" /> {t('clear')}
         </Button>
       </div>
+
+      {knowledge && (
+        <KnowledgeDialog
+          mode={knowledge}
+          count={ids.length}
+          saving={busy === 'knowledge'}
+          onClose={() => setKnowledge(null)}
+          onApply={async (sourceIds) => {
+            if (await run('knowledge', { action: knowledge === 'add' ? 'knowledge_add' : 'knowledge_remove', source_ids: sourceIds })) {
+              setKnowledge(null);
+              onClear();
+            }
+          }}
+        />
+      )}
 
       {editing && (
         <SharedSettingsDialog
@@ -236,6 +270,80 @@ function SharedSettingsDialog({
           <Button onClick={() => onApply(patch)} disabled={saving || !changed}>
             {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {t('apply')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Pick library sources to add to, or take off, every selected agent. Their other sources stay as they are. */
+function KnowledgeDialog({
+  mode,
+  count,
+  saving,
+  onClose,
+  onApply,
+}: {
+  mode: 'add' | 'remove';
+  count: number;
+  saving: boolean;
+  onClose: () => void;
+  onApply: (sourceIds: string[]) => void;
+}) {
+  const t = useTranslations('Agents.bulk');
+  const [sources, setSources] = useState<SourceDto[] | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/ai/knowledge/sources', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : { sources: [] }))
+      .then((j) => !cancelled && setSources((j.sources ?? []) as SourceDto[]))
+      .catch(() => !cancelled && setSources([]));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && !saving && onClose()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t(mode === 'add' ? 'addKnowledgeTitle' : 'removeKnowledgeTitle', { count })}</DialogTitle>
+          <DialogDescription>{t(mode === 'add' ? 'addKnowledgeHint' : 'removeKnowledgeHint')}</DialogDescription>
+        </DialogHeader>
+
+        {sources === null ? (
+          <div className="flex justify-center py-8 text-muted-foreground">
+            <Loader2 className="h-5 w-5 animate-spin" />
+          </div>
+        ) : sources.length === 0 ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">{t('noSources')}</p>
+        ) : (
+          <ul className="max-h-72 divide-y divide-border overflow-y-auto rounded-lg border border-border">
+            {sources.map((s) => (
+              <li key={s.id}>
+                <label className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted/30">
+                  <Checkbox
+                    checked={picked.includes(s.id)}
+                    onCheckedChange={(v) => setPicked((p) => (v === true ? [...p, s.id] : p.filter((x) => x !== s.id)))}
+                    disabled={saving}
+                  />
+                  <span className="truncate text-foreground">{s.name}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose} disabled={saving}>
+            {t('cancel')}
+          </Button>
+          <Button onClick={() => onApply(picked)} disabled={saving || picked.length === 0}>
+            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {t(mode === 'add' ? 'addKnowledgeRun' : 'removeKnowledgeRun', { count: picked.length })}
           </Button>
         </DialogFooter>
       </DialogContent>

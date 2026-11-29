@@ -3962,7 +3962,17 @@
       "channels": "채널",
       "keep": "그대로 두기",
       "cancel": "취소",
-      "apply": "적용"
+      "apply": "적용",
+      "actions": "작업",
+      "addKnowledge": "지식 추가",
+      "removeKnowledge": "지식 제거",
+      "addKnowledgeTitle": "에이전트 {count}개에 지식 추가",
+      "removeKnowledgeTitle": "에이전트 {count}개에서 지식 제거",
+      "addKnowledgeHint": "기존 지식은 유지됩니다. 이미 전체 라이브러리를 쓰는 에이전트는 변하지 않습니다.",
+      "removeKnowledgeHint": "기존 지식은 유지됩니다. 전체 라이브러리를 쓰던 에이전트는 나머지 소스를 모두 유지합니다.",
+      "noSources": "아직 지식 소스가 없습니다. 지식 탭에서 추가하세요.",
+      "addKnowledgeRun": "{count, plural, =0 {추가} other {소스 {count}개 추가}}",
+      "removeKnowledgeRun": "{count, plural, =0 {제거} other {소스 {count}개 제거}}"
     },
     "history": {
       "button": "기록",

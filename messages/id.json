@@ -3085,7 +3085,17 @@
       "channels": "Saluran",
       "keep": "Biarkan",
       "cancel": "Batal",
-      "apply": "Terapkan"
+      "apply": "Terapkan",
+      "actions": "Tindakan",
+      "addKnowledge": "Tambah pengetahuan",
+      "removeKnowledge": "Hapus pengetahuan",
+      "addKnowledgeTitle": "Tambah pengetahuan ke {count} agen",
+      "removeKnowledgeTitle": "Hapus pengetahuan dari {count} agen",
+      "addKnowledgeHint": "Pengetahuan lainnya tetap. Agen yang sudah memakai seluruh pustaka tidak berubah.",
+      "removeKnowledgeHint": "Pengetahuan lainnya tetap. Agen yang memakai seluruh pustaka tetap memiliki sumber lainnya.",
+      "noSources": "Belum ada sumber pengetahuan. Tambahkan di tab Pengetahuan.",
+      "addKnowledgeRun": "{count, plural, =0 {Tambah} other {Tambah {count} sumber}}",
+      "removeKnowledgeRun": "{count, plural, =0 {Hapus} other {Hapus {count} sumber}}"
     },
     "history": {
       "button": "Riwayat",
