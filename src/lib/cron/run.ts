@@ -43,6 +43,8 @@ export const CRON_JOBS: readonly CronJob[] = [
   { name: 'knowledge', path: '/api/ai/knowledge/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // AI agents with "nudge quiet customers" on: send the one follow-up that is due.
   { name: 'ai-followups', path: '/api/ai/followups/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
+  // Draft knowledge answers from chats a teammate took over (admins accept or dismiss them).
+  { name: 'ai-suggestions', path: '/api/ai/suggestions/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Billing: expire stale checkouts, move ended paid periods (+ grace) to past_due.
   { name: 'billing-sweep', path: '/api/billing/sweep', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
 ]

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AddSourceDialog } from './add-source-dialog';
 import { AiResultsBlock } from './ai-results';
+import { AiSuggestions } from './ai-suggestions';
 import { fetchAgents, type AgentDto } from '@/lib/ai/agents-client';
 import type { GapKind } from '@/lib/ai/gaps';
 
@@ -170,6 +171,8 @@ export function AiInsights() {
               );
             })}
           </div>
+
+          <AiSuggestions agentName={agentName} />
 
           <section className="space-y-2">
             <h3 className="text-sm font-medium text-foreground">{t('gapsTitle')}</h3>

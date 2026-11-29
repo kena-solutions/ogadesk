@@ -3034,6 +3034,13 @@
         "no_match": "Tidak ada yang cocok",
         "unverified": "Jawaban tak terverifikasi",
         "weak": "Kecocokan lemah"
+      },
+      "suggestions": {
+        "title": "Jawaban yang disarankan",
+        "hint": "Disusun dari obrolan yang diambil alih rekan. Tidak ada yang ditambahkan sampai Anda menyimpannya.",
+        "review": "Tinjau dan tambahkan",
+        "dismiss": "Abaikan",
+        "failed": "Gagal memperbarui saran"
       }
     },
     "checks": {
@@ -5880,7 +5887,10 @@
       "resultsFailed": "Gagal memuat hasil AI",
       "minutesInvalid": "Menit per obrolan harus bilangan bulat 1 sampai 240.",
       "gapInvalid": "Pertanyaan dan status (dijawab atau diabaikan) wajib diisi.",
-      "gapFailed": "Gagal memperbarui pertanyaan"
+      "gapFailed": "Gagal memperbarui pertanyaan",
+      "suggestionsFailed": "Gagal memuat jawaban yang disarankan",
+      "suggestionInvalid": "Pilih diterima atau diabaikan.",
+      "suggestionGone": "Saran ini sudah ditangani."
     },
     "automations": {
       "copyName": "{name} (Salinan)",

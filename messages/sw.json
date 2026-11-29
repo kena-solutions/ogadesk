@@ -3034,6 +3034,13 @@
         "no_match": "Hakuna kilicholingana",
         "unverified": "Jibu halikuthibitishwa",
         "weak": "Mlinganisho dhaifu"
+      },
+      "suggestions": {
+        "title": "Majibu yaliyopendekezwa",
+        "hint": "Zimeandikwa kutoka kwa mazungumzo ambayo mwenzako alichukua. Hakuna kinachoongezwa hadi uhifadhi.",
+        "review": "Kagua na uongeze",
+        "dismiss": "Ondoa",
+        "failed": "Imeshindwa kusasisha pendekezo"
       }
     },
     "checks": {
@@ -5880,7 +5887,10 @@
       "resultsFailed": "Imeshindwa kupakia matokeo ya AI",
       "minutesInvalid": "Dakika kwa mazungumzo lazima ziwe nambari kamili 1 hadi 240.",
       "gapInvalid": "Swali na hali (limejibiwa au limeondolewa) vinahitajika.",
-      "gapFailed": "Imeshindwa kusasisha swali"
+      "gapFailed": "Imeshindwa kusasisha swali",
+      "suggestionsFailed": "Imeshindwa kupakia majibu yaliyopendekezwa",
+      "suggestionInvalid": "Chagua imekubaliwa au imeondolewa.",
+      "suggestionGone": "Pendekezo hili tayari limeshughulikiwa."
     },
     "automations": {
       "copyName": "{name} (Nakala)",

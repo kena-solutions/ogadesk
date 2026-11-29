@@ -49,6 +49,7 @@ export function AddSourceDialog({
   onCreated,
   linkAgentId,
   initialQuestion,
+  initialAnswer,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -57,6 +58,8 @@ export function AddSourceDialog({
   linkAgentId?: string;
   /** Open on a Q&A source with this question already filled in (from a knowledge gap). */
   initialQuestion?: string;
+  /** With initialQuestion: the answer already filled in (a suggestion drafted from a teammate's reply). */
+  initialAnswer?: string;
 }) {
   const t = useTranslations('Agents.library');
   const { accountId } = useAuth();
@@ -78,9 +81,9 @@ export function AddSourceDialog({
     if (open && initialQuestion) {
       setType('qa');
       setName(initialQuestion.slice(0, 80));
-      setPairs([{ question: initialQuestion, answer: '' }]);
+      setPairs([{ question: initialQuestion, answer: initialAnswer ?? '' }]);
     }
-  }, [open, initialQuestion]);
+  }, [open, initialQuestion, initialAnswer]);
 
   const reset = () => {
     setType('text');

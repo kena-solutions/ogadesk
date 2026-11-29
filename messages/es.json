@@ -3911,6 +3911,13 @@
         "no_match": "Nada coincidió",
         "unverified": "No se pudo verificar la respuesta",
         "weak": "Coincidencia débil"
+      },
+      "suggestions": {
+        "title": "Respuestas sugeridas",
+        "hint": "Redactadas a partir de chats que atendió un compañero. No se añade nada hasta que lo guardes.",
+        "review": "Revisar y añadir",
+        "dismiss": "Descartar",
+        "failed": "No se pudo actualizar la sugerencia"
       }
     },
     "checks": {
@@ -4597,7 +4604,10 @@
       "resultsFailed": "No se pudieron cargar los resultados de la IA",
       "minutesInvalid": "Los minutos por chat deben ser un número entero de 1 a 240.",
       "gapInvalid": "Se requieren una pregunta y un estado (respondida o descartada).",
-      "gapFailed": "No se pudo actualizar la pregunta"
+      "gapFailed": "No se pudo actualizar la pregunta",
+      "suggestionsFailed": "No se pudieron cargar las respuestas sugeridas",
+      "suggestionInvalid": "Elige aceptada o descartada.",
+      "suggestionGone": "Esta sugerencia ya se gestionó."
     },
     "automations": {
       "copyName": "{name} (Copia)",

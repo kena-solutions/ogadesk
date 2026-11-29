@@ -3911,6 +3911,13 @@
         "no_match": "Aucun résultat",
         "unverified": "Réponse non vérifiable",
         "weak": "Correspondance faible"
+      },
+      "suggestions": {
+        "title": "Réponses suggérées",
+        "hint": "Rédigées à partir de discussions reprises par un collègue. Rien n’est ajouté tant que vous n’enregistrez pas.",
+        "review": "Relire et ajouter",
+        "dismiss": "Ignorer",
+        "failed": "Impossible de mettre à jour la suggestion"
       }
     },
     "checks": {
@@ -4572,7 +4579,10 @@
       "resultsFailed": "Impossible de charger les résultats de l’IA",
       "minutesInvalid": "Les minutes par discussion doivent être un entier de 1 à 240.",
       "gapInvalid": "Une question et un état (traitée ou ignorée) sont requis.",
-      "gapFailed": "Impossible de mettre à jour la question"
+      "gapFailed": "Impossible de mettre à jour la question",
+      "suggestionsFailed": "Impossible de charger les réponses suggérées",
+      "suggestionInvalid": "Choisissez acceptée ou ignorée.",
+      "suggestionGone": "Cette suggestion a déjà été traitée."
     },
     "automations": {
       "copyName": "{name} (Copie)",

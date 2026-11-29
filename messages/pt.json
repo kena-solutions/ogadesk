@@ -3911,6 +3911,13 @@
         "no_match": "Nada correspondeu",
         "unverified": "Resposta não verificada",
         "weak": "Correspondência fraca"
+      },
+      "suggestions": {
+        "title": "Respostas sugeridas",
+        "hint": "Redigidas a partir de chats em que um colega assumiu. Nada é adicionado até você salvar.",
+        "review": "Revisar e adicionar",
+        "dismiss": "Dispensar",
+        "failed": "Não foi possível atualizar a sugestão"
       }
     },
     "checks": {
@@ -4597,7 +4604,10 @@
       "resultsFailed": "Falha ao carregar os resultados da IA",
       "minutesInvalid": "Os minutos por chat devem ser um número inteiro de 1 a 240.",
       "gapInvalid": "É necessária uma pergunta e um estado (respondida ou dispensada).",
-      "gapFailed": "Falha ao atualizar a pergunta"
+      "gapFailed": "Falha ao atualizar a pergunta",
+      "suggestionsFailed": "Falha ao carregar as respostas sugeridas",
+      "suggestionInvalid": "Escolha aceita ou dispensada.",
+      "suggestionGone": "Esta sugestão já foi tratada."
     },
     "automations": {
       "copyName": "{name} (Cópia)",

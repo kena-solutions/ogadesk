@@ -3911,6 +3911,13 @@
         "no_match": "Nothing matched",
         "unverified": "Couldn't verify the answer",
         "weak": "Weak match"
+      },
+      "suggestions": {
+        "title": "Suggested answers",
+        "hint": "Drafted from chats where a teammate took over and answered. Nothing is added until you save it.",
+        "review": "Review and add",
+        "dismiss": "Dismiss",
+        "failed": "Could not update the suggestion"
       }
     },
     "checks": {
@@ -4597,7 +4604,10 @@
       "resultsFailed": "Failed to load AI results",
       "minutesInvalid": "Minutes per chat must be a whole number from 1 to 240.",
       "gapInvalid": "A question and a state (answered or dismissed) are required.",
-      "gapFailed": "Failed to update the question"
+      "gapFailed": "Failed to update the question",
+      "suggestionsFailed": "Failed to load suggested answers",
+      "suggestionInvalid": "Choose accepted or dismissed.",
+      "suggestionGone": "This suggestion was already handled."
     },
     "automations": {
       "copyName": "{name} (Copy)",

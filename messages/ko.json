@@ -3911,6 +3911,13 @@
         "no_match": "일치 없음",
         "unverified": "답변 확인 불가",
         "weak": "약한 일치"
+      },
+      "suggestions": {
+        "title": "추천 답변",
+        "hint": "팀원이 이어받아 답한 채팅에서 작성했습니다. 저장하기 전에는 아무것도 추가되지 않습니다.",
+        "review": "검토 후 추가",
+        "dismiss": "무시",
+        "failed": "추천을 업데이트하지 못했습니다"
       }
     },
     "checks": {
@@ -4597,7 +4604,10 @@
       "resultsFailed": "AI 성과를 불러오지 못했습니다",
       "minutesInvalid": "채팅당 분은 1~240 사이의 정수여야 합니다.",
       "gapInvalid": "질문과 상태(답변됨 또는 무시됨)가 필요합니다.",
-      "gapFailed": "질문을 업데이트하지 못했습니다"
+      "gapFailed": "질문을 업데이트하지 못했습니다",
+      "suggestionsFailed": "추천 답변을 불러오지 못했습니다",
+      "suggestionInvalid": "수락 또는 무시를 선택하세요.",
+      "suggestionGone": "이 추천은 이미 처리되었습니다."
     },
     "automations": {
       "copyName": "{name} (복사본)",
