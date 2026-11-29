@@ -83,6 +83,9 @@ export function AgentsBulkBar({
     <>
       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
         <span className="mr-1 text-sm font-medium text-foreground">{t('selected', { count: ids.length })}</span>
+        <Button size="sm" variant="ghost" className="ml-auto" onClick={onClear} disabled={!!busy}>
+          <X className="mr-1 h-4 w-4" /> {t('clear')}
+        </Button>
         <DropdownMenu>
           <DropdownMenuTrigger disabled={!!busy} render={<Button variant="outline" size="sm" className="border-border text-foreground" />}>
             {busy && busy !== 'delete' ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : null}
@@ -112,9 +115,6 @@ export function AgentsBulkBar({
         <Button size="sm" variant="outline" disabled={!!busy} onClick={() => void remove()} className="text-destructive hover:text-destructive">
           {busy === 'delete' ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1.5 h-4 w-4" />}
           {t('delete')}
-        </Button>
-        <Button size="sm" variant="ghost" className="ml-auto" onClick={onClear} disabled={!!busy}>
-          <X className="mr-1 h-4 w-4" /> {t('clear')}
         </Button>
       </div>
 
