@@ -2,9 +2,25 @@ import { describe, it, expect } from 'vitest'
 import { buildHandoffSummary } from './handoff'
 
 describe('buildHandoffSummary', () => {
+  it('states what happened and never reads like a reply limit', () => {
+    const head = buildHandoffSummary({ messages: [{ role: 'user', content: 'x' }], replyCount: 4, reason: 'model' }).split('\n')[0]
+    expect(head).toBe("🤖 AI agent replied 4 times, then handed off. It wasn't sure of the answer.")
+    expect(head).not.toMatch(/after 4/)
+  })
+
+  it('explains a missed answer when knowledge was matched on words only', () => {
+    const base = { messages: [{ role: 'user' as const, content: 'x' }], replyCount: 2, knowledgeTitles: ['Courses'] }
+    expect(buildHandoffSummary({ ...base, reason: 'model', retrievalMode: 'keyword' })).toContain('matched on words only')
+    expect(buildHandoffSummary({ ...base, reason: 'ungrounded', retrievalMode: 'keyword' })).toContain('matched on words only')
+    // not for other reasons, and not when search by meaning ran
+    expect(buildHandoffSummary({ ...base, reason: 'reply_cap', retrievalMode: 'keyword' })).not.toContain('matched on words only')
+    expect(buildHandoffSummary({ ...base, reason: 'model', retrievalMode: 'both' })).not.toContain('matched on words only')
+    expect(buildHandoffSummary({ ...base, reason: 'model', retrievalMode: 'semantic' })).not.toContain('matched on words only')
+  })
+
   it('has a headline with the reply count', () => {
     const summary = buildHandoffSummary({ messages: [{ role: 'user', content: 'help' }], replyCount: 1 })
-    expect(summary.split('\n')[0]).toBe('🤖 AI agent handed off after 1 reply.')
+    expect(summary.split('\n')[0]).toBe('🤖 AI agent replied once, then handed off.')
   })
 
   it('says "without replying" when the bot bailed on the first inbound', () => {

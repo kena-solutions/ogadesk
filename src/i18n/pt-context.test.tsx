@@ -147,9 +147,9 @@ describe('Portuguese messages in their UI context', () => {
   });
 
   it.each([
-    [0, 'sem responder'],
-    [1, 'após 1 resposta'],
-    [2, 'após 2 respostas'],
+    [0, 'transferiu a conversa sem responder'],
+    [1, 'respondeu uma vez e depois transferiu a conversa'],
+    [2, 'respondeu 2 vezes e depois transferiu a conversa'],
   ])(
     'localizes the handoff note after %i replies without translating customer content',
     (replyCount, phrase) => {
@@ -162,7 +162,7 @@ describe('Portuguese messages in their UI context', () => {
           translator('Handoff')
         )
       ).toBe(
-        `🤖 O agente de IA transferiu a conversa ${phrase}.\nCliente: • “help {please}”`
+        `🤖 O agente de IA ${phrase}.\nCliente: • “help {please}”`
       );
     }
   );

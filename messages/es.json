@@ -4103,7 +4103,7 @@
     "daysAgo": "{count, plural, =1 {hace # día} other {hace # días}}"
   },
   "Handoff": {
-    "summary": "🤖 El agente de IA transfirió la conversación {count, plural, =0 {sin responder} =1 {después de # respuesta} other {después de # respuestas}}.",
+    "summary": "🤖 El agente de IA {count, plural, =0 {transfirió la conversación sin responder} =1 {respondió una vez y luego transfirió la conversación} other {respondió # veces y luego transfirió la conversación}}.",
     "pendingAction": " Hay una acción esperando la aprobación de un compañero.",
     "reason": {
       "model": "No estaba seguro de la respuesta.",
@@ -4115,7 +4115,8 @@
     "customerSaid": "Cliente:",
     "aiLastSaid": "Última respuesta de la IA:",
     "knowledgeNone": "Conocimiento: nada coincidió.",
-    "knowledgeUsed": "Conocimiento: {titles}"
+    "knowledgeUsed": "Conocimiento: {titles}",
+    "keywordOnly": "El conocimiento solo se buscó por palabras, no por significado, así que pudo pasarse por alto una respuesta relevante."
   },
   "Metadata": {
     "description": "CRM de WhatsApp para ventas, soporte y marketing."

@@ -5359,7 +5359,7 @@
     "PENDING_DELETION": "हटाना लंबित"
   },
   "Handoff": {
-    "summary": "🤖 AI एजेंट ने {count, plural, =0 {बिना जवाब दिए} =1 {# जवाब के बाद} other {# जवाबों के बाद}} बातचीत सौंप दी।",
+    "summary": "🤖 AI एजेंट ने {count, plural, =0 {बिना जवाब दिए बातचीत सौंप दी} =1 {एक बार जवाब दिया, फिर बातचीत सौंप दी} other {# बार जवाब दिया, फिर बातचीत सौंप दी}}।",
     "pendingAction": " एक एक्शन किसी साथी की मंज़ूरी का इंतज़ार कर रहा है।",
     "reason": {
       "model": "उसे जवाब पर भरोसा नहीं था।",
@@ -5371,7 +5371,8 @@
     "customerSaid": "ग्राहक:",
     "aiLastSaid": "AI का आखिरी जवाब:",
     "knowledgeNone": "ज्ञान: कुछ भी मेल नहीं खाया।",
-    "knowledgeUsed": "ज्ञान: {titles}"
+    "knowledgeUsed": "ज्ञान: {titles}",
+    "keywordOnly": "ज्ञान की खोज केवल शब्दों पर हुई, अर्थ पर नहीं, इसलिए सही जवाब छूट सकता है।"
   },
   "StarterAutomations": {
     "welcome_message": {

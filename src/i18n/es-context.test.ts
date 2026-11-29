@@ -49,9 +49,9 @@ describe('Spanish messages in their UI context', () => {
   });
 
   it.each([
-    [0, 'sin responder'],
-    [1, 'después de 1 respuesta'],
-    [2, 'después de 2 respuestas'],
+    [0, 'transfirió la conversación sin responder'],
+    [1, 'respondió una vez y luego transfirió la conversación'],
+    [2, 'respondió 2 veces y luego transfirió la conversación'],
   ])(
     'renders a handoff after %i replies without exposing ICU syntax',
     (replyCount, phrase) => {
@@ -63,7 +63,7 @@ describe('Spanish messages in their UI context', () => {
         translator('Handoff')
       );
       expect(text).toBe(
-        `🤖 El agente de IA transfirió la conversación ${phrase}.\nCliente: • “help {please}”`
+        `🤖 El agente de IA ${phrase}.\nCliente: • “help {please}”`
       );
       expect(text).not.toMatch(/other|plural|#/);
     }

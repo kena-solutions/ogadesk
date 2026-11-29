@@ -4103,7 +4103,7 @@
     "daysAgo": "{count}일 전"
   },
   "Handoff": {
-    "summary": "🤖 AI 에이전트가 {count, plural, =0 {답변하지 않고} other {#회 답변 후}} 대화를 상담원에게 전달했습니다.",
+    "summary": "🤖 AI 에이전트가 {count, plural, =0 {답변하지 않고 대화를 상담원에게 전달했습니다} other {#회 답변한 뒤 대화를 상담원에게 전달했습니다}}.",
     "pendingAction": " 팀원의 승인을 기다리는 작업이 있습니다.",
     "reason": {
       "model": "답에 확신이 없었습니다.",
@@ -4115,7 +4115,8 @@
     "customerSaid": "고객:",
     "aiLastSaid": "AI의 마지막 응답:",
     "knowledgeNone": "지식: 일치하는 것이 없습니다.",
-    "knowledgeUsed": "지식: {titles}"
+    "knowledgeUsed": "지식: {titles}",
+    "keywordOnly": "지식 검색이 의미가 아닌 단어 일치로만 이루어져 관련 답변을 놓쳤을 수 있습니다."
   },
   "Metadata": {
     "description": "영업, 지원, 마케팅을 위한 WhatsApp CRM입니다."

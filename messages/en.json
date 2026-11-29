@@ -4103,7 +4103,7 @@
     "daysAgo": "{count, plural, =1 {# day ago} other {# days ago}}"
   },
   "Handoff": {
-    "summary": "🤖 AI agent handed off {count, plural, =0 {without replying} =1 {after # reply} other {after # replies}}.",
+    "summary": "🤖 AI agent {count, plural, =0 {handed off without replying} =1 {replied once, then handed off} other {replied # times, then handed off}}.",
     "pendingAction": " An action is waiting for a teammate to approve it.",
     "reason": {
       "model": "It wasn't sure of the answer.",
@@ -4115,7 +4115,8 @@
     "customerSaid": "Customer:",
     "aiLastSaid": "AI’s last reply:",
     "knowledgeNone": "Knowledge: nothing matched.",
-    "knowledgeUsed": "Knowledge: {titles}"
+    "knowledgeUsed": "Knowledge: {titles}",
+    "keywordOnly": "Knowledge was matched on words only, not meaning, so a relevant answer can be missed."
   },
   "Metadata": {
     "description": "WhatsApp CRM for sales, support and marketing."

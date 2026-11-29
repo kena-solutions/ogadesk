@@ -1,5 +1,5 @@
 import type { ChatMessage } from './types'
-import type { HandoffReason } from './reply-log'
+import type { HandoffReason, RetrievalMode } from './reply-log'
 import { getT, type Translate } from '@/lib/i18n/translate'
 
 /** Longest a quoted message runs before we ellipsize it. */
@@ -13,7 +13,7 @@ const MAX_CUSTOMER_QUOTES = 3
  * (no extra LLM call / token spend), so it can't fail or add latency.
  *
  * Reads as, e.g.:
- *   🤖 AI agent handed off after 2 replies. It wasn't sure of the answer.
+ *   🤖 AI agent replied 2 times, then handed off. It wasn't sure of the answer.
  *   Customer: • “where is my order?” • “it's been 5 days”
  *   AI's last reply: “Let me check on that for you.”
  *   Knowledge: nothing matched.
@@ -31,6 +31,8 @@ export function buildHandoffSummary(args: {
   reason?: HandoffReason
   /** Titles of the knowledge it found for the last question (empty/absent = nothing matched). */
   knowledgeTitles?: string[]
+  /** How the knowledge was found. 'keyword' = words only (no search by meaning), which explains a missed answer. */
+  retrievalMode?: RetrievalMode | null
 }, t: Translate = getT('Handoff')): string {
   const { messages, replyCount } = args
 
@@ -54,6 +56,8 @@ export function buildHandoffSummary(args: {
     const titles = Array.from(new Set(args.knowledgeTitles.map((x) => x.trim()).filter(Boolean)))
     lines.push(titles.length > 0 ? t('knowledgeUsed', { titles: titles.slice(0, 3).join(', ') }) : t('knowledgeNone'))
   }
+  // When it was unsure, say if that is because knowledge was only matched on words: the owner can fix it (search by meaning).
+  if ((args.reason === 'model' || args.reason === 'ungrounded') && args.retrievalMode === 'keyword') lines.push(t('keywordOnly'))
 
   return lines.join('\n')
 }

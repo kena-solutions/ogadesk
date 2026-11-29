@@ -337,6 +337,7 @@ async function handOffConversation(
     pendingAction,
     reason,
     knowledgeTitles: knowledge.map((k) => k.title ?? ''),
+    retrievalMode: retrievalMode(knowledge),
   })
   await db.from('conversations').update({ ai_autoreply_disabled: true, ai_handoff_summary: summary }).eq('id', conversationId)
   const { assignedTo } = await assignHandoff(db, {

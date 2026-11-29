@@ -5,8 +5,15 @@
 // ============================================================
 
 export type AiAdapter = 'openai' | 'anthropic' | 'openai_compatible'
-export type AiPurpose = 'chat' | 'draft' | 'playground'
+export type AiPurpose = 'chat' | 'draft' | 'playground' | 'embed'
+/** Purposes served by a CHAT model. A new instance defaults to all of these. */
 export const AI_PURPOSES: AiPurpose[] = ['chat', 'draft', 'playground']
+/**
+ * Knowledge search: the vectors behind meaning-based search. It needs an EMBEDDING model, which is not a chat model, so an
+ * instance with this purpose has no other purpose (the admin API enforces it).
+ */
+export const EMBED_PURPOSE: AiPurpose = 'embed'
+export const ALL_AI_PURPOSES: AiPurpose[] = [...AI_PURPOSES, EMBED_PURPOSE]
 
 export type FieldType = 'text' | 'secret' | 'select' | 'boolean' | 'textarea'
 export interface FieldDef {
@@ -80,6 +87,12 @@ export const AI_TYPES: AiTypeDef[] = [
 
 export function aiType(kind: string): AiTypeDef | undefined {
   return AI_TYPES.find((t) => t.kind === kind)
+}
+
+/** Providers with an OpenAI-style /embeddings endpoint. DeepSeek and Anthropic have none, so they cannot serve knowledge search. */
+export function supportsEmbeddings(kind: string): boolean {
+  const t = aiType(kind)
+  return !!t && (t.adapter === 'openai' || t.adapter === 'openai_compatible') && kind !== 'deepseek'
 }
 
 /** The base URL an instance of this type calls (fixed by the type, or the instance's own for custom). */
