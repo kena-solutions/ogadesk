@@ -6,6 +6,7 @@ import { monthStartUtc } from '@/lib/billing/usage'
 import { findExistingContact } from '@/lib/contacts/dedupe'
 import { addContactTagAndDispatch } from '@/lib/contacts/tag-events'
 import { firstTouchPatch, utmToColumns } from '@/lib/contacts/lead-source'
+import { mergeClickIds } from '@/lib/contacts/inbound-source'
 import { writeContactCustomFields } from '@/lib/custom-fields/contact-values'
 import { bulkResolveRecords } from '@/lib/custom-fields/server'
 import { runAutomationsForTrigger } from '@/lib/automations/engine'
@@ -491,6 +492,18 @@ export async function runSideEffects(db: Db, c: FinishCtx): Promise<void> {
     const { error } = await db.from('contacts').update(patch).eq('id', cid).eq('account_id', accountId)
     if (error) throw new Error(error.message)
   })
+
+  // Ad click ids from the page URL (ttclid, fbclid, ...), first touch, so a won deal can be reported back to the ad network.
+  // Best effort and outside `step`: it must not show up as a failed step.
+  try {
+    if (Object.keys(c.payload.clickIds ?? {}).length > 0) {
+      const { data: cur } = await db.from('contacts').select('click_ids').eq('id', cid).eq('account_id', accountId).maybeSingle()
+      const merged = mergeClickIds(cur?.click_ids, c.payload.clickIds)
+      if (merged) await db.from('contacts').update({ click_ids: merged }).eq('id', cid).eq('account_id', accountId)
+    }
+  } catch {
+    /* column not there yet or a transient error: skip */
+  }
 
   // Custom field values: only the ones the contact does not have yet.
   await step('custom_fields', async () => {

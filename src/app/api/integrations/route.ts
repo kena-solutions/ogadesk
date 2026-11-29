@@ -10,6 +10,7 @@ import { NextResponse } from 'next/server'
 import { getCurrentAccount, requireRole } from '@/lib/auth/account'
 import { getEntitlements } from '@/lib/billing/entitlements'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
+import { metaValue } from '@/lib/platform-config'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import {
   INTEGRATION_PUBLIC_COLUMNS,
@@ -21,6 +22,7 @@ import {
   prepareCreate,
 } from '@/lib/integrations/manage'
 import { integrationError, readJson } from '@/lib/integrations/http'
+import { NON_AI_KINDS } from '@/lib/integrations/kinds'
 
 export async function GET() {
   try {
@@ -41,10 +43,21 @@ export async function GET() {
       byIntegration.set(t.integration_id as string, list)
     }
     const limit = ent.limits.integrations_max
+    // Whether the platform admin has added the OAuth app each sign-in-based integration needs (the UI disables
+    // Connect and explains why when not).
+    const adminDb = supabaseAdmin()
+    const [googleClientId, metaId, metaSecret, tiktokId, tiktokSecret] = await Promise.all(
+      (['GOOGLE_OAUTH_CLIENT_ID', 'META_APP_ID', 'META_APP_SECRET', 'TIKTOK_APP_ID', 'TIKTOK_APP_SECRET'] as const).map((k) => metaValue(k, adminDb).catch(() => undefined)),
+    )
     return NextResponse.json({
+      platform: {
+        google_calendar: !!googleClientId && !!process.env.ENCRYPTION_KEY,
+        meta_ads: !!metaId && !!metaSecret && !!process.env.ENCRYPTION_KEY,
+        tiktok_ads: !!tiktokId && !!tiktokSecret && !!process.env.ENCRYPTION_KEY,
+      },
       integrations: (ints.data ?? []).map((i) => ({ ...i, tools: byIntegration.get(i.id as string) ?? [] })),
       usage: {
-        used: ints.data?.length ?? 0,
+        used: (ints.data ?? []).filter((i) => !(NON_AI_KINDS as readonly string[]).includes(i.kind as string)).length,
         limit: typeof limit === 'number' ? limit : null,
         enabled: ent.features.ai_tools === true,
         plan: ent.planName,

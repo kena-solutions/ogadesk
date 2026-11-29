@@ -45,6 +45,10 @@ export const CRON_JOBS: readonly CronJob[] = [
   { name: 'ai-followups', path: '/api/ai/followups/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Draft knowledge answers from chats a teammate took over (admins accept or dismiss them).
   { name: 'ai-suggestions', path: '/api/ai/suggestions/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
+  // Ads: pull the latest Meta / TikTok spend for connected ad accounts (each is synced at most hourly).
+  { name: 'ads-sync', path: '/api/ads/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
+  // Conversions: send queued Meta / TikTok lead + purchase events (with retries).
+  { name: 'conversions', path: '/api/conversions/flush', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Billing: expire stale checkouts, move ended paid periods (+ grace) to past_due.
   { name: 'billing-sweep', path: '/api/billing/sweep', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
 ]

@@ -1,0 +1,89 @@
+import { META_GRAPH_VERSION } from './meta'
+import { AdsApiError, str, type Fetcher } from './types'
+
+// Sign-in + ad-account discovery for Meta Ads and TikTok Ads. Tokens are stored sealed by the caller.
+//   Meta:   Facebook Login (scope ads_read) -> code -> short-lived token -> long-lived (~60 days) token
+//   TikTok: TikTok for Business auth -> auth_code -> access token (long-lived) + the advertisers it was granted on
+
+export interface AdAccount {
+  id: string
+  name: string
+  currency: string | null
+}
+
+export const META_SCOPES = ['ads_read']
+const TIKTOK_API = 'https://business-api.tiktok.com/open_api/v1.3'
+
+export function metaAuthUrl(appId: string, redirectUri: string, state: string): string {
+  const u = new URL(`https://www.facebook.com/${META_GRAPH_VERSION}/dialog/oauth`)
+  u.searchParams.set('client_id', appId)
+  u.searchParams.set('redirect_uri', redirectUri)
+  u.searchParams.set('state', state)
+  u.searchParams.set('scope', META_SCOPES.join(','))
+  u.searchParams.set('response_type', 'code')
+  return u.toString()
+}
+
+async function graph(path: string, params: Record<string, string>, f: Fetcher): Promise<Record<string, unknown>> {
+  const res = await f(`https://graph.facebook.com/${META_GRAPH_VERSION}/${path}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(15_000) })
+  const j = (await res.json().catch(() => ({}))) as Record<string, unknown> & { error?: { message?: string } }
+  if (!res.ok || j.error) throw new AdsApiError(`Meta: ${j.error?.message ?? `HTTP ${res.status}`}`, res.status, res.status === 401)
+  return j
+}
+
+export async function exchangeMetaCode(
+  args: { code: string; appId: string; appSecret: string; redirectUri: string },
+  f: Fetcher = fetch,
+): Promise<{ accessToken: string; expiresAt: string | null }> {
+  const short = await graph('oauth/access_token', { client_id: args.appId, client_secret: args.appSecret, redirect_uri: args.redirectUri, code: args.code }, f)
+  const shortToken = str(short.access_token)
+  if (!shortToken) throw new AdsApiError('Meta did not return a token.')
+  // Long-lived token so the hourly sync keeps working for about 60 days between sign-ins.
+  const long = await graph('oauth/access_token', { grant_type: 'fb_exchange_token', client_id: args.appId, client_secret: args.appSecret, fb_exchange_token: shortToken }, f)
+  const token = str(long.access_token) ?? shortToken
+  const seconds = Number(long.expires_in)
+  return { accessToken: token, expiresAt: Number.isFinite(seconds) && seconds > 0 ? new Date(Date.now() + seconds * 1000).toISOString() : null }
+}
+
+export async function listMetaAccounts(accessToken: string, f: Fetcher = fetch): Promise<AdAccount[]> {
+  const j = await graph('me/adaccounts', { fields: 'id,name,currency', limit: '100', access_token: accessToken }, f)
+  const rows = Array.isArray(j.data) ? (j.data as Record<string, unknown>[]) : []
+  return rows.flatMap((r) => {
+    const id = str(r.id)
+    return id ? [{ id, name: str(r.name) ?? id, currency: str(r.currency) }] : []
+  })
+}
+
+export function tiktokAuthUrl(appId: string, redirectUri: string, state: string): string {
+  const u = new URL('https://business-api.tiktok.com/portal/auth')
+  u.searchParams.set('app_id', appId)
+  u.searchParams.set('redirect_uri', redirectUri)
+  u.searchParams.set('state', state)
+  return u.toString()
+}
+
+export async function exchangeTiktokCode(args: { authCode: string; appId: string; appSecret: string }, f: Fetcher = fetch): Promise<{ accessToken: string; advertiserIds: string[] }> {
+  const res = await f(`${TIKTOK_API}/oauth2/access_token/`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ app_id: args.appId, secret: args.appSecret, auth_code: args.authCode }),
+    signal: AbortSignal.timeout(15_000),
+  })
+  const j = (await res.json().catch(() => null)) as { code?: number; message?: string; data?: { access_token?: string; advertiser_ids?: unknown[] } } | null
+  if (!res.ok || (j?.code !== undefined && j.code !== 0) || !j?.data?.access_token) throw new AdsApiError(`TikTok: ${j?.message ?? `HTTP ${res.status}`}`, res.status)
+  return { accessToken: j.data.access_token, advertiserIds: (j.data.advertiser_ids ?? []).map(String) }
+}
+
+export async function listTiktokAccounts(accessToken: string, advertiserIds: string[], f: Fetcher = fetch): Promise<AdAccount[]> {
+  if (advertiserIds.length === 0) return []
+  const qs = new URLSearchParams({ advertiser_ids: JSON.stringify(advertiserIds), fields: JSON.stringify(['name', 'currency']) })
+  const res = await f(`${TIKTOK_API}/advertiser/info/?${qs}`, { headers: { 'Access-Token': accessToken }, signal: AbortSignal.timeout(15_000) })
+  const j = (await res.json().catch(() => null)) as { code?: number; message?: string; data?: { list?: Record<string, unknown>[] } } | null
+  // If the names cannot be read, still offer the advertiser ids so the admin can pick one.
+  if (!res.ok || (j?.code !== undefined && j.code !== 0)) return advertiserIds.map((id) => ({ id, name: id, currency: null }))
+  const byId = new Map((j?.data?.list ?? []).map((r) => [String(r.advertiser_id), r]))
+  return advertiserIds.map((id) => {
+    const r = byId.get(id)
+    return { id, name: str(r?.name) ?? id, currency: str(r?.currency) }
+  })
+}

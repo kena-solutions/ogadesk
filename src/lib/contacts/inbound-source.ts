@@ -42,3 +42,31 @@ export function inboundSourcePatch(
     now,
   )
 }
+
+/**
+ * The Click-to-WhatsApp click id to remember on the contact: only when the message carries one and the contact has none
+ * yet (first touch wins, same as the other source columns). Null = nothing to write.
+ */
+export function ctwaClidToStore(contact: Record<string, unknown>, referral: InboundReferral | null | undefined): string | null {
+  const id = typeof referral?.ctwa_clid === 'string' ? referral.ctwa_clid.trim().slice(0, 300) : ''
+  if (!id) return null
+  const current = contact.ctwa_clid
+  return typeof current === 'string' && current.trim() !== '' ? null : id
+}
+
+const CLICK_ID_KEYS = ['ttclid', 'fbclid', 'fbc', 'fbp', 'gclid', 'msclkid'] as const
+
+/** Web click ids from a form submission merged first-touch into what the contact already has. Null = nothing new. */
+export function mergeClickIds(existing: unknown, incoming: Record<string, string> | null | undefined): Record<string, string> | null {
+  const have = existing && typeof existing === 'object' && !Array.isArray(existing) ? (existing as Record<string, string>) : {}
+  const next = { ...have }
+  let changed = false
+  for (const k of CLICK_ID_KEYS) {
+    const v = typeof incoming?.[k] === 'string' ? incoming[k].trim().slice(0, 300) : ''
+    if (v && !next[k]) {
+      next[k] = v
+      changed = true
+    }
+  }
+  return changed ? next : null
+}

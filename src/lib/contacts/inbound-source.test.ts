@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { inboundSourcePatch } from './inbound-source'
+import { ctwaClidToStore, inboundSourcePatch, mergeClickIds } from './inbound-source'
 
 const now = new Date('2026-03-03T00:00:00Z')
 
@@ -28,5 +28,20 @@ describe('inboundSourcePatch', () => {
     expect(p.lead_source).toBeUndefined()
     expect(p.utm_campaign).toBeUndefined()
     expect(p.utm_source).toBe('whatsapp_ad')
+  })
+})
+
+
+describe('ctwa_clid and click ids', () => {
+  it('stores the click id once, first touch', () => {
+    expect(ctwaClidToStore({}, { ctwa_clid: ' abc ' })).toBe('abc')
+    expect(ctwaClidToStore({ ctwa_clid: 'old' }, { ctwa_clid: 'new' })).toBeNull()
+    expect(ctwaClidToStore({}, { source_id: '1' })).toBeNull()
+    expect(ctwaClidToStore({}, null)).toBeNull()
+  })
+  it('merges web click ids first-touch and ignores unknown keys', () => {
+    expect(mergeClickIds(null, { ttclid: 'T', evil: 'x' })).toEqual({ ttclid: 'T' })
+    expect(mergeClickIds({ ttclid: 'T' }, { ttclid: 'U' })).toBeNull()
+    expect(mergeClickIds({ ttclid: 'T' }, { fbclid: 'F' })).toEqual({ ttclid: 'T', fbclid: 'F' })
   })
 })

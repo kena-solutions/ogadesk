@@ -23,6 +23,9 @@ export const META_KEYS = [
   // Google Calendar integration (Settings → Integrations → Connect with Google).
   'GOOGLE_OAUTH_CLIENT_ID',
   'GOOGLE_OAUTH_CLIENT_SECRET',
+  // TikTok Ads integration (TikTok for Business app; Meta Ads reuses META_APP_ID / META_APP_SECRET).
+  'TIKTOK_APP_ID',
+  'TIKTOK_APP_SECRET',
 ] as const
 export type MetaKey = (typeof META_KEYS)[number]
 

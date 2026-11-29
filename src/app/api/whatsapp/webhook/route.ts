@@ -1,4 +1,4 @@
-import { inboundSourcePatch, type InboundReferral } from '@/lib/contacts/inbound-source'
+import { ctwaClidToStore, inboundSourcePatch, type InboundReferral } from '@/lib/contacts/inbound-source'
 import { metaValue, splitList } from '@/lib/platform-config'
 import { isBlocked } from '@/lib/contacts/block-guard'
 import { NextResponse, after } from 'next/server'
@@ -701,6 +701,14 @@ async function processMessage(
       .update(sourcePatch)
       .eq('id', contactRecord.id)
     if (!srcErr) Object.assign(contactRecord, sourcePatch)
+  }
+
+  // The Click-to-WhatsApp click id (first touch), kept so a won deal can be reported back to Meta. A separate update on
+  // purpose: it must never take the source columns above down with it, and failing to store it only costs the report.
+  const ctwaClid = ctwaClidToStore(contactRecord as Record<string, unknown>, message.referral)
+  if (ctwaClid) {
+    const { error: clidErr } = await supabaseAdmin().from('contacts').update({ ctwa_clid: ctwaClid }).eq('id', contactRecord.id)
+    if (clidErr) console.warn('[whatsapp webhook] could not store ctwa_clid:', clidErr.message)
   }
 
   // Find or create conversation
