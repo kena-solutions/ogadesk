@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server'
 
 import { requireRole } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
+import { integrationIsLive } from '@/lib/integrations/live'
 import { metaValue } from '@/lib/platform-config'
 import { publicOrigin } from '@/lib/seo'
 import { signState } from '@/lib/integrations/google-oauth'
@@ -21,6 +22,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ netw
   try {
     const ctx = await requireRole('admin')
     const db = supabaseAdmin()
+    if (!(await integrationIsLive(adsPage(network), db))) return back('not_configured')
     const appId = await metaValue(network === 'meta' ? 'META_APP_ID' : 'TIKTOK_APP_ID', db)
     const secret = process.env.ENCRYPTION_KEY
     if (!appId || !secret) return back('not_configured')

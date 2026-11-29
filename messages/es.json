@@ -61,7 +61,8 @@
     "workspaceCreateFailed": "No se pudo crear el espacio de trabajo. Inténtalo de nuevo.",
     "workspaceSwitchFailed": "No se pudo cambiar de espacio de trabajo. Inténtalo de nuevo.",
     "cancel": "Cancelar",
-    "assistant": "Asistente de IA"
+    "assistant": "Asistente de IA",
+    "integrations": "Integraciones"
   },
   "Header": {
     "dashboard": "Panel",
@@ -5926,13 +5927,19 @@
       "manage": "Gestionar número",
       "copyId": "Copiar ID",
       "copied": "Copiado.",
-      "usage": "Uso en la API"
+      "usage": "Uso en la API",
+      "manageChat": "Gestionar chat en vivo"
     },
     "webChatCard": {
       "title": "Chat web",
       "subtitle": "Chat en vivo · formularios",
       "manage": "Abrir formularios",
-      "help": "El chat web se crea a partir de un formulario con el widget de chat en vivo. Créalo o edítalo en Formularios."
+      "help": "El chat web se crea a partir de un formulario con el widget de chat en vivo. Créalo o edítalo en Formularios.",
+      "setUp": "Configurar chat en vivo",
+      "liveSubtitle": "Chat en vivo · {status}",
+      "active": "Activo",
+      "paused": "En pausa",
+      "draft": "Borrador"
     },
     "connectCard": {
       "title": "Conectar {name}",
@@ -6230,7 +6237,8 @@
       "twilio": {
         "description": "Envía y recibe SMS en todo el mundo con Twilio."
       }
-    }
+    },
+    "notLiveNote": "Esta integración está desactivada por ahora."
   },
   "CommandPalette": {
     "title": "Buscar",

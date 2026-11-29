@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server'
 
 import { requireRole } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
+import { integrationIsLive } from '@/lib/integrations/live'
 import { metaValue } from '@/lib/platform-config'
 import { publicOrigin } from '@/lib/seo'
 import { assertCanAddIntegration } from '@/lib/integrations/manage'
@@ -17,6 +18,7 @@ export async function GET(request: Request) {
   try {
     const ctx = await requireRole('admin')
     const db = supabaseAdmin()
+    if (!(await integrationIsLive('google_calendar', db))) return back('not_configured')
     const reconnect = new URL(request.url).searchParams.get('reconnect') === '1'
     if (!reconnect) {
       try {

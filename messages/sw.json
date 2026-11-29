@@ -154,7 +154,8 @@
     "workspaceCreateFailed": "Imeshindikana kuunda eneo la kazi. Tafadhali jaribu tena.",
     "workspaceSwitchFailed": "Imeshindikana kubadilisha eneo la kazi. Tafadhali jaribu tena.",
     "cancel": "Ghairi",
-    "assistant": "Msaidizi wa AI"
+    "assistant": "Msaidizi wa AI",
+    "integrations": "Miunganisho"
   },
   "Header": {
     "dashboard": "Dashibodi",
@@ -395,13 +396,19 @@
       "manage": "Dhibiti nambari",
       "copyId": "Nakili ID",
       "copied": "Imenakiliwa.",
-      "usage": "Matumizi katika API"
+      "usage": "Matumizi katika API",
+      "manageChat": "Simamia gumzo la moja kwa moja"
     },
     "webChatCard": {
       "title": "Gumzo la tovuti",
       "subtitle": "Gumzo la moja kwa moja · fomu",
       "manage": "Fungua fomu",
-      "help": "Gumzo la tovuti hujengwa kutoka kwa fomu yenye wijeti ya gumzo la moja kwa moja. Liunde au lihariri chini ya Fomu."
+      "help": "Gumzo la tovuti hujengwa kutoka kwa fomu yenye wijeti ya gumzo la moja kwa moja. Liunde au lihariri chini ya Fomu.",
+      "setUp": "Weka gumzo la moja kwa moja",
+      "liveSubtitle": "Gumzo la moja kwa moja · {status}",
+      "active": "Linatumika",
+      "paused": "Limesitishwa",
+      "draft": "Rasimu"
     },
     "connectCard": {
       "title": "Unganisha {name}",
@@ -699,7 +706,8 @@
       "twilio": {
         "description": "Tuma na upokee SMS duniani kote kupitia Twilio."
       }
-    }
+    },
+    "notLiveNote": "Muunganisho huu umezimwa kwa sasa."
   },
   "CommandPalette": {
     "title": "Tafuta",

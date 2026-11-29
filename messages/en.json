@@ -61,7 +61,8 @@
     "workspaceCreateFailed": "Couldn't create the workspace. Please try again.",
     "workspaceSwitchFailed": "Couldn't switch workspace. Please try again.",
     "cancel": "Cancel",
-    "assistant": "AI assistant"
+    "assistant": "AI assistant",
+    "integrations": "Integrations"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -5926,13 +5927,19 @@
       "manage": "Manage number",
       "copyId": "Copy ID",
       "copied": "Copied.",
-      "usage": "Usage in API"
+      "usage": "Usage in API",
+      "manageChat": "Manage live chat"
     },
     "webChatCard": {
       "title": "Website Chat",
       "subtitle": "Live Chat · forms",
       "manage": "Open forms",
-      "help": "Website chat is built from a form with the live chat widget. Create or edit it under Forms."
+      "help": "Website chat is built from a form with the live chat widget. Create or edit it under Forms.",
+      "setUp": "Set up live chat",
+      "liveSubtitle": "Live chat · {status}",
+      "active": "Active",
+      "paused": "Paused",
+      "draft": "Draft"
     },
     "connectCard": {
       "title": "Connect {name}",
@@ -6230,7 +6237,8 @@
       "twilio": {
         "description": "Send and receive SMS worldwide via Twilio."
       }
-    }
+    },
+    "notLiveNote": "This integration is switched off for now."
   },
   "CommandPalette": {
     "title": "Search",

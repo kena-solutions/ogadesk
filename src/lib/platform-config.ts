@@ -29,6 +29,9 @@ export const META_KEYS = [
 ] as const
 export type MetaKey = (typeof META_KEYS)[number]
 
+/** Admin-console on/off switch for one integration (Platform settings → Integrations): `INTEGRATION_ENABLED_<ID>`. */
+export type IntegrationFlagKey = `INTEGRATION_ENABLED_${string}`
+
 export const PLATFORM_CONFIG_TTL_MS = 60_000
 
 type Raw = Record<string, { value: string | null; secret: string | null }>
@@ -64,14 +67,14 @@ async function load(db: SupabaseClient, now: number): Promise<Map<string, string
 }
 
 /** The console value for `key`, else the environment variable, else undefined. */
-export async function metaValue(key: MetaKey, db?: SupabaseClient, now: () => number = Date.now): Promise<string | undefined> {
+export async function metaValue(key: MetaKey | IntegrationFlagKey, db?: SupabaseClient, now: () => number = Date.now): Promise<string | undefined> {
   let fromConsole: string | undefined
   try {
     fromConsole = (await load(db ?? supabaseAdmin(), now())).get(key)
   } catch {
     /* no database client (e.g. not configured): environment only */
   }
-  return fromConsole || process.env[key] || undefined
+  return fromConsole || process.env[key] || undefined // (flags are only ever set in the console)
 }
 
 /** App secrets can be a comma-separated list (several Meta apps). */

@@ -23,6 +23,7 @@ import {
 } from '@/lib/integrations/manage'
 import { integrationError, readJson } from '@/lib/integrations/http'
 import { NON_AI_KINDS } from '@/lib/integrations/kinds'
+import { catalogIdForKind, integrationIsLive, liveMap } from '@/lib/integrations/live'
 
 export async function GET() {
   try {
@@ -49,7 +50,9 @@ export async function GET() {
     const [googleClientId, metaId, metaSecret, tiktokId, tiktokSecret] = await Promise.all(
       (['GOOGLE_OAUTH_CLIENT_ID', 'META_APP_ID', 'META_APP_SECRET', 'TIKTOK_APP_ID', 'TIKTOK_APP_SECRET'] as const).map((k) => metaValue(k, adminDb).catch(() => undefined)),
     )
+    const live = await liveMap(adminDb)
     return NextResponse.json({
+      live,
       platform: {
         google_calendar: !!googleClientId && !!process.env.ENCRYPTION_KEY,
         meta_ads: !!metaId && !!metaSecret && !!process.env.ENCRYPTION_KEY,
@@ -83,6 +86,8 @@ export async function POST(request: Request) {
     if (!parsed.success) return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 })
 
     const db = supabaseAdmin()
+    const catalogId = catalogIdForKind(parsed.data.kind)
+    if (catalogId && !(await integrationIsLive(catalogId, db))) return NextResponse.json({ error: 'This integration is not available.' }, { status: 403 })
     await assertCanAddIntegration(db, ctx.accountId)
     const prepared = await prepareCreate(parsed.data)
 

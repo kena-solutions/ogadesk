@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils'
 import { CATALOG, CATEGORIES, catalogItem, countsByCategory, type CatalogCategory, type CatalogItem } from '@/lib/integrations/catalog'
 import { BrandLogo, LogoTile } from './brand-logo'
 
-interface WhatsAppConnection {
+export interface WhatsAppConnection {
   id: string
   label: string | null
   verified_name: string | null
@@ -27,12 +27,22 @@ interface WhatsAppConnection {
   status: string | null
 }
 
+export interface Summary {
+  liveChats: { id: string; name: string; status: string }[]
+  apiKeys: number
+  webhooks: number
+}
+export const EMPTY_SUMMARY: Summary = { liveChats: [], apiKeys: 0, webhooks: 0 }
+
 export type ItemState = 'connected' | 'attention' | 'paused' | 'not_connected' | 'coming_soon' | 'none'
 
 /** Connection state of one catalog entry, from the workspace's integrations and WhatsApp numbers. */
-export function itemState(item: CatalogItem, integrations: Integration[], whatsapp: WhatsAppConnection[]): ItemState {
+export function itemState(item: CatalogItem, integrations: Integration[], whatsapp: WhatsAppConnection[], summary: Summary = EMPTY_SUMMARY): ItemState {
   if (item.status === 'coming_soon') return 'coming_soon'
   if (item.id === 'whatsapp') return whatsapp.length > 0 ? 'connected' : 'not_connected'
+  if (item.id === 'web_chat') return summary.liveChats.some((c) => c.status === 'active') ? 'connected' : 'not_connected'
+  if (item.id === 'webhooks') return summary.webhooks > 0 ? 'connected' : 'not_connected'
+  if (item.id === 'api_keys') return summary.apiKeys > 0 ? 'connected' : 'not_connected'
   if (!item.kind) return 'none'
   const rows = integrations.filter((i) => (i.kind as string) === item.kind)
   if (rows.length === 0) return 'not_connected'
@@ -88,18 +98,19 @@ function CatalogCard({ item, state }: { item: CatalogItem; state: ItemState }) {
   )
 }
 
-function ChannelAccountCard({ item, title, subtitle, id, manageHref }: { item: CatalogItem; title: string; subtitle: string; id?: string; manageHref: string }) {
+function ChannelAccountCard({ item, title, subtitle, id, manageHref, manageLabel }: { item: CatalogItem; title: string; subtitle: string; id?: string; manageHref: string; manageLabel?: string }) {
   const t = useTranslations('Integrations')
   return (
-    <div className="bg-card relative flex flex-col items-center gap-2 rounded-2xl border p-5 pt-8 text-center shadow-xs">
+    <div className="bg-card hover:border-primary/40 relative flex flex-col items-center gap-2 rounded-2xl border p-5 pt-8 text-center shadow-xs transition">
+      <Link href={manageHref} aria-label={title} className="absolute inset-0 rounded-2xl" />
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="absolute top-2 right-2" aria-label={title} />}>
+        <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="absolute top-2 right-2 z-10" aria-label={title} />}>
           <MoreVertical className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem render={<Link href={manageHref} />}>
             <Settings2 className="size-4" />
-            {t('channelMenu.manage')}
+            {manageLabel ?? t('channelMenu.manage')}
           </DropdownMenuItem>
           {id ? (
             <DropdownMenuItem
@@ -128,13 +139,20 @@ export function CatalogPage() {
   const [whatsapp, setWhatsapp] = useState<WhatsAppConnection[]>([])
   const [loading, setLoading] = useState(true)
   const [picker, setPicker] = useState(false)
+  const [summary, setSummary] = useState<Summary>(EMPTY_SUMMARY)
+  const [live, setLive] = useState<Record<string, boolean>>({})
 
   const load = useCallback(async () => {
-    const [ints, wa] = await Promise.allSettled([
-      api<{ integrations: Integration[] }>('/api/integrations'),
+    const [ints, wa, sum] = await Promise.allSettled([
+      api<{ integrations: Integration[]; live?: Record<string, boolean> }>('/api/integrations'),
       api<{ connections: WhatsAppConnection[] }>('/api/whatsapp/connections'),
+      api<Summary>('/api/integrations/summary'),
     ])
-    if (ints.status === 'fulfilled') setIntegrations(ints.value.integrations)
+    if (sum.status === 'fulfilled') setSummary(sum.value)
+    if (ints.status === 'fulfilled') {
+      setIntegrations(ints.value.integrations)
+      setLive(ints.value.live ?? {})
+    }
     if (wa.status === 'fulfilled') setWhatsapp(wa.value.connections)
     setLoading(false)
   }, [])
@@ -155,7 +173,8 @@ export function CatalogPage() {
   }, [tg])
 
   const { useCases } = useAuth()
-  const visible = useMemo(() => CATALOG.filter((i) => isFeatureEnabled(i.feature, useCases)), [useCases])
+  // `live` is the platform admin's switch per integration (console → Integrations); missing = shown.
+  const visible = useMemo(() => CATALOG.filter((i) => live[i.id] !== false && isFeatureEnabled(i.feature, useCases)), [useCases, live])
   const counts = useMemo(() => countsByCategory(visible), [visible])
   const items = tab === 'all' ? visible : visible.filter((i) => i.category === tab)
   const whatsappItem = catalogItem('whatsapp')!
@@ -204,7 +223,7 @@ export function CatalogPage() {
             <PlusCircle className="size-8" />
             {t('addAccount')}
           </button>
-          {whatsapp.map((w) => (
+          {(live.whatsapp === false ? [] : whatsapp).map((w) => (
             <ChannelAccountCard
               key={w.id}
               item={whatsappItem}
@@ -214,12 +233,26 @@ export function CatalogPage() {
               manageHref="/settings?tab=whatsapp"
             />
           ))}
-          <ChannelAccountCard item={webChatItem} title={t('webChatCard.title')} subtitle={t('webChatCard.subtitle')} manageHref="/forms" />
+          {live.web_chat === false ? null : summary.liveChats.length === 0 ? (
+            <ChannelAccountCard item={webChatItem} title={t('webChatCard.title')} subtitle={t('webChatCard.setUp')} manageHref="/forms" manageLabel={t('webChatCard.manage')} />
+          ) : (
+            summary.liveChats.map((c) => (
+              <ChannelAccountCard
+                key={c.id}
+                item={webChatItem}
+                id={c.id}
+                title={c.name}
+                subtitle={t('webChatCard.liveSubtitle', { status: t(`webChatCard.${c.status === 'active' ? 'active' : c.status === 'paused' ? 'paused' : 'draft'}`) })}
+                manageHref={`/forms/${c.id}`}
+                manageLabel={t('channelMenu.manageChat')}
+              />
+            ))
+          )}
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
-            <CatalogCard key={item.id} item={item} state={itemState(item, integrations, whatsapp)} />
+            <CatalogCard key={item.id} item={item} state={itemState(item, integrations, whatsapp, summary)} />
           ))}
         </div>
       )}
@@ -231,7 +264,7 @@ export function CatalogPage() {
             <DialogDescription>{t('addAccountBody')}</DialogDescription>
           </DialogHeader>
           <ul className="space-y-1">
-            {CATALOG.filter((i) => i.category === 'channels').map((item) => {
+            {visible.filter((i) => i.category === 'channels').map((item) => {
               const soon = item.status === 'coming_soon'
               const row = (
                 <>

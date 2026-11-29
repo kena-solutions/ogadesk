@@ -3,6 +3,7 @@
 // The token comes from Events Manager (Meta: dataset > Settings > Conversions API; TikTok: Events Manager > event set).
 // One feed per network per workspace; the token is write-only (kept when left empty on update).
 
+import { integrationIsLive } from '@/lib/integrations/live'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 
@@ -35,6 +36,7 @@ export async function POST(request: Request) {
     const kind = CONVERSION_KIND[network]
 
     const db = supabaseAdmin()
+    if (!(await integrationIsLive(network === 'meta' ? 'meta_conversion_leads' : 'tiktok_conversions', db))) return NextResponse.json({ error: 'This integration is not available.' }, { status: 403 })
     const { data: existing } = await db.from('integrations').select('id, config, secrets, secret_hints').eq('account_id', ctx.accountId).eq('kind', kind).maybeSingle()
     if (!existing && !access_token) return NextResponse.json({ error: 'Paste the access token from Events Manager.' }, { status: 400 })
 

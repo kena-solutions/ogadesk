@@ -154,7 +154,8 @@
     "workspaceCreateFailed": "Gagal membuat ruang kerja. Silakan coba lagi.",
     "workspaceSwitchFailed": "Gagal mengganti ruang kerja. Silakan coba lagi.",
     "cancel": "Batal",
-    "assistant": "Asisten AI"
+    "assistant": "Asisten AI",
+    "integrations": "Integrasi"
   },
   "Header": {
     "dashboard": "Dasbor",
@@ -395,13 +396,19 @@
       "manage": "Kelola nomor",
       "copyId": "Salin ID",
       "copied": "Disalin.",
-      "usage": "Penggunaan di API"
+      "usage": "Penggunaan di API",
+      "manageChat": "Kelola live chat"
     },
     "webChatCard": {
       "title": "Chat situs web",
       "subtitle": "Live chat · formulir",
       "manage": "Buka formulir",
-      "help": "Chat situs web dibuat dari formulir dengan widget live chat. Buat atau ubah di Formulir."
+      "help": "Chat situs web dibuat dari formulir dengan widget live chat. Buat atau ubah di Formulir.",
+      "setUp": "Siapkan live chat",
+      "liveSubtitle": "Live chat · {status}",
+      "active": "Aktif",
+      "paused": "Dijeda",
+      "draft": "Draf"
     },
     "connectCard": {
       "title": "Hubungkan {name}",
@@ -699,7 +706,8 @@
       "twilio": {
         "description": "Kirim dan terima SMS ke seluruh dunia lewat Twilio."
       }
-    }
+    },
+    "notLiveNote": "Integrasi ini sedang dinonaktifkan."
   },
   "CommandPalette": {
     "title": "Cari",
