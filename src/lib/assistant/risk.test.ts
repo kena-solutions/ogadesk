@@ -24,6 +24,15 @@ describe('classifyTool', () => {
   })
 })
 
+describe('AI agents that answer customers', () => {
+  it('turning auto-reply on needs approval; editing the prompt does not', () => {
+    expect(classifyTool('update_ai_agent', { id: 'a', auto_reply_enabled: true })).toBe('confirm')
+    expect(classifyTool('create_ai_agent', { name: 'Shop', auto_reply_enabled: true })).toBe('confirm')
+    expect(classifyTool('update_ai_agent', { id: 'a', system_prompt: 'Be kind' })).toBe('safe')
+    expect(classifyTool('create_ai_agent', { name: 'Shop' })).toBe('safe')
+  })
+})
+
 describe('describeCall / redactArgs', () => {
   it('describes a call in plain words with its label', () => {
     expect(describeCall('create_invitation', { email: 'a@b.co' })).toBe('Invite a teammate: a@b.co')

@@ -6088,7 +6088,13 @@
     "suggestDevKey": "Buat kunci API untuk aplikasi saya",
     "suggestDevWebhook": "Siapkan webhook untuk pesan baru",
     "mic": "Ucapkan permintaan Anda",
-    "micStop": "Berhenti mendengarkan"
+    "micStop": "Berhenti mendengarkan",
+    "statusLabel": "Yang terjadi",
+    "statusDone": "{count} selesai",
+    "statusWaiting": "{count} menunggu persetujuan Anda",
+    "statusFailed": "{count} gagal",
+    "statusVerified": "{count} terverifikasi",
+    "verifiedTick": "Terverifikasi"
   },
   "OauthConnect": {
     "errorTitle": "Tautan ini tidak dapat digunakan",

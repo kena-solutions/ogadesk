@@ -6088,7 +6088,13 @@
     "suggestDevKey": "Tengeneza ufunguo wa API kwa programu yangu",
     "suggestDevWebhook": "Weka webhook kwa ujumbe mpya",
     "mic": "Sema ombi lako",
-    "micStop": "Acha kusikiliza"
+    "micStop": "Acha kusikiliza",
+    "statusLabel": "Kilichotokea",
+    "statusDone": "{count} imekamilika",
+    "statusWaiting": "{count} inasubiri idhini yako",
+    "statusFailed": "{count} imeshindwa",
+    "statusVerified": "{count} imethibitishwa",
+    "verifiedTick": "Imethibitishwa"
   },
   "OauthConnect": {
     "errorTitle": "Kiungo hiki hakiwezi kutumika",

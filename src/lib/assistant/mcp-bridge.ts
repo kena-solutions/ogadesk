@@ -8,6 +8,7 @@ import type { Tool } from '@modelcontextprotocol/sdk/types.js'
 import { createWacrmMcpServer } from '@/lib/mcp/server'
 import type { ToolCall, ToolOutcome, ToolRuntime, ToolSpec } from '@/lib/ai/tools/types'
 import { classifyTool, describeCall } from './risk'
+import { verifyCall, type Reader, type Verification } from './verify'
 import { ALL_DOMAINS, CORE_TOOLS, domainOf, linkFor, type ToolDomain } from './tool-groups'
 
 export interface Connection {
@@ -45,7 +46,7 @@ const toSpec = (t: Tool): ToolSpec => ({
 
 export type AssistantEvent =
   | { type: 'tool_start'; name: string; label: string }
-  | { type: 'tool_result'; name: string; label: string; ok: boolean; summary: string; link: string | null }
+  | { type: 'tool_result'; name: string; label: string; ok: boolean; summary: string; link: string | null; verified: boolean | null }
   | { type: 'approval'; id: string; tool: string; summary: string }
 
 export interface RuntimeHooks {
@@ -57,6 +58,16 @@ export interface RuntimeHooks {
 }
 
 const FIND_TOOLS = 'find_tools'
+
+/** Read-back through the same connection, so the check sees exactly what the person's role sees. */
+export const readerFor = (conn: Connection): Reader => async (tool, args) => {
+  const r = await conn.call(tool, args)
+  return { isError: r.isError, json: r.json }
+}
+
+/** What the model is told about the check (it must report this, not assume). */
+export const verificationNote = (v: Verification | null): string =>
+  !v ? '' : v.ok ? `\nVerified by reading it back: ${v.note}.` : `\nVERIFICATION FAILED: ${v.note}. The change did not take effect as asked. Tell the person plainly and try to fix it; do not say it worked.`
 
 /** The tool runtime for one turn: core tools + the domains the message points at, plus find_tools to load more. */
 export function createRuntime(conn: Connection, domains: Set<ToolDomain>, hooks: RuntimeHooks): ToolRuntime {
@@ -96,13 +107,15 @@ export function createRuntime(conn: Connection, domains: Set<ToolDomain>, hooks:
     const isRead = /^(list|get|search|whoami|validate|check|filter|export)/.test(call.name)
     try {
       const r = await conn.call(call.name, call.arguments)
+      // After a change, read it back: "done" is what the workspace confirms.
+      const v = !isRead && !r.isError ? await verifyCall(call.name, call.arguments, r.json, readerFor(conn)) : null
       if (!isRead) await hooks.audit(call.name, call.arguments, !r.isError, r.isError ? r.text.slice(0, 300) : null)
-      hooks.emit({ type: 'tool_result', name: call.name, label, ok: !r.isError, summary: r.isError ? r.text.slice(0, 300) : '', link: r.isError ? null : linkFor(call.name, r.json) })
-      return { content: r.text, isError: r.isError }
+      hooks.emit({ type: 'tool_result', name: call.name, label, ok: !r.isError && v?.ok !== false, summary: r.isError ? r.text.slice(0, 300) : v && !v.ok ? v.note : '', link: r.isError ? null : linkFor(call.name, r.json), verified: v ? v.ok : null })
+      return { content: r.text + verificationNote(v), isError: r.isError }
     } catch (e) {
       const msg = e instanceof Error ? e.message : 'failed'
       if (!isRead) await hooks.audit(call.name, call.arguments, false, msg.slice(0, 300))
-      hooks.emit({ type: 'tool_result', name: call.name, label, ok: false, summary: msg.slice(0, 300), link: null })
+      hooks.emit({ type: 'tool_result', name: call.name, label, ok: false, summary: msg.slice(0, 300), link: null, verified: null })
       return { content: `The tool failed: ${msg}`, isError: true }
     }
   }
@@ -117,5 +130,6 @@ export async function runApproved(conn: Connection, tool: string, args: Record<s
   const props = (spec.inputSchema as { properties?: Record<string, unknown> }).properties ?? {}
   const withConfirm = 'confirm' in props ? { ...args, confirm: true } : args
   const r = await conn.call(tool, withConfirm)
-  return { ...r, link: r.isError ? null : linkFor(tool, r.json) }
+  const verification = r.isError ? null : await verifyCall(tool, args, r.json, readerFor(conn))
+  return { ...r, link: r.isError ? null : linkFor(tool, r.json), verification }
 }

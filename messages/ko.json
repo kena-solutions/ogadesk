@@ -6088,7 +6088,13 @@
     "suggestDevKey": "내 앱용 API 키 만들기",
     "suggestDevWebhook": "새 메시지용 웹훅 설정하기",
     "mic": "음성으로 말하기",
-    "micStop": "듣기 중지"
+    "micStop": "듣기 중지",
+    "statusLabel": "진행 상황",
+    "statusDone": "{count}개 완료",
+    "statusWaiting": "{count}개 승인 대기 중",
+    "statusFailed": "{count}개 실패",
+    "statusVerified": "{count}개 확인됨",
+    "verifiedTick": "확인됨"
   },
   "OauthConnect": {
     "errorTitle": "이 링크는 사용할 수 없습니다",

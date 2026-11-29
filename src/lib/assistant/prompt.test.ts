@@ -60,3 +60,22 @@ describe('use-case tailoring', () => {
     expect(pickUseCases(null)).toEqual([])
   })
 })
+
+describe('never claim an action it did not take', () => {
+  it('tells the model that nothing happens unless it calls a tool, and not to write status lines', () => {
+    const p = buildAssistantPrompt(empty, ws)
+    expect(p).toContain('Nothing happens unless you call a tool')
+    expect(p).toContain('THIS turn')
+    expect(p).toContain('(waiting for approval ...)')
+    expect(p).toContain('shows them an Approve/Cancel card by itself')
+  })
+
+  it('lists what already happened as facts, last twelve only, and omits the block when empty', () => {
+    const many = Array.from({ length: 15 }, (_, i) => `Done: step ${i}`)
+    const p = buildAssistantPrompt(empty, { ...ws, happened: many })
+    expect(p).toContain('What already happened earlier in this chat')
+    expect(p).toContain('- Done: step 14')
+    expect(p).not.toContain('- Done: step 2\n')
+    expect(buildAssistantPrompt(empty, ws)).not.toContain('What already happened')
+  })
+})

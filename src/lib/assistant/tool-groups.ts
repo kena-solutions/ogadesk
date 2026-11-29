@@ -44,11 +44,41 @@ const PAGE_DOMAIN: Array<[RegExp, ToolDomain]> = [
   [/^\/broadcasts/, 'broadcasts'], [/^\/inbox/, 'inbox'], [/^\/contacts/, 'contacts'], [/^\/settings/, 'workspace'],
 ]
 
-/** Domains to load for this turn from the message and the current page. Falls back to the common ones. */
-export function domainsFor(message: string, pathname?: string | null): Set<ToolDomain> {
+/** What was said and done recently in the chat, so a short follow-up ("publish", "1", "do it now") keeps its context. */
+export interface Recent {
+  /** The person's last few messages, oldest first. */
+  texts: string[]
+  /** Names of the tools already used in this chat. */
+  toolNames: string[]
+}
+
+/** Words that imply an area without naming it. */
+const IMPLIED: Array<[RegExp, ToolDomain[]]> = [
+  [/\b(publish|go live|live|activate|pause|unpublish)\b/i, ['forms', 'flows', 'automations']],
+]
+
+/** A reply that only points back at what was just discussed ("1", "yes", "do it now", "publish it"). */
+export function isFollowUp(message: string): boolean {
+  const words = message.trim().split(/\s+/).filter(Boolean)
+  return words.length > 0 && words.length <= 4
+}
+
+function matched(text: string): Set<ToolDomain> {
   const out = new Set<ToolDomain>()
-  for (const [re, d] of KEYWORDS) if (re.test(message)) out.add(d)
+  for (const [re, d] of KEYWORDS) if (re.test(text)) out.add(d)
+  for (const [re, ds] of IMPLIED) if (re.test(text)) ds.forEach((d) => out.add(d))
+  return out
+}
+
+/**
+ * Domains to load for this turn: what the message and the page point at, plus the areas already in play in this chat
+ * (tools used so far; and, for a short follow-up, what the last few messages were about). Falls back to the common ones.
+ */
+export function domainsFor(message: string, pathname?: string | null, recent?: Recent): Set<ToolDomain> {
+  const out = matched(message)
   if (pathname) for (const [re, d] of PAGE_DOMAIN) if (re.test(pathname)) out.add(d)
+  for (const name of recent?.toolNames ?? []) { const d = domainOf(name); if (d) out.add(d) }
+  if (recent && isFollowUp(message)) for (const text of recent.texts.slice(-3)) matched(text).forEach((d) => out.add(d))
   if (out.size === 0) { out.add('contacts'); out.add('inbox') }
   return out
 }

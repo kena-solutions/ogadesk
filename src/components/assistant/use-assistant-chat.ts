@@ -10,8 +10,8 @@ import type { ServerEvent } from '@/lib/assistant/chat'
 
 export type UiPart =
   | { type: 'text'; text: string; live?: boolean }
-  | { type: 'tool'; name: string; label: string; state: 'running' | 'done' | 'failed'; summary: string; link: string | null }
-  | { type: 'approval'; id: string; tool: string; summary: string; state: 'pending' | 'running' | 'done' | 'failed' | 'cancelled'; message?: string; link?: string | null }
+  | { type: 'tool'; name: string; label: string; state: 'running' | 'done' | 'failed'; summary: string; link: string | null; verified?: boolean | null }
+  | { type: 'approval'; id: string; tool: string; summary: string; state: 'pending' | 'running' | 'done' | 'failed' | 'cancelled'; message?: string; link?: string | null; verified?: boolean | null }
   | { type: 'notice'; kind: string; message: string }
 
 export interface UiMessage { id: string; role: 'user' | 'assistant'; parts: UiPart[] }
@@ -22,16 +22,16 @@ const uid = () => Math.random().toString(36).slice(2)
 
 type StoredPart = { type: string; [k: string]: unknown }
 
-function fromStored(parts: StoredPart[], approvals: Map<string, { status: string; summary: string; result: { text?: string } | null }>): UiPart[] {
+function fromStored(parts: StoredPart[], approvals: Map<string, { status: string; summary: string; result: { text?: string; verified?: boolean | null; note?: string } | null }>): UiPart[] {
   const out: UiPart[] = []
   for (const p of parts ?? []) {
     if (p.type === 'text') out.push({ type: 'text', text: String(p.text ?? '') })
-    else if (p.type === 'tool') out.push({ type: 'tool', name: String(p.name), label: String(p.label ?? p.name), state: p.ok ? 'done' : 'failed', summary: String(p.summary ?? ''), link: (p.link as string | null) ?? null })
+    else if (p.type === 'tool') out.push({ type: 'tool', name: String(p.name), label: String(p.label ?? p.name), state: p.ok ? 'done' : 'failed', summary: String(p.summary ?? ''), link: (p.link as string | null) ?? null, verified: (p.verified as boolean | null | undefined) ?? null })
     else if (p.type === 'notice') out.push({ type: 'notice', kind: String(p.kind), message: String(p.message ?? '') })
     else if (p.type === 'approval') {
       const a = approvals.get(String(p.id))
       const state = !a || a.status === 'pending' ? 'pending' : a.status === 'approved' ? 'done' : a.status === 'rejected' ? 'cancelled' : 'failed'
-      out.push({ type: 'approval', id: String(p.id), tool: String(p.tool), summary: String(p.summary ?? a?.summary ?? ''), state, message: state === 'failed' ? a?.result?.text : undefined })
+      out.push({ type: 'approval', id: String(p.id), tool: String(p.tool), summary: String(p.summary ?? a?.summary ?? ''), state, message: state === 'failed' ? (a?.result?.verified === false ? a.result.note : a?.result?.text) : undefined, verified: a?.result?.verified ?? null })
     }
   }
   return out
@@ -47,6 +47,10 @@ export function useAssistantChat(opts: { pathname: string; locale: string }) {
   const abort = useRef<AbortController | null>(null)
   const convRef = useRef<string | null>(null)
   convRef.current = conversationId
+  const messagesRef = useRef<UiMessage[]>([])
+  messagesRef.current = messages
+  const busyRef = useRef(false)
+  busyRef.current = busy
 
   const refreshChats = useCallback(async () => {
     const { data } = await createClient().from('assistant_conversations').select('id, title, updated_at').order('updated_at', { ascending: false }).limit(40)
@@ -77,7 +81,7 @@ export function useAssistantChat(opts: { pathname: string; locale: string }) {
       case 'tool_result': patchLast((p) => {
         const idx = [...p].reverse().findIndex((x) => x.type === 'tool' && x.name === e.name && x.state === 'running')
         const at = idx === -1 ? -1 : p.length - 1 - idx
-        const done: UiPart = { type: 'tool', name: e.name, label: e.label, state: e.ok ? 'done' : 'failed', summary: e.summary, link: e.link }
+        const done: UiPart = { type: 'tool', name: e.name, label: e.label, state: e.ok ? 'done' : 'failed', summary: e.summary, link: e.link, verified: e.verified }
         return at === -1 ? [...p, done] : p.map((x, i) => (i === at ? done : x))
       }); break
       case 'approval': patchLast((p) => [...p, { type: 'approval', id: e.id, tool: e.tool, summary: e.summary, state: 'pending' }]); break
@@ -89,21 +93,24 @@ export function useAssistantChat(opts: { pathname: string; locale: string }) {
       // The finished reply replaces whatever was streamed (or is added whole when the provider did not stream).
       case 'text': patchLast((p) => [...p.filter((x) => !(x.type === 'text' && x.live)), { type: 'text', text: e.text }]); break
       case 'notice': patchLast((p) => [...p, { type: 'notice', kind: e.kind, message: e.message }]); break
-      case 'done': setBusy(false); void refreshCredits(); void refreshChats(); break
+      case 'done':
+        setBusy(false); void refreshCredits(); void refreshChats()
+        // A follow-up that had nothing to say leaves an empty placeholder: remove it.
+        setMessages((m) => (m.length && m[m.length - 1].role === 'assistant' && m[m.length - 1].parts.length === 0 ? m.slice(0, -1) : m))
+        break
     }
   }, [refreshChats, refreshCredits])
 
-  const send = useCallback(async (text: string) => {
-    const value = text.trim()
-    if (!value || busy) return
+  /** One turn: `text` is what the person typed; a continuation has none (the app reports what an approval did and carries on). */
+  const run = useCallback(async (text: string | null) => {
     setBusy(true)
-    setMessages((m) => [...m, { id: uid(), role: 'user', parts: [{ type: 'text', text: value }] }, { id: uid(), role: 'assistant', parts: [] }])
+    setMessages((m) => [...m, ...(text ? [{ id: uid(), role: 'user' as const, parts: [{ type: 'text' as const, text }] }] : []), { id: uid(), role: 'assistant', parts: [] }])
     const ctl = new AbortController()
     abort.current = ctl
     try {
       const res = await fetch('/api/assistant/chat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
-        body: JSON.stringify({ text: value, conversation_id: convRef.current, pathname: opts.pathname, locale: opts.locale }),
+        body: JSON.stringify({ ...(text ? { text } : { continuation: true }), conversation_id: convRef.current, pathname: opts.pathname, locale: opts.locale }),
       })
       if (!res.ok || !res.body) {
         const err = (await res.json().catch(() => null)) as { error?: string } | null
@@ -130,19 +137,31 @@ export function useAssistantChat(opts: { pathname: string; locale: string }) {
     } finally {
       setBusy(false)
     }
-  }, [busy, onEvent, opts.pathname, opts.locale])
+  }, [onEvent, opts.pathname, opts.locale])
+
+  const send = useCallback(async (text: string) => {
+    const value = text.trim()
+    if (!value || busyRef.current) return
+    await run(value)
+  }, [run])
 
   const decide = useCallback(async (id: string, approve: boolean) => {
-    const setState = (state: 'running' | 'done' | 'failed' | 'cancelled', message?: string, link?: string | null) =>
-      setMessages((ms) => ms.map((m) => ({ ...m, parts: m.parts.map((p) => (p.type === 'approval' && p.id === id ? { ...p, state, message, link } : p)) })))
+    const setState = (state: 'running' | 'done' | 'failed' | 'cancelled', message?: string, link?: string | null, verified?: boolean | null) => {
+      setMessages((ms) => ms.map((m) => ({ ...m, parts: m.parts.map((p) => (p.type === 'approval' && p.id === id ? { ...p, state, message, link, verified } : p)) })))
+      messagesRef.current = messagesRef.current.map((m) => ({ ...m, parts: m.parts.map((p) => (p.type === 'approval' && p.id === id ? { ...p, state } : p)) }))
+    }
     setState('running')
     try {
       const res = await fetch('/api/assistant/approve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, approve }) })
-      const r = (await res.json().catch(() => null)) as { ok?: boolean; message?: string; link?: string | null } | null
+      const r = (await res.json().catch(() => null)) as { ok?: boolean; message?: string; link?: string | null; verified?: boolean | null } | null
       if (!approve && r?.ok) setState('cancelled')
-      else setState(r?.ok ? 'done' : 'failed', r?.message, r?.link)
+      else setState(r?.ok ? 'done' : 'failed', r?.message, r?.link, r?.verified)
     } catch { setState('failed') }
-  }, [])
+    // Once nothing is left waiting, the assistant reports the outcome and carries on with the task by itself:
+    // the person never has to ask "are you done?".
+    const stillWaiting = messagesRef.current.some((m) => m.parts.some((p) => p.type === 'approval' && (p.state === 'pending' || p.state === 'running')))
+    if (!stillWaiting && !busyRef.current) await run(null)
+  }, [run])
 
   const reset = useCallback(() => { abort.current?.abort(); setMessages([]); setConversationId(null); setBusy(false); setLoadError(false) }, [])
 
@@ -151,12 +170,18 @@ export function useAssistantChat(opts: { pathname: string; locale: string }) {
     const db = createClient()
     const [msgs, apps] = await Promise.all([
       db.from('assistant_messages').select('id, role, parts, created_at').eq('conversation_id', id).order('created_at', { ascending: true }),
-      db.from('assistant_approvals').select('id, status, summary, result').eq('conversation_id', id),
+      db.from('assistant_approvals').select('id, tool, status, summary, result').eq('conversation_id', id),
     ])
     if (msgs.error) { setLoadError(true); return }
-    const approvals = new Map(((apps.data ?? []) as Array<{ id: string; status: string; summary: string; result: { text?: string } | null }>).map((a) => [a.id, a]))
+    const approvalRows = (apps.data ?? []) as Array<{ id: string; tool: string; status: string; summary: string; result: { text?: string } | null }>
+    const approvals = new Map(approvalRows.map((a) => [a.id, a]))
+    const loaded: UiMessage[] = ((msgs.data ?? []) as Array<{ id: string; role: 'user' | 'assistant'; parts: StoredPart[] }>).map((m) => ({ id: m.id, role: m.role, parts: fromStored(m.parts, approvals) }))
+    // An approval still waiting must never be hidden: if no message carries its card (e.g. the reply was cut off), show it last.
+    const shown = new Set(loaded.flatMap((m) => m.parts.flatMap((p) => (p.type === 'approval' ? [p.id] : []))))
+    const orphans = approvalRows.filter((a) => a.status === 'pending' && !shown.has(a.id))
+    if (orphans.length) loaded.push({ id: 'pending-approvals', role: 'assistant', parts: orphans.map((a) => ({ type: 'approval' as const, id: a.id, tool: a.tool, summary: a.summary, state: 'pending' as const })) })
     setConversationId(id)
-    setMessages(((msgs.data ?? []) as Array<{ id: string; role: 'user' | 'assistant'; parts: StoredPart[] }>).map((m) => ({ id: m.id, role: m.role, parts: fromStored(m.parts, approvals) })))
+    setMessages(loaded)
   }, [])
 
   const removeChat = useCallback(async (id: string) => {

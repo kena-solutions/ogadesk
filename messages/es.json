@@ -6088,7 +6088,13 @@
     "suggestDevKey": "Crear una clave de API para mi app",
     "suggestDevWebhook": "Configurar un webhook para mensajes nuevos",
     "mic": "Dicta tu petición",
-    "micStop": "Dejar de escuchar"
+    "micStop": "Dejar de escuchar",
+    "statusLabel": "Qué pasó",
+    "statusDone": "{count} hecho(s)",
+    "statusWaiting": "{count} esperando tu aprobación",
+    "statusFailed": "{count} fallido(s)",
+    "statusVerified": "{count} verificado(s)",
+    "verifiedTick": "Verificado"
   },
   "OauthConnect": {
     "errorTitle": "Este enlace no se puede usar",

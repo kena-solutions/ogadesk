@@ -6088,7 +6088,13 @@
     "suggestDevKey": "Créer une clé API pour mon application",
     "suggestDevWebhook": "Configurer un webhook pour les nouveaux messages",
     "mic": "Dicter votre demande",
-    "micStop": "Arrêter l’écoute"
+    "micStop": "Arrêter l’écoute",
+    "statusLabel": "Ce qui s’est passé",
+    "statusDone": "{count} terminé(s)",
+    "statusWaiting": "{count} en attente de votre accord",
+    "statusFailed": "{count} échoué(s)",
+    "statusVerified": "{count} vérifié(s)",
+    "verifiedTick": "Vérifié"
   },
   "OauthConnect": {
     "errorTitle": "Ce lien ne peut pas être utilisé",

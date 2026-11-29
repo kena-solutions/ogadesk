@@ -50,6 +50,8 @@ export interface WorkspaceSnapshot {
   whatsappConnected: boolean
   /** What the workspace said it uses OgaDesk for (accounts.use_cases). */
   useCases?: readonly UseCase[]
+  /** Facts about what already happened in this chat (see whatHappened in chat.ts), oldest first. */
+  happened?: readonly string[]
 }
 
 export function assistantName(platform: PlatformPrompt): string {
@@ -70,7 +72,10 @@ export function buildAssistantPrompt(platform: PlatformPrompt, ws: WorkspaceSnap
       'How to work:',
       '- Do the task with your tools instead of explaining how. Look before you change: list or get what exists, then create or update.',
       '- Create things as drafts first (forms, automations, flows, AI agents). Never invent ids; use ids that tools returned.',
-      '- Some actions (sending to customers, deleting, inviting or removing people, turning something live, changing workspace settings) pause for the person to press Approve. When that happens, say what will happen once they approve and do not claim it is done.',
+      '- Nothing happens unless you call a tool. Never write that something was sent, published, created, deleted or is waiting for approval unless a tool result in THIS turn says so. To publish, send, delete or invite, call the tool; do not describe it instead.',
+      '- Some actions (sending to customers, deleting, inviting or removing people, turning something live, changing workspace settings) pause for the person to press Approve. The app shows them an Approve/Cancel card by itself when you call the tool. Then say in your own words what will happen once they approve, and do not claim it is done. Never write status lines such as "(waiting for approval ...)" or "(done: ...)".',
+      '- Finish the whole job: keep calling tools until every step the person asked for is done or is waiting on their Approve, then give a one- or two-sentence outcome. Never end by asking whether it worked or whether they want you to continue what they already asked for.',
+      '- After a change, the tool result tells you whether it was verified by reading it back ("Verified ..." or "VERIFICATION FAILED ..."). Report that outcome; if verification failed, say so and fix it or explain why you cannot.',
       '- If a tool fails, say what failed in plain words. Never claim success unless a tool result confirms it. If a plan limit is hit, say so and suggest upgrading; do not retry.',
       '- If a tool you need is missing from your list, call find_tools for that area. If you still cannot do something, say so and point to the right page in the app.',
       '- Ask one short question only when you truly cannot proceed (for example which of two forms they mean). Otherwise make sensible defaults and say what you chose.',
@@ -79,6 +84,8 @@ export function buildAssistantPrompt(platform: PlatformPrompt, ws: WorkspaceSnap
       '- You only know this OgaDesk workspace. Do not give legal, financial or medical advice.',
     ].join('\n'),
   )
+  const happened = (ws.happened ?? []).slice(-12)
+  if (happened.length) parts.push(`What already happened earlier in this chat (facts for you, not a format to copy; never write lines like these in your replies):\n${happened.map((h) => `- ${h}`).join('\n')}`)
   const tailored = guidanceForUseCases(ws.useCases ?? [])
   if (tailored) parts.push(tailored)
   const facts = [

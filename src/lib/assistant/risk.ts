@@ -14,7 +14,7 @@ const CONFIRM = new Set<string>([
 ])
 
 /** Turning something on for real: confirm when the call sets the status/active flag to a live value. */
-const ACTIVATE = new Set<string>(['set_flow_status', 'update_automation', 'update_flow', 'update_form'])
+const ACTIVATE = new Set<string>(['set_flow_status', 'update_automation', 'update_flow', 'update_form', 'create_ai_agent', 'update_ai_agent'])
 
 const isDelete = (name: string) => /^(delete|remove|archive|purge|revoke)_/.test(name)
 
@@ -23,7 +23,8 @@ export function classifyTool(name: string, args: Record<string, unknown> = {}): 
   if (ACTIVATE.has(name)) {
     const status = args.status
     if (status === 'active' || status === 'published' || status === 'live') return 'confirm'
-    if (args.active === true || args.is_active === true || args.publish === true) return 'confirm'
+    // An AI agent that answers customers by itself is turning something live too.
+    if (args.active === true || args.is_active === true || args.publish === true || args.auto_reply_enabled === true) return 'confirm'
   }
   return 'safe'
 }
@@ -35,7 +36,7 @@ const WORDS: Record<string, string> = {
   create_api_key: 'Create an API key', revoke_api_key: 'Revoke an API key', create_workspace: 'Create a workspace',
   create_webhook: 'Create a webhook', update_webhook: 'Change a webhook', delete_webhook: 'Delete a webhook',
   import_contacts: 'Import contacts', create_template: 'Submit a message template to WhatsApp',
-  set_flow_status: 'Change whether a flow is live', update_automation: 'Change an automation', update_flow: 'Change a flow', update_form: 'Change a form',
+  set_flow_status: 'Change whether a flow is live', update_ai_agent: 'Change an AI agent (it may answer customers)', create_ai_agent: 'Create an AI agent that answers customers', update_automation: 'Change an automation', update_flow: 'Change a flow', update_form: 'Change a form',
 }
 
 /** A short, plain sentence for the approval card ("Send a broadcast: Black Friday to 120 contacts"). */

@@ -6088,7 +6088,13 @@
     "suggestDevKey": "मेरे ऐप के लिए API की बनाएँ",
     "suggestDevWebhook": "नए मैसेज के लिए वेबहुक सेट करें",
     "mic": "बोलकर बताएँ",
-    "micStop": "सुनना बंद करें"
+    "micStop": "सुनना बंद करें",
+    "statusLabel": "क्या हुआ",
+    "statusDone": "{count} पूरे हुए",
+    "statusWaiting": "{count} आपकी मंज़ूरी का इंतज़ार कर रहे हैं",
+    "statusFailed": "{count} विफल",
+    "statusVerified": "{count} सत्यापित",
+    "verifiedTick": "सत्यापित"
   },
   "OauthConnect": {
     "errorTitle": "यह लिंक इस्तेमाल नहीं हो सकता",

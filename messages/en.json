@@ -5848,6 +5848,262 @@
       "invalidPhone": "Enter the number with + and country code, e.g. +2348012345678."
     }
   },
+  "Integrations": {
+    "title": "Integrations",
+    "description": "Connect your workspace to your stack and automate across tools.",
+    "request": "Request integration",
+    "back": "Back to integrations",
+    "adminOnly": "Only admins can manage integrations.",
+    "tabs": {
+      "channels": "Channels",
+      "all": "All",
+      "ai": "A.I.",
+      "productivity": "Productivity",
+      "developer": "Developer",
+      "sales_crm": "Sales & CRM",
+      "advertising": "Advertising",
+      "commerce": "Commerce",
+      "payments": "Payments",
+      "sms": "SMS"
+    },
+    "categoryLabel": {
+      "channels": "Channel",
+      "ai": "A.I.",
+      "productivity": "Productivity",
+      "developer": "Developer",
+      "sales_crm": "Sales & CRM",
+      "advertising": "Advertising",
+      "commerce": "E-commerce",
+      "payments": "Payments",
+      "sms": "SMS"
+    },
+    "status": {
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "comingSoon": "Coming soon",
+      "attention": "Needs attention",
+      "paused": "Paused"
+    },
+    "connectedCount": "{count} connected",
+    "connect": "Connect",
+    "manage": "Manage",
+    "open": "Open",
+    "comingSoonNote": "This integration is on our roadmap. Use Request integration to tell us you want it first.",
+    "addAccount": "Add account",
+    "addAccountTitle": "Add a channel",
+    "addAccountBody": "Choose what to connect.",
+    "channelHelp": {
+      "whatsapp": "Connect a business number",
+      "web_chat": "Add live chat to your website",
+      "facebook_page": "Connect a new Facebook page",
+      "instagram": "Connect a business Instagram account",
+      "telegram": "Connect a bot to chat and automate on Telegram"
+    },
+    "whatsappConnected": "WhatsApp · {phone}",
+    "channelMenu": {
+      "manage": "Manage number",
+      "copyId": "Copy ID",
+      "copied": "Copied.",
+      "usage": "Usage in API"
+    },
+    "webChatCard": {
+      "title": "Website Chat",
+      "subtitle": "Live Chat · forms",
+      "manage": "Open forms",
+      "help": "Website chat is built from a form with the live chat widget. Create or edit it under Forms."
+    },
+    "connectCard": {
+      "title": "Connect {name}",
+      "signIn": "Sign in with Google",
+      "connectNow": "Connect {name}",
+      "addAnother": "Add another",
+      "openSettings": "Open settings"
+    },
+    "googleNotConfigured": "Google sign-in is not set up on this platform yet. A platform admin must add the Google OAuth client ID and secret (Console → Platform settings → Integrations) before workspaces can connect Google Calendar.",
+    "connection": {
+      "title": "Connection status",
+      "state": "State",
+      "lastSync": "Last activity",
+      "never": "Never",
+      "events": "AI calls (24h)",
+      "quota": "Plan usage",
+      "unlimited": "Unlimited"
+    },
+    "log": {
+      "title": "Recent delivery log",
+      "empty": "No recent activity yet."
+    },
+    "guide": {
+      "title": "Setup guide"
+    },
+    "catalog": {
+      "whatsapp": {
+        "description": "Connect a WhatsApp Business number to chat with customers, send templates and run broadcasts.",
+        "steps": {
+          "1": "Open Manage number and choose Connect with Meta.",
+          "2": "Sign in with the Facebook profile that manages your WhatsApp Business account and pick the number.",
+          "3": "Send yourself a message to confirm it lands in the Inbox."
+        }
+      },
+      "web_chat": {
+        "description": "Add a live chat widget to your website and answer visitors from the Inbox.",
+        "steps": {
+          "1": "Open Forms and create a form from the Live chat template.",
+          "2": "Copy the embed snippet into your website.",
+          "3": "Visitors who write to you show up in the Inbox as Website Chat."
+        }
+      },
+      "facebook_page": {
+        "description": "Answer Facebook Page messages from the same Inbox."
+      },
+      "instagram": {
+        "description": "Answer Instagram DMs from the same Inbox."
+      },
+      "telegram": {
+        "description": "Connect a Telegram bot to chat and automate on Telegram."
+      },
+      "claude": {
+        "description": "Anthropic Claude powers AI replies, web search and function calling."
+      },
+      "openai": {
+        "description": "Power smart replies, file search, web search and function calling."
+      },
+      "gemini": {
+        "description": "Gemini powers AI replies with Google Search grounding and file search."
+      },
+      "deepseek": {
+        "description": "DeepSeek powers cost-efficient AI replies and function calling."
+      },
+      "google_calendar": {
+        "description": "Let the AI check free times and book meetings, and add a Book now action in the Inbox.",
+        "steps": {
+          "1": "Click Sign in with Google and allow calendar access.",
+          "2": "Set your working days, hours and appointment length.",
+          "3": "In an AI agent, allow the Google Calendar tools so it can check times and book."
+        }
+      },
+      "google_sheets": {
+        "description": "Sync new contacts and conversions to a spreadsheet."
+      },
+      "slack": {
+        "description": "Get notified in Slack when key events happen."
+      },
+      "zoom": {
+        "description": "Auto-create Zoom meetings with join links for bookings."
+      },
+      "mcp": {
+        "description": "Connect any MCP server. We list its tools so the AI can use them while it replies.",
+        "steps": {
+          "1": "Add the server URL and, if needed, an access token.",
+          "2": "We list its tools. Choose which ones the AI may use.",
+          "3": "Mark a tool as an action to require a teammate's approval."
+        }
+      },
+      "http": {
+        "description": "Describe calls to your own API: check an order, add a lead, book a slot.",
+        "steps": {
+          "1": "Connect and add any headers or API keys (stored encrypted).",
+          "2": "Add an action for each endpoint the AI may call.",
+          "3": "Use Test to try it before turning it on."
+        }
+      },
+      "webhooks": {
+        "description": "Send events like new messages and form submissions to your own URL."
+      },
+      "api_keys": {
+        "description": "Create API keys and connect Claude, ChatGPT or Cursor to your workspace."
+      },
+      "hubspot": {
+        "description": "Sync contacts and deals with HubSpot."
+      },
+      "zapier": {
+        "description": "Trigger Zaps from OgaDesk events and connect thousands of apps."
+      },
+      "meta_ads": {
+        "description": "Connect your ad account to see spend and cost per conversation beside your ad-referred chats.",
+        "steps": {
+          "1": "Click Connect Meta Ads, sign in with the Facebook profile that manages the ad account, and tick the ad accounts to share.",
+          "2": "If several ad accounts were shared, choose the one whose spend this workspace reports on.",
+          "3": "Open Reports → Ads to see spend beside your ad-referred conversations. The first sync runs within the hour."
+        }
+      },
+      "meta_conversion_leads": {
+        "description": "Tell Meta how each Facebook lead turned out, so your lead ads find people more likely to become customers.",
+        "steps": {
+          "1": "Connect your Meta ad account and pick the dataset (pixel) for your lead ads.",
+          "2": "Choose which pipeline stage means qualified and which means won.",
+          "3": "When a lead reaches that stage we send the result back to Meta automatically."
+        }
+      },
+      "tiktok_ads": {
+        "description": "Connect your TikTok ad account to see spend and cost per conversation beside your ad-referred chats.",
+        "steps": {
+          "1": "Click Connect TikTok Ads and sign in with the TikTok for Business account that owns the ads.",
+          "2": "Choose the advertiser account to report on.",
+          "3": "Open Reports → Ads to see TikTok spend beside your conversations."
+        }
+      },
+      "tiktok_conversions": {
+        "description": "Send lead outcomes back to TikTok so your ads reach people more likely to buy.",
+        "steps": {
+          "1": "Connect TikTok Ads and pick the pixel or event source.",
+          "2": "Choose which pipeline stage means qualified and which means won.",
+          "3": "We send each outcome to TikTok as it happens."
+        }
+      },
+      "google_ads": {
+        "description": "Connect Google Ads to see spend and cost per conversation beside your ad-referred chats.",
+        "steps": {
+          "1": "Click Connect Google Ads and sign in with the Google account that has access to the ads account.",
+          "2": "Choose the customer account to report on.",
+          "3": "Open Reports → Ads to see Google spend beside your conversations."
+        }
+      },
+      "google_conversions": {
+        "description": "Send lead outcomes back to Google Ads as offline conversions so bidding learns what a real customer looks like.",
+        "steps": {
+          "1": "Connect Google Ads and choose the conversion action to upload to.",
+          "2": "Choose which pipeline stage means qualified and which means won.",
+          "3": "We upload each outcome with the lead's click ID as it happens."
+        }
+      },
+      "shopify": {
+        "description": "Trigger flows from orders and sync customers."
+      },
+      "woocommerce": {
+        "description": "Trigger flows from WooCommerce orders and sync customers."
+      },
+      "paystack": {
+        "description": "Let the AI create payment links on your own Paystack account and check payments, and send a payment link from the Inbox.",
+        "steps": {
+          "1": "In Paystack, open Settings → API keys and copy your secret key. Use a test key (sk_test_…) to try it first.",
+          "2": "Click Connect Paystack and paste the key. We check it before saving.",
+          "3": "In an AI agent, allow the Paystack tools. Creating a link is an action a teammate approves."
+        }
+      },
+      "flutterwave": {
+        "description": "Collect card, bank-transfer and mobile-money payments in chat with Flutterwave."
+      },
+      "stripe": {
+        "description": "Collect card payments in chat with Stripe."
+      },
+      "paypal": {
+        "description": "Send PayPal checkout links and track payment status."
+      },
+      "mercadopago": {
+        "description": "Collect Latin-American payments with Mercado Pago Checkout Pro."
+      },
+      "sms_http": {
+        "description": "Connect any SMS provider via a custom HTTP send URL."
+      },
+      "plivo": {
+        "description": "Send and receive SMS via Plivo."
+      },
+      "twilio": {
+        "description": "Send and receive SMS worldwide via Twilio."
+      }
+    }
+  },
   "CommandPalette": {
     "title": "Search",
     "description": "Search pages, settings and records, or start something new.",
@@ -6088,7 +6344,13 @@
     "suggestDevKey": "Create an API key for my app",
     "suggestDevWebhook": "Set up a webhook for new messages",
     "mic": "Speak your request",
-    "micStop": "Stop listening"
+    "micStop": "Stop listening",
+    "statusLabel": "What happened",
+    "statusDone": "{count} done",
+    "statusWaiting": "{count} waiting for your Approve",
+    "statusFailed": "{count} failed",
+    "statusVerified": "{count} verified",
+    "verifiedTick": "Verified"
   },
   "OauthConnect": {
     "errorTitle": "This link cannot be used",

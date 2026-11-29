@@ -6088,7 +6088,13 @@
     "suggestDevKey": "أنشئ مفتاح API لتطبيقي",
     "suggestDevWebhook": "أعدّ webhook للرسائل الجديدة",
     "mic": "انطق طلبك",
-    "micStop": "إيقاف الاستماع"
+    "micStop": "إيقاف الاستماع",
+    "statusLabel": "ما الذي حدث",
+    "statusDone": "تم {count}",
+    "statusWaiting": "{count} بانتظار موافقتك",
+    "statusFailed": "فشل {count}",
+    "statusVerified": "تم التحقق من {count}",
+    "verifiedTick": "تم التحقق"
   },
   "OauthConnect": {
     "errorTitle": "لا يمكن استخدام هذا الرابط",

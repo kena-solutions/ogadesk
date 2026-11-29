@@ -11,6 +11,7 @@ import { useAuth } from '@/hooks/use-auth'
 import { cn } from '@/lib/utils'
 import { AssistantAvatar } from './avatar'
 import { ReplyText } from './format'
+import { hasStatus, summarize } from './status'
 import { useDictation } from './use-dictation'
 import { useAssistantChat, type ChatSummary, type UiMessage, type UiPart } from './use-assistant-chat'
 
@@ -159,8 +160,24 @@ function Message({ m, name, busy, onDecide }: { m: UiMessage; name: string; busy
         {busy && (
           <p className="flex items-center gap-1.5 text-muted-foreground"><Loader2 className="size-3.5 animate-spin" />{t('working')}</p>
         )}
+        {!busy && <StatusLine parts={m.parts} />}
       </div>
     </div>
+  )
+}
+
+/** "3 done · 1 waiting for your Approve": counted from what the tools really did, so it is right even if the text is not. */
+function StatusLine({ parts }: { parts: UiPart[] }) {
+  const t = useTranslations('Assistant')
+  const c = summarize(parts)
+  if (!hasStatus(c)) return null
+  return (
+    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs font-medium" aria-label={t('statusLabel')}>
+      {c.done > 0 && <span className="text-emerald-700 dark:text-emerald-400">✓ {t('statusDone', { count: c.done })}</span>}
+      {c.verified > 0 && <span className="text-muted-foreground">{t('statusVerified', { count: c.verified })}</span>}
+      {c.waiting > 0 && <span className="text-amber-700 dark:text-amber-400">⏳ {t('statusWaiting', { count: c.waiting })}</span>}
+      {c.failed > 0 && <span className="text-destructive">✗ {t('statusFailed', { count: c.failed })}</span>}
+    </p>
   )
 }
 
@@ -172,6 +189,7 @@ function Part({ p, name, onDecide }: { p: UiPart; name: string; onDecide: (id: s
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         {p.state === 'running' ? <Loader2 className="size-3.5 animate-spin" /> : p.state === 'done' ? <Check className="size-3.5 text-emerald-600" /> : <X className="size-3.5 text-destructive" />}
         <span className={cn(p.state === 'failed' && 'text-destructive')}>{p.state === 'failed' ? `${t('stepFailed')}: ${p.label}` : p.label}</span>
+        {p.state === 'done' && p.verified === true && <span className="inline-flex items-center gap-0.5 text-emerald-700 dark:text-emerald-400"><Check className="size-3" />{t('verifiedTick')}</span>}
         {p.link && p.state === 'done' && <Link href={p.link} className="inline-flex items-center gap-0.5 font-medium text-primary hover:underline">{t('open')}<ExternalLink className="size-3" /></Link>}
       </div>
     )
@@ -189,7 +207,7 @@ function Part({ p, name, onDecide }: { p: UiPart; name: string; onDecide: (id: s
         ) : (
           <p className={cn('mt-2 flex items-center gap-1.5 text-xs font-medium', p.state === 'done' ? 'text-emerald-700 dark:text-emerald-400' : p.state === 'failed' ? 'text-destructive' : 'text-muted-foreground')}>
             {p.state === 'done' ? <Check className="size-3.5" /> : p.state === 'failed' ? <X className="size-3.5" /> : null}
-            {p.state === 'done' ? t('approved') : p.state === 'cancelled' ? t('cancelled') : `${t('failed')}${p.message ? `: ${p.message}` : ''}`}
+            {p.state === 'done' ? `${t('approved')}${p.verified === true ? ` · ${t('verifiedTick')}` : ''}` : p.state === 'cancelled' ? t('cancelled') : `${t('failed')}${p.message ? `: ${p.message}` : ''}`}
             {p.state === 'done' && p.link && <Link href={p.link} className="ml-1 inline-flex items-center gap-0.5 text-primary hover:underline">{t('open')}<ExternalLink className="size-3" /></Link>}
           </p>
         )}
