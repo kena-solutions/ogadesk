@@ -52,6 +52,20 @@ export interface PublicStrings {
   chatSkip: string
   chatConnecting: string
   chatAgentJoined: string
+  chatTabHome: string
+  chatTabChats: string
+  chatTabHelp: string
+  chatNewConversation: string
+  chatPrevious: string
+  chatNoPrevious: string
+  chatFaqSearch: string
+  chatFaqEmpty: string
+  chatStillNeedHelp: string
+  chatBack: string
+  chatClosedBadge: string
+  chatYou: string
+  chatAllCategories: string
+  chatSeeAll: string
   verifyTitle: string
   verifyWhatsapp: string
   verifyEmail: string
@@ -117,6 +131,20 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     chatSkip: "Skip",
     chatConnecting: "Connecting you to our team...",
     chatAgentJoined: "{name} just joined the chat",
+    chatTabHome: "Home",
+    chatTabChats: "Chats",
+    chatTabHelp: "Help",
+    chatNewConversation: "Start a new conversation",
+    chatPrevious: "Previous conversations",
+    chatNoPrevious: "No previous conversations yet.",
+    chatFaqSearch: "Search help articles...",
+    chatFaqEmpty: "No matching answers. Try another word, or start a chat.",
+    chatStillNeedHelp: "Still need help? Start a chat",
+    chatBack: "Back",
+    chatClosedBadge: "Closed",
+    chatYou: "You",
+    chatAllCategories: "All",
+    chatSeeAll: "See all",
     verifyTitle: `Confirm it's you`,
     verifyWhatsapp: `Enter the code we sent to your WhatsApp ({to})`,
     verifyEmail: `Enter the code we sent to your email ({to})`,
@@ -180,6 +208,20 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     chatSkip: "Omitir",
     chatConnecting: "Conectándote con nuestro equipo...",
     chatAgentJoined: "{name} se unió al chat",
+    chatTabHome: "Inicio",
+    chatTabChats: "Chats",
+    chatTabHelp: "Ayuda",
+    chatNewConversation: "Iniciar una nueva conversación",
+    chatPrevious: "Conversaciones anteriores",
+    chatNoPrevious: "Aún no hay conversaciones anteriores.",
+    chatFaqSearch: "Buscar en la ayuda...",
+    chatFaqEmpty: "Sin resultados. Prueba otra palabra o inicia un chat.",
+    chatStillNeedHelp: "¿Sigues necesitando ayuda? Inicia un chat",
+    chatBack: "Atrás",
+    chatClosedBadge: "Cerrado",
+    chatYou: "Tú",
+    chatAllCategories: "Todas",
+    chatSeeAll: "Ver todas",
     verifyTitle: `Confirma que eres tú`,
     verifyWhatsapp: `Introduce el código que enviamos a tu WhatsApp ({to})`,
     verifyEmail: `Introduce el código que enviamos a tu correo ({to})`,
@@ -243,6 +285,20 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     chatSkip: "Ignorer",
     chatConnecting: "Mise en relation avec notre équipe...",
     chatAgentJoined: "{name} vient de rejoindre le chat",
+    chatTabHome: "Accueil",
+    chatTabChats: "Discussions",
+    chatTabHelp: "Aide",
+    chatNewConversation: "Démarrer une nouvelle conversation",
+    chatPrevious: "Conversations précédentes",
+    chatNoPrevious: "Aucune conversation précédente pour le moment.",
+    chatFaqSearch: "Rechercher dans l'aide...",
+    chatFaqEmpty: "Aucune réponse trouvée. Essayez un autre mot ou démarrez un chat.",
+    chatStillNeedHelp: "Besoin d'aide ? Démarrez un chat",
+    chatBack: "Retour",
+    chatClosedBadge: "Fermée",
+    chatYou: "Vous",
+    chatAllCategories: "Toutes",
+    chatSeeAll: "Tout voir",
     verifyTitle: `Confirmez que c'est vous`,
     verifyWhatsapp: `Saisissez le code envoyé sur votre WhatsApp ({to})`,
     verifyEmail: `Saisissez le code envoyé à votre e-mail ({to})`,
@@ -306,6 +362,20 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     chatSkip: "Pular",
     chatConnecting: "Conectando você à nossa equipe...",
     chatAgentJoined: "{name} entrou no chat",
+    chatTabHome: "Início",
+    chatTabChats: "Conversas",
+    chatTabHelp: "Ajuda",
+    chatNewConversation: "Iniciar uma nova conversa",
+    chatPrevious: "Conversas anteriores",
+    chatNoPrevious: "Ainda não há conversas anteriores.",
+    chatFaqSearch: "Pesquisar na ajuda...",
+    chatFaqEmpty: "Nenhum resultado. Tente outra palavra ou inicie um chat.",
+    chatStillNeedHelp: "Ainda precisa de ajuda? Inicie um chat",
+    chatBack: "Voltar",
+    chatClosedBadge: "Encerrada",
+    chatYou: "Você",
+    chatAllCategories: "Todas",
+    chatSeeAll: "Ver todas",
     verifyTitle: `Confirme que é você`,
     verifyWhatsapp: `Digite o código enviado ao seu WhatsApp ({to})`,
     verifyEmail: `Digite o código enviado ao seu e-mail ({to})`,
@@ -369,6 +439,20 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     chatSkip: "건너뛰기",
     chatConnecting: "팀에 연결하는 중...",
     chatAgentJoined: "{name}님이 채팅에 참여했습니다",
+    chatTabHome: "홈",
+    chatTabChats: "채팅",
+    chatTabHelp: "도움말",
+    chatNewConversation: "새 대화 시작",
+    chatPrevious: "이전 대화",
+    chatNoPrevious: "이전 대화가 아직 없습니다.",
+    chatFaqSearch: "도움말 검색...",
+    chatFaqEmpty: "일치하는 답변이 없습니다. 다른 단어로 검색하거나 채팅을 시작하세요.",
+    chatStillNeedHelp: "아직 도움이 필요하신가요? 채팅 시작",
+    chatBack: "뒤로",
+    chatClosedBadge: "종료됨",
+    chatYou: "나",
+    chatAllCategories: "전체",
+    chatSeeAll: "모두 보기",
     verifyTitle: `본인 확인`,
     verifyWhatsapp: `WhatsApp으로 보낸 코드를 입력하세요 ({to})`,
     verifyEmail: `이메일로 보낸 코드를 입력하세요 ({to})`,

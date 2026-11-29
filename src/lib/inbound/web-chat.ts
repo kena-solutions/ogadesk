@@ -197,44 +197,51 @@ async function resolveVisitorContact(
   return { id: created.id as string, created: true }
 }
 
-/** Find or create the visitor's website thread. */
+/**
+ * The visitor's website thread: their latest conversation is resumed, unless they asked for a new
+ * one or the latest was closed. A visitor can have many conversations (the history list).
+ */
 async function resolveWebConversation(
   db: SupabaseClient,
   widget: ChatWidgetRef,
   contactId: string,
   ownerUserId: string,
+  forceNew = false,
 ): Promise<{ id: string; created: boolean; status: string | null; first_inbound_at: string | null }> {
   const select = 'id, status, first_inbound_at'
-  const find = () =>
-    db.from('conversations').select(select).eq('account_id', widget.accountId).eq('contact_id', contactId).eq('channel', 'web_chat').order('created_at', { ascending: true }).limit(1)
+  type Row = { id: string; status: string | null; first_inbound_at: string | null }
 
-  const found = await find()
-  const row = (found.data as { id: string; status: string | null; first_inbound_at: string | null }[] | null)?.[0]
-  if (row) return { ...row, created: false }
+  if (!forceNew) {
+    const found = await db
+      .from('conversations')
+      .select(select)
+      .eq('account_id', widget.accountId)
+      .eq('contact_id', contactId)
+      .eq('channel', 'web_chat')
+      .order('created_at', { ascending: false })
+      .limit(1)
+    const row = (found.data as Row[] | null)?.[0]
+    if (row && row.status !== 'closed') return { ...row, created: false }
+  }
 
   const { data: created, error } = await db
     .from('conversations')
     .insert({ account_id: widget.accountId, user_id: ownerUserId, contact_id: contactId, channel: 'web_chat', form_id: widget.formId })
     .select(select)
     .single()
-  if (error || !created) {
-    if (isUniqueViolation(error)) {
-      const raced = (await find()).data as { id: string; status: string | null; first_inbound_at: string | null }[] | null
-      if (raced?.[0]) return { ...raced[0], created: false }
-    }
-    throw new Error(`conversation create failed: ${error?.message ?? 'unknown'}`)
-  }
-  return { ...(created as { id: string; status: string | null; first_inbound_at: string | null }), created: true }
+  if (error || !created) throw new Error(`conversation create failed: ${error?.message ?? 'unknown'}`)
+  return { ...(created as Row), created: true }
 }
 
 export async function openVisitorThread(
   db: SupabaseClient,
   widget: ChatWidgetRef,
   visitor: VisitorDetails,
+  options: { forceNew?: boolean } = {},
 ): Promise<VisitorThread & { ownerUserId: string }> {
   const ownerUserId = await resolveAuditUserId(db, widget.accountId)
   const contact = await resolveVisitorContact(db, widget, visitor, ownerUserId)
-  const conversation = await resolveWebConversation(db, widget, contact.id, ownerUserId)
+  const conversation = await resolveWebConversation(db, widget, contact.id, ownerUserId, options.forceNew === true)
   if (conversation.created) {
     await dispatchWebhookEvent(db, widget.accountId, 'conversation.created', {
       conversation_id: conversation.id,

@@ -101,3 +101,54 @@ export function quickReplies(payload: unknown): QuickReply[] {
   }
   return out.slice(0, 20)
 }
+
+// ---- Home screen: previous conversations and the FAQ ----
+
+export interface ConversationSummary {
+  id: string
+  status: 'open' | 'closed'
+  created_at: string
+  last_message_at: string
+  preview: string
+  last_sender: 'you' | 'team' | null
+}
+
+export interface FaqItem {
+  id: string
+  question: string
+  answer: string
+  category?: string
+}
+
+/** Newest activity first. */
+export function sortConversations(list: ConversationSummary[]): ConversationSummary[] {
+  return [...list].sort((a, b) => (a.last_message_at < b.last_message_at ? 1 : a.last_message_at > b.last_message_at ? -1 : 0))
+}
+
+/** "now", "5m", "3h", "2d", else a short date. Pure. */
+export function relativeTime(iso: string, now: number = Date.now(), locale?: string): string {
+  const t = Date.parse(iso)
+  if (Number.isNaN(t)) return ''
+  const s = Math.max(0, Math.round((now - t) / 1000))
+  if (s < 60) return locale === 'en' || !locale ? 'now' : '·'
+  const m = Math.floor(s / 60)
+  if (m < 60) return `${m}m`
+  const h = Math.floor(m / 60)
+  if (h < 24) return `${h}h`
+  const d = Math.floor(h / 24)
+  if (d < 7) return `${d}d`
+  return new Date(t).toLocaleDateString(locale, { month: 'short', day: 'numeric' })
+}
+
+export function faqCategories(faqs: FaqItem[]): string[] {
+  return [...new Set(faqs.map((f) => f.category?.trim()).filter((c): c is string => !!c))]
+}
+
+/** Case-insensitive match on question and answer, optionally within one category. */
+export function filterFaqs(faqs: FaqItem[], query: string, category: string | null): FaqItem[] {
+  const q = query.trim().toLowerCase()
+  return faqs.filter((f) => {
+    if (category && (f.category?.trim() ?? '') !== category) return false
+    return !q || f.question.toLowerCase().includes(q) || f.answer.toLowerCase().includes(q)
+  })
+}

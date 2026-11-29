@@ -79,3 +79,24 @@ export async function authorizeVisitor(request: Request, publicId: string): Prom
   }
   return { ok: true, value: { ...loaded.value, token, conversation: { id: conv.id as string, contact_id: conv.contact_id as string, status: (conv.status as string | null) ?? null } } }
 }
+
+export interface VisitorIdentity extends LoadedChatForm {
+  token: ChatTokenPayload
+  contactId: string
+}
+
+/**
+ * Verify the visitor's token and resolve who they are (their contact on this widget's account),
+ * without tying the request to one conversation. Used to list history and to switch chats.
+ */
+export async function authorizeVisitorIdentity(request: Request, publicId: string): Promise<{ ok: true; value: VisitorIdentity } | { ok: false; res: NextResponse }> {
+  const token = await verifyChatToken(request.headers.get('x-chat-token'), await chatSecret())
+  if (!token || token.role !== 'visitor') return { ok: false, res: chatJson({ ok: false, error: 'unauthorized' }, 401) }
+  const loaded = await loadChatForm(publicId)
+  if (!loaded.ok) return loaded
+  const { db, form } = loaded.value
+  if (form.account_id !== token.aid) return { ok: false, res: chatJson({ ok: false, error: 'unauthorized' }, 401) }
+  const { data: contact } = await db.from('contacts').select('id').eq('account_id', token.aid).eq('web_visitor_id', token.sub).maybeSingle()
+  if (!contact) return { ok: false, res: chatJson({ ok: false, error: 'unauthorized' }, 401) }
+  return { ok: true, value: { ...loaded.value, token, contactId: (contact as { id: string }).id } }
+}

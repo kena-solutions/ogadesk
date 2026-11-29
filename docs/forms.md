@@ -64,6 +64,16 @@ Any field except the phone number can carry `visibleWhen`, so it only appears wh
 - A hidden field is not shown, is never required and its answer is dropped (scoring ignores it too). If the field it depends on is hidden, it counts as unanswered, so chains cascade.
 - The hosted page, embeds, the live preview and the server all use the same rules, so a headless submission is held to them too.
 
+## Live chat widget: conversations and FAQ
+
+A support button in live-chat mode (`settings.widget.mode = "live_chat"`, template `support_chat`) opens on a home screen:
+
+- **Start a new conversation**: each chat is its own conversation in the Inbox (and its own ticket if tickets are enabled). A visitor returning from the same browser is not asked for their details again.
+- **Previous conversations**: the visitor sees their earlier chats (preview, time, closed badge) and can reopen one. This survives a page refresh. If the latest chat was closed, the next message opens a new one.
+- **Help tab (FAQ)**: `settings.chat.faqs` is a list of up to 30 `{ id, question, answer, category? }` items (question ≤ 200, answer ≤ 2000, category ≤ 40 characters). `settings.chat.showFaq = false` hides the tab without deleting the items. Edit them in the support editor, with `update_form`, or with the MCP tool `set_widget_faqs` (replaces only the FAQ list and keeps the other settings).
+
+Public widget endpoints (no API key; the visitor token comes from `start`): `POST /api/public/chat/{publicId}/start` (`newConversation: true` begins a separate chat), `GET .../conversations` (the visitor's chats, plus a refreshed token), `POST .../conversations/open` with `{ "conversationId" }` (switch to one of their own chats). A contact can have several `web_chat` conversations; list them with `GET /api/v1/conversations?contact_id=...`.
+
 ## Qualification and scoring
 
 Turn on "Qualify leads with points" in Settings. Give choice options points (and mark options that disqualify) in the field editor. Leads at or above the threshold are qualified. Below it, either save the lead with the "not qualified" tags, or refuse the entry with a message.

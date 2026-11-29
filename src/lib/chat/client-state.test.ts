@@ -69,3 +69,30 @@ describe('quickReplies', () => {
     expect(quickReplies({ kind: 'buttons', buttons: 'nope' })).toEqual([])
   })
 })
+
+import { faqCategories, filterFaqs, relativeTime, sortConversations } from './client-state'
+
+describe('home screen helpers', () => {
+  const faqs = [
+    { id: '1', question: 'How do I reset my password?', answer: 'Use the forgot link.', category: 'Account' },
+    { id: '2', question: 'Delivery time', answer: 'Two to three days.', category: 'Orders' },
+    { id: '3', question: 'Refunds', answer: 'Within 14 days of the password change.' },
+  ]
+  it('filters by text in question or answer and by category', () => {
+    expect(filterFaqs(faqs, 'PASSWORD', null).map((f) => f.id)).toEqual(['1', '3'])
+    expect(filterFaqs(faqs, 'password', 'Account').map((f) => f.id)).toEqual(['1'])
+    expect(filterFaqs(faqs, '', 'Orders').map((f) => f.id)).toEqual(['2'])
+  })
+  it('lists distinct categories', () => expect(faqCategories(faqs)).toEqual(['Account', 'Orders']))
+  it('sorts conversations by latest activity', () => {
+    const c = (id: string, at: string) => ({ id, status: 'open' as const, created_at: at, last_message_at: at, preview: '', last_sender: null })
+    expect(sortConversations([c('a', '2026-01-01T00:00:00Z'), c('b', '2026-02-01T00:00:00Z')]).map((x) => x.id)).toEqual(['b', 'a'])
+  })
+  it('formats relative time', () => {
+    const now = Date.parse('2026-01-01T12:00:00Z')
+    expect(relativeTime('2026-01-01T11:55:00Z', now)).toBe('5m')
+    expect(relativeTime('2026-01-01T09:00:00Z', now)).toBe('3h')
+    expect(relativeTime('2025-12-30T12:00:00Z', now)).toBe('2d')
+    expect(relativeTime('2026-01-01T11:59:50Z', now)).toBe('now')
+  })
+})

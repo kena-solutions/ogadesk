@@ -79,6 +79,23 @@ describe('openVisitorThread', () => {
     expect(h.webhooks).toEqual([])
   })
 
+  it('starts a separate conversation when the visitor asks for a new one', async () => {
+    h.responses['contacts.select'] = { data: { id: 'c-1' } }
+    h.responses['conversations.select'] = { data: [{ id: 'conv-1', status: 'open', first_inbound_at: null }] }
+    h.responses['conversations.insert'] = { data: { id: 'conv-2', status: 'open', first_inbound_at: null } }
+    const t = await openVisitorThread(db(), widget, { visitorId: 'vis-12345678' }, { forceNew: true })
+    expect(t).toMatchObject({ contactId: 'c-1', conversationId: 'conv-2', conversationCreated: true })
+    expect(h.webhooks[0]).toMatchObject({ event: 'conversation.created' })
+  })
+
+  it('opens a fresh conversation when the latest one was closed', async () => {
+    h.responses['contacts.select'] = { data: { id: 'c-1' } }
+    h.responses['conversations.select'] = { data: [{ id: 'conv-1', status: 'closed', first_inbound_at: null }] }
+    h.responses['conversations.insert'] = { data: { id: 'conv-3', status: 'open', first_inbound_at: null } }
+    const t = await openVisitorThread(db(), widget, { visitorId: 'vis-12345678' })
+    expect(t).toMatchObject({ conversationId: 'conv-3', conversationCreated: true })
+  })
+
   it('creates a contact (tagged with the widget as lead source) and a web_chat thread for a new visitor', async () => {
     h.responses['contacts.select'] = { data: null }
     h.responses['contacts.insert'] = { data: { id: 'c-new' } }

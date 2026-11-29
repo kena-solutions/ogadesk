@@ -13,6 +13,7 @@ import {
   newestConfirmedAt,
   reconnectDelay,
   retryLocal,
+  type ConversationSummary,
   type LocalMessage,
   quickReplies,
 } from '@/lib/chat/client-state';
@@ -24,6 +25,7 @@ import { PhoneInput } from '@/components/public-form/phone-input';
 import type { PublicFormConfig } from '@/lib/forms/public-config';
 import { stringsFor } from '@/lib/forms/public-strings';
 import { themeVars } from '@/lib/forms/theme';
+import { ChatsTabView, FaqTabView, HomeTabView, TabBar, type HomeTab } from './home-view';
 
 // ============================================================
 // The visitor's live chat, inside the support-button iframe.
@@ -151,7 +153,17 @@ export function PublicChat({
   const status = preview ? previewSt : liveStatus;
   const [intro, setIntro] = useState<{ text: string; phase: 'typing' | 'details' } | null>(null);
   const [session, setSession] = useState<Session | null>(null);
-  const [stage, setStage] = useState<'loading' | 'prechat' | 'chat' | 'unavailable'>(preview ? 'prechat' : 'loading');
+  const faqs = useMemo(() => config.chat?.faqs ?? [], [config.chat?.faqs]);
+  const hasFaq = faqs.length > 0;
+  const [stage, setStage] = useState<'loading' | 'home' | 'prechat' | 'chat' | 'unavailable'>(preview ? (hasFaq ? 'home' : 'prechat') : 'loading');
+  const [tab, setTab] = useState<HomeTab>('home');
+  // The editor preview follows the owner's FAQ edits live.
+  useEffect(() => {
+    if (preview) setStage((cur) => (cur === 'home' || cur === 'prechat' ? (hasFaq ? 'home' : 'prechat') : cur));
+  }, [hasFaq, preview]);
+  const [history, setHistory] = useState<ConversationSummary[]>([]);
+  // True when the next chat must be a separate conversation (the visitor already has one).
+  const startingNew = useRef(false);
   const [messages, setMessages] = useState<LocalMessage[]>([]);
   const [agentTyping, setAgentTyping] = useState(false);
   const [connected, setConnected] = useState(false);
@@ -179,11 +191,37 @@ export function PublicChat({
   const endSession = useCallback(() => {
     writeSession(config.publicId, null);
     setSession(null);
+    setHistory([]);
     setMessages([]);
     setConnected(false);
     setIntro(null);
+    startingNew.current = false;
     setStage('prechat');
   }, [config.publicId]);
+
+  // The visitor's previous conversations (also renews the session token). False if the token is no longer valid.
+  const loadHistory = useCallback(
+    async (token: string): Promise<boolean> => {
+      try {
+        const res = await fetch(`${api}/conversations`, { headers: { 'X-Chat-Token': token }, cache: 'no-store' });
+        if (res.status === 401) return false;
+        const j = (await res.json()) as { ok?: boolean; token?: string; conversations?: ConversationSummary[] };
+        if (res.ok && j.ok) {
+          setHistory(j.conversations ?? []);
+          const cur = sessionRef.current;
+          if (j.token && cur) {
+            const renewed = { ...cur, token: j.token };
+            sessionRef.current = renewed;
+            writeSession(config.publicId, renewed);
+          }
+        }
+      } catch {
+        /* keep what we have */
+      }
+      return true;
+    },
+    [api, config.publicId],
+  );
 
   const fetchStatus = useCallback(async () => {
     try {
@@ -219,26 +257,23 @@ export function PublicChat({
     if (!saved) {
       const draft = readDraft(config.publicId);
       if (draft) setIntro({ text: draft, phase: 'details' });
-      setStage((s) => (s === 'loading' ? 'prechat' : s));
+      setStage((s) => (s === 'loading' ? (hasFaq && !draft ? 'home' : 'prechat') : s));
       return;
     }
     (async () => {
-      try {
-        const res = await fetch(`${api}/messages`, { headers: { 'X-Chat-Token': saved.token }, cache: 'no-store' });
-        const j = (await res.json()) as { ok?: boolean; messages?: ChatMessageView[] };
-        if (res.ok && j.ok) {
-          setSession(saved);
-          setMessages(j.messages ?? []);
-          setStage('chat');
-        } else {
-          writeSession(config.publicId, null);
-          setStage('prechat');
-        }
-      } catch {
+      sessionRef.current = saved;
+      setSession(saved);
+      const valid = await loadHistory(saved.token);
+      if (!valid) {
+        writeSession(config.publicId, null);
+        setSession(null);
         setStage('prechat');
+        return;
       }
+      // A refresh lands on the home screen (start new, previous chats, FAQ), not inside the old thread.
+      setStage('home');
     })();
-  }, [api, config.publicId, fetchStatus, initialStatus, preview]);
+  }, [api, config.publicId, fetchStatus, hasFaq, initialStatus, loadHistory, preview]);
 
   // The host page tells us when the panel opens/closes: the iframe is preloaded hidden, so only
   // poll (and refresh once on open) while someone can actually see it.
@@ -439,6 +474,7 @@ export function PublicChat({
           clientId,
           website: details.honeypot || undefined,
           skipDetails: details.skip ? true : undefined,
+          newConversation: startingNew.current ? true : undefined,
         }),
       });
       const j = (await res.json().catch(() => ({}))) as { ok?: boolean; ignored?: boolean; token?: string; conversationId?: string; messages?: ChatMessageView[]; error?: string };
@@ -447,12 +483,69 @@ export function PublicChat({
       const s = { token: j.token, conversationId: j.conversationId };
       writeSession(config.publicId, s);
       writeDraft(config.publicId, null);
+      startingNew.current = false;
       setIntro(null);
+      sessionRef.current = s;
       setSession(s);
       setMessages(j.messages ?? []);
       setStage('chat');
     },
     [api, config.publicId, errorText],
+  );
+
+  const goHome = useCallback(() => {
+    setNotice(null);
+    setIntro(null);
+    setTab('home');
+    setStage('home');
+    const tok = sessionRef.current?.token;
+    if (tok && !preview) void loadHistory(tok);
+  }, [loadHistory, preview]);
+
+  // A separate chat: the old one stays in the history; the next first message opens a new conversation.
+  const startNew = useCallback(() => {
+    startingNew.current = !!sessionRef.current || history.length > 0;
+    setNotice(null);
+    setMessages([]);
+    setConnected(false);
+    setIntro(null);
+    setStage('prechat');
+  }, [history.length]);
+
+  const openConversation = useCallback(
+    async (id: string) => {
+      const cur = sessionRef.current;
+      if (!cur) return;
+      if (id === cur.conversationId) {
+        // Already the active thread: refresh it from the server and show it.
+        try {
+          const res = await fetch(`${api}/messages`, { headers: { 'X-Chat-Token': cur.token }, cache: 'no-store' });
+          const j = (await res.json()) as { ok?: boolean; messages?: ChatMessageView[] };
+          if (res.ok && j.ok) setMessages(j.messages ?? []);
+        } catch {
+          /* the poll catches up */
+        }
+        setStage('chat');
+        return;
+      }
+      try {
+        const res = await fetch(`${api}/conversations/open`, { method: 'POST', headers: { 'X-Chat-Token': cur.token, 'Content-Type': 'application/json' }, body: JSON.stringify({ conversationId: id }) });
+        const j = (await res.json()) as { ok?: boolean; token?: string; conversationId?: string; messages?: ChatMessageView[] };
+        if (!res.ok || !j.ok || !j.token || !j.conversationId) {
+          setNotice(t.generic_error);
+          return;
+        }
+        const next = { token: j.token, conversationId: j.conversationId };
+        sessionRef.current = next;
+        writeSession(config.publicId, next);
+        setSession(next);
+        setMessages(j.messages ?? []);
+        setStage('chat');
+      } catch {
+        setNotice(t.generic_error);
+      }
+    },
+    [api, config.publicId, t.generic_error],
   );
 
   const introTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -512,10 +605,18 @@ export function PublicChat({
   const online = (status?.online ?? false) || !!replier;
   const agentName = replier ?? (status?.online ? status.agentName ?? null : null);
   const title = config.widget?.greeting || config.title;
+  const canGoHome = hasFaq || history.length > 0;
+  const tabs: HomeTab[] = ['home', ...(history.length > 0 ? (['chats'] as HomeTab[]) : []), ...(hasFaq ? (['help'] as HomeTab[]) : [])];
+  const activeTab: HomeTab = tabs.includes(tab) ? tab : 'home';
 
   return (
     <div style={{ ...themeVars(config.theme), color: 'var(--og-fg)' }} className="flex h-screen min-h-[320px] flex-col bg-[var(--og-card)]">
       <header className="flex items-center gap-3 py-3 pl-4 pr-12" style={{ backgroundColor: accent, color: '#fff' }}>
+        {canGoHome && (stage === 'chat' || stage === 'prechat') ? (
+          <button type="button" onClick={goHome} aria-label={t.chatBack} className="-ml-1 shrink-0 rounded-full px-2 py-1 text-lg leading-none hover:bg-white/15">
+            ‹
+          </button>
+        ) : null}
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold">{title}</div>
           {status?.showOnlineBadge !== false && status ? (
@@ -531,6 +632,22 @@ export function PublicChat({
         <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--og-muted)]">...</div>
       ) : stage === 'unavailable' ? (
         <p className="p-6 text-center text-sm text-[color:var(--og-muted)]">{t.chatUnavailable}</p>
+      ) : stage === 'home' ? (
+        <>
+          {activeTab === 'chats' ? (
+            <ChatsTabView t={t} accent={accent} history={history} locale={config.language} onOpen={openConversation} onNew={startNew} />
+          ) : activeTab === 'help' ? (
+            <FaqTabView t={t} accent={accent} faqs={faqs} onNew={startNew} />
+          ) : (
+            <HomeTabView t={t} accent={accent} greeting={greeting} history={history} locale={config.language} hasFaq={hasFaq} onNew={startNew} onOpen={openConversation} onSeeAll={() => setTab('chats')} onHelp={() => setTab('help')} />
+          )}
+          {notice ? (
+            <p role="alert" className="px-4 pb-1 text-xs text-red-500" onClick={() => setNotice(null)}>
+              {notice}
+            </p>
+          ) : null}
+          <TabBar t={t} accent={accent} tab={activeTab} onTab={setTab} tabs={tabs} />
+        </>
       ) : stage === 'prechat' && status ? (
         <IntroView
           t={t}

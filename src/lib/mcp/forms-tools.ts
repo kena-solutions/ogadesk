@@ -67,7 +67,8 @@ export const FORMS_REFERENCE = {
     assignment: '{ mode: "none"|"agent"|"round_robin", agentIds: [user ids] }  (round_robin needs the forms_advanced plan feature)',
     qualification: '{ enabled, threshold, onUnqualified: "save"|"block", blockMessage }  (needs forms_advanced)',
     rules: '{ onePerPhone, repeatWindowHours, maxSubmissions, opensAt, closesAt, closedMessage, turnstile, retentionDays, saveMessageAsNote, verify: "off"|"whatsapp"|"email"|"both" (prove the visitor owns the number/email with a code before the lead is saved; needs the Advanced forms plan, a connected WhatsApp number with an approved verification template for WhatsApp codes, and a required email field for email codes) }',
-    widget: 'support only: { corner: "bottom-left"|"bottom-right", offsetX, offsetY, label, color, icon: "whatsapp"|"chat"|"headset", greeting, showOn, urlContains, devices, hours }',
+    widget: 'support only: { mode: "whatsapp"|"live_chat", corner: "bottom-left"|"bottom-right", offsetX, offsetY, label, color, icon: "whatsapp"|"chat"|"headset", greeting, preMessage, showOn, urlContains, devices, hours }',
+    chat: 'live-chat support button only (widget.mode "live_chat"): { greeting, offlineText, showOnlineBadge, onlineMode: "auto"|"always", showTyping, allowSkip, faqs: [{ id, question (<=200), answer (<=2000), category? (<=40)}] (max 30), showFaq }. The widget opens on a home screen: start a new conversation, the visitor\'s previous conversations (each chat is its own Inbox conversation) and a Help tab built from faqs. Use set_widget_faqs to edit faqs without resending the other settings.',
     pipeline: '{ pipelineId, stageId } creates a deal on submit (needs forms_advanced)',
     welcomeTemplate: '{ name, language, params } approved template sent to consenting new leads (needs forms_advanced)',
   },
@@ -195,6 +196,29 @@ export function registerFormsTools(server: McpServer, api: ApiClient, scopes: st
         annotations: { ...WRITE, title: 'Update form' },
       },
       run(async ({ form_id, ...body }) => api.updateForm(form_id, body)),
+    )
+    server.registerTool(
+      'set_widget_faqs',
+      {
+        title: 'Set live-chat FAQs',
+        description:
+          'Replace the FAQ list shown on the Help tab of a live-chat widget (a support form with settings.widget.mode "live_chat"). Other settings are kept. Max 30 items; pass an empty list to clear. Each item: question, answer, optional category. Set show_faq false to hide the tab without deleting the items.',
+        inputSchema: {
+          form_id: z.string(),
+          faqs: z.array(z.object({ question: z.string().min(1).max(200), answer: z.string().min(1).max(2000), category: z.string().max(40).optional() })).max(30),
+          show_faq: z.boolean().optional(),
+        },
+        annotations: { ...WRITE, title: 'Set live-chat FAQs' },
+      },
+      run(async ({ form_id, faqs, show_faq }) => {
+        const current = (await api.getForm(form_id)) as { data?: { settings?: Record<string, unknown> } }
+        const settings = { ...(current.data?.settings ?? {}) } as Record<string, unknown>
+        const chat = { ...((settings.chat as Record<string, unknown> | undefined) ?? {}) }
+        chat.faqs = faqs.map((f, i) => ({ id: `faq_${i + 1}`, ...f }))
+        if (show_faq !== undefined) chat.showFaq = show_faq
+        settings.chat = chat
+        return api.updateForm(form_id, { settings })
+      }),
     )
     server.registerTool(
       'archive_form',

@@ -80,3 +80,21 @@ describe('PublicChat intro (preview render)', () => {
     expect(renderToString(<PublicChat config={config({ showBranding: true })} preview />)).toContain('Desk')
   })
 })
+
+describe('PublicChat home screen (preview render)', () => {
+  const faqs = [
+    { id: 'f1', question: 'How do refunds work?', answer: 'Within 14 days.', category: 'Orders' },
+    { id: 'f2', question: 'Where is my parcel?', answer: 'Check your email.', category: 'Orders' },
+  ]
+  it('shows start-a-conversation and a Help tab when the widget has FAQs', () => {
+    const html = renderToString(<PublicChat config={config({ chat: { ...config().chat!, faqs } })} preview />)
+    expect(html).toContain('Start a new conversation')
+    expect(html).toContain('Help')
+    expect(html).not.toContain('<textarea')
+  })
+  it('keeps today\'s message box for a widget with no FAQs', () => {
+    const html = renderToString(<PublicChat config={config()} preview />)
+    expect(html).toContain('<textarea')
+    expect(html).not.toContain('Start a new conversation')
+  })
+})

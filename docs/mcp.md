@@ -65,6 +65,10 @@ physically cannot send anything. See the
 safety model.
 
 
+## Live-chat FAQ
+
+With the `forms:manage` scope, `set_widget_faqs` replaces the FAQ list on a live-chat widget's Help tab (max 30 items, optional categories) without touching its other settings. See [Forms](forms.md#live-chat-widget-conversations-and-faq).
+
 ## Custom fields, tables and segments
 
 With the `fields`, `tables` and `segments` scopes (included in the

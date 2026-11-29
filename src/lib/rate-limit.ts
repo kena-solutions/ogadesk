@@ -144,6 +144,7 @@ export const RATE_LIMITS = {
   chatStart: { limit: 10, windowMs: 60_000 },
   chatMessage: { limit: 30, windowMs: 60_000 },
   chatPoll: { limit: 120, windowMs: 60_000 },
+  chatConversations: { limit: 30, windowMs: 60_000 },
   /** Form view/start beacons, per IP + form. */
   formEvent: { limit: 60, windowMs: 60_000 },
   /** Individual message send. 60/min per user = one per second

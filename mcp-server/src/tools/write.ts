@@ -128,6 +128,30 @@ export function registerWriteTools(server: McpServer, client: WacrmClient): void
   );
 
   server.registerTool(
+    'set_widget_faqs',
+    {
+      title: 'Set live-chat FAQs',
+      description:
+        'Replace the FAQ list shown on the Help tab of a live-chat widget (a support form with settings.widget.mode "live_chat"). Other settings are kept. Max 30 items; pass an empty list to clear. Set show_faq false to hide the tab without deleting the items.',
+      inputSchema: {
+        form_id: z.string(),
+        faqs: z.array(z.object({ question: z.string().min(1).max(200), answer: z.string().min(1).max(2000), category: z.string().max(40).optional() })).max(30),
+        show_faq: z.boolean().optional(),
+      },
+      annotations: { readOnlyHint: false, openWorldHint: true, title: 'Set live-chat FAQs' },
+    },
+    handle(async ({ form_id, faqs, show_faq }) => {
+      const current = (await client.getForm(form_id)) as { data?: { settings?: Record<string, unknown> } };
+      const settings = { ...(current.data?.settings ?? {}) } as Record<string, unknown>;
+      const chat = { ...((settings.chat as Record<string, unknown> | undefined) ?? {}) };
+      chat.faqs = faqs.map((f, i) => ({ id: `faq_${i + 1}`, ...f }));
+      if (show_faq !== undefined) chat.showFaq = show_faq;
+      settings.chat = chat;
+      return jsonResult(await client.updateForm(form_id, { settings }));
+    }),
+  );
+
+  server.registerTool(
     'archive_form',
     {
       title: 'Archive form',

@@ -33,6 +33,13 @@ interface FormMeta {
   kind: FormKind;
 }
 
+/** Half-typed FAQ rows (no question or answer yet) are not saved. */
+function withoutBlankFaqs<T extends { chat?: { faqs?: { question: string; answer: string }[] } }>(settings: T): T {
+  const faqs = settings.chat?.faqs;
+  if (!faqs) return settings;
+  return { ...settings, chat: { ...settings.chat, faqs: faqs.filter((f) => f.question.trim() && f.answer.trim()) } };
+}
+
 export default function FormEditorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const t = useTranslations("Forms.editor");
@@ -98,7 +105,7 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
       const res = await fetch(`/api/forms/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: state.name, status: override?.status ?? state.status, fields: state.fields, settings: state.settings }),
+        body: JSON.stringify({ name: state.name, status: override?.status ?? state.status, fields: state.fields, settings: withoutBlankFaqs(state.settings) }),
       });
       setSaving(false);
       const json = (await res.json().catch(() => ({}))) as { error?: string };

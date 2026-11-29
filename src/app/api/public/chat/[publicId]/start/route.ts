@@ -29,6 +29,8 @@ const bodySchema = z
     website: z.string().max(200).optional(),
     /** The visitor skipped the details card (only honoured when the widget allows it). */
     skipDetails: z.boolean().optional(),
+    /** Begin a separate conversation instead of resuming the latest one. */
+    newConversation: z.boolean().optional(),
   })
   .strict()
 
@@ -60,7 +62,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ pub
   const loaded = await loadChatForm(publicId)
   if (!loaded.ok) return loaded.res
   const { db, form, settings } = loaded.value
-  const skipping = body.skipDetails === true && settings.chat?.allowSkip === true
+  // A returning visitor starting another chat is not asked for their details again.
+  let returning = false
+  if (body.newConversation === true) {
+    const prior = await db.from('contacts').select('name, email, phone').eq('account_id', form.account_id).eq('web_visitor_id', body.visitorId).maybeSingle()
+    const c = prior.data as { name?: string | null; email?: string | null; phone?: string | null } | null
+    returning = !!c && !!(c.email || c.phone || (c.name && c.name !== 'Website visitor'))
+  }
+  const skipping = (body.skipDetails === true && settings.chat?.allowSkip === true) || returning
 
   // Only collect what this widget asks for; honour its required flags.
   const fields = Array.isArray(form.fields) ? (form.fields as { kind?: string; required?: boolean }[]) : []
@@ -97,7 +106,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pub
 
   try {
     const widget = { formId: form.id, formName: form.name, accountId: form.account_id }
-    const thread = await openVisitorThread(db, widget, { visitorId: body.visitorId, name, phone, email })
+    const thread = await openVisitorThread(db, widget, { visitorId: body.visitorId, name, phone, email }, { forceNew: body.newConversation === true })
     // Tag the contact like a lead form does (the owner's tag, or the widget's name as a slug). Best-effort.
     try {
       const tag = settings.autoTag === undefined ? slugTag(form.name) : settings.autoTag

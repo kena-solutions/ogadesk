@@ -199,6 +199,22 @@ export const formSettingsSchema = z
         showTyping: z.boolean().default(true),
         /** Let the visitor skip the details card and start the chat with just their message. */
         allowSkip: z.boolean().default(false),
+        /** Help-centre questions shown on the widget's Help tab. */
+        faqs: z
+          .array(
+            z
+              .object({
+                id: z.string().trim().min(1).max(40),
+                question: z.string().trim().min(1).max(200),
+                answer: z.string().trim().min(1).max(2000),
+                category: z.string().trim().max(40).optional(),
+              })
+              .strict(),
+          )
+          .max(30)
+          .optional(),
+        /** Show the Help tab (default: whenever there are FAQs). */
+        showFaq: z.boolean().optional(),
         /** Open a ticket in a support pipeline for each new (or reopened) chat. Server-side only. */
         ticket: z
           .object({

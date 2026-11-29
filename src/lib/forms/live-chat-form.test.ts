@@ -49,3 +49,14 @@ describe('embed script', () => {
     expect(EMBED_SCRIPT).toMatch(/chat && !PREVIEW \? '\/embed\/chat\/' : '\/embed\/f\/'/)
   })
 })
+
+describe('live-chat FAQs in settings', () => {
+  it('accepts up to 30 FAQs and rejects blank or oversized ones', async () => {
+    const { formSettingsSchema } = await import('./types')
+    const ok = formSettingsSchema.safeParse({ chat: { faqs: [{ id: 'a', question: 'Q?', answer: 'A.', category: 'Billing' }], showFaq: true } })
+    expect(ok.success).toBe(true)
+    expect(formSettingsSchema.safeParse({ chat: { faqs: [{ id: 'a', question: '', answer: 'A.' }] } }).success).toBe(false)
+    expect(formSettingsSchema.safeParse({ chat: { faqs: Array.from({ length: 31 }, (_, i) => ({ id: `f${i}`, question: 'Q', answer: 'A' })) } }).success).toBe(false)
+    expect(formSettingsSchema.safeParse({ chat: { faqs: [{ id: 'a', question: 'Q', answer: 'x'.repeat(2001) }] } }).success).toBe(false)
+  })
+})

@@ -90,6 +90,7 @@ export const PLAYBOOKS: Record<PlaybookTopic, Playbook> = {
     steps: [
       'list_team_members for agent ids; list_forms to see any existing support button.',
       'create_form with template "support", then update_form: widget (corner, colour, icon, greeting, animation, preMessage bubble, sound, hours), fields (name, optional email, message), settings.assignment, notify.',
+      'For a live-chat widget (template "support_chat"), add self-service answers with set_widget_faqs: they appear on the widget\'s Help tab. Visitors can also start a new conversation and see their previous ones; each chat is its own Inbox conversation.',
       'create_flow for a simple menu (Sales / Billing / Talk to a person) or create_automation with keyword_match for common questions; validate first.',
       'create_tag for categories if useful. To track support tickets, create_pipeline with kind "support" (default stages New → In progress → Waiting on customer → Resolved → Closed; Resolved/Closed are final stages that close the linked chat). The live-chat widget can open a ticket per new chat (settings.chat.ticket).',
       'Day to day, the team can triage with update_conversation (assign to an agent, close or reopen).',

@@ -15,6 +15,7 @@ import type { EditorAction } from './editor-state';
 import type { FormEditorData } from './use-form-data';
 import Link from 'next/link';
 import { ThemeSelect } from './theme-select';
+import { FaqEditor } from './faq-editor';
 
 const selectCls = 'h-9 w-full rounded-lg border border-border bg-muted px-2 text-sm text-foreground disabled:opacity-60';
 const DAYS = [1, 2, 3, 4, 5, 6, 0];
@@ -133,6 +134,7 @@ export function SupportEditor({
           <Switch disabled={!canEdit} checked={chat.allowSkip === true} onCheckedChange={(on) => patchChat({ allowSkip: on })} />
         </label>
       ) : null}
+      {liveChat ? <FaqEditor chat={chat} canEdit={canEdit} onChange={patchChat} /> : null}
       {liveChat ? null : (
         <label className="flex items-center justify-between gap-2 text-sm">
           {t('askMessage')}
