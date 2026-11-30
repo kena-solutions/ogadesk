@@ -31,6 +31,7 @@ const exempt = new Map<string, string>([
   // Admin console schema (admin.*): not reachable by the signed-in app role.
   ["account_suspensions", "admin schema"],
   ["ai_overrides", "admin schema"],
+  ["ai_credit_grants", "admin schema"],
   ["announcement_targets", "admin schema"],
   ["metrics_snapshots", "admin schema"],
   ["support_sessions", "admin schema"],
