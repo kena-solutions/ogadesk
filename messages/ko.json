@@ -3288,7 +3288,9 @@
         "4": "목",
         "5": "금",
         "6": "토"
-      }
+      },
+      "bookingCalendar": "예약 캘린더",
+      "primaryCalendar": "기본"
     },
     "webhooks": {
       "title": "웹훅",
@@ -6057,7 +6059,7 @@
         "payment_link": "결제 링크 보내기"
       },
       "help": {
-        "book_now": "{name}에 일정을 추가합니다. 시간은 캘린더의 시간대 기준입니다.",
+        "book_now": "{name}에 일정을 추가합니다.",
         "payment_link": "{name} 계정에서 이 고객에게 보낼 결제 링크를 만듭니다."
       },
       "fields": {
@@ -6065,7 +6067,7 @@
         "start": "시작",
         "duration_minutes": "소요 시간",
         "customer_name": "고객 이름",
-        "customer_email": "고객 이메일(초대장 발송)",
+        "customer_email": "고객 이메일",
         "notes": "메모",
         "amount": "금액",
         "description": "용도",
@@ -6073,9 +6075,7 @@
         "create_meet": "Google Meet 링크 추가",
         "customer_phone": "고객 전화번호",
         "generic": "이메일 없는 일반 링크",
-        "payment_link_customer_email": "고객 이메일 (정보가 채워진 결제창으로 연결)",
-        "payment_link_customer_name": "고객 이름",
-        "book_now_customer_email": "고객 이메일 (초대장 발송)"
+        "payment_link_customer_name": "고객 이름"
       },
       "appointmentWith": "{name}님과의 약속",
       "optional": "선택",
@@ -6089,7 +6089,11 @@
       "cancel": "취소",
       "hints": {
         "create_meet": "일정과 초대장에 화상 회의 링크를 추가합니다.",
-        "generic": "이메일을 모를 때 사용하세요. 고객이 결제 시 정보를 입력하며 결제는 추적되지 않습니다."
+        "generic": "이메일을 모를 때 사용하세요. 고객이 결제 시 정보를 입력하며 결제는 추적되지 않습니다.",
+        "book_now_customer_email": "캘린더 초대장을 보냅니다.",
+        "payment_link_customer_email": "고객 정보가 채워진 상태로 결제 페이지를 엽니다.",
+        "start": "캘린더의 시간대 기준입니다.",
+        "customer_phone": "결제 시 전화번호를 채워 줍니다."
       },
       "durations": {
         "10": "10분",
@@ -6116,7 +6120,20 @@
       "noFreeTimes": "그날은 빈 시간이 없습니다.",
       "openLink": "링크 열기",
       "bookedSummary": "\"{title}\" 예약됨 · {when} · {minutes}분",
-      "paymentSummary": "{amount} 결제 링크: {description}"
+      "paymentSummary": "{amount} 결제 링크: {description}",
+      "appointments": "예약",
+      "payments": "결제",
+      "seeMore": "모든 세부 정보 보기",
+      "copy": "복사",
+      "copyAll": "모두 복사",
+      "when": "일시",
+      "invitee": "초대받은 사람",
+      "bookedBy": "예약자",
+      "lastUpdate": "마지막 업데이트",
+      "reference": "참조 번호",
+      "for": "용도",
+      "paidAt": "결제 일시",
+      "channel": "채널"
     },
     "catalog": {
       "whatsapp": {

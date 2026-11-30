@@ -2,6 +2,8 @@ import { timingSafeEqual } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { syncCalendarBookings } from '@/lib/calendar/sync'
+import { ensureWatches } from '@/lib/calendar/watch'
+import { publicOrigin } from '@/lib/seo'
 import { syncPendingPayments } from '@/lib/paystack/requests'
 
 /**
@@ -18,6 +20,8 @@ export async function POST(request: Request) {
   }
   const db = supabaseAdmin()
   const [calendar, payments] = await Promise.allSettled([syncCalendarBookings(db), syncPendingPayments(db)])
+  // Keep Google's push channels registered / renewed (best effort; the sync above still covers a missed push).
+  await ensureWatches(db, publicOrigin(request), process.env.ENCRYPTION_KEY ?? '').catch(() => {})
   return NextResponse.json({
     calendar: calendar.status === 'fulfilled' ? calendar.value : { error: String(calendar.reason) },
     payments: payments.status === 'fulfilled' ? payments.value : { error: String(payments.reason) },

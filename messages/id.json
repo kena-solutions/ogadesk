@@ -517,7 +517,7 @@
         "payment_link": "Kirim tautan pembayaran"
       },
       "help": {
-        "book_now": "Tambahkan janji ke {name}. Waktu mengikuti zona waktu kalender Anda.",
+        "book_now": "Tambahkan janji temu ke {name}.",
         "payment_link": "Buat tautan pembayaran di akun {name} Anda untuk dikirim ke pelanggan ini."
       },
       "fields": {
@@ -525,7 +525,7 @@
         "start": "Mulai",
         "duration_minutes": "Durasi",
         "customer_name": "Nama pelanggan",
-        "customer_email": "Email pelanggan (mengirim undangan)",
+        "customer_email": "Email pelanggan",
         "notes": "Catatan",
         "amount": "Jumlah",
         "description": "Untuk apa",
@@ -533,9 +533,7 @@
         "create_meet": "Tambahkan tautan Google Meet",
         "customer_phone": "Telepon pelanggan",
         "generic": "Tautan umum tanpa email",
-        "payment_link_customer_email": "Email pelanggan (membuka checkout dengan data terisi)",
-        "payment_link_customer_name": "Nama pelanggan",
-        "book_now_customer_email": "Email pelanggan (mengirim undangan)"
+        "payment_link_customer_name": "Nama pelanggan"
       },
       "appointmentWith": "Janji dengan {name}",
       "optional": "opsional",
@@ -549,7 +547,11 @@
       "cancel": "Batal",
       "hints": {
         "create_meet": "Menambahkan tautan rapat video ke acara dan undangan.",
-        "generic": "Gunakan jika tidak punya emailnya. Pelanggan mengisi data saat checkout dan pembayaran tidak dilacak."
+        "generic": "Gunakan jika tidak punya emailnya. Pelanggan mengisi data saat checkout dan pembayaran tidak dilacak.",
+        "book_now_customer_email": "Mengirimkan undangan kalender kepadanya.",
+        "payment_link_customer_email": "Membuka pembayaran dengan data mereka sudah terisi.",
+        "start": "Dalam zona waktu kalender Anda.",
+        "customer_phone": "Mengisi nomor telepon mereka saat pembayaran."
       },
       "durations": {
         "10": "10 menit",
@@ -576,7 +578,20 @@
       "noFreeTimes": "Tidak ada waktu kosong pada hari itu.",
       "openLink": "Buka tautan",
       "bookedSummary": "\"{title}\" dipesan · {when} · {minutes} menit",
-      "paymentSummary": "Tautan pembayaran {amount}: {description}"
+      "paymentSummary": "Tautan pembayaran {amount}: {description}",
+      "appointments": "Janji temu",
+      "payments": "Pembayaran",
+      "seeMore": "Lihat semua detail",
+      "copy": "Salin",
+      "copyAll": "Salin semua",
+      "when": "Kapan",
+      "invitee": "Undangan",
+      "bookedBy": "Dipesan oleh",
+      "lastUpdate": "Pembaruan terakhir",
+      "reference": "Referensi",
+      "for": "Untuk",
+      "paidAt": "Dibayar pada",
+      "channel": "Saluran"
     },
     "catalog": {
       "whatsapp": {
@@ -4835,7 +4850,9 @@
         "4": "Kam",
         "5": "Jum",
         "6": "Sab"
-      }
+      },
+      "bookingCalendar": "Kalender pemesanan",
+      "primaryCalendar": "utama"
     },
     "webhooks": {
       "title": "Webhook",

@@ -3,7 +3,7 @@
 //     read through platform-config like the Meta settings (console value first, then the environment)
 //   - state is HMAC-signed (account, user, expiry 10 min, nonce) with a key derived from ENCRYPTION_KEY, so the
 //     callback only accepts a flow this admin started for this workspace
-//   - scopes: calendar events + free/busy only; offline access for a refresh token
+//   - scopes: calendar events + free/busy + the read-only calendar list; offline access for a refresh token
 // Web Crypto only (Workers).
 
 export const GOOGLE_SCOPES = [
@@ -11,6 +11,8 @@ export const GOOGLE_SCOPES = [
   'email',
   'https://www.googleapis.com/auth/calendar.events',
   'https://www.googleapis.com/auth/calendar.freebusy',
+  // Read-only list of calendar names/ids, so the booking calendar can be picked when there is more than one.
+  'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
 ]
 export const STATE_TTL_SEC = 600
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth'

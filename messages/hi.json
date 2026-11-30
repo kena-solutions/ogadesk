@@ -517,7 +517,7 @@
         "payment_link": "पेमेंट लिंक भेजें"
       },
       "help": {
-        "book_now": "{name} में अपॉइंटमेंट जोड़ें। समय आपके कैलेंडर के टाइम ज़ोन में है।",
+        "book_now": "{name} में अपॉइंटमेंट जोड़ें।",
         "payment_link": "इस ग्राहक को भेजने के लिए अपने {name} खाते पर पेमेंट लिंक बनाएँ।"
       },
       "fields": {
@@ -525,7 +525,7 @@
         "start": "शुरू",
         "duration_minutes": "अवधि",
         "customer_name": "ग्राहक का नाम",
-        "customer_email": "ग्राहक का ईमेल (निमंत्रण भेजता है)",
+        "customer_email": "ग्राहक का ईमेल",
         "notes": "नोट्स",
         "amount": "राशि",
         "description": "यह किसलिए है",
@@ -533,9 +533,7 @@
         "create_meet": "Google Meet लिंक जोड़ें",
         "customer_phone": "ग्राहक का फ़ोन",
         "generic": "बिना ईमेल वाला सामान्य लिंक",
-        "payment_link_customer_email": "ग्राहक का ईमेल (विवरण भरकर चेकआउट खुलेगा)",
-        "payment_link_customer_name": "ग्राहक का नाम",
-        "book_now_customer_email": "ग्राहक का ईमेल (आमंत्रण भेजता है)"
+        "payment_link_customer_name": "ग्राहक का नाम"
       },
       "appointmentWith": "{name} के साथ अपॉइंटमेंट",
       "optional": "वैकल्पिक",
@@ -549,7 +547,11 @@
       "cancel": "रद्द करें",
       "hints": {
         "create_meet": "इवेंट और आमंत्रण में वीडियो मीटिंग लिंक जोड़ता है।",
-        "generic": "जब उनका ईमेल न हो तब उपयोग करें। ग्राहक चेकआउट पर अपना विवरण भरता है और भुगतान ट्रैक नहीं होता।"
+        "generic": "जब उनका ईमेल न हो तब उपयोग करें। ग्राहक चेकआउट पर अपना विवरण भरता है और भुगतान ट्रैक नहीं होता।",
+        "book_now_customer_email": "उन्हें कैलेंडर आमंत्रण भेजता है।",
+        "payment_link_customer_email": "उनकी जानकारी भरकर चेकआउट खोलता है।",
+        "start": "आपके कैलेंडर के समय क्षेत्र में।",
+        "customer_phone": "चेकआउट पर उनका फ़ोन नंबर भर देता है।"
       },
       "durations": {
         "10": "10 मिनट",
@@ -576,7 +578,20 @@
       "noFreeTimes": "उस दिन कोई खाली समय नहीं।",
       "openLink": "लिंक खोलें",
       "bookedSummary": "\"{title}\" बुक हुआ · {when} · {minutes} मिनट",
-      "paymentSummary": "{amount} का भुगतान लिंक: {description}"
+      "paymentSummary": "{amount} का भुगतान लिंक: {description}",
+      "appointments": "अपॉइंटमेंट",
+      "payments": "भुगतान",
+      "seeMore": "सभी विवरण देखें",
+      "copy": "कॉपी करें",
+      "copyAll": "सब कॉपी करें",
+      "when": "कब",
+      "invitee": "आमंत्रित व्यक्ति",
+      "bookedBy": "बुक करने वाला",
+      "lastUpdate": "आखिरी अपडेट",
+      "reference": "संदर्भ",
+      "for": "किसलिए",
+      "paidAt": "भुगतान का समय",
+      "channel": "चैनल"
     },
     "catalog": {
       "whatsapp": {
@@ -4835,7 +4850,9 @@
         "4": "गुरु",
         "5": "शुक्र",
         "6": "शनि"
-      }
+      },
+      "bookingCalendar": "बुकिंग कैलेंडर",
+      "primaryCalendar": "प्राथमिक"
     },
     "webhooks": {
       "title": "वेबहुक",

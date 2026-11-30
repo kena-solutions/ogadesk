@@ -173,7 +173,7 @@ async function accessToken(db: SupabaseClient, integrationId: string, refreshTok
   }
 }
 
-async function gcal(token: string, path: string, init: RequestInit, f: typeof fetch) {
+export async function gcal(token: string, path: string, init: RequestInit, f: typeof fetch) {
   const res = await f(`https://www.googleapis.com/calendar/v3${path}`, {
     ...init,
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },

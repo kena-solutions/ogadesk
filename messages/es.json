@@ -3288,7 +3288,9 @@
         "4": "Jue",
         "5": "Vie",
         "6": "Sáb"
-      }
+      },
+      "bookingCalendar": "Calendario de reservas",
+      "primaryCalendar": "principal"
     },
     "webhooks": {
       "title": "Webhooks",
@@ -6057,7 +6059,7 @@
         "payment_link": "Enviar enlace de pago"
       },
       "help": {
-        "book_now": "Añade una cita a {name}. La hora está en la zona horaria de tu calendario.",
+        "book_now": "Añade una cita a {name}.",
         "payment_link": "Crea un enlace de pago en tu cuenta de {name} para enviarlo a este cliente."
       },
       "fields": {
@@ -6065,7 +6067,7 @@
         "start": "Inicio",
         "duration_minutes": "Duración",
         "customer_name": "Nombre del cliente",
-        "customer_email": "Correo del cliente (envía una invitación)",
+        "customer_email": "Correo del cliente",
         "notes": "Notas",
         "amount": "Importe",
         "description": "Para qué es",
@@ -6073,9 +6075,7 @@
         "create_meet": "Añadir un enlace de Google Meet",
         "customer_phone": "Teléfono del cliente",
         "generic": "Enlace genérico sin correo",
-        "payment_link_customer_email": "Correo del cliente (abre el pago con sus datos)",
-        "payment_link_customer_name": "Nombre del cliente",
-        "book_now_customer_email": "Correo del cliente (envía una invitación)"
+        "payment_link_customer_name": "Nombre del cliente"
       },
       "appointmentWith": "Cita con {name}",
       "optional": "opcional",
@@ -6089,7 +6089,11 @@
       "cancel": "Cancelar",
       "hints": {
         "create_meet": "Añade un enlace de videollamada al evento y a la invitación.",
-        "generic": "Úsalo si no tienes su correo. El cliente escribe sus datos al pagar y el pago no se rastrea."
+        "generic": "Úsalo si no tienes su correo. El cliente escribe sus datos al pagar y el pago no se rastrea.",
+        "book_now_customer_email": "Le envía una invitación de calendario.",
+        "payment_link_customer_email": "Abre el pago con sus datos ya rellenados.",
+        "start": "En la zona horaria de tu calendario.",
+        "customer_phone": "Rellena su teléfono en el pago."
       },
       "durations": {
         "10": "10 minutos",
@@ -6116,7 +6120,20 @@
       "noFreeTimes": "No hay horarios libres ese día.",
       "openLink": "Abrir enlace",
       "bookedSummary": "\"{title}\" reservado · {when} · {minutes} min",
-      "paymentSummary": "Enlace de pago de {amount}: {description}"
+      "paymentSummary": "Enlace de pago de {amount}: {description}",
+      "appointments": "Citas",
+      "payments": "Pagos",
+      "seeMore": "Ver todos los detalles",
+      "copy": "Copiar",
+      "copyAll": "Copiar todo",
+      "when": "Cuándo",
+      "invitee": "Invitado",
+      "bookedBy": "Reservado por",
+      "lastUpdate": "Última actualización",
+      "reference": "Referencia",
+      "for": "Para",
+      "paidAt": "Pagado el",
+      "channel": "Canal"
     },
     "catalog": {
       "whatsapp": {

@@ -11,6 +11,7 @@
 // ============================================================
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
@@ -650,6 +651,24 @@ function EditDialog({ integration: i, onClose, onSaved }: { integration: Integra
     work_days: Array.isArray(i.config.work_days) ? (i.config.work_days as number[]) : [1, 2, 3, 4, 5],
   });
   const [saving, setSaving] = useState(false);
+  // Google calendars to choose from: the picker shows only when there are two or more; with one there is nothing to choose.
+  const [calendars, setCalendars] = useState<{ id: string; name: string; primary: boolean }[] | null>(null);
+  const [calendarsListed, setCalendarsListed] = useState(false);
+  useEffect(() => {
+    if (i.kind !== 'google_calendar') return;
+    let cancelled = false;
+    fetch(`/api/integrations/google/calendars?integration_id=${i.id}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { calendars?: { id: string; name: string; primary: boolean }[]; listed?: boolean } | null) => {
+        if (cancelled || !j) return;
+        setCalendars(j.calendars ?? []);
+        setCalendarsListed(j.listed === true);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [i.id, i.kind]);
 
   const submit = async () => {
     setSaving(true);
@@ -708,10 +727,30 @@ function EditDialog({ integration: i, onClose, onSaved }: { integration: Integra
                   <Label htmlFor="cal-tz">{t('timezone')}</Label>
                   <Input id="cal-tz" value={cal.timezone} onChange={(e) => setCal({ ...cal, timezone: e.target.value })} placeholder="Africa/Lagos" />
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="cal-id">{t('calendarId')}</Label>
-                  <Input id="cal-id" value={cal.calendar_id} onChange={(e) => setCal({ ...cal, calendar_id: e.target.value })} placeholder="primary" />
-                </div>
+                {calendarsListed && calendars && calendars.length > 1 ? (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="cal-id">{t('bookingCalendar')}</Label>
+                    <Select value={cal.calendar_id} onValueChange={(v) => v && setCal({ ...cal, calendar_id: v })}>
+                      <SelectTrigger id="cal-id" className="w-full">
+                        <SelectValue>{(v: string | null) => calendars.find((c) => c.id === v)?.name ?? v ?? ''}</SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {calendars.map((c) => (
+                          <SelectItem key={c.id} value={c.id}>
+                            {c.name}
+                            {c.primary ? ` · ${t('primaryCalendar')}` : ''}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ) : calendars && !calendarsListed ? (
+                  // Google would not list calendars (an older connection): keep the manual field until they reconnect.
+                  <div className="space-y-1.5">
+                    <Label htmlFor="cal-id">{t('calendarId')}</Label>
+                    <Input id="cal-id" value={cal.calendar_id} onChange={(e) => setCal({ ...cal, calendar_id: e.target.value })} placeholder="primary" />
+                  </div>
+                ) : null}
                 <div className="space-y-1.5">
                   <Label htmlFor="cal-start">{t('opens')}</Label>
                   <Input id="cal-start" type="time" value={cal.day_start} onChange={(e) => setCal({ ...cal, day_start: e.target.value })} />

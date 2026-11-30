@@ -38,7 +38,7 @@ import { contactHandle } from "@/lib/whatsapp/wa-identity";
 import { addContactTag, deleteContactTag } from "@/lib/contacts/tag-api";
 import { BulkBlockDialog } from "@/components/contacts/bulk-block-dialog";
 import { BulkDealDialog } from "@/components/contacts/bulk-deal-dialog";
-import { IntegrationActions } from "@/components/inbox/integration-actions";
+import { ContactIntegrationRecords } from "@/components/inbox/contact-integration-records";
 
 interface ContactSidebarProps {
   contact: Contact | null;
@@ -430,7 +430,7 @@ export function ContactSidebar({ contact, conversationId }: ContactSidebarProps)
           </div>
 
           {canManageContactTags && isFeatureEnabled("action.integrationActions", useCases) && (
-            <IntegrationActions contact={contact} conversationId={conversationId ?? null} />
+            <ContactIntegrationRecords contact={contact} conversationId={conversationId ?? null} />
           )}
 
           {/* Divider */}

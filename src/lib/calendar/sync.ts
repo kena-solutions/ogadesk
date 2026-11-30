@@ -61,11 +61,11 @@ export function bookingOf(row: SystemRow) {
   }
 }
 
-export async function syncCalendarBookings(db: SupabaseClient, opts: { now?: number; limit?: number; fetch?: typeof fetch } = {}): Promise<{ checked: number; changed: number; completed: number }> {
+export async function syncCalendarBookings(db: SupabaseClient, opts: { now?: number; limit?: number; fetch?: typeof fetch; /** A calendar push for one integration: check only its bookings, whenever they were last looked at. */ onlyIntegrationId?: string } = {}): Promise<{ checked: number; changed: number; completed: number }> {
   const now = opts.now ?? Date.now()
   const stamp = new Date(now).toISOString()
   const out = { checked: 0, changed: 0, completed: 0 }
-  const rows = await listActive(db, 'appointments', ACTIVE, opts.limit ?? 40)
+  const rows = await listActive(db, 'appointments', ACTIVE, opts.limit ?? (opts.onlyIntegrationId ? 500 : 40))
   const tokens = new Map<string, string | null>()
   for (const raw of rows) {
     const b = bookingOf(raw)
@@ -73,6 +73,7 @@ export async function syncCalendarBookings(db: SupabaseClient, opts: { now?: num
       console.warn('[calendar] skipping an appointment row with missing bookkeeping columns:', raw.id)
       continue
     }
+    if (opts.onlyIntegrationId && b.integrationId !== opts.onlyIntegrationId) continue
     const accountId = raw.account_id
     try {
       // Finished: nothing more to learn, so it leaves the active set.
@@ -83,7 +84,7 @@ export async function syncCalendarBookings(db: SupabaseClient, opts: { now?: num
         }
         continue
       }
-      if (!dueNow(b.start, b.lastChecked, now)) continue
+      if (!opts.onlyIntegrationId && !dueNow(b.start, b.lastChecked, now)) continue
       if (!tokens.has(b.integrationId)) {
         const { data: integ } = await db.from('integrations').select('secrets, status').eq('id', b.integrationId).maybeSingle()
         let token: string | null = null

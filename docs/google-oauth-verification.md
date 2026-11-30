@@ -11,12 +11,13 @@ Copy-paste material for the Google Cloud Console "OAuth consent screen / Verific
 - **Authorized redirect URI:** https://ogadesk.com/api/integrations/google/callback
 - **User type:** External. **Support/developer email:** the support address shown on the privacy page.
 
-## Scopes to declare (exactly these four)
+## Scopes to declare (exactly these five)
 | Scope | Tier | What we use it for |
 | --- | --- | --- |
 | `openid`, `email` (`userinfo.email`) | Non-sensitive | Show which Google account a business connected. |
 | `https://www.googleapis.com/auth/calendar.events` | Sensitive | Create the appointment a business (or its assistant) books, optionally with a Google Meet link, and read the invitee's response so the business sees accepted / declined / moved. |
 | `https://www.googleapis.com/auth/calendar.freebusy` | Sensitive | Read only free/busy blocks to offer open times and avoid double-booking, without reading event details. |
+| `https://www.googleapis.com/auth/calendar.calendarlist.readonly` | Sensitive | Read the names and ids of the connected account's calendars so the business can pick which one appointments are booked into. |
 
 Do **not** add Sheets, Drive, Contacts or the broad `calendar` scope: they are not used, and Drive is a restricted scope that triggers a paid security assessment.
 
@@ -24,6 +25,8 @@ Do **not** add Sheets, Drive, Contacts or the broad `calendar` scope: they are n
 **calendar.events:** "OgaDesk is a customer-conversation CRM. A business connects its own Google Calendar so that it, or its OgaDesk assistant, can book an appointment with a customer from the chat. We create the event (with an optional Google Meet link) and invite the customer by email, then read the event to learn whether the customer accepted, declined or moved it, and show that in the business's inbox. We only touch events our app created. A narrower scope cannot create events with attendees and conference links."
 
 **calendar.freebusy:** "Before offering times to a customer we ask Google for the business's busy periods only, so we never propose a time that clashes. We do not read other events' titles or details."
+
+**calendar.calendarlist.readonly:** "A business may have several calendars (personal, team, a shared booking calendar). We list their names and ids, and only when the business opens the integration settings, so it can choose which calendar OgaDesk books into. We do not read events from calendars through this scope."
 
 ## Demo video (unlisted YouTube, English, about 3 minutes)
 1. Show https://ogadesk.com and sign in; open Integrations → Google Calendar → Connect with Google.

@@ -517,7 +517,7 @@
         "payment_link": "إرسال رابط دفع"
       },
       "help": {
-        "book_now": "أضف موعدًا إلى {name}. الوقت بحسب المنطقة الزمنية لتقويمك.",
+        "book_now": "أضف موعدًا إلى {name}.",
         "payment_link": "أنشئ رابط دفع على حسابك في {name} لإرساله إلى هذا العميل."
       },
       "fields": {
@@ -525,7 +525,7 @@
         "start": "البدء",
         "duration_minutes": "المدة",
         "customer_name": "اسم العميل",
-        "customer_email": "البريد الإلكتروني للعميل (يرسل دعوة)",
+        "customer_email": "البريد الإلكتروني للعميل",
         "notes": "ملاحظات",
         "amount": "المبلغ",
         "description": "الغرض منه",
@@ -533,9 +533,7 @@
         "create_meet": "إضافة رابط Google Meet",
         "customer_phone": "هاتف العميل",
         "generic": "رابط عام بدون بريد إلكتروني",
-        "payment_link_customer_email": "بريد العميل (يفتح الدفع ببياناته)",
-        "payment_link_customer_name": "اسم العميل",
-        "book_now_customer_email": "بريد العميل (يرسل دعوة)"
+        "payment_link_customer_name": "اسم العميل"
       },
       "appointmentWith": "موعد مع {name}",
       "optional": "اختياري",
@@ -549,7 +547,11 @@
       "cancel": "إلغاء",
       "hints": {
         "create_meet": "يضيف رابط اجتماع فيديو إلى الحدث والدعوة.",
-        "generic": "استخدمه إذا لم يكن لديك بريده. يكتب العميل بياناته عند الدفع ولا يتم تتبع الدفعة."
+        "generic": "استخدمه إذا لم يكن لديك بريده. يكتب العميل بياناته عند الدفع ولا يتم تتبع الدفعة.",
+        "book_now_customer_email": "يرسل إليه دعوة تقويم.",
+        "payment_link_customer_email": "يفتح صفحة الدفع وبياناته مملوءة مسبقًا.",
+        "start": "بالمنطقة الزمنية لتقويمك.",
+        "customer_phone": "يملأ رقم هاتفه عند الدفع."
       },
       "durations": {
         "10": "10 دقائق",
@@ -576,7 +578,20 @@
       "noFreeTimes": "لا توجد أوقات متاحة في ذلك اليوم.",
       "openLink": "فتح الرابط",
       "bookedSummary": "تم حجز \"{title}\" · {when} · {minutes} دقيقة",
-      "paymentSummary": "رابط دفع بمبلغ {amount}: {description}"
+      "paymentSummary": "رابط دفع بمبلغ {amount}: {description}",
+      "appointments": "المواعيد",
+      "payments": "المدفوعات",
+      "seeMore": "عرض كل التفاصيل",
+      "copy": "نسخ",
+      "copyAll": "نسخ الكل",
+      "when": "الموعد",
+      "invitee": "المدعو",
+      "bookedBy": "حجز بواسطة",
+      "lastUpdate": "آخر تحديث",
+      "reference": "المرجع",
+      "for": "لأجل",
+      "paidAt": "تاريخ الدفع",
+      "channel": "القناة"
     },
     "catalog": {
       "whatsapp": {
@@ -4835,7 +4850,9 @@
         "4": "الخميس",
         "5": "الجمعة",
         "6": "السبت"
-      }
+      },
+      "bookingCalendar": "تقويم الحجز",
+      "primaryCalendar": "الرئيسي"
     },
     "webhooks": {
       "title": "خطافات الويب",

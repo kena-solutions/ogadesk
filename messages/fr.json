@@ -3288,7 +3288,9 @@
         "4": "Jeu",
         "5": "Ven",
         "6": "Sam"
-      }
+      },
+      "bookingCalendar": "Agenda de réservation",
+      "primaryCalendar": "principal"
     },
     "webhooks": {
       "title": "Webhooks",
@@ -6057,7 +6059,7 @@
         "payment_link": "Envoyer un lien de paiement"
       },
       "help": {
-        "book_now": "Ajoutez un rendez-vous à {name}. L'heure est dans le fuseau horaire de votre agenda.",
+        "book_now": "Ajoutez un rendez-vous à {name}.",
         "payment_link": "Créez un lien de paiement sur votre compte {name} à envoyer à ce client."
       },
       "fields": {
@@ -6065,7 +6067,7 @@
         "start": "Début",
         "duration_minutes": "Durée",
         "customer_name": "Nom du client",
-        "customer_email": "E-mail du client (envoie une invitation)",
+        "customer_email": "E-mail du client",
         "notes": "Notes",
         "amount": "Montant",
         "description": "Objet du paiement",
@@ -6073,9 +6075,7 @@
         "create_meet": "Ajouter un lien Google Meet",
         "customer_phone": "Téléphone du client",
         "generic": "Lien générique sans e-mail",
-        "payment_link_customer_email": "E-mail du client (ouvre le paiement avec ses informations)",
-        "payment_link_customer_name": "Nom du client",
-        "book_now_customer_email": "E-mail du client (envoie une invitation)"
+        "payment_link_customer_name": "Nom du client"
       },
       "appointmentWith": "Rendez-vous avec {name}",
       "optional": "facultatif",
@@ -6089,7 +6089,11 @@
       "cancel": "Annuler",
       "hints": {
         "create_meet": "Ajoute un lien de visioconférence à l'événement et à l'invitation.",
-        "generic": "À utiliser sans son e-mail. Le client saisit ses informations au paiement et le paiement n'est pas suivi."
+        "generic": "À utiliser sans son e-mail. Le client saisit ses informations au paiement et le paiement n'est pas suivi.",
+        "book_now_customer_email": "Lui envoie une invitation de calendrier.",
+        "payment_link_customer_email": "Ouvre le paiement avec ses informations déjà remplies.",
+        "start": "Dans le fuseau horaire de votre agenda.",
+        "customer_phone": "Renseigne son téléphone au paiement."
       },
       "durations": {
         "10": "10 minutes",
@@ -6116,7 +6120,20 @@
       "noFreeTimes": "Aucun créneau libre ce jour-là.",
       "openLink": "Ouvrir le lien",
       "bookedSummary": "« {title} » réservé · {when} · {minutes} min",
-      "paymentSummary": "Lien de paiement de {amount} : {description}"
+      "paymentSummary": "Lien de paiement de {amount} : {description}",
+      "appointments": "Rendez-vous",
+      "payments": "Paiements",
+      "seeMore": "Voir tous les détails",
+      "copy": "Copier",
+      "copyAll": "Tout copier",
+      "when": "Quand",
+      "invitee": "Invité",
+      "bookedBy": "Réservé par",
+      "lastUpdate": "Dernière mise à jour",
+      "reference": "Référence",
+      "for": "Pour",
+      "paidAt": "Payé le",
+      "channel": "Canal"
     },
     "catalog": {
       "whatsapp": {

@@ -3288,7 +3288,9 @@
         "4": "Thu",
         "5": "Fri",
         "6": "Sat"
-      }
+      },
+      "bookingCalendar": "Booking calendar",
+      "primaryCalendar": "primary"
     },
     "webhooks": {
       "title": "Webhooks",
@@ -6057,7 +6059,7 @@
         "payment_link": "Send payment link"
       },
       "help": {
-        "book_now": "Add an appointment to {name}. The time is in your calendar's time zone.",
+        "book_now": "Add an appointment to {name}.",
         "payment_link": "Create a payment link on your {name} account to send to this customer."
       },
       "fields": {
@@ -6065,7 +6067,7 @@
         "start": "Start",
         "duration_minutes": "Duration",
         "customer_name": "Customer name",
-        "customer_email": "Customer email (sends an invitation)",
+        "customer_email": "Customer email",
         "notes": "Notes",
         "amount": "Amount",
         "description": "What it is for",
@@ -6073,9 +6075,7 @@
         "create_meet": "Add a Google Meet link",
         "customer_phone": "Customer phone",
         "generic": "Generic link without email",
-        "payment_link_customer_email": "Customer email (opens checkout with it filled in)",
-        "payment_link_customer_name": "Customer name",
-        "book_now_customer_email": "Customer email (sends an invitation)"
+        "payment_link_customer_name": "Customer name"
       },
       "appointmentWith": "Appointment with {name}",
       "optional": "optional",
@@ -6089,7 +6089,11 @@
       "cancel": "Cancel",
       "hints": {
         "create_meet": "Adds a video meeting link to the event and the invitation.",
-        "generic": "Use when you do not have their email. The customer types their details at checkout and the payment is not tracked."
+        "generic": "Use when you do not have their email. The customer types their details at checkout and the payment is not tracked.",
+        "book_now_customer_email": "Sends them a calendar invitation.",
+        "payment_link_customer_email": "Opens checkout with their details filled in.",
+        "start": "In your calendar's time zone.",
+        "customer_phone": "Fills in their phone at checkout."
       },
       "durations": {
         "10": "10 minutes",
@@ -6116,7 +6120,20 @@
       "noFreeTimes": "No free times that day.",
       "openLink": "Open link",
       "bookedSummary": "Booked \"{title}\" · {when} · {minutes} min",
-      "paymentSummary": "Payment link for {amount}: {description}"
+      "paymentSummary": "Payment link for {amount}: {description}",
+      "appointments": "Appointments",
+      "payments": "Payments",
+      "seeMore": "See all details",
+      "copy": "Copy",
+      "copyAll": "Copy all",
+      "when": "When",
+      "invitee": "Invitee",
+      "bookedBy": "Booked by",
+      "lastUpdate": "Last update",
+      "reference": "Reference",
+      "for": "For",
+      "paidAt": "Paid at",
+      "channel": "Channel"
     },
     "catalog": {
       "whatsapp": {

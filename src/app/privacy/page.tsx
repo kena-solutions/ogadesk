@@ -74,6 +74,7 @@ export default function PrivacyPage() {
             <><strong className="text-foreground">Your Google account email address and basic profile identifier</strong> (scopes <code>openid</code> and <code>email</code>), only to show which Google account is connected.</>,
             <><strong className="text-foreground">Create and read calendar events</strong> (scope <code>calendar.events</code>), only to add the appointments that the business or its {BRAND_NAME} assistant books, with an optional Google Meet link, and to see whether the invited person accepted, declined or moved the appointment.</>,
             <><strong className="text-foreground">Free/busy information</strong> (scope <code>calendar.freebusy</code>), only to work out which times are free so appointments are not double-booked. We do not read the titles or details of the business&apos;s other events.</>,
+            <><strong className="text-foreground">The list of your calendars</strong> (scope <code>calendar.calendarlist.readonly</code>), only to let the business choose which of its calendars appointments are booked into. We read calendar names and identifiers, not their events.</>,
           ]}
         />
         <p>

@@ -517,7 +517,7 @@
         "payment_link": "Tuma kiungo cha malipo"
       },
       "help": {
-        "book_now": "Ongeza miadi kwenye {name}. Saa ni kwa saa za eneo la kalenda yako.",
+        "book_now": "Ongeza miadi kwenye {name}.",
         "payment_link": "Tengeneza kiungo cha malipo kwenye akaunti yako ya {name} ili kumtumia mteja huyu."
       },
       "fields": {
@@ -525,7 +525,7 @@
         "start": "Kuanza",
         "duration_minutes": "Muda",
         "customer_name": "Jina la mteja",
-        "customer_email": "Barua pepe ya mteja (hutuma mwaliko)",
+        "customer_email": "Barua pepe ya mteja",
         "notes": "Maelezo",
         "amount": "Kiasi",
         "description": "Ni kwa ajili ya nini",
@@ -533,9 +533,7 @@
         "create_meet": "Ongeza kiungo cha Google Meet",
         "customer_phone": "Simu ya mteja",
         "generic": "Kiungo cha kawaida bila barua pepe",
-        "payment_link_customer_email": "Barua pepe ya mteja (hufungua malipo yakiwa na maelezo yake)",
-        "payment_link_customer_name": "Jina la mteja",
-        "book_now_customer_email": "Barua pepe ya mteja (hutuma mwaliko)"
+        "payment_link_customer_name": "Jina la mteja"
       },
       "appointmentWith": "Miadi na {name}",
       "optional": "hiari",
@@ -549,7 +547,11 @@
       "cancel": "Ghairi",
       "hints": {
         "create_meet": "Huongeza kiungo cha mkutano wa video kwenye tukio na mwaliko.",
-        "generic": "Tumia ukikosa barua pepe yake. Mteja huandika maelezo yake wakati wa malipo na malipo hayafuatiliwi."
+        "generic": "Tumia ukikosa barua pepe yake. Mteja huandika maelezo yake wakati wa malipo na malipo hayafuatiliwi.",
+        "book_now_customer_email": "Humtumia mwaliko wa kalenda.",
+        "payment_link_customer_email": "Hufungua malipo na taarifa zake zikiwa zimejazwa.",
+        "start": "Katika saa za eneo la kalenda yako.",
+        "customer_phone": "Hujaza namba yake ya simu wakati wa malipo."
       },
       "durations": {
         "10": "Dakika 10",
@@ -576,7 +578,20 @@
       "noFreeTimes": "Hakuna saa zisizo na shughuli siku hiyo.",
       "openLink": "Fungua kiungo",
       "bookedSummary": "\"{title}\" imehifadhiwa · {when} · dakika {minutes}",
-      "paymentSummary": "Kiungo cha malipo cha {amount}: {description}"
+      "paymentSummary": "Kiungo cha malipo cha {amount}: {description}",
+      "appointments": "Miadi",
+      "payments": "Malipo",
+      "seeMore": "Ona maelezo yote",
+      "copy": "Nakili",
+      "copyAll": "Nakili yote",
+      "when": "Lini",
+      "invitee": "Mwalikwa",
+      "bookedBy": "Imepangwa na",
+      "lastUpdate": "Sasisho la mwisho",
+      "reference": "Kumbukumbu",
+      "for": "Kwa",
+      "paidAt": "Imelipwa",
+      "channel": "Njia"
     },
     "catalog": {
       "whatsapp": {
@@ -4835,7 +4850,9 @@
         "4": "Alh",
         "5": "Ijum",
         "6": "Jmosi"
-      }
+      },
+      "bookingCalendar": "Kalenda ya miadi",
+      "primaryCalendar": "kuu"
     },
     "webhooks": {
       "title": "Webhook",

@@ -9,15 +9,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import {
   CalendarClock,
-  CalendarPlus,
   Check,
   ChevronLeft,
   ChevronRight,
   Copy,
-  CreditCard,
   ExternalLink,
   Loader2,
-  Plug,
   Plus,
 } from 'lucide-react';
 
@@ -35,6 +32,7 @@ import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { InfoHint } from '@/components/ui/info-hint';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -44,12 +42,12 @@ import {
 } from '@/lib/integrations/providers';
 import { formatMoney } from '@/lib/integrations/send-details';
 
-interface Connected {
+export interface Connected {
   id: string;
   kind: string;
   name: string;
 }
-interface ContactLike {
+export interface ContactLike {
   name?: string | null;
   email?: string | null;
   phone?: string | null;
@@ -88,11 +86,6 @@ const nowLocal = () => {
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-};
-
-const ICONS: Record<string, typeof Plug> = {
-  google_calendar: CalendarPlus,
-  paystack: CreditCard,
 };
 
 async function post<T>(body: unknown): Promise<T> {
@@ -144,74 +137,6 @@ function initial(
     default:
       return '';
   }
-}
-
-export function IntegrationActions({ contact, conversationId = null }: { contact: ContactLike; conversationId?: string | null }) {
-  const t = useTranslations('Integrations');
-  const [connected, setConnected] = useState<Connected[]>([]);
-  const [open, setOpen] = useState<{
-    integration: Connected;
-    action: InboxAction;
-  } | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/integrations/inbox-actions')
-      .then((r) => (r.ok ? r.json() : { integrations: [] }))
-      .then((j: { integrations?: Connected[] }) => {
-        if (!cancelled) setConnected(j.integrations ?? []);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const buttons = connected.flatMap((integration) =>
-    (providerFor(integration.kind)?.inboxActions ?? [])
-      .filter((a) => a.button)
-      .map((action) => ({ integration, action }))
-  );
-  if (buttons.length === 0) return null;
-
-  return (
-    <>
-      <div className="border-border my-4 border-t" />
-      <div>
-        <div className="text-muted-foreground flex items-center gap-2 px-1 text-xs font-medium tracking-wider uppercase">
-          <Plug className="h-3 w-3" />
-          {t('inbox.title')}
-        </div>
-        {/* Two per row; more wrap onto the next row. */}
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {buttons.map(({ integration, action }) => {
-            const Icon = ICONS[integration.kind] ?? Plug;
-            return (
-              <Button
-                key={`${integration.id}:${action.key}`}
-                variant="outline"
-                size="sm"
-                className="h-8 min-w-0 justify-start gap-1.5 px-2"
-                onClick={() => setOpen({ integration, action })}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{t(`inbox.actions.${action.key}`)}</span>
-              </Button>
-            );
-          })}
-        </div>
-        {open ? (
-          <ActionDialog
-            key={`${open.integration.id}:${open.action.key}`}
-            {...open}
-            contact={contact}
-            conversationId={conversationId}
-            onClose={() => setOpen(null)}
-          />
-        ) : null}
-      </div>
-    </>
-  );
 }
 
 /** "2026-11-30 (Mon): 09:00, 09:30" lines from the availability tool -> [{ date, times }]. Null when the text is not that shape. */
@@ -317,7 +242,7 @@ function FreeTimesButton({
   );
 }
 
-function ActionDialog({
+export function ActionDialog({
   integration,
   action,
   contact,
@@ -386,6 +311,12 @@ function ActionDialog({
   // Some fields read differently per action (the customer email on Book now sends an invitation; on a payment link it fills checkout).
   const fieldLabel = (f: InboxField) => (t.has(`inbox.fields.${action.key}_${f.name}`) ? t(`inbox.fields.${action.key}_${f.name}`) : t(`inbox.fields.${f.name}`));
 
+  // Long explanations live in a hover (i), not in the label: `hints.<action>_<field>` wins over `hints.<field>`.
+  const hintFor = (f: InboxField) => {
+    const k = t.has(`inbox.hints.${action.key}_${f.name}`) ? `inbox.hints.${action.key}_${f.name}` : t.has(`inbox.hints.${f.name}`) ? `inbox.hints.${f.name}` : null;
+    return k ? <InfoHint text={t(k)} label={fieldLabel(f)} /> : null;
+  };
+
   const renderField = (f: InboxField) => {
     if (f.collapsed && !shownCollapsed[f.name] && !(values[f.name] ?? '').trim()) {
       return (
@@ -401,6 +332,7 @@ function ActionDialog({
         {f.required || f.type === 'boolean' ? null : (
           <span className="text-muted-foreground ml-1 text-xs">{t('inbox.optional')}</span>
         )}
+        {hintFor(f)}
       </Label>
     );
     if (f.type === 'boolean') {
@@ -412,9 +344,9 @@ function ActionDialog({
             onCheckedChange={(on) => set(f.name, on ? 'true' : 'false')}
             className="mt-0.5"
           />
-          <span className="min-w-0">
+          <span className="flex min-w-0 items-center gap-1.5">
             {fieldLabel(f)}
-            <span className="text-muted-foreground block text-xs">{t(`inbox.hints.${f.name}`)}</span>
+            {hintFor(f)}
           </span>
         </label>
       );

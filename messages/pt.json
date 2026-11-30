@@ -3288,7 +3288,9 @@
         "4": "Qui",
         "5": "Sex",
         "6": "Sáb"
-      }
+      },
+      "bookingCalendar": "Calendário de agendamentos",
+      "primaryCalendar": "principal"
     },
     "webhooks": {
       "title": "Webhooks",
@@ -6057,7 +6059,7 @@
         "payment_link": "Enviar link de pagamento"
       },
       "help": {
-        "book_now": "Adicione um compromisso em {name}. O horário está no fuso horário da sua agenda.",
+        "book_now": "Adicione um compromisso a {name}.",
         "payment_link": "Crie um link de pagamento na sua conta {name} para enviar a este cliente."
       },
       "fields": {
@@ -6065,7 +6067,7 @@
         "start": "Início",
         "duration_minutes": "Duração",
         "customer_name": "Nome do cliente",
-        "customer_email": "E-mail do cliente (envia um convite)",
+        "customer_email": "E-mail do cliente",
         "notes": "Notas",
         "amount": "Valor",
         "description": "Para que serve",
@@ -6073,9 +6075,7 @@
         "create_meet": "Adicionar um link do Google Meet",
         "customer_phone": "Telefone do cliente",
         "generic": "Link genérico sem e-mail",
-        "payment_link_customer_email": "E-mail do cliente (abre o pagamento com os dados preenchidos)",
-        "payment_link_customer_name": "Nome do cliente",
-        "book_now_customer_email": "E-mail do cliente (envia um convite)"
+        "payment_link_customer_name": "Nome do cliente"
       },
       "appointmentWith": "Compromisso com {name}",
       "optional": "opcional",
@@ -6089,7 +6089,11 @@
       "cancel": "Cancelar",
       "hints": {
         "create_meet": "Adiciona um link de videochamada ao evento e ao convite.",
-        "generic": "Use quando não tiver o e-mail. O cliente digita os dados no pagamento e o pagamento não é acompanhado."
+        "generic": "Use quando não tiver o e-mail. O cliente digita os dados no pagamento e o pagamento não é acompanhado.",
+        "book_now_customer_email": "Envia um convite de calendário.",
+        "payment_link_customer_email": "Abre o pagamento com os dados dele já preenchidos.",
+        "start": "No fuso horário do seu calendário.",
+        "customer_phone": "Preenche o telefone dele no pagamento."
       },
       "durations": {
         "10": "10 minutos",
@@ -6116,7 +6120,20 @@
       "noFreeTimes": "Sem horários livres nesse dia.",
       "openLink": "Abrir link",
       "bookedSummary": "\"{title}\" agendado · {when} · {minutes} min",
-      "paymentSummary": "Link de pagamento de {amount}: {description}"
+      "paymentSummary": "Link de pagamento de {amount}: {description}",
+      "appointments": "Compromissos",
+      "payments": "Pagamentos",
+      "seeMore": "Ver todos os detalhes",
+      "copy": "Copiar",
+      "copyAll": "Copiar tudo",
+      "when": "Quando",
+      "invitee": "Convidado",
+      "bookedBy": "Agendado por",
+      "lastUpdate": "Última atualização",
+      "reference": "Referência",
+      "for": "Para",
+      "paidAt": "Pago em",
+      "channel": "Canal"
     },
     "catalog": {
       "whatsapp": {
