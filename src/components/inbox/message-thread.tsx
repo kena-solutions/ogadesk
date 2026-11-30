@@ -60,7 +60,6 @@ import { AiThreadBanner } from "./ai-thread-banner";
 import { PendingActionsBanner } from "./pending-actions-banner";
 import { AiAgentPicker, useAiAgents } from "./ai-agent-picker";
 import { useAiFeedback } from "./use-ai-feedback";
-import { CreateTicketButton } from "./create-ticket-button";
 import { buildReplyPreview } from "./reply-quote";
 import {
   renderTemplateBody,
@@ -1159,7 +1158,7 @@ export function MessageThread({
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           {/* Contact-panel toggle - desktop only. The contact sidebar
               eats a chunk of horizontal width that crowds the thread on
               smaller laptops; this lets agents reclaim it when they just
@@ -1234,16 +1233,6 @@ export function MessageThread({
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <CreateTicketButton
-            key={conversation.id}
-            conversationId={conversation.id}
-            contact={contact}
-            suggestedTitle={
-              [...messages].reverse().find((m) => m.sender_type === "customer" && m.content_text)
-                ?.content_text ?? undefined
-            }
-          />
-
           <AiAgentPicker
             conversationId={conversation.id}
             value={aiAgentId}
@@ -1260,7 +1249,7 @@ export function MessageThread({
               )}
             >
               <UserPlus className="h-3 w-3" />
-              <span className="hidden sm:inline">{assignLabel}</span>
+              <span className="hidden max-w-[110px] truncate xl:inline">{assignLabel}</span>
               <ChevronDown className="h-3 w-3" />
             </DropdownMenuTrigger>
             <DropdownMenuContent

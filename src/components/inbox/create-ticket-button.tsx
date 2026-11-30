@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { LifeBuoy } from "lucide-react";
+import { LifeBuoy, Plus } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
 import { useCan } from "@/hooks/use-can";
@@ -24,13 +24,17 @@ export function CreateTicketButton({
   conversationId,
   contact,
   suggestedTitle,
+  variant = "header",
 }: {
   conversationId: string;
   contact: Contact;
   /** Usually the last customer message. */
   suggestedTitle?: string;
+  /** "section" renders a TICKET row for the contact panel (like DEALS) instead of a thread-header button. */
+  variant?: "header" | "section";
 }) {
   const t = useTranslations("Inbox.ticket");
+  const tSidebar = useTranslations("Inbox.sidebar");
   const canCreate = useCan("send-messages");
   const { useCases } = useAuth();
   const [pipelines, setPipelines] = useState<SupportPipeline[] | null>(null);
@@ -88,7 +92,27 @@ export function CreateTicketButton({
   // Only hide the entry point for workspaces without the support use case; an existing ticket stays reachable.
   if (!ticket && !isFeatureEnabled("action.createTicket", useCases)) return null;
 
+  const section = variant === "section";
+  const rowClass =
+    "flex items-center gap-2 px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground";
+
   if (pipelines.length === 0) {
+    if (section) {
+      return (
+        <div className={cn(rowClass, "mb-4 border-b border-border pb-4")}>
+          <LifeBuoy className="h-4 w-4" />
+          {tSidebar("ticket")}
+          <Link
+            href="/pipelines?kind=support"
+            title={t("noPipeline")}
+            className="ml-auto inline-flex h-6 items-center gap-1 rounded-md px-1.5 text-xs normal-case tracking-normal text-primary hover:bg-muted"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            {t("create")}
+          </Link>
+        </div>
+      );
+    }
     return (
       <Link
         href="/pipelines?kind=support"
@@ -101,30 +125,49 @@ export function CreateTicketButton({
     );
   }
 
+  const openForm = () => {
+    setPrefill({
+      contact,
+      conversationId,
+      title: suggestedTitle?.replace(/\s+/g, " ").trim().slice(0, 120) ?? "",
+    });
+    setOpen(true);
+  };
+
   return (
     <>
-      <button
-        type="button"
-        disabled={!ticket && !canCreate}
-        onClick={() => {
-          setPrefill({
-            contact,
-            conversationId,
-            title: suggestedTitle?.replace(/\s+/g, " ").trim().slice(0, 120) ?? "",
-          });
-          setOpen(true);
-        }}
-        title={ticket ? t("openTicket") : t("create")}
-        className={cn(
-          "inline-flex h-7 max-w-[11rem] items-center gap-1 rounded-md px-2 text-xs hover:bg-muted disabled:opacity-50",
-          ticket ? "text-primary" : "text-muted-foreground hover:text-foreground",
-        )}
-      >
-        <LifeBuoy className="h-3.5 w-3.5 shrink-0" />
-        <span className="hidden truncate sm:inline">
-          {ticket ? t("current", { stage: ticketStage?.name ?? "" }) : t("create")}
-        </span>
-      </button>
+      {section ? (
+        <div className={cn(rowClass, "mb-4 border-b border-border pb-4")}>
+          <LifeBuoy className="h-4 w-4" />
+          {tSidebar("ticket")}
+          <button
+            type="button"
+            disabled={!ticket && !canCreate}
+            onClick={openForm}
+            title={ticket ? t("openTicket") : t("create")}
+            className="ml-auto inline-flex h-6 max-w-[10rem] items-center gap-1 rounded-md px-1.5 text-xs normal-case tracking-normal text-primary hover:bg-muted disabled:opacity-50"
+          >
+            {!ticket && <Plus className="h-3.5 w-3.5 shrink-0" />}
+            <span className="truncate">{ticket ? t("current", { stage: ticketStage?.name ?? "" }) : t("create")}</span>
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          disabled={!ticket && !canCreate}
+          onClick={openForm}
+          title={ticket ? t("openTicket") : t("create")}
+          className={cn(
+            "inline-flex h-7 max-w-[11rem] items-center gap-1 rounded-md px-2 text-xs hover:bg-muted disabled:opacity-50",
+            ticket ? "text-primary" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          <LifeBuoy className="h-3.5 w-3.5 shrink-0" />
+          <span className="hidden truncate sm:inline">
+            {ticket ? t("current", { stage: ticketStage?.name ?? "" }) : t("create")}
+          </span>
+        </button>
+      )}
       {active && (
         <DealForm
           open={open}

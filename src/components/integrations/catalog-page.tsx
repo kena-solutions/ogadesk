@@ -157,6 +157,11 @@ function TabBar({ tabs, tab, counts, onPick }: { tabs: readonly CatalogCategory[
   )
 }
 
+/** No tab names or counts until the real (filtered) ones are known, so they never flash and then change. */
+function TabBarSkeleton() {
+  return <div className="bg-muted/40 h-12 animate-pulse rounded-xl" aria-hidden="true" />
+}
+
 function CardSkeletons() {
   // Neutral placeholders only: the real "Add account" tile appears once the data has loaded, in the first cell.
   return (
@@ -174,7 +179,7 @@ export function CatalogShell() {
   return (
     <section className="space-y-6">
       <p className="text-muted-foreground max-w-2xl text-sm">{t('description')}</p>
-      <TabBar tabs={CATEGORIES.filter((c) => c === 'all' || countsByCategory()[c] > 0)} tab="channels" counts={countsByCategory()} />
+      <TabBarSkeleton />
       <CardSkeletons />
     </section>
   )
@@ -221,7 +226,7 @@ export function CatalogPage() {
     window.history.replaceState(null, '', u.toString())
   }, [tg])
 
-  const { useCases } = useAuth()
+  const { useCases, profileLoading } = useAuth()
   // `live` is the platform admin's switch per integration (console → Integrations); missing = shown.
   const visible = useMemo(() => CATALOG.filter((i) => live[i.id] !== false && isFeatureEnabled(i.feature, useCases)), [useCases, live])
   const counts = useMemo(() => countsByCategory(visible), [visible])
@@ -243,9 +248,9 @@ export function CatalogPage() {
         </Button>
       </header>
 
-      <TabBar tabs={tabs} tab={tab} counts={counts} onPick={setTab} />
+      {loading || profileLoading ? <TabBarSkeleton /> : <TabBar tabs={tabs} tab={tab} counts={counts} onPick={setTab} />}
 
-      {loading ? (
+      {loading || profileLoading ? (
         <CardSkeletons />
       ) : tab === 'channels' ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

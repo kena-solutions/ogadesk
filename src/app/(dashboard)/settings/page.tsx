@@ -25,8 +25,6 @@ import { MembersTab } from '@/components/settings/members-tab';
 import { ApiKeysPanel } from '@/components/settings/api-keys-panel';
 import { ReachabilityCard } from '@/components/settings/reachability-card';
 import { WebhooksPanel } from '@/components/settings/webhooks-panel';
-import { IntegrationsPanel } from '@/components/settings/integrations-panel';
-import { RequireRole } from '@/components/auth/require-role';
 import { BillingPanel } from '@/components/settings/billing-panel';
 import {
   resolveSection,
@@ -64,14 +62,13 @@ function SettingsPageInner() {
   const section = resolveSection(searchParams.get('tab'));
 
   const go = (next: SettingsSection) => {
-    if (next === 'integrations') return router.push('/integrations');
     const params = new URLSearchParams(searchParams.toString());
     params.set('tab', next);
     router.replace(`/settings?${params.toString()}`, { scroll: false });
   };
 
   // Integrations moved to its own page; old links and bookmarks land there (keeping ?google=… from the OAuth return).
-  const toIntegrations = section === 'integrations';
+  const toIntegrations = searchParams.get('tab') === 'integrations';
   useEffect(() => {
     if (!toIntegrations) return;
     const google = searchParams.get('google');
@@ -113,11 +110,6 @@ function SettingsPageInner() {
     deals: <DealsSettings />,
     members: <MembersTab />,
     api: <ApiKeysPanel />,
-    integrations: (
-      <RequireRole min="admin" fallback={<p className="text-muted-foreground text-sm">{t('adminOnlySection')}</p>}>
-        <IntegrationsPanel />
-      </RequireRole>
-    ),
     webhooks: <WebhooksPanel />,
   };
 

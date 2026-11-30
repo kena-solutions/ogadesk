@@ -38,15 +38,18 @@ import { contactHandle } from "@/lib/whatsapp/wa-identity";
 import { addContactTag, deleteContactTag } from "@/lib/contacts/tag-api";
 import { BulkBlockDialog } from "@/components/contacts/bulk-block-dialog";
 import { BulkDealDialog } from "@/components/contacts/bulk-deal-dialog";
+import { CreateTicketButton } from "@/components/inbox/create-ticket-button";
 import { ContactIntegrationRecords } from "@/components/inbox/contact-integration-records";
 
 interface ContactSidebarProps {
   contact: Contact | null;
   /** The open conversation, so integration actions can post their result into it. */
   conversationId?: string | null;
+  /** Prefills the ticket title (usually the last customer message). */
+  suggestedTicketTitle?: string;
 }
 
-export function ContactSidebar({ contact, conversationId }: ContactSidebarProps) {
+export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }: ContactSidebarProps) {
   const tSidebar = useTranslations("Inbox.sidebar");
   const dateLocale = getDateLocale(useLocale());
   const tThread = useTranslations("Inbox.messageThread");
@@ -188,31 +191,32 @@ export function ContactSidebar({ contact, conversationId }: ContactSidebarProps)
       <ScrollArea className="min-h-0 flex-1">
         <div className="p-4">
           {/* Contact Info */}
-          <div className="flex flex-col items-center text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted text-lg font-semibold text-foreground">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground">
               {contact.avatar_url ? (
                 <img
                   src={contact.avatar_url}
                   alt={displayName}
-                  className="h-16 w-16 rounded-full object-cover"
+                  className="h-10 w-10 rounded-full object-cover"
                 />
               ) : (
                 initials
               )}
             </div>
-            <h3 className="mt-3 text-sm font-semibold text-foreground">
-              {displayName}
-            </h3>
-            {contact.company && (
-              <p className="text-xs text-muted-foreground">{contact.company}</p>
-            )}
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate text-sm font-semibold text-foreground">{displayName}</h3>
+              {contact.company && (
+                <p className="truncate text-xs text-muted-foreground">{contact.company}</p>
+              )}
+            </div>
             {(() => {
               const isBlocked =
                 blockedOverride?.id === contact.id ? blockedOverride.blocked : Boolean(contact.blocked_at);
+              const label = isBlocked ? tSidebar("unblockContact") : tSidebar("blockContact");
               return (
                 <>
                   {isBlocked && (
-                    <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
                       <Ban className="size-3" />
                       {tSidebar("blocked")}
                     </span>
@@ -220,12 +224,13 @@ export function ContactSidebar({ contact, conversationId }: ContactSidebarProps)
                   {canManageContactTags && (
                     <Button
                       variant="ghost"
-                      size="xs"
-                      className="mt-2 text-muted-foreground"
+                      size="icon-xs"
+                      className="shrink-0 text-muted-foreground"
+                      title={label}
+                      aria-label={label}
                       onClick={() => setBlockDialog(isBlocked ? "unblock" : "block")}
                     >
                       <Ban className="size-3.5" />
-                      {isBlocked ? tSidebar("unblockContact") : tSidebar("blockContact")}
                     </Button>
                   )}
                 </>
@@ -369,6 +374,17 @@ export function ContactSidebar({ contact, conversationId }: ContactSidebarProps)
 
           {/* Divider */}
           <div className="my-4 border-t border-border" />
+
+          {/* Ticket - same row pattern as Deals */}
+          {conversationId && (
+            <CreateTicketButton
+              key={conversationId}
+              variant="section"
+              conversationId={conversationId}
+              contact={contact}
+              suggestedTitle={suggestedTicketTitle}
+            />
+          )}
 
           {/* Active Deals */}
           <div>

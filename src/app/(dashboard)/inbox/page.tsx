@@ -660,7 +660,13 @@ function InboxPageInner() {
             toggle — which is itself desktop-only — never affects it. */}
         {contactPanelOpen && panelFits && (
           <div className="hidden lg:block">
-            <ContactSidebar contact={activeContact} conversationId={activeConversation?.id ?? null} />
+            <ContactSidebar
+              contact={activeContact}
+              conversationId={activeConversation?.id ?? null}
+              suggestedTicketTitle={
+                [...messages].reverse().find((m) => m.sender_type === "customer" && m.content_text)?.content_text ?? undefined
+              }
+            />
           </div>
         )}
       </div>

@@ -84,7 +84,7 @@ export function AiAgentPicker({
         title={t("title")}
       >
         <Bot className="h-3 w-3" />
-        <span className="hidden max-w-[120px] truncate sm:inline">{current ? current.name : t("automatic")}</span>
+        <span className="hidden max-w-[110px] truncate xl:inline">{current ? current.name : t("automatic")}</span>
         <ChevronDown className="h-3 w-3" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="border-border bg-popover">
