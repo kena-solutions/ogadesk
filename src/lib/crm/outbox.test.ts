@@ -12,6 +12,7 @@ vi.mock('./registry', () => ({
   getEmailProvider: () => (mailOn ? { name: 't', send } : null),
   isCrmEnabled: () => crmOn,
   isEmailEnabled: () => mailOn,
+  crmWorkspaceId: async () => 'crm-ws',
 }))
 const buildContactSnapshot = vi.fn()
 vi.mock('./snapshot', () => ({ buildContactSnapshot: (...a: unknown[]) => buildContactSnapshot(...a) }))
@@ -132,6 +133,20 @@ describe('flushOutbox', () => {
     const db = makeDb([job()])
     await flushOutbox(db.asClient(), 10, NOW)
     expect(upsertContact).not.toHaveBeenCalled()
+    expect(db.rows('crm_outbox')[0].status).toBe('sent')
+  })
+
+  it('removes the contacts of a deleted business from the CRM workspace only', async () => {
+    const db = makeDb([job({ kind: 'contact_remove', user_id: null, payload: { emails: ['jane@example.com', 'gone@example.com'] } })], {
+      contacts: [
+        { id: 'c1', account_id: 'crm-ws', email: 'Jane@Example.com' },
+        { id: 'c2', account_id: 'crm-ws', email: 'keep@example.com' },
+        { id: 'c3', account_id: 'other', email: 'jane@example.com' },
+      ],
+    })
+    const r = await flushOutbox(db.asClient(), 10, NOW)
+    expect(r.sent).toBe(1)
+    expect(db.rows('contacts').map((c) => c.id)).toEqual(['c2', 'c3'])
     expect(db.rows('crm_outbox')[0].status).toBe('sent')
   })
 

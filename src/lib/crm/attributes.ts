@@ -11,6 +11,7 @@ export const CRM_ATTRIBUTES = {
   OGA_USER_ID: 'text',
   OGA_ACCOUNT_ID: 'text',
   ROLE: 'text',
+  ACCOUNT_STATUS: 'text', // active | suspended (set from the admin console)
   // onboarding
   USE_CASES: 'text', // comma-separated: developer,support,sales,marketing
   HEARD_FROM: 'text',
@@ -60,6 +61,7 @@ export const CRM_LISTS = {
   support: 'Use case: Support',
   sales: 'Use case: Sales',
   marketingUse: 'Use case: Marketing',
+  suspended: 'Status: Suspended',
 } as const
 
 export const USE_CASE_LISTS: Record<string, string> = {

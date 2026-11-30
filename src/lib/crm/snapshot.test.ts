@@ -9,8 +9,8 @@ vi.mock('@/lib/billing/entitlements', () => ({
 
 const { buildContactSnapshot } = await import('./snapshot')
 
-function seed(over: { profile?: Record<string, unknown>; account?: Record<string, unknown> } = {}) {
-  return new FakeDb({}, {
+function seed(over: { profile?: Record<string, unknown>; account?: Record<string, unknown>; state?: string } = {}) {
+  return new FakeDb({ rpc: { crm_account_state: () => over.state ?? 'active' } }, {
     profiles: [
       { user_id: 'u1', full_name: 'Jane Q Doe', email: 'Jane@Example.com', phone: '+2348127423455', account_id: 'a1', account_role: 'owner', locale: 'fr', country: 'NG', marketing_opt_in: true, created_at: '2026-11-01T08:00:00Z', ...over.profile },
       { user_id: 'u2', account_id: 'a1', email: 'bob@example.com' },
@@ -41,6 +41,7 @@ describe('buildContactSnapshot', () => {
       LASTNAME: 'Q Doe',
       OGA_USER_ID: 'u1',
       ROLE: 'owner',
+      ACCOUNT_STATUS: 'active',
       LANGUAGE: 'fr',
       PHONE: '+2348127423455',
       COUNTRY: 'NG',
@@ -100,5 +101,16 @@ describe('buildContactSnapshot', () => {
     const lone = await buildContactSnapshot(seed({ profile: { account_id: null } }).asClient(), 'u1')
     expect(lone!.attributes.PLAN).toBeUndefined()
     expect(lone!.attributes.OGA_USER_ID).toBe('u1')
+  })
+
+  it('marks a suspended business and takes it off marketing', async () => {
+    const c = await buildContactSnapshot(seed({ state: 'suspended' }).asClient(), 'u1')
+    expect(c!.attributes.ACCOUNT_STATUS).toBe('suspended')
+    expect(c!.lists).toContain(CRM_LISTS.suspended)
+    expect(c!.lists).not.toContain(CRM_LISTS.marketing)
+  })
+
+  it('has nothing to sync for a deleted business', async () => {
+    expect(await buildContactSnapshot(seed({ state: 'deleted' }).asClient(), 'u1')).toBeNull()
   })
 })

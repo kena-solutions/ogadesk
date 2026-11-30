@@ -13,6 +13,17 @@ async function count(db: SupabaseClient, table: string, accountId: string, extra
   return n ?? 0
 }
 
+/** 'active' | 'suspended' | 'deleted'. Fails open: if the check errors, the business is treated as active. */
+async function accountState(db: SupabaseClient, accountId: string): Promise<'active' | 'suspended' | 'deleted'> {
+  try {
+    const { data, error } = await db.rpc('crm_account_state', { p_account: accountId })
+    if (!error && (data === 'suspended' || data === 'deleted')) return data
+  } catch {
+    // fall through
+  }
+  return 'active'
+}
+
 /**
  * Build the CRM view of one user from the database *now*. Jobs in the outbox
  * only say "sync this user"; reading at flush time means the CRM always gets
@@ -57,6 +68,16 @@ export async function buildContactSnapshot(db: SupabaseClient, userId: string): 
 
   const accountId = profile.account_id as string | null
   if (accountId) {
+    // The admin console can suspend or delete a business. A deleted one is not a customer any more (its contacts are
+    // removed); a suspended one stays but is marked and taken off marketing.
+    const state = await accountState(db, accountId)
+    if (state === 'deleted') return null
+    attrs.ACCOUNT_STATUS = state
+    if (state === 'suspended') {
+      const at = lists.indexOf(CRM_LISTS.marketing)
+      if (at >= 0) lists.splice(at, 1)
+      lists.push(CRM_LISTS.suspended)
+    }
     const [{ data: account }, { data: sub }] = await Promise.all([
       db
         .from('accounts')

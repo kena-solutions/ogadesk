@@ -8,10 +8,11 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { buildContactSnapshot } from './snapshot'
-import { getCrmProvider, getEmailProvider } from './registry'
+import { crmWorkspaceId, getCrmProvider, getEmailProvider } from './registry'
+import { removeContactsByEmail } from './remove'
 import { CrmError, type EmailMessage } from './types'
 
-export type OutboxKind = 'contact' | 'event' | 'email'
+export type OutboxKind = 'contact' | 'event' | 'email' | 'contact_remove'
 
 export interface OutboxRow {
   id: string
@@ -101,6 +102,14 @@ async function handle(db: SupabaseClient, row: OutboxRow): Promise<Outcome> {
     return 'sent'
   }
 
+  if (row.kind === 'contact_remove') {
+    const workspaceId = await crmWorkspaceId()
+    if (!workspaceId) throw new CrmError('CRM workspace is not configured', false)
+    const emails = (row.payload as { emails?: string[] }).emails ?? []
+    await removeContactsByEmail(db, workspaceId, emails)
+    return emails.length ? 'sent' : 'skipped'
+  }
+
   const mail = await getEmailProvider()
   if (!mail) throw new CrmError('Email provider is not configured', false)
   await mail.send(row.payload as unknown as EmailMessage)
@@ -128,7 +137,7 @@ export async function flushOutbox(db: SupabaseClient, limit = 10, nowMs: number 
   const rows = ((data ?? []) as OutboxRow[]).slice()
   result.claimed = rows.length
   // A contact must exist before events about it, and emails go last.
-  const order: Record<OutboxKind, number> = { contact: 0, event: 1, email: 2 }
+  const order: Record<OutboxKind, number> = { contact: 0, event: 1, contact_remove: 1, email: 2 }
   rows.sort((a, b) => order[a.kind] - order[b.kind] || a.created_at.localeCompare(b.created_at))
 
   for (const row of rows) {
