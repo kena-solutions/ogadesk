@@ -24,8 +24,7 @@ export const featureUseCases = {
   'nav.aiAgents': NON_DEV,
   'nav.inbox': NON_DEV, // developers work through the API, not conversations
   'nav.flows': NON_DEV,
-  'nav.integrations': ALL, // channels, payments, calendar and API tools matter to every use case
-  'nav.ai': ALL, // the in-app assistant helps every use case (developers use it to set up keys, webhooks, forms)
+  'nav.integrations': NON_DEV, // channels, payments, calendar and API tools matter to every use case
 
   // Dashboard widgets
   'widget.replyQueue': ['support', 'sales'],

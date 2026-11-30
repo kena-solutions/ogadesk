@@ -16,6 +16,7 @@ import {
   ClipboardList,
   GitBranch,
   Radio,
+  Sparkles,
   Upload,
   UserPlus,
   UsersRound,
@@ -66,6 +67,7 @@ export interface ExtraPage {
 
 /** Dashboard pages that are not in the sidebar. */
 export const EXTRA_PAGES: ExtraPage[] = [
+  { href: '/ai', labelKey: 'assistant', icon: Sparkles, keywords: 'ai assistant chat help oga' },
   { href: '/notifications', labelKey: 'notifications', icon: Bell, keywords: 'alerts activity bell' },
 ];
 
