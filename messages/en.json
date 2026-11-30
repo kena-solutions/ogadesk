@@ -3240,7 +3240,7 @@
         "boolean": "Yes / no"
       },
       "testTitle": "Test {name}",
-      "testActionWarning": "This is an action: running the test really does it (for example it creates a real payment link).",
+      "testActionWarning": "This is an action: running the test really does it (for example it creates a real link).",
       "testReadHelp": "Run the tool with sample values and see what the AI would get back.",
       "noInputs": "This tool needs no input.",
       "run": "Run",
@@ -3290,7 +3290,16 @@
         "6": "Sat"
       },
       "bookingCalendar": "Booking calendar",
-      "primaryCalendar": "primary"
+      "primaryCalendar": "primary",
+      "modeLabel": "When the AI uses it",
+      "mode": {
+        "read": "Looks something up, runs by itself",
+        "ask": "Makes a change, a teammate approves first",
+        "auto": "Makes a change, runs without approval"
+      },
+      "aiOnlyNote": "These settings are for AI assistants. Your team can always use these from the Inbox.",
+      "primaryCalendarFull": "Primary calendar",
+      "reconnectForCalendars": "Reconnect Google to choose from your other calendars"
     },
     "webhooks": {
       "title": "Webhooks",
@@ -6328,7 +6337,22 @@
       "copy": "Copy",
       "copied": "Copied"
     },
-    "googleData": "How we use your Google data"
+    "googleData": "How we use your Google data",
+    "delivery": {
+      "teammate": "Teammate",
+      "ai": "AI assistant",
+      "status": "Status",
+      "ranBy": "Run by",
+      "when": "When",
+      "duration": "Duration",
+      "inputs": "Inputs",
+      "result": "Result",
+      "error": "Error",
+      "copy": "Copy",
+      "copyAll": "Copy all",
+      "copied": "Copied",
+      "close": "Close"
+    }
   },
   "CommandPalette": {
     "title": "Search",

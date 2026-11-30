@@ -786,7 +786,22 @@
       "copy": "Salin",
       "copied": "Disalin"
     },
-    "googleData": "Cara kami menggunakan data Google Anda"
+    "googleData": "Cara kami menggunakan data Google Anda",
+    "delivery": {
+      "teammate": "Rekan tim",
+      "ai": "Asisten AI",
+      "status": "Status",
+      "ranBy": "Dijalankan oleh",
+      "when": "Kapan",
+      "duration": "Durasi",
+      "inputs": "Masukan",
+      "result": "Hasil",
+      "error": "Kesalahan",
+      "copy": "Salin",
+      "copyAll": "Salin semua",
+      "copied": "Tersalin",
+      "close": "Tutup"
+    }
   },
   "CommandPalette": {
     "title": "Cari",
@@ -4852,7 +4867,16 @@
         "6": "Sab"
       },
       "bookingCalendar": "Kalender pemesanan",
-      "primaryCalendar": "utama"
+      "primaryCalendar": "utama",
+      "modeLabel": "Saat AI menggunakannya",
+      "mode": {
+        "read": "Mencari informasi, berjalan sendiri",
+        "ask": "Membuat perubahan, rekan tim menyetujui dulu",
+        "auto": "Membuat perubahan, berjalan tanpa persetujuan"
+      },
+      "aiOnlyNote": "Pengaturan ini untuk asisten AI. Tim Anda selalu bisa memakainya dari Kotak Masuk.",
+      "primaryCalendarFull": "Kalender utama",
+      "reconnectForCalendars": "Hubungkan ulang Google untuk memilih dari kalender Anda yang lain"
     },
     "webhooks": {
       "title": "Webhook",

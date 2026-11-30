@@ -8,8 +8,9 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ArrowLeft, ExternalLink, Loader2 } from 'lucide-react';
+import { ArrowLeft, ChevronRight, ExternalLink, Loader2 } from 'lucide-react';
 
+import { DeliveryDetailDialog } from '@/components/integrations/delivery-detail-dialog';
 import { Button } from '@/components/ui/button';
 import {
   api,
@@ -71,6 +72,7 @@ export function IntegrationDetail({ id }: { id: string }) {
   const item = catalogItem(id);
   const [data, setData] = useState<ListResponse | null>(null);
   const [calls, setCalls] = useState<Call[]>([]);
+  const [openCall, setOpenCall] = useState<Call | null>(null);
   const [loading, setLoading] = useState(true);
   const [adding, setAdding] = useState(false);
   const [report, setReport] = useState<AdsReport | null>(null);
@@ -345,19 +347,17 @@ export function IntegrationDetail({ id }: { id: string }) {
               ) : (
                 <ul className="divide-border divide-y text-sm">
                   {myCalls.slice(0, 6).map((c) => (
-                    <li
-                      key={c.id}
-                      className="flex items-center justify-between gap-2 py-2"
-                    >
-                      <span className="min-w-0 flex-1 truncate">
-                        {c.tool_name}
-                      </span>
-                      <span className="text-muted-foreground text-xs">
-                        {c.status}
-                      </span>
-                      <span className="text-muted-foreground text-xs">
-                        {fmt(c.created_at)}
-                      </span>
+                    <li key={c.id}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenCall(c)}
+                        className="hover:bg-muted/50 focus-visible:ring-ring -mx-2 flex w-[calc(100%+1rem)] items-center justify-between gap-2 rounded-md px-2 py-2 text-left focus-visible:ring-2 focus-visible:outline-none"
+                      >
+                        <span className="min-w-0 flex-1 truncate">{c.tool_name}</span>
+                        <span className="text-muted-foreground text-xs">{c.status}</span>
+                        <span className="text-muted-foreground text-xs">{fmt(c.created_at)}</span>
+                        <ChevronRight className="text-muted-foreground size-3.5 shrink-0" />
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -366,6 +366,8 @@ export function IntegrationDetail({ id }: { id: string }) {
           </div>
         </div>
       )}
+
+      {openCall ? <DeliveryDetailDialog call={openCall} onClose={() => setOpenCall(null)} /> : null}
 
       {adding && item.kind && item.kind !== 'google_calendar' && !isAds ? (
         <AddDialog

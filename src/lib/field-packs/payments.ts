@@ -25,7 +25,7 @@ export const PAYMENTS_PACK: FieldPack = {
         { key: 'paid_at', name: 'Paid at', type: 'datetime' },
         { key: 'channel', name: 'Channel', type: 'text' },
         { key: 'checkout_url', name: 'Checkout link', type: 'url' },
-        { key: 'created_by', name: 'Created by', type: 'enum', options: { options: ['AI assistant', 'Teammate'] } },
+        { key: 'created_by', name: 'Created by', type: 'text' },
         // Bookkeeping for payment detection (hidden; locked with the table).
         { key: 'integration_id', name: 'Integration id', type: 'text', hidden: true },
         { key: 'conversation_id', name: 'Conversation id', type: 'text', hidden: true },

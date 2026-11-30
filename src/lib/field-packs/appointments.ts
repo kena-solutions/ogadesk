@@ -24,7 +24,7 @@ export const APPOINTMENTS_PACK: FieldPack = {
         { key: 'status', name: 'Status', type: 'enum', options: { options: ['Pending', 'Accepted', 'Declined', 'Tentative', 'Cancelled', 'Completed'] } },
         { key: 'meet_link', name: 'Meeting link', type: 'url' },
         { key: 'event_link', name: 'Calendar link', type: 'url' },
-        { key: 'booked_by', name: 'Booked by', type: 'enum', options: { options: ['AI assistant', 'Teammate'] } },
+        { key: 'booked_by', name: 'Booked by', type: 'text' },
         { key: 'responded_at', name: 'Responded at', type: 'datetime' },
         { key: 'last_update', name: 'Last update', type: 'text' },
         // Bookkeeping for the calendar sync (hidden; locked with the table).

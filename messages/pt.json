@@ -3290,7 +3290,16 @@
         "6": "Sáb"
       },
       "bookingCalendar": "Calendário de agendamentos",
-      "primaryCalendar": "principal"
+      "primaryCalendar": "principal",
+      "modeLabel": "Quando a IA usa",
+      "mode": {
+        "read": "Consulta algo, executa sozinho",
+        "ask": "Faz uma alteração, um colega aprova antes",
+        "auto": "Faz uma alteração, executa sem aprovação"
+      },
+      "aiOnlyNote": "Estas configurações são para os assistentes de IA. Sua equipe sempre pode usá-las pela caixa de entrada.",
+      "primaryCalendarFull": "Calendário principal",
+      "reconnectForCalendars": "Reconecte o Google para escolher entre seus outros calendários"
     },
     "webhooks": {
       "title": "Webhooks",
@@ -6328,7 +6337,22 @@
       "copy": "Copiar",
       "copied": "Copiado"
     },
-    "googleData": "Como usamos seus dados do Google"
+    "googleData": "Como usamos seus dados do Google",
+    "delivery": {
+      "teammate": "Colega",
+      "ai": "Assistente de IA",
+      "status": "Status",
+      "ranBy": "Executado por",
+      "when": "Quando",
+      "duration": "Duração",
+      "inputs": "Entradas",
+      "result": "Resultado",
+      "error": "Erro",
+      "copy": "Copiar",
+      "copyAll": "Copiar tudo",
+      "copied": "Copiado",
+      "close": "Fechar"
+    }
   },
   "CommandPalette": {
     "title": "Pesquisar",

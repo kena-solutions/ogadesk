@@ -49,6 +49,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { InfoHint } from '@/components/ui/info-hint';
 import { Input } from '@/components/ui/input';
 import { UrlInput } from '@/components/ui/url-input';
 import { Label } from '@/components/ui/label';
@@ -106,6 +107,8 @@ export interface Call {
   error: string | null;
   duration_ms: number | null;
   created_at: string;
+  /** The AI agent's name, or the teammate who ran it (manual); null when unknown. */
+  by?: string | null;
 }
 interface Field {
   name: string;
@@ -426,53 +429,68 @@ export function IntegrationCard({ integration: i, onChange, onRemoved }: { integ
         {i.tools.length === 0 ? (
           <p className="text-muted-foreground text-xs">{i.kind === 'http' ? t('noActions') : t('noTools')}</p>
         ) : (
-          <ul className="divide-border divide-y rounded-md border">
-            {i.tools.map((tool) => (
-              <li key={tool.id} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
-                <Switch checked={tool.enabled} onCheckedChange={(v) => void patchTool(tool, { enabled: v === true })} aria-label={t('toolEnabled')} />
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className={`text-sm ${tool.enabled ? '' : 'text-muted-foreground'}`}>{tool.title || tool.name}</span>
-                    {tool.config.method ? <code className="text-muted-foreground text-[10px]">{tool.config.method}</code> : null}
-                  </div>
-                  {tool.description ? <p className="text-muted-foreground line-clamp-2 text-xs">{tool.description}</p> : null}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <SegmentedControl<ToolKind>
-                    value={tool.kind}
-                    onChange={(k) => void patchTool(tool, { kind: k })}
-                    options={[
-                      { value: 'read', label: t('read') },
-                      { value: 'action', label: t('action') },
-                    ]}
-                    aria-label={t('kindLabel')}
-                    noTruncate
-                  />
-                  {tool.kind === 'action' ? (
-                    <label className="flex items-center gap-1.5 text-xs" title={t('autoApproveHelp')}>
-                      <Switch checked={tool.auto_approve} onCheckedChange={(v) => void patchTool(tool, { auto_approve: v === true })} aria-label={t('autoApprove')} />
-                      {t('autoApprove')}
-                    </label>
-                  ) : (
-                    <span className="text-muted-foreground text-xs">{t('runsAutomatically')}</span>
-                  )}
-                  <Button variant="ghost" size="icon-sm" onClick={() => setTesting(tool)} aria-label={t('test')} title={t('test')}>
-                    <Play className="size-4" />
-                  </Button>
-                  {tool.source === 'defined' ? (
-                    <>
-                      <Button variant="ghost" size="sm" onClick={() => setActionDialog({ tool })}>
-                        {t('edit')}
+          <div className="space-y-2">
+            <ul className="divide-border divide-y rounded-md border">
+              {i.tools.map((tool) => {
+                const mode = tool.kind === 'read' ? 'read' : tool.auto_approve ? 'auto' : 'ask';
+                return (
+                  <li key={tool.id} className="grid items-center gap-x-4 gap-y-2 px-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <Switch className="mt-0.5" checked={tool.enabled} onCheckedChange={(v) => void patchTool(tool, { enabled: v === true })} aria-label={t('toolEnabled')} />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`text-sm font-medium ${tool.enabled ? '' : 'text-muted-foreground'}`}>{tool.title || tool.name}</span>
+                          {tool.config.method ? <code className="text-muted-foreground text-[10px]">{tool.config.method}</code> : null}
+                        </div>
+                        {tool.description ? <p className="text-muted-foreground line-clamp-1 text-xs" title={tool.description}>{tool.description}</p> : null}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 pl-12 sm:pl-0">
+                      <Select
+                        value={mode}
+                        onValueChange={(v) => {
+                          if (v === 'read') void patchTool(tool, { kind: 'read', auto_approve: false });
+                          else void patchTool(tool, { kind: 'action', auto_approve: v === 'auto' });
+                        }}
+                      >
+                        <SelectTrigger size="sm" className="w-52" aria-label={t('modeLabel')}>
+                          <SelectValue>{(v: string | null) => (v ? t(`mode.${v}`) : '')}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {(['read', 'ask', 'auto'] as const).map((m) => (
+                            <SelectItem key={m} value={m}>
+                              {t(`mode.${m}`)}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Button variant="outline" size="sm" onClick={() => setTesting(tool)}>
+                        <Play className="size-3.5" />
+                        {t('test')}
                       </Button>
-                      <Button variant="ghost" size="icon-sm" onClick={() => void removeTool(tool)} aria-label={t('remove')}>
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </>
-                  ) : null}
-                </div>
-              </li>
-            ))}
-          </ul>
+                      {tool.source === 'defined' ? (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t('more')} />}>
+                            <MoreHorizontal className="size-4" />
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => setActionDialog({ tool })}>{t('edit')}</DropdownMenuItem>
+                            <DropdownMenuItem variant="destructive" onClick={() => void removeTool(tool)}>
+                              {t('remove')}
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      ) : null}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="text-muted-foreground flex items-center gap-1.5 px-1 text-xs">
+              {t('aiOnlyNote')}
+              <InfoHint text={t('autoApproveHelp')} />
+            </p>
+          </div>
         )}
       </CardContent>
 
@@ -727,30 +745,41 @@ function EditDialog({ integration: i, onClose, onSaved }: { integration: Integra
                   <Label htmlFor="cal-tz">{t('timezone')}</Label>
                   <Input id="cal-tz" value={cal.timezone} onChange={(e) => setCal({ ...cal, timezone: e.target.value })} placeholder="Africa/Lagos" />
                 </div>
-                {calendarsListed && calendars && calendars.length > 1 ? (
+                {calendars === null ? null : calendarsListed && calendars.length === 1 ? null : (
                   <div className="space-y-1.5">
                     <Label htmlFor="cal-id">{t('bookingCalendar')}</Label>
-                    <Select value={cal.calendar_id} onValueChange={(v) => v && setCal({ ...cal, calendar_id: v })}>
-                      <SelectTrigger id="cal-id" className="w-full">
-                        <SelectValue>{(v: string | null) => calendars.find((c) => c.id === v)?.name ?? v ?? ''}</SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {calendars.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>
-                            {c.name}
-                            {c.primary ? ` · ${t('primaryCalendar')}` : ''}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    {calendarsListed ? (
+                      <Select value={cal.calendar_id} onValueChange={(v) => v && setCal({ ...cal, calendar_id: v })}>
+                        <SelectTrigger id="cal-id" className="w-full">
+                          <SelectValue>{(v: string | null) => calendars.find((c) => c.id === v)?.name ?? v ?? ''}</SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {calendars.map((c) => (
+                            <SelectItem key={c.id} value={c.id}>
+                              {c.name}
+                              {c.primary ? ` · ${t('primaryCalendar')}` : ''}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      // Google would not list calendars (this connection predates the permission): show the saved one and offer a reconnect.
+                      <>
+                        <Select value={cal.calendar_id} disabled>
+                          <SelectTrigger id="cal-id" className="w-full">
+                            <SelectValue>{(v: string | null) => (v === 'primary' ? t('primaryCalendarFull') : (v ?? ''))}</SelectValue>
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value={cal.calendar_id}>{cal.calendar_id === 'primary' ? t('primaryCalendarFull') : cal.calendar_id}</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <button type="button" className="text-primary text-xs underline" onClick={() => { window.location.href = '/api/integrations/google/start?reconnect=1'; }}>
+                          {t('reconnectForCalendars')}
+                        </button>
+                      </>
+                    )}
                   </div>
-                ) : calendars && !calendarsListed ? (
-                  // Google would not list calendars (an older connection): keep the manual field until they reconnect.
-                  <div className="space-y-1.5">
-                    <Label htmlFor="cal-id">{t('calendarId')}</Label>
-                    <Input id="cal-id" value={cal.calendar_id} onChange={(e) => setCal({ ...cal, calendar_id: e.target.value })} placeholder="primary" />
-                  </div>
-                ) : null}
+                )}
                 <div className="space-y-1.5">
                   <Label htmlFor="cal-start">{t('opens')}</Label>
                   <Input id="cal-start" type="time" value={cal.day_start} onChange={(e) => setCal({ ...cal, day_start: e.target.value })} />

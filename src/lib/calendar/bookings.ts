@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { APPOINTMENTS_PACK } from '@/lib/field-packs/appointments'
 import { contactBrief, contactOfConversation, setContactFields } from '@/lib/integrations/activity'
-import type { BookingData, ExecContext } from '@/lib/integrations/context'
+import { byLabel, type BookingData, type ExecContext } from '@/lib/integrations/context'
 import { insertRow, listWhere, num, str } from '@/lib/integrations/records'
 
 export const APPOINTMENT_STATUS = { needs_action: 'Pending', accepted: 'Accepted', declined: 'Declined', tentative: 'Tentative', cancelled: 'Cancelled' } as const
@@ -13,7 +13,7 @@ export type BookingResponse = keyof typeof APPOINTMENT_STATUS
 /** Appointments table status labels back to our response values (Completed is the sync's own end state). */
 export const RESPONSE_OF_STATUS: Record<string, BookingResponse> = Object.fromEntries(Object.entries(APPOINTMENT_STATUS).map(([k, v]) => [v, k as BookingResponse]))
 
-export function appointmentValues(b: { title: string; contact_name: string | null; contact_phone: string | null; start: string; end: string; response: BookingResponse; meet_link: string | null; html_link: string | null; source: 'ai' | 'staff' }) {
+export function appointmentValues(b: { title: string; contact_name: string | null; contact_phone: string | null; start: string; end: string; response: BookingResponse; meet_link: string | null; html_link: string | null; by: string }) {
   return {
     title: b.title,
     contact_name: b.contact_name,
@@ -23,7 +23,7 @@ export function appointmentValues(b: { title: string; contact_name: string | nul
     status: APPOINTMENT_STATUS[b.response],
     meet_link: b.meet_link,
     event_link: b.html_link,
-    booked_by: b.source === 'ai' ? 'AI assistant' : 'Teammate',
+    booked_by: b.by,
   }
 }
 
@@ -38,7 +38,7 @@ export async function recordBooking(db: SupabaseClient, integ: { id: string; cal
       APPOINTMENTS_PACK,
       'appointments',
       {
-        ...appointmentValues({ title: d.title, contact_name: who.name ?? d.customerName, contact_phone: who.phone, start: d.startIso, end: d.endIso, response: 'needs_action', meet_link: d.meetLink, html_link: d.htmlLink, source: ctx.source }),
+        ...appointmentValues({ title: d.title, contact_name: who.name ?? d.customerName, contact_phone: who.phone, start: d.startIso, end: d.endIso, response: 'needs_action', meet_link: d.meetLink, html_link: d.htmlLink, by: byLabel(ctx) }),
         event_id: eventId,
         calendar_id: integ.calendarId,
         attendee_email: d.inviteEmail,

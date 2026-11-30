@@ -8,7 +8,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { PAYMENTS_PACK } from '@/lib/field-packs/payments'
 import { addEventLine, contactBrief, contactOfConversation, setContactFields } from '@/lib/integrations/activity'
-import type { ExecContext, PaymentData } from '@/lib/integrations/context'
+import { byLabel, type ExecContext, type PaymentData } from '@/lib/integrations/context'
 import { findRow, insertRow, listActive, listWhere, num, patchRow, str, type SystemRow } from '@/lib/integrations/records'
 import { verifyPaystackTransaction, type PaystackTransaction } from '@/lib/ai/tools/executors/paystack'
 
@@ -55,10 +55,10 @@ export function paymentOf(row: SystemRow): PaymentRow | null {
   }
 }
 
-export function paymentValues(r: { reference: string; description: string | null; amount: number; currency: string; checkout_url: string | null; source: 'ai' | 'staff' }, who: { name: string | null; phone: string | null }, status: PaymentStatus) {
+export function paymentValues(r: { reference: string; description: string | null; amount: number; currency: string; checkout_url: string | null; by: string }, who: { name: string | null; phone: string | null }, status: PaymentStatus) {
   return {
     reference: r.reference, contact_name: who.name, contact_phone: who.phone, description: r.description, amount: r.amount, currency: r.currency, status: STATUS_LABEL[status],
-    checkout_url: r.checkout_url, created_by: r.source === 'ai' ? 'AI assistant' : 'Teammate',
+    checkout_url: r.checkout_url, created_by: r.by,
   }
 }
 
@@ -73,7 +73,7 @@ export async function recordPaymentRequest(db: SupabaseClient, integrationId: st
       PAYMENTS_PACK,
       'payments',
       {
-        ...paymentValues({ reference: d.reference, description: d.description, amount: d.amount, currency: d.currency, checkout_url: d.link, source: ctx.source }, { name: brief.name ?? who.name, phone: brief.phone ?? who.phone }, 'pending'),
+        ...paymentValues({ reference: d.reference, description: d.description, amount: d.amount, currency: d.currency, checkout_url: d.link, by: byLabel(ctx) }, { name: brief.name ?? who.name, phone: brief.phone ?? who.phone }, 'pending'),
         integration_id: integrationId,
         conversation_id: ctx.conversationId ?? null,
         contact_id: contactId,

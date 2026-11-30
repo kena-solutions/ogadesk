@@ -9,6 +9,7 @@ import { CALENDAR_TOOLS, runCalendarTool } from './executors/google-calendar'
 import type { ToolCall, ToolOutcome, ToolRuntime, ToolSpec } from './types'
 import { capOutput } from './types'
 import { loadCrmRuntime, type AgentActions } from './crm'
+import { agentNameOf } from '@/lib/integrations/activity'
 import type { ExecContext, ToolResult } from '@/lib/integrations/context'
 
 // Which tools the AI may use for one reply, and how a call is executed and recorded.
@@ -216,7 +217,7 @@ async function loadIntegrationRuntime(db: SupabaseClient, ctx: ToolContext, deps
       }
       const started = now()
       try {
-        const out = await executeIntegrationTool(db, integration, tool, call.arguments, { fetch: deps.fetch, context: { accountId: ctx.accountId, source: 'ai', conversationId: ctx.conversationId } })
+        const out = await executeIntegrationTool(db, integration, tool, call.arguments, { fetch: deps.fetch, context: { accountId: ctx.accountId, source: 'ai', actorName: await agentNameOf(db, ctx.agentId), conversationId: ctx.conversationId } })
         const text = capOutput(out.text)
         void logCall(db, { ...base, status: out.isError ? 'error' : 'ok', result: text.slice(0, 2000), error: out.isError ? text.slice(0, 300) : null, duration_ms: now() - started })
         void markIntegration(db, integration.id, !out.isError, out.isError ? text : undefined)

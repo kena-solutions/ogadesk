@@ -3290,7 +3290,16 @@
         "6": "Sam"
       },
       "bookingCalendar": "Agenda de réservation",
-      "primaryCalendar": "principal"
+      "primaryCalendar": "principal",
+      "modeLabel": "Quand l'IA l'utilise",
+      "mode": {
+        "read": "Consulte une information, s'exécute seul",
+        "ask": "Modifie quelque chose, un coéquipier valide d'abord",
+        "auto": "Modifie quelque chose, s'exécute sans validation"
+      },
+      "aiOnlyNote": "Ces réglages concernent les assistants IA. Votre équipe peut toujours les utiliser depuis la boîte de réception.",
+      "primaryCalendarFull": "Agenda principal",
+      "reconnectForCalendars": "Reconnectez Google pour choisir parmi vos autres agendas"
     },
     "webhooks": {
       "title": "Webhooks",
@@ -6328,7 +6337,22 @@
       "copy": "Copier",
       "copied": "Copié"
     },
-    "googleData": "Comment nous utilisons vos données Google"
+    "googleData": "Comment nous utilisons vos données Google",
+    "delivery": {
+      "teammate": "Coéquipier",
+      "ai": "Assistant IA",
+      "status": "Statut",
+      "ranBy": "Exécuté par",
+      "when": "Quand",
+      "duration": "Durée",
+      "inputs": "Entrées",
+      "result": "Résultat",
+      "error": "Erreur",
+      "copy": "Copier",
+      "copyAll": "Tout copier",
+      "copied": "Copié",
+      "close": "Fermer"
+    }
   },
   "CommandPalette": {
     "title": "Rechercher",

@@ -42,3 +42,14 @@ export async function addEventLine(db: SupabaseClient, conversationId: string | 
     console.error('[activity] event line failed:', e instanceof Error ? e.message : e)
   }
 }
+
+/** The AI agent's display name (for "booked by"); null when unknown. Best effort. */
+export async function agentNameOf(db: SupabaseClient, agentId: string | null | undefined): Promise<string | null> {
+  if (!agentId) return null
+  try {
+    const { data } = await db.from('ai_agents').select('name').eq('id', agentId).maybeSingle()
+    return ((data as { name?: string | null } | null)?.name ?? '').trim() || null
+  } catch {
+    return null
+  }
+}

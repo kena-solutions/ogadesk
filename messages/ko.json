@@ -3290,7 +3290,16 @@
         "6": "토"
       },
       "bookingCalendar": "예약 캘린더",
-      "primaryCalendar": "기본"
+      "primaryCalendar": "기본",
+      "modeLabel": "AI가 사용할 때",
+      "mode": {
+        "read": "조회만 하며 자동으로 실행",
+        "ask": "변경을 하며 팀원이 먼저 승인",
+        "auto": "변경을 하며 승인 없이 실행"
+      },
+      "aiOnlyNote": "이 설정은 AI 어시스턴트용입니다. 팀원은 받은편지함에서 언제든 사용할 수 있습니다.",
+      "primaryCalendarFull": "기본 캘린더",
+      "reconnectForCalendars": "다른 캘린더 중에서 고르려면 Google을 다시 연결하세요"
     },
     "webhooks": {
       "title": "웹훅",
@@ -6328,7 +6337,22 @@
       "copy": "복사",
       "copied": "복사됨"
     },
-    "googleData": "Google 데이터 사용 방식"
+    "googleData": "Google 데이터 사용 방식",
+    "delivery": {
+      "teammate": "팀원",
+      "ai": "AI 어시스턴트",
+      "status": "상태",
+      "ranBy": "실행한 사람",
+      "when": "일시",
+      "duration": "소요 시간",
+      "inputs": "입력",
+      "result": "결과",
+      "error": "오류",
+      "copy": "복사",
+      "copyAll": "모두 복사",
+      "copied": "복사됨",
+      "close": "닫기"
+    }
   },
   "CommandPalette": {
     "title": "검색",

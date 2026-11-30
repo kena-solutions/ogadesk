@@ -786,7 +786,22 @@
       "copy": "Nakili",
       "copied": "Imenakiliwa"
     },
-    "googleData": "Jinsi tunavyotumia data yako ya Google"
+    "googleData": "Jinsi tunavyotumia data yako ya Google",
+    "delivery": {
+      "teammate": "Mwenzako",
+      "ai": "Msaidizi wa AI",
+      "status": "Hali",
+      "ranBy": "Imeendeshwa na",
+      "when": "Lini",
+      "duration": "Muda",
+      "inputs": "Ingizo",
+      "result": "Matokeo",
+      "error": "Hitilafu",
+      "copy": "Nakili",
+      "copyAll": "Nakili yote",
+      "copied": "Imenakiliwa",
+      "close": "Funga"
+    }
   },
   "CommandPalette": {
     "title": "Tafuta",
@@ -4852,7 +4867,16 @@
         "6": "Jmosi"
       },
       "bookingCalendar": "Kalenda ya miadi",
-      "primaryCalendar": "kuu"
+      "primaryCalendar": "kuu",
+      "modeLabel": "AI inapoitumia",
+      "mode": {
+        "read": "Hutafuta taarifa, hujiendesha yenyewe",
+        "ask": "Hufanya mabadiliko, mwenzako huidhinisha kwanza",
+        "auto": "Hufanya mabadiliko, hujiendesha bila idhini"
+      },
+      "aiOnlyNote": "Mipangilio hii ni ya wasaidizi wa AI. Timu yako inaweza kuzitumia kila wakati kutoka Kikasha.",
+      "primaryCalendarFull": "Kalenda kuu",
+      "reconnectForCalendars": "Unganisha Google tena ili kuchagua kati ya kalenda zako nyingine"
     },
     "webhooks": {
       "title": "Webhook",

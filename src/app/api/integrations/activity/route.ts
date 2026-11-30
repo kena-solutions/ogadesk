@@ -4,6 +4,7 @@
 import { NextResponse } from 'next/server'
 
 import { getCurrentAccount } from '@/lib/auth/account'
+import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { redact } from '@/lib/ai/tools/registry'
 import { integrationError } from '@/lib/integrations/http'
 
@@ -28,7 +29,24 @@ export async function GET(request: Request) {
       console.error('[GET /api/integrations/activity]', error)
       return NextResponse.json({ error: 'Could not load activity' }, { status: 500 })
     }
-    return NextResponse.json({ calls: (data ?? []).map((c) => ({ ...c, arguments: redact(c.arguments) })) })
+    // Who ran each one: the AI agent's name, or the teammate who pressed the button.
+    const rows = data ?? []
+    const agentIds = [...new Set(rows.map((c) => c.agent_id as string | null).filter((x): x is string => !!x))]
+    const userIds = [...new Set(rows.filter((c) => c.mode === 'manual').map((c) => c.decided_by as string | null).filter((x): x is string => !!x))]
+    const db = supabaseAdmin()
+    const [agents, members] = await Promise.all([
+      agentIds.length ? db.from('ai_agents').select('id, name').eq('account_id', ctx.accountId).in('id', agentIds) : { data: [] },
+      userIds.length ? db.from('workspace_members').select('user_id, full_name').eq('account_id', ctx.accountId).in('user_id', userIds) : { data: [] },
+    ])
+    const agentName = new Map(((agents.data ?? []) as { id: string; name: string }[]).map((a) => [a.id, a.name]))
+    const memberName = new Map(((members.data ?? []) as { user_id: string; full_name: string | null }[]).map((m) => [m.user_id, m.full_name]))
+    return NextResponse.json({
+      calls: rows.map((c) => ({
+        ...c,
+        arguments: redact(c.arguments),
+        by: c.mode === 'manual' ? (memberName.get(c.decided_by as string) ?? null) : (agentName.get(c.agent_id as string) ?? null),
+      })),
+    })
   } catch (err) {
     return integrationError(err, 'GET /api/integrations/activity')
   }

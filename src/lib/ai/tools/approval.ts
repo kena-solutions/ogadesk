@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { agentNameOf } from '@/lib/integrations/activity'
 import { capOutput } from './types'
 import { executeIntegrationTool, redact, type IntegrationRow, type ToolRow } from './registry'
 import { CRM_ACTION_IDS, runCrmAction, type CrmActionId } from './crm'
@@ -19,6 +20,7 @@ export type DecisionOutcome =
   | { status: 'approved' | 'error'; result: string; toolName: string; conversationId: string | null }
 
 interface PendingRow {
+  agent_id: string | null
   id: string
   status: string
   expires_at: string | null
@@ -39,7 +41,7 @@ export async function decideToolCall(
   const now = deps.now ?? Date.now
   const { data: call } = await db
     .from('ai_tool_calls')
-    .select('id, status, expires_at, arguments, tool_id, integration_id, tool_name, conversation_id, builtin')
+    .select('id, status, expires_at, arguments, tool_id, integration_id, tool_name, conversation_id, agent_id, builtin')
     .eq('id', args.callId)
     .eq('account_id', args.accountId)
     .maybeSingle<PendingRow>()
@@ -91,7 +93,7 @@ export async function decideToolCall(
   const { data: approver } = await db.from('workspace_members').select('full_name').eq('account_id', args.accountId).eq('user_id', args.userId).maybeSingle()
   const approverName = ((approver as { full_name?: string | null } | null)?.full_name ?? '').trim() || null
   try {
-    out = await executeIntegrationTool(db, integration, tool, call.arguments ?? {}, { fetch: deps.fetch, context: { accountId: args.accountId, source: 'ai', approvedByName: approverName, conversationId: call.conversation_id } })
+    out = await executeIntegrationTool(db, integration, tool, call.arguments ?? {}, { fetch: deps.fetch, context: { accountId: args.accountId, source: 'ai', actorName: await agentNameOf(db, call.agent_id), approvedByName: approverName, conversationId: call.conversation_id } })
   } catch (e) {
     out = { text: e instanceof Error ? e.message : 'The tool could not be reached.', isError: true }
   }

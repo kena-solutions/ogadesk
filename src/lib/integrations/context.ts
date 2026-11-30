@@ -44,3 +44,8 @@ export interface ToolResult {
   isError: boolean
   data?: ToolData
 }
+
+/** Who made a booking / payment link: the teammate's or AI agent's name, else a generic label. */
+export function byLabel(ctx: Pick<ExecContext, 'source' | 'actorName'>): string {
+  return ctx.actorName?.trim() || (ctx.source === 'ai' ? 'AI assistant' : 'Teammate')
+}
