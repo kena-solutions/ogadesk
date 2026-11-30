@@ -11,10 +11,11 @@ import type { FormRow } from '@/lib/forms/types'
 export async function GET() {
   try {
     const ctx = await getCurrentAccount()
-    const [forms, keys, hooks] = await Promise.all([
+    const [forms, keys, hooks, connected] = await Promise.all([
       ctx.supabase.from('forms').select('id, name, kind, status, settings').eq('account_id', ctx.accountId).eq('kind', 'support').is('archived_at', null).order('created_at', { ascending: false }),
       ctx.supabase.from('api_keys').select('id', { count: 'exact', head: true }).eq('account_id', ctx.accountId).is('revoked_at', null),
       ctx.supabase.from('webhook_endpoints').select('id', { count: 'exact', head: true }).eq('account_id', ctx.accountId).is('plan_archived_at', null),
+      ctx.supabase.from('integrations').select('kind').eq('account_id', ctx.accountId).eq('status', 'connected').in('kind', ['google_calendar', 'paystack']),
     ])
     // Every support form (live chat or WhatsApp button), newest first; `mode` tells them apart.
     const liveChats = (forms.data ?? []).map((f) => ({
@@ -23,7 +24,9 @@ export async function GET() {
       status: f.status as string,
       mode: isLiveChatForm(f as Pick<FormRow, 'kind' | 'settings'>) ? ('live_chat' as const) : ('whatsapp' as const),
     }))
-    return NextResponse.json({ liveChats, apiKeys: keys.count ?? 0, webhooks: hooks.count ?? 0 })
+    const kinds = new Set((connected.data ?? []).map((r) => r.kind as string))
+    // calendar / payments: a connected Google Calendar / Paystack turns on the Appointment / Payment inbox and contact filters.
+    return NextResponse.json({ liveChats, apiKeys: keys.count ?? 0, webhooks: hooks.count ?? 0, calendar: kinds.has('google_calendar'), payments: kinds.has('paystack') })
   } catch (err) {
     return integrationError(err, 'GET /api/integrations/summary')
   }

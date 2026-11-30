@@ -7,11 +7,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { calendarAccessToken, getCalendarEvent, GoogleCalendarError } from '@/lib/ai/tools/executors/google-calendar'
-import { addEventLine, contactBrief, setContactFields, type ActivityKind } from '@/lib/integrations/activity'
+import { addEventLine, contactBrief, type ActivityKind } from '@/lib/integrations/activity'
 import { listActive, patchRow, str, type SystemRow } from '@/lib/integrations/records'
-import { APPOINTMENT_STATUS, RESPONSE_OF_STATUS, type BookingResponse } from './bookings'
+import { APPOINTMENT_STATUS, RESPONSE_OF_STATUS, refreshContactAppointments, type BookingResponse } from './bookings'
 
 const KIND: Partial<Record<BookingResponse, ActivityKind>> = { accepted: 'appointment_accepted', declined: 'appointment_declined', tentative: 'appointment_tentative', cancelled: 'appointment_cancelled' }
+const LAST_UPDATE: Record<BookingResponse, string> = { needs_action: 'Waiting for a reply', accepted: 'Accepted by the invitee', declined: 'Declined by the invitee', tentative: 'Invitee replied maybe', cancelled: 'Cancelled in the calendar' }
 const ACTIVE = [APPOINTMENT_STATUS.needs_action, APPOINTMENT_STATUS.accepted, APPOINTMENT_STATUS.tentative]
 
 /** Google's answer for our invitee -> ours. */
@@ -76,7 +77,10 @@ export async function syncCalendarBookings(db: SupabaseClient, opts: { now?: num
     try {
       // Finished: nothing more to learn, so it leaves the active set.
       if (new Date(b.end).getTime() < now - 3_600_000) {
-        if (await patchRow(db, accountId, 'appointments', raw.id, { status: 'Completed', last_checked_at: stamp }, { onlyIfStatus: b.status })) out.completed += 1
+        if (await patchRow(db, accountId, 'appointments', raw.id, { status: 'Completed', last_update: 'Appointment took place', last_checked_at: stamp }, { onlyIfStatus: b.status })) {
+          out.completed += 1
+          await refreshContactAppointments(db, accountId, b.contactId)
+        }
         continue
       }
       if (!dueNow(b.start, b.lastChecked, now)) continue
@@ -91,26 +95,36 @@ export async function syncCalendarBookings(db: SupabaseClient, opts: { now?: num
       }
       const token = tokens.get(b.integrationId)
       if (!token) continue
-      let next: BookingResponse
+      let event: Awaited<ReturnType<typeof getCalendarEvent>>
       try {
-        next = responseOf(await getCalendarEvent(token, b.calendarId, b.eventId, opts.fetch), b.email)
+        event = await getCalendarEvent(token, b.calendarId, b.eventId, opts.fetch)
       } catch (e) {
-        if (e instanceof GoogleCalendarError && (e.status === 404 || e.status === 410)) next = 'cancelled'
+        if (e instanceof GoogleCalendarError && (e.status === 404 || e.status === 410)) event = { status: 'cancelled', attendees: [], start: null, end: null }
         else throw e
       }
       out.checked += 1
+      const next = responseOf(event, b.email)
       const current = RESPONSE_OF_STATUS[b.status] ?? 'needs_action'
-      if (next === current) {
+      // Moved in Google Calendar (a minute of difference is noise): take the new time; Google also resets the answers.
+      const moved = !!event.start && !!event.end && next !== 'cancelled' && Math.abs(new Date(event.start).getTime() - new Date(b.start).getTime()) >= 60_000
+      if (!moved && next === current) {
         await patchRow(db, accountId, 'appointments', raw.id, { last_checked_at: stamp })
         continue
       }
       // Only the run that flips the stored status announces it (an overlapping run or an edit by hand sees no change).
-      if (!(await patchRow(db, accountId, 'appointments', raw.id, { status: APPOINTMENT_STATUS[next], last_checked_at: stamp }, { onlyIfStatus: b.status }))) continue
+      const patch: Record<string, unknown> = { status: APPOINTMENT_STATUS[next], last_checked_at: stamp }
+      if (moved) Object.assign(patch, { starts_at: event.start, ends_at: event.end, last_update: 'Moved to a new time' })
+      else Object.assign(patch, { responded_at: next === 'needs_action' ? null : stamp, last_update: LAST_UPDATE[next] })
+      if (!(await patchRow(db, accountId, 'appointments', raw.id, patch, { onlyIfStatus: b.status }))) continue
       out.changed += 1
       const who = await contactBrief(db, b.contactId)
-      await setContactFields(db, accountId, b.contactId, { appointment_status: APPOINTMENT_STATUS[next] })
-      const kind = KIND[next]
-      if (kind) await addEventLine(db, b.conversationId, kind, { name: who.name ?? b.email, title: b.title, start: b.start, tz: b.timezone })
+      await refreshContactAppointments(db, accountId, b.contactId)
+      const name = who.name ?? b.email
+      if (moved) await addEventLine(db, b.conversationId, 'appointment_rescheduled', { name, title: b.title, start: event.start, tz: b.timezone })
+      else {
+        const kind = KIND[next]
+        if (kind) await addEventLine(db, b.conversationId, kind, { name, title: b.title, start: b.start, tz: b.timezone })
+      }
     } catch (e) {
       console.error('[calendar] sync failed:', e instanceof Error ? e.message : e)
       await patchRow(db, accountId, 'appointments', raw.id, { last_checked_at: stamp })

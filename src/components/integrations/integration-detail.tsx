@@ -235,6 +235,13 @@ export function IntegrationDetail({ id }: { id: string }) {
                 />
               )}
             </Panel>
+            {item.kind === 'google_calendar' ? (
+              <p className="text-muted-foreground px-1 text-xs">
+                <Link href="/privacy" className="underline" target="_blank">
+                  {t('googleData')}
+                </Link>
+              </p>
+            ) : null}
             {data?.keys?.[item.id] && data.keys[item.id].mode !== 'platform' && !notLive ? (
               <Panel title={t('credentials.title')}>
                 <CredentialsPanel id={item.id} status={data.keys[item.id]} onChange={() => void load()} />

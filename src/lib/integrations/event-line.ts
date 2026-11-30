@@ -4,7 +4,7 @@
 
 
 export const EVENT_PREFIX = '#evt:'
-export type ActivityKind = 'appointment_accepted' | 'appointment_declined' | 'appointment_tentative' | 'appointment_cancelled' | 'payment_received' | 'payment_failed'
+export type ActivityKind = 'appointment_accepted' | 'appointment_declined' | 'appointment_tentative' | 'appointment_cancelled' | 'appointment_rescheduled' | 'payment_received' | 'payment_failed'
 
 export function encodeEventLine(kind: ActivityKind, params: Record<string, string | number | null>): string {
   return `${EVENT_PREFIX}${kind}|${JSON.stringify(params)}`

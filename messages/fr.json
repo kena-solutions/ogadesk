@@ -454,7 +454,8 @@
         "appointment_tentative": "{name} a répondu peut-être au rendez-vous « {title} » du {when}",
         "appointment_cancelled": "Le rendez-vous « {title} » du {when} a été annulé",
         "payment_received": "Paiement reçu : {amount} (réf. {reference})",
-        "payment_failed": "Le paiement de {amount} n'a pas abouti (réf. {reference})"
+        "payment_failed": "Le paiement de {amount} n'a pas abouti (réf. {reference})",
+        "appointment_rescheduled": "« {title} » a été déplacé : {name}, maintenant {when}"
       }
     },
     "sessionTimer": {
@@ -6106,7 +6107,16 @@
       "pickFreeTime": "Touchez un créneau libre pour l'utiliser.",
       "paymentLink": "Lien de paiement",
       "meetingLink": "Lien de la réunion",
-      "calendarLink": "Événement de l'agenda"
+      "calendarLink": "Événement de l'agenda",
+      "add_notes": "Ajouter une note",
+      "freeTimes": "Créneaux libres",
+      "previousDay": "Jour précédent",
+      "nextDay": "Jour suivant",
+      "loadingTimes": "Consultation de votre agenda…",
+      "noFreeTimes": "Aucun créneau libre ce jour-là.",
+      "openLink": "Ouvrir le lien",
+      "bookedSummary": "« {title} » réservé · {when} · {minutes} min",
+      "paymentSummary": "Lien de paiement de {amount} : {description}"
     },
     "catalog": {
       "whatsapp": {
@@ -6300,7 +6310,8 @@
       "help": "Dans Paystack, ouvrez Paramètres → Clés API et webhooks et collez cette adresse comme URL de webhook. Sans cela, OgaDesk repère quand même les paiements en environ cinq minutes.",
       "copy": "Copier",
       "copied": "Copié"
-    }
+    },
+    "googleData": "Comment nous utilisons vos données Google"
   },
   "CommandPalette": {
     "title": "Rechercher",
@@ -6583,5 +6594,21 @@
     "today": "Aujourd'hui",
     "clear": "Effacer",
     "time": "Heure"
+  },
+  "IntegrationFilters": {
+    "appointment": "Rendez-vous",
+    "payment": "Paiement",
+    "any": "Tous",
+    "values": {
+      "Pending": "En attente",
+      "Accepted": "Accepté",
+      "Tentative": "Peut-être",
+      "Declined": "Refusé",
+      "Cancelled": "Annulé",
+      "Completed": "Terminé",
+      "Paid": "Payé",
+      "Failed": "Échoué",
+      "Abandoned": "Abandonné"
+    }
   }
 }

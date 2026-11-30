@@ -101,6 +101,9 @@ import { BulkBlockDialog } from '@/components/contacts/bulk-block-dialog';
 import { BulkDealDialog } from '@/components/contacts/bulk-deal-dialog';
 import { BROADCAST_CONTACTS_KEY } from '@/lib/contacts/bulk';
 import { FilterBuilder, customKindMap } from '@/components/segments/filter-builder';
+import { StatusFilterMenu } from '@/components/integrations/status-filter-menu';
+import { useIntegrationStatus } from '@/hooks/use-integration-status';
+import { currentStatus, withStatus } from '@/lib/integrations/status-filters';
 import { countRules, normalizeFilter } from '@/lib/segments/validate';
 import { EMPTY_FILTER, isGroup, type FilterGroup, type FilterRule, type Segment } from '@/lib/segments/types';
 import {
@@ -217,6 +220,8 @@ function ContactsPageInner() {
   // Custom-field columns. Which ones show is a per-browser preference
   // (localStorage); a field's "Show as column" flag provides the default.
   const { accountId, defaultCurrency, accountTimezone } = useAuth();
+  // Appointment / Payment quick filters, offered once Google Calendar / Paystack is connected (their fields come with it).
+  const integrationStatus = useIntegrationStatus();
   const [fieldDefs, setFieldDefs] = useState<CustomField[]>([]);
   const [colPrefs, setColPrefs] = useState<ColumnPrefs>({ hidden: [], custom: null, refCols: [] });
   const [valuesByContact, setValuesByContact] = useState<ValuesByContact>({});
@@ -1043,6 +1048,23 @@ function ContactsPageInner() {
               />
             </PopoverContent>
           </Popover>
+
+          {integrationStatus.calendar && fieldDefs.find((f) => f.key === 'appointment_status') ? (
+            <StatusFilterMenu
+              kind="appointment"
+              className="border-border h-9 shrink-0 border"
+              value={currentStatus(filterDraft, fieldDefs.find((f) => f.key === 'appointment_status')!.id)}
+              onChange={(v) => applyFilter(withStatus(filterDraft, fieldDefs.find((f) => f.key === 'appointment_status')!.id, v))}
+            />
+          ) : null}
+          {integrationStatus.payments && fieldDefs.find((f) => f.key === 'last_payment_status') ? (
+            <StatusFilterMenu
+              kind="payment"
+              className="border-border h-9 shrink-0 border"
+              value={currentStatus(filterDraft, fieldDefs.find((f) => f.key === 'last_payment_status')!.id)}
+              onChange={(v) => applyFilter(withStatus(filterDraft, fieldDefs.find((f) => f.key === 'last_payment_status')!.id, v))}
+            />
+          ) : null}
 
           <Popover>
             <PopoverTrigger

@@ -6,7 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { APPOINTMENTS_PACK } from '@/lib/field-packs/appointments'
 import { contactBrief, contactOfConversation, setContactFields } from '@/lib/integrations/activity'
 import type { BookingData, ExecContext } from '@/lib/integrations/context'
-import { insertRow } from '@/lib/integrations/records'
+import { insertRow, listWhere, num, str } from '@/lib/integrations/records'
 
 export const APPOINTMENT_STATUS = { needs_action: 'Pending', accepted: 'Accepted', declined: 'Declined', tentative: 'Tentative', cancelled: 'Cancelled' } as const
 export type BookingResponse = keyof typeof APPOINTMENT_STATUS
@@ -50,8 +50,34 @@ export async function recordBooking(db: SupabaseClient, integ: { id: string; cal
       { field: 'event_id', value: eventId },
     )
     if (!row) console.error('[calendar] could not store the booking in the Appointments table')
-    await setContactFields(db, ctx.accountId, contactId, { next_appointment: d.startIso, appointment_status: APPOINTMENT_STATUS.needs_action })
+    await refreshContactAppointments(db, ctx.accountId, contactId)
   } catch (e) {
     console.error('[calendar] recordBooking failed:', e instanceof Error ? e.message : e)
+  }
+}
+
+/**
+ * Bring a contact's appointment fields in line with their Appointments rows: the next upcoming one (and its status), the
+ * last one that took place, and how many were booked. Contacts can then be filtered / segmented by them.
+ */
+export async function refreshContactAppointments(db: SupabaseClient, accountId: string, contactId: string | null, now = Date.now()): Promise<void> {
+  if (!contactId) return
+  try {
+    const rows = await listWhere(db, accountId, 'appointments', { contact_id: contactId })
+    const items = rows
+      .map((r) => ({ start: str(r.data.starts_at), end: str(r.data.ends_at), status: str(r.data.status) ?? APPOINTMENT_STATUS.needs_action }))
+      .filter((x): x is { start: string; end: string | null; status: string } => !!x.start)
+    const live = (s: string) => s !== 'Cancelled' && s !== 'Declined'
+    const upcoming = items.filter((x) => live(x.status) && x.status !== 'Completed' && new Date(x.start).getTime() >= now - 3_600_000).sort((a, b) => a.start.localeCompare(b.start))[0]
+    const past = items.filter((x) => x.status === 'Completed' || (live(x.status) && new Date(x.start).getTime() < now)).sort((a, b) => b.start.localeCompare(a.start))[0]
+    const latest = [...items].sort((a, b) => b.start.localeCompare(a.start))[0]
+    await setContactFields(db, accountId, contactId, {
+      next_appointment: upcoming?.start ?? '',
+      appointment_status: (upcoming ?? latest)?.status ?? '',
+      last_appointment: past?.start ?? '',
+      appointments_booked: num(items.length),
+    })
+  } catch (e) {
+    console.error('[calendar] refreshContactAppointments failed:', e instanceof Error ? e.message : e)
   }
 }

@@ -454,7 +454,8 @@
         "appointment_tentative": "{name} respondió quizás a la cita \"{title}\" del {when}",
         "appointment_cancelled": "La cita \"{title}\" del {when} fue cancelada",
         "payment_received": "Pago recibido: {amount} (ref. {reference})",
-        "payment_failed": "El pago de {amount} no se completó (ref. {reference})"
+        "payment_failed": "El pago de {amount} no se completó (ref. {reference})",
+        "appointment_rescheduled": "\"{title}\" se movió: {name}, ahora {when}"
       }
     },
     "sessionTimer": {
@@ -6106,7 +6107,16 @@
       "pickFreeTime": "Toca un horario libre para usarlo.",
       "paymentLink": "Enlace de pago",
       "meetingLink": "Enlace de la reunión",
-      "calendarLink": "Evento del calendario"
+      "calendarLink": "Evento del calendario",
+      "add_notes": "Añadir una nota",
+      "freeTimes": "Horarios libres",
+      "previousDay": "Día anterior",
+      "nextDay": "Día siguiente",
+      "loadingTimes": "Consultando tu calendario…",
+      "noFreeTimes": "No hay horarios libres ese día.",
+      "openLink": "Abrir enlace",
+      "bookedSummary": "\"{title}\" reservado · {when} · {minutes} min",
+      "paymentSummary": "Enlace de pago de {amount}: {description}"
     },
     "catalog": {
       "whatsapp": {
@@ -6300,7 +6310,8 @@
       "help": "En Paystack ve a Configuración → Claves API y webhooks y pega esta dirección como URL del webhook. Sin ella, OgaDesk igualmente detecta los pagos en unos cinco minutos.",
       "copy": "Copiar",
       "copied": "Copiado"
-    }
+    },
+    "googleData": "Cómo usamos tus datos de Google"
   },
   "CommandPalette": {
     "title": "Buscar",
@@ -6583,5 +6594,21 @@
     "today": "Hoy",
     "clear": "Borrar",
     "time": "Hora"
+  },
+  "IntegrationFilters": {
+    "appointment": "Cita",
+    "payment": "Pago",
+    "any": "Cualquiera",
+    "values": {
+      "Pending": "Pendiente",
+      "Accepted": "Aceptada",
+      "Tentative": "Quizás",
+      "Declined": "Rechazada",
+      "Cancelled": "Cancelada",
+      "Completed": "Completada",
+      "Paid": "Pagado",
+      "Failed": "Fallido",
+      "Abandoned": "Abandonado"
+    }
   }
 }

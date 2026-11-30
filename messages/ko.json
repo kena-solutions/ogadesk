@@ -454,7 +454,8 @@
         "appointment_tentative": "{name}님이 {when} \"{title}\" 약속에 미정으로 답했습니다",
         "appointment_cancelled": "{when} \"{title}\" 약속이 취소되었습니다",
         "payment_received": "결제 수신: {amount} (참조 {reference})",
-        "payment_failed": "{amount} 결제가 완료되지 않았습니다 (참조 {reference})"
+        "payment_failed": "{amount} 결제가 완료되지 않았습니다 (참조 {reference})",
+        "appointment_rescheduled": "\"{title}\" 일정이 변경되었습니다: {name}, 현재 {when}"
       }
     },
     "sessionTimer": {
@@ -6106,7 +6107,16 @@
       "pickFreeTime": "빈 시간을 눌러 사용하세요.",
       "paymentLink": "결제 링크",
       "meetingLink": "회의 링크",
-      "calendarLink": "캘린더 일정"
+      "calendarLink": "캘린더 일정",
+      "add_notes": "메모 추가",
+      "freeTimes": "빈 시간",
+      "previousDay": "이전 날",
+      "nextDay": "다음 날",
+      "loadingTimes": "캘린더를 확인하는 중…",
+      "noFreeTimes": "그날은 빈 시간이 없습니다.",
+      "openLink": "링크 열기",
+      "bookedSummary": "\"{title}\" 예약됨 · {when} · {minutes}분",
+      "paymentSummary": "{amount} 결제 링크: {description}"
     },
     "catalog": {
       "whatsapp": {
@@ -6300,7 +6310,8 @@
       "help": "Paystack에서 설정 → API 키 및 웹훅으로 이동해 이 주소를 웹훅 URL로 붙여넣으세요. 설정하지 않아도 OgaDesk는 약 5분 안에 결제를 확인합니다.",
       "copy": "복사",
       "copied": "복사됨"
-    }
+    },
+    "googleData": "Google 데이터 사용 방식"
   },
   "CommandPalette": {
     "title": "검색",
@@ -6583,5 +6594,21 @@
     "today": "오늘",
     "clear": "지우기",
     "time": "시간"
+  },
+  "IntegrationFilters": {
+    "appointment": "약속",
+    "payment": "결제",
+    "any": "전체",
+    "values": {
+      "Pending": "대기 중",
+      "Accepted": "수락",
+      "Tentative": "미정",
+      "Declined": "거절",
+      "Cancelled": "취소됨",
+      "Completed": "완료",
+      "Paid": "결제됨",
+      "Failed": "실패",
+      "Abandoned": "포기"
+    }
   }
 }

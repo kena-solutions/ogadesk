@@ -567,7 +567,16 @@
       "pickFreeTime": "اضغط على وقت متاح لاستخدامه.",
       "paymentLink": "رابط الدفع",
       "meetingLink": "رابط الاجتماع",
-      "calendarLink": "حدث التقويم"
+      "calendarLink": "حدث التقويم",
+      "add_notes": "إضافة ملاحظة",
+      "freeTimes": "الأوقات المتاحة",
+      "previousDay": "اليوم السابق",
+      "nextDay": "اليوم التالي",
+      "loadingTimes": "جارٍ فحص التقويم…",
+      "noFreeTimes": "لا توجد أوقات متاحة في ذلك اليوم.",
+      "openLink": "فتح الرابط",
+      "bookedSummary": "تم حجز \"{title}\" · {when} · {minutes} دقيقة",
+      "paymentSummary": "رابط دفع بمبلغ {amount}: {description}"
     },
     "catalog": {
       "whatsapp": {
@@ -761,7 +770,8 @@
       "help": "في Paystack اذهب إلى الإعدادات ← مفاتيح API وwebhooks والصق هذا العنوان كعنوان Webhook. بدونه سيكتشف OgaDesk الدفعات خلال نحو خمس دقائق.",
       "copy": "نسخ",
       "copied": "تم النسخ"
-    }
+    },
+    "googleData": "كيف نستخدم بيانات Google الخاصة بك"
   },
   "CommandPalette": {
     "title": "بحث",
@@ -1435,7 +1445,8 @@
         "appointment_tentative": "ردّ {name} بـ\"ربما\" على الموعد \"{title}\" في {when}",
         "appointment_cancelled": "تم إلغاء الموعد \"{title}\" في {when}",
         "payment_received": "تم استلام الدفعة: {amount} (المرجع {reference})",
-        "payment_failed": "لم تكتمل دفعة {amount} (المرجع {reference})"
+        "payment_failed": "لم تكتمل دفعة {amount} (المرجع {reference})",
+        "appointment_rescheduled": "تم نقل \"{title}\": {name}، الآن {when}"
       }
     },
     "sessionTimer": {
@@ -6583,5 +6594,21 @@
     "today": "اليوم",
     "clear": "مسح",
     "time": "الوقت"
+  },
+  "IntegrationFilters": {
+    "appointment": "الموعد",
+    "payment": "الدفع",
+    "any": "الكل",
+    "values": {
+      "Pending": "قيد الانتظار",
+      "Accepted": "مقبول",
+      "Tentative": "ربما",
+      "Declined": "مرفوض",
+      "Cancelled": "ملغى",
+      "Completed": "مكتمل",
+      "Paid": "مدفوع",
+      "Failed": "فشل",
+      "Abandoned": "متروك"
+    }
   }
 }

@@ -22,7 +22,8 @@ import {
   newWebhookToken,
   prepareCreate,
 } from '@/lib/integrations/manage'
-import { ensureSystemTable } from '@/lib/integrations/records'
+import { ensureIfMissing, ensureSystemTable } from '@/lib/integrations/records'
+import { APPOINTMENTS_PACK } from '@/lib/field-packs/appointments'
 import { PAYMENTS_PACK } from '@/lib/field-packs/payments'
 import { publicOrigin } from '@/lib/seo'
 import { hasMinRole } from '@/lib/auth/roles'
@@ -61,6 +62,12 @@ export async function GET(request: Request) {
       return !!process.env.ENCRYPTION_KEY && (k.mode === 'customer' ? k.own : k.mode === 'both' ? k.own || k.platform : k.platform)
     }
     const live = await liveMap(adminDb)
+    // Connected calendars / Paystack accounts get their Appointments / Payments tables (best effort, once per workspace).
+    const connected = new Set((ints.data ?? []).filter((i) => i.status === 'connected').map((i) => i.kind as string))
+    await Promise.allSettled([
+      connected.has('google_calendar') ? ensureIfMissing(adminDb, ctx.accountId, APPOINTMENTS_PACK, 'appointments') : null,
+      connected.has('paystack') ? ensureIfMissing(adminDb, ctx.accountId, PAYMENTS_PACK, 'payments') : null,
+    ])
     // Paystack: the URL the workspace pastes in its Paystack dashboard to be told about payments right away (a token is
     // made on first sight for connections that predate it).
     const origin = publicOrigin(request)

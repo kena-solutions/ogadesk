@@ -454,7 +454,8 @@
         "appointment_tentative": "{name} replied maybe to the appointment \"{title}\" on {when}",
         "appointment_cancelled": "The appointment \"{title}\" on {when} was cancelled",
         "payment_received": "Payment received: {amount} (ref {reference})",
-        "payment_failed": "Payment of {amount} did not go through (ref {reference})"
+        "payment_failed": "Payment of {amount} did not go through (ref {reference})",
+        "appointment_rescheduled": "\"{title}\" was moved: {name}, now {when}"
       }
     },
     "sessionTimer": {
@@ -6106,7 +6107,16 @@
       "pickFreeTime": "Tap a free time to use it.",
       "paymentLink": "Checkout link",
       "meetingLink": "Meeting link",
-      "calendarLink": "Calendar event"
+      "calendarLink": "Calendar event",
+      "add_notes": "Add a note",
+      "freeTimes": "Free times",
+      "previousDay": "Previous day",
+      "nextDay": "Next day",
+      "loadingTimes": "Looking at your calendar…",
+      "noFreeTimes": "No free times that day.",
+      "openLink": "Open link",
+      "bookedSummary": "Booked \"{title}\" · {when} · {minutes} min",
+      "paymentSummary": "Payment link for {amount}: {description}"
     },
     "catalog": {
       "whatsapp": {
@@ -6300,7 +6310,8 @@
       "help": "In Paystack go to Settings → API keys & webhooks and paste this address as the Webhook URL. Without it OgaDesk still notices payments, within about five minutes.",
       "copy": "Copy",
       "copied": "Copied"
-    }
+    },
+    "googleData": "How we use your Google data"
   },
   "CommandPalette": {
     "title": "Search",
@@ -6583,5 +6594,21 @@
     "today": "Today",
     "clear": "Clear",
     "time": "Time"
+  },
+  "IntegrationFilters": {
+    "appointment": "Appointment",
+    "payment": "Payment",
+    "any": "Any",
+    "values": {
+      "Pending": "Pending",
+      "Accepted": "Accepted",
+      "Tentative": "Maybe",
+      "Declined": "Declined",
+      "Cancelled": "Cancelled",
+      "Completed": "Completed",
+      "Paid": "Paid",
+      "Failed": "Failed",
+      "Abandoned": "Abandoned"
+    }
   }
 }

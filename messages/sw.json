@@ -567,7 +567,16 @@
       "pickFreeTime": "Gusa saa isiyo na shughuli kuitumia.",
       "paymentLink": "Kiungo cha malipo",
       "meetingLink": "Kiungo cha mkutano",
-      "calendarLink": "Tukio la kalenda"
+      "calendarLink": "Tukio la kalenda",
+      "add_notes": "Ongeza dokezo",
+      "freeTimes": "Saa zisizo na shughuli",
+      "previousDay": "Siku iliyopita",
+      "nextDay": "Siku inayofuata",
+      "loadingTimes": "Inaangalia kalenda yako…",
+      "noFreeTimes": "Hakuna saa zisizo na shughuli siku hiyo.",
+      "openLink": "Fungua kiungo",
+      "bookedSummary": "\"{title}\" imehifadhiwa · {when} · dakika {minutes}",
+      "paymentSummary": "Kiungo cha malipo cha {amount}: {description}"
     },
     "catalog": {
       "whatsapp": {
@@ -761,7 +770,8 @@
       "help": "Katika Paystack nenda Mipangilio → Funguo za API na webhooks, kisha bandika anwani hii kama URL ya Webhook. Bila hiyo OgaDesk bado hugundua malipo ndani ya dakika tano hivi.",
       "copy": "Nakili",
       "copied": "Imenakiliwa"
-    }
+    },
+    "googleData": "Jinsi tunavyotumia data yako ya Google"
   },
   "CommandPalette": {
     "title": "Tafuta",
@@ -1435,7 +1445,8 @@
         "appointment_tentative": "{name} amejibu labda kwa miadi \"{title}\" ya {when}",
         "appointment_cancelled": "Miadi \"{title}\" ya {when} imeghairiwa",
         "payment_received": "Malipo yamepokelewa: {amount} (kumb. {reference})",
-        "payment_failed": "Malipo ya {amount} hayakukamilika (kumb. {reference})"
+        "payment_failed": "Malipo ya {amount} hayakukamilika (kumb. {reference})",
+        "appointment_rescheduled": "\"{title}\" imehamishwa: {name}, sasa {when}"
       }
     },
     "sessionTimer": {
@@ -6583,5 +6594,21 @@
     "today": "Leo",
     "clear": "Futa",
     "time": "Saa"
+  },
+  "IntegrationFilters": {
+    "appointment": "Miadi",
+    "payment": "Malipo",
+    "any": "Yoyote",
+    "values": {
+      "Pending": "Inasubiri",
+      "Accepted": "Imekubaliwa",
+      "Tentative": "Labda",
+      "Declined": "Imekataliwa",
+      "Cancelled": "Imeghairiwa",
+      "Completed": "Imekamilika",
+      "Paid": "Imelipwa",
+      "Failed": "Imeshindwa",
+      "Abandoned": "Imeachwa"
+    }
   }
 }

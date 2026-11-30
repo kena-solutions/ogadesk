@@ -7,6 +7,8 @@ export const APPOINTMENTS_PACK: FieldPack = {
   fields: [
     { key: 'next_appointment', name: 'Next appointment', type: 'datetime', show_in_table: false, description: 'The start of their next booked appointment.' },
     { key: 'appointment_status', name: 'Appointment status', type: 'enum', options: { options: ['Pending', 'Accepted', 'Declined', 'Tentative', 'Cancelled', 'Completed'] }, description: 'Whether the customer accepted the latest invitation.' },
+    { key: 'last_appointment', name: 'Last appointment', type: 'datetime', description: 'The start of their most recent past appointment.' },
+    { key: 'appointments_booked', name: 'Appointments booked', type: 'number', options: { format: 'plain' }, description: 'How many appointments have been booked with them.' },
   ],
   tables: [
     {
@@ -23,6 +25,8 @@ export const APPOINTMENTS_PACK: FieldPack = {
         { key: 'meet_link', name: 'Meeting link', type: 'url' },
         { key: 'event_link', name: 'Calendar link', type: 'url' },
         { key: 'booked_by', name: 'Booked by', type: 'enum', options: { options: ['AI assistant', 'Teammate'] } },
+        { key: 'responded_at', name: 'Responded at', type: 'datetime' },
+        { key: 'last_update', name: 'Last update', type: 'text' },
         // Bookkeeping for the calendar sync (hidden; locked with the table).
         { key: 'event_id', name: 'Event id', type: 'text', hidden: true },
         { key: 'calendar_id', name: 'Calendar id', type: 'text', hidden: true },

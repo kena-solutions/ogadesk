@@ -10,6 +10,9 @@ import {
 } from "@/lib/inbox/conversations";
 import { CHANNEL_IDS, channelOf, type ChannelId } from "@/lib/channels/registry";
 import { ChannelBadge } from "@/components/inbox/channel-badge";
+import { StatusFilterMenu } from "@/components/integrations/status-filter-menu";
+import { useIntegrationStatus } from "@/hooks/use-integration-status";
+import type { StatusFilterKind } from "@/lib/integrations/status-filters";
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { cn } from "@/lib/utils";
 import type { Conversation, ConversationStatus, Tag } from "@/types";
@@ -87,6 +90,21 @@ export function ConversationList({
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
   const [selectedChannels, setSelectedChannels] = useState<ChannelId[]>([]);
   const tChannels = useTranslations("Channels");
+  const tFilters = useTranslations("IntegrationFilters");
+  // Appointment / Payment status filters (only offered when Google Calendar / Paystack is connected): the server says which
+  // contacts match, and the list keeps those contacts' conversations.
+  const integrationStatus = useIntegrationStatus();
+  const [statusSel, setStatusSel] = useState<Record<StatusFilterKind, string | null>>({ appointment: null, payment: null });
+  const [statusIds, setStatusIds] = useState<Record<StatusFilterKind, Set<string> | null>>({ appointment: null, payment: null });
+  const pickStatus = useCallback((kind: StatusFilterKind, value: string | null) => {
+    setStatusSel((s) => ({ ...s, [kind]: value }));
+    setStatusIds((s) => ({ ...s, [kind]: null }));
+    if (!value) return;
+    fetch(`/api/integrations/status-contacts?kind=${kind}&value=${encodeURIComponent(value)}`)
+      .then((r) => (r.ok ? r.json() : { ids: [] }))
+      .then((j: { ids?: string[] }) => setStatusIds((s) => ({ ...s, [kind]: new Set(j.ids ?? []) })))
+      .catch(() => setStatusIds((s) => ({ ...s, [kind]: new Set() })));
+  }, []);
 
   // Keep the latest callback in a ref so the fetch effect below can
   // have a stable, empty-dep identity. Previously the fetch useCallback
@@ -195,6 +213,11 @@ export function ConversationList({
       result = result.filter((c) => matchesChannelFilter(c, selectedChannels));
     }
 
+    for (const kind of ["appointment", "payment"] as const) {
+      const ids = statusIds[kind];
+      if (statusSel[kind] && ids) result = result.filter((c) => ids.has(c.contact_id));
+    }
+
     if (search.trim()) {
       const q = search.toLowerCase();
       result = result.filter((c) => {
@@ -206,7 +229,7 @@ export function ConversationList({
     }
 
     return result;
-  }, [conversations, filter, now, search, selectedTagIds, selectedCompany, selectedChannels]);
+  }, [conversations, filter, now, search, selectedTagIds, selectedCompany, selectedChannels, statusSel, statusIds]);
 
   const toggleTag = useCallback((id: string) => {
     setSelectedTagIds((prev) =>
@@ -224,10 +247,12 @@ export function ConversationList({
     setSelectedTagIds([]);
     setSelectedCompany(null);
     setSelectedChannels([]);
+    setStatusSel({ appointment: null, payment: null });
+    setStatusIds({ appointment: null, payment: null });
   }, []);
 
   const hasContactFilters =
-    selectedTagIds.length > 0 || selectedCompany !== null || selectedChannels.length > 0;
+    selectedTagIds.length > 0 || selectedCompany !== null || selectedChannels.length > 0 || statusSel.appointment !== null || statusSel.payment !== null;
 
   const handleSearchChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -414,6 +439,9 @@ export function ConversationList({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
+
+          {integrationStatus.calendar ? <StatusFilterMenu kind="appointment" value={statusSel.appointment} onChange={(v) => pickStatus("appointment", v)} /> : null}
+          {integrationStatus.payments ? <StatusFilterMenu kind="payment" value={statusSel.payment} onChange={(v) => pickStatus("payment", v)} /> : null}
         </div>
 
         {hasContactFilters && (
@@ -446,6 +474,18 @@ export function ConversationList({
                 <X className="h-3 w-3" />
               </button>
             ))}
+            {(["appointment", "payment"] as const).map((kind) =>
+              statusSel[kind] ? (
+                <button
+                  key={kind}
+                  onClick={() => pickStatus(kind, null)}
+                  className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-foreground hover:bg-muted/70"
+                >
+                  <span className="max-w-32 truncate">{tFilters(kind)}: {tFilters(`values.${statusSel[kind]}`)}</span>
+                  <X className="h-3 w-3" />
+                </button>
+              ) : null
+            )}
             {selectedCompany && (
               <button
                 onClick={() => setSelectedCompany(null)}

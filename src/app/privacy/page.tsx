@@ -64,6 +64,39 @@ export default function PrivacyPage() {
         </p>
       </Section>
 
+      <Section title="3a. Data we receive from Google (Google Calendar)">
+        <p>
+          A business can connect its own Google Calendar to {BRAND_NAME} (Integrations → Google Calendar → Connect with Google). When it does, we ask Google for
+          the following access, and nothing more:
+        </p>
+        <Bullets
+          items={[
+            <><strong className="text-foreground">Your Google account email address and basic profile identifier</strong> (scopes <code>openid</code> and <code>email</code>), only to show which Google account is connected.</>,
+            <><strong className="text-foreground">Create and read calendar events</strong> (scope <code>calendar.events</code>), only to add the appointments that the business or its {BRAND_NAME} assistant books, with an optional Google Meet link, and to see whether the invited person accepted, declined or moved the appointment.</>,
+            <><strong className="text-foreground">Free/busy information</strong> (scope <code>calendar.freebusy</code>), only to work out which times are free so appointments are not double-booked. We do not read the titles or details of the business&apos;s other events.</>,
+          ]}
+        />
+        <p>
+          <strong className="text-foreground">How we handle it.</strong> The Google refresh token is stored encrypted and is used only to act for the business that
+          connected the calendar. The appointments we create are written to that business&apos;s own Google Calendar, and the booking details (title, time, the
+          customer&apos;s name and email, the meeting link and the invitee&apos;s answer) are kept in the business&apos;s own {BRAND_NAME} workspace. We do not sell Google
+          user data, use it for advertising, or use it to train AI or machine-learning models, and no person at {COMPANY_NAME} reads it except where a business asks for
+          support or where the law requires it.
+        </p>
+        <p>
+          <strong className="text-foreground">Your control.</strong> A business can disconnect Google Calendar at any time from Integrations, and can also remove
+          {BRAND_NAME} under Google Account → Security → Third-party access. Disconnecting deletes the stored token. Appointment records can be deleted from the
+          business&apos;s workspace, and everything is deleted when the workspace is deleted (see section 7). To ask us to delete data, write to {mail}.
+        </p>
+        <p>
+          {BRAND_NAME}&apos;s use and transfer to any other app of information received from Google APIs will adhere to the{' '}
+          <a href="https://developers.google.com/terms/api-services-user-data-policy" className="text-primary underline" rel="noreferrer">
+            Google API Services User Data Policy
+          </a>
+          , including the Limited Use requirements.
+        </p>
+      </Section>
+
       <Section title="4. How we use data">
         <Bullets
           items={[

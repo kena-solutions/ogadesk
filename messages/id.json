@@ -567,7 +567,16 @@
       "pickFreeTime": "Ketuk waktu kosong untuk memakainya.",
       "paymentLink": "Tautan checkout",
       "meetingLink": "Tautan rapat",
-      "calendarLink": "Acara kalender"
+      "calendarLink": "Acara kalender",
+      "add_notes": "Tambah catatan",
+      "freeTimes": "Waktu kosong",
+      "previousDay": "Hari sebelumnya",
+      "nextDay": "Hari berikutnya",
+      "loadingTimes": "Memeriksa kalender Anda…",
+      "noFreeTimes": "Tidak ada waktu kosong pada hari itu.",
+      "openLink": "Buka tautan",
+      "bookedSummary": "\"{title}\" dipesan · {when} · {minutes} menit",
+      "paymentSummary": "Tautan pembayaran {amount}: {description}"
     },
     "catalog": {
       "whatsapp": {
@@ -761,7 +770,8 @@
       "help": "Di Paystack buka Pengaturan → Kunci API & webhook lalu tempel alamat ini sebagai URL Webhook. Tanpanya OgaDesk tetap mendeteksi pembayaran dalam sekitar lima menit.",
       "copy": "Salin",
       "copied": "Disalin"
-    }
+    },
+    "googleData": "Cara kami menggunakan data Google Anda"
   },
   "CommandPalette": {
     "title": "Cari",
@@ -1435,7 +1445,8 @@
         "appointment_tentative": "{name} menjawab mungkin untuk janji temu \"{title}\" pada {when}",
         "appointment_cancelled": "Janji temu \"{title}\" pada {when} dibatalkan",
         "payment_received": "Pembayaran diterima: {amount} (ref. {reference})",
-        "payment_failed": "Pembayaran {amount} tidak berhasil (ref. {reference})"
+        "payment_failed": "Pembayaran {amount} tidak berhasil (ref. {reference})",
+        "appointment_rescheduled": "\"{title}\" dijadwal ulang: {name}, sekarang {when}"
       }
     },
     "sessionTimer": {
@@ -6583,5 +6594,21 @@
     "today": "Hari ini",
     "clear": "Hapus",
     "time": "Waktu"
+  },
+  "IntegrationFilters": {
+    "appointment": "Janji temu",
+    "payment": "Pembayaran",
+    "any": "Semua",
+    "values": {
+      "Pending": "Menunggu",
+      "Accepted": "Diterima",
+      "Tentative": "Mungkin",
+      "Declined": "Ditolak",
+      "Cancelled": "Dibatalkan",
+      "Completed": "Selesai",
+      "Paid": "Dibayar",
+      "Failed": "Gagal",
+      "Abandoned": "Ditinggalkan"
+    }
   }
 }

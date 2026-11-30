@@ -567,7 +567,16 @@
       "pickFreeTime": "उपयोग करने के लिए खाली समय पर टैप करें।",
       "paymentLink": "चेकआउट लिंक",
       "meetingLink": "मीटिंग लिंक",
-      "calendarLink": "कैलेंडर इवेंट"
+      "calendarLink": "कैलेंडर इवेंट",
+      "add_notes": "नोट जोड़ें",
+      "freeTimes": "खाली समय",
+      "previousDay": "पिछला दिन",
+      "nextDay": "अगला दिन",
+      "loadingTimes": "आपका कैलेंडर देखा जा रहा है…",
+      "noFreeTimes": "उस दिन कोई खाली समय नहीं।",
+      "openLink": "लिंक खोलें",
+      "bookedSummary": "\"{title}\" बुक हुआ · {when} · {minutes} मिनट",
+      "paymentSummary": "{amount} का भुगतान लिंक: {description}"
     },
     "catalog": {
       "whatsapp": {
@@ -761,7 +770,8 @@
       "help": "Paystack में सेटिंग्स → API कुंजियाँ और वेबहुक में जाकर यह पता वेबहुक URL के रूप में चिपकाएँ। इसके बिना भी OgaDesk लगभग पाँच मिनट में भुगतान पहचान लेता है।",
       "copy": "कॉपी करें",
       "copied": "कॉपी हो गया"
-    }
+    },
+    "googleData": "हम आपके Google डेटा का उपयोग कैसे करते हैं"
   },
   "CommandPalette": {
     "title": "खोजें",
@@ -1435,7 +1445,8 @@
         "appointment_tentative": "{name} ने {when} की अपॉइंटमेंट \"{title}\" पर शायद का जवाब दिया",
         "appointment_cancelled": "{when} की अपॉइंटमेंट \"{title}\" रद्द कर दी गई",
         "payment_received": "भुगतान मिला: {amount} (संदर्भ {reference})",
-        "payment_failed": "{amount} का भुगतान पूरा नहीं हुआ (संदर्भ {reference})"
+        "payment_failed": "{amount} का भुगतान पूरा नहीं हुआ (संदर्भ {reference})",
+        "appointment_rescheduled": "\"{title}\" का समय बदला गया: {name}, अब {when}"
       }
     },
     "sessionTimer": {
@@ -6583,5 +6594,21 @@
     "today": "आज",
     "clear": "साफ़ करें",
     "time": "समय"
+  },
+  "IntegrationFilters": {
+    "appointment": "अपॉइंटमेंट",
+    "payment": "भुगतान",
+    "any": "कोई भी",
+    "values": {
+      "Pending": "लंबित",
+      "Accepted": "स्वीकृत",
+      "Tentative": "शायद",
+      "Declined": "अस्वीकृत",
+      "Cancelled": "रद्द",
+      "Completed": "पूर्ण",
+      "Paid": "भुगतान हुआ",
+      "Failed": "विफल",
+      "Abandoned": "छोड़ा गया"
+    }
   }
 }

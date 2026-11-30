@@ -31,6 +31,8 @@ export interface Summary {
   liveChats: { id: string; name: string; status: string; mode: 'live_chat' | 'whatsapp' }[]
   apiKeys: number
   webhooks: number
+  calendar?: boolean
+  payments?: boolean
 }
 export const EMPTY_SUMMARY: Summary = { liveChats: [], apiKeys: 0, webhooks: 0 }
 
@@ -156,15 +158,12 @@ function TabBar({ tabs, tab, counts, onPick }: { tabs: readonly CatalogCategory[
 }
 
 function CardSkeletons() {
-  const t = useTranslations('Integrations')
+  // Neutral placeholders only: the real "Add account" tile appears once the data has loaded, in the first cell.
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
-      <div className="border-primary/60 text-primary flex min-h-56 flex-col items-center justify-center gap-3 rounded-2xl border text-lg opacity-60">
-        <PlusCircle className="size-8" />
-        {t('addAccount')}
-      </div>
-      <div className="bg-muted/40 min-h-56 animate-pulse rounded-2xl border" />
-      <div className="bg-muted/40 min-h-56 animate-pulse rounded-2xl border" />
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="bg-muted/40 min-h-56 animate-pulse rounded-2xl border" />
+      ))}
     </div>
   )
 }

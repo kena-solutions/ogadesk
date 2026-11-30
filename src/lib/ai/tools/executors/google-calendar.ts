@@ -194,10 +194,11 @@ export class GoogleCalendarError extends Error {
 }
 
 /** One event (for the booking sync): its status and the invitees' answers. */
-export async function getCalendarEvent(token: string, calendarId: string, eventId: string, f: typeof fetch = fetch): Promise<{ status: string; attendees: { email: string; responseStatus: string }[] }> {
+export async function getCalendarEvent(token: string, calendarId: string, eventId: string, f: typeof fetch = fetch): Promise<{ status: string; attendees: { email: string; responseStatus: string }[]; start: string | null; end: string | null }> {
   const j = await gcal(token, `/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`, { method: 'GET' }, f)
   const attendees = Array.isArray(j.attendees) ? (j.attendees as { email?: string; responseStatus?: string }[]).map((a) => ({ email: String(a.email ?? ''), responseStatus: String(a.responseStatus ?? 'needsAction') })) : []
-  return { status: String(j.status ?? 'confirmed'), attendees }
+  const at = (v: unknown) => (v && typeof v === 'object' && typeof (v as { dateTime?: unknown }).dateTime === 'string' ? new Date((v as { dateTime: string }).dateTime).toISOString() : null)
+  return { status: String(j.status ?? 'confirmed'), attendees, start: at(j.start), end: at(j.end) }
 }
 
 /** A fresh access token for a connected calendar (cached per integration). */

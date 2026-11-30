@@ -11,7 +11,24 @@ import { createRecord, updateRecord, type Ctx, type RecordRow } from '@/lib/cust
 
 export type SystemRow = RecordRow & { account_id: string }
 
-const sysCtx = (db: SupabaseClient, accountId: string): Ctx => ({ db, accountId, userId: null, role: 'owner', system: true })
+/**
+ * custom_fields.user_id is NOT NULL (a legacy column), so system writes need a real user: the workspace owner (else any
+ * admin). Cached per account for the life of the isolate.
+ */
+const owners = new Map<string, string>()
+async function ownerOf(db: SupabaseClient, accountId: string): Promise<string | null> {
+  const hit = owners.get(accountId)
+  if (hit) return hit
+  const { data } = await db.from('account_members').select('user_id, account_role').eq('account_id', accountId).in('account_role', ['owner', 'admin']).is('support_session_id', null)
+  const rows = (data ?? []) as { user_id: string; account_role: string }[]
+  const id = (rows.find((r) => r.account_role === 'owner') ?? rows[0])?.user_id ?? null
+  if (id) owners.set(accountId, id)
+  return id
+}
+
+export async function sysCtx(db: SupabaseClient, accountId: string): Promise<Ctx> {
+  return { db, accountId, userId: await ownerOf(db, accountId), role: 'owner', system: true }
+}
 
 /** Optional columns dropped if a row is rejected, so a malformed link/phone cannot lose the booking or payment. */
 const OPTIONAL = ['contact_phone', 'meet_link', 'event_link', 'checkout_url']
@@ -23,14 +40,29 @@ export async function ensureSystemTable(db: SupabaseClient, accountId: string, p
   const key = `${accountId}:${pack.key}`
   if (installed.has(key)) return true
   try {
-    const res = await applyPack(sysCtx(db, accountId), pack)
+    const ctx = await sysCtx(db, accountId)
+    if (!ctx.userId) {
+      console.error(`[records] pack ${pack.key} not installed for ${accountId}: the workspace has no owner or admin to attribute it to`)
+      return false
+    }
+    const res = await applyPack(ctx, pack)
     if (res.errors.length === 0) installed.add(key)
-    else console.error(`[records] pack ${pack.key}:`, res.errors.join('; '))
+    else console.error(`[records] pack ${pack.key} for ${accountId}:`, res.errors.join('; '))
     return res.errors.length === 0
   } catch (e) {
-    console.error(`[records] pack ${pack.key} failed:`, e instanceof Error ? e.message : e)
+    console.error(`[records] pack ${pack.key} failed for ${accountId}:`, e instanceof Error ? e.message : e)
     return false
   }
+}
+
+/** Install a pack only when its table is missing (a cheap check), for the on-demand path. */
+export async function ensureIfMissing(db: SupabaseClient, accountId: string, pack: FieldPack, tableKey: string): Promise<void> {
+  if (installed.has(`${accountId}:${pack.key}`)) return
+  if (await tableIdOf(db, accountId, tableKey)) {
+    installed.add(`${accountId}:${pack.key}`)
+    return
+  }
+  await ensureSystemTable(db, accountId, pack)
 }
 
 async function tableIdOf(db: SupabaseClient, accountId: string, tableKey: string): Promise<string | null> {
@@ -63,7 +95,7 @@ export async function insertRow(
   try {
     const existing = await findRow(db, accountId, tableKey, dedupe)
     if (existing) return existing
-    const ctx = sysCtx(db, accountId)
+    const ctx = await sysCtx(db, accountId)
     const attempt = async (v: Record<string, unknown>) => {
       const res = await createRecord(ctx, tableKey, v)
       return res.ok ? ({ ...res.data, account_id: accountId } as SystemRow) : null
@@ -85,7 +117,7 @@ export async function insertRow(
  */
 export async function patchRow(db: SupabaseClient, accountId: string, tableKey: string, rowId: string, values: Record<string, unknown>, opts: { onlyIfStatus?: string } = {}): Promise<boolean> {
   try {
-    const ctx = sysCtx(db, accountId)
+    const ctx = await sysCtx(db, accountId)
     const res = await updateRecord(ctx, tableKey, rowId, values, opts)
     if (res.ok) return true
     if (res.status === 409 || opts.onlyIfStatus !== undefined) return false

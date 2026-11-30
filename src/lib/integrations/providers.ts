@@ -8,7 +8,7 @@
 
 export type InboxFieldType = 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'duration' | 'boolean'
 /** Contact values a field can start with. */
-export type InboxPrefill = 'contact_name' | 'contact_email' | 'contact_phone' | 'appointment_title' | 'today' | 'default_duration'
+export type InboxPrefill = 'contact_name' | 'contact_email' | 'contact_phone' | 'appointment_title' | 'today' | 'default_duration' | 'default_true'
 
 export interface InboxField {
   name: string
@@ -17,8 +17,8 @@ export interface InboxField {
   prefill?: InboxPrefill
   /** Tool argument this field maps to (defaults to `name`). */
   arg?: string
-  /** Two consecutive `half` fields share a row. */
-  half?: boolean
+  /** Starts hidden behind a "+ Add …" toggle (opens by itself when it has a value). */
+  collapsed?: boolean
 }
 
 export interface InboxAction {
@@ -32,6 +32,8 @@ export interface InboxAction {
   result: 'link' | 'text'
   /** After it runs, the details can be posted to the customer in the chat. */
   postsToChat?: 'booking' | 'payment'
+  /** The form's rows of field names; `@freeTimes` is the free-times button. Fields not listed get a row of their own. */
+  layout?: string[][]
 }
 
 export interface ProviderDefinition {
@@ -51,13 +53,14 @@ export const PROVIDERS: ProviderDefinition[] = [
         postsToChat: 'booking',
         fields: [
           { name: 'title', type: 'text', required: true, prefill: 'appointment_title' },
-          { name: 'start', type: 'datetime', required: true, half: true },
-          { name: 'duration_minutes', type: 'duration', prefill: 'default_duration', half: true },
-          { name: 'create_meet', type: 'boolean' },
+          { name: 'start', type: 'datetime', required: true },
+          { name: 'duration_minutes', type: 'duration', prefill: 'default_duration' },
+          { name: 'create_meet', type: 'boolean', prefill: 'default_true' },
           { name: 'customer_name', type: 'text', prefill: 'contact_name' },
           { name: 'customer_email', type: 'text', prefill: 'contact_email' },
-          { name: 'notes', type: 'textarea' },
+          { name: 'notes', type: 'textarea', collapsed: true },
         ],
+        layout: [['title'], ['start', 'duration_minutes', '@freeTimes'], ['customer_name', 'customer_email'], ['create_meet'], ['notes']],
       },
       { key: 'check_times', tool: 'check_availability', button: false, result: 'text', fields: [{ name: 'date', type: 'date', required: true, prefill: 'today' }] },
     ],
@@ -75,10 +78,11 @@ export const PROVIDERS: ProviderDefinition[] = [
           { name: 'amount', type: 'number', required: true },
           { name: 'description', type: 'text', required: true },
           { name: 'customer_email', type: 'text', prefill: 'contact_email' },
-          { name: 'customer_name', type: 'text', prefill: 'contact_name', half: true },
-          { name: 'customer_phone', type: 'text', prefill: 'contact_phone', half: true },
+          { name: 'customer_name', type: 'text', prefill: 'contact_name' },
+          { name: 'customer_phone', type: 'text', prefill: 'contact_phone' },
           { name: 'generic', type: 'boolean' },
         ],
+        layout: [['amount', 'description'], ['customer_email', 'customer_name'], ['customer_phone'], ['generic']],
       },
     ],
   },
