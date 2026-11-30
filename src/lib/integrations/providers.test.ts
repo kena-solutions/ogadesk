@@ -9,6 +9,11 @@ describe('inbox actions', () => {
     const b = inboxAction('google_calendar', 'book_now')!
     expect(buildArguments(b, { title: 'Hi', start: '2026-12-01T10:00', notes: '' }).args).toEqual({ title: 'Hi', start: '2026-12-01T10:00' })
   })
+  it('parses durations, keeps true booleans and drops false ones', () => {
+    const b = inboxAction('google_calendar', 'book_now')!
+    expect(buildArguments(b, { title: 'Hi', start: '2026-12-01T10:00', duration_minutes: '60', create_meet: 'true' }).args).toEqual({ title: 'Hi', start: '2026-12-01T10:00', duration_minutes: 60, create_meet: true })
+    expect(buildArguments(b, { title: 'Hi', start: '2026-12-01T10:00', create_meet: 'false' }).args).toEqual({ title: 'Hi', start: '2026-12-01T10:00' })
+  })
   it('reports the first missing required field', () => {
     expect(buildArguments(inboxAction('paystack', 'payment_link')!, { amount: '5' }).missing).toBe('description')
   })

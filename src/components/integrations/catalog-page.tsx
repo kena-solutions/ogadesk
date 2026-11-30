@@ -131,6 +131,56 @@ function ChannelAccountCard({ item, title, subtitle, id, manageHref, manageLabel
   )
 }
 
+function TabBar({ tabs, tab, counts, onPick }: { tabs: readonly CatalogCategory[]; tab: CatalogCategory; counts: Record<CatalogCategory, number>; onPick?: (c: CatalogCategory) => void }) {
+  const t = useTranslations('Integrations')
+  return (
+    <div role="tablist" className="bg-muted/60 flex gap-1 overflow-x-auto rounded-xl p-1.5">
+      {tabs.map((c) => (
+        <button
+          key={c}
+          type="button"
+          role="tab"
+          aria-selected={tab === c}
+          onClick={() => onPick?.(c)}
+          className={cn(
+            'flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition',
+            tab === c ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {t(`tabs.${c}`)}
+          <span className="text-muted-foreground/70 text-xs">{counts[c]}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function CardSkeletons() {
+  const t = useTranslations('Integrations')
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+      <div className="border-primary/60 text-primary flex min-h-56 flex-col items-center justify-center gap-3 rounded-2xl border text-lg opacity-60">
+        <PlusCircle className="size-8" />
+        {t('addAccount')}
+      </div>
+      <div className="bg-muted/40 min-h-56 animate-pulse rounded-2xl border" />
+      <div className="bg-muted/40 min-h-56 animate-pulse rounded-2xl border" />
+    </div>
+  )
+}
+
+/** What shows before the profile and data have loaded: the real tab bar (static counts) and card placeholders. */
+export function CatalogShell() {
+  const t = useTranslations('Integrations')
+  return (
+    <section className="space-y-6">
+      <p className="text-muted-foreground max-w-2xl text-sm">{t('description')}</p>
+      <TabBar tabs={CATEGORIES.filter((c) => c === 'all' || countsByCategory()[c] > 0)} tab="channels" counts={countsByCategory()} />
+      <CardSkeletons />
+    </section>
+  )
+}
+
 export function CatalogPage() {
   const t = useTranslations('Integrations')
   const tg = useTranslations('Settings.integrations.google')
@@ -194,29 +244,10 @@ export function CatalogPage() {
         </Button>
       </header>
 
-      <div role="tablist" className="bg-muted/60 flex gap-1 overflow-x-auto rounded-xl p-1.5">
-        {tabs.map((c) => (
-          <button
-            key={c}
-            type="button"
-            role="tab"
-            aria-selected={tab === c}
-            onClick={() => setTab(c)}
-            className={cn(
-              'flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition',
-              tab === c ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
-            )}
-          >
-            {t(`tabs.${c}`)}
-            <span className="text-muted-foreground/70 text-xs">{counts[c]}</span>
-          </button>
-        ))}
-      </div>
+      <TabBar tabs={tabs} tab={tab} counts={counts} onPick={setTab} />
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="text-primary size-6 animate-spin" />
-        </div>
+        <CardSkeletons />
       ) : tab === 'channels' ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <button

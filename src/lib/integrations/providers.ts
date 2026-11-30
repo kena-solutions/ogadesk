@@ -6,9 +6,9 @@
 // An inbox action runs one of the provider's tools as the signed-in teammate (mode 'manual': it really runs, is
 // logged in ai_tool_calls with who ran it, and needs no approval because a person pressed the button).
 
-export type InboxFieldType = 'text' | 'textarea' | 'number' | 'date' | 'datetime'
+export type InboxFieldType = 'text' | 'textarea' | 'number' | 'date' | 'datetime' | 'duration' | 'boolean'
 /** Contact values a field can start with. */
-export type InboxPrefill = 'contact_name' | 'contact_email' | 'appointment_title' | 'today'
+export type InboxPrefill = 'contact_name' | 'contact_email' | 'contact_phone' | 'appointment_title' | 'today' | 'default_duration'
 
 export interface InboxField {
   name: string
@@ -17,6 +17,8 @@ export interface InboxField {
   prefill?: InboxPrefill
   /** Tool argument this field maps to (defaults to `name`). */
   arg?: string
+  /** Two consecutive `half` fields share a row. */
+  half?: boolean
 }
 
 export interface InboxAction {
@@ -28,6 +30,8 @@ export interface InboxAction {
   fields: InboxField[]
   /** `link` = the result carries a URL to copy/open; `text` = show as is. */
   result: 'link' | 'text'
+  /** After it runs, the details can be posted to the customer in the chat. */
+  postsToChat?: 'booking' | 'payment'
 }
 
 export interface ProviderDefinition {
@@ -44,10 +48,12 @@ export const PROVIDERS: ProviderDefinition[] = [
         tool: 'create_event',
         button: true,
         result: 'text',
+        postsToChat: 'booking',
         fields: [
           { name: 'title', type: 'text', required: true, prefill: 'appointment_title' },
-          { name: 'start', type: 'datetime', required: true },
-          { name: 'duration_minutes', type: 'number' },
+          { name: 'start', type: 'datetime', required: true, half: true },
+          { name: 'duration_minutes', type: 'duration', prefill: 'default_duration', half: true },
+          { name: 'create_meet', type: 'boolean' },
           { name: 'customer_name', type: 'text', prefill: 'contact_name' },
           { name: 'customer_email', type: 'text', prefill: 'contact_email' },
           { name: 'notes', type: 'textarea' },
@@ -64,9 +70,14 @@ export const PROVIDERS: ProviderDefinition[] = [
         tool: 'create_payment_link',
         button: true,
         result: 'link',
+        postsToChat: 'payment',
         fields: [
           { name: 'amount', type: 'number', required: true },
           { name: 'description', type: 'text', required: true },
+          { name: 'customer_email', type: 'text', prefill: 'contact_email' },
+          { name: 'customer_name', type: 'text', prefill: 'contact_name', half: true },
+          { name: 'customer_phone', type: 'text', prefill: 'contact_phone', half: true },
+          { name: 'generic', type: 'boolean' },
         ],
       },
     ],
@@ -90,7 +101,11 @@ export function buildArguments(action: InboxAction, values: Record<string, strin
       if (f.required) return { args, missing: f.name }
       continue
     }
-    args[f.arg ?? f.name] = f.type === 'number' ? Number(raw) : raw
+    if (f.type === 'boolean') {
+      if (raw === 'true') args[f.arg ?? f.name] = true
+      continue
+    }
+    args[f.arg ?? f.name] = f.type === 'number' || f.type === 'duration' ? Number(raw) : raw
   }
   return { args, missing: null }
 }

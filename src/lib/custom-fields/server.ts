@@ -19,6 +19,22 @@ export interface Ctx {
   accountId: string
   userId: string | null
   role: AccountRole
+  /**
+   * Integration code writing its own pack-owned tables (Appointments, Payments): skips the plan feature gate and the
+   * custom field / table / row limits, so tracking never stops on a small plan. Pack-owned tables, fields and rows are
+   * never counted toward a customer's own limits either (see userRecordCount and the `source IS NULL` counts below).
+   */
+  system?: boolean
+}
+
+/** Rows in the customer's own tables (pack-owned tables, whose `source` is set, do not count toward the plan). */
+export async function userRecordCount(db: SupabaseClient, accountId: string): Promise<number> {
+  const { count } = await db
+    .from('custom_records')
+    .select('id, custom_tables!inner(source)', { count: 'exact', head: true })
+    .eq('account_id', accountId)
+    .is('custom_tables.source', null)
+  return count ?? 0
 }
 
 export type Result<T> = { ok: true; data: T } | { ok: false; status: number; error: string }
@@ -141,7 +157,7 @@ export async function createField(ctx: Ctx, input: FieldInput): Promise<Result<C
   }
 
   return gated(async () => {
-    await assertFeature(ctx.db, ctx.accountId, 'custom_fields')
+    if (!ctx.system) await assertFeature(ctx.db, ctx.accountId, 'custom_fields')
 
     // Duplicate display name within the same scope.
     let dup = ctx.db
@@ -154,13 +170,14 @@ export async function createField(ctx: Ctx, input: FieldInput): Promise<Result<C
     const { data: existing } = await dup.limit(1)
     if (existing && existing.length > 0) return fail(409, `A field named "${name}" already exists`)
 
-    if (!tableId) {
+    if (!tableId && !ctx.system) {
       const { count } = await ctx.db
         .from('custom_fields')
         .select('id', { count: 'exact', head: true })
         .eq('account_id', ctx.accountId)
         .is('table_id', null)
         .is('archived_at', null)
+        .is('source', null)
       await assertWithinLimit(ctx.db, ctx.accountId, 'custom_fields_max', count ?? 0)
     }
 
@@ -384,6 +401,8 @@ export interface TableColumnInput {
   type: FieldType
   options?: FieldOptions
   required?: boolean
+  /** Bookkeeping columns an integration owns: kept out of the grid and the form view. */
+  hidden?: boolean
 }
 
 export interface TableInput {
@@ -472,13 +491,16 @@ export async function createTable(
   if (!/^[a-z][a-z0-9_]{0,62}$/.test(wantedKey)) return fail(400, 'Invalid table key')
 
   return gated(async () => {
-    await assertFeature(ctx.db, ctx.accountId, 'custom_fields')
-    const { count } = await ctx.db
-      .from('custom_tables')
-      .select('id', { count: 'exact', head: true })
-      .eq('account_id', ctx.accountId)
-      .is('archived_at', null)
-    await assertWithinLimit(ctx.db, ctx.accountId, 'custom_tables_max', count ?? 0)
+    if (!ctx.system) {
+      await assertFeature(ctx.db, ctx.accountId, 'custom_fields')
+      const { count } = await ctx.db
+        .from('custom_tables')
+        .select('id', { count: 'exact', head: true })
+        .eq('account_id', ctx.accountId)
+        .is('archived_at', null)
+        .is('source', null)
+      await assertWithinLimit(ctx.db, ctx.accountId, 'custom_tables_max', count ?? 0)
+    }
 
     const { data: clash } = await ctx.db
       .from('custom_tables')
@@ -519,6 +541,8 @@ export async function createTable(
         type: c.type,
         options: c.options,
         required: c.required,
+        show_in_table: c.hidden ? false : undefined,
+        hidden_from_viewers: c.hidden === true,
         table_id: created.id,
         source: input.source,
         locked: input.locked,
@@ -706,12 +730,11 @@ export async function createRecord(
   tableId = table.id
 
   return gated(async () => {
-    await assertFeature(ctx.db, ctx.accountId, 'custom_fields')
-    const { count } = await ctx.db
-      .from('custom_records')
-      .select('id', { count: 'exact', head: true })
-      .eq('account_id', ctx.accountId)
-    await assertWithinLimit(ctx.db, ctx.accountId, 'custom_records_max', count ?? 0)
+    // Rows in a pack-owned (system) table are written on every plan and do not use up the customer's row allowance.
+    if (!(ctx.system || table.source)) {
+      await assertFeature(ctx.db, ctx.accountId, 'custom_fields')
+      await assertWithinLimit(ctx.db, ctx.accountId, 'custom_records_max', await userRecordCount(ctx.db, ctx.accountId))
+    }
 
     const built = buildRecordData(columns, table.label_field_key, values, {}, ctx.accountId)
     if (!built.ok) return built
@@ -736,6 +759,8 @@ export async function updateRecord(
   tableId: string,
   recordId: string,
   values: Record<string, unknown>,
+  /** Compare-and-swap: only write if the row's `status` is still this (409 when someone else changed it first). */
+  opts: { onlyIfStatus?: string } = {},
 ): Promise<Result<RecordRow>> {
   const found = await getTable(ctx, tableId)
   if (!found.ok) return found
@@ -760,15 +785,16 @@ export async function updateRecord(
     ctx.accountId,
   )
   if (!built.ok) return built
-  const { data, error } = await ctx.db
+  let q = ctx.db
     .from('custom_records')
     .update({ label: built.data.label, data: built.data.data, updated_at: new Date().toISOString() })
     .eq('id', recordId)
     .eq('account_id', ctx.accountId)
-    .select('id, table_id, label, data, created_at, updated_at')
-    .single()
+  if (opts.onlyIfStatus !== undefined) q = q.eq('data->>status', opts.onlyIfStatus)
+  const { data, error } = await q.select('id, table_id, label, data, created_at, updated_at')
   if (error) return fail(500, error.message)
-  return ok(data as RecordRow)
+  if (!data || data.length === 0) return fail(409, 'The row changed before this update')
+  return ok(data[0] as RecordRow)
 }
 
 /** How many contacts point at this row through a reference field. */
@@ -891,12 +917,9 @@ export async function bulkResolveRecords(
 
     let blocked: string | null = null
     if (opts.createMissing && toCreate.size > 0) {
-      const { count } = await ctx.db
-        .from('custom_records')
-        .select('id', { count: 'exact', head: true })
-        .eq('account_id', ctx.accountId)
+      const count = table.source ? 0 : await userRecordCount(ctx.db, ctx.accountId)
       const { limit, planName } = await getLimit(ctx.db, ctx.accountId, 'custom_records_max')
-      if (limit !== null && (count ?? 0) + toCreate.size > limit) {
+      if (limit !== null && !table.source && count + toCreate.size > limit) {
         blocked = `Your ${planName} plan allows ${limit} table rows. Upgrade to add more.`
       }
     }

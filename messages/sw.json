@@ -523,13 +523,19 @@
       "fields": {
         "title": "Kichwa",
         "start": "Kuanza",
-        "duration_minutes": "Muda (dakika)",
+        "duration_minutes": "Muda",
         "customer_name": "Jina la mteja",
         "customer_email": "Barua pepe ya mteja (hutuma mwaliko)",
         "notes": "Maelezo",
         "amount": "Kiasi",
         "description": "Ni kwa ajili ya nini",
-        "date": "Tarehe"
+        "date": "Tarehe",
+        "create_meet": "Ongeza kiungo cha Google Meet",
+        "customer_phone": "Simu ya mteja",
+        "generic": "Kiungo cha kawaida bila barua pepe",
+        "payment_link_customer_email": "Barua pepe ya mteja (hufungua malipo yakiwa na maelezo yake)",
+        "payment_link_customer_name": "Jina la mteja",
+        "book_now_customer_email": "Barua pepe ya mteja (hutuma mwaliko)"
       },
       "appointmentWith": "Miadi na {name}",
       "optional": "hiari",
@@ -540,7 +546,28 @@
       "copyLink": "Nakili kiungo",
       "copied": "Imenakiliwa",
       "close": "Funga",
-      "cancel": "Ghairi"
+      "cancel": "Ghairi",
+      "hints": {
+        "create_meet": "Huongeza kiungo cha mkutano wa video kwenye tukio na mwaliko.",
+        "generic": "Tumia ukikosa barua pepe yake. Mteja huandika maelezo yake wakati wa malipo na malipo hayafuatiliwi."
+      },
+      "durations": {
+        "10": "Dakika 10",
+        "30": "Dakika 30",
+        "60": "Saa 1",
+        "custom": "Nyingine…"
+      },
+      "customMinutes": "Dakika",
+      "sendDetailsToChat": "Mtumie mteja maelezo kwenye gumzo hili",
+      "sendLinkToChat": "Mtumie mteja kiungo kwenye gumzo hili",
+      "sentOk": "Imetumwa kwa mteja kwenye gumzo hili.",
+      "sentFailed": "Imehifadhiwa, lakini ujumbe haukuweza kutumwa.",
+      "sentFailedWhy": "Imekamilika, lakini ujumbe kwa mteja haukuweza kutumwa: {reason}",
+      "copyMessage": "Nakili ujumbe",
+      "pickFreeTime": "Gusa saa isiyo na shughuli kuitumia.",
+      "paymentLink": "Kiungo cha malipo",
+      "meetingLink": "Kiungo cha mkutano",
+      "calendarLink": "Tukio la kalenda"
     },
     "catalog": {
       "whatsapp": {
@@ -728,6 +755,12 @@
         "app_id": "Kitambulisho cha programu",
         "app_secret": "Siri ya programu"
       }
+    },
+    "paystackWebhook": {
+      "title": "Pata taarifa za malipo papo hapo",
+      "help": "Katika Paystack nenda Mipangilio → Funguo za API na webhooks, kisha bandika anwani hii kama URL ya Webhook. Bila hiyo OgaDesk bado hugundua malipo ndani ya dakika tano hivi.",
+      "copy": "Nakili",
+      "copied": "Imenakiliwa"
     }
   },
   "CommandPalette": {
@@ -1395,7 +1428,15 @@
       "you": "Wewe",
       "blockedBanner": "Anwani hii imezuiwa. Mwondolee kizuizi ili utume jumbe.",
       "unblock": "Ondoa kizuizi",
-      "unblockFailed": "Imeshindwa kumwondolea kizuizi mwasiliani huyu"
+      "unblockFailed": "Imeshindwa kumwondolea kizuizi mwasiliani huyu",
+      "eventLine": {
+        "appointment_accepted": "{name} amekubali miadi \"{title}\" ya {when}",
+        "appointment_declined": "{name} amekataa miadi \"{title}\" ya {when}",
+        "appointment_tentative": "{name} amejibu labda kwa miadi \"{title}\" ya {when}",
+        "appointment_cancelled": "Miadi \"{title}\" ya {when} imeghairiwa",
+        "payment_received": "Malipo yamepokelewa: {amount} (kumb. {reference})",
+        "payment_failed": "Malipo ya {amount} hayakukamilika (kumb. {reference})"
+      }
     },
     "sessionTimer": {
       "expired": "Imeisha",
@@ -6534,5 +6575,13 @@
       "builder": "Pia kutengeneza na kuhariri fomu, otomatiki, mtiririko, mifumo ya mauzo na mawakala wa AI. (ruhusa {count})",
       "full": "Pia kutuma ujumbe na matangazo, kusimamia anwani na mipangilio. (ruhusa {count})"
     }
+  },
+  "DateTimePicker": {
+    "placeholder": "Chagua tarehe na saa",
+    "previous": "Mwezi uliopita",
+    "next": "Mwezi ujao",
+    "today": "Leo",
+    "clear": "Futa",
+    "time": "Saa"
   }
 }

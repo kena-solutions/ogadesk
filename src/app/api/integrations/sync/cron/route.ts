@@ -1,0 +1,25 @@
+import { timingSafeEqual } from 'node:crypto'
+import { NextResponse } from 'next/server'
+import { supabaseAdmin } from '@/lib/ai/admin-client'
+import { syncCalendarBookings } from '@/lib/calendar/sync'
+import { syncPendingPayments } from '@/lib/paystack/requests'
+
+/**
+ * POST /api/integrations/sync/cron: look for answers to calendar invitations (accepted / declined / cancelled) and for
+ * payment links that were paid. Run by the Worker's 5-minute cron; needs the shared secret in `x-cron-secret`.
+ */
+export async function POST(request: Request) {
+  const expected = process.env.AUTOMATION_CRON_SECRET
+  if (!expected) return NextResponse.json({ error: 'cron not configured' }, { status: 503 })
+  const supplied = Buffer.from(request.headers.get('x-cron-secret') ?? '')
+  const want = Buffer.from(expected)
+  if (supplied.length !== want.length || !timingSafeEqual(supplied, want)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  const db = supabaseAdmin()
+  const [calendar, payments] = await Promise.allSettled([syncCalendarBookings(db), syncPendingPayments(db)])
+  return NextResponse.json({
+    calendar: calendar.status === 'fulfilled' ? calendar.value : { error: String(calendar.reason) },
+    payments: payments.status === 'fulfilled' ? payments.value : { error: String(payments.reason) },
+  })
+}

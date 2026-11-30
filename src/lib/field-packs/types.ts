@@ -19,7 +19,7 @@ export interface PackTable {
   key: string
   name: string
   label_field_key?: string
-  columns: { key: string; name: string; type: FieldType; options?: FieldOptions; required?: boolean }[]
+  columns: { key: string; name: string; type: FieldType; options?: FieldOptions; required?: boolean; /** Bookkeeping column the integration owns. */ hidden?: boolean }[]
 }
 
 export interface PackSegment {

@@ -9,9 +9,12 @@ import { requireRole } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { executeIntegrationTool, redact, type IntegrationRow, type ToolRow } from '@/lib/ai/tools/registry'
+import type { ToolResult } from '@/lib/integrations/context'
 import { capOutput } from '@/lib/ai/tools/types'
 import { integrationError, readJson } from '@/lib/integrations/http'
 import { PROVIDERS, buildArguments, inboxAction } from '@/lib/integrations/providers'
+import { bookingMessage, paymentMessage } from '@/lib/integrations/send-details'
+import { sendMessageToConversation, SendMessageError } from '@/lib/whatsapp/send-message'
 
 export async function GET() {
   try {
@@ -39,13 +42,27 @@ export async function POST(request: Request) {
 
     const integrationId = typeof body.integration_id === 'string' ? body.integration_id : ''
     const actionKey = typeof body.action === 'string' ? body.action : ''
-    const conversationId = typeof body.conversation_id === 'string' ? body.conversation_id : null
+    const requestedConversation = typeof body.conversation_id === 'string' ? body.conversation_id : null
+    const sendToChat = body.send_to_chat === true
+    const locale = typeof body.locale === 'string' && /^[a-z]{2}(-[A-Za-z]{2})?$/.test(body.locale) ? body.locale : 'en'
     const values: Record<string, string> = {}
     if (body.values && typeof body.values === 'object' && !Array.isArray(body.values)) {
       for (const [k, v] of Object.entries(body.values as Record<string, unknown>)) if (typeof v === 'string') values[k] = v.slice(0, 2000)
     }
 
     const db = supabaseAdmin()
+    // The conversation the button was pressed in (must be this workspace's); it gives the contact and is where results are posted.
+    let conversationId: string | null = null
+    let contactId: string | null = null
+    if (requestedConversation) {
+      const { data: conv } = await db.from('conversations').select('id, contact_id').eq('id', requestedConversation).eq('account_id', ctx.accountId).maybeSingle()
+      if (conv) {
+        conversationId = conv.id as string
+        contactId = (conv.contact_id as string | null) ?? null
+      }
+    }
+    const { data: me } = await db.from('workspace_members').select('full_name').eq('account_id', ctx.accountId).eq('user_id', ctx.userId).maybeSingle()
+    const actorName = ((me as { full_name?: string | null } | null)?.full_name ?? '').trim() || null
     const { data: integration } = await db
       .from('integrations')
       .select('id, kind, name, status, config, secrets')
@@ -67,9 +84,9 @@ export async function POST(request: Request) {
     if (!tool) return NextResponse.json({ error: 'This integration does not have that tool.' }, { status: 404 })
 
     const started = Date.now()
-    let out: { text: string; isError: boolean }
+    let out: ToolResult
     try {
-      out = await executeIntegrationTool(db, integration as IntegrationRow, tool as ToolRow, built.args)
+      out = await executeIntegrationTool(db, integration as IntegrationRow, tool as ToolRow, built.args, { context: { accountId: ctx.accountId, source: 'staff', actorId: ctx.userId, actorName, conversationId, contactId } })
     } catch (e) {
       out = { text: e instanceof Error ? e.message : 'The integration could not be reached.', isError: true }
     }
@@ -83,8 +100,21 @@ export async function POST(request: Request) {
     })
     await db.from('integrations').update(out.isError ? { last_error_at: new Date().toISOString(), last_error: text.slice(0, 300) } : { last_ok_at: new Date().toISOString() }).eq('id', integration.id)
 
-    const link = action.result === 'link' && !out.isError ? (() => { try { return (JSON.parse(text) as { link?: string }).link ?? null } catch { return null } })() : null
-    return NextResponse.json({ ok: !out.isError, result: text, link })
+    const d = out.isError ? undefined : out.data
+    const link = d?.kind === 'payment' ? d.link : d?.kind === 'booking' ? (d.meetLink ?? d.htmlLink) : null
+
+    // Post the details to the customer in this chat. A failure here (e.g. WhatsApp's 24-hour window) never undoes the booking.
+    let sent: { ok: boolean; error?: string; text: string } | null = null
+    if (d && sendToChat && conversationId) {
+      const message = d.kind === 'booking' ? bookingMessage(d, locale) : paymentMessage(d, locale)
+      try {
+        await sendMessageToConversation(db, ctx.accountId, { conversationId, messageType: 'text', contentText: message, senderId: ctx.userId, pauseAi: false })
+        sent = { ok: true, text: message }
+      } catch (e) {
+        sent = { ok: false, error: e instanceof SendMessageError || e instanceof Error ? e.message : 'The message could not be sent.', text: message }
+      }
+    }
+    return NextResponse.json({ ok: !out.isError, result: text, link, data: d ?? null, sent })
   } catch (err) {
     return integrationError(err, 'POST /api/integrations/inbox-actions')
   }

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { Switch } from '@/components/ui/switch';
 import {
   Select,
@@ -416,7 +417,7 @@ function SingleValue({
             ))}
           </SelectContent>
         </Select>
-        {!relative && <Input type="date" value={value} onChange={(e) => onChange(e.target.value)} className={base} />}
+        {!relative && <DateTimePicker mode="date" value={value} onChange={onChange} className={base} />}
       </div>
     );
   }

@@ -447,7 +447,15 @@
       "you": "Vous",
       "blockedBanner": "Ce contact est bloqué. Débloquez-le pour lui envoyer des messages.",
       "unblock": "Débloquer",
-      "unblockFailed": "Impossible de débloquer ce contact"
+      "unblockFailed": "Impossible de débloquer ce contact",
+      "eventLine": {
+        "appointment_accepted": "{name} a accepté le rendez-vous « {title} » du {when}",
+        "appointment_declined": "{name} a refusé le rendez-vous « {title} » du {when}",
+        "appointment_tentative": "{name} a répondu peut-être au rendez-vous « {title} » du {when}",
+        "appointment_cancelled": "Le rendez-vous « {title} » du {when} a été annulé",
+        "payment_received": "Paiement reçu : {amount} (réf. {reference})",
+        "payment_failed": "Le paiement de {amount} n'a pas abouti (réf. {reference})"
+      }
     },
     "sessionTimer": {
       "expired": "Expirée",
@@ -6054,13 +6062,19 @@
       "fields": {
         "title": "Titre",
         "start": "Début",
-        "duration_minutes": "Durée (minutes)",
+        "duration_minutes": "Durée",
         "customer_name": "Nom du client",
         "customer_email": "E-mail du client (envoie une invitation)",
         "notes": "Notes",
         "amount": "Montant",
         "description": "Objet du paiement",
-        "date": "Date"
+        "date": "Date",
+        "create_meet": "Ajouter un lien Google Meet",
+        "customer_phone": "Téléphone du client",
+        "generic": "Lien générique sans e-mail",
+        "payment_link_customer_email": "E-mail du client (ouvre le paiement avec ses informations)",
+        "payment_link_customer_name": "Nom du client",
+        "book_now_customer_email": "E-mail du client (envoie une invitation)"
       },
       "appointmentWith": "Rendez-vous avec {name}",
       "optional": "facultatif",
@@ -6071,7 +6085,28 @@
       "copyLink": "Copier le lien",
       "copied": "Copié",
       "close": "Fermer",
-      "cancel": "Annuler"
+      "cancel": "Annuler",
+      "hints": {
+        "create_meet": "Ajoute un lien de visioconférence à l'événement et à l'invitation.",
+        "generic": "À utiliser sans son e-mail. Le client saisit ses informations au paiement et le paiement n'est pas suivi."
+      },
+      "durations": {
+        "10": "10 minutes",
+        "30": "30 minutes",
+        "60": "1 heure",
+        "custom": "Personnalisée…"
+      },
+      "customMinutes": "Minutes",
+      "sendDetailsToChat": "Envoyer les détails au client dans cette conversation",
+      "sendLinkToChat": "Envoyer le lien au client dans cette conversation",
+      "sentOk": "Envoyé au client dans cette conversation.",
+      "sentFailed": "Enregistré, mais le message n'a pas pu être envoyé.",
+      "sentFailedWhy": "Terminé, mais le message au client n'a pas pu être envoyé : {reason}",
+      "copyMessage": "Copier le message",
+      "pickFreeTime": "Touchez un créneau libre pour l'utiliser.",
+      "paymentLink": "Lien de paiement",
+      "meetingLink": "Lien de la réunion",
+      "calendarLink": "Événement de l'agenda"
     },
     "catalog": {
       "whatsapp": {
@@ -6259,6 +6294,12 @@
         "app_id": "ID de l'app",
         "app_secret": "Secret de l'app"
       }
+    },
+    "paystackWebhook": {
+      "title": "Soyez averti des paiements instantanément",
+      "help": "Dans Paystack, ouvrez Paramètres → Clés API et webhooks et collez cette adresse comme URL de webhook. Sans cela, OgaDesk repère quand même les paiements en environ cinq minutes.",
+      "copy": "Copier",
+      "copied": "Copié"
     }
   },
   "CommandPalette": {
@@ -6534,5 +6575,13 @@
       "builder": "Créer et modifier aussi formulaires, automatisations, flux, pipelines et agents IA. ({count} autorisations)",
       "full": "Envoyer aussi des messages et des diffusions, gérer les contacts et les paramètres. ({count} autorisations)"
     }
+  },
+  "DateTimePicker": {
+    "placeholder": "Choisir date et heure",
+    "previous": "Mois précédent",
+    "next": "Mois suivant",
+    "today": "Aujourd'hui",
+    "clear": "Effacer",
+    "time": "Heure"
   }
 }

@@ -523,13 +523,19 @@
       "fields": {
         "title": "Judul",
         "start": "Mulai",
-        "duration_minutes": "Durasi (menit)",
+        "duration_minutes": "Durasi",
         "customer_name": "Nama pelanggan",
         "customer_email": "Email pelanggan (mengirim undangan)",
         "notes": "Catatan",
         "amount": "Jumlah",
         "description": "Untuk apa",
-        "date": "Tanggal"
+        "date": "Tanggal",
+        "create_meet": "Tambahkan tautan Google Meet",
+        "customer_phone": "Telepon pelanggan",
+        "generic": "Tautan umum tanpa email",
+        "payment_link_customer_email": "Email pelanggan (membuka checkout dengan data terisi)",
+        "payment_link_customer_name": "Nama pelanggan",
+        "book_now_customer_email": "Email pelanggan (mengirim undangan)"
       },
       "appointmentWith": "Janji dengan {name}",
       "optional": "opsional",
@@ -540,7 +546,28 @@
       "copyLink": "Salin tautan",
       "copied": "Disalin",
       "close": "Tutup",
-      "cancel": "Batal"
+      "cancel": "Batal",
+      "hints": {
+        "create_meet": "Menambahkan tautan rapat video ke acara dan undangan.",
+        "generic": "Gunakan jika tidak punya emailnya. Pelanggan mengisi data saat checkout dan pembayaran tidak dilacak."
+      },
+      "durations": {
+        "10": "10 menit",
+        "30": "30 menit",
+        "60": "1 jam",
+        "custom": "Kustom…"
+      },
+      "customMinutes": "Menit",
+      "sendDetailsToChat": "Kirim detail ke pelanggan di obrolan ini",
+      "sendLinkToChat": "Kirim tautan ke pelanggan di obrolan ini",
+      "sentOk": "Terkirim ke pelanggan di obrolan ini.",
+      "sentFailed": "Tersimpan, tetapi pesan tidak dapat dikirim.",
+      "sentFailedWhy": "Selesai, tetapi pesan ke pelanggan tidak dapat dikirim: {reason}",
+      "copyMessage": "Salin pesan",
+      "pickFreeTime": "Ketuk waktu kosong untuk memakainya.",
+      "paymentLink": "Tautan checkout",
+      "meetingLink": "Tautan rapat",
+      "calendarLink": "Acara kalender"
     },
     "catalog": {
       "whatsapp": {
@@ -728,6 +755,12 @@
         "app_id": "ID aplikasi",
         "app_secret": "Rahasia aplikasi"
       }
+    },
+    "paystackWebhook": {
+      "title": "Ketahui pembayaran saat itu juga",
+      "help": "Di Paystack buka Pengaturan → Kunci API & webhook lalu tempel alamat ini sebagai URL Webhook. Tanpanya OgaDesk tetap mendeteksi pembayaran dalam sekitar lima menit.",
+      "copy": "Salin",
+      "copied": "Disalin"
     }
   },
   "CommandPalette": {
@@ -1395,7 +1428,15 @@
       "you": "Anda",
       "blockedBanner": "Kontak ini diblokir. Buka blokir untuk mengirim pesan.",
       "unblock": "Buka blokir",
-      "unblockFailed": "Tidak dapat membuka blokir kontak ini"
+      "unblockFailed": "Tidak dapat membuka blokir kontak ini",
+      "eventLine": {
+        "appointment_accepted": "{name} menerima janji temu \"{title}\" pada {when}",
+        "appointment_declined": "{name} menolak janji temu \"{title}\" pada {when}",
+        "appointment_tentative": "{name} menjawab mungkin untuk janji temu \"{title}\" pada {when}",
+        "appointment_cancelled": "Janji temu \"{title}\" pada {when} dibatalkan",
+        "payment_received": "Pembayaran diterima: {amount} (ref. {reference})",
+        "payment_failed": "Pembayaran {amount} tidak berhasil (ref. {reference})"
+      }
     },
     "sessionTimer": {
       "expired": "Kedaluwarsa",
@@ -6534,5 +6575,13 @@
       "builder": "Juga membuat dan mengedit formulir, otomatisasi, alur, pipeline, dan agen AI. ({count} izin)",
       "full": "Juga mengirim pesan dan siaran, mengelola kontak dan pengaturan. ({count} izin)"
     }
+  },
+  "DateTimePicker": {
+    "placeholder": "Pilih tanggal dan waktu",
+    "previous": "Bulan sebelumnya",
+    "next": "Bulan berikutnya",
+    "today": "Hari ini",
+    "clear": "Hapus",
+    "time": "Waktu"
   }
 }

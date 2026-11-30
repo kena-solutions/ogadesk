@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { UrlInput } from '@/components/ui/url-input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -491,10 +492,10 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                     </div>
                   <div className="grid grid-cols-2 gap-3">
                     <Row label={t('opensAt')}>
-                      <Input type="datetime-local" disabled={!canEdit} value={toLocal(s.rules.opensAt)} onChange={(e) => patch({ rules: { opensAt: fromLocal(e.target.value) } })} />
+                      <DateTimePicker disabled={!canEdit} value={toLocal(s.rules.opensAt)} onChange={(v) => patch({ rules: { opensAt: fromLocal(v) } })} />
                     </Row>
                     <Row label={t('closesAt')}>
-                      <Input type="datetime-local" disabled={!canEdit} value={toLocal(s.rules.closesAt)} onChange={(e) => patch({ rules: { closesAt: fromLocal(e.target.value) } })} />
+                      <DateTimePicker disabled={!canEdit} value={toLocal(s.rules.closesAt)} onChange={(v) => patch({ rules: { closesAt: fromLocal(v) } })} />
                     </Row>
                   </div>
                   {(s.rules.opensAt || s.rules.closesAt) && (

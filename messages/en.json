@@ -447,7 +447,15 @@
       "you": "You",
       "blockedBanner": "This contact is blocked. Unblock them to send messages.",
       "unblock": "Unblock",
-      "unblockFailed": "Could not unblock this contact"
+      "unblockFailed": "Could not unblock this contact",
+      "eventLine": {
+        "appointment_accepted": "{name} accepted the appointment \"{title}\" on {when}",
+        "appointment_declined": "{name} declined the appointment \"{title}\" on {when}",
+        "appointment_tentative": "{name} replied maybe to the appointment \"{title}\" on {when}",
+        "appointment_cancelled": "The appointment \"{title}\" on {when} was cancelled",
+        "payment_received": "Payment received: {amount} (ref {reference})",
+        "payment_failed": "Payment of {amount} did not go through (ref {reference})"
+      }
     },
     "sessionTimer": {
       "expired": "Expired",
@@ -6054,13 +6062,19 @@
       "fields": {
         "title": "Title",
         "start": "Start",
-        "duration_minutes": "Length (minutes)",
+        "duration_minutes": "Duration",
         "customer_name": "Customer name",
         "customer_email": "Customer email (sends an invitation)",
         "notes": "Notes",
         "amount": "Amount",
         "description": "What it is for",
-        "date": "Date"
+        "date": "Date",
+        "create_meet": "Add a Google Meet link",
+        "customer_phone": "Customer phone",
+        "generic": "Generic link without email",
+        "payment_link_customer_email": "Customer email (opens checkout with it filled in)",
+        "payment_link_customer_name": "Customer name",
+        "book_now_customer_email": "Customer email (sends an invitation)"
       },
       "appointmentWith": "Appointment with {name}",
       "optional": "optional",
@@ -6071,7 +6085,28 @@
       "copyLink": "Copy link",
       "copied": "Copied",
       "close": "Close",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "hints": {
+        "create_meet": "Adds a video meeting link to the event and the invitation.",
+        "generic": "Use when you do not have their email. The customer types their details at checkout and the payment is not tracked."
+      },
+      "durations": {
+        "10": "10 minutes",
+        "30": "30 minutes",
+        "60": "1 hour",
+        "custom": "Custom…"
+      },
+      "customMinutes": "Minutes",
+      "sendDetailsToChat": "Send the details to the customer in this chat",
+      "sendLinkToChat": "Send the link to the customer in this chat",
+      "sentOk": "Sent to the customer in this chat.",
+      "sentFailed": "Saved, but the message could not be sent.",
+      "sentFailedWhy": "Done, but the message to the customer could not be sent: {reason}",
+      "copyMessage": "Copy message",
+      "pickFreeTime": "Tap a free time to use it.",
+      "paymentLink": "Checkout link",
+      "meetingLink": "Meeting link",
+      "calendarLink": "Calendar event"
     },
     "catalog": {
       "whatsapp": {
@@ -6259,6 +6294,12 @@
         "app_id": "App ID",
         "app_secret": "App secret"
       }
+    },
+    "paystackWebhook": {
+      "title": "Get payments the moment they happen",
+      "help": "In Paystack go to Settings → API keys & webhooks and paste this address as the Webhook URL. Without it OgaDesk still notices payments, within about five minutes.",
+      "copy": "Copy",
+      "copied": "Copied"
     }
   },
   "CommandPalette": {
@@ -6534,5 +6575,13 @@
       "builder": "Also create and edit forms, automations, flows, pipelines and AI agents. ({count} permissions)",
       "full": "Also send messages and broadcasts, manage contacts and workspace settings. ({count} permissions)"
     }
+  },
+  "DateTimePicker": {
+    "placeholder": "Pick a date and time",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "clear": "Clear",
+    "time": "Time"
   }
 }

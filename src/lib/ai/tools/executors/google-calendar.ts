@@ -2,6 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { resolveCredentials } from '@/lib/integrations/credentials'
 import { GoogleAuthError, refreshAccessToken } from '@/lib/integrations/google-oauth'
+import type { ExecContext, ToolResult } from '@/lib/integrations/context'
+import { recordBooking } from '@/lib/calendar/bookings'
 
 // Google Calendar tools for the AI (the business connected its own calendar with "Connect with Google"):
 //   check_availability (read)  free slots inside the business's working hours, from Google free/busy
@@ -34,6 +36,7 @@ export const CALENDAR_TOOLS = [
         start: { type: 'string', description: 'Start, local time in the business time zone: YYYY-MM-DDTHH:mm.' },
         duration_minutes: { type: 'integer', description: 'Length in minutes. Default: the configured slot length.' },
         title: { type: 'string', description: 'Short title, e.g. "Consultation with Ada".' },
+        create_meet: { type: 'boolean', description: 'true to add a Google Meet video link to the event. Use when the customer wants an online meeting.' },
         customer_name: { type: 'string' },
         customer_email: { type: 'string', description: 'Optional; the customer gets a calendar invitation.' },
         notes: { type: 'string', description: 'Anything the team should know.' },
@@ -179,16 +182,38 @@ async function gcal(token: string, path: string, init: RequestInit, f: typeof fe
   const j = (await res.json().catch(() => ({}))) as Record<string, unknown>
   if (!res.ok) {
     const msg = (j.error as { message?: string } | undefined)?.message ?? `HTTP ${res.status}`
-    throw new Error(`Google Calendar: ${msg}`)
+    throw new GoogleCalendarError(`Google Calendar: ${msg}`, res.status)
   }
   return j
 }
+
+export class GoogleCalendarError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message)
+  }
+}
+
+/** One event (for the booking sync): its status and the invitees' answers. */
+export async function getCalendarEvent(token: string, calendarId: string, eventId: string, f: typeof fetch = fetch): Promise<{ status: string; attendees: { email: string; responseStatus: string }[] }> {
+  const j = await gcal(token, `/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`, { method: 'GET' }, f)
+  const attendees = Array.isArray(j.attendees) ? (j.attendees as { email?: string; responseStatus?: string }[]).map((a) => ({ email: String(a.email ?? ''), responseStatus: String(a.responseStatus ?? 'needsAction') })) : []
+  return { status: String(j.status ?? 'confirmed'), attendees }
+}
+
+/** A fresh access token for a connected calendar (cached per integration). */
+export const calendarAccessToken = (...a: Parameters<typeof accessToken>) => accessToken(...a)
 
 async function busyBetween(token: string, cfg: Required<CalendarConfig>, from: number, to: number, f: typeof fetch): Promise<Busy[]> {
   const j = await gcal(token, '/freeBusy', { method: 'POST', body: JSON.stringify({ timeMin: new Date(from).toISOString(), timeMax: new Date(to).toISOString(), items: [{ id: cfg.calendar_id }] }) }, f)
   const cal = (j.calendars as Record<string, { busy?: { start: string; end: string }[]; errors?: unknown[] }> | undefined)?.[cfg.calendar_id]
   if (cal?.errors?.length) throw new Error('Google Calendar: the calendar could not be read. Check the calendar id.')
   return (cal?.busy ?? []).map((b) => ({ start: Date.parse(b.start), end: Date.parse(b.end) }))
+}
+
+function bookedByLine(ctx?: ExecContext): string {
+  if (!ctx) return 'Booked from OgaDesk.'
+  if (ctx.source === 'staff') return ctx.actorName ? `Booked by ${ctx.actorName} from OgaDesk.` : 'Booked by a teammate from OgaDesk.'
+  return ctx.approvedByName ? `Booked by the OgaDesk AI assistant (approved by ${ctx.approvedByName}).` : 'Booked by the OgaDesk AI assistant.'
 }
 
 export async function runCalendarTool(
@@ -199,7 +224,8 @@ export async function runCalendarTool(
   args: Record<string, unknown>,
   f: typeof fetch = fetch,
   now: () => number = Date.now,
-): Promise<{ text: string; isError: boolean }> {
+  ctx?: ExecContext,
+): Promise<ToolResult> {
   const cfg = calendarConfig(integration.config ?? {})
   const nowMs = now()
   try {
@@ -235,9 +261,10 @@ export async function runCalendarTool(
         args.customer_name ? `Customer: ${String(args.customer_name).slice(0, 120)}` : null,
         email ? `Email: ${email}` : null,
         args.notes ? `Notes: ${String(args.notes).slice(0, 1000)}` : null,
-        'Booked by the OgaDesk AI assistant.',
+        bookedByLine(ctx),
       ].filter(Boolean).join('\n')
-      const ev = await gcal(token, `/calendars/${encodeURIComponent(cfg.calendar_id)}/events?sendUpdates=${email ? 'all' : 'none'}`, {
+      const wantMeet = args.create_meet === true || args.create_meet === 'true'
+      const ev = await gcal(token, `/calendars/${encodeURIComponent(cfg.calendar_id)}/events?sendUpdates=${email ? 'all' : 'none'}${wantMeet ? '&conferenceDataVersion=1' : ''}`, {
         method: 'POST',
         body: JSON.stringify({
           summary: title,
@@ -245,10 +272,28 @@ export async function runCalendarTool(
           start: { dateTime: new Date(start).toISOString(), timeZone: cfg.timezone },
           end: { dateTime: new Date(end).toISOString(), timeZone: cfg.timezone },
           ...(email ? { attendees: [{ email }] } : {}),
+          ...(wantMeet ? { conferenceData: { createRequest: { requestId: crypto.randomUUID(), conferenceSolutionKey: { type: 'hangoutsMeet' } } } } : {}),
         }),
       }, f)
       const local = formatLocal(start, cfg.timezone)
-      return { text: `Booked "${title}" on ${local.date} at ${local.time} (${cfg.timezone}) for ${minutes} minutes.${email ? ` An invitation was sent to ${email}.` : ''}${ev.htmlLink ? `\nEvent: ${String(ev.htmlLink)}` : ''}`, isError: false }
+      let meetLink = typeof ev.hangoutLink === 'string' && ev.hangoutLink ? ev.hangoutLink : null
+      if (wantMeet && !meetLink && ev.id) {
+        // Google fills the Meet link in a moment after the event is created; look once more.
+        await new Promise((r) => setTimeout(r, 1200))
+        const again = await gcal(token, `/calendars/${encodeURIComponent(cfg.calendar_id)}/events/${encodeURIComponent(String(ev.id))}`, { method: 'GET' }, f).catch(() => null)
+        if (again && typeof again.hangoutLink === 'string') meetLink = again.hangoutLink
+      }
+      const htmlLink = typeof ev.htmlLink === 'string' && ev.htmlLink ? ev.htmlLink : null
+      const data = {
+        kind: 'booking' as const, title, startIso: new Date(start).toISOString(), endIso: new Date(end).toISOString(), timezone: cfg.timezone, minutes,
+        localDate: local.date, localTime: local.time, meetLink, htmlLink, inviteEmail: email, customerName: args.customer_name ? String(args.customer_name).slice(0, 120) : null,
+      }
+      if (ctx) await recordBooking(db, { id: integration.id, calendarId: cfg.calendar_id, eventId: String(ev.id ?? '') }, ctx, data)
+      return {
+        text: `Booked "${title}" on ${local.date} at ${local.time} (${cfg.timezone}) for ${minutes} minutes.${email ? ` An invitation was sent to ${email}.` : ''}${meetLink ? `\nMeeting link: ${meetLink}` : wantMeet ? '\nA Google Meet link could not be added.' : ''}${htmlLink ? `\nEvent: ${htmlLink}` : ''}`,
+        isError: false,
+        data,
+      }
     }
 
     return { text: `Unknown calendar tool ${tool}.`, isError: true }

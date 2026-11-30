@@ -3,6 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 vi.mock('@/lib/platform-config', () => ({ metaValue: async (k: string) => (k === 'GOOGLE_OAUTH_CLIENT_ID' ? 'cid' : 'csecret') }))
 vi.mock('@/lib/integrations/credentials', () => ({ resolveCredentials: async () => ({ mode: 'platform', source: 'platform', values: { client_id: 'cid', client_secret: 'csecret' } }) }))
+const recorded: unknown[] = []
+vi.mock('@/lib/calendar/bookings', () => ({ recordBooking: async (...a: unknown[]) => { recorded.push(a) } }))
 import { authUrl, exchangeCode, signState, verifyState } from './google-oauth'
 import { calendarConfig, freeSlots, runCalendarTool, zonedToUtc, formatLocal } from '@/lib/ai/tools/executors/google-calendar'
 
@@ -75,6 +77,32 @@ describe('runCalendarTool', () => {
     const taken = mk([{ start: '2026-12-01T09:00:00Z', end: '2026-12-01T09:30:00Z' }])
     expect((await runCalendarTool(db, { ...integ, id: 'c' }, { refresh_token: 'r' }, 'create_event', { start: '2026-12-01T10:00', title: 'Ada' }, taken as unknown as typeof fetch, now)).text).toMatch(/no longer free/)
     expect((await runCalendarTool(db, { ...integ, id: 'd' }, { refresh_token: 'r' }, 'create_event', { start: '2026-11-01T10:00', title: 'Ada' }, ok as unknown as typeof fetch, now)).text).toMatch(/past/)
+  })
+  it('adds a Meet link on request and says who booked it', async () => {
+    const calls: { url: string; body: Record<string, unknown> }[] = []
+    const f = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.includes('oauth2.googleapis.com')) return json(200, { access_token: 'tok', expires_in: 3600 })
+      if (url.endsWith('/freeBusy')) return json(200, { calendars: { primary: { busy: [] } } })
+      if (url.includes('/events')) {
+        calls.push({ url, body: JSON.parse(String(init?.body ?? '{}')) })
+        return json(200, { id: 'ev1', htmlLink: 'https://cal/e1', hangoutLink: 'https://meet.google.com/abc-defg-hij' })
+      }
+      return json(404, {})
+    }) as unknown as typeof fetch
+    const staff = { accountId: 'acct', source: 'staff' as const, actorName: 'Kena', conversationId: 'c1' }
+    const r = await runCalendarTool(db, { ...integ, id: 'm' }, { refresh_token: 'r' }, 'create_event', { start: '2026-12-01T10:00', title: 'Ada', create_meet: true, duration_minutes: 40 }, f, now, staff)
+    expect(calls[0]!.url).toContain('conferenceDataVersion=1')
+    expect(calls[0]!.body.conferenceData).toMatchObject({ createRequest: { conferenceSolutionKey: { type: 'hangoutsMeet' } } })
+    expect(String(calls[0]!.body.description)).toContain('Booked by Kena from OgaDesk.')
+    expect(r.text).toContain('Meeting link: https://meet.google.com/abc-defg-hij')
+    expect(r.data).toMatchObject({ kind: 'booking', minutes: 40, meetLink: 'https://meet.google.com/abc-defg-hij' })
+    expect(recorded.length).toBeGreaterThan(0)
+    // No Meet unless asked for; the AI is named as the booker, and an approving teammate too.
+    calls.length = 0
+    await runCalendarTool(db, { ...integ, id: 'n' }, { refresh_token: 'r' }, 'create_event', { start: '2026-12-01T10:00', title: 'Ada' }, f, now, { accountId: 'acct', source: 'ai', approvedByName: 'Kena' })
+    expect(calls[0]!.url).not.toContain('conferenceDataVersion')
+    expect(calls[0]!.body.conferenceData).toBeUndefined()
+    expect(String(calls[0]!.body.description)).toContain('Booked by the OgaDesk AI assistant (approved by Kena).')
   })
   it('asks to reconnect when the refresh token is gone', async () => {
     const r = await runCalendarTool(db, { ...integ, id: 'e' }, {}, 'check_availability', { date: '2026-12-01' }, vi.fn() as unknown as typeof fetch, now)

@@ -4,11 +4,12 @@ import { getEntitlements } from '@/lib/billing/entitlements'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { runHttpAction, type HttpActionConfig } from './executors/http'
 import { callMcpTool } from './executors/mcp'
-import { runPaystackTool } from './executors/paystack'
-import { runCalendarTool } from './executors/google-calendar'
+import { PAYSTACK_TOOLS, runPaystackTool } from './executors/paystack'
+import { CALENDAR_TOOLS, runCalendarTool } from './executors/google-calendar'
 import type { ToolCall, ToolOutcome, ToolRuntime, ToolSpec } from './types'
 import { capOutput } from './types'
 import { loadCrmRuntime, type AgentActions } from './crm'
+import type { ExecContext, ToolResult } from '@/lib/integrations/context'
 
 // Which tools the AI may use for one reply, and how a call is executed and recorded.
 //   - plan feature `ai_tools` must be on (else no tools at all)
@@ -74,7 +75,16 @@ export function toolSpecName(integrationName: string, toolName: string, taken: S
   return name
 }
 
-function schemaOf(t: ToolRow): Record<string, unknown> {
+/** Built-in tools (Google Calendar, Paystack) always use the code's current definition, so tools stored before a new argument existed still get it. */
+function builtinDefinition(kind: string, name: string): { description: string; inputSchema: Record<string, unknown> } | null {
+  const list = kind === 'google_calendar' ? CALENDAR_TOOLS : kind === 'paystack' ? PAYSTACK_TOOLS : null
+  const hit = list?.find((x) => x.name === name)
+  return hit ? { description: hit.description, inputSchema: hit.inputSchema as Record<string, unknown> } : null
+}
+
+function schemaOf(t: ToolRow, kind?: string): Record<string, unknown> {
+  const built = kind ? builtinDefinition(kind, t.name) : null
+  if (built) return { type: 'object', properties: {}, ...built.inputSchema }
   const s = t.input_schema && typeof t.input_schema === 'object' ? t.input_schema : {}
   return { type: 'object', properties: {}, ...s }
 }
@@ -95,8 +105,8 @@ export async function executeIntegrationTool(
   integration: IntegrationRow,
   tool: ToolRow,
   args: Record<string, unknown>,
-  deps: { fetch?: typeof fetch } = {},
-): Promise<{ text: string; isError: boolean }> {
+  deps: { fetch?: typeof fetch; context?: ExecContext } = {},
+): Promise<ToolResult> {
   const sec = secretsOf(integration)
   switch (integration.kind) {
     case 'mcp': {
@@ -112,9 +122,9 @@ export async function executeIntegrationTool(
     }
     case 'paystack':
       if (!sec.secret_key) return { text: 'The Paystack key is missing.', isError: true }
-      return runPaystackTool(sec.secret_key, integration.config as { currency?: string; business_name?: string }, tool.name, args, deps.fetch)
+      return runPaystackTool(sec.secret_key, integration.config as { currency?: string; business_name?: string }, tool.name, args, deps.fetch, deps.context ? { db, integrationId: integration.id, ctx: deps.context } : undefined)
     case 'google_calendar':
-      return runCalendarTool(db, integration, sec, tool.name, args, deps.fetch)
+      return runCalendarTool(db, integration, sec, tool.name, args, deps.fetch, Date.now, deps.context)
   }
 }
 
@@ -181,7 +191,7 @@ async function loadIntegrationRuntime(db: SupabaseClient, ctx: ToolContext, deps
       const name = toolSpecName(integration.name, t.name, taken)
       map.set(name, { tool: t, integration })
       const actionNote = t.kind === 'action' ? (t.auto_approve || ctx.mode === 'manual' ? ' (This changes something.)' : ' (This changes something; a teammate may need to approve it first.)') : ''
-      specs.push({ name, description: `${t.description || t.title || t.name}${actionNote}`.slice(0, 1000), inputSchema: schemaOf(t) })
+      specs.push({ name, description: `${t.description || t.title || t.name}${actionNote}`.slice(0, 1000), inputSchema: schemaOf(t, integration.kind) })
     }
     const now = deps.now ?? Date.now
 
@@ -206,7 +216,7 @@ async function loadIntegrationRuntime(db: SupabaseClient, ctx: ToolContext, deps
       }
       const started = now()
       try {
-        const out = await executeIntegrationTool(db, integration, tool, call.arguments, { fetch: deps.fetch })
+        const out = await executeIntegrationTool(db, integration, tool, call.arguments, { fetch: deps.fetch, context: { accountId: ctx.accountId, source: 'ai', conversationId: ctx.conversationId } })
         const text = capOutput(out.text)
         void logCall(db, { ...base, status: out.isError ? 'error' : 'ok', result: text.slice(0, 2000), error: out.isError ? text.slice(0, 300) : null, duration_ms: now() - started })
         void markIntegration(db, integration.id, !out.isError, out.isError ? text : undefined)

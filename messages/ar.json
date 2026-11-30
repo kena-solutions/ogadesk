@@ -523,13 +523,19 @@
       "fields": {
         "title": "العنوان",
         "start": "البدء",
-        "duration_minutes": "المدة (دقائق)",
+        "duration_minutes": "المدة",
         "customer_name": "اسم العميل",
         "customer_email": "البريد الإلكتروني للعميل (يرسل دعوة)",
         "notes": "ملاحظات",
         "amount": "المبلغ",
         "description": "الغرض منه",
-        "date": "التاريخ"
+        "date": "التاريخ",
+        "create_meet": "إضافة رابط Google Meet",
+        "customer_phone": "هاتف العميل",
+        "generic": "رابط عام بدون بريد إلكتروني",
+        "payment_link_customer_email": "بريد العميل (يفتح الدفع ببياناته)",
+        "payment_link_customer_name": "اسم العميل",
+        "book_now_customer_email": "بريد العميل (يرسل دعوة)"
       },
       "appointmentWith": "موعد مع {name}",
       "optional": "اختياري",
@@ -540,7 +546,28 @@
       "copyLink": "نسخ الرابط",
       "copied": "تم النسخ",
       "close": "إغلاق",
-      "cancel": "إلغاء"
+      "cancel": "إلغاء",
+      "hints": {
+        "create_meet": "يضيف رابط اجتماع فيديو إلى الحدث والدعوة.",
+        "generic": "استخدمه إذا لم يكن لديك بريده. يكتب العميل بياناته عند الدفع ولا يتم تتبع الدفعة."
+      },
+      "durations": {
+        "10": "10 دقائق",
+        "30": "30 دقيقة",
+        "60": "ساعة واحدة",
+        "custom": "مخصص…"
+      },
+      "customMinutes": "دقائق",
+      "sendDetailsToChat": "إرسال التفاصيل إلى العميل في هذه المحادثة",
+      "sendLinkToChat": "إرسال الرابط إلى العميل في هذه المحادثة",
+      "sentOk": "تم الإرسال إلى العميل في هذه المحادثة.",
+      "sentFailed": "تم الحفظ لكن تعذّر إرسال الرسالة.",
+      "sentFailedWhy": "تم، لكن تعذّر إرسال الرسالة إلى العميل: {reason}",
+      "copyMessage": "نسخ الرسالة",
+      "pickFreeTime": "اضغط على وقت متاح لاستخدامه.",
+      "paymentLink": "رابط الدفع",
+      "meetingLink": "رابط الاجتماع",
+      "calendarLink": "حدث التقويم"
     },
     "catalog": {
       "whatsapp": {
@@ -728,6 +755,12 @@
         "app_id": "معرّف التطبيق",
         "app_secret": "سر التطبيق"
       }
+    },
+    "paystackWebhook": {
+      "title": "اعرف بالدفعات لحظة حدوثها",
+      "help": "في Paystack اذهب إلى الإعدادات ← مفاتيح API وwebhooks والصق هذا العنوان كعنوان Webhook. بدونه سيكتشف OgaDesk الدفعات خلال نحو خمس دقائق.",
+      "copy": "نسخ",
+      "copied": "تم النسخ"
     }
   },
   "CommandPalette": {
@@ -1395,7 +1428,15 @@
       "you": "أنت",
       "blockedBanner": "جهة الاتصال هذه محظورة. ألغِ الحظر لإرسال الرسائل.",
       "unblock": "إلغاء الحظر",
-      "unblockFailed": "تعذّر إلغاء حظر جهة الاتصال"
+      "unblockFailed": "تعذّر إلغاء حظر جهة الاتصال",
+      "eventLine": {
+        "appointment_accepted": "قبل {name} الموعد \"{title}\" في {when}",
+        "appointment_declined": "رفض {name} الموعد \"{title}\" في {when}",
+        "appointment_tentative": "ردّ {name} بـ\"ربما\" على الموعد \"{title}\" في {when}",
+        "appointment_cancelled": "تم إلغاء الموعد \"{title}\" في {when}",
+        "payment_received": "تم استلام الدفعة: {amount} (المرجع {reference})",
+        "payment_failed": "لم تكتمل دفعة {amount} (المرجع {reference})"
+      }
     },
     "sessionTimer": {
       "expired": "منتهية",
@@ -6534,5 +6575,13 @@
       "builder": "وإنشاء وتعديل النماذج والأتمتة والتدفقات والمسارات ووكلاء الذكاء الاصطناعي. ({count} صلاحية)",
       "full": "وإرسال الرسائل والبث الجماعي وإدارة جهات الاتصال والإعدادات. ({count} صلاحية)"
     }
+  },
+  "DateTimePicker": {
+    "placeholder": "اختر التاريخ والوقت",
+    "previous": "الشهر السابق",
+    "next": "الشهر التالي",
+    "today": "اليوم",
+    "clear": "مسح",
+    "time": "الوقت"
   }
 }

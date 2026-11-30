@@ -523,13 +523,19 @@
       "fields": {
         "title": "शीर्षक",
         "start": "शुरू",
-        "duration_minutes": "अवधि (मिनट)",
+        "duration_minutes": "अवधि",
         "customer_name": "ग्राहक का नाम",
         "customer_email": "ग्राहक का ईमेल (निमंत्रण भेजता है)",
         "notes": "नोट्स",
         "amount": "राशि",
         "description": "यह किसलिए है",
-        "date": "तारीख"
+        "date": "तारीख",
+        "create_meet": "Google Meet लिंक जोड़ें",
+        "customer_phone": "ग्राहक का फ़ोन",
+        "generic": "बिना ईमेल वाला सामान्य लिंक",
+        "payment_link_customer_email": "ग्राहक का ईमेल (विवरण भरकर चेकआउट खुलेगा)",
+        "payment_link_customer_name": "ग्राहक का नाम",
+        "book_now_customer_email": "ग्राहक का ईमेल (आमंत्रण भेजता है)"
       },
       "appointmentWith": "{name} के साथ अपॉइंटमेंट",
       "optional": "वैकल्पिक",
@@ -540,7 +546,28 @@
       "copyLink": "लिंक कॉपी करें",
       "copied": "कॉपी हो गया",
       "close": "बंद करें",
-      "cancel": "रद्द करें"
+      "cancel": "रद्द करें",
+      "hints": {
+        "create_meet": "इवेंट और आमंत्रण में वीडियो मीटिंग लिंक जोड़ता है।",
+        "generic": "जब उनका ईमेल न हो तब उपयोग करें। ग्राहक चेकआउट पर अपना विवरण भरता है और भुगतान ट्रैक नहीं होता।"
+      },
+      "durations": {
+        "10": "10 मिनट",
+        "30": "30 मिनट",
+        "60": "1 घंटा",
+        "custom": "कस्टम…"
+      },
+      "customMinutes": "मिनट",
+      "sendDetailsToChat": "इस चैट में ग्राहक को विवरण भेजें",
+      "sendLinkToChat": "इस चैट में ग्राहक को लिंक भेजें",
+      "sentOk": "इस चैट में ग्राहक को भेज दिया गया।",
+      "sentFailed": "सहेजा गया, लेकिन संदेश भेजा नहीं जा सका।",
+      "sentFailedWhy": "हो गया, लेकिन ग्राहक को संदेश भेजा नहीं जा सका: {reason}",
+      "copyMessage": "संदेश कॉपी करें",
+      "pickFreeTime": "उपयोग करने के लिए खाली समय पर टैप करें।",
+      "paymentLink": "चेकआउट लिंक",
+      "meetingLink": "मीटिंग लिंक",
+      "calendarLink": "कैलेंडर इवेंट"
     },
     "catalog": {
       "whatsapp": {
@@ -728,6 +755,12 @@
         "app_id": "ऐप ID",
         "app_secret": "ऐप सीक्रेट"
       }
+    },
+    "paystackWebhook": {
+      "title": "भुगतान होते ही जानें",
+      "help": "Paystack में सेटिंग्स → API कुंजियाँ और वेबहुक में जाकर यह पता वेबहुक URL के रूप में चिपकाएँ। इसके बिना भी OgaDesk लगभग पाँच मिनट में भुगतान पहचान लेता है।",
+      "copy": "कॉपी करें",
+      "copied": "कॉपी हो गया"
     }
   },
   "CommandPalette": {
@@ -1395,7 +1428,15 @@
       "you": "आप",
       "blockedBanner": "यह संपर्क ब्लॉक है। संदेश भेजने के लिए अनब्लॉक करें।",
       "unblock": "अनब्लॉक करें",
-      "unblockFailed": "इस संपर्क को अनब्लॉक नहीं किया जा सका"
+      "unblockFailed": "इस संपर्क को अनब्लॉक नहीं किया जा सका",
+      "eventLine": {
+        "appointment_accepted": "{name} ने {when} की अपॉइंटमेंट \"{title}\" स्वीकार की",
+        "appointment_declined": "{name} ने {when} की अपॉइंटमेंट \"{title}\" अस्वीकार की",
+        "appointment_tentative": "{name} ने {when} की अपॉइंटमेंट \"{title}\" पर शायद का जवाब दिया",
+        "appointment_cancelled": "{when} की अपॉइंटमेंट \"{title}\" रद्द कर दी गई",
+        "payment_received": "भुगतान मिला: {amount} (संदर्भ {reference})",
+        "payment_failed": "{amount} का भुगतान पूरा नहीं हुआ (संदर्भ {reference})"
+      }
     },
     "sessionTimer": {
       "expired": "समाप्त",
@@ -6534,5 +6575,13 @@
       "builder": "साथ ही फ़ॉर्म, ऑटोमेशन, फ़्लो, पाइपलाइन और AI एजेंट बनाना व बदलना। ({count} अनुमतियाँ)",
       "full": "साथ ही संदेश और ब्रॉडकास्ट भेजना, संपर्क और सेटिंग्स मैनेज करना। ({count} अनुमतियाँ)"
     }
+  },
+  "DateTimePicker": {
+    "placeholder": "तारीख़ और समय चुनें",
+    "previous": "पिछला महीना",
+    "next": "अगला महीना",
+    "today": "आज",
+    "clear": "साफ़ करें",
+    "time": "समय"
   }
 }

@@ -491,13 +491,43 @@ function ConnectBody({
         )
       ) : null}
       {rows.map((r) => (
-        <IntegrationCard
-          key={r.id}
-          integration={r}
-          onChange={onChange}
-          onRemoved={onChange}
-        />
+        <div key={r.id} className="space-y-3">
+          <IntegrationCard
+            integration={r}
+            onChange={onChange}
+            onRemoved={onChange}
+          />
+          {r.kind === 'paystack' && r.webhook_url ? (
+            <PaystackWebhook url={r.webhook_url} />
+          ) : null}
+        </div>
       ))}
+    </div>
+  );
+}
+
+function PaystackWebhook({ url }: { url: string }) {
+  const t = useTranslations('Integrations.paystackWebhook');
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="space-y-2 rounded-lg border p-4">
+      <p className="text-sm font-medium">{t('title')}</p>
+      <p className="text-muted-foreground text-xs">{t('help')}</p>
+      <div className="flex items-center gap-2">
+        <code className="bg-muted min-w-0 flex-1 truncate rounded px-2 py-1.5 text-xs">{url}</code>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => {
+            void navigator.clipboard.writeText(url).then(() => {
+              setCopied(true);
+              setTimeout(() => setCopied(false), 1500);
+            });
+          }}
+        >
+          {copied ? t('copied') : t('copy')}
+        </Button>
+      </div>
     </div>
   );
 }

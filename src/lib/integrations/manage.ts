@@ -119,6 +119,10 @@ export function readSecrets(enc: string | null): Record<string, string> {
   }
 }
 
+export function newWebhookToken(): string {
+  return crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '').slice(0, 8)
+}
+
 export function sealSecrets(s: Record<string, string>): { secrets: string | null; secret_hints: Record<string, string> } {
   const clean = Object.fromEntries(Object.entries(s).filter(([, v]) => typeof v === 'string' && v.length > 0))
   return {
@@ -227,7 +231,7 @@ export async function prepareCreate(input: CreateInput, deps: Deps = {}) {
         throw new IntegrationInputError(e instanceof Error ? e.message : 'Paystack rejected the key.')
       }
       return {
-        row: { kind: 'paystack' as const, name: input.name, config: { currency: input.currency, business_name: input.business_name ?? null, mode: input.secret_key.startsWith('sk_test_') ? 'test' : 'live' }, ...sealSecrets({ secret_key: input.secret_key }) },
+        row: { kind: 'paystack' as const, name: input.name, config: { currency: input.currency, business_name: input.business_name ?? null, webhook_token: newWebhookToken(), mode: input.secret_key.startsWith('sk_test_') ? 'test' : 'live' }, ...sealSecrets({ secret_key: input.secret_key }) },
         tools: paystackToolRows() as ToolRowInput[],
       }
     }

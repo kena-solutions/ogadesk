@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { format, isToday, isYesterday, differenceInHours } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
+import { parseEventLine } from "@/lib/integrations/event-line";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -137,6 +138,42 @@ interface MessageThreadProps {
    */
   contactPanelOpen?: boolean;
   onToggleContactPanel?: () => void;
+}
+
+/** The text of an integration activity line (appointment answered, payment received) in the viewer's language. */
+function eventLineText(
+  line: NonNullable<ReturnType<typeof parseEventLine>>,
+  t: ReturnType<typeof useTranslations>,
+  locale: string
+): string {
+  const p = line.params;
+  let when = "";
+  if (typeof p.start === "string") {
+    try {
+      when = new Intl.DateTimeFormat(locale, {
+        dateStyle: "medium",
+        timeStyle: "short",
+        ...(typeof p.tz === "string" && p.tz ? { timeZone: p.tz } : {}),
+      }).format(new Date(p.start));
+    } catch {
+      when = p.start;
+    }
+  }
+  let amount = "";
+  if (typeof p.amount === "number") {
+    try {
+      amount = new Intl.NumberFormat(locale, { style: "currency", currency: String(p.currency || "NGN") }).format(p.amount);
+    } catch {
+      amount = `${p.currency ?? ""} ${p.amount}`.trim();
+    }
+  }
+  return t(`eventLine.${line.kind}`, {
+    name: String(p.name ?? ""),
+    title: String(p.title ?? ""),
+    when,
+    amount,
+    reference: String(p.reference ?? ""),
+  });
 }
 
 function formatDateSeparator(dateStr: string, t: ReturnType<typeof useTranslations>, locale: string): string {
@@ -1320,10 +1357,11 @@ export function MessageThread({
                 <div className="space-y-2">
                   {group.messages.map((msg) => {
                     if (msg.content_type === "event") {
+                      const line = parseEventLine(msg.content_text);
                       return (
                         <div key={msg.id} className="flex justify-center py-1">
                           <span className="rounded-full bg-muted px-3 py-1 text-[11px] text-muted-foreground">
-                            {t("agentJoined", { name: msg.content_text ?? "" })}
+                            {line ? eventLineText(line, t, locale) : t("agentJoined", { name: msg.content_text ?? "" })}
                           </span>
                         </div>
                       );

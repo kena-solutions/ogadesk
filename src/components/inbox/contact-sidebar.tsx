@@ -42,9 +42,11 @@ import { IntegrationActions } from "@/components/inbox/integration-actions";
 
 interface ContactSidebarProps {
   contact: Contact | null;
+  /** The open conversation, so integration actions can post their result into it. */
+  conversationId?: string | null;
 }
 
-export function ContactSidebar({ contact }: ContactSidebarProps) {
+export function ContactSidebar({ contact, conversationId }: ContactSidebarProps) {
   const tSidebar = useTranslations("Inbox.sidebar");
   const dateLocale = getDateLocale(useLocale());
   const tThread = useTranslations("Inbox.messageThread");
@@ -428,7 +430,7 @@ export function ContactSidebar({ contact }: ContactSidebarProps) {
           </div>
 
           {canManageContactTags && isFeatureEnabled("action.integrationActions", useCases) && (
-            <IntegrationActions contact={contact} />
+            <IntegrationActions contact={contact} conversationId={conversationId ?? null} />
           )}
 
           {/* Divider */}

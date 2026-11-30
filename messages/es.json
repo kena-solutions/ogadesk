@@ -447,7 +447,15 @@
       "you": "Tú",
       "blockedBanner": "Este contacto está bloqueado. Desbloquéalo para enviarle mensajes.",
       "unblock": "Desbloquear",
-      "unblockFailed": "No se pudo desbloquear este contacto"
+      "unblockFailed": "No se pudo desbloquear este contacto",
+      "eventLine": {
+        "appointment_accepted": "{name} aceptó la cita \"{title}\" del {when}",
+        "appointment_declined": "{name} rechazó la cita \"{title}\" del {when}",
+        "appointment_tentative": "{name} respondió quizás a la cita \"{title}\" del {when}",
+        "appointment_cancelled": "La cita \"{title}\" del {when} fue cancelada",
+        "payment_received": "Pago recibido: {amount} (ref. {reference})",
+        "payment_failed": "El pago de {amount} no se completó (ref. {reference})"
+      }
     },
     "sessionTimer": {
       "expired": "Expirada",
@@ -6054,13 +6062,19 @@
       "fields": {
         "title": "Título",
         "start": "Inicio",
-        "duration_minutes": "Duración (minutos)",
+        "duration_minutes": "Duración",
         "customer_name": "Nombre del cliente",
         "customer_email": "Correo del cliente (envía una invitación)",
         "notes": "Notas",
         "amount": "Importe",
         "description": "Para qué es",
-        "date": "Fecha"
+        "date": "Fecha",
+        "create_meet": "Añadir un enlace de Google Meet",
+        "customer_phone": "Teléfono del cliente",
+        "generic": "Enlace genérico sin correo",
+        "payment_link_customer_email": "Correo del cliente (abre el pago con sus datos)",
+        "payment_link_customer_name": "Nombre del cliente",
+        "book_now_customer_email": "Correo del cliente (envía una invitación)"
       },
       "appointmentWith": "Cita con {name}",
       "optional": "opcional",
@@ -6071,7 +6085,28 @@
       "copyLink": "Copiar enlace",
       "copied": "Copiado",
       "close": "Cerrar",
-      "cancel": "Cancelar"
+      "cancel": "Cancelar",
+      "hints": {
+        "create_meet": "Añade un enlace de videollamada al evento y a la invitación.",
+        "generic": "Úsalo si no tienes su correo. El cliente escribe sus datos al pagar y el pago no se rastrea."
+      },
+      "durations": {
+        "10": "10 minutos",
+        "30": "30 minutos",
+        "60": "1 hora",
+        "custom": "Personalizada…"
+      },
+      "customMinutes": "Minutos",
+      "sendDetailsToChat": "Enviar los detalles al cliente en este chat",
+      "sendLinkToChat": "Enviar el enlace al cliente en este chat",
+      "sentOk": "Enviado al cliente en este chat.",
+      "sentFailed": "Guardado, pero no se pudo enviar el mensaje.",
+      "sentFailedWhy": "Hecho, pero no se pudo enviar el mensaje al cliente: {reason}",
+      "copyMessage": "Copiar mensaje",
+      "pickFreeTime": "Toca un horario libre para usarlo.",
+      "paymentLink": "Enlace de pago",
+      "meetingLink": "Enlace de la reunión",
+      "calendarLink": "Evento del calendario"
     },
     "catalog": {
       "whatsapp": {
@@ -6259,6 +6294,12 @@
         "app_id": "ID de la app",
         "app_secret": "Secreto de la app"
       }
+    },
+    "paystackWebhook": {
+      "title": "Entérate de los pagos al instante",
+      "help": "En Paystack ve a Configuración → Claves API y webhooks y pega esta dirección como URL del webhook. Sin ella, OgaDesk igualmente detecta los pagos en unos cinco minutos.",
+      "copy": "Copiar",
+      "copied": "Copiado"
     }
   },
   "CommandPalette": {
@@ -6534,5 +6575,13 @@
       "builder": "También crear y editar formularios, automatizaciones, flujos, pipelines y agentes de IA. ({count} permisos)",
       "full": "También enviar mensajes y difusiones, gestionar contactos y ajustes. ({count} permisos)"
     }
+  },
+  "DateTimePicker": {
+    "placeholder": "Elige fecha y hora",
+    "previous": "Mes anterior",
+    "next": "Mes siguiente",
+    "today": "Hoy",
+    "clear": "Borrar",
+    "time": "Hora"
   }
 }

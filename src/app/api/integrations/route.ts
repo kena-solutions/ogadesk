@@ -19,13 +19,18 @@ import {
   createSchema,
   firstIssue,
   insertTools,
+  newWebhookToken,
   prepareCreate,
 } from '@/lib/integrations/manage'
+import { ensureSystemTable } from '@/lib/integrations/records'
+import { PAYMENTS_PACK } from '@/lib/field-packs/payments'
+import { publicOrigin } from '@/lib/seo'
+import { hasMinRole } from '@/lib/auth/roles'
 import { integrationError, readJson } from '@/lib/integrations/http'
 import { NON_AI_KINDS } from '@/lib/integrations/kinds'
 import { catalogIdForKind, integrationIsLive, liveMap } from '@/lib/integrations/live'
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const ctx = await getCurrentAccount()
     const [ints, tools, ent] = await Promise.all([
@@ -56,11 +61,26 @@ export async function GET() {
       return !!process.env.ENCRYPTION_KEY && (k.mode === 'customer' ? k.own : k.mode === 'both' ? k.own || k.platform : k.platform)
     }
     const live = await liveMap(adminDb)
+    // Paystack: the URL the workspace pastes in its Paystack dashboard to be told about payments right away (a token is
+    // made on first sight for connections that predate it).
+    const origin = publicOrigin(request)
+    const withHooks = await Promise.all(
+      (ints.data ?? []).map(async (i) => {
+        if (i.kind !== 'paystack') return { ...i, webhook_url: null as string | null }
+        const cfg = (i.config ?? {}) as { webhook_token?: string }
+        let token = cfg.webhook_token
+        if (!token) {
+          token = newWebhookToken()
+          await adminDb.from('integrations').update({ config: { ...cfg, webhook_token: token } }).eq('id', i.id)
+        }
+        return { ...i, config: { ...cfg, webhook_token: undefined }, webhook_url: hasMinRole(ctx.role, 'admin') ? `${origin}/api/integrations/paystack/webhook/${token}` : null }
+      }),
+    )
     return NextResponse.json({
       live,
       keys,
       platform: { google_calendar: usable('google_calendar'), meta_ads: usable('meta_ads'), tiktok_ads: usable('tiktok_ads') },
-      integrations: (ints.data ?? []).map((i) => ({ ...i, tools: byIntegration.get(i.id as string) ?? [] })),
+      integrations: withHooks.map((i) => ({ ...i, tools: byIntegration.get(i.id as string) ?? [] })),
       usage: {
         used: (ints.data ?? []).filter((i) => !(NON_AI_KINDS as readonly string[]).includes(i.kind as string)).length,
         limit: typeof limit === 'number' ? limit : null,
@@ -108,6 +128,7 @@ export async function POST(request: Request) {
       await db.from('integrations').delete().eq('id', row.id)
       throw e
     }
+    if (parsed.data.kind === 'paystack') await ensureSystemTable(db, ctx.accountId, PAYMENTS_PACK)
     const { data: tools } = await db.from('integration_tools').select(TOOL_PUBLIC_COLUMNS).eq('integration_id', row.id).order('name')
     return NextResponse.json({ integration: { ...row, tools: tools ?? [] } }, { status: 201 })
   } catch (err) {

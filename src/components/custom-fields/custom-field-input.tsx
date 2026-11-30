@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Input } from '@/components/ui/input';
+import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { UrlInput } from '@/components/ui/url-input';
 import { Switch } from '@/components/ui/switch';
 import {
@@ -89,22 +90,21 @@ export function CustomFieldInput({
           : value.slice(0, 10)
         : '';
       return (
-        <Input
-          type={withTime ? 'datetime-local' : 'date'}
+        <DateTimePicker
+          mode={withTime ? 'datetime' : 'date'}
           value={shown}
           disabled={disabled}
-          onChange={(e) => onChange(withTime ? fromLocalInput(e.target.value, accountTimezone) : e.target.value)}
+          onChange={(v) => onChange(withTime ? fromLocalInput(v, accountTimezone) : v)}
           className={cn(base, className)}
         />
       );
     }
     case 'datetime':
       return (
-        <Input
-          type="datetime-local"
+        <DateTimePicker
           value={toLocalInput(value, accountTimezone)}
           disabled={disabled}
-          onChange={(e) => onChange(fromLocalInput(e.target.value, accountTimezone))}
+          onChange={(v) => onChange(fromLocalInput(v, accountTimezone))}
           className={cn(base, className)}
         />
       );

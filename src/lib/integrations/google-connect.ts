@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { CALENDAR_DEFAULTS, CALENDAR_TOOLS } from '@/lib/ai/tools/executors/google-calendar'
+import { APPOINTMENTS_PACK } from '@/lib/field-packs/appointments'
+import { ensureSystemTable } from './records'
 import { sealSecrets, insertTools } from './manage'
 
 // Saves a Google Calendar connection after the OAuth callback. Reconnecting the same Google account updates the
@@ -51,5 +53,7 @@ export async function saveGoogleConnection(
     await db.from('integrations').delete().eq('id', row.id)
     throw e
   }
+  // Appointments table + contact fields (best effort; skipped when the plan has no custom fields).
+  await ensureSystemTable(db, args.accountId, APPOINTMENTS_PACK)
   return { id: row.id as string, reconnected: false }
 }

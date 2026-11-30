@@ -447,7 +447,15 @@
       "you": "나",
       "blockedBanner": "이 연락처는 차단되었습니다. 메시지를 보내려면 차단을 해제하세요.",
       "unblock": "차단 해제",
-      "unblockFailed": "이 연락처의 차단을 해제하지 못했습니다"
+      "unblockFailed": "이 연락처의 차단을 해제하지 못했습니다",
+      "eventLine": {
+        "appointment_accepted": "{name}님이 {when} \"{title}\" 약속을 수락했습니다",
+        "appointment_declined": "{name}님이 {when} \"{title}\" 약속을 거절했습니다",
+        "appointment_tentative": "{name}님이 {when} \"{title}\" 약속에 미정으로 답했습니다",
+        "appointment_cancelled": "{when} \"{title}\" 약속이 취소되었습니다",
+        "payment_received": "결제 수신: {amount} (참조 {reference})",
+        "payment_failed": "{amount} 결제가 완료되지 않았습니다 (참조 {reference})"
+      }
     },
     "sessionTimer": {
       "expired": "만료됨",
@@ -6054,13 +6062,19 @@
       "fields": {
         "title": "제목",
         "start": "시작",
-        "duration_minutes": "길이(분)",
+        "duration_minutes": "소요 시간",
         "customer_name": "고객 이름",
         "customer_email": "고객 이메일(초대장 발송)",
         "notes": "메모",
         "amount": "금액",
         "description": "용도",
-        "date": "날짜"
+        "date": "날짜",
+        "create_meet": "Google Meet 링크 추가",
+        "customer_phone": "고객 전화번호",
+        "generic": "이메일 없는 일반 링크",
+        "payment_link_customer_email": "고객 이메일 (정보가 채워진 결제창으로 연결)",
+        "payment_link_customer_name": "고객 이름",
+        "book_now_customer_email": "고객 이메일 (초대장 발송)"
       },
       "appointmentWith": "{name}님과의 약속",
       "optional": "선택",
@@ -6071,7 +6085,28 @@
       "copyLink": "링크 복사",
       "copied": "복사됨",
       "close": "닫기",
-      "cancel": "취소"
+      "cancel": "취소",
+      "hints": {
+        "create_meet": "일정과 초대장에 화상 회의 링크를 추가합니다.",
+        "generic": "이메일을 모를 때 사용하세요. 고객이 결제 시 정보를 입력하며 결제는 추적되지 않습니다."
+      },
+      "durations": {
+        "10": "10분",
+        "30": "30분",
+        "60": "1시간",
+        "custom": "직접 입력…"
+      },
+      "customMinutes": "분",
+      "sendDetailsToChat": "이 채팅에서 고객에게 세부 정보 보내기",
+      "sendLinkToChat": "이 채팅에서 고객에게 링크 보내기",
+      "sentOk": "이 채팅에서 고객에게 보냈습니다.",
+      "sentFailed": "저장했지만 메시지를 보내지 못했습니다.",
+      "sentFailedWhy": "완료했지만 고객에게 메시지를 보내지 못했습니다: {reason}",
+      "copyMessage": "메시지 복사",
+      "pickFreeTime": "빈 시간을 눌러 사용하세요.",
+      "paymentLink": "결제 링크",
+      "meetingLink": "회의 링크",
+      "calendarLink": "캘린더 일정"
     },
     "catalog": {
       "whatsapp": {
@@ -6259,6 +6294,12 @@
         "app_id": "앱 ID",
         "app_secret": "앱 시크릿"
       }
+    },
+    "paystackWebhook": {
+      "title": "결제를 즉시 알림받기",
+      "help": "Paystack에서 설정 → API 키 및 웹훅으로 이동해 이 주소를 웹훅 URL로 붙여넣으세요. 설정하지 않아도 OgaDesk는 약 5분 안에 결제를 확인합니다.",
+      "copy": "복사",
+      "copied": "복사됨"
     }
   },
   "CommandPalette": {
@@ -6534,5 +6575,13 @@
       "builder": "양식, 자동화, 플로우, 파이프라인, AI 에이전트도 만들고 수정합니다. (권한 {count}개)",
       "full": "메시지와 브로드캐스트 전송, 연락처 및 설정 관리도 가능합니다. (권한 {count}개)"
     }
+  },
+  "DateTimePicker": {
+    "placeholder": "날짜와 시간 선택",
+    "previous": "이전 달",
+    "next": "다음 달",
+    "today": "오늘",
+    "clear": "지우기",
+    "time": "시간"
   }
 }

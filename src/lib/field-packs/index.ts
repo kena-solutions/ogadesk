@@ -1,3 +1,5 @@
 export * from './types'
 export { applyPack, resolvePackFilter } from './apply'
 export { GYM_PACK } from './gym'
+export { APPOINTMENTS_PACK } from './appointments'
+export { PAYMENTS_PACK } from './payments'

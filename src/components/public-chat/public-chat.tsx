@@ -631,7 +631,7 @@ export function PublicChat({
   const replier = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i--) {
       const m = messages[i];
-      if (m.content_type === 'event' && m.content_text) return m.content_text;
+      if (m.content_type === 'event' && m.content_text && !m.content_text.startsWith('#evt:')) return m.content_text;
       if (m.sender_type === 'agent' && !m.ai_generated && m.sender_name) return m.sender_name;
     }
     return null;
@@ -703,7 +703,8 @@ export function PublicChat({
             <p className="bg-[var(--og-warn-bg)] px-4 py-2 text-xs text-[color:var(--og-warn-fg)]">{status.offlineText}</p>
           ) : null}
           <div ref={scroller} className="flex-1 space-y-2 overflow-y-auto px-3 py-3" role="log" aria-live="polite">
-            {messages.map((m, i) =>
+            {/* Integration activity lines (#evt:…) are for the team's inbox only. */}
+            {messages.filter((m) => !(m.content_type === 'event' && m.content_text?.startsWith('#evt:'))).map((m, i) =>
               m.content_type === 'event' ? (
                 <div key={m.id} className="flex justify-center py-1">
                   <span className="rounded-full bg-[var(--og-input)] px-3 py-1 text-[11px] text-[color:var(--og-muted)]">{t.chatAgentJoined.replace('{name}', m.content_text ?? '')}</span>

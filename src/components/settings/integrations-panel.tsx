@@ -83,6 +83,8 @@ export interface Integration {
   secret_hints: Record<string, string>;
   last_ok_at: string | null;
   last_error: string | null;
+  /** Paystack: where to point the webhook in the Paystack dashboard (admins only). */
+  webhook_url?: string | null;
   tools: Tool[];
 }
 export interface Usage {

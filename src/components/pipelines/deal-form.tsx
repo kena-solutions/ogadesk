@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DateTimePicker } from "@/components/ui/date-time-picker";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -459,10 +460,10 @@ export function DealForm({
 
             <div className="grid gap-2">
               <Label className="text-muted-foreground">{t("expectedCloseDate")}</Label>
-              <Input
-                type="date"
+              <DateTimePicker
+                mode="date"
                 value={expectedCloseDate}
-                onChange={(e) => setExpectedCloseDate(e.target.value)}
+                onChange={setExpectedCloseDate}
                 className="border-border bg-muted text-foreground"
               />
             </div>
