@@ -15,7 +15,7 @@ import { FeatureLockedError, PlanLimitError } from '@/lib/billing/entitlements'
 
 export async function GET(request: Request) {
   const back = (reason: string) => {
-    const dest = new URL(request.url).searchParams.get('kind') === 'google_contacts' ? '/integrations/google_contacts' : '/integrations'
+    const dest = `/integrations/${new URL(request.url).searchParams.get('kind') === 'google_contacts' ? 'google_contacts' : 'google_calendar'}`
     return NextResponse.redirect(`${publicOrigin(request)}${dest}?google=${reason}`)
   }
   try {

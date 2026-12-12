@@ -17,13 +17,14 @@ export async function GET(request: Request) {
   const back = (reason: string) => NextResponse.redirect(`${origin}${dest}?google=${reason}`)
   try {
     const url = new URL(request.url)
-    if (url.searchParams.get('error')) return back('denied')
     const code = url.searchParams.get('code')
     const secret = process.env.ENCRYPTION_KEY
     const state = secret ? await verifyState(url.searchParams.get('state') ?? '', secret) : null
+    const kind = state?.k ?? 'google_calendar'
+    // Land on that integration's own page (also when access was denied), not the catalog.
+    if (state) dest = `/integrations/${kind}`
+    if (url.searchParams.get('error')) return back('denied')
     if (!code || !state) return back('expired')
-    const kind = state.k ?? 'google_calendar'
-    if (kind === 'google_contacts') dest = '/integrations/google_contacts'
 
     const ctx = await requireRole('admin')
     if (ctx.accountId !== state.aid || ctx.userId !== state.uid) return back('expired')
