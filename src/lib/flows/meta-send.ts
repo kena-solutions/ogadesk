@@ -9,7 +9,7 @@ import {
   type MediaKind,
 } from '@/lib/whatsapp/meta-api'
 import type { InteractiveMessagePayload } from '@/lib/whatsapp/interactive'
-import { decrypt } from '@/lib/whatsapp/encryption'
+import { AmbiguousConnectionError, resolveSendCredentials } from '@/lib/whatsapp/resolve-config'
 import {
   phoneVariants,
   isRecipientNotAllowedError,
@@ -47,18 +47,17 @@ const t = getT('LibErrors')
 export async function loadAccountMetaCredentials(
   db: ReturnType<typeof supabaseAdmin>,
   accountId: string,
+  /** Reply from the number this conversation is on; without it the account's only number is used. */
+  conversationId?: string | null,
+  /** An explicitly chosen number (a step's "Send from"). */
+  configId?: string | null,
 ): Promise<{ phoneNumberId: string; accessToken: string }> {
-  const { data: config, error: configErr } = await db
-    .from('whatsapp_config')
-    .select('phone_number_id, access_token')
-    .eq('account_id', accountId)
-    .single()
-  if (configErr || !config) {
+  try {
+    const { phoneNumberId, accessToken } = await resolveSendCredentials(db, accountId, { configId, conversationId })
+    return { phoneNumberId, accessToken }
+  } catch (err) {
+    if (err instanceof AmbiguousConnectionError) throw new Error(err.message)
     throw new Error(t('send.notConfigured'))
-  }
-  return {
-    phoneNumberId: config.phone_number_id,
-    accessToken: decrypt(config.access_token),
   }
 }
 
@@ -73,6 +72,8 @@ interface SendTextEngineArgs {
   userId: string
   conversationId: string
   contactId: string
+  /** Send from this number instead of the conversation's. */
+  whatsappConfigId?: string | null
   text: string
   /** Marks the persisted message row `ai_generated = true` so the inbox
    *  badges it as an AI reply. Only the auto-reply bot sets this;
@@ -135,6 +136,8 @@ export async function engineSendText(
   const { phoneNumberId, accessToken } = await loadAccountMetaCredentials(
     db,
     args.accountId,
+    args.conversationId,
+    args.whatsappConfigId,
   )
 
   const attempt = async (phone: string): Promise<string> => {
@@ -202,6 +205,8 @@ interface SendMediaEngineArgs {
   userId: string
   conversationId: string
   contactId: string
+  /** Send from this number instead of the conversation's. */
+  whatsappConfigId?: string | null
   kind: MediaKind
   /** Public URL Meta fetches at send time. */
   link: string
@@ -261,6 +266,8 @@ export async function engineSendMedia(
   const { phoneNumberId, accessToken } = await loadAccountMetaCredentials(
     db,
     args.accountId,
+    args.conversationId,
+    args.whatsappConfigId,
   )
 
   const attempt = async (phone: string): Promise<string> => {
@@ -333,6 +340,8 @@ interface SendInteractiveButtonsEngineArgs {
   userId: string
   conversationId: string
   contactId: string
+  /** Send from this number instead of the conversation's. */
+  whatsappConfigId?: string | null
   bodyText: string
   buttons: InteractiveButton[]
   headerText?: string
@@ -344,6 +353,8 @@ interface SendInteractiveListEngineArgs {
   userId: string
   conversationId: string
   contactId: string
+  /** Send from this number instead of the conversation's. */
+  whatsappConfigId?: string | null
   bodyText: string
   buttonLabel: string
   sections: InteractiveListSection[]
@@ -428,6 +439,8 @@ async function sendInteractiveViaMeta(
   const { phoneNumberId, accessToken } = await loadAccountMetaCredentials(
     db,
     input.accountId,
+    input.conversationId,
+    input.whatsappConfigId,
   )
 
   const attempt = async (phone: string): Promise<string> => {

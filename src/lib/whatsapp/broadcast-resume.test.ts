@@ -10,6 +10,10 @@ import {
   RESUME_MAX_SCAN_PAGES,
 } from './broadcast-resume';
 
+vi.mock('@/lib/whatsapp/resolve-config', () => ({
+  AmbiguousConnectionError: class AmbiguousConnectionError extends Error {},
+  resolveSendCredentials: async () => ({ config: { id: 'cfg-1', phone_number_id: 'pn-1' }, accessToken: 'decrypted:tok', phoneNumberId: 'pn-1' }),
+}));
 vi.mock('@/lib/whatsapp/encryption', () => ({
   decrypt: (v: string) => `decrypted:${v}`,
 }));

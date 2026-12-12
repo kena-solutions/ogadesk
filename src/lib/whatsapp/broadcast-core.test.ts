@@ -11,6 +11,10 @@ import {
 vi.mock('@/lib/whatsapp/encryption', () => ({
   decrypt: () => 'plain-access-token',
 }));
+vi.mock('@/lib/whatsapp/resolve-config', () => ({
+  AmbiguousConnectionError: class AmbiguousConnectionError extends Error {},
+  resolveSendCredentials: async () => ({ config: { id: 'cfg-1', phone_number_id: 'pn-1' }, accessToken: 'plain-access-token', phoneNumberId: 'pn-1' }),
+}));
 vi.mock('@/lib/api/v1/contacts', () => ({
   findOrCreateContact: vi.fn(async () => ({ id: 'c1' })),
 }));
@@ -65,6 +69,9 @@ function makeDb(
   };
   const database = {
     from(table: string) {
+      if (table === 'broadcasts') {
+        return { update: () => ({ eq: () => ({ eq: () => Promise.resolve({ error: null }) }) }) };
+      }
       if (table === 'whatsapp_config') {
         return {
           select: () => ({

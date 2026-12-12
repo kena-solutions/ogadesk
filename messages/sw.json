@@ -1052,6 +1052,7 @@
         "action": "Unganisha nambari"
       },
       "template": {
+        "pickNumber": "Tuma kutoka",
         "title": "Kiolezo cha uthibitishaji",
         "description": "WhatsApp lazima kiidhinishe kabla misimbo haijatumwa. Kwa kawaida huchukua dakika chache.",
         "missing": "Bado hakijaundwa",
@@ -1779,6 +1780,16 @@
       "thanksUp": "Asante, imeandikwa.",
       "thanksDown": "Asante. Inaonekana kwenye Maarifa.",
       "failed": "Imeshindwa kuhifadhi tathmini."
+    },
+    "tagSuggestions": {
+      "add": "Ongeza lebo {tag}",
+      "dismiss": "Acha {tag}",
+      "failed": "Imeshindwa kusasisha pendekezo la lebo.",
+      "looking": "Inatafuta lebo…",
+      "nothingNew": "Hakuna mapendekezo mapya ya lebo.",
+      "suggestTags": "Pendekeza lebo",
+      "addedAutomatically": "Imeongezwa kiotomatiki",
+      "noCredits": "Mikopo ya AI haitoshi kutafuta lebo."
     }
   },
   "Pipelines": {
@@ -2553,6 +2564,7 @@
       "back": "Rudi",
       "cancel": "Ghairi",
       "chooseTemplate": {
+        "sendFrom": "Tuma kutoka",
         "title": "Chagua kiolezo",
         "subtitle": "Chagua kiolezo cha ujumbe kilichoidhinishwa kwa tangazo lako.",
         "noTemplates": "Hakuna violezo vilivyopo.",
@@ -2919,6 +2931,8 @@
         "matchExact": "Kamili",
         "waitForReply": "Subiri jibu kabla ya kuendelea",
         "waitForReplyHint": "Husimama hapa hadi mteja aguse kitufe au ajibu (hadi saa 24). Hatua zinazofuata, pamoja na Kama/Vinginevyo kwenye maudhui ya ujumbe, hutumia jibu lake.",
+        "sendFrom": "Tuma kutoka",
+        "sendFromConversation": "Nambari ileile ya mazungumzo",
         "closeConversationHint": "Huweka hali ya mazungumzo kuwa \"yamefungwa\". Hakuna usanidi unaohitajika.",
         "segmentLabel": "Kundi",
         "segmentPlaceholder": "Chagua kundi…",
@@ -5110,6 +5124,27 @@
         "cursor": "Kwenye Cursor, fungua Mipangilio, kisha MCP, ongeza seva mpya na ubandike hii. Cursor hufungua dirisha la kuingia mara ya kwanza.",
         "claudeCode": "Kwenye terminal, ongeza seva kwa amri iliyo hapa chini, kisha andika /mcp kwenye Claude Code na uchague OgaDesk ili uingie."
       }
+    },
+    "autoTag": {
+      "title": "Kuweka lebo kiotomatiki",
+      "description": "Lebo zinazomfaa mteja, zilizochaguliwa kutokana na anachoandika.",
+      "modes": {
+        "off": "Imezimwa",
+        "suggest": "Pendekeza",
+        "hybrid": "Mseto",
+        "auto": "Kiotomatiki"
+      },
+      "modeHelp": {
+        "off": "Lebo huongezwa na wewe tu.",
+        "suggest": "Tunapendekeza lebo kwenye kikasha. Wewe unachagua zipi uongeze.",
+        "hybrid": "Lebo zilizo wazi huongezwa kiotomatiki. Tunapendekeza zilizobaki.",
+        "auto": "Lebo zinazofaa huongezwa kiotomatiki."
+      },
+      "allowNew": "Turuhusu kupendekeza lebo ambazo bado huna. Wewe huziidhinisha kila wakati.",
+      "free": "Inatumia mikopo yako ya AI.",
+      "adminOnly": "Wasimamizi pekee wanaweza kubadilisha hili.",
+      "saved": "Imehifadhiwa",
+      "saveFailed": "Imeshindwa kuhifadhi. Jaribu tena."
     }
   },
   "Validation": {
@@ -6682,6 +6717,7 @@
       "deleteFailed": "Imeshindwa kufuta kiolezo.",
       "authNotSupported": "Violezo vya AUTHENTICATION bado haviungwi mkono hapa, viunde kwenye Meta WhatsApp Manager na utumie \"Sawazisha kutoka Meta\".",
       "metaSubmitFailed": "Kutuma kwa Meta kumeshindwa.",
+      "metaPermissionDenied": "Akaunti hii ya WhatsApp haijaipa OgaDesk ruhusa ya kuunda violezo. Chagua nambari nyingine, au unganisha upya hii katika Mipangilio > WhatsApp.",
       "rateLimit": "Kikomo cha Meta kimefikiwa (violezo 100 kwa saa). Jaribu tena baadaye.",
       "submittedSaveFailed": "Kimetumwa kwa Meta lakini kuhifadhi hapa kumeshindwa: {message}. Endesha \"Sawazisha kutoka Meta\" kurejesha.",
       "alreadyExists": "Kiolezo kinachoitwa {name} ({language}) tayari kipo kwenye akaunti hii. Hariri au tuma tena kiolezo hicho badala ya kuunda kipya.",

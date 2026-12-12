@@ -64,6 +64,7 @@ import {
   blankListPayload,
 } from "@/components/interactive/interactive-builder"
 import { useAuth } from "@/hooks/use-auth"
+import { connectionName, useWhatsAppConnections } from "@/hooks/use-whatsapp-connections"
 import { fetchAgents, type AgentDto } from "@/lib/ai/agents-client"
 import { interactivePayloadPreviewText } from "@/lib/whatsapp/interactive"
 import { createClient } from "@/lib/supabase/client"
@@ -1510,6 +1511,38 @@ function ConditionEditor({
 }
 
 
+/** "Send from" for a send step. Only with 2+ WhatsApp numbers; unset = the number the conversation is on. */
+function SendFromField({
+  value,
+  onChange,
+  t,
+}: {
+  value: string
+  onChange: (v: string | null) => void
+  t: ReturnType<typeof useTranslations>
+}) {
+  const { connections, multiple } = useWhatsAppConnections()
+  if (!multiple) return null
+  return (
+    <FieldBlock label={t("config.sendFrom")}>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value || null)}
+        className="w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground"
+      >
+        <option value="">{t("config.sendFromConversation")}</option>
+        {connections.map((c) => (
+          <option key={c.id} value={c.id}>
+            {connectionName(c)}
+            {c.display_phone_number && connectionName(c) !== c.display_phone_number ? ` (${c.display_phone_number})` : ""}
+          </option>
+        ))}
+      </select>
+    </FieldBlock>
+  )
+}
+
+
 function StepEditor({
   step,
   onChange,
@@ -1525,14 +1558,17 @@ function StepEditor({
   switch (step.step_type) {
     case "send_message":
       return (
-        <FieldBlock label={t("config.messageText")}>
-          <Textarea
-            value={(cfg.text as string) ?? ""}
-            onChange={(e) => set({ text: e.target.value })}
-            placeholder={t("config.placeholderMessageText")}
-            className="min-h-24 bg-muted text-foreground"
-          />
-        </FieldBlock>
+        <>
+          <FieldBlock label={t("config.messageText")}>
+            <Textarea
+              value={(cfg.text as string) ?? ""}
+              onChange={(e) => set({ text: e.target.value })}
+              placeholder={t("config.placeholderMessageText")}
+              className="min-h-24 bg-muted text-foreground"
+            />
+          </FieldBlock>
+          <SendFromField value={(cfg.whatsapp_config_id as string) ?? ""} onChange={(v) => set({ whatsapp_config_id: v })} t={t} />
+        </>
       )
     case "send_buttons":
     case "send_list":
@@ -1573,12 +1609,15 @@ function StepEditor({
       )
     case "send_template":
       return (
-        <SendTemplateFields
-          templateName={(cfg.template_name as string) ?? ""}
-          language={(cfg.language as string) ?? ""}
-          onChange={(patch) => set(patch)}
-          t={t}
-        />
+        <>
+          <SendTemplateFields
+            templateName={(cfg.template_name as string) ?? ""}
+            language={(cfg.language as string) ?? ""}
+            onChange={(patch) => set(patch)}
+            t={t}
+          />
+          <SendFromField value={(cfg.whatsapp_config_id as string) ?? ""} onChange={(v) => set({ whatsapp_config_id: v })} t={t} />
+        </>
       )
     case "add_tag":
     case "remove_tag":

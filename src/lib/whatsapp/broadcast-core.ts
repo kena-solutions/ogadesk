@@ -19,7 +19,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { sendTemplateMessage } from '@/lib/whatsapp/meta-api';
-import { decrypt } from '@/lib/whatsapp/encryption';
+import { AmbiguousConnectionError, resolveSendCredentials } from '@/lib/whatsapp/resolve-config';
 import {
   parseInternationalPhone,
   phoneVariants,
@@ -54,6 +54,8 @@ export interface CreateBroadcastParams {
   templateName: string;
   templateLanguage?: string | null;
   recipients: BroadcastRecipientInput[];
+  /** The number to send from; omit when the workspace has one. */
+  whatsappConfigId?: string | null;
 }
 
 interface PlannedRecipient {
@@ -118,19 +120,22 @@ export async function createBroadcast(
 
   // Config (fail fast + provides the audit trail owner already resolved
   // by the caller). Meta send needs phone_number_id + decrypted token.
-  const { data: config, error: configError } = await db
-    .from('whatsapp_config')
-    .select('*')
-    .eq('account_id', accountId)
-    .single();
-  if (configError || !config) {
+  let config: Awaited<ReturnType<typeof resolveSendCredentials>>['config'];
+  let accessToken: string;
+  try {
+    const creds = await resolveSendCredentials(db, accountId, { configId: params.whatsappConfigId });
+    config = creds.config;
+    accessToken = creds.accessToken;
+  } catch (err) {
+    if (err instanceof AmbiguousConnectionError) {
+      throw new BroadcastError('ambiguous_connection', err.message, 400);
+    }
     throw new BroadcastError(
       'whatsapp_not_configured',
       'WhatsApp not configured. Please set up your WhatsApp integration first.',
       400
     );
   }
-  const accessToken = decrypt(config.access_token);
 
   // Template row (once) for header/button components; guard a
   // malformed local row rather than N identical opaque failures.
@@ -138,7 +143,8 @@ export async function createBroadcast(
     db,
     accountId,
     templateName,
-    params.templateLanguage
+    params.templateLanguage,
+    config.id
   );
   if (resolvedTemplate.malformed) {
     throw new BroadcastError(
@@ -268,6 +274,8 @@ export async function createBroadcast(
   }
 
   const broadcastId = createdRows[0].broadcast_id as string;
+  // Remember the number so a retry / resume sends from the same one.
+  await db.from('broadcasts').update({ whatsapp_config_id: config.id }).eq('id', broadcastId).eq('account_id', accountId);
 
   // Pair each inserted recipient row back to its phone/params by
   // contact_id - unambiguous now that duplicates are collapsed.

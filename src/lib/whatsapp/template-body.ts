@@ -95,13 +95,18 @@ export async function resolveTemplateRow(
   db: SupabaseClient,
   accountId: string,
   templateName: string,
-  requestedLanguage?: string | null
+  requestedLanguage?: string | null,
+  /** The number being sent from; its own copy of the template wins when it has one (same name on two numbers). */
+  configId?: string | null
 ): Promise<ResolvedTemplate> {
-  const { data } = await db
+  const { data: all } = await db
     .from('message_templates')
     .select('*')
     .eq('account_id', accountId)
     .eq('name', templateName);
+  const allRows = Array.isArray(all) ? (all as { whatsapp_config_id?: string | null }[]) : [];
+  const own = configId ? allRows.filter((r) => r.whatsapp_config_id === configId) : [];
+  const data = own.length > 0 ? own : allRows;
 
   // Sorted here rather than with `.order()` so the only query-builder
   // surface this helper depends on is select + eq - the same shape the

@@ -46,6 +46,7 @@ export const maxDuration = 60;
 import { ok, okList, fail, toApiErrorResponse } from '@/lib/api/v1/respond';
 import { parseListParams, keysetFilter, buildPage } from '@/lib/api/v1/pagination';
 import { resolveAuditUserId, ContactError } from '@/lib/api/v1/contacts';
+import { resolveConnectionRef } from '@/lib/whatsapp/connection-ref';
 import { loadSegmentFilter } from '@/lib/broadcast-audience';
 import { filterContacts, segCtxFromKey } from '@/lib/segments/server';
 import {
@@ -137,7 +138,15 @@ export async function POST(request: Request) {
     // plan's monthly allowance can't cover the whole broadcast.
     await assertMessageQuota(ctx.supabase, ctx.accountId, recipients.length);
 
+    // Which number to send from: `from` (E.164) or `whatsapp_config_id`, like messages and verifications.
+    const ref = await resolveConnectionRef(ctx.supabase, ctx.accountId, {
+      id: typeof body.whatsapp_config_id === 'string' ? body.whatsapp_config_id : undefined,
+      from: typeof body.from === 'string' ? body.from : undefined,
+    });
+    if (!ref.ok) return fail(ref.code, ref.message, 400);
+
     const plan = await createBroadcast(ctx.supabase, ctx.accountId, auditUserId, {
+      whatsappConfigId: ref.id,
       name: typeof body.name === 'string' ? body.name : null,
       templateName,
       templateLanguage:

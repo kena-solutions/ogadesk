@@ -665,6 +665,16 @@
       "thanksUp": "Obrigado, anotado.",
       "thanksDown": "Obrigado. Aparece em Análises.",
       "failed": "Não foi possível salvar sua avaliação."
+    },
+    "tagSuggestions": {
+      "add": "Adicionar a etiqueta {tag}",
+      "dismiss": "Ignorar {tag}",
+      "failed": "Não foi possível atualizar a sugestão de etiqueta.",
+      "looking": "A procurar etiquetas…",
+      "nothingNew": "Sem novas sugestões de etiquetas.",
+      "suggestTags": "Sugerir etiquetas",
+      "addedAutomatically": "Adicionada automaticamente",
+      "noCredits": "Sem créditos de IA suficientes para procurar etiquetas."
     }
   },
   "Contacts": {
@@ -1439,6 +1449,7 @@
       "back": "Voltar",
       "cancel": "Cancelar",
       "chooseTemplate": {
+        "sendFrom": "Enviar de",
         "title": "Escolha um modelo",
         "subtitle": "Selecione um modelo de mensagem aprovado para o seu disparo.",
         "noTemplates": "Nenhum modelo disponível.",
@@ -1808,6 +1819,8 @@
         "matchExact": "Exata",
         "waitForReply": "Aguardar resposta antes de continuar",
         "waitForReplyHint": "Pausa aqui até o cliente tocar em um botão ou responder (até 24h). As etapas seguintes, incluindo Se/Senão no conteúdo da mensagem, usam essa resposta.",
+        "sendFrom": "Enviar de",
+        "sendFromConversation": "Mesmo número da conversa",
         "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária.",
         "segmentLabel": "Segmento",
         "segmentPlaceholder": "Escolha um segmento…",
@@ -3446,6 +3459,27 @@
         "cursor": "No Cursor, abra Configurações, depois MCP, adicione um novo servidor e cole isto. O Cursor abre uma janela de login na primeira vez.",
         "claudeCode": "No terminal, adicione o servidor com o comando abaixo, depois digite /mcp no Claude Code e escolha OgaDesk para entrar."
       }
+    },
+    "autoTag": {
+      "title": "Etiquetagem automática",
+      "description": "Etiquetas que combinam com cada cliente, escolhidas a partir do que ele escreve.",
+      "modes": {
+        "off": "Desligado",
+        "suggest": "Sugerir",
+        "hybrid": "Híbrido",
+        "auto": "Auto"
+      },
+      "modeHelp": {
+        "off": "As etiquetas só são adicionadas por si.",
+        "suggest": "Sugerimos etiquetas na caixa de entrada. Escolhe quais adicionar.",
+        "hybrid": "As etiquetas óbvias são adicionadas automaticamente. Sugerimos as restantes.",
+        "auto": "As etiquetas que combinam são adicionadas automaticamente."
+      },
+      "allowNew": "Permitir que sugiramos etiquetas que ainda não tem. Aprova sempre.",
+      "free": "Usa os seus créditos de IA.",
+      "adminOnly": "Só os administradores podem alterar isto.",
+      "saved": "Guardado",
+      "saveFailed": "Não foi possível guardar. Tente novamente."
     }
   },
   "SignupPage": {
@@ -4781,6 +4815,7 @@
       "deleteFailed": "Falha ao excluir o modelo.",
       "authNotSupported": "Modelos de AUTENTICAÇÃO ainda não são suportados aqui, crie-os no Gerenciador do WhatsApp da Meta e use \"Sincronizar da Meta\".",
       "metaSubmitFailed": "Falha ao enviar à Meta.",
+      "metaPermissionDenied": "Esta conta do WhatsApp não deu permissão ao OgaDesk para criar modelos. Escolha outro número ou reconecte este em Configurações > WhatsApp.",
       "rateLimit": "Limite de requisições da Meta atingido (100 criações de modelo por hora). Tente novamente mais tarde.",
       "submittedSaveFailed": "Enviado à Meta, mas falhou ao salvar localmente: {message}. Use \"Sincronizar da Meta\" para recuperar.",
       "alreadyExists": "Já existe um modelo chamado {name} ({language}) nesta conta. Edite ou reenvie esse modelo em vez de criar um novo.",
@@ -5735,6 +5770,7 @@
         "action": "Conectar um número"
       },
       "template": {
+        "pickNumber": "Enviar de",
         "title": "Modelo de autenticação",
         "description": "O WhatsApp precisa aprová-lo antes de enviar códigos. Costuma levar alguns minutos.",
         "missing": "Ainda não criado",

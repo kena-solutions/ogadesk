@@ -665,6 +665,16 @@
       "thanksUp": "Gracias, anotado.",
       "thanksDown": "Gracias. Aparece en Análisis.",
       "failed": "No se pudo guardar tu valoración."
+    },
+    "tagSuggestions": {
+      "add": "Añadir la etiqueta {tag}",
+      "dismiss": "Descartar {tag}",
+      "failed": "No se pudo actualizar la sugerencia de etiqueta.",
+      "looking": "Buscando etiquetas…",
+      "nothingNew": "No hay sugerencias de etiquetas nuevas.",
+      "suggestTags": "Sugerir etiquetas",
+      "addedAutomatically": "Añadida automáticamente",
+      "noCredits": "No hay créditos de IA suficientes para buscar etiquetas."
     }
   },
   "Contacts": {
@@ -1439,6 +1449,7 @@
       "back": "Atrás",
       "cancel": "Cancelar",
       "chooseTemplate": {
+        "sendFrom": "Enviar desde",
         "title": "Elige una plantilla",
         "subtitle": "Selecciona una plantilla de mensaje aprobada para tu difusión.",
         "noTemplates": "No hay plantillas disponibles.",
@@ -1808,6 +1819,8 @@
         "matchExact": "Exacta",
         "waitForReply": "Esperar respuesta antes de continuar",
         "waitForReplyHint": "Se detiene aquí hasta que el cliente toque un botón o responda (hasta 24 h). Los pasos siguientes, incluido Si/Si no sobre el contenido del mensaje, usan esa respuesta.",
+        "sendFrom": "Enviar desde",
+        "sendFromConversation": "El mismo número de la conversación",
         "closeConversationHint": "Cambia el estado de la conversación a \"cerrada\". No requiere configuración.",
         "segmentLabel": "Segmento",
         "segmentPlaceholder": "Elige un segmento…",
@@ -3446,6 +3459,27 @@
         "cursor": "En Cursor, abre Ajustes, luego MCP, añade un servidor nuevo y pega esto. Cursor abre una ventana de inicio de sesión la primera vez.",
         "claudeCode": "En tu terminal, añade el servidor con el comando de abajo, luego escribe /mcp en Claude Code y elige OgaDesk para iniciar sesión."
       }
+    },
+    "autoTag": {
+      "title": "Etiquetado automático",
+      "description": "Etiquetas que encajan con cada cliente, elegidas según lo que escribe.",
+      "modes": {
+        "off": "Desactivado",
+        "suggest": "Sugerir",
+        "hybrid": "Híbrido",
+        "auto": "Auto"
+      },
+      "modeHelp": {
+        "off": "Las etiquetas solo las añades tú.",
+        "suggest": "Sugerimos etiquetas en la bandeja de entrada. Tú eliges cuáles añadir.",
+        "hybrid": "Las etiquetas evidentes se añaden solas. Sugerimos el resto.",
+        "auto": "Las etiquetas que encajan se añaden automáticamente."
+      },
+      "allowNew": "Permitir que sugiramos etiquetas que aún no tienes. Siempre las apruebas tú.",
+      "free": "Usa tus créditos de IA.",
+      "adminOnly": "Solo los administradores pueden cambiar esto.",
+      "saved": "Guardado",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
     }
   },
   "SignupPage": {
@@ -4781,6 +4815,7 @@
       "deleteFailed": "Error al eliminar la plantilla.",
       "authNotSupported": "Las plantillas de AUTENTICACIÓN aún no se admiten aquí: créalas en el Administrador de WhatsApp de Meta y usa \"Sincronizar desde Meta\".",
       "metaSubmitFailed": "Error al enviar a Meta.",
+      "metaPermissionDenied": "Esta cuenta de WhatsApp no ha dado permiso a OgaDesk para crear plantillas. Elige otro número o vuelve a conectar este en Ajustes > WhatsApp.",
       "rateLimit": "Se alcanzó el límite de Meta (100 creaciones de plantillas por hora). Inténtalo de nuevo más tarde.",
       "submittedSaveFailed": "Enviada a Meta, pero falló el guardado local: {message}. Usa \"Sincronizar desde Meta\" para recuperarla.",
       "alreadyExists": "Ya existe una plantilla llamada {name} ({language}) en esta cuenta. Edita o vuelve a enviar esa plantilla en lugar de crear una nueva.",
@@ -5735,6 +5770,7 @@
         "action": "Conectar un número"
       },
       "template": {
+        "pickNumber": "Enviar desde",
         "title": "Plantilla de autenticación",
         "description": "WhatsApp debe aprobarla antes de poder enviar códigos. Suele tardar unos minutos.",
         "missing": "Aún no creada",

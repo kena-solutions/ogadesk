@@ -754,6 +754,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         conversationId,
         contactId: args.contactId,
         text,
+        whatsappConfigId: cfg.whatsapp_config_id ?? null,
       })
       return `sent via Meta (${whatsapp_message_id})`
     }
@@ -809,6 +810,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         templateName: cfg.template_name,
         language: cfg.language,
         params,
+        whatsappConfigId: cfg.whatsapp_config_id ?? null,
       })
       return `template sent via Meta (${whatsapp_message_id})`
     }

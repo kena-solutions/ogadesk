@@ -21,7 +21,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { BroadcastError, type BroadcastPlan } from '@/lib/whatsapp/broadcast-core';
 import { DELIVERY_LOCK_STALE_MS } from '@/lib/whatsapp/broadcast-delivery-lease';
 import { chunk } from '@/lib/supabase/paged-query';
-import { decrypt } from '@/lib/whatsapp/encryption';
+import { AmbiguousConnectionError, resolveSendCredentials } from '@/lib/whatsapp/resolve-config';
 import { resolveTemplateRow } from '@/lib/whatsapp/template-body';
 import { sanitizePhoneForMeta, isValidE164 } from '@/lib/whatsapp/phone-utils';
 
@@ -144,7 +144,7 @@ export async function planBroadcastResume(
 ): Promise<ResumePlan> {
   const { data: broadcast, error: bcError } = await db
     .from('broadcasts')
-    .select('id, template_name, template_language')
+    .select('id, template_name, template_language, whatsapp_config_id')
     .eq('id', broadcastId)
     .eq('account_id', accountId)
     .maybeSingle();
@@ -225,12 +225,28 @@ export async function planBroadcastResume(
     );
   }
 
-  const { data: config, error: configError } = await db
-    .from('whatsapp_config')
-    .select('*')
-    .eq('account_id', accountId)
-    .single();
-  if (configError || !config) {
+  // The number it was sent from. Broadcasts from before several numbers existed have none stored: use the number
+  // that owns the template when it is unambiguous, else the workspace's only number.
+  let configId = (broadcast.whatsapp_config_id as string | null) ?? null;
+  if (!configId) {
+    const { data: tpls } = await db
+      .from('message_templates')
+      .select('whatsapp_config_id')
+      .eq('account_id', accountId)
+      .eq('name', broadcast.template_name);
+    const ids = [...new Set((tpls ?? []).map((r) => (r as { whatsapp_config_id: string | null }).whatsapp_config_id).filter(Boolean))];
+    if (ids.length === 1) configId = ids[0] as string;
+  }
+  let config: Awaited<ReturnType<typeof resolveSendCredentials>>['config'];
+  let accessToken: string;
+  try {
+    const creds = await resolveSendCredentials(db, accountId, { configId });
+    config = creds.config;
+    accessToken = creds.accessToken;
+  } catch (err) {
+    if (err instanceof AmbiguousConnectionError) {
+      throw new BroadcastError('ambiguous_connection', err.message, 400);
+    }
     throw new BroadcastError(
       'whatsapp_not_configured',
       'WhatsApp not configured. Please set up your WhatsApp integration first.',
@@ -242,7 +258,8 @@ export async function planBroadcastResume(
     db,
     accountId,
     broadcast.template_name,
-    broadcast.template_language
+    broadcast.template_language,
+    config.id
   );
   if (resolvedTemplate.malformed) {
     throw new BroadcastError(
@@ -257,7 +274,7 @@ export async function planBroadcastResume(
     templateName: broadcast.template_name,
     templateLanguage: resolvedTemplate.language,
     phoneNumberId: config.phone_number_id,
-    accessToken: decrypt(config.access_token),
+    accessToken,
     templateRow: resolvedTemplate.row,
     planned: slice.map((row) => ({
       recipientRowId: row.id,

@@ -657,6 +657,8 @@ export type AutomationTriggerConfig =
 
 export interface SendMessageStepConfig {
   text: string;
+  /** Send from this number; unset = the number the conversation is on. */
+  whatsapp_config_id?: string | null;
 }
 
 /**
@@ -679,6 +681,8 @@ export interface SendTemplateStepConfig {
   template_name: string;
   language?: string;
   variables?: Record<string, string>;
+  /** Send from this number; unset = the number the conversation is on. */
+  whatsapp_config_id?: string | null;
 }
 
 export interface TagStepConfig {

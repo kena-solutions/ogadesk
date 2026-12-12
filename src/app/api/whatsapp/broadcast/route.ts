@@ -155,6 +155,7 @@ export async function POST(request: Request) {
       accountId,
       template_name,
       template_language,
+      config.id,
     )
     if (resolvedTemplate.malformed) {
       return NextResponse.json(

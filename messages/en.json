@@ -665,6 +665,16 @@
       "thanksUp": "Thanks, noted.",
       "thanksDown": "Thanks. It shows under Insights.",
       "failed": "Couldn't save your rating."
+    },
+    "tagSuggestions": {
+      "add": "Add tag {tag}",
+      "dismiss": "Dismiss {tag}",
+      "failed": "Could not update the tag suggestion.",
+      "looking": "Looking for tags…",
+      "nothingNew": "No new tag suggestions.",
+      "suggestTags": "Suggest tags",
+      "addedAutomatically": "Added automatically",
+      "noCredits": "Not enough AI credits to look for tags."
     }
   },
   "Contacts": {
@@ -1439,6 +1449,7 @@
       "back": "Back",
       "cancel": "Cancel",
       "chooseTemplate": {
+        "sendFrom": "Send from",
         "title": "Choose a Template",
         "subtitle": "Select an approved message template for your broadcast.",
         "noTemplates": "No templates available.",
@@ -1808,6 +1819,8 @@
         "matchExact": "Exact",
         "waitForReply": "Wait for reply before continuing",
         "waitForReplyHint": "Pauses here until the customer taps a button or replies (up to 24h). The steps after this one, including If/Else on message content, then use their reply.",
+        "sendFrom": "Send from",
+        "sendFromConversation": "Same number as the conversation",
         "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed.",
         "segmentLabel": "Segment",
         "segmentPlaceholder": "Pick a segment…",
@@ -3446,6 +3459,27 @@
         "cursor": "In Cursor, open Settings, then MCP, add a new server and paste this. Cursor opens a sign-in window the first time.",
         "claudeCode": "In your terminal, add the server with the command below, then type /mcp in Claude Code and choose OgaDesk to sign in."
       }
+    },
+    "autoTag": {
+      "title": "Auto-tagging",
+      "description": "Tags that fit a customer, picked from what they write.",
+      "modes": {
+        "off": "Off",
+        "suggest": "Suggest",
+        "hybrid": "Hybrid",
+        "auto": "Auto"
+      },
+      "modeHelp": {
+        "off": "Tags are only added by you.",
+        "suggest": "We suggest tags in the inbox. You choose which to add.",
+        "hybrid": "Obvious tags are added automatically. We suggest the rest.",
+        "auto": "Matching tags are added automatically."
+      },
+      "allowNew": "Let us suggest tags you don't have yet. You always approve them.",
+      "free": "Uses your AI credits.",
+      "adminOnly": "Only admins can change this.",
+      "saved": "Saved",
+      "saveFailed": "Could not save. Try again."
     }
   },
   "SignupPage": {
@@ -4781,6 +4815,7 @@
       "deleteFailed": "Failed to delete template.",
       "authNotSupported": "AUTHENTICATION templates are not yet supported here, create them in Meta WhatsApp Manager and use \"Sync from Meta\".",
       "metaSubmitFailed": "Meta submit failed.",
+      "metaPermissionDenied": "This WhatsApp account hasn't given OgaDesk permission to create templates. Choose another number, or reconnect this one in Settings > WhatsApp.",
       "rateLimit": "Meta rate limit hit (100 template creates per hour). Try again later.",
       "submittedSaveFailed": "Submitted to Meta but failed to save locally: {message}. Run \"Sync from Meta\" to recover.",
       "alreadyExists": "A template named {name} ({language}) already exists in this account. Edit or resubmit that template instead of creating a new one.",
@@ -5735,6 +5770,7 @@
         "action": "Connect a number"
       },
       "template": {
+        "pickNumber": "Send from",
         "title": "Authentication template",
         "description": "WhatsApp must approve it before codes can be sent. It usually takes a few minutes.",
         "missing": "Not created yet",

@@ -5,7 +5,7 @@ import {
   engineSendInteractiveButtons,
   engineSendInteractiveList,
 } from '@/lib/flows/meta-send'
-import { decrypt } from '@/lib/whatsapp/encryption'
+import { AmbiguousConnectionError, resolveSendCredentials } from '@/lib/whatsapp/resolve-config'
 import {
   phoneVariants,
   isRecipientNotAllowedError,
@@ -47,6 +47,8 @@ interface SendTextArgs {
   conversationId: string
   contactId: string
   text: string
+  /** Send from this number instead of the conversation's. */
+  whatsappConfigId?: string | null
 }
 
 interface SendTemplateArgs {
@@ -57,6 +59,7 @@ interface SendTemplateArgs {
   templateName: string
   language?: string
   params?: string[]
+  whatsappConfigId?: string | null
 }
 
 export async function engineSendText(args: SendTextArgs): Promise<{ whatsapp_message_id: string }> {
@@ -75,6 +78,7 @@ interface SendInteractiveArgs {
   conversationId: string
   contactId: string
   payload: InteractiveMessagePayload
+  whatsappConfigId?: string | null
 }
 
 /**
@@ -91,8 +95,8 @@ interface SendInteractiveArgs {
 export async function engineSendInteractive(
   args: SendInteractiveArgs,
 ): Promise<{ whatsapp_message_id: string }> {
-  const { payload, accountId, userId, conversationId, contactId } = args
-  const common = { accountId, userId, conversationId, contactId }
+  const { payload, accountId, userId, conversationId, contactId, whatsappConfigId } = args
+  const common = { accountId, userId, conversationId, contactId, whatsappConfigId }
   if (payload.kind === 'buttons') {
     return engineSendInteractiveButtons({
       ...common,
@@ -159,16 +163,19 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
   }
   const sanitized = sendTarget.target
 
-  const { data: config, error: configErr } = await db
-    .from('whatsapp_config')
-    .select('*')
-    .eq('account_id', input.accountId)
-    .single()
-  if (configErr || !config) {
+  let config: { phone_number_id: string }
+  let accessToken: string
+  try {
+    const creds = await resolveSendCredentials(db, input.accountId, {
+      configId: input.whatsappConfigId,
+      conversationId: input.conversationId,
+    })
+    config = { phone_number_id: creds.phoneNumberId }
+    accessToken = creds.accessToken
+  } catch (err) {
+    if (err instanceof AmbiguousConnectionError) throw new Error(err.message)
     throw new Error(t('send.notConfigured'))
   }
-
-  const accessToken = decrypt(config.access_token)
 
   // Local template row. A missing row is fine: the send still goes
   // out, we just can't reconstruct the text the customer saw.
@@ -180,6 +187,7 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
             input.accountId,
             input.templateName,
             input.language,
+            input.whatsappConfigId ?? null,
           )
         ).row
       : null

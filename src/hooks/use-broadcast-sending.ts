@@ -52,6 +52,8 @@ interface BroadcastPayload {
    * falls back to the template's stored URL only when this is empty.
    */
   headerMediaUrl?: string;
+  /** The number to send from; null when the workspace has one. */
+  whatsappConfigId?: string | null;
 }
 
 export type BroadcastSendInterruption = 'lease_lost' | 'lease_error';
@@ -354,6 +356,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
           template_name: payload.template.name,
           template_language: payload.template.language ?? 'en_US',
           template_variables: payload.variables,
+          whatsapp_config_id: payload.whatsappConfigId ?? null,
           audience_filter: serializeAudience(payload.audience),
           status: 'sending',
           total_recipients: contacts.length,
@@ -511,6 +514,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
                 recipients: apiRecipients,
                 template_name: payload.template.name,
                 template_language: payload.template.language ?? 'en_US',
+                whatsapp_config_id: payload.whatsappConfigId ?? undefined,
               }),
             });
 

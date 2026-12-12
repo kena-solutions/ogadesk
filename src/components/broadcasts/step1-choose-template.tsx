@@ -6,6 +6,7 @@ import { MessageTemplate } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Loader2, FileText, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { connectionName, useWhatsAppConnections } from '@/hooks/use-whatsapp-connections';
 
 const categoryColors: Record<string, string> = {
   Marketing: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
@@ -14,17 +15,31 @@ const categoryColors: Record<string, string> = {
 };
 
 interface Step1Props {
+  /** The number to send from (only chosen when the workspace has 2+). */
+  whatsappConfigId: string | null;
+  onConfigChange: (id: string | null) => void;
   selectedTemplate: MessageTemplate | null;
-  onSelect: (template: MessageTemplate) => void;
+  onSelect: (template: MessageTemplate | null) => void;
   onNext: () => void;
   onBack: () => void;
 }
 
-export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack }: Step1Props) {
+export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack, whatsappConfigId, onConfigChange }: Step1Props) {
   const t = useTranslations('Broadcasts.wizard');
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { connections, multiple } = useWhatsAppConnections();
+  const numbers = connections.filter((c) => c.status === 'connected');
+
+  // With several numbers a broadcast needs one: default to the first, and only offer that number's templates.
+  useEffect(() => {
+    if (multiple && !whatsappConfigId && numbers.length > 0) onConfigChange(numbers[0].id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [multiple, whatsappConfigId, numbers.length]);
+  const shown = multiple && whatsappConfigId
+    ? templates.filter((x) => !x.whatsapp_config_id || x.whatsapp_config_id === whatsappConfigId)
+    : templates;
 
   useEffect(() => {
     async function fetchTemplates() {
@@ -76,7 +91,31 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
         </p>
       </div>
 
-      {templates.length === 0 ? (
+      {multiple && (
+        <div className="space-y-1">
+          <label className="text-xs font-medium text-muted-foreground" htmlFor="broadcast-send-from">
+            {t('chooseTemplate.sendFrom')}
+          </label>
+          <select
+            id="broadcast-send-from"
+            value={whatsappConfigId ?? ''}
+            onChange={(e) => {
+              onConfigChange(e.target.value || null);
+              onSelect(null);
+            }}
+            className="w-full max-w-sm rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground"
+          >
+            {numbers.map((c) => (
+              <option key={c.id} value={c.id}>
+                {connectionName(c)}
+                {c.display_phone_number && connectionName(c) !== c.display_phone_number ? ` (${c.display_phone_number})` : ''}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {shown.length === 0 ? (
         <div className="flex h-48 flex-col items-center justify-center rounded-xl border border-border bg-card/50">
           <FileText className="mb-2 h-8 w-8 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">{t('chooseTemplate.noTemplates')}</p>
@@ -84,7 +123,7 @@ export function Step1ChooseTemplate({ selectedTemplate, onSelect, onNext, onBack
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {templates.map((template) => {
+          {shown.map((template) => {
             const isSelected = selectedTemplate?.id === template.id;
             const catColor = categoryColors[template.category] ?? categoryColors.Utility;
 

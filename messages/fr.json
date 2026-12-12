@@ -665,6 +665,16 @@
       "thanksUp": "Merci, noté.",
       "thanksDown": "Merci. Cela apparaît dans Analyses.",
       "failed": "Impossible d'enregistrer votre note."
+    },
+    "tagSuggestions": {
+      "add": "Ajouter l’étiquette {tag}",
+      "dismiss": "Ignorer {tag}",
+      "failed": "Impossible de mettre à jour la suggestion d’étiquette.",
+      "looking": "Recherche d’étiquettes…",
+      "nothingNew": "Aucune nouvelle suggestion d’étiquette.",
+      "suggestTags": "Suggérer des étiquettes",
+      "addedAutomatically": "Ajoutée automatiquement",
+      "noCredits": "Pas assez de crédits IA pour chercher des étiquettes."
     }
   },
   "Contacts": {
@@ -1439,6 +1449,7 @@
       "back": "Retour",
       "cancel": "Annuler",
       "chooseTemplate": {
+        "sendFrom": "Envoyer depuis",
         "title": "Choisir un modèle",
         "subtitle": "Sélectionnez un modèle de message approuvé pour votre diffusion.",
         "noTemplates": "Aucun modèle disponible.",
@@ -1808,6 +1819,8 @@
         "matchExact": "Exacte",
         "waitForReply": "Attendre une réponse avant de continuer",
         "waitForReplyHint": "Met en pause ici jusqu'à ce que le client touche un bouton ou réponde (jusqu'à 24 h). Les étapes suivantes, y compris un Si/Sinon sur le contenu du message, utilisent alors sa réponse.",
+        "sendFrom": "Envoyer depuis",
+        "sendFromConversation": "Même numéro que la conversation",
         "closeConversationHint": "Passe le statut de la conversation à « clôturée ». Aucune configuration nécessaire.",
         "segmentLabel": "Segment",
         "segmentPlaceholder": "Choisissez un segment…",
@@ -3446,6 +3459,27 @@
         "cursor": "Dans Cursor, ouvrez Paramètres, puis MCP, ajoutez un serveur et collez ceci. Cursor ouvre une fenêtre de connexion la première fois.",
         "claudeCode": "Dans votre terminal, ajoutez le serveur avec la commande ci-dessous, puis tapez /mcp dans Claude Code et choisissez OgaDesk pour vous connecter."
       }
+    },
+    "autoTag": {
+      "title": "Étiquetage automatique",
+      "description": "Des étiquettes adaptées à chaque client, choisies d’après ce qu’il écrit.",
+      "modes": {
+        "off": "Désactivé",
+        "suggest": "Suggérer",
+        "hybrid": "Hybride",
+        "auto": "Auto"
+      },
+      "modeHelp": {
+        "off": "Les étiquettes ne sont ajoutées que par vous.",
+        "suggest": "Nous suggérons des étiquettes dans la boîte de réception. Vous choisissez lesquelles ajouter.",
+        "hybrid": "Les étiquettes évidentes sont ajoutées automatiquement. Nous suggérons les autres.",
+        "auto": "Les étiquettes correspondantes sont ajoutées automatiquement."
+      },
+      "allowNew": "Nous laisser suggérer des étiquettes que vous n’avez pas encore. Vous les validez toujours.",
+      "free": "Utilise vos crédits IA.",
+      "adminOnly": "Seuls les administrateurs peuvent modifier ceci.",
+      "saved": "Enregistré",
+      "saveFailed": "Échec de l’enregistrement. Réessayez."
     }
   },
   "SignupPage": {
@@ -4755,6 +4789,7 @@
       "deleteFailed": "Échec de la suppression du modèle.",
       "authNotSupported": "Les modèles AUTHENTIFICATION ne sont pas encore pris en charge ici : créez-les dans Meta WhatsApp Manager et utilisez « Synchroniser depuis Meta ».",
       "metaSubmitFailed": "Échec de la soumission à Meta.",
+      "metaPermissionDenied": "Ce compte WhatsApp n'a pas autorisé OgaDesk à créer des modèles. Choisissez un autre numéro ou reconnectez celui-ci dans Paramètres > WhatsApp.",
       "rateLimit": "Limite de débit Meta atteinte (100 créations de modèles par heure). Réessayez plus tard.",
       "submittedSaveFailed": "Soumis à Meta, mais l'enregistrement local a échoué : {message}. Lancez « Synchroniser depuis Meta » pour récupérer.",
       "alreadyExists": "Un modèle nommé {name} ({language}) existe déjà dans ce compte. Modifiez ou soumettez de nouveau ce modèle plutôt que d'en créer un nouveau.",
@@ -5735,6 +5770,7 @@
         "action": "Connecter un numéro"
       },
       "template": {
+        "pickNumber": "Envoyer depuis",
         "title": "Modèle d'authentification",
         "description": "WhatsApp doit l'approuver avant l'envoi des codes. Cela prend généralement quelques minutes.",
         "missing": "Pas encore créé",

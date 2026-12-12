@@ -665,6 +665,16 @@
       "thanksUp": "감사합니다. 기록했습니다.",
       "thanksDown": "감사합니다. 인사이트에 표시됩니다.",
       "failed": "평가를 저장하지 못했습니다."
+    },
+    "tagSuggestions": {
+      "add": "{tag} 태그 추가",
+      "dismiss": "{tag} 제안 닫기",
+      "failed": "태그 제안을 업데이트하지 못했습니다.",
+      "looking": "태그를 찾는 중…",
+      "nothingNew": "새로운 태그 제안이 없습니다.",
+      "suggestTags": "태그 제안받기",
+      "addedAutomatically": "자동으로 추가됨",
+      "noCredits": "태그를 찾기에 AI 크레딧이 부족합니다."
     }
   },
   "Contacts": {
@@ -1439,6 +1449,7 @@
       "back": "뒤로",
       "cancel": "취소",
       "chooseTemplate": {
+        "sendFrom": "발신 번호",
         "title": "템플릿 선택",
         "subtitle": "브로드캐스트에 사용할 승인된 메시지 템플릿을 선택하세요.",
         "noTemplates": "사용 가능한 템플릿이 없습니다.",
@@ -1808,6 +1819,8 @@
         "matchExact": "정확히 일치",
         "waitForReply": "계속하기 전에 답장 기다리기",
         "waitForReplyHint": "고객이 버튼을 누르거나 답장할 때까지 여기서 멈춥니다(최대 24시간). 이후 단계(메시지 내용 조건 포함)는 그 답장을 사용합니다.",
+        "sendFrom": "발신 번호",
+        "sendFromConversation": "대화와 같은 번호",
         "closeConversationHint": "대화 상태를 \"닫힘\"으로 설정합니다. 추가 설정이 필요 없습니다.",
         "segmentLabel": "세그먼트",
         "segmentPlaceholder": "세그먼트 선택…",
@@ -3446,6 +3459,27 @@
         "cursor": "Cursor에서 설정, MCP를 열고 새 서버를 추가한 뒤 아래 내용을 붙여넣으세요. 처음에는 로그인 창이 열립니다.",
         "claudeCode": "터미널에서 아래 명령으로 서버를 추가한 뒤 Claude Code에서 /mcp를 입력하고 OgaDesk를 선택해 로그인하세요."
       }
+    },
+    "autoTag": {
+      "title": "자동 태그",
+      "description": "고객이 쓴 내용을 바탕으로 알맞은 태그를 골라 줍니다.",
+      "modes": {
+        "off": "끔",
+        "suggest": "제안",
+        "hybrid": "혼합",
+        "auto": "자동"
+      },
+      "modeHelp": {
+        "off": "태그는 직접 추가한 것만 붙습니다.",
+        "suggest": "받은 메시지함에 태그를 제안합니다. 추가할 태그는 직접 고르세요.",
+        "hybrid": "확실한 태그는 자동으로 추가하고, 나머지는 제안합니다.",
+        "auto": "맞는 태그를 자동으로 추가합니다."
+      },
+      "allowNew": "아직 없는 태그도 제안하도록 허용합니다. 추가 전에 항상 직접 승인합니다.",
+      "free": "AI 크레딧을 사용합니다.",
+      "adminOnly": "관리자만 변경할 수 있습니다.",
+      "saved": "저장됨",
+      "saveFailed": "저장하지 못했습니다. 다시 시도하세요."
     }
   },
   "SignupPage": {
@@ -4781,6 +4815,7 @@
       "deleteFailed": "템플릿을 삭제하지 못했습니다.",
       "authNotSupported": "AUTHENTICATION 템플릿은 아직 여기서 지원되지 않습니다, Meta WhatsApp 관리자에서 만든 후 \"Meta에서 동기화\"를 사용하세요.",
       "metaSubmitFailed": "Meta에 제출하지 못했습니다.",
+      "metaPermissionDenied": "이 WhatsApp 계정이 OgaDesk에 템플릿 생성 권한을 주지 않았습니다. 다른 번호를 선택하거나 설정 > WhatsApp에서 이 번호를 다시 연결하세요.",
       "rateLimit": "Meta 요청 한도에 도달했습니다(시간당 템플릿 생성 100개). 나중에 다시 시도하세요.",
       "submittedSaveFailed": "Meta에 제출되었지만 로컬에 저장하지 못했습니다: {message}. 복구하려면 \"Meta에서 동기화\"를 실행하세요.",
       "alreadyExists": "이 계정에 {name} ({language}) 템플릿이 이미 있습니다. 새로 만들지 말고 기존 템플릿을 수정하거나 다시 제출하세요.",
@@ -5735,6 +5770,7 @@
         "action": "번호 연결"
       },
       "template": {
+        "pickNumber": "발신 번호",
         "title": "인증 템플릿",
         "description": "코드를 보내려면 WhatsApp의 승인이 필요합니다. 보통 몇 분 걸립니다.",
         "missing": "아직 만들지 않음",

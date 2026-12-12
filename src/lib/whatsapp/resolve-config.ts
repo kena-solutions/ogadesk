@@ -125,3 +125,31 @@ export async function resolveWhatsAppCredentialsAsync(config: WhatsAppConfigRow)
   const token = config.mode === 'shared' ? await metaValue('META_SYSTEM_USER_ACCESS_TOKEN') : undefined
   return resolveWhatsAppCredentials(config, token)
 }
+
+/**
+ * The number an outgoing message leaves from, plus its Graph credentials. Order:
+ *   1. `configId` when the caller chose one (a broadcast, an automation step with "Send from" set),
+ *   2. the number the conversation is on (a reply goes out from the number the customer wrote to),
+ *   3. the account's only number.
+ * With several numbers and none of 1 or 2 this throws AmbiguousConnectionError, like resolveWhatsAppConfig.
+ */
+export async function resolveSendCredentials(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  db: SupabaseClient<any>,
+  accountId: string,
+  opts: { configId?: string | null; conversationId?: string | null } = {}
+): Promise<{ config: WhatsAppConfigRow; accessToken: string; phoneNumberId: string }> {
+  let configId = opts.configId ?? null;
+  if (!configId && opts.conversationId) {
+    const { data } = await db
+      .from('conversations')
+      .select('whatsapp_config_id')
+      .eq('id', opts.conversationId)
+      .eq('account_id', accountId)
+      .maybeSingle();
+    configId = (data as { whatsapp_config_id?: string | null } | null)?.whatsapp_config_id ?? null;
+  }
+  const config = await resolveWhatsAppConfig(db, accountId, configId);
+  const creds = await resolveWhatsAppCredentialsAsync(config);
+  return { config, accessToken: creds.accessToken, phoneNumberId: creds.phoneNumberId };
+}

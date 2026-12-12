@@ -5,6 +5,10 @@ const state = vi.hoisted(() => ({
   insertedMessage: null as Record<string, unknown> | null,
 }))
 
+vi.mock('@/lib/whatsapp/resolve-config', () => ({
+  AmbiguousConnectionError: class AmbiguousConnectionError extends Error {},
+  resolveSendCredentials: async () => ({ config: { id: 'cfg-1', phone_number_id: 'pn-1' }, accessToken: 'token', phoneNumberId: 'pn-1' }),
+}));
 vi.mock('@/lib/whatsapp/encryption', () => ({
   decrypt: (v: string) => v,
 }))

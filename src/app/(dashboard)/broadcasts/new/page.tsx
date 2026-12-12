@@ -37,6 +37,7 @@ export default function NewBroadcastPage() {
   >({});
   const [headerMediaUrl, setHeaderMediaUrl] = useState('');
   const [name, setName] = useState('');
+  const [whatsappConfigId, setWhatsappConfigId] = useState<string | null>(null);
 
   // "Send template" from the Contacts bulk bar hands over the selected ids.
   useEffect(() => {
@@ -64,6 +65,7 @@ export default function NewBroadcastPage() {
         audience,
         variables,
         headerMediaUrl,
+        whatsappConfigId,
       });
       if (blockedSkipped) toast.info(t('toastBlockedSkipped', { count: blockedSkipped }));
       if (unreachableSkipped) toast.info(t('toastUnreachableSkipped', { count: unreachableSkipped }));
@@ -114,6 +116,7 @@ export default function NewBroadcastPage() {
       template_name: template.name,
       template_language: template.language ?? 'en_US',
       template_variables: variables,
+      whatsapp_config_id: whatsappConfigId,
       audience_filter: serializeAudience(audience),
       status: 'draft',
       total_recipients: 0,
@@ -195,6 +198,8 @@ export default function NewBroadcastPage() {
             <Step1ChooseTemplate
               selectedTemplate={template}
               onSelect={setTemplate}
+              whatsappConfigId={whatsappConfigId}
+              onConfigChange={setWhatsappConfigId}
               onNext={() => setCurrentStep(1)}
               onBack={() => router.push('/broadcasts')}
             />

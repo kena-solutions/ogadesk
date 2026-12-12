@@ -1052,6 +1052,7 @@
         "action": "Hubungkan nomor"
       },
       "template": {
+        "pickNumber": "Kirim dari",
         "title": "Templat autentikasi",
         "description": "WhatsApp harus menyetujuinya sebelum kode dapat dikirim. Biasanya butuh beberapa menit.",
         "missing": "Belum dibuat",
@@ -1779,6 +1780,16 @@
       "thanksUp": "Terima kasih, dicatat.",
       "thanksDown": "Terima kasih. Muncul di Wawasan.",
       "failed": "Gagal menyimpan penilaian."
+    },
+    "tagSuggestions": {
+      "add": "Tambah tag {tag}",
+      "dismiss": "Abaikan {tag}",
+      "failed": "Tidak dapat memperbarui saran tag.",
+      "looking": "Mencari tag…",
+      "nothingNew": "Tidak ada saran tag baru.",
+      "suggestTags": "Sarankan tag",
+      "addedAutomatically": "Ditambahkan otomatis",
+      "noCredits": "Kredit AI tidak cukup untuk mencari tag."
     }
   },
   "Pipelines": {
@@ -2553,6 +2564,7 @@
       "back": "Kembali",
       "cancel": "Batal",
       "chooseTemplate": {
+        "sendFrom": "Kirim dari",
         "title": "Pilih templat",
         "subtitle": "Pilih templat pesan yang disetujui untuk siaran Anda.",
         "noTemplates": "Tidak ada templat.",
@@ -2919,6 +2931,8 @@
         "matchExact": "Persis",
         "waitForReply": "Tunggu balasan sebelum melanjutkan",
         "waitForReplyHint": "Berhenti di sini sampai pelanggan mengetuk tombol atau membalas (hingga 24 jam). Langkah berikutnya, termasuk Jika/Lainnya pada isi pesan, lalu memakai balasan mereka.",
+        "sendFrom": "Kirim dari",
+        "sendFromConversation": "Nomor yang sama dengan percakapan",
         "closeConversationHint": "Mengubah status percakapan menjadi \"ditutup\". Tidak perlu pengaturan.",
         "segmentLabel": "Segmen",
         "segmentPlaceholder": "Pilih segmen…",
@@ -5110,6 +5124,27 @@
         "cursor": "Di Cursor, buka Pengaturan, lalu MCP, tambahkan server baru dan tempel ini. Cursor membuka jendela masuk saat pertama kali.",
         "claudeCode": "Di terminal, tambahkan server dengan perintah di bawah, lalu ketik /mcp di Claude Code dan pilih OgaDesk untuk masuk."
       }
+    },
+    "autoTag": {
+      "title": "Tag otomatis",
+      "description": "Tag yang cocok untuk pelanggan, dipilih dari apa yang mereka tulis.",
+      "modes": {
+        "off": "Mati",
+        "suggest": "Sarankan",
+        "hybrid": "Hibrida",
+        "auto": "Otomatis"
+      },
+      "modeHelp": {
+        "off": "Tag hanya ditambahkan oleh Anda.",
+        "suggest": "Kami menyarankan tag di kotak masuk. Anda yang memilih mana yang ditambahkan.",
+        "hybrid": "Tag yang jelas ditambahkan otomatis. Sisanya kami sarankan.",
+        "auto": "Tag yang cocok ditambahkan otomatis."
+      },
+      "allowNew": "Izinkan kami menyarankan tag yang belum Anda miliki. Anda selalu menyetujuinya.",
+      "free": "Memakai kredit AI Anda.",
+      "adminOnly": "Hanya admin yang dapat mengubah ini.",
+      "saved": "Tersimpan",
+      "saveFailed": "Gagal menyimpan. Coba lagi."
     }
   },
   "Validation": {
@@ -6682,6 +6717,7 @@
       "deleteFailed": "Gagal menghapus templat.",
       "authNotSupported": "Templat AUTHENTICATION belum didukung di sini, buat di Meta WhatsApp Manager lalu gunakan \"Sinkronkan dari Meta\".",
       "metaSubmitFailed": "Gagal mengirim ke Meta.",
+      "metaPermissionDenied": "Akun WhatsApp ini belum memberi izin kepada OgaDesk untuk membuat templat. Pilih nomor lain, atau hubungkan ulang nomor ini di Pengaturan > WhatsApp.",
       "rateLimit": "Batas Meta tercapai (100 pembuatan templat per jam). Coba lagi nanti.",
       "submittedSaveFailed": "Dikirim ke Meta tetapi gagal disimpan secara lokal: {message}. Jalankan \"Sinkronkan dari Meta\" untuk memulihkan.",
       "alreadyExists": "Templat bernama {name} ({language}) sudah ada di akun ini. Ubah atau kirim ulang templat itu alih-alih membuat yang baru.",
