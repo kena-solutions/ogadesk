@@ -381,21 +381,27 @@ export function MessageThread({
 
   // Session timer (channels with a reply window only)
   const sessionInfo = useMemo(() => {
-    if (windowHours === null) return { expired: false, remaining: "" };
-    if (!messages.length) return { expired: false, remaining: "" };
+    if (windowHours === null) return { expired: false, remaining: "", short: "" };
+    if (!messages.length) return { expired: false, remaining: "", short: "" };
 
     // Find last customer message
     const lastCustomerMsg = [...messages]
       .reverse()
       .find((m) => m.sender_type === "customer");
 
-    if (!lastCustomerMsg) return { expired: true, remaining: tTimer("noCustomerMessages") };
+    if (!lastCustomerMsg) {
+      const text = tTimer("noCustomerMessages");
+      return { expired: true, remaining: text, short: text };
+    }
 
     const hoursSince = differenceInHours(new Date(), new Date(lastCustomerMsg.created_at));
     const expired = hoursSince >= windowHours;
 
     if (expired) {
-      return { expired: true, remaining: tTimer("expired") };
+      {
+      const text = tTimer("expired");
+      return { expired: true, remaining: text, short: text };
+    }
     }
 
     const hoursLeft = windowHours - hoursSince;
@@ -404,7 +410,10 @@ export function MessageThread({
         ? tTimer("xhRemaining", { hours: Math.floor(hoursLeft) })
         : tTimer("xmRemaining", { minutes: Math.floor(hoursLeft * 60) });
 
-    return { expired, remaining };
+    // Compact "24h" / "45m" for narrower layouts; the full text stays in the tooltip and on wide screens.
+    const short = hoursLeft >= 1 ? `${Math.floor(hoursLeft)}h` : `${Math.floor(hoursLeft * 60)}m`;
+
+    return { expired, remaining, short };
   }, [messages, tTimer, windowHours]);
 
   // Store latest callback in a ref so fetchMessages doesn't need to
@@ -1147,13 +1156,15 @@ export function MessageThread({
           {windowHours !== null && (
           <Badge
             variant="outline"
+            title={sessionInfo.remaining}
             className={cn(
-              "ml-1 hidden gap-1 border-border text-[10px] sm:inline-flex sm:ml-2",
+              "ml-1 hidden shrink-0 gap-1 whitespace-nowrap border-border text-[10px] sm:inline-flex sm:ml-2",
               sessionInfo.expired ? "text-red-400" : "text-primary"
             )}
           >
             <Clock className="h-3 w-3" />
-            {sessionInfo.remaining}
+            <span className="2xl:hidden">{sessionInfo.short}</span>
+            <span className="hidden 2xl:inline">{sessionInfo.remaining}</span>
           </Badge>
           )}
         </div>
