@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense } from "react";
 import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
@@ -55,6 +56,35 @@ const ROLE_CHIP: Record<
       "border-border bg-card text-muted-foreground",
   },
 };
+
+// Pipelines has two flavours; they show as sub-links while on the page.
+function PipelinesSubmenu() {
+  const t = useTranslations("Pipelines.page");
+  const kind = useSearchParams().get("kind") === "support" ? "support" : "sales";
+  const links = [
+    { href: "/pipelines", key: "sales", label: t("kindSales") },
+    { href: "/pipelines?kind=support", key: "support", label: t("kindSupport") },
+  ];
+  return (
+    <ul className="ml-5 mt-1 flex flex-col gap-1 border-l border-border pl-2">
+      {links.map((l) => (
+        <li key={l.key}>
+          <Link
+            href={l.href}
+            className={cn(
+              "block rounded-lg px-3 py-1.5 text-sm transition-colors",
+              kind === l.key
+                ? "bg-primary/10 font-medium text-primary"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            {l.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 interface SidebarProps {
   /** Controlled on mobile by the Header's hamburger button. Ignored on lg+. */
@@ -182,6 +212,11 @@ export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps
                       </span>
                     )}
                   </Link>
+                  {item.href === "/pipelines" && isActive && (
+                    <Suspense fallback={null}>
+                      <PipelinesSubmenu />
+                    </Suspense>
+                  )}
                 </li>
               );
             })}

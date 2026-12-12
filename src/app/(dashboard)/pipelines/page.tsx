@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { GitBranch, Plus, ChevronDown, Settings, LifeBuoy, TrendingUp } from "lucide-react";
+import { GitBranch, Plus, ChevronDown, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { useCan } from "@/hooks/use-can";
 import { useAuth } from "@/hooks/use-auth";
@@ -378,7 +378,7 @@ function PipelinesPageInner() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
@@ -389,8 +389,8 @@ function PipelinesPageInner() {
             noTruncate
             className="w-auto"
             options={[
-              { value: "sales", label: t("kindSales"), icon: <TrendingUp className="size-3.5" /> },
-              { value: "support", label: t("kindSupport"), icon: <LifeBuoy className="size-3.5" /> },
+              { value: "sales", label: t("kindSales") },
+              { value: "support", label: t("kindSupport") },
             ]}
           />
           {/* Pipeline selector dropdown */}
@@ -512,8 +512,8 @@ function PipelinesPageInner() {
               onChange={setNewPipelineKind}
               aria-label={t("kindLabel")}
               options={[
-                { value: "sales", label: t("kindSales"), icon: <TrendingUp className="size-3.5" /> },
-                { value: "support", label: t("kindSupport"), icon: <LifeBuoy className="size-3.5" /> },
+                { value: "sales", label: t("kindSales") },
+                { value: "support", label: t("kindSupport") },
               ]}
             />
             <Label className="pt-2 text-muted-foreground">{t("pipelineName")}</Label>
