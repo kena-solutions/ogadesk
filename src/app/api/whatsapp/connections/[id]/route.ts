@@ -279,6 +279,31 @@ export async function DELETE(
       );
     }
 
+    // Removing a number detaches its templates (whatsapp_config_id -> NULL). A detached template may not share a
+    // name + language with another detached one, so a copy that would clash is dropped first: it is only this
+    // number's local copy, and "Sync from Meta" brings back anything still on WhatsApp.
+    try {
+      const { data: own } = await supabase
+        .from('message_templates')
+        .select('id, name, language')
+        .eq('account_id', accountId)
+        .eq('whatsapp_config_id', id);
+      if (own && own.length > 0) {
+        const { data: detached } = await supabase
+          .from('message_templates')
+          .select('name, language')
+          .eq('account_id', accountId)
+          .is('whatsapp_config_id', null);
+        const taken = new Set((detached ?? []).map((r) => `${r.name}\u0000${r.language}`));
+        const clashing = own.filter((r) => taken.has(`${r.name}\u0000${r.language}`)).map((r) => r.id as string);
+        if (clashing.length > 0) {
+          await supabase.from('message_templates').delete().eq('account_id', accountId).in('id', clashing);
+        }
+      }
+    } catch (err) {
+      console.warn('[whatsapp/connections] template cleanup before delete failed:', err instanceof Error ? err.message : err);
+    }
+
     const { error, count } = await supabase
       .from('whatsapp_config')
       .delete({ count: 'exact' })
@@ -286,7 +311,7 @@ export async function DELETE(
       .eq('account_id', accountId);
 
     if (error) {
-      console.error('Error deleting whatsapp_config:', error);
+      console.error('Error deleting whatsapp_config:', error.code, error.message, error.details);
       return NextResponse.json(
         { error: t('whatsappConfig.deleteFailed') },
         { status: 500 }
