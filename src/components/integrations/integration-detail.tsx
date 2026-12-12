@@ -272,7 +272,8 @@ export function IntegrationDetail({ id }: { id: string }) {
                 <CredentialsPanel id={item.id} status={data.keys[item.id]} onChange={() => void load()} />
               </Panel>
             ) : null}
-            {guideKeys.length > 0 ? (
+            {/* The setup guide is for getting connected; once connected it is just noise. */}
+            {guideKeys.length > 0 && state !== 'connected' ? (
               <Panel title={t('guide.title')}>
                 <ol className="text-muted-foreground space-y-3 text-sm">
                   {guideKeys.map((n, idx) => (
