@@ -1,11 +1,11 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { formSettingsSchema, type FormField, type FormSettings } from '@/lib/forms/types';
 import { Volume2 } from 'lucide-react';
@@ -20,7 +20,7 @@ import { FaqEditor } from './faq-editor';
 const selectCls = 'h-9 w-full rounded-lg border border-border bg-muted px-2 text-sm text-foreground disabled:opacity-60';
 const DAYS = [1, 2, 3, 4, 5, 6, 0];
 
-/** The Support button editor: five controls, plus one "More options" disclosure. */
+/** The Support button editor, grouped into tabs: Setup, Chat (live chat only), Look, Alerts, Show. */
 export function SupportEditor({
   fields,
   settings,
@@ -39,8 +39,7 @@ export function SupportEditor({
   onPlaySound?: () => void;
 }) {
   const t = useTranslations('Forms.support');
-  const td = useTranslations('Forms.edit');
-  const [more, setMore] = useState(false);
+  const [tab, setTab] = useState('setup');
   // Defaults come from the schema so the editor and the saved form agree.
   const w = settings.widget ?? formSettingsSchema.shape.widget.unwrap().parse({});
   const patchW = (p: Record<string, unknown>) => dispatch({ type: 'settings', patch: { widget: p } });
@@ -74,8 +73,22 @@ export function SupportEditor({
     if (!on && phone) dispatch({ type: 'remove', id: phone.id });
   };
 
+  // The Chat tab only exists in live chat mode; fall back if the mode changes underneath it.
+  const activeTab = tab === 'chat' && !liveChat ? 'setup' : tab;
+  const trigger = 'data-active:bg-muted data-active:text-primary text-muted-foreground';
+  const panel = 'space-y-4 pt-4';
+
   return (
-    <div className="space-y-4">
+    <Tabs value={activeTab} onValueChange={setTab}>
+      <TabsList className="bg-muted/50 border-border border-b">
+        <TabsTrigger value="setup" className={trigger}>{t('tabs.setup')}</TabsTrigger>
+        {liveChat && <TabsTrigger value="chat" className={trigger}>{t('tabs.chat')}</TabsTrigger>}
+        <TabsTrigger value="look" className={trigger}>{t('tabs.look')}</TabsTrigger>
+        <TabsTrigger value="alerts" className={trigger}>{t('tabs.alerts')}</TabsTrigger>
+        <TabsTrigger value="show" className={trigger}>{t('tabs.show')}</TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="setup" className={panel}>
       <div className="space-y-1.5">
         <Label className="text-xs text-muted-foreground">{t('mode')}</Label>
         <select className={selectCls} disabled={!canEdit} value={w.mode} onChange={(e) => setMode(e.target.value as 'whatsapp' | 'live_chat')}>
@@ -85,6 +98,35 @@ export function SupportEditor({
         <p className="text-xs text-muted-foreground">{liveChat ? t('modeLiveChatHint') : t('modeWhatsappHint')}</p>
       </div>
       {liveChat ? (
+        <label className="flex items-center justify-between gap-2 text-sm">
+          {t('askPhone')}
+          <Switch disabled={!canEdit} checked={has('phone')} onCheckedChange={togglePhone} />
+        </label>
+      ) : null}
+      <label className="flex items-center justify-between gap-2 text-sm">
+        {t('askName')}
+        <Switch disabled={!canEdit} checked={has('name')} onCheckedChange={(on) => toggle('name', on)} />
+      </label>
+      <label className="flex items-center justify-between gap-2 text-sm">
+        {t('askEmail')}
+        <Switch disabled={!canEdit} checked={has('email')} onCheckedChange={(on) => toggle('email', on)} />
+      </label>
+      {liveChat ? (
+        <label className="flex items-center justify-between gap-2 text-sm">
+          {t('allowSkip')}
+          <Switch disabled={!canEdit} checked={chat.allowSkip === true} onCheckedChange={(on) => patchChat({ allowSkip: on })} />
+        </label>
+      ) : null}
+      {liveChat ? null : (
+        <label className="flex items-center justify-between gap-2 text-sm">
+          {t('askMessage')}
+          <Switch disabled={!canEdit} checked={has('message')} onCheckedChange={(on) => toggle('message', on)} />
+        </label>
+      )}
+      </TabsContent>
+
+      {liveChat && (
+        <TabsContent value="chat" className={panel}>
         <div className="space-y-3 rounded-lg border border-border p-3">
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground">{t('chatGreeting')}</Label>
@@ -113,34 +155,12 @@ export function SupportEditor({
             onChange={(ticket) => patchChat({ ticket })}
           />
         </div>
-      ) : null}
-      {liveChat ? (
-        <label className="flex items-center justify-between gap-2 text-sm">
-          {t('askPhone')}
-          <Switch disabled={!canEdit} checked={has('phone')} onCheckedChange={togglePhone} />
-        </label>
-      ) : null}
-      <label className="flex items-center justify-between gap-2 text-sm">
-        {t('askName')}
-        <Switch disabled={!canEdit} checked={has('name')} onCheckedChange={(on) => toggle('name', on)} />
-      </label>
-      <label className="flex items-center justify-between gap-2 text-sm">
-        {t('askEmail')}
-        <Switch disabled={!canEdit} checked={has('email')} onCheckedChange={(on) => toggle('email', on)} />
-      </label>
-      {liveChat ? (
-        <label className="flex items-center justify-between gap-2 text-sm">
-          {t('allowSkip')}
-          <Switch disabled={!canEdit} checked={chat.allowSkip === true} onCheckedChange={(on) => patchChat({ allowSkip: on })} />
-        </label>
-      ) : null}
+
       {liveChat ? <FaqEditor chat={chat} canEdit={canEdit} onChange={patchChat} /> : null}
-      {liveChat ? null : (
-        <label className="flex items-center justify-between gap-2 text-sm">
-          {t('askMessage')}
-          <Switch disabled={!canEdit} checked={has('message')} onCheckedChange={(on) => toggle('message', on)} />
-        </label>
+        </TabsContent>
       )}
+
+      <TabsContent value="look" className={panel}>
       <div className="space-y-1.5">
         <Label className="text-xs text-muted-foreground">{t('label')}</Label>
         <Input disabled={!canEdit} value={w.label ?? ''} onChange={(e) => patchW({ label: e.target.value })} />
@@ -173,7 +193,19 @@ export function SupportEditor({
         <Label className="text-xs text-muted-foreground">{t('greeting')}</Label>
         <Input disabled={!canEdit} value={w.greeting ?? ''} onChange={(e) => patchW({ greeting: e.target.value })} />
       </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">{t('offsetX')}</Label>
+                <Input type="number" min={0} max={400} disabled={!canEdit} value={w.offsetX} onChange={(e) => patchW({ offsetX: clamp(e.target.value) })} />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">{t('offsetY')}</Label>
+                <Input type="number" min={0} max={400} disabled={!canEdit} value={w.offsetY} onChange={(e) => patchW({ offsetY: clamp(e.target.value) })} />
+              </div>
+            </div>
+      </TabsContent>
 
+      <TabsContent value="alerts" className={panel}>
       <div className="space-y-3 rounded-lg border border-border p-3">
         <div className="text-sm font-medium">{t('attention')}</div>
         <div className="grid grid-cols-2 gap-3">
@@ -222,24 +254,9 @@ export function SupportEditor({
         ) : null}
         <p className="text-xs text-muted-foreground">{t('soundNote')}</p>
       </div>
+      </TabsContent>
 
-      <div className="rounded-lg border border-border">
-        <button type="button" onClick={() => setMore(!more)} className="flex w-full items-center justify-between px-3 py-2.5 text-sm font-medium" aria-expanded={more}>
-          {td('moreOptions')}
-          <ChevronDown className={cn('size-4 transition-transform', more && 'rotate-180')} />
-        </button>
-        {more && (
-          <div className="space-y-4 border-t border-border p-3">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground">{t('offsetX')}</Label>
-                <Input type="number" min={0} max={400} disabled={!canEdit} value={w.offsetX} onChange={(e) => patchW({ offsetX: clamp(e.target.value) })} />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs text-muted-foreground">{t('offsetY')}</Label>
-                <Input type="number" min={0} max={400} disabled={!canEdit} value={w.offsetY} onChange={(e) => patchW({ offsetY: clamp(e.target.value) })} />
-              </div>
-            </div>
+      <TabsContent value="show" className={panel}>
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{t('devices')}</Label>
               <select className={selectCls} disabled={!canEdit} value={w.devices} onChange={(e) => patchW({ devices: e.target.value })}>
@@ -288,10 +305,8 @@ export function SupportEditor({
                 </div>
               )}
             </div>
-          </div>
-        )}
-      </div>
-    </div>
+      </TabsContent>
+    </Tabs>
   );
 }
 
@@ -371,3 +386,4 @@ function ChatTicketSettings({
     </div>
   );
 }
+

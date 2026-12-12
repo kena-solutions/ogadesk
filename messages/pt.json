@@ -5350,7 +5350,15 @@
       "chatWithOther": "Digitar um número manualmente",
       "chatWithManualHint": "Digite o número para conversar. Os visitantes enviarão mensagem para ele.",
       "chatNumberPlaceholder": "Número de telefone",
-      "chatNumberInvalid": "Digite um número válido."
+      "chatNumberInvalid": "Digite um número válido.",
+      "tabs": {
+        "submit": "Envio",
+        "qualify": "Qualificar",
+        "design": "Design",
+        "limits": "Limites",
+        "share": "Partilha"
+      },
+      "qualifyPointsHint": "Defina os pontos de cada opção nos campos do formulário."
     },
     "support": {
       "askName": "Pedir o nome",
@@ -5439,7 +5447,14 @@
       "chatTicketCreatePipeline": "Criar um",
       "chatTicketPipeline": "Pipeline de suporte",
       "chatTicketStage": "Etapa inicial",
-      "chatTicketHint": "Um visitante que retorna recebe um novo ticket apenas quando o anterior estiver concluído. Resolver o ticket fecha a conversa, e fechar a conversa resolve o ticket."
+      "chatTicketHint": "Um visitante que retorna recebe um novo ticket apenas quando o anterior estiver concluído. Resolver o ticket fecha a conversa, e fechar a conversa resolve o ticket.",
+      "tabs": {
+        "setup": "Config.",
+        "chat": "Chat",
+        "look": "Aspeto",
+        "alerts": "Alertas",
+        "show": "Exibir"
+      }
     },
     "share": {
       "title": "Compartilhar",
@@ -6394,8 +6409,6 @@
     "title": "Escolha uma imagem",
     "description": "Envie uma nova imagem ou escolha uma que você já enviou.",
     "descriptionUploadOnly": "Envie uma imagem do seu computador.",
-    "tabUpload": "Enviar",
-    "tabLibrary": "Biblioteca",
     "dropAria": "Enviar uma imagem. Solte um arquivo aqui ou pressione Enter para procurar.",
     "dropHere": "Solte uma imagem aqui ou clique para procurar",
     "dropHint": "{types}, até {max} MB",
@@ -6406,7 +6419,6 @@
     "libraryFailed": "Não foi possível carregar suas imagens",
     "libraryEmpty": "Você ainda não enviou nenhuma imagem.",
     "inUse": "Em uso",
-    "select": "Usar a imagem selecionada",
     "cancel": "Cancelar",
     "delete": "Excluir",
     "deleteAria": "Excluir {name}",

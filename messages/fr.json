@@ -5350,7 +5350,15 @@
       "chatWithOther": "Saisir un numéro manuellement",
       "chatWithManualHint": "Saisissez le numéro avec lequel discuter. Les visiteurs lui écriront.",
       "chatNumberPlaceholder": "Numéro de téléphone",
-      "chatNumberInvalid": "Saisissez un numéro valide."
+      "chatNumberInvalid": "Saisissez un numéro valide.",
+      "tabs": {
+        "submit": "Envoi",
+        "qualify": "Qualifier",
+        "design": "Design",
+        "limits": "Limites",
+        "share": "Partage"
+      },
+      "qualifyPointsHint": "Définissez les points de chaque choix dans les champs du formulaire."
     },
     "support": {
       "askName": "Demander leur nom",
@@ -5439,7 +5447,14 @@
       "chatTicketCreatePipeline": "En créer un",
       "chatTicketPipeline": "Pipeline de support",
       "chatTicketStage": "Étape de départ",
-      "chatTicketHint": "Un visiteur qui revient n'obtient un nouveau ticket que lorsque le précédent est terminé. Résoudre le ticket ferme la conversation, et fermer la conversation résout le ticket."
+      "chatTicketHint": "Un visiteur qui revient n'obtient un nouveau ticket que lorsque le précédent est terminé. Résoudre le ticket ferme la conversation, et fermer la conversation résout le ticket.",
+      "tabs": {
+        "setup": "Config",
+        "chat": "Chat",
+        "look": "Style",
+        "alerts": "Alertes",
+        "show": "Affichage"
+      }
     },
     "share": {
       "title": "Partager",
@@ -6394,8 +6409,6 @@
     "title": "Choisir une image",
     "description": "Importez une nouvelle image ou choisissez-en une déjà importée.",
     "descriptionUploadOnly": "Importez une image depuis votre ordinateur.",
-    "tabUpload": "Importer",
-    "tabLibrary": "Bibliothèque",
     "dropAria": "Importer une image. Déposez un fichier ici ou appuyez sur Entrée pour parcourir.",
     "dropHere": "Déposez une image ici ou cliquez pour parcourir",
     "dropHint": "{types}, jusqu’à {max} Mo",
@@ -6406,7 +6419,6 @@
     "libraryFailed": "Impossible de charger vos images",
     "libraryEmpty": "Vous n’avez encore importé aucune image.",
     "inUse": "Utilisée",
-    "select": "Utiliser l’image sélectionnée",
     "cancel": "Annuler",
     "delete": "Supprimer",
     "deleteAria": "Supprimer {name}",

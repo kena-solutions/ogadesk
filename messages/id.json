@@ -5351,8 +5351,6 @@
     "title": "Pilih gambar",
     "description": "Unggah gambar baru atau pilih yang sudah diunggah.",
     "descriptionUploadOnly": "Unggah gambar dari komputer Anda.",
-    "tabUpload": "Unggah",
-    "tabLibrary": "Pustaka",
     "dropAria": "Unggah gambar. Lepas berkas di sini atau tekan Enter untuk menelusuri.",
     "dropHere": "Lepas gambar di sini, atau klik untuk menelusuri",
     "dropHint": "{types}, hingga {max} MB",
@@ -5363,7 +5361,6 @@
     "libraryFailed": "Tidak dapat memuat gambar Anda",
     "libraryEmpty": "Anda belum mengunggah gambar.",
     "inUse": "Dipakai",
-    "select": "Gunakan gambar terpilih",
     "cancel": "Batal",
     "delete": "Hapus",
     "deleteAria": "Hapus {name}",
@@ -6057,7 +6054,15 @@
       "chatWithOther": "Masukkan nomor secara manual",
       "chatWithManualHint": "Ketik nomor untuk obrolan. Pengunjung akan mengirim pesan ke nomor ini.",
       "chatNumberPlaceholder": "Nomor telepon",
-      "chatNumberInvalid": "Masukkan nomor yang valid."
+      "chatNumberInvalid": "Masukkan nomor yang valid.",
+      "tabs": {
+        "submit": "Kirim",
+        "qualify": "Kualifikasi",
+        "design": "Desain",
+        "limits": "Batas",
+        "share": "Bagikan"
+      },
+      "qualifyPointsHint": "Atur poin tiap pilihan di kolom formulir."
     },
     "support": {
       "askName": "Tanyakan nama",
@@ -6146,7 +6151,14 @@
       "chatTicketCreatePipeline": "Buat sekarang",
       "chatTicketPipeline": "Pipeline dukungan",
       "chatTicketStage": "Tahap awal",
-      "chatTicketHint": "Pengunjung yang kembali hanya mendapat tiket baru jika tiket sebelumnya sudah selesai. Menyelesaikan tiket menutup chat, dan menutup chat menyelesaikan tiket."
+      "chatTicketHint": "Pengunjung yang kembali hanya mendapat tiket baru jika tiket sebelumnya sudah selesai. Menyelesaikan tiket menutup chat, dan menutup chat menyelesaikan tiket.",
+      "tabs": {
+        "setup": "Atur",
+        "chat": "Obrolan",
+        "look": "Tampilan",
+        "alerts": "Peringatan",
+        "show": "Tampil"
+      }
     },
     "share": {
       "title": "Bagikan",

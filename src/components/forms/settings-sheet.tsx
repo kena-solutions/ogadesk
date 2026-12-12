@@ -2,7 +2,7 @@
 
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { ImagePicker } from '@/components/media/image-picker';
-import { AlignCenter, AlignLeft, AlignRight, ChevronDown } from 'lucide-react';
+import { AlignCenter, AlignLeft, AlignRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -14,6 +14,7 @@ import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { UrlInput } from '@/components/ui/url-input';
 import { Label } from '@/components/ui/label';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { CountrySelect } from '@/components/country-select';
@@ -147,26 +148,39 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   );
 }
 
-/** One side sheet. Four things up front; everything else under "More options". */
+/** One side sheet, grouped into tabs: Submit, Qualify, Design, Limits, Share. */
 export function SettingsSheet({ open, onOpenChange, kind, formName = '', settings, data, canEdit, advanced, verifyAvailability = null, hasRequiredEmail = false, onVerifyTemplateCreated, liveChat = false, patch }: Props) {
   const t = useTranslations('Forms.settings');
-  const [more, setMore] = useState(false);
   const s = settings;
   const a = s.assignment;
   const toggleAgent = (id: string) => {
     const cur = a.agentIds ?? [];
     patch({ assignment: { agentIds: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] } });
   };
+  const lead = kind === 'lead';
+  const showLimits = !liveChat || lead;
+  const panel = 'min-h-0 flex-1 space-y-5 overflow-y-auto px-4 py-4 pb-8';
+  const trigger = 'data-active:bg-muted data-active:text-primary text-muted-foreground';
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+      <SheetContent side="right" className="flex w-full flex-col gap-0 sm:max-w-md">
         <SheetHeader>
           <SheetTitle>{t('title')}</SheetTitle>
           <SheetDescription>{liveChat ? t('subtitleLiveChat') : t('subtitle')}</SheetDescription>
         </SheetHeader>
 
-        <div className="space-y-5 px-4 pb-8">
+        <Tabs defaultValue="submit" className="flex min-h-0 flex-1 flex-col">
+          <TabsList className="bg-muted/50 border-border mx-4 mt-1 border-b">
+            <TabsTrigger value="submit" className={trigger}>{t('tabs.submit')}</TabsTrigger>
+            {lead && <TabsTrigger value="qualify" className={trigger}>{t('tabs.qualify')}</TabsTrigger>}
+            <TabsTrigger value="design" className={trigger}>{t('tabs.design')}</TabsTrigger>
+            {showLimits && <TabsTrigger value="limits" className={trigger}>{t('tabs.limits')}</TabsTrigger>}
+            {lead && <TabsTrigger value="share" className={trigger}>{t('tabs.share')}</TabsTrigger>}
+          </TabsList>
+
+          {/* Submit */}
+          <TabsContent value="submit" className={panel}>
           {!liveChat && (
             <>
           {/* 1. After submit */}
@@ -213,7 +227,6 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
 
             </>
           )}
-
           {/* 2. Tag */}
           <Row label={t('tag')} hint={t('tagHint')}>
             <Input
@@ -223,7 +236,6 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
               onChange={(e) => patch({ autoTag: e.target.value === '' ? null : e.target.value })}
             />
           </Row>
-
           {!liveChat && (
             <>
           {/* 3. Assign */}
@@ -284,8 +296,84 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
 
             </>
           )}
+          {!liveChat && (
+            <>
+                  <label className="flex items-center gap-2 text-sm">
+                    <Switch disabled={!canEdit} checked={s.rules.saveMessageAsNote !== false} onCheckedChange={(on) => patch({ rules: { saveMessageAsNote: on } })} />
+                    {t('messageAsNote')}
+                  </label>
+                  {data.connections.length > 1 && (
+                    <Row label={t('connection')} hint={t('connectionHint')}>
+                      <select className={selectCls} disabled={!canEdit} value={s.whatsappConfigId ?? ''} onChange={(e) => patch({ whatsappConfigId: e.target.value || undefined })}>
+                        <option value="">{t('connectionDefault')}</option>
+                        {data.connections.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    </Row>
+                  )}
+            </>
+          )}
+          {lead && (
+            <>
+                    <Row label={t('pipeline')} hint={t('pipelineHint')}>
+                      <select
+                        className={selectCls}
+                        disabled={!canEdit}
+                        value={s.pipeline ? `${s.pipeline.pipelineId}:${s.pipeline.stageId}` : ''}
+                        onChange={(e) => {
+                          const [pipelineId, stageId] = e.target.value.split(':');
+                          patch({ pipeline: e.target.value ? { pipelineId, stageId } : undefined });
+                        }}
+                      >
+                        <option value="">{t('pipelineNone')}</option>
+                        {data.pipelines.flatMap((p) =>
+                          p.stages.map((st) => (
+                            <option key={st.id} value={`${p.id}:${st.id}`}>
+                              {p.name} / {st.name}
+                            </option>
+                          )),
+                        )}
+                      </select>
+                    </Row>
+                    <Row label={t('welcome')} hint={t('welcomeHint')}>
+                      <select
+                        className={selectCls}
+                        disabled={!canEdit}
+                        value={s.welcomeTemplate ? `${s.welcomeTemplate.name}|${s.welcomeTemplate.language}` : ''}
+                        onChange={(e) => {
+                          const [name, language] = e.target.value.split('|');
+                          patch({ welcomeTemplate: e.target.value ? { name, language, params: s.welcomeTemplate?.params ?? [] } : undefined });
+                        }}
+                      >
+                        <option value="">{t('welcomeNone')}</option>
+                        {data.templates.map((tp) => (
+                          <option key={`${tp.name}|${tp.language}`} value={`${tp.name}|${tp.language}`}>
+                            {tp.name} ({tp.language})
+                          </option>
+                        ))}
+                      </select>
+                      {s.welcomeTemplate && (
+                        <Input
+                          className="mt-2"
+                          disabled={!canEdit}
+                          value={(s.welcomeTemplate.params ?? []).join(' | ')}
+                          placeholder={t('welcomeParams', { name: '{{name}}' })}
+                          onChange={(e) =>
+                            patch({ welcomeTemplate: { ...s.welcomeTemplate, params: e.target.value ? e.target.value.split('|').map((x) => x.trim()).slice(0, 10) : [] } })
+                          }
+                        />
+                      )}
+                    </Row>
+            </>
+          )}
+          </TabsContent>
 
-          {/* 4. Qualify */}
+          {/* Qualify */}
+          {lead && (
+            <TabsContent value="qualify" className={panel}>
           {kind === 'lead' && (
             <div className="space-y-2">
               <label className="flex items-center gap-2 text-sm font-medium">
@@ -319,15 +407,24 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
               )}
             </div>
           )}
+              <p className="text-xs text-muted-foreground">{t('qualifyPointsHint')}</p>
+                    <Row label={t('scoreField')} hint={t('scoreFieldHint')}>
+                      <select className={selectCls} disabled={!canEdit} value={s.scoreFieldId ?? ''} onChange={(e) => patch({ scoreFieldId: e.target.value || undefined })}>
+                        <option value="">{t('scoreFieldNone')}</option>
+                        {data.customFields
+                          .filter((f) => f.field_type === 'number')
+                          .map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.field_name}
+                            </option>
+                          ))}
+                      </select>
+                    </Row>
+            </TabsContent>
+          )}
 
-          {/* More options */}
-          <div className="rounded-lg border border-border">
-            <button type="button" onClick={() => setMore(!more)} className="flex w-full items-center justify-between px-3 py-2.5 text-sm font-medium" aria-expanded={more}>
-              {t('more')}
-              <ChevronDown className={cn('size-4 transition-transform', more && 'rotate-180')} />
-            </button>
-            {more && (
-              <div className="space-y-4 border-t border-border p-3">
+          {/* Design */}
+          <TabsContent value="design" className={panel}>
                 {!liveChat && (
                   <>
                 <Row label={t('formTitle')}>
@@ -468,8 +565,11 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                     ))}
                   </select>
                 </Row>
+          </TabsContent>
 
-                <div className="space-y-3 border-t border-border pt-3">
+          {/* Limits */}
+          {showLimits && (
+            <TabsContent value="limits" className={panel}>
                   {!liveChat && (
                     <>
                   <label className="flex items-center gap-2 text-sm">
@@ -505,12 +605,8 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                   )}
                   </div>
                   )}
-                  {!liveChat && (
-                    <>
-                  <label className="flex items-center gap-2 text-sm">
-                    <Switch disabled={!canEdit} checked={s.rules.saveMessageAsNote !== false} onCheckedChange={(on) => patch({ rules: { saveMessageAsNote: on } })} />
-                    {t('messageAsNote')}
-                  </label>
+              {!liveChat && (
+                <>
                   <label className="flex items-center gap-2 text-sm">
                     <Switch disabled={!canEdit} checked={!!s.rules.turnstile} onCheckedChange={(on) => patch({ rules: { turnstile: on } })} />
                     {t('turnstile')}
@@ -530,85 +626,14 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                   <Row label={t('retention')} hint={t('retentionHint')}>
                     <Input type="number" min={1} max={3650} disabled={!canEdit} value={s.rules.retentionDays ?? ''} placeholder={t('retentionForever')} onChange={(e) => patch({ rules: { retentionDays: e.target.value ? Math.min(3650, Math.max(1, Number(e.target.value))) : undefined } })} />
                   </Row>
-                  {data.connections.length > 1 && (
-                    <Row label={t('connection')} hint={t('connectionHint')}>
-                      <select className={selectCls} disabled={!canEdit} value={s.whatsappConfigId ?? ''} onChange={(e) => patch({ whatsappConfigId: e.target.value || undefined })}>
-                        <option value="">{t('connectionDefault')}</option>
-                        {data.connections.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
-                    </Row>
-                  )}
-                    </>
-                  )}
-                </div>
+                </>
+              )}
+            </TabsContent>
+          )}
 
-                {kind === 'lead' && (
-                  <div className="space-y-3 border-t border-border pt-3">
-                    <Row label={t('pipeline')} hint={t('pipelineHint')}>
-                      <select
-                        className={selectCls}
-                        disabled={!canEdit}
-                        value={s.pipeline ? `${s.pipeline.pipelineId}:${s.pipeline.stageId}` : ''}
-                        onChange={(e) => {
-                          const [pipelineId, stageId] = e.target.value.split(':');
-                          patch({ pipeline: e.target.value ? { pipelineId, stageId } : undefined });
-                        }}
-                      >
-                        <option value="">{t('pipelineNone')}</option>
-                        {data.pipelines.flatMap((p) =>
-                          p.stages.map((st) => (
-                            <option key={st.id} value={`${p.id}:${st.id}`}>
-                              {p.name} / {st.name}
-                            </option>
-                          )),
-                        )}
-                      </select>
-                    </Row>
-                    <Row label={t('scoreField')} hint={t('scoreFieldHint')}>
-                      <select className={selectCls} disabled={!canEdit} value={s.scoreFieldId ?? ''} onChange={(e) => patch({ scoreFieldId: e.target.value || undefined })}>
-                        <option value="">{t('scoreFieldNone')}</option>
-                        {data.customFields
-                          .filter((f) => f.field_type === 'number')
-                          .map((f) => (
-                            <option key={f.id} value={f.id}>
-                              {f.field_name}
-                            </option>
-                          ))}
-                      </select>
-                    </Row>
-                    <Row label={t('welcome')} hint={t('welcomeHint')}>
-                      <select
-                        className={selectCls}
-                        disabled={!canEdit}
-                        value={s.welcomeTemplate ? `${s.welcomeTemplate.name}|${s.welcomeTemplate.language}` : ''}
-                        onChange={(e) => {
-                          const [name, language] = e.target.value.split('|');
-                          patch({ welcomeTemplate: e.target.value ? { name, language, params: s.welcomeTemplate?.params ?? [] } : undefined });
-                        }}
-                      >
-                        <option value="">{t('welcomeNone')}</option>
-                        {data.templates.map((tp) => (
-                          <option key={`${tp.name}|${tp.language}`} value={`${tp.name}|${tp.language}`}>
-                            {tp.name} ({tp.language})
-                          </option>
-                        ))}
-                      </select>
-                      {s.welcomeTemplate && (
-                        <Input
-                          className="mt-2"
-                          disabled={!canEdit}
-                          value={(s.welcomeTemplate.params ?? []).join(' | ')}
-                          placeholder={t('welcomeParams', { name: '{{name}}' })}
-                          onChange={(e) =>
-                            patch({ welcomeTemplate: { ...s.welcomeTemplate, params: e.target.value ? e.target.value.split('|').map((x) => x.trim()).slice(0, 10) : [] } })
-                          }
-                        />
-                      )}
-                    </Row>
+          {/* Share */}
+          {lead && (
+            <TabsContent value="share" className={panel}>
                     <Row label={t('ogTitle')}>
                       <Input disabled={!canEdit} value={s.ogTitle ?? ''} onChange={(e) => patch({ ogTitle: e.target.value })} />
                     </Row>
@@ -622,12 +647,9 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                       <Switch disabled={!canEdit} checked={s.noindex !== false} onCheckedChange={(on) => patch({ noindex: on })} />
                       {t('noindex')}
                     </label>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
+            </TabsContent>
+          )}
+        </Tabs>
       </SheetContent>
     </Sheet>
   );

@@ -5350,7 +5350,15 @@
       "chatWithOther": "Enter a number manually",
       "chatWithManualHint": "Type the number to chat with. Visitors will message it.",
       "chatNumberPlaceholder": "Phone number",
-      "chatNumberInvalid": "Enter a valid number."
+      "chatNumberInvalid": "Enter a valid number.",
+      "tabs": {
+        "submit": "Submit",
+        "qualify": "Qualify",
+        "design": "Design",
+        "limits": "Limits",
+        "share": "Share"
+      },
+      "qualifyPointsHint": "Set the points for each choice in the form fields."
     },
     "support": {
       "askName": "Ask for their name",
@@ -5439,7 +5447,14 @@
       "chatTicketCreatePipeline": "Create one",
       "chatTicketPipeline": "Support pipeline",
       "chatTicketStage": "First stage",
-      "chatTicketHint": "A returning visitor gets a new ticket only when their previous one is finished. Resolving the ticket closes the chat, and closing the chat resolves the ticket."
+      "chatTicketHint": "A returning visitor gets a new ticket only when their previous one is finished. Resolving the ticket closes the chat, and closing the chat resolves the ticket.",
+      "tabs": {
+        "setup": "Setup",
+        "chat": "Chat",
+        "look": "Look",
+        "alerts": "Alerts",
+        "show": "Show"
+      }
     },
     "share": {
       "title": "Share",
@@ -6392,10 +6407,8 @@
     "replace": "Replace",
     "remove": "Remove image",
     "title": "Choose an image",
-    "description": "Upload a new image or pick one you already uploaded.",
+    "description": "Pick an image you uploaded before, or upload a new one.",
     "descriptionUploadOnly": "Upload an image from your computer.",
-    "tabUpload": "Upload",
-    "tabLibrary": "Library",
     "dropAria": "Upload an image. Drop a file here or press Enter to browse.",
     "dropHere": "Drop an image here, or click to browse",
     "dropHint": "{types}, up to {max} MB",
@@ -6406,7 +6419,6 @@
     "libraryFailed": "Could not load your images",
     "libraryEmpty": "You have not uploaded any images yet.",
     "inUse": "In use",
-    "select": "Use selected image",
     "cancel": "Cancel",
     "delete": "Delete",
     "deleteAria": "Delete {name}",

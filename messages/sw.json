@@ -5351,8 +5351,6 @@
     "title": "Chagua picha",
     "description": "Pakia picha mpya au chagua uliyopakia awali.",
     "descriptionUploadOnly": "Pakia picha kutoka kompyuta yako.",
-    "tabUpload": "Pakia",
-    "tabLibrary": "Maktaba",
     "dropAria": "Pakia picha. Dondosha faili hapa au bonyeza Enter kuvinjari.",
     "dropHere": "Dondosha picha hapa, au bofya kuvinjari",
     "dropHint": "{types}, hadi MB {max}",
@@ -5363,7 +5361,6 @@
     "libraryFailed": "Imeshindwa kupakia picha zako",
     "libraryEmpty": "Bado hujapakia picha yoyote.",
     "inUse": "Inatumika",
-    "select": "Tumia picha iliyochaguliwa",
     "cancel": "Ghairi",
     "delete": "Futa",
     "deleteAria": "Futa {name}",
@@ -6057,7 +6054,15 @@
       "chatWithOther": "Weka nambari mwenyewe",
       "chatWithManualHint": "Andika nambari ya kuzungumza nayo. Wageni watatuma ujumbe kwake.",
       "chatNumberPlaceholder": "Nambari ya simu",
-      "chatNumberInvalid": "Weka nambari sahihi."
+      "chatNumberInvalid": "Weka nambari sahihi.",
+      "tabs": {
+        "submit": "Tuma",
+        "qualify": "Kustahili",
+        "design": "Muundo",
+        "limits": "Mipaka",
+        "share": "Shiriki"
+      },
+      "qualifyPointsHint": "Weka pointi za kila chaguo kwenye sehemu za fomu."
     },
     "support": {
       "askName": "Uliza jina lao",
@@ -6146,7 +6151,14 @@
       "chatTicketCreatePipeline": "Unda mmoja",
       "chatTicketPipeline": "Mfumo wa msaada",
       "chatTicketStage": "Hatua ya kwanza",
-      "chatTicketHint": "Mgeni anayerudi hupata tiketi mpya tu tiketi yake ya awali ikiwa imekamilika. Kutatua tiketi hufunga mazungumzo, na kufunga mazungumzo hutatua tiketi."
+      "chatTicketHint": "Mgeni anayerudi hupata tiketi mpya tu tiketi yake ya awali ikiwa imekamilika. Kutatua tiketi hufunga mazungumzo, na kufunga mazungumzo hutatua tiketi.",
+      "tabs": {
+        "setup": "Mpangilio",
+        "chat": "Gumzo",
+        "look": "Mwonekano",
+        "alerts": "Arifa",
+        "show": "Onyesha"
+      }
     },
     "share": {
       "title": "Shiriki",
