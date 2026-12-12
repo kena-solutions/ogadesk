@@ -6184,7 +6184,8 @@
         "create_meet": "Ajouter un lien Google Meet",
         "customer_phone": "Téléphone du client",
         "generic": "Lien générique sans e-mail",
-        "payment_link_customer_name": "Nom du client"
+        "payment_link_customer_name": "Nom du client",
+        "calendar_id": "Calendrier"
       },
       "appointmentWith": "Rendez-vous avec {name}",
       "optional": "facultatif",
@@ -6514,6 +6515,33 @@
         "reconnected": "Google Contacts reconnecté.",
         "scopes": "Veuillez autoriser l'accès à vos contacts pour continuer."
       }
+    },
+    "calendars": {
+      "title": "Vos calendriers",
+      "help": "Cochez les calendriers qu'OgaDesk peut utiliser. Les créneaux libres tiennent compte de tous ; les réservations vont dans celui par défaut, sauf choix contraire dans la boîte de réception.",
+      "loading": "Chargement de vos calendriers…",
+      "cannotList": "Google n'a pas voulu lister vos calendriers.",
+      "reconnect": "Reconnecter Google",
+      "needsReconnect": "Pour créer, renommer ou supprimer des calendriers, reconnectez Google et autorisez l'accès aux calendriers.",
+      "new": "Nouveau calendrier",
+      "namePlaceholder": "Nom du calendrier",
+      "create": "Créer",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "rename": "Renommer",
+      "delete": "Supprimer",
+      "primary": "principal",
+      "default": "Par défaut",
+      "makeDefault": "Définir par défaut",
+      "readOnly": "{count, plural, one {# autre calendrier est en lecture seule et ne peut pas recevoir de réservations.} other {# autres calendriers sont en lecture seule et ne peuvent pas recevoir de réservations.}}",
+      "keepOne": "Gardez au moins un calendrier coché.",
+      "saveFailed": "Enregistrement impossible. Réessayez.",
+      "created": "Calendrier créé.",
+      "renamed": "Calendrier renommé.",
+      "deleted": "Calendrier supprimé.",
+      "deleteTitle": "Supprimer « {name} » ?",
+      "deleteBody": "Cela supprime définitivement le calendrier et tous ses événements dans Google. Action irréversible.",
+      "deleteConfirm": "Supprimer le calendrier"
     }
   },
   "CommandPalette": {

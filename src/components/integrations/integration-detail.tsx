@@ -4,6 +4,7 @@
 // for a connectable one, the connected accounts with their tools, or a roadmap note), Connection status, a Setup
 // guide and the recent delivery log (AI tool calls through this integration).
 
+import { GoogleCalendarsPanel } from '@/components/integrations/google-calendars-panel';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -530,6 +531,11 @@ function ConnectBody({
             onChange={onChange}
             onRemoved={onChange}
           />
+          {r.kind === 'google_calendar' && r.status === 'connected' ? (
+            <div className="rounded-lg border p-4">
+              <GoogleCalendarsPanel integrationId={r.id} />
+            </div>
+          ) : null}
           {r.kind === 'paystack' && r.webhook_url ? (
             <PaystackWebhook url={r.webhook_url} />
           ) : null}

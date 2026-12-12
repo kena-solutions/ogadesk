@@ -46,6 +46,9 @@ export interface Connected {
   id: string;
   kind: string;
   name: string;
+  /** Google Calendar: the calendars in use and the default one ("Book now" offers a choice when there are two or more). */
+  calendars?: { id: string; name: string }[];
+  defaultCalendarId?: string;
 }
 export interface ContactLike {
   name?: string | null;
@@ -262,7 +265,7 @@ export function ActionDialog({
   );
   const [values, setValues] = useState<Record<string, string>>(() =>
     Object.fromEntries(
-      action.fields.map((f) => [f.name, initial(f, contact, t)])
+      action.fields.map((f) => [f.name, f.type === 'calendar' ? (integration.defaultCalendarId ?? '') : initial(f, contact, t)])
     )
   );
   const [durationChoice, setDurationChoice] = useState<string>('30');
@@ -351,6 +354,27 @@ export function ActionDialog({
         </label>
       );
     }
+    if (f.type === 'calendar') {
+      const options = integration.calendars ?? [];
+      if (options.length < 2) return null; // one calendar: nothing to choose
+      return (
+        <div key={f.name} className="min-w-0 space-y-1.5">
+          {label}
+          <Select value={values[f.name] ?? ''} onValueChange={(v) => v && set(f.name, v)}>
+            <SelectTrigger id={`ia-${f.name}`} className="w-full">
+              <SelectValue>{(v: string | null) => options.find((c) => c.id === v)?.name ?? v ?? ''}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {options.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      );
+    }
     if (f.type === 'datetime' || f.type === 'date') {
       return (
         <div key={f.name} className="min-w-0 space-y-1.5">
@@ -435,7 +459,7 @@ export function ActionDialog({
         renderField(fieldByName.get(name)!)
       ) : null
     );
-    if (row.length === 1) return <div key={i}>{cells[0]}</div>;
+    if (row.length === 1) return cells[0] ? <div key={i}>{cells[0]}</div> : null;
     const cols = hasButton ? 'sm:grid-cols-[minmax(0,1fr)_9.5rem_auto]' : row.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3';
     return (
       <div key={i} className={`grid items-start gap-3 ${cols}`}>

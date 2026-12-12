@@ -6184,7 +6184,8 @@
         "create_meet": "Añadir un enlace de Google Meet",
         "customer_phone": "Teléfono del cliente",
         "generic": "Enlace genérico sin correo",
-        "payment_link_customer_name": "Nombre del cliente"
+        "payment_link_customer_name": "Nombre del cliente",
+        "calendar_id": "Calendario"
       },
       "appointmentWith": "Cita con {name}",
       "optional": "opcional",
@@ -6514,6 +6515,33 @@
         "reconnected": "Google Contacts reconectado.",
         "scopes": "Permite el acceso a tus contactos para continuar."
       }
+    },
+    "calendars": {
+      "title": "Tus calendarios",
+      "help": "Marca los calendarios que OgaDesk puede usar. Los horarios libres revisan todos; las reservas van al predeterminado salvo que elijas otro en la bandeja de entrada.",
+      "loading": "Cargando tus calendarios…",
+      "cannotList": "Google no quiso listar tus calendarios.",
+      "reconnect": "Reconectar Google",
+      "needsReconnect": "Para crear, renombrar o eliminar calendarios, vuelve a conectar Google y permite el acceso a los calendarios.",
+      "new": "Nuevo calendario",
+      "namePlaceholder": "Nombre del calendario",
+      "create": "Crear",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "rename": "Renombrar",
+      "delete": "Eliminar",
+      "primary": "principal",
+      "default": "Predeterminado",
+      "makeDefault": "Hacer predeterminado",
+      "readOnly": "{count, plural, one {# calendario más es de solo lectura y no admite reservas.} other {# calendarios más son de solo lectura y no admiten reservas.}}",
+      "keepOne": "Deja al menos un calendario marcado.",
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "created": "Calendario creado.",
+      "renamed": "Calendario renombrado.",
+      "deleted": "Calendario eliminado.",
+      "deleteTitle": "¿Eliminar «{name}»?",
+      "deleteBody": "Esto elimina para siempre el calendario y todos sus eventos en Google. No se puede deshacer.",
+      "deleteConfirm": "Eliminar calendario"
     }
   },
   "CommandPalette": {

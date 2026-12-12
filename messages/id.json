@@ -534,7 +534,8 @@
         "create_meet": "Tambahkan tautan Google Meet",
         "customer_phone": "Telepon pelanggan",
         "generic": "Tautan umum tanpa email",
-        "payment_link_customer_name": "Nama pelanggan"
+        "payment_link_customer_name": "Nama pelanggan",
+        "calendar_id": "Kalender"
       },
       "appointmentWith": "Janji dengan {name}",
       "optional": "opsional",
@@ -864,6 +865,33 @@
         "reconnected": "Google Contacts terhubung kembali.",
         "scopes": "Izinkan akses ke kontak Anda untuk melanjutkan."
       }
+    },
+    "calendars": {
+      "title": "Your calendars",
+      "help": "Tick the calendars OgaDesk can use. Free times check all of them; bookings go to the default one unless you pick another in the Inbox.",
+      "loading": "Loading your calendars…",
+      "cannotList": "Google would not list your calendars.",
+      "reconnect": "Reconnect Google",
+      "needsReconnect": "To create, rename or delete calendars, connect Google again and allow calendar access.",
+      "new": "New calendar",
+      "namePlaceholder": "Calendar name",
+      "create": "Create",
+      "cancel": "Cancel",
+      "save": "Save",
+      "rename": "Rename",
+      "delete": "Delete",
+      "primary": "primary",
+      "default": "Default",
+      "makeDefault": "Make default",
+      "readOnly": "{count, plural, one {# more calendar is view-only and can't be booked into.} other {# more calendars are view-only and can't be booked into.}}",
+      "keepOne": "Keep at least one calendar ticked.",
+      "saveFailed": "Could not save. Try again.",
+      "created": "Calendar created.",
+      "renamed": "Calendar renamed.",
+      "deleted": "Calendar deleted.",
+      "deleteTitle": "Delete \"{name}\"?",
+      "deleteBody": "This permanently deletes the calendar and all its events in Google. This can't be undone.",
+      "deleteConfirm": "Delete calendar"
     }
   },
   "CommandPalette": {

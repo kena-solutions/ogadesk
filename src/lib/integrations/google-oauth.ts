@@ -3,16 +3,17 @@
 //     read through platform-config like the Meta settings (console value first, then the environment)
 //   - state is HMAC-signed (account, user, expiry 10 min, nonce) with a key derived from ENCRYPTION_KEY, so the
 //     callback only accepts a flow this admin started for this workspace
-//   - scopes: calendar events + free/busy + the read-only calendar list; offline access for a refresh token
+//   - scopes: full calendar access + free/busy; offline access for a refresh token
 // Web Crypto only (Workers).
 
 export const GOOGLE_SCOPES = [
   'openid',
   'email',
-  'https://www.googleapis.com/auth/calendar.events',
+  // Full calendar access: events on any of the person's calendars, plus listing, creating, renaming and deleting
+  // calendars from the integration page. Connections made before this keep working (events + list) and are asked to
+  // reconnect only when someone tries to create, rename or delete a calendar.
+  'https://www.googleapis.com/auth/calendar',
   'https://www.googleapis.com/auth/calendar.freebusy',
-  // Read-only list of calendar names/ids, so the booking calendar can be picked when there is more than one.
-  'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
 ]
 /** Each Google integration asks only for what it needs. */
 export type GoogleKind = 'google_calendar' | 'google_contacts'

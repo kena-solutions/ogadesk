@@ -36,6 +36,7 @@ export const CALENDAR_TOOLS = [
         start: { type: 'string', description: 'Start, local time in the business time zone: YYYY-MM-DDTHH:mm.' },
         duration_minutes: { type: 'integer', description: 'Length in minutes. Default: the configured slot length.' },
         title: { type: 'string', description: 'Short title, e.g. "Consultation with Ada".' },
+        calendar_id: { type: 'string', description: 'Optional: which of the business calendars to book into. Leave out for the default calendar.' },
         create_meet: { type: 'boolean', description: 'true to add a Google Meet video link to the event. Use when the customer wants an online meeting.' },
         customer_name: { type: 'string' },
         customer_email: { type: 'string', description: 'Optional; the customer gets a calendar invitation.' },
@@ -46,8 +47,18 @@ export const CALENDAR_TOOLS = [
   },
 ]
 
+/** A calendar the business works with (ticked on the integration page); the name is kept so the Inbox can show it. */
+export interface UsedCalendar {
+  id: string
+  name: string
+  primary?: boolean
+}
+
 export interface CalendarConfig {
+  /** The default calendar: where the AI books, and where "Book now" starts. */
   calendar_id?: string
+  /** Every calendar in use; free times check all of them. Empty = just `calendar_id`. */
+  calendars?: UsedCalendar[]
   timezone?: string
   slot_minutes?: number
   day_start?: string
@@ -57,7 +68,12 @@ export interface CalendarConfig {
 }
 
 export const CALENDAR_DEFAULTS: Required<CalendarConfig> = {
-  calendar_id: 'primary', timezone: 'Africa/Lagos', slot_minutes: 30, day_start: '09:00', day_end: '17:00', work_days: [1, 2, 3, 4, 5],
+  calendar_id: 'primary', calendars: [], timezone: 'Africa/Lagos', slot_minutes: 30, day_start: '09:00', day_end: '17:00', work_days: [1, 2, 3, 4, 5],
+}
+
+/** Every calendar id in use: the default plus the ticked ones, once each. */
+export function calendarIds(cfg: Pick<Required<CalendarConfig>, 'calendar_id' | 'calendars'>): string[] {
+  return [...new Set([cfg.calendar_id, ...cfg.calendars.map((c) => c.id)])]
 }
 
 export function calendarConfig(raw: Record<string, unknown>): Required<CalendarConfig> {
@@ -72,6 +88,9 @@ export function calendarConfig(raw: Record<string, unknown>): Required<CalendarC
   })()
   return {
     calendar_id: c.calendar_id || 'primary',
+    calendars: Array.isArray(c.calendars)
+      ? c.calendars.filter((x): x is UsedCalendar => !!x && typeof x.id === 'string' && x.id.length > 0 && typeof x.name === 'string').slice(0, 50)
+      : [],
     timezone: tzOk ? c.timezone : CALENDAR_DEFAULTS.timezone,
     slot_minutes: Math.min(240, Math.max(10, Math.floor(Number(c.slot_minutes) || 30))),
     day_start: /^\d{2}:\d{2}$/.test(c.day_start) ? c.day_start : CALENDAR_DEFAULTS.day_start,
@@ -232,11 +251,18 @@ export async function deleteCalendarEvent(token: string, calendarId: string, eve
 /** A fresh access token for a connected calendar (cached per integration). */
 export const calendarAccessToken = (...a: Parameters<typeof accessToken>) => accessToken(...a)
 
+/** Busy blocks from every calendar in use (a slot is taken if any of them has something). */
 async function busyBetween(token: string, cfg: Required<CalendarConfig>, from: number, to: number, f: typeof fetch): Promise<Busy[]> {
-  const j = await gcal(token, '/freeBusy', { method: 'POST', body: JSON.stringify({ timeMin: new Date(from).toISOString(), timeMax: new Date(to).toISOString(), items: [{ id: cfg.calendar_id }] }) }, f)
-  const cal = (j.calendars as Record<string, { busy?: { start: string; end: string }[]; errors?: unknown[] }> | undefined)?.[cfg.calendar_id]
-  if (cal?.errors?.length) throw new Error('Google Calendar: the calendar could not be read. Check the calendar id.')
-  return (cal?.busy ?? []).map((b) => ({ start: Date.parse(b.start), end: Date.parse(b.end) }))
+  const ids = calendarIds(cfg)
+  const j = await gcal(token, '/freeBusy', { method: 'POST', body: JSON.stringify({ timeMin: new Date(from).toISOString(), timeMax: new Date(to).toISOString(), items: ids.map((id) => ({ id })) }) }, f)
+  const cals = j.calendars as Record<string, { busy?: { start: string; end: string }[]; errors?: unknown[] }> | undefined
+  const out: Busy[] = []
+  for (const id of ids) {
+    const cal = cals?.[id]
+    if (cal?.errors?.length) throw new Error('Google Calendar: a calendar could not be read. Check the calendars on the integration page.')
+    for (const b of cal?.busy ?? []) out.push({ start: Date.parse(b.start), end: Date.parse(b.end) })
+  }
+  return out
 }
 
 function bookedByLine(ctx?: ExecContext): string {
@@ -278,6 +304,9 @@ export async function runCalendarTool(
       if (!m) return { text: 'start must be YYYY-MM-DDTHH:mm in the business time zone.', isError: true }
       const title = String(args.title ?? '').trim().slice(0, 200)
       if (!title) return { text: 'A title is required.', isError: true }
+      const wanted = typeof args.calendar_id === 'string' ? args.calendar_id.trim() : ''
+      if (wanted && !calendarIds(cfg).includes(wanted)) return { text: 'That calendar is not enabled. Tick it on the Google Calendar integration page first.', isError: true }
+      const targetCalendar = wanted || cfg.calendar_id
       const minutes = Math.min(480, Math.max(5, Math.floor(Number(args.duration_minutes) || cfg.slot_minutes)))
       const start = zonedToUtc(m[1], m[2], cfg.timezone)
       const end = start + minutes * 60_000
@@ -293,7 +322,7 @@ export async function runCalendarTool(
         bookedByLine(ctx),
       ].filter(Boolean).join('\n')
       const wantMeet = args.create_meet === true || args.create_meet === 'true'
-      const ev = await gcal(token, `/calendars/${encodeURIComponent(cfg.calendar_id)}/events?sendUpdates=${email ? 'all' : 'none'}${wantMeet ? '&conferenceDataVersion=1' : ''}`, {
+      const ev = await gcal(token, `/calendars/${encodeURIComponent(targetCalendar)}/events?sendUpdates=${email ? 'all' : 'none'}${wantMeet ? '&conferenceDataVersion=1' : ''}`, {
         method: 'POST',
         body: JSON.stringify({
           summary: title,
@@ -309,7 +338,7 @@ export async function runCalendarTool(
       if (wantMeet && !meetLink && ev.id) {
         // Google fills the Meet link in a moment after the event is created; look once more.
         await new Promise((r) => setTimeout(r, 1200))
-        const again = await gcal(token, `/calendars/${encodeURIComponent(cfg.calendar_id)}/events/${encodeURIComponent(String(ev.id))}`, { method: 'GET' }, f).catch(() => null)
+        const again = await gcal(token, `/calendars/${encodeURIComponent(targetCalendar)}/events/${encodeURIComponent(String(ev.id))}`, { method: 'GET' }, f).catch(() => null)
         if (again && typeof again.hangoutLink === 'string') meetLink = again.hangoutLink
       }
       const htmlLink = typeof ev.htmlLink === 'string' && ev.htmlLink ? ev.htmlLink : null
@@ -317,7 +346,7 @@ export async function runCalendarTool(
         kind: 'booking' as const, title, startIso: new Date(start).toISOString(), endIso: new Date(end).toISOString(), timezone: cfg.timezone, minutes,
         localDate: local.date, localTime: local.time, meetLink, htmlLink, inviteEmail: email, customerName: args.customer_name ? String(args.customer_name).slice(0, 120) : null,
       }
-      if (ctx) await recordBooking(db, { id: integration.id, calendarId: cfg.calendar_id, eventId: String(ev.id ?? '') }, ctx, data)
+      if (ctx) await recordBooking(db, { id: integration.id, calendarId: targetCalendar, eventId: String(ev.id ?? '') }, ctx, data)
       return {
         text: `Booked "${title}" on ${local.date} at ${local.time} (${cfg.timezone}) for ${minutes} minutes.${email ? ` An invitation was sent to ${email}.` : ''}${meetLink ? `\nMeeting link: ${meetLink}` : wantMeet ? '\nA Google Meet link could not be added.' : ''}${htmlLink ? `\nEvent: ${htmlLink}` : ''}`,
         isError: false,

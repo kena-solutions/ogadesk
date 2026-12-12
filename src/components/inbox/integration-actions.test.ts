@@ -19,7 +19,7 @@ describe('free times', () => {
 describe('form layout', () => {
   it('Book now puts Start, Duration and the free-times button on one row, name beside email, and hides the note', () => {
     const a = inboxAction('google_calendar', 'book_now')!
-    expect(a.layout).toEqual([['title'], ['start', 'duration_minutes', '@freeTimes'], ['customer_name', 'customer_email'], ['create_meet'], ['notes']])
+    expect(a.layout).toEqual([['title'], ['start', 'duration_minutes', '@freeTimes'], ['calendar_id'], ['customer_name', 'customer_email'], ['create_meet'], ['notes']])
     expect(a.fields.find((f) => f.name === 'notes')!.collapsed).toBe(true)
     expect(a.fields.find((f) => f.name === 'create_meet')!.prefill).toBe('default_true')
   })

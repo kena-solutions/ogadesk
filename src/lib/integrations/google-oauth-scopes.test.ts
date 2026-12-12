@@ -10,7 +10,7 @@ describe('Google scopes per integration', () => {
   })
   it('keeps Calendar as it was', () => {
     const u = new URL(authUrl('cid', 'https://x/cb', 's'))
-    expect(u.searchParams.get('scope')).toContain('calendar.events')
+    expect(u.searchParams.get('scope')).toContain('https://www.googleapis.com/auth/calendar ')
     expect(u.searchParams.get('scope')).not.toContain('contacts')
     expect(u.searchParams.get('include_granted_scopes')).toBe('true')
   })

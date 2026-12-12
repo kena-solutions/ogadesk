@@ -534,7 +534,8 @@
         "create_meet": "Google Meet लिंक जोड़ें",
         "customer_phone": "ग्राहक का फ़ोन",
         "generic": "बिना ईमेल वाला सामान्य लिंक",
-        "payment_link_customer_name": "ग्राहक का नाम"
+        "payment_link_customer_name": "ग्राहक का नाम",
+        "calendar_id": "कैलेंडर"
       },
       "appointmentWith": "{name} के साथ अपॉइंटमेंट",
       "optional": "वैकल्पिक",
@@ -864,6 +865,33 @@
         "reconnected": "Google संपर्क फिर से कनेक्ट हो गए।",
         "scopes": "जारी रखने के लिए संपर्कों की अनुमति दें।"
       }
+    },
+    "calendars": {
+      "title": "Your calendars",
+      "help": "Tick the calendars OgaDesk can use. Free times check all of them; bookings go to the default one unless you pick another in the Inbox.",
+      "loading": "Loading your calendars…",
+      "cannotList": "Google would not list your calendars.",
+      "reconnect": "Reconnect Google",
+      "needsReconnect": "To create, rename or delete calendars, connect Google again and allow calendar access.",
+      "new": "New calendar",
+      "namePlaceholder": "Calendar name",
+      "create": "Create",
+      "cancel": "Cancel",
+      "save": "Save",
+      "rename": "Rename",
+      "delete": "Delete",
+      "primary": "primary",
+      "default": "Default",
+      "makeDefault": "Make default",
+      "readOnly": "{count, plural, one {# more calendar is view-only and can't be booked into.} other {# more calendars are view-only and can't be booked into.}}",
+      "keepOne": "Keep at least one calendar ticked.",
+      "saveFailed": "Could not save. Try again.",
+      "created": "Calendar created.",
+      "renamed": "Calendar renamed.",
+      "deleted": "Calendar deleted.",
+      "deleteTitle": "Delete \"{name}\"?",
+      "deleteBody": "This permanently deletes the calendar and all its events in Google. This can't be undone.",
+      "deleteConfirm": "Delete calendar"
     }
   },
   "CommandPalette": {

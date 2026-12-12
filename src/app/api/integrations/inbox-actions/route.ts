@@ -10,6 +10,7 @@ import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { executeIntegrationTool, redact, type IntegrationRow, type ToolRow } from '@/lib/ai/tools/registry'
 import type { ToolResult } from '@/lib/integrations/context'
+import { calendarConfig } from '@/lib/ai/tools/executors/google-calendar'
 import { capOutput } from '@/lib/ai/tools/types'
 import { integrationError, readJson } from '@/lib/integrations/http'
 import { PROVIDERS, buildArguments, inboxAction } from '@/lib/integrations/providers'
@@ -21,12 +22,21 @@ export async function GET() {
     const ctx = await requireRole('agent')
     const { data } = await ctx.supabase
       .from('integrations')
-      .select('id, kind, name')
+      .select('id, kind, name, config')
       .eq('account_id', ctx.accountId)
       .eq('status', 'connected')
       .in('kind', PROVIDERS.map((p) => p.kind))
       .order('created_at')
-    return NextResponse.json({ integrations: data ?? [] })
+    // Names and ids only. A Google Calendar also lists the calendars in use, so "Book now" can offer a choice.
+    const integrations = (data ?? []).map((r) => {
+      const base = { id: r.id as string, kind: r.kind as string, name: r.name as string }
+      if (r.kind !== 'google_calendar') return base
+      const cfg = calendarConfig((r.config as Record<string, unknown> | null) ?? {})
+      const calendars = cfg.calendars.map((c) => ({ id: c.id, name: c.name }))
+      const defaultCalendarId = cfg.calendar_id === 'primary' ? (cfg.calendars.find((c) => c.primary)?.id ?? 'primary') : cfg.calendar_id
+      return { ...base, calendars, defaultCalendarId }
+    })
+    return NextResponse.json({ integrations })
   } catch (err) {
     return integrationError(err, 'GET /api/integrations/inbox-actions')
   }

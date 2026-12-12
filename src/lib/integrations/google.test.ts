@@ -21,11 +21,11 @@ describe('OAuth state', () => {
     expect(await verifyState(`${b}x.${s}`, 'secret', 1100)).toBeNull()
     expect(await verifyState('garbage', 'secret')).toBeNull()
   })
-  it('builds a consent URL with offline access and narrow scopes', () => {
+  it('builds a consent URL with offline access and calendar access (no contacts)', () => {
     const u = new URL(authUrl('cid', 'https://x/cb', 'st'))
     expect(u.searchParams.get('access_type')).toBe('offline')
-    expect(u.searchParams.get('scope')).toContain('calendar.events')
-    expect(u.searchParams.get('scope')).not.toContain('auth/calendar ')
+    expect(u.searchParams.get('scope')).toContain('auth/calendar ')
+    expect(u.searchParams.get('scope')).not.toContain('contacts')
   })
   it('requires a refresh token and reads the email', async () => {
     const idt = `h.${btoa(JSON.stringify({ email: 'a@b.com' }))}.s`
@@ -77,6 +77,36 @@ describe('runCalendarTool', () => {
     const taken = mk([{ start: '2026-12-01T09:00:00Z', end: '2026-12-01T09:30:00Z' }])
     expect((await runCalendarTool(db, { ...integ, id: 'c' }, { refresh_token: 'r' }, 'create_event', { start: '2026-12-01T10:00', title: 'Ada' }, taken as unknown as typeof fetch, now)).text).toMatch(/no longer free/)
     expect((await runCalendarTool(db, { ...integ, id: 'd' }, { refresh_token: 'r' }, 'create_event', { start: '2026-11-01T10:00', title: 'Ada' }, ok as unknown as typeof fetch, now)).text).toMatch(/past/)
+  })
+  it('checks every ticked calendar and books into the one chosen', async () => {
+    const multi = { id: 'mc', config: { ...integ.config, calendar_id: 'me@x.com', calendars: [{ id: 'me@x.com', name: 'Me', primary: true }, { id: 'team@x.com', name: 'Team' }] } }
+    const urls: string[] = []
+    let freeBusyBody: { items?: { id: string }[] } = {}
+    const f = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.includes('oauth2.googleapis.com')) return json(200, { access_token: 'tok', expires_in: 3600 })
+      if (url.endsWith('/freeBusy')) {
+        freeBusyBody = JSON.parse(String(init?.body ?? '{}'))
+        return json(200, { calendars: { 'me@x.com': { busy: [] }, 'team@x.com': { busy: [{ start: '2026-12-01T08:00:00Z', end: '2026-12-01T08:30:00Z' }] } } })
+      }
+      if (url.includes('/events')) {
+        urls.push(url)
+        return json(200, { id: 'ev9', htmlLink: 'https://cal/e9' })
+      }
+      return json(404, {})
+    }) as unknown as typeof fetch
+    // A busy block on the second calendar takes the slot away.
+    const free = await runCalendarTool(db, { ...multi, id: 'mc1' }, { refresh_token: 'r' }, 'check_availability', { date: '2026-12-01' }, f, now)
+    expect(freeBusyBody.items?.map((i) => i.id)).toEqual(['me@x.com', 'team@x.com'])
+    expect(free.text).toContain('09:30, 10:00, 10:30')
+    // Booking into a ticked calendar goes there; the default is used when none is named; an unknown one is refused.
+    const chosen = await runCalendarTool(db, { ...multi, id: 'mc2' }, { refresh_token: 'r' }, 'create_event', { start: '2026-12-01T10:00', title: 'Ada', calendar_id: 'team@x.com' }, f, now)
+    expect(chosen.isError).toBe(false)
+    expect(urls[0]).toContain('/calendars/team%40x.com/events')
+    await runCalendarTool(db, { ...multi, id: 'mc3' }, { refresh_token: 'r' }, 'create_event', { start: '2026-12-01T10:00', title: 'Ada' }, f, now)
+    expect(urls[1]).toContain('/calendars/me%40x.com/events')
+    const refused = await runCalendarTool(db, { ...multi, id: 'mc4' }, { refresh_token: 'r' }, 'create_event', { start: '2026-12-01T10:00', title: 'Ada', calendar_id: 'other@x.com' }, f, now)
+    expect(refused.isError).toBe(true)
+    expect(refused.text).toMatch(/not enabled/)
   })
   it('adds a Meet link on request and says who booked it', async () => {
     const calls: { url: string; body: Record<string, unknown> }[] = []
