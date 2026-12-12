@@ -1,5 +1,248 @@
 [
   {
+    "date": "2026-12-12",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "Form and Support button settings are now grouped into tabs, and the image picker shows your uploaded images straight away with Upload at the top right.",
+          "fr": "Les réglages des formulaires et du bouton Support sont regroupés en onglets, et le sélecteur d'images affiche directement vos images avec Importer en haut à droite.",
+          "es": "Los ajustes de formularios y del botón de Soporte ahora están en pestañas, y el selector de imágenes muestra tus imágenes al instante con Subir arriba a la derecha."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Customise how your form looks from a new Design tab right next to your fields, and close the image picker by clicking outside it.",
+          "fr": "Personnalisez l'apparence de votre formulaire depuis un nouvel onglet Design à côté de vos champs, et fermez le sélecteur d'images en cliquant à l'extérieur.",
+          "es": "Personaliza el aspecto de tu formulario desde una nueva pestaña Diseño junto a tus campos y cierra el selector de imágenes haciendo clic fuera."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Edit or delete an appointment right from the contact panel; the calendar and the invitee are updated too.",
+          "fr": "Modifiez ou supprimez un rendez-vous depuis la fiche contact ; l'agenda et l'invité sont mis à jour.",
+          "es": "Edita o elimina una cita desde el panel del contacto; el calendario y el invitado se actualizan."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "When you select archived forms, the selection bar now appears right above the Archived section so it's clear which forms you're acting on.",
+          "fr": "Quand vous sélectionnez des formulaires archivés, la barre de sélection s'affiche juste au-dessus de la section Archivés.",
+          "es": "Al seleccionar formularios archivados, la barra de selección aparece justo encima de la sección Archivados."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Any appointment can now be edited, and you can tell the customer about a change or cancellation in the chat.",
+          "fr": "Tout rendez-vous peut être modifié, et vous pouvez prévenir le client d'un changement ou d'une annulation dans la conversation.",
+          "es": "Cualquier cita se puede editar y puedes avisar al cliente de un cambio o cancelación en el chat."
+        }
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "Remove a WhatsApp number from Settings with a confirmation, and the \"WhatsApp not connected\" notice no longer shows when you have several numbers connected.",
+          "fr": "Supprimez un numéro WhatsApp depuis les paramètres avec confirmation, et l'avis « WhatsApp non connecté » ne s'affiche plus quand plusieurs numéros sont connectés.",
+          "es": "Quita un número de WhatsApp desde Ajustes con confirmación, y el aviso «WhatsApp no conectado» ya no aparece cuando tienes varios números conectados."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Retry a template that failed to reach WhatsApp, and get a notification and an email when WhatsApp approves, rejects or pauses one of your templates.",
+          "fr": "Relancez un modèle qui n'est pas parvenu à WhatsApp, et recevez une notification et un e-mail quand WhatsApp approuve, refuse ou met en pause l'un de vos modèles.",
+          "es": "Reintenta una plantilla que no llegó a WhatsApp y recibe una notificación y un correo cuando WhatsApp aprueba, rechaza o pausa una de tus plantillas."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "With several WhatsApp numbers, choose which one sends via the API, see templates per number, and filter the inbox by number.",
+          "fr": "Avec plusieurs numéros WhatsApp, choisissez celui qui envoie via l'API, consultez les modèles par numéro et filtrez la boîte de réception par numéro.",
+          "es": "Con varios números de WhatsApp, elige cuál envía desde la API, consulta las plantillas por número y filtra la bandeja por número."
+        }
+      }
+    ]
+  },
+  {
+    "date": "2026-11-30",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "Book now has a better date and time picker, a duration menu, an optional Google Meet link and sends the details to your customer in the chat. Payment links open checkout with the customer's details filled in, and you can see when an invitation is accepted or a payment arrives, with Appointments and Payments tables ready under Custom tables.",
+          "fr": "Réserver propose un meilleur sélecteur de date et d'heure, un menu de durée, un lien Google Meet facultatif et envoie les détails au client dans la conversation. Les liens de paiement ouvrent le paiement avec les informations du client déjà remplies, et vous voyez quand une invitation est acceptée ou qu'un paiement arrive, avec des tables Rendez-vous et Paiements prêtes dans les tables personnalisées."
+        }
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "Bookings and payments now appear in your Appointments and Payments tables, you can filter the Inbox and Contacts by appointment and payment status, and Book now fits on screen with the Meet link on by default.",
+          "fr": "Les réservations et paiements apparaissent dans vos tables Rendez-vous et Paiements, vous pouvez filtrer la boîte de réception et les contacts par statut de rendez-vous et de paiement, et Réserver tient à l'écran avec le lien Meet activé par défaut."
+        }
+      },
+      {
+        "kind": "Improved",
+        "text": {
+          "en": "The AI assistant no longer takes up a sidebar slot. Open it from the floating button, Cmd/Ctrl+J or the search."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "See a contact's appointment and payment status at a glance in the chat panel, open all the details with copy buttons, and pick which Google calendar to book into when you have several.",
+          "fr": "Voyez le statut des rendez-vous et paiements d'un contact d'un coup d'œil, ouvrez tous les détails avec boutons de copie, et choisissez l'agenda Google à utiliser si vous en avez plusieurs."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Create a ticket right from the contact panel, and the inbox top bar no longer pushes contact details out of view.",
+          "fr": "Créez un ticket directement depuis le panneau du contact ; la barre du haut de la boîte de réception ne repousse plus les détails du contact."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Integration tools are easier to read with one simple setting each, the recent activity log opens full details, and bookings and payment links now show the name of who made them.",
+          "fr": "Les outils d'intégration sont plus lisibles avec un réglage simple chacun, le journal d'activité s'ouvre en détail, et les réservations et liens de paiement affichent le nom de leur auteur."
+        }
+      }
+    ]
+  },
+  {
+    "date": "2026-11-29",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "Connect Claude, ChatGPT or Cursor to your workspace by signing in and approving, with no key to copy. Your assistant can now also take voice requests and shows its reply as it writes it.",
+          "fr": "Connectez Claude, ChatGPT ou Cursor à votre espace de travail en vous connectant et en approuvant, sans clé à copier. Votre assistant accepte aussi les demandes vocales et affiche sa réponse au fur et à mesure.",
+          "es": "Conecta Claude, ChatGPT o Cursor a tu espacio de trabajo iniciando sesión y aprobando, sin claves que copiar. Tu asistente también acepta peticiones por voz y muestra su respuesta mientras la escribe.",
+          "pt": "Conecte Claude, ChatGPT ou Cursor ao seu espaço de trabalho entrando e aprovando, sem chave para copiar. Seu assistente também aceita pedidos por voz e mostra a resposta enquanto escreve."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "See what your AI agents achieve: chats they resolved on their own, chats handed to a teammate, hours saved and cost per resolved chat, on the Insights tab and your dashboard.",
+          "fr": "Voyez ce que vos agents IA accomplissent : discussions résolues seules, transferts à un collègue, heures économisées et coût par discussion résolue.",
+          "es": "Mira lo que logran tus agentes de IA: chats resueltos solos, derivados a un compañero, horas ahorradas y coste por chat resuelto."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Knowledge gaps now include weak and unverified answers and can be dismissed or marked answered, the library warns when search is keyword-only or sources are out of date, and web sources refresh weekly by default.",
+          "fr": "Les lacunes de connaissances incluent désormais les réponses faibles ou non vérifiées, la bibliothèque signale une recherche limitée ou des sources obsolètes, et les sources web s’actualisent chaque semaine.",
+          "es": "Las lagunas de conocimiento ahora incluyen respuestas débiles o sin verificar, la biblioteca avisa si la búsqueda es solo por palabras clave o hay fuentes desactualizadas, y las fuentes web se actualizan cada semana."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "When a teammate takes over a chat and answers, your AI drafts a reusable answer from it that you can review, edit and add to your knowledge in one tap.",
+          "fr": "Quand un collègue reprend une discussion et répond, votre IA en tire une réponse réutilisable que vous pouvez relire, modifier et ajouter à vos connaissances en un geste.",
+          "es": "Cuando un compañero toma un chat y responde, tu IA redacta una respuesta reutilizable que puedes revisar, editar y añadir a tu conocimiento con un toque."
+        }
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "The assistant now double-checks every change it makes, tells you the result as soon as you approve something, and finishes the rest of your request, so you no longer have to ask whether it is done.",
+          "fr": "L’assistant vérifie désormais chaque modification, vous annonce le résultat dès que vous approuvez et termine le reste de votre demande, sans que vous ayez à demander si c’est fait.",
+          "es": "El asistente ahora comprueba cada cambio, te dice el resultado en cuanto apruebas algo y termina el resto de tu petición, así no tienes que preguntar si ya terminó.",
+          "pt": "O assistente agora confere cada alteração, informa o resultado assim que você aprova e conclui o restante do pedido, então você não precisa perguntar se terminou."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Select several agents and add or remove knowledge sources for all of them in one go from the new Actions menu.",
+          "fr": "Sélectionnez plusieurs agents et ajoutez ou retirez des sources de connaissances pour tous en une fois depuis le nouveau menu Actions.",
+          "es": "Selecciona varios agentes y añade o quita fuentes de conocimiento para todos a la vez desde el nuevo menú Acciones."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "The website chat widget now opens on a home screen where visitors can start a new conversation, pick up earlier chats and browse your FAQ.",
+          "fr": "Le widget de chat affiche désormais un écran d'accueil : démarrer une nouvelle conversation, reprendre les précédentes et consulter votre FAQ.",
+          "es": "El widget de chat ahora abre en una pantalla de inicio: iniciar una nueva conversación, retomar las anteriores y consultar tu FAQ.",
+          "pt": "O widget de chat agora abre numa tela inicial: iniciar uma nova conversa, retomar as anteriores e consultar o seu FAQ."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Integrations now has its own page with logos, Meta and TikTok ad spend beside your chats, lead and sale results sent back to your ad networks, and Book now and payment links in the inbox.",
+          "fr": "Les intégrations ont leur propre page avec logos, les dépenses Meta et TikTok à côté de vos conversations, les résultats de leads et de ventes renvoyés à vos réseaux publicitaires, et Réserver et liens de paiement dans la boîte de réception.",
+          "es": "Las integraciones tienen su propia página con logotipos, el gasto de Meta y TikTok junto a tus chats, los resultados de clientes potenciales y ventas enviados a tus redes publicitarias, y Reservar y enlaces de pago en la bandeja de entrada.",
+          "pt": "As integrações agora têm página própria com logotipos, os gastos da Meta e do TikTok ao lado das suas conversas, resultados de leads e vendas enviados às suas redes de anúncios, e Agendar e links de pagamento na caixa de entrada.",
+          "ko": "통합에 로고가 있는 전용 페이지가 생겼고, 대화 옆에서 Meta·TikTok 광고 지출을 볼 수 있으며, 리드와 판매 결과를 광고 네트워크로 보내고, 받은편지함에서 예약과 결제 링크를 사용할 수 있습니다.",
+          "ar": "أصبح للتكاملات صفحتها الخاصة مع الشعارات، ويمكنك رؤية إنفاق Meta وTikTok بجانب محادثاتك، وإرسال نتائج العملاء المحتملين والمبيعات إلى شبكات إعلاناتك، واستخدام الحجز وروابط الدفع من صندوق الوارد.",
+          "hi": "इंटीग्रेशन का अब अपना पेज है, लोगो के साथ। आप अपनी बातचीत के साथ Meta और TikTok विज्ञापन खर्च देख सकते हैं, लीड और बिक्री के नतीजे विज्ञापन नेटवर्क को भेज सकते हैं, और इनबॉक्स में बुकिंग और पेमेंट लिंक का उपयोग कर सकते हैं।",
+          "id": "Integrasi kini punya halaman sendiri dengan logo, biaya Meta dan TikTok di samping chat Anda, hasil lead dan penjualan dikirim ke jaringan iklan Anda, serta Pesan sekarang dan tautan pembayaran di Kotak masuk.",
+          "sw": "Miunganisho sasa ina ukurasa wake wenye nembo, matumizi ya Meta na TikTok kando ya mazungumzo yako, matokeo ya wateja watarajiwa na mauzo yanatumwa kwa mitandao yako ya matangazo, na Weka nafasi na viungo vya malipo kwenye Kikasha."
+        }
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "The note an AI agent leaves when it hands a chat to your team now says exactly what happened, and tells you when its knowledge search only matched on words.",
+          "fr": "La note laissée par un agent IA quand il transfère une discussion à votre équipe indique désormais exactement ce qui s’est passé, et précise quand sa recherche de connaissances n’a porté que sur les mots.",
+          "es": "La nota que deja un agente de IA al pasar un chat a tu equipo ahora dice exactamente qué pasó e indica cuándo su búsqueda de conocimiento solo coincidió por palabras.",
+          "pt": "A nota que um agente de IA deixa ao passar uma conversa para sua equipe agora diz exatamente o que aconteceu e avisa quando a busca de conhecimento só combinou palavras."
+        }
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "Live chat widgets now show views and leads in your Forms list and Results."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "You can hide the Help tab without deleting your questions, and the live-chat preview now shows the home screen, chat history and Help tab."
+        }
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "The Integrations page now shows each of your live chats by name with a link to manage it, and every integration page shows whether it is really connected.",
+          "fr": "La page Intégrations affiche chaque chat en direct par son nom avec un lien pour le gérer, et chaque page d'intégration indique si elle est vraiment connectée."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Drag the assistant's round button anywhere on screen so it never covers a button you need. It remembers where you put it.",
+          "fr": "Faites glisser le bouton rond de l’assistant où vous voulez pour qu’il ne cache jamais un bouton utile. Il se souvient de sa position.",
+          "es": "Arrastra el botón redondo del asistente a cualquier lugar para que nunca tape un botón que necesitas. Recuerda dónde lo dejaste.",
+          "pt": "Arraste o botão redondo do assistente para qualquer lugar para que ele nunca cubra um botão de que você precisa. Ele lembra onde você o deixou."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Links sent in the website chat are now clickable and open in a new tab."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "You can add your own app credentials for Google Calendar, Meta Ads and TikTok Ads when your workspace is allowed to, and the Integrations page lists all your support forms and hides empty categories.",
+          "fr": "Vous pouvez ajouter vos propres identifiants d'app pour Google Agenda, Meta Ads et TikTok Ads lorsque votre espace de travail y est autorisé, et la page Intégrations liste tous vos formulaires de support et masque les catégories vides."
+        }
+      }
+    ]
+  },
+  {
     "date": "2026-11-28",
     "changes": [
       {
@@ -7,6 +250,218 @@
         "text": {
           "en": "Lost on a broken link? A friendlier page now helps you find your way back, and our anti-spam policy explains how to message customers the right way.",
           "fr": "Lien cassé ? Une nouvelle page vous aide à retrouver votre chemin, et notre politique anti-spam explique comment écrire à vos clients dans les règles."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "The login and signup pages now show which way you signed in last time, Google or email.",
+          "fr": "Les pages de connexion et d’inscription indiquent désormais la méthode utilisée la dernière fois, Google ou e-mail."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Tap the OgaDesk logo on the login and signup pages to go back to the home page.",
+          "fr": "Touchez le logo OgaDesk sur les pages de connexion et d’inscription pour revenir à l’accueil."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "OgaDesk is now a Meta Business Partner, shown with Meta's badge at the bottom of our site.",
+          "fr": "OgaDesk est désormais partenaire commercial de Meta, avec le badge officiel en bas de notre site."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "The WhatsApp cost calculator is now one click away from the footer of every page.",
+          "fr": "Le calculateur de coûts WhatsApp est désormais accessible depuis le pied de page de chaque page."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "You now see how close you are to your plan's limit next to the Add buttons, with an Upgrade shortcut.",
+          "fr": "Vous voyez désormais où vous en êtes de la limite de votre forfait à côté des boutons d'ajout, avec un raccourci pour passer au forfait supérieur."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "The API can now set or change a contact's phone number.",
+          "fr": "L'API peut désormais définir ou modifier le numéro de téléphone d'un contact."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "You can now change your WhatsApp number in Settings, Profile, and the sign-up questions are shorter.",
+          "fr": "Vous pouvez désormais modifier votre numéro WhatsApp dans Paramètres, Profil, et les questions d'inscription sont plus courtes."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Sign-up questions use a dropdown, phone fields confirm when a number looks right, Integrations has its own page, and paid plans are now bought through checkout.",
+          "fr": "Les questions d'inscription utilisent une liste déroulante, les champs téléphone confirment quand un numéro est valide, Intégrations a sa propre page et les offres payantes s'achètent désormais au paiement."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "New case study: how we run our own CRM on OgaDesk, with the exact API calls to copy.",
+          "fr": "Nouvelle étude de cas : comment nous gérons notre propre CRM avec OgaDesk, avec les appels d'API exacts à copier."
+        }
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "Fixed the page jumping up and leaving the sidebar cut off on the Billing settings.",
+          "fr": "Correction : la page ne remonte plus en laissant la barre latérale coupée dans les réglages de facturation."
+        }
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "Fixed the Billing settings page scrolling the whole app out of view.",
+          "fr": "Correction : la page des réglages de facturation ne fait plus défiler toute l'application."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "New comparison pages show how OgaDesk differs from Twilio, 360dialog, Gupshup and SleekFlow.",
+          "fr": "De nouvelles pages comparent OgaDesk à Twilio, 360dialog, Gupshup et SleekFlow."
+        }
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "New workspaces now start with both a Sales and a Support pipeline, and existing workspaces get the Sales pipeline they were missing.",
+          "fr": "Les nouveaux espaces démarrent avec un pipeline Ventes et un pipeline Support, et les espaces existants reçoivent le pipeline Ventes manquant."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "The sidebar, dashboard and buttons now follow what you use OgaDesk for, and you can create a deal from a chat's contact panel or a ticket from the Contacts actions menu.",
+          "fr": "La barre latérale, le tableau de bord et les boutons s'adaptent à votre usage d'OgaDesk, et vous pouvez créer une affaire depuis le panneau contact ou un ticket depuis les actions des contacts."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "The dashboard pipeline card now shows deals for sales-only workspaces and tickets for support-only ones.",
+          "fr": "La carte pipeline du tableau de bord affiche les affaires pour les espaces dédiés aux ventes et les tickets pour ceux dédiés au support."
+        }
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "Emails from us now tell you to write to info@ogadesk.com if you need help."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "In a website chat you now see when the visitor is online and typing, and they see when you're typing back.",
+          "fr": "Dans un chat de site web, vous voyez quand le visiteur est en ligne et en train d'écrire, et il vous voit écrire aussi.",
+          "es": "En el chat del sitio web ves cuándo el visitante está en línea y escribiendo, y él ve cuándo tú escribes.",
+          "pt": "No chat do site você vê quando o visitante está online e digitando, e ele vê quando você digita."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Web address fields now have an https/http picker and suggest endings like .com as you type.",
+          "fr": "Les champs d'adresse web ont un sélecteur https/http et proposent des terminaisons comme .com pendant la saisie.",
+          "es": "Los campos de dirección web tienen selector https/http y sugieren terminaciones como .com al escribir.",
+          "pt": "Os campos de endereço web têm seletor https/http e sugerem terminações como .com enquanto você digita."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Select several forms at once to publish, duplicate, archive or delete them, and start from new Take feedback, Product waitlist and Talk to sales templates.",
+          "fr": "Sélectionnez plusieurs formulaires à la fois pour les publier, dupliquer, archiver ou supprimer, et partez de nouveaux modèles Avis, Liste d'attente et Contacter les ventes.",
+          "es": "Selecciona varios formularios a la vez para publicarlos, duplicarlos, archivarlos o eliminarlos, y empieza con nuevas plantillas de opiniones, lista de espera y ventas.",
+          "pt": "Selecione vários formulários de uma vez para publicar, duplicar, arquivar ou excluir, e comece com novos modelos de feedback, lista de espera e vendas."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "AI agents are simpler: one switch turns an agent on, replies have no limit unless you set one (and the last reply says a teammate will take over), and you can select several agents to turn them on or off, delete them or edit shared settings together.",
+          "fr": "Les agents IA sont plus simples : un seul interrupteur, pas de limite de réponses sauf si vous en fixez une (la dernière annonce un relais humain), et vous pouvez sélectionner plusieurs agents pour les activer, les désactiver, les supprimer ou modifier leurs réglages communs.",
+          "es": "Los agentes de IA son más simples: un solo interruptor, sin límite de respuestas salvo que lo definas (la última avisa que un compañero tomará el relevo) y puedes seleccionar varios agentes para activarlos, desactivarlos, eliminarlos o editar sus ajustes comunes."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "See which agent uses your AI, and set an optional monthly limit per agent: when it is reached, chats go to a person instead of the agent answering.",
+          "fr": "Voyez quel agent consomme votre IA et fixez une limite mensuelle facultative par agent : une fois atteinte, les discussions passent à une personne.",
+          "es": "Mira qué agente consume tu IA y define un límite mensual opcional por agente: al alcanzarlo, los chats pasan a una persona."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Every change to an agent is remembered: open History to see what changed and restore an earlier version. When you edit an agent that has Checks, you can try the change on them before saving.",
+          "fr": "Chaque modification d'un agent est conservée : ouvrez l'historique pour voir ce qui a changé et restaurer une version antérieure. Avec des vérifications enregistrées, vous pouvez tester la modification avant d'enregistrer.",
+          "es": "Cada cambio de un agente se recuerda: abre el historial para ver qué cambió y restaurar una versión anterior. Si el agente tiene comprobaciones, puedes probar el cambio antes de guardar."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "AI agents can now tag the customer and save their name, email or company on their own, and open a ticket or create a deal after a teammate approves it. Everything is on by default and each action can be turned off per agent.",
+          "fr": "Les agents IA peuvent désormais étiqueter le client et enregistrer son nom, e-mail ou entreprise seuls, et ouvrir un ticket ou créer une affaire après l'accord d'un collègue. Tout est activé par défaut et chaque action peut être désactivée par agent.",
+          "es": "Los agentes de IA ahora pueden etiquetar al cliente y guardar su nombre, correo o empresa por sí solos, y abrir un ticket o crear un trato tras la aprobación de un compañero. Todo está activado por defecto y cada acción se puede desactivar por agente."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Turn on \"Nudge quiet customers\" for an agent and it sends one friendly follow-up when a customer goes quiet, only on WhatsApp, only within 24 hours of their last message and between 8am and 8pm.",
+          "fr": "Activez « Relancer les clients silencieux » pour un agent : il envoie une relance sympathique quand un client ne répond plus, uniquement sur WhatsApp, dans les 24 heures suivant son dernier message et entre 8 h et 20 h.",
+          "es": "Activa «Dar un empujón a clientes callados» en un agente y enviará un mensaje amable cuando un cliente deje de responder, solo en WhatsApp, dentro de las 24 horas de su último mensaje y entre las 8 y las 20 h."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "A new Form templates page shows every ready-made form, with a guide to each one.",
+          "fr": "Une nouvelle page Modèles de formulaires présente chaque formulaire prêt à l'emploi, avec un guide pour chacun.",
+          "es": "Una nueva página de plantillas de formularios muestra cada formulario listo para usar, con una guía de cada uno.",
+          "pt": "Uma nova página de modelos de formulários mostra cada formulário pronto, com um guia de cada um."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Workspaces set up for developers now show only what they need: no Inbox or Flows, and a dashboard focused on failed messages, message volume and the developer setup guide.",
+          "fr": "Les espaces configurés pour les développeurs n'affichent plus que l'essentiel : ni Boîte de réception ni Flows, et un tableau de bord centré sur les messages échoués, le volume de messages et le guide développeur."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "When a form continues in WhatsApp, pick which of your connected numbers the chat opens, or type a number yourself.",
+          "fr": "Quand un formulaire continue sur WhatsApp, choisissez lequel de vos numéros connectés ouvre la discussion, ou saisissez un numéro vous-même.",
+          "es": "Cuando un formulario continúa en WhatsApp, elige cuál de tus números conectados abre el chat, o escribe un número tú mismo.",
+          "pt": "Quando um formulário continua no WhatsApp, escolha qual dos seus números conectados abre a conversa, ou digite um número você mesmo."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Meet your new AI assistant: ask it to create forms, set up AI agents, invite teammates and more, and it does it for you, asking first before anything risky.",
+          "fr": "Découvrez votre nouvel assistant IA : demandez-lui de créer des formulaires, de configurer des agents IA, d'inviter des collègues et plus, et il s'en charge en vous demandant d'abord avant toute action sensible.",
+          "es": "Conoce a tu nuevo asistente de IA: pídele que cree formularios, configure agentes de IA, invite a compañeros y más, y lo hace por ti, preguntando antes de cualquier acción delicada.",
+          "pt": "Conheça seu novo assistente de IA: peça para criar formulários, configurar agentes de IA, convidar colegas e mais, e ele faz por você, pedindo confirmação antes de qualquer ação sensível."
         }
       }
     ]
