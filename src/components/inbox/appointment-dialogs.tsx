@@ -3,19 +3,17 @@
 // Edit / delete one appointment from the contact panel: the "⋮" menu, the edit form and the delete confirmation.
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { MoreVertical, Pencil, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { AppointmentItem } from '@/lib/integrations/contact-records';
-
-const FINISHED = ['Completed', 'Cancelled'];
-export const canEditAppointment = (a: AppointmentItem) => !FINISHED.includes(a.status);
 
 /** The appointment's start as wall-clock date/time in its own time zone (what the edit form shows). */
 function localParts(iso: string | null, timeZone: string | null): { date: string; time: string } {
@@ -36,14 +34,39 @@ function localParts(iso: string | null, timeZone: string | null): { date: string
   return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
 }
 
-async function call(id: string, init: RequestInit): Promise<void> {
+interface Sent {
+  ok: boolean;
+  error?: string;
+}
+
+async function call(id: string, init: RequestInit): Promise<Sent | null> {
   const res = await fetch(`/api/integrations/contact-records/${id}`, { ...init, headers: { 'content-type': 'application/json' } });
-  const j = (await res.json().catch(() => ({}))) as { error?: string; ok?: boolean };
+  const j = (await res.json().catch(() => ({}))) as { error?: string; ok?: boolean; sent?: Sent | null };
   if (!res.ok || j.ok === false) throw new Error(j.error || `HTTP ${res.status}`);
+  return j.sent ?? null;
+}
+
+/** "Tell the customer in this chat", shown only when the panel is open on a conversation. */
+function TellCustomer({ checked, onChange }: { checked: boolean; onChange: (on: boolean) => void }) {
+  const t = useTranslations('Integrations');
+  return (
+    <label className="flex cursor-pointer items-center gap-2 text-sm">
+      <Checkbox checked={checked} onCheckedChange={(on) => onChange(Boolean(on))} />
+      {t('inbox.tellCustomerInChat')}
+    </label>
+  );
+}
+
+function useReport() {
+  const t = useTranslations('Integrations');
+  return (done: string, sent: Sent | null) => {
+    if (sent && !sent.ok) toast.warning(t('inbox.sentFailedWhy', { reason: sent.error ?? '' }));
+    else toast.success(sent ? `${done} ${t('inbox.sentOk')}` : done);
+  };
 }
 
 /** The vertical-ellipsis menu beside the expand icon. */
-export function AppointmentMenu({ onEdit, onDelete, editable }: { onEdit: () => void; onDelete: () => void; editable: boolean }) {
+export function AppointmentMenu({ onEdit, onDelete }: { onEdit: () => void; onDelete: () => void }) {
   const t = useTranslations('Integrations');
   return (
     <DropdownMenu>
@@ -51,12 +74,10 @@ export function AppointmentMenu({ onEdit, onDelete, editable }: { onEdit: () => 
         <MoreVertical className="size-3.5" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="border-border bg-popover w-36">
-        {editable ? (
-          <DropdownMenuItem onClick={onEdit}>
-            <Pencil className="size-3.5" />
-            {t('inbox.edit')}
-          </DropdownMenuItem>
-        ) : null}
+        <DropdownMenuItem onClick={onEdit}>
+          <Pencil className="size-3.5" />
+          {t('inbox.edit')}
+        </DropdownMenuItem>
         <DropdownMenuItem variant="destructive" onClick={onDelete}>
           <Trash2 className="size-3.5" />
           {t('inbox.delete')}
@@ -66,8 +87,11 @@ export function AppointmentMenu({ onEdit, onDelete, editable }: { onEdit: () => 
   );
 }
 
-export function EditAppointmentDialog({ a, onClose, onDone }: { a: AppointmentItem; onClose: () => void; onDone: () => void }) {
+export function EditAppointmentDialog({ a, conversationId, onClose, onDone }: { a: AppointmentItem; conversationId: string | null; onClose: () => void; onDone: () => void }) {
   const t = useTranslations('Integrations');
+  const locale = useLocale();
+  const report = useReport();
+  const [tell, setTell] = useState(true);
   const start = localParts(a.startsAt, a.timezone);
   const mins = a.startsAt && a.endsAt ? Math.max(5, Math.round((Date.parse(a.endsAt) - Date.parse(a.startsAt)) / 60000)) : 30;
   const [title, setTitle] = useState(a.title);
@@ -80,8 +104,8 @@ export function EditAppointmentDialog({ a, onClose, onDone }: { a: AppointmentIt
   const save = async () => {
     setBusy(true);
     try {
-      await call(a.id, { method: 'PATCH', body: JSON.stringify({ title: title.trim(), date, time, duration_minutes: Number(duration) }) });
-      toast.success(t('inbox.apptSaved'));
+      const sent = await call(a.id, { method: 'PATCH', body: JSON.stringify({ title: title.trim(), date, time, duration_minutes: Number(duration), conversation_id: conversationId, send_to_chat: tell && !!conversationId, locale }) });
+      report(t('inbox.apptSaved'), sent);
       onDone();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('inbox.failed'));
@@ -114,6 +138,7 @@ export function EditAppointmentDialog({ a, onClose, onDone }: { a: AppointmentIt
             <Label htmlFor="appt-duration">{t('inbox.apptDuration')}</Label>
             <Input id="appt-duration" type="number" min={5} max={480} step={5} value={duration} onChange={(e) => setDuration(e.target.value)} />
           </div>
+          {conversationId ? <TellCustomer checked={tell} onChange={setTell} /> : null}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>
@@ -128,15 +153,19 @@ export function EditAppointmentDialog({ a, onClose, onDone }: { a: AppointmentIt
   );
 }
 
-export function DeleteAppointmentDialog({ a, onClose, onDone }: { a: AppointmentItem; onClose: () => void; onDone: () => void }) {
+export function DeleteAppointmentDialog({ a, conversationId, onClose, onDone }: { a: AppointmentItem; conversationId: string | null; onClose: () => void; onDone: () => void }) {
   const t = useTranslations('Integrations');
+  const locale = useLocale();
+  const report = useReport();
+  const [tell, setTell] = useState(true);
+  const askToTell = !!conversationId && a.status !== 'Completed';
   const [busy, setBusy] = useState(false);
 
   const remove = async () => {
     setBusy(true);
     try {
-      await call(a.id, { method: 'DELETE' });
-      toast.success(t('inbox.apptDeleted'));
+      const sent = await call(a.id, { method: 'DELETE', body: JSON.stringify({ conversation_id: conversationId, send_to_chat: tell && askToTell, locale }) });
+      report(t('inbox.apptDeleted'), sent);
       onDone();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : t('inbox.failed'));
@@ -152,6 +181,7 @@ export function DeleteAppointmentDialog({ a, onClose, onDone }: { a: Appointment
           <DialogDescription>{t('inbox.deleteAppointmentBody')}</DialogDescription>
         </DialogHeader>
         <p className="truncate text-sm font-medium">{a.title}</p>
+        {askToTell ? <TellCustomer checked={tell} onChange={setTell} /> : null}
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>
             {t('inbox.cancel')}

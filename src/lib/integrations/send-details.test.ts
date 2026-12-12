@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { bookingMessage, paymentMessage } from './send-details'
+import { appointmentCancelledMessage, appointmentUpdatedMessage, bookingMessage, paymentMessage } from './send-details'
 import type { BookingData, PaymentData } from './context'
 
 const booking: BookingData = {
@@ -35,5 +35,22 @@ describe('payment message', () => {
     expect(m).toContain('Consultation')
     expect(m).toContain('15,000')
     expect(m).toContain('https://checkout.paystack.com/abc')
+  })
+})
+
+describe('appointment change messages', () => {
+  it('says the appointment was updated with the new time', () => {
+    const m = appointmentUpdatedMessage(booking, 'en')
+    expect(m).toContain('Your appointment was updated: Consultation')
+    expect(m).toContain('15:00 (Africa/Lagos), 40 min')
+  })
+  it('says it was cancelled and which time', () => {
+    const m = appointmentCancelledMessage(booking, 'en')
+    expect(m).toContain('Your appointment was cancelled: Consultation')
+    expect(m).toContain('15:00 (Africa/Lagos)')
+  })
+  it('uses the teammate\'s language and falls back to English', () => {
+    expect(appointmentUpdatedMessage(booking, 'es')).toContain('Tu cita fue actualizada')
+    expect(appointmentCancelledMessage(booking, 'xx')).toContain('was cancelled')
   })
 })

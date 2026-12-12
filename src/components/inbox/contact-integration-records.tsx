@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { CalendarDays, Check, Copy, CreditCard, ExternalLink, Maximize2, Plus } from 'lucide-react';
 
-import { AppointmentMenu, canEditAppointment, DeleteAppointmentDialog, EditAppointmentDialog } from '@/components/inbox/appointment-dialogs';
+import { AppointmentMenu, DeleteAppointmentDialog, EditAppointmentDialog } from '@/components/inbox/appointment-dialogs';
 import { ActionDialog, type Connected } from '@/components/inbox/integration-actions';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -135,7 +135,7 @@ export function ContactIntegrationRecords({ contact, conversationId }: { contact
                     <TooltipContent>{t('inbox.seeMore')}</TooltipContent>
                   </Tooltip>
                   {type === 'appointments' ? (
-                    <AppointmentMenu editable={canEditAppointment(first as AppointmentItem)} onEdit={() => setEditing(first as AppointmentItem)} onDelete={() => setDeleting(first as AppointmentItem)} />
+                    <AppointmentMenu onEdit={() => setEditing(first as AppointmentItem)} onDelete={() => setDeleting(first as AppointmentItem)} />
                   ) : null}
                 </div>
               ) : null}
@@ -159,6 +159,7 @@ export function ContactIntegrationRecords({ contact, conversationId }: { contact
       {editing ? (
         <EditAppointmentDialog
           a={editing}
+          conversationId={conversationId}
           onClose={() => setEditing(null)}
           onDone={() => {
             setEditing(null);
@@ -169,6 +170,7 @@ export function ContactIntegrationRecords({ contact, conversationId }: { contact
       {deleting ? (
         <DeleteAppointmentDialog
           a={deleting}
+          conversationId={conversationId}
           onClose={() => setDeleting(null)}
           onDone={() => {
             setDeleting(null);
@@ -254,11 +256,9 @@ function RecordsDialog({ type, records, onClose, onEdit, onDelete }: { type: 'ap
                 <CopyAll text={textOf(it)} />
                 {type === 'appointments' && !single ? (
                   <>
-                    {canEditAppointment(it as AppointmentItem) ? (
-                      <Button variant="outline" size="xs" onClick={() => onEdit(it as AppointmentItem)}>
+                    <Button variant="outline" size="xs" onClick={() => onEdit(it as AppointmentItem)}>
                         {t('inbox.edit')}
                       </Button>
-                    ) : null}
                     <Button variant="destructive" size="xs" onClick={() => onDelete(it as AppointmentItem)}>
                       {t('inbox.delete')}
                     </Button>
@@ -274,7 +274,7 @@ function RecordsDialog({ type, records, onClose, onEdit, onDelete }: { type: 'ap
               <Button variant="destructive" onClick={() => onDelete(single)}>
                 {t('inbox.delete')}
               </Button>
-              {canEditAppointment(single) ? <Button onClick={() => onEdit(single)}>{t('inbox.edit')}</Button> : null}
+              <Button onClick={() => onEdit(single)}>{t('inbox.edit')}</Button>
             </>
           ) : (
             <Button onClick={onClose}>{t('inbox.close')}</Button>

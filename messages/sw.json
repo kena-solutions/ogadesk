@@ -604,7 +604,8 @@
       "apptDuration": "Muda (dakika)",
       "apptSave": "Hifadhi mabadiliko",
       "apptSaved": "Miadi imesasishwa.",
-      "apptDeleted": "Miadi imefutwa."
+      "apptDeleted": "Miadi imefutwa.",
+      "tellCustomerInChat": "Mwarifu mteja kuhusu mabadiliko haya kwenye gumzo hili"
     },
     "catalog": {
       "whatsapp": {

@@ -6173,7 +6173,8 @@
       "apptDuration": "Duración (minutos)",
       "apptSave": "Guardar cambios",
       "apptSaved": "Cita actualizada.",
-      "apptDeleted": "Cita eliminada."
+      "apptDeleted": "Cita eliminada.",
+      "tellCustomerInChat": "Avisar al cliente de este cambio en este chat"
     },
     "catalog": {
       "whatsapp": {

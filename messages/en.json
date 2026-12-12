@@ -6173,7 +6173,8 @@
       "apptDuration": "Duration (minutes)",
       "apptSave": "Save changes",
       "apptSaved": "Appointment updated.",
-      "apptDeleted": "Appointment deleted."
+      "apptDeleted": "Appointment deleted.",
+      "tellCustomerInChat": "Tell the customer about this change in this chat"
     },
     "catalog": {
       "whatsapp": {

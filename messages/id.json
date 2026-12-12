@@ -604,7 +604,8 @@
       "apptDuration": "Durasi (menit)",
       "apptSave": "Simpan perubahan",
       "apptSaved": "Janji temu diperbarui.",
-      "apptDeleted": "Janji temu dihapus."
+      "apptDeleted": "Janji temu dihapus.",
+      "tellCustomerInChat": "Beri tahu pelanggan tentang perubahan ini di chat ini"
     },
     "catalog": {
       "whatsapp": {

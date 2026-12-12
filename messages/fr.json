@@ -6173,7 +6173,8 @@
       "apptDuration": "Durée (minutes)",
       "apptSave": "Enregistrer",
       "apptSaved": "Rendez-vous mis à jour.",
-      "apptDeleted": "Rendez-vous supprimé."
+      "apptDeleted": "Rendez-vous supprimé.",
+      "tellCustomerInChat": "Informer le client de ce changement dans cette conversation"
     },
     "catalog": {
       "whatsapp": {

@@ -8,12 +8,14 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { requireRole } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
-import { calendarAccessToken, deleteCalendarEvent, patchCalendarEvent, zonedToUtc } from '@/lib/ai/tools/executors/google-calendar'
-import { refreshContactAppointments } from '@/lib/calendar/bookings'
+import { calendarAccessToken, deleteCalendarEvent, formatLocal, GoogleCalendarError, patchCalendarEvent, zonedToUtc } from '@/lib/ai/tools/executors/google-calendar'
+import { APPOINTMENT_STATUS, refreshContactAppointments } from '@/lib/calendar/bookings'
 import { integrationError, readJson } from '@/lib/integrations/http'
 import { deleteRow, patchRow, str } from '@/lib/integrations/records'
+import { appointmentCancelledMessage, appointmentUpdatedMessage } from '@/lib/integrations/send-details'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { sendMessageToConversation, SendMessageError } from '@/lib/whatsapp/send-message'
 
 interface Found {
   id: string
@@ -46,6 +48,22 @@ async function calendarFor(db: SupabaseClient, accountId: string, a: Found) {
   return { token, calendarId: str(a.data.calendar_id) ?? 'primary', eventId }
 }
 
+/** Optional heads-up to the customer in the chat the teammate is looking at. A failure never undoes the change. */
+async function tellCustomer(db: SupabaseClient, accountId: string, userId: string, body: Record<string, unknown> | null, text: () => string): Promise<{ ok: boolean; error?: string } | null> {
+  const conversationId = typeof body?.conversation_id === 'string' ? body.conversation_id : ''
+  if (body?.send_to_chat !== true || !/^[0-9a-f-]{36}$/i.test(conversationId)) return null
+  const { data: conv } = await db.from('conversations').select('id').eq('id', conversationId).eq('account_id', accountId).maybeSingle()
+  if (!conv) return null
+  try {
+    await sendMessageToConversation(db, accountId, { conversationId, messageType: 'text', contentText: text(), senderId: userId, pauseAi: false })
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: e instanceof SendMessageError || e instanceof Error ? e.message : 'The message could not be sent.' }
+  }
+}
+
+const localeOf = (body: Record<string, unknown> | null) => (typeof body?.locale === 'string' && /^[a-z]{2}(-[A-Za-z]{2})?$/.test(body.locale) ? body.locale : 'en')
+
 type Params = { params: Promise<{ id: string }> }
 
 export async function PATCH(request: Request, { params }: Params) {
@@ -68,7 +86,6 @@ export async function PATCH(request: Request, { params }: Params) {
     const a = await loadAppointment(db, ctx.accountId, id)
     if (!a) return NextResponse.json({ error: 'Appointment not found.' }, { status: 404 })
     const status = str(a.data.status)
-    if (status === 'Completed' || status === 'Cancelled') return NextResponse.json({ error: 'This appointment can no longer be changed.' }, { status: 409 })
 
     const tz = str(a.data.timezone) ?? 'Africa/Lagos'
     let start: number
@@ -78,29 +95,39 @@ export async function PATCH(request: Request, { params }: Params) {
       return NextResponse.json({ error: 'A valid date and time are required.' }, { status: 400 })
     }
     if (!Number.isFinite(start)) return NextResponse.json({ error: 'A valid date and time are required.' }, { status: 400 })
-    if (start < Date.now()) return NextResponse.json({ error: 'That time is in the past.' }, { status: 400 })
     const end = start + minutes * 60_000
 
     const cal = await calendarFor(db, ctx.accountId, a)
     if ('error' in cal) return cal.error
-    await patchCalendarEvent(cal.token, cal.calendarId, cal.eventId, { title: title || undefined, startIso: new Date(start).toISOString(), endIso: new Date(end).toISOString(), timezone: tz })
+    try {
+      await patchCalendarEvent(cal.token, cal.calendarId, cal.eventId, { title: title || undefined, startIso: new Date(start).toISOString(), endIso: new Date(end).toISOString(), timezone: tz })
+    } catch (e) {
+      // The event is already gone from Google (deleted there): keep our record in step instead of failing.
+      if (!(e instanceof GoogleCalendarError && (e.status === 404 || e.status === 410))) throw e
+    }
 
     const values: Record<string, unknown> = { starts_at: new Date(start).toISOString(), ends_at: new Date(end).toISOString() }
     if (title) values.title = title
+    // Moved to a future time: it is a live booking again, so the sync should track it.
+    if (start > Date.now() && (status === 'Completed' || status === 'Cancelled' || status === 'Declined')) values.status = APPOINTMENT_STATUS.needs_action
     const ok = await patchRow(db, ctx.accountId, 'appointments', a.id, values)
     await refreshContactAppointments(db, ctx.accountId, str(a.data.contact_id))
-    return NextResponse.json({ ok })
+    const sent = await tellCustomer(db, ctx.accountId, ctx.userId, body, () =>
+      appointmentUpdatedMessage({ title: title || str(a.data.title) || '', localDate: date, localTime: time, timezone: tz, minutes, meetLink: str(a.data.meet_link) }, localeOf(body)),
+    )
+    return NextResponse.json({ ok, sent })
   } catch (err) {
     return integrationError(err, 'PATCH /api/integrations/contact-records/[id]')
   }
 }
 
-export async function DELETE(_request: Request, { params }: Params) {
+export async function DELETE(request: Request, { params }: Params) {
   try {
     const ctx = await requireRole('agent')
     const rl = checkRateLimit(`appointmentDelete:${ctx.userId}`, RATE_LIMITS.adminAction)
     if (!rl.success) return rateLimitResponse(rl)
     const { id } = await params
+    const body = await readJson(request).catch(() => null)
 
     const db = supabaseAdmin()
     const a = await loadAppointment(db, ctx.accountId, id)
@@ -114,7 +141,12 @@ export async function DELETE(_request: Request, { params }: Params) {
     }
     const ok = await deleteRow(db, ctx.accountId, 'appointments', a.id)
     await refreshContactAppointments(db, ctx.accountId, str(a.data.contact_id))
-    return NextResponse.json({ ok })
+    const tz = str(a.data.timezone) ?? 'Africa/Lagos'
+    const startMs = Date.parse(str(a.data.starts_at) ?? '')
+    const sent = ok && str(a.data.status) !== 'Completed' && Number.isFinite(startMs)
+      ? await tellCustomer(db, ctx.accountId, ctx.userId, body, () => appointmentCancelledMessage({ title: str(a.data.title) ?? '', ...(({ date, time }) => ({ localDate: date, localTime: time }))(formatLocal(startMs, tz)), timezone: tz }, localeOf(body)))
+      : null
+    return NextResponse.json({ ok, sent })
   } catch (err) {
     return integrationError(err, 'DELETE /api/integrations/contact-records/[id]')
   }

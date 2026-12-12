@@ -604,7 +604,8 @@
       "apptDuration": "المدة (بالدقائق)",
       "apptSave": "حفظ التغييرات",
       "apptSaved": "تم تحديث الموعد.",
-      "apptDeleted": "تم حذف الموعد."
+      "apptDeleted": "تم حذف الموعد.",
+      "tellCustomerInChat": "إبلاغ العميل بهذا التغيير في هذه المحادثة"
     },
     "catalog": {
       "whatsapp": {

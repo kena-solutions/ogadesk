@@ -6173,7 +6173,8 @@
       "apptDuration": "Duração (minutos)",
       "apptSave": "Salvar alterações",
       "apptSaved": "Compromisso atualizado.",
-      "apptDeleted": "Compromisso excluído."
+      "apptDeleted": "Compromisso excluído.",
+      "tellCustomerInChat": "Avisar o cliente sobre essa alteração neste chat"
     },
     "catalog": {
       "whatsapp": {

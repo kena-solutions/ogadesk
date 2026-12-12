@@ -604,7 +604,8 @@
       "apptDuration": "अवधि (मिनट)",
       "apptSave": "बदलाव सहेजें",
       "apptSaved": "अपॉइंटमेंट अपडेट हो गया।",
-      "apptDeleted": "अपॉइंटमेंट हटा दिया गया।"
+      "apptDeleted": "अपॉइंटमेंट हटा दिया गया।",
+      "tellCustomerInChat": "इस चैट में ग्राहक को इस बदलाव की जानकारी दें"
     },
     "catalog": {
       "whatsapp": {
