@@ -39,7 +39,7 @@ export const navItems: NavItem[] = [
   { href: "/inbox", labelKey: "inbox", icon: MessageSquare, feature: "nav.inbox" },
   { href: "/contacts", labelKey: "contacts", icon: Users },
   { href: "/forms", labelKey: "forms", icon: ClipboardList, feature: "nav.forms" },
-  { href: "/templates", labelKey: "templates", icon: MessageSquareText, feature: "nav.templates" },
+  { href: "/message-templates", labelKey: "templates", icon: MessageSquareText, feature: "nav.templates" },
   { href: "/pipelines", labelKey: "pipelines", icon: GitBranch, feature: "nav.pipelines" },
   { href: "/broadcasts", labelKey: "broadcasts", icon: Radio, feature: "nav.broadcasts" },
   { href: "/automations", labelKey: "automations", icon: Zap, feature: "nav.automations" },
