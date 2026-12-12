@@ -212,7 +212,7 @@ function InboxPageInner() {
 
       if (!user) return;
 
-      // whatsapp_config is one-row-per-account post-multi-user, so
+      // whatsapp_config is per-account (not per-user), so
       // the previous `.eq('user_id', user.id)` would miss the row
       // for any teammate who didn't personally save the config -
       // the "WhatsApp not connected" banner would show in the
@@ -229,13 +229,17 @@ function InboxPageInner() {
         return;
       }
 
-      const { data } = await supabase
+      // An account can hold several numbers, so this is "any connected",
+      // not a single row (.maybeSingle() errors with 2+ rows and made the
+      // banner show for workspaces that were in fact connected).
+      const { data, error } = await supabase
         .from("whatsapp_config")
         .select("status")
-        .eq("account_id", accountId)
-        .maybeSingle();
+        .eq("account_id", accountId);
 
-      setWhatsappConnected(data?.status === "connected");
+      // A failed lookup is unknown, not "disconnected": no banner.
+      if (error) return;
+      setWhatsappConnected((data ?? []).some((r) => r.status === "connected"));
     };
 
     checkConnection();

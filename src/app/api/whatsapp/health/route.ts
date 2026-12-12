@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getCurrentAccount, toErrorResponse } from '@/lib/auth/account'
-import { decrypt } from '@/lib/whatsapp/encryption'
+import { resolveWhatsAppCredentialsAsync } from '@/lib/whatsapp/resolve-config'
 import { getPhoneNumberHealth } from '@/lib/whatsapp/meta-api'
 import {
   parseMessagingLimit,
@@ -28,20 +28,24 @@ export async function GET() {
     const limit = checkRateLimit(`whatsapp-health:${userId}`, RATE_LIMITS.whatsappHealth)
     if (!limit.success) return rateLimitResponse(limit)
 
-    const { data: config } = await supabase
+    // Several numbers per workspace: report on the first connected one.
+    const { data: configs } = await supabase
       .from('whatsapp_config')
-      .select('phone_number_id, access_token, status')
+      .select('*')
       .eq('account_id', accountId)
-      .maybeSingle()
+      .eq('status', 'connected')
+      .order('created_at', { ascending: true })
+    const config = (configs ?? []).find((c) => c.phone_number_id)
 
-    if (!config || config.status !== 'connected' || !config.phone_number_id) {
+    if (!config) {
       return reply({ state: 'disconnected', ...EMPTY })
     }
 
     try {
+      const creds = await resolveWhatsAppCredentialsAsync(config)
       const info = await getPhoneNumberHealth({
-        phoneNumberId: config.phone_number_id,
-        accessToken: decrypt(config.access_token),
+        phoneNumberId: creds.phoneNumberId,
+        accessToken: creds.accessToken,
       })
       return reply({
         state: 'connected',

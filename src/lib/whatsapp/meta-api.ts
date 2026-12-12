@@ -277,6 +277,24 @@ export async function subscribeWabaToApp(
   }
 }
 
+/**
+ * Stop this Meta app receiving the WABA's webhooks. Used when the last
+ * connection on a WABA is removed. Best-effort for callers: a failure
+ * here must never block deleting the connection.
+ */
+export async function unsubscribeWabaFromApp(
+  args: SubscribeWabaToAppArgs
+): Promise<void> {
+  const { wabaId, accessToken } = args
+  const response = await fetch(`${META_API_BASE}/${wabaId}/subscribed_apps`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+}
+
 export interface ListWabaPhoneNumbersArgs {
   wabaId: string
   accessToken: string

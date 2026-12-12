@@ -6,7 +6,11 @@ import {
   requireRole,
   toErrorResponse,
 } from '@/lib/auth/account';
-import { getSubscribedApps, verifyPhoneNumber } from '@/lib/whatsapp/meta-api';
+import {
+  getSubscribedApps,
+  unsubscribeWabaFromApp,
+  verifyPhoneNumber,
+} from '@/lib/whatsapp/meta-api';
 import {
   explainMetaError,
   metaErrorPayload,
@@ -248,6 +252,32 @@ export async function DELETE(
   try {
     const { supabase, accountId } = await requireRole('admin');
     const { id } = await params;
+
+    // Stop Meta sending this WABA's webhooks to us, but only when no
+    // other connection on the account still uses the same WABA.
+    // Best-effort: Meta being unreachable must not block the removal.
+    try {
+      const config = await resolveWhatsAppConfig(supabase, accountId, id);
+      if (config.waba_id) {
+        const { count: sharing } = await supabase
+          .from('whatsapp_config')
+          .select('id', { count: 'exact', head: true })
+          .eq('waba_id', config.waba_id)
+          .neq('id', id);
+        if (!sharing) {
+          const creds = await resolveWhatsAppCredentialsAsync(config);
+          await unsubscribeWabaFromApp({
+            wabaId: config.waba_id,
+            accessToken: creds.accessToken,
+          });
+        }
+      }
+    } catch (err) {
+      console.warn(
+        '[whatsapp/connections] unsubscribe on delete skipped:',
+        err instanceof Error ? err.message : err
+      );
+    }
 
     const { error, count } = await supabase
       .from('whatsapp_config')

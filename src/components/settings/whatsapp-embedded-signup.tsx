@@ -7,6 +7,7 @@ import {
   Loader2,
   PlusCircle,
   Smartphone,
+  Trash2,
   Wrench,
   Zap,
 } from 'lucide-react';
@@ -18,7 +19,13 @@ import {
   CardTitle,
   CardDescription,
 } from '@/components/ui/card';
+import { invalidateWhatsAppConnections } from '@/hooks/use-whatsapp-connections';
+import { RequireRole } from '@/components/auth/require-role';
 import { WhatsAppConfig } from './whatsapp-config';
+import {
+  DisconnectWhatsAppDialog,
+  type DisconnectTarget,
+} from './disconnect-whatsapp-dialog';
 
 declare global {
   interface Window {
@@ -292,12 +299,16 @@ export function WhatsAppEmbeddedSignup({
   const [step, setStep] = useState<Step>('choose');
   const [connections, setConnections] = useState<Connection[] | null>(null);
   const [adding, setAdding] = useState(false);
+  const [removing, setRemoving] = useState<DisconnectTarget | null>(null);
 
-  useEffect(() => {
+  const loadConnections = () =>
     fetch('/api/whatsapp/connections')
       .then((r) => r.json())
       .then((b) => setConnections(b.connections ?? []))
       .catch(() => setConnections([]));
+
+  useEffect(() => {
+    loadConnections();
   }, []);
 
   const hasConnections = (connections?.length ?? 0) > 0;
@@ -344,15 +355,38 @@ export function WhatsAppEmbeddedSignup({
                         : 'Manual setup'}
                     </p>
                   </div>
-                  <span
-                    className={
-                      c.status === 'connected'
-                        ? 'bg-primary-soft text-primary rounded-full px-2.5 py-0.5 text-xs font-medium'
-                        : 'bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-xs font-medium'
-                    }
-                  >
-                    {c.status === 'connected' ? 'Connected' : 'Not connected'}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={
+                        c.status === 'connected'
+                          ? 'bg-primary-soft text-primary rounded-full px-2.5 py-0.5 text-xs font-medium'
+                          : 'bg-muted text-muted-foreground rounded-full px-2.5 py-0.5 text-xs font-medium'
+                      }
+                    >
+                      {c.status === 'connected' ? 'Connected' : 'Not connected'}
+                    </span>
+                    <RequireRole min="admin">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Remove number"
+                        className="text-muted-foreground hover:text-destructive"
+                        onClick={() =>
+                          setRemoving({
+                            id: c.id,
+                            name:
+                              c.label ||
+                              c.verified_name ||
+                              c.display_phone_number ||
+                              c.phone_number_id,
+                            phone: c.display_phone_number,
+                          })
+                        }
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </RequireRole>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -447,6 +481,18 @@ export function WhatsAppEmbeddedSignup({
           <WhatsAppConfig />
         </div>
       )}
+
+      <DisconnectWhatsAppDialog
+        target={removing}
+        onClose={() => setRemoving(null)}
+        onRemoved={() => {
+          setRemoving(null);
+          setAdding(false);
+          setStep('choose');
+          invalidateWhatsAppConnections();
+          loadConnections();
+        }}
+      />
 
       {/* No connections yet and still loading - render nothing flashy. */}
     </div>

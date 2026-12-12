@@ -119,18 +119,16 @@ export function SettingsOverview({
     // WhatsApp connection status - slower, independent.
     (async () => {
       setWhatsappLoading(true);
-      const [row, health] = await Promise.allSettled([
-        supabase
-          .from('whatsapp_config')
-          .select('phone_number_id')
-          .eq('account_id', acctId)
-          .maybeSingle(),
-        fetch('/api/whatsapp/config', { cache: 'no-store' }).then((r) => r.json()),
-      ]);
+      // Several numbers per workspace: configured = any row, connected = any
+      // row marked connected (the single-number /config check 409s with 2+).
+      const rows = await supabase
+        .from('whatsapp_config')
+        .select('phone_number_id, status')
+        .eq('account_id', acctId);
       if (cancelled) return;
       setWhatsapp({
-        configured: row.status === 'fulfilled' && !!row.value.data?.phone_number_id,
-        connected: health.status === 'fulfilled' && !!health.value?.connected,
+        configured: (rows.data ?? []).some((r) => !!r.phone_number_id),
+        connected: (rows.data ?? []).some((r) => r.status === 'connected'),
       });
       setWhatsappLoading(false);
     })();
