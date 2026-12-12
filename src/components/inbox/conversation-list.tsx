@@ -4,9 +4,8 @@ import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
   CONVERSATION_SELECT,
-  matchesChannelFilter,
+  matchesChannelSelection,
   matchesContactFilters,
-  matchesNumberFilter,
   normalizeConversations,
 } from "@/lib/inbox/conversations";
 import { CHANNEL_IDS, channelOf, type ChannelId } from "@/lib/channels/registry";
@@ -14,6 +13,7 @@ import { ChannelBadge } from "@/components/inbox/channel-badge";
 import { StatusFilterMenu } from "@/components/integrations/status-filter-menu";
 import { useIntegrationStatus } from "@/hooks/use-integration-status";
 import { connectionName, useWhatsAppConnections } from "@/hooks/use-whatsapp-connections";
+import { useLiveChatWidgets } from "@/hooks/use-live-chat-widgets";
 import type { StatusFilterKind } from "@/lib/integrations/status-filters";
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { cn } from "@/lib/utils";
@@ -27,10 +27,11 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -93,35 +94,53 @@ export function ConversationList({
   const [tags, setTags] = useState<Tag[]>([]);
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
+  // Channel filter. A channel with 2+ connections (WhatsApp numbers, live-chat widgets, ...) offers them in a
+  // submenu; a channel with one is a plain checkbox. Everything selected is a UNION. The lists come from shared
+  // in-memory caches (no request per render) and the choice is remembered on this device.
+  const { connections: waNumbers } = useWhatsAppConnections();
+  const { widgets: liveWidgets } = useLiveChatWidgets();
   const [selectedChannels, setSelectedChannels] = useState<ChannelId[]>([]);
-  // Which WhatsApp numbers to show. Only offered with 2+ numbers; the list comes from a shared in-memory cache
-  // (no request per render) and the choice is remembered on this device.
-  const { connections: waNumbers, multiple: hasManyNumbers } = useWhatsAppConnections();
-  const [selectedNumbers, setSelectedNumbers] = useState<string[]>([]);
+  const [selectedSources, setSelectedSources] = useState<string[]>([]);
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem("inbox.numberFilter") ?? "[]");
-      if (Array.isArray(saved)) setSelectedNumbers(saved.filter((x): x is string => typeof x === "string"));
+      const saved = JSON.parse(localStorage.getItem("inbox.channelFilter") ?? "{}");
+      if (Array.isArray(saved?.channels)) setSelectedChannels(saved.channels.filter((x: unknown): x is ChannelId => typeof x === "string" && (CHANNEL_IDS as readonly string[]).includes(x)));
+      if (Array.isArray(saved?.sources)) setSelectedSources(saved.sources.filter((x: unknown): x is string => typeof x === "string"));
     } catch {
       /* ignore a corrupt value */
     }
   }, []);
-  // Drop numbers that no longer exist (removed since the choice was saved) so a stale id can't hide every conversation.
-  const activeNumbers = useMemo(
-    () => (hasManyNumbers ? selectedNumbers.filter((id) => waNumbers.some((n) => n.id === id)) : []),
-    [hasManyNumbers, selectedNumbers, waNumbers]
-  );
-  const toggleNumber = useCallback((id: string) => {
-    setSelectedNumbers((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      try {
-        localStorage.setItem("inbox.numberFilter", JSON.stringify(next));
-      } catch {
-        /* storage unavailable */
-      }
-      return next;
-    });
+  const persistChannelFilter = useCallback((channels: ChannelId[], sources: string[]) => {
+    try {
+      if (channels.length === 0 && sources.length === 0) localStorage.removeItem("inbox.channelFilter");
+      else localStorage.setItem("inbox.channelFilter", JSON.stringify({ channels, sources }));
+    } catch {
+      /* storage unavailable */
+    }
   }, []);
+  // Per channel: its connections (only when there are 2+; otherwise the channel is a plain checkbox).
+  const channelSources = useMemo<Record<ChannelId, { id: string; name: string; hint?: string }[]>>(
+    () => ({
+      whatsapp: waNumbers.length > 1
+        ? waNumbers.map((n) => ({
+            id: n.id,
+            name: connectionName(n),
+            hint: n.display_phone_number && connectionName(n) !== n.display_phone_number ? n.display_phone_number : undefined,
+          }))
+        : [],
+      web_chat: liveWidgets.length > 1 ? liveWidgets.map((w) => ({ id: w.id, name: w.name })) : [],
+    }),
+    [waNumbers, liveWidgets]
+  );
+  const channelOfSource = useCallback(
+    (id: string): ChannelId | null => CHANNEL_IDS.find((c) => channelSources[c].some((x) => x.id === id)) ?? null,
+    [channelSources]
+  );
+  // Drop connections that no longer exist (removed since the choice was saved) so a stale id can't hide every thread.
+  const activeSources = useMemo(
+    () => selectedSources.filter((id) => channelOfSource(id) !== null),
+    [selectedSources, channelOfSource]
+  );
   const tChannels = useTranslations("Channels");
   const tFilters = useTranslations("IntegrationFilters");
   // Appointment / Payment status filters (only offered when Google Calendar / Paystack is connected): the server says which
@@ -242,11 +261,9 @@ export function ConversationList({
       );
     }
 
-    if (selectedChannels.length > 0) {
-      result = result.filter((c) => matchesChannelFilter(c, selectedChannels));
-    }
-    if (activeNumbers.length > 0) {
-      result = result.filter((c) => matchesNumberFilter(c, activeNumbers));
+    if (selectedChannels.length > 0 || activeSources.length > 0) {
+      const sel = { channels: selectedChannels, sourceIds: activeSources };
+      result = result.filter((c) => matchesChannelSelection(c, sel));
     }
 
     for (const kind of ["appointment", "payment"] as const) {
@@ -265,7 +282,7 @@ export function ConversationList({
     }
 
     return result;
-  }, [conversations, filter, now, search, selectedTagIds, selectedCompany, selectedChannels, activeNumbers, statusSel, statusIds]);
+  }, [conversations, filter, now, search, selectedTagIds, selectedCompany, selectedChannels, activeSources, statusSel, statusIds]);
 
   const toggleTag = useCallback((id: string) => {
     setSelectedTagIds((prev) =>
@@ -273,28 +290,54 @@ export function ConversationList({
     );
   }, []);
 
-  const toggleChannel = useCallback((id: ChannelId) => {
-    setSelectedChannels((prev) =>
-      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
-    );
-  }, []);
+  const applyChannelFilter = useCallback(
+    (channels: ChannelId[], sources: string[]) => {
+      setSelectedChannels(channels);
+      setSelectedSources(sources);
+      persistChannelFilter(channels, sources);
+    },
+    [persistChannelFilter]
+  );
+
+  // Whole channel on/off. Turning it on makes its individual connections redundant, so they are dropped.
+  const toggleChannel = useCallback(
+    (id: ChannelId) => {
+      const own = new Set(channelSources[id].map((x) => x.id));
+      if (selectedChannels.includes(id)) {
+        applyChannelFilter(selectedChannels.filter((c) => c !== id), selectedSources);
+      } else {
+        applyChannelFilter([...selectedChannels, id], selectedSources.filter((x) => !own.has(x)));
+      }
+    },
+    [channelSources, selectedChannels, selectedSources, applyChannelFilter]
+  );
+
+  // One connection on/off. If its whole channel is selected, narrow that to "every other connection".
+  const toggleSource = useCallback(
+    (channel: ChannelId, id: string) => {
+      if (selectedChannels.includes(channel)) {
+        const others = channelSources[channel].map((x) => x.id).filter((x) => x !== id);
+        applyChannelFilter(selectedChannels.filter((c) => c !== channel), [...selectedSources, ...others]);
+        return;
+      }
+      applyChannelFilter(
+        selectedChannels,
+        selectedSources.includes(id) ? selectedSources.filter((x) => x !== id) : [...selectedSources, id]
+      );
+    },
+    [channelSources, selectedChannels, selectedSources, applyChannelFilter]
+  );
 
   const clearContactFilters = useCallback(() => {
     setSelectedTagIds([]);
     setSelectedCompany(null);
-    setSelectedChannels([]);
-    setSelectedNumbers([]);
-    try {
-      localStorage.removeItem("inbox.numberFilter");
-    } catch {
-      /* storage unavailable */
-    }
+    applyChannelFilter([], []);
     setStatusSel({ appointment: null, payment: null });
     setStatusIds({ appointment: null, payment: null });
-  }, []);
+  }, [applyChannelFilter]);
 
   const hasContactFilters =
-    selectedTagIds.length > 0 || selectedCompany !== null || selectedChannels.length > 0 || activeNumbers.length > 0 || statusSel.appointment !== null || statusSel.payment !== null;
+    selectedTagIds.length > 0 || selectedCompany !== null || selectedChannels.length > 0 || activeSources.length > 0 || statusSel.appointment !== null || statusSel.payment !== null;
 
   const handleSearchChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -448,15 +491,15 @@ export function ConversationList({
             <DropdownMenuTrigger
               className={cn(
                 "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
-                selectedChannels.length + activeNumbers.length > 0
+                selectedChannels.length + activeSources.length > 0
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
               {t("channel")}
-              {selectedChannels.length + activeNumbers.length > 0 && (
+              {selectedChannels.length + activeSources.length > 0 && (
                 <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                  {selectedChannels.length + activeNumbers.length}
+                  {selectedChannels.length + activeSources.length}
                 </span>
               )}
               <ChevronDown className="h-3 w-3" />
@@ -465,44 +508,65 @@ export function ConversationList({
               align="start"
               className="w-52 border-border bg-popover"
             >
-              {CHANNEL_IDS.map((id) => (
-                <DropdownMenuCheckboxItem
-                  key={id}
-                  checked={selectedChannels.includes(id)}
-                  onCheckedChange={() => toggleChannel(id)}
-                  closeOnClick
-                  className="text-sm text-popover-foreground"
-                >
-                  <span className="flex items-center gap-2">
+              {CHANNEL_IDS.map((id) => {
+                const sources = channelSources[id];
+                const channelLabel = (
+                  <span className="flex min-w-0 items-center gap-2">
                     <ChannelBadge channel={id} label={tChannels(id)} size={16} className="ring-0" />
                     <span className="truncate">{tChannels(id)}</span>
                   </span>
-                </DropdownMenuCheckboxItem>
-              ))}
-              {hasManyNumbers && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuGroup>
-                  <DropdownMenuLabel className="text-[11px] text-muted-foreground">{t("numbers")}</DropdownMenuLabel>
-                  {waNumbers.map((n) => (
+                );
+                // One connection (or none): nothing to choose between, so the channel is a plain checkbox.
+                if (sources.length === 0) {
+                  return (
                     <DropdownMenuCheckboxItem
-                      key={n.id}
-                      checked={activeNumbers.includes(n.id)}
-                      onCheckedChange={() => toggleNumber(n.id)}
+                      key={id}
+                      checked={selectedChannels.includes(id)}
+                      onCheckedChange={() => toggleChannel(id)}
                       closeOnClick
                       className="text-sm text-popover-foreground"
                     >
-                      <span className="flex min-w-0 flex-col">
-                        <span className="truncate">{connectionName(n)}</span>
-                        {n.display_phone_number && connectionName(n) !== n.display_phone_number && (
-                          <span className="truncate text-[11px] text-muted-foreground">{n.display_phone_number}</span>
-                        )}
-                      </span>
+                      {channelLabel}
                     </DropdownMenuCheckboxItem>
-                  ))}
-                  </DropdownMenuGroup>
-                </>
-              )}
+                  );
+                }
+                const picked = selectedChannels.includes(id) ? sources.length : sources.filter((x) => activeSources.includes(x.id)).length;
+                return (
+                  <DropdownMenuSub key={id}>
+                    <DropdownMenuSubTrigger className="text-sm text-popover-foreground">
+                      {channelLabel}
+                      {picked > 0 && (
+                        <span className="ml-auto flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                          {picked}
+                        </span>
+                      )}
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent className="w-56 border-border bg-popover">
+                      <DropdownMenuCheckboxItem
+                        checked={selectedChannels.includes(id)}
+                        onCheckedChange={() => toggleChannel(id)}
+                        className="text-sm font-medium text-popover-foreground"
+                      >
+                        {t("allOfChannel", { channel: tChannels(id) })}
+                      </DropdownMenuCheckboxItem>
+                      <DropdownMenuSeparator />
+                      {sources.map((n) => (
+                        <DropdownMenuCheckboxItem
+                          key={n.id}
+                          checked={selectedChannels.includes(id) || activeSources.includes(n.id)}
+                          onCheckedChange={() => toggleSource(id, n.id)}
+                          className="text-sm text-popover-foreground"
+                        >
+                          <span className="flex min-w-0 flex-col">
+                            <span className="truncate">{n.name}</span>
+                            {n.hint && <span className="truncate text-[11px] text-muted-foreground">{n.hint}</span>}
+                          </span>
+                        </DropdownMenuCheckboxItem>
+                      ))}
+                    </DropdownMenuSubContent>
+                  </DropdownMenuSub>
+                );
+              })}
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -540,16 +604,18 @@ export function ConversationList({
                 <X className="h-3 w-3" />
               </button>
             ))}
-            {activeNumbers.map((id) => {
-              const n = waNumbers.find((x) => x.id === id);
+            {activeSources.map((id) => {
+              const ch = channelOfSource(id);
+              if (!ch) return null;
+              const src = channelSources[ch].find((x) => x.id === id);
               return (
                 <button
                   key={id}
-                  onClick={() => toggleNumber(id)}
+                  onClick={() => toggleSource(ch, id)}
                   className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-foreground hover:bg-muted/70"
                 >
-                  <ChannelBadge channel="whatsapp" label={tChannels("whatsapp")} size={12} className="ring-0" />
-                  <span className="max-w-24 truncate">{n ? connectionName(n) : id}</span>
+                  <ChannelBadge channel={ch} label={tChannels(ch)} size={12} className="ring-0" />
+                  <span className="max-w-24 truncate">{src?.name ?? id}</span>
                   <X className="h-3 w-3" />
                 </button>
               );

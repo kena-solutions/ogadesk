@@ -412,7 +412,7 @@
       "noMessagesYet": "Nenhuma mensagem ainda",
       "unknown": "Desconhecido",
       "channel": "Canal",
-      "numbers": "Números do WhatsApp"
+      "allOfChannel": "Todo o {channel}"
     },
     "messageThread": {
       "backToConversations": "Voltar às conversas",

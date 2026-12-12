@@ -187,9 +187,11 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
   const initials = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="flex h-full w-70 flex-col border-l border-border bg-card">
+    <div className="flex h-full w-70 shrink-0 flex-col overflow-hidden border-l border-border bg-card">
       <ScrollArea className="min-h-0 flex-1">
-        <div className="p-4">
+        {/* Fixed to the panel width: the scroll viewport sizes its content to fit-content, so without this a long
+            name or number widens the content past the panel and the right side gets clipped. */}
+        <div className="w-69 max-w-full min-w-0 p-4">
           {/* Contact Info */}
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold text-foreground">
@@ -204,7 +206,7 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="truncate text-sm font-semibold text-foreground">{displayName}</h3>
+              <h3 className="line-clamp-2 break-words text-sm font-semibold text-foreground" title={displayName}>{displayName}</h3>
               {contact.company && (
                 <p className="truncate text-xs text-muted-foreground">{contact.company}</p>
               )}
@@ -268,8 +270,8 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
               style={{ cursor: "pointer" }}
               className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted"
             >
-              <Phone className="h-4 w-4 text-muted-foreground" />
-              <span className="flex-1 text-left">
+              <Phone className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 flex-1 truncate text-left">
                 {contactHandle(contact)}
               </span>
               {copied ? (
@@ -281,7 +283,7 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
 
             {contact.email && (
               <div className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground">
-                <Mail className="h-4 w-4 text-muted-foreground" />
+                <Mail className="h-4 w-4 shrink-0 text-muted-foreground" />
                 <span className="truncate">{contact.email}</span>
               </div>
             )}

@@ -63,12 +63,31 @@ export function matchesChannelFilter(
 }
 
 /**
- * Whether a conversation is on one of the selected WhatsApp numbers. Empty selection is a no-op. Threads on another
- * channel, or with no number recorded, never match a selected number.
+ * What the Channel filter has selected. `channels` = a whole channel (every thread on it); `sourceIds` = one connection
+ * of a channel (a WhatsApp number's `whatsapp_config` id, a live-chat widget's form id, ...).
  */
-export function matchesNumberFilter(conversation: Conversation, configIds: string[]): boolean {
-  if (configIds.length === 0) return true;
-  return !!conversation.whatsapp_config_id && configIds.includes(conversation.whatsapp_config_id);
+export interface ChannelSelection {
+  channels: readonly ChannelId[];
+  sourceIds: readonly string[];
+}
+
+/** The connection a thread belongs to: its WhatsApp number or its live-chat widget; null when none is recorded. */
+export function sourceIdOf(conversation: Conversation): string | null {
+  return channelOf(conversation) === "whatsapp"
+    ? (conversation.whatsapp_config_id ?? null)
+    : (conversation.form_id ?? null);
+}
+
+/**
+ * Channel filter with connections. Selections are a UNION: a thread shows if its whole channel is selected OR its own
+ * connection is. (Different channels are different things, so picking Live chat and a WhatsApp number shows both.)
+ * An empty selection shows everything.
+ */
+export function matchesChannelSelection(conversation: Conversation, sel: ChannelSelection): boolean {
+  if (sel.channels.length === 0 && sel.sourceIds.length === 0) return true;
+  if (sel.channels.includes(channelOf(conversation))) return true;
+  const source = sourceIdOf(conversation);
+  return !!source && sel.sourceIds.includes(source);
 }
 
 /**

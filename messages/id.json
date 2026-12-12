@@ -1450,7 +1450,7 @@
       "noMessagesYet": "Belum ada pesan",
       "unknown": "Tidak diketahui",
       "channel": "Kanal",
-      "numbers": "Nomor WhatsApp"
+      "allOfChannel": "Semua {channel}"
     },
     "messageThread": {
       "backToConversations": "Kembali ke percakapan",

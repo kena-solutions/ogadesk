@@ -1450,7 +1450,7 @@
       "noMessagesYet": "Bado hakuna jumbe",
       "unknown": "Haijulikani",
       "channel": "Njia",
-      "numbers": "Namba za WhatsApp"
+      "allOfChannel": "{channel} yote"
     },
     "messageThread": {
       "backToConversations": "Rudi kwenye mazungumzo",

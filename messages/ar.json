@@ -1450,7 +1450,7 @@
       "noMessagesYet": "لا رسائل بعد",
       "unknown": "غير معروف",
       "channel": "القناة",
-      "numbers": "أرقام واتساب"
+      "allOfChannel": "كل {channel}"
     },
     "messageThread": {
       "backToConversations": "العودة إلى المحادثات",

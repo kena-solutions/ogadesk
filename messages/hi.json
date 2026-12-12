@@ -1450,7 +1450,7 @@
       "noMessagesYet": "अभी कोई संदेश नहीं",
       "unknown": "अज्ञात",
       "channel": "चैनल",
-      "numbers": "WhatsApp नंबर"
+      "allOfChannel": "सभी {channel}"
     },
     "messageThread": {
       "backToConversations": "बातचीत पर वापस जाएँ",
