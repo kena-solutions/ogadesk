@@ -237,7 +237,9 @@ export async function submitTemplateForAccount(
       metaTemplateId = meta.id
       metaStatus = meta.status
     } catch (e) {
-      const message = e instanceof Error ? e.message : t('templates.metaSubmitFailed')
+      const message = isMetaPermissionError(e)
+        ? t('templates.metaPermissionDenied')
+        : e instanceof Error ? e.message : t('templates.metaSubmitFailed')
       // Persist the failure so the user can retry; row stays DRAFT
       // until they fix and re-submit.
       const { data: failedRow } = await saveTemplateRow(
@@ -301,4 +303,11 @@ export async function submitTemplateForAccount(
     template: row,
     dry_run: dryRun,
   })
+}
+
+/** Meta refused because the app has no permission on this WhatsApp account (error 10 / 200, or its wording). */
+export function isMetaPermissionError(e: unknown): boolean {
+  if (!(e instanceof Error)) return false
+  const code = (e as { code?: number | null }).code
+  return code === 10 || code === 200 || /does not have permission for this action/i.test(e.message)
 }

@@ -13,9 +13,27 @@ import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { ONBOARDED_EVENT } from './onboarding-dialog'
 
+interface TemplateState {
+  exists: boolean
+  status: string | null
+  rejectionReason: string | null
+  submissionError?: string | null
+  /** Never reached WhatsApp: can be tried again. */
+  failed?: boolean
+}
+
+interface DevNumber {
+  id: string
+  name: string
+  phone: string | null
+  template: TemplateState
+}
+
 interface DevState {
   show: boolean
   whatsappConnected: boolean
+  /** Connected numbers with the template state of each. */
+  numbers?: DevNumber[]
   template: {
     exists: boolean
     status: string | null
@@ -39,6 +57,7 @@ export function DeveloperChecklist() {
   const t = useTranslations('Onboarding.developer')
   const [state, setState] = useState<DevState | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [numberId, setNumberId] = useState<string | null>(null)
   const [newKey, setNewKey] = useState<string | null>(null)
   const [to, setTo] = useState('')
   const [verificationId, setVerificationId] = useState<string | null>(null)
@@ -82,6 +101,18 @@ export function DeveloperChecklist() {
 
   if (!state?.show) return null
   const templateApproved = state.template.status === 'APPROVED'
+  // With several numbers, the template is shown (and retried) for the chosen one; by default the first that already
+  // reached WhatsApp, else the first that did not fail.
+  const numbers = state.numbers ?? []
+  const manyNumbers = numbers.length > 1
+  const defaultNumber =
+    numbers.find((n) => n.template.status === 'APPROVED') ??
+    numbers.find((n) => n.template.exists && !n.template.failed) ??
+    numbers.find((n) => !n.template.failed) ??
+    numbers[0] ??
+    null
+  const selected = numbers.find((n) => n.id === numberId) ?? defaultNumber
+  const shown: TemplateState = manyNumbers && selected ? selected.template : state.template
   const steps = [
     state.whatsappConnected,
     templateApproved,
@@ -134,32 +165,58 @@ export function DeveloperChecklist() {
             t('template.title'),
             t('template.description'),
             <div className="flex flex-wrap items-center gap-2">
-              {state.template.exists ? (
-                <Badge variant={templateApproved ? 'default' : 'secondary'}>
-                  {state.template.status === 'APPROVED'
+              {manyNumbers && (
+                <select
+                  value={selected?.id ?? ''}
+                  onChange={(e) => setNumberId(e.target.value)}
+                  aria-label={t('template.pickNumber')}
+                  className="w-full max-w-xs rounded-md border border-border bg-muted px-2 py-1 text-xs text-foreground"
+                >
+                  {numbers.map((n) => (
+                    <option key={n.id} value={n.id}>
+                      {n.name}
+                      {n.phone && n.phone !== n.name ? ` (${n.phone})` : ''}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {shown.exists ? (
+                <Badge variant={shown.status === 'APPROVED' ? 'default' : 'secondary'}>
+                  {shown.status === 'APPROVED'
                     ? t('template.approved')
-                    : state.template.status === 'REJECTED'
+                    : shown.status === 'REJECTED'
                       ? t('template.rejected')
-                      : state.template.failed
+                      : shown.failed
                         ? t('template.failed')
                         : t('template.pending')}
                 </Badge>
               ) : (
                 <Badge variant="secondary">{t('template.missing')}</Badge>
               )}
-              {state.whatsappConnected && (!state.template.exists || state.template.status === 'REJECTED' || state.template.failed) && (
+              {state.whatsappConnected && (!shown.exists || shown.status === 'REJECTED' || shown.failed) && (
                 <Button
                   size="sm"
                   disabled={busy !== null}
-                  onClick={() => call('template', () => fetch('/api/onboarding/otp-template', { method: 'POST' }), () => void load())}
+                  onClick={() =>
+                    call(
+                      'template',
+                      () =>
+                        fetch('/api/onboarding/otp-template', {
+                          method: 'POST',
+                          headers: { 'content-type': 'application/json' },
+                          body: JSON.stringify(manyNumbers && selected ? { whatsapp_config_id: selected.id } : {}),
+                        }),
+                      () => void load(),
+                    )
+                  }
                 >
                   {busy === 'template' && <Loader2 className="size-4 animate-spin" />}
-                  {state.template.exists ? t('template.retry') : t('template.create')}
+                  {shown.exists ? t('template.retry') : t('template.create')}
                 </Button>
               )}
-              {(state.template.failed ? state.template.submissionError : state.template.status === 'REJECTED' ? state.template.rejectionReason : null) && (
+              {(shown.failed ? shown.submissionError : shown.status === 'REJECTED' ? shown.rejectionReason : null) && (
                 <p className="text-destructive w-full text-xs">
-                  {state.template.failed ? state.template.submissionError : state.template.rejectionReason}
+                  {shown.failed ? shown.submissionError : shown.rejectionReason}
                 </p>
               )}
             </div>,

@@ -65,3 +65,35 @@ export async function wantsDeveloperSetup(db: SupabaseClient, accountId: string)
   const { data } = await db.from('accounts').select('use_cases').eq('id', accountId).maybeSingle()
   return Array.isArray(data?.use_cases) && (data.use_cases as string[]).includes('developer')
 }
+
+/**
+ * Which connected number the default authentication template is created for. A chosen number must belong to the
+ * workspace and be connected ('invalid' otherwise). With no choice, prefer a number whose template did not fail, so a
+ * broken one (e.g. the Meta test number) is not retried forever while a working number sits unused.
+ */
+export async function pickOtpNumber(
+  db: SupabaseClient,
+  accountId: string,
+  wanted: string | null,
+): Promise<string | null | 'invalid'> {
+  const { data: configs } = await db
+    .from('whatsapp_config')
+    .select('id')
+    .eq('account_id', accountId)
+    .eq('status', 'connected')
+    .order('created_at', { ascending: true })
+  const ids = ((configs ?? []) as { id: string }[]).map((c) => c.id)
+  if (wanted) return ids.includes(wanted) ? wanted : 'invalid'
+  if (ids.length === 0) return null
+  const { data: tpls } = await db
+    .from('message_templates')
+    .select('whatsapp_config_id, status, meta_template_id')
+    .eq('account_id', accountId)
+    .eq('name', OTP_TEMPLATE_NAME)
+  const failed = new Set(
+    ((tpls ?? []) as { whatsapp_config_id: string | null; status: string | null; meta_template_id: string | null }[])
+      .filter((x) => !x.meta_template_id && (x.status ?? 'DRAFT') === 'DRAFT')
+      .map((x) => x.whatsapp_config_id),
+  )
+  return ids.find((id) => !failed.has(id)) ?? ids[0]
+}
