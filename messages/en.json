@@ -176,7 +176,13 @@
         "perDay": "{count}/day",
         "unlimited": "No daily limit",
         "disconnected": "WhatsApp not connected",
-        "unavailable": "Couldn't check your number"
+        "unavailable": "Couldn't check your number",
+        "numbers": "{count} numbers",
+        "allHealthy": "all healthy",
+        "needsAttention": "{count} need attention",
+        "couldntCheck": "{count} couldn't be checked",
+        "listTitle": "Your WhatsApp numbers",
+        "manage": "Manage numbers"
       },
       "attention": {
         "waiting": "Waiting for a reply",

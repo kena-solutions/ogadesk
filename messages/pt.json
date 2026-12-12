@@ -176,7 +176,13 @@
         "perDay": "{count}/dia",
         "unlimited": "Sem limite diário",
         "disconnected": "WhatsApp não conectado",
-        "unavailable": "Não foi possível verificar seu número"
+        "unavailable": "Não foi possível verificar seu número",
+        "numbers": "{count} números",
+        "allHealthy": "todos saudáveis",
+        "needsAttention": "{count} precisam de atenção",
+        "couldntCheck": "{count} não verificados",
+        "listTitle": "Seus números do WhatsApp",
+        "manage": "Gerenciar números"
       },
       "attention": {
         "waiting": "Aguardando resposta",

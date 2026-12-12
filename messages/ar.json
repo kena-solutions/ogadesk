@@ -1214,7 +1214,13 @@
         "perDay": "{count}/يوم",
         "unlimited": "بلا حد يومي",
         "disconnected": "واتساب غير مرتبط",
-        "unavailable": "تعذّر فحص رقمك"
+        "unavailable": "تعذّر فحص رقمك",
+        "numbers": "{count} أرقام",
+        "allHealthy": "كلها سليمة",
+        "needsAttention": "{count} تحتاج إلى انتباه",
+        "couldntCheck": "تعذّر فحص {count}",
+        "listTitle": "أرقام واتساب الخاصة بك",
+        "manage": "إدارة الأرقام"
       },
       "attention": {
         "waiting": "بانتظار الرد",

@@ -176,7 +176,13 @@
         "perDay": "하루 {count}",
         "unlimited": "일일 한도 없음",
         "disconnected": "WhatsApp 연결 안 됨",
-        "unavailable": "번호 상태를 확인하지 못했습니다"
+        "unavailable": "번호 상태를 확인하지 못했습니다",
+        "numbers": "번호 {count}개",
+        "allHealthy": "모두 정상",
+        "needsAttention": "{count}개 확인 필요",
+        "couldntCheck": "{count}개 확인 불가",
+        "listTitle": "내 WhatsApp 번호",
+        "manage": "번호 관리"
       },
       "attention": {
         "waiting": "답장 대기",

@@ -30,3 +30,31 @@ describe('parseMessagingLimit', () => {
     expect(parseMessagingLimit('TIER_X')).toBeNull()
   })
 })
+
+import { summarizeHealth, type NumberHealth } from './phone-health'
+
+const n = (over: Partial<NumberHealth>): NumberHealth => ({
+  id: 'x', name: 'x', state: 'connected', displayPhoneNumber: null, quality: 'GREEN', limit: null, ...over,
+})
+
+describe('summarizeHealth', () => {
+  it('is "none" with nothing connected', () => {
+    expect(summarizeHealth([]).state).toBe('none')
+    expect(summarizeHealth([n({ state: 'disconnected' })]).state).toBe('none')
+  })
+  it('is "ok" when every connected number is healthy (disconnected ones do not count)', () => {
+    const s = summarizeHealth([n({}), n({ quality: 'GREEN' }), n({ state: 'disconnected' })])
+    expect(s).toMatchObject({ state: 'ok', worst: 'GREEN', connected: 2, total: 3 })
+  })
+  it('flags low or medium quality as needing attention, with the worst quality', () => {
+    const s = summarizeHealth([n({ quality: 'YELLOW' }), n({ quality: 'RED' }), n({})])
+    expect(s).toMatchObject({ state: 'attention', worst: 'RED', attention: 2 })
+  })
+  it('treats a number that could not be checked as neutral, not as a problem', () => {
+    const s = summarizeHealth([n({ state: 'unavailable', quality: 'UNKNOWN' }), n({})])
+    expect(s).toMatchObject({ state: 'unknown', worst: 'GREEN', unavailable: 1, attention: 0 })
+  })
+  it('lets real attention win over a number that could not be checked', () => {
+    expect(summarizeHealth([n({ state: 'unavailable', quality: 'UNKNOWN' }), n({ quality: 'RED' })]).state).toBe('attention')
+  })
+})

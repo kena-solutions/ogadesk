@@ -1214,7 +1214,13 @@
         "perDay": "{count}/hari",
         "unlimited": "Tanpa batas harian",
         "disconnected": "WhatsApp belum terhubung",
-        "unavailable": "Tidak dapat memeriksa nomor Anda"
+        "unavailable": "Tidak dapat memeriksa nomor Anda",
+        "numbers": "{count} nomor",
+        "allHealthy": "semua sehat",
+        "needsAttention": "{count} perlu perhatian",
+        "couldntCheck": "{count} tidak dapat diperiksa",
+        "listTitle": "Nomor WhatsApp Anda",
+        "manage": "Kelola nomor"
       },
       "attention": {
         "waiting": "Menunggu balasan",

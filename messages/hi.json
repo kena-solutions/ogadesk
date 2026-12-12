@@ -1214,7 +1214,13 @@
         "perDay": "{count}/दिन",
         "unlimited": "कोई दैनिक सीमा नहीं",
         "disconnected": "WhatsApp जुड़ा नहीं है",
-        "unavailable": "आपका नंबर जाँचा नहीं जा सका"
+        "unavailable": "आपका नंबर जाँचा नहीं जा सका",
+        "numbers": "{count} नंबर",
+        "allHealthy": "सभी ठीक",
+        "needsAttention": "{count} पर ध्यान चाहिए",
+        "couldntCheck": "{count} की जाँच नहीं हो सकी",
+        "listTitle": "आपके WhatsApp नंबर",
+        "manage": "नंबर प्रबंधित करें"
       },
       "attention": {
         "waiting": "जवाब का इंतज़ार",

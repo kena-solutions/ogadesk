@@ -1214,7 +1214,13 @@
         "perDay": "{count}/siku",
         "unlimited": "Hakuna kikomo cha kila siku",
         "disconnected": "WhatsApp haijaunganishwa",
-        "unavailable": "Imeshindwa kukagua nambari yako"
+        "unavailable": "Imeshindwa kukagua nambari yako",
+        "numbers": "namba {count}",
+        "allHealthy": "zote ziko vizuri",
+        "needsAttention": "{count} zinahitaji uangalizi",
+        "couldntCheck": "{count} hazikuweza kukaguliwa",
+        "listTitle": "Namba zako za WhatsApp",
+        "manage": "Simamia namba"
       },
       "attention": {
         "waiting": "Inasubiri jibu",
