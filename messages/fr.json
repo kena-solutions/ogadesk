@@ -6159,7 +6159,20 @@
       "reference": "Référence",
       "for": "Pour",
       "paidAt": "Payé le",
-      "channel": "Canal"
+      "channel": "Canal",
+      "more": "Plus d'actions",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "editAppointment": "Modifier le rendez-vous",
+      "deleteAppointmentTitle": "Supprimer ce rendez-vous ?",
+      "deleteAppointmentBody": "Il sera retiré de votre agenda et l'invité sera informé de l'annulation. Cette action est irréversible.",
+      "apptTitle": "Titre",
+      "apptDate": "Date",
+      "apptTime": "Heure de début",
+      "apptDuration": "Durée (minutes)",
+      "apptSave": "Enregistrer",
+      "apptSaved": "Rendez-vous mis à jour.",
+      "apptDeleted": "Rendez-vous supprimé."
     },
     "catalog": {
       "whatsapp": {

@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { applyPack } from '@/lib/field-packs/apply'
 import type { FieldPack } from '@/lib/field-packs/types'
-import { createRecord, updateRecord, type Ctx, type RecordRow } from '@/lib/custom-fields/server'
+import { createRecord, deleteRecord, updateRecord, type Ctx, type RecordRow } from '@/lib/custom-fields/server'
 
 export type SystemRow = RecordRow & { account_id: string }
 
@@ -126,6 +126,17 @@ export async function patchRow(db: SupabaseClient, accountId: string, tableKey: 
     return retry.ok
   } catch (e) {
     console.error('[records] patch failed:', e instanceof Error ? e.message : e)
+    return false
+  }
+}
+
+/** Remove a row. True when it is gone. */
+export async function deleteRow(db: SupabaseClient, accountId: string, tableKey: string, rowId: string): Promise<boolean> {
+  try {
+    const res = await deleteRecord(await sysCtx(db, accountId), tableKey, rowId)
+    return res.ok
+  } catch (e) {
+    console.error('[records] delete failed:', e instanceof Error ? e.message : e)
     return false
   }
 }

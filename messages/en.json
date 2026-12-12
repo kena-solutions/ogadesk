@@ -6159,7 +6159,20 @@
       "reference": "Reference",
       "for": "For",
       "paidAt": "Paid at",
-      "channel": "Channel"
+      "channel": "Channel",
+      "more": "More actions",
+      "edit": "Edit",
+      "delete": "Delete",
+      "editAppointment": "Edit appointment",
+      "deleteAppointmentTitle": "Delete this appointment?",
+      "deleteAppointmentBody": "It will be removed from your calendar and the invitee will be told it was cancelled. This can't be undone.",
+      "apptTitle": "Title",
+      "apptDate": "Date",
+      "apptTime": "Start time",
+      "apptDuration": "Duration (minutes)",
+      "apptSave": "Save changes",
+      "apptSaved": "Appointment updated.",
+      "apptDeleted": "Appointment deleted."
     },
     "catalog": {
       "whatsapp": {

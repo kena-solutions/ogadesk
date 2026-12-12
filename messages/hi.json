@@ -591,7 +591,20 @@
       "reference": "संदर्भ",
       "for": "किसलिए",
       "paidAt": "भुगतान का समय",
-      "channel": "चैनल"
+      "channel": "चैनल",
+      "more": "और विकल्प",
+      "edit": "संपादित करें",
+      "delete": "हटाएं",
+      "editAppointment": "अपॉइंटमेंट संपादित करें",
+      "deleteAppointmentTitle": "यह अपॉइंटमेंट हटाएं?",
+      "deleteAppointmentBody": "इसे आपके कैलेंडर से हटा दिया जाएगा और आमंत्रित व्यक्ति को रद्द होने की सूचना दी जाएगी। इसे वापस नहीं किया जा सकता।",
+      "apptTitle": "शीर्षक",
+      "apptDate": "तारीख",
+      "apptTime": "शुरू होने का समय",
+      "apptDuration": "अवधि (मिनट)",
+      "apptSave": "बदलाव सहेजें",
+      "apptSaved": "अपॉइंटमेंट अपडेट हो गया।",
+      "apptDeleted": "अपॉइंटमेंट हटा दिया गया।"
     },
     "catalog": {
       "whatsapp": {

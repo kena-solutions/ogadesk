@@ -6159,7 +6159,20 @@
       "reference": "Referência",
       "for": "Para",
       "paidAt": "Pago em",
-      "channel": "Canal"
+      "channel": "Canal",
+      "more": "Mais ações",
+      "edit": "Editar",
+      "delete": "Excluir",
+      "editAppointment": "Editar compromisso",
+      "deleteAppointmentTitle": "Excluir este compromisso?",
+      "deleteAppointmentBody": "Ele será removido da sua agenda e o convidado será avisado do cancelamento. Isso não pode ser desfeito.",
+      "apptTitle": "Título",
+      "apptDate": "Data",
+      "apptTime": "Hora de início",
+      "apptDuration": "Duração (minutos)",
+      "apptSave": "Salvar alterações",
+      "apptSaved": "Compromisso atualizado.",
+      "apptDeleted": "Compromisso excluído."
     },
     "catalog": {
       "whatsapp": {

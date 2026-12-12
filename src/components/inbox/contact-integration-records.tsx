@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { CalendarDays, Check, Copy, CreditCard, ExternalLink, Maximize2, Plus } from 'lucide-react';
 
+import { AppointmentMenu, canEditAppointment, DeleteAppointmentDialog, EditAppointmentDialog } from '@/components/inbox/appointment-dialogs';
 import { ActionDialog, type Connected } from '@/components/inbox/integration-actions';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -62,6 +63,8 @@ export function ContactIntegrationRecords({ contact, conversationId }: { contact
   const [records, setRecords] = useState<ContactRecords>({ appointments: [], payments: [] });
   const [run, setRun] = useState<{ integration: Connected; action: InboxAction } | null>(null);
   const [details, setDetails] = useState<'appointments' | 'payments' | null>(null);
+  const [editing, setEditing] = useState<AppointmentItem | null>(null);
+  const [deleting, setDeleting] = useState<AppointmentItem | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -131,6 +134,9 @@ export function ContactIntegrationRecords({ contact, conversationId }: { contact
                     </TooltipTrigger>
                     <TooltipContent>{t('inbox.seeMore')}</TooltipContent>
                   </Tooltip>
+                  {type === 'appointments' ? (
+                    <AppointmentMenu editable={canEditAppointment(first as AppointmentItem)} onEdit={() => setEditing(first as AppointmentItem)} onDelete={() => setDeleting(first as AppointmentItem)} />
+                  ) : null}
                 </div>
               ) : null}
             </div>
@@ -149,7 +155,28 @@ export function ContactIntegrationRecords({ contact, conversationId }: { contact
           }}
         />
       ) : null}
-      {details ? <RecordsDialog type={details} records={records} onClose={() => setDetails(null)} /> : null}
+      {details ? <RecordsDialog type={details} records={records} onClose={() => setDetails(null)} onEdit={setEditing} onDelete={setDeleting} /> : null}
+      {editing ? (
+        <EditAppointmentDialog
+          a={editing}
+          onClose={() => setEditing(null)}
+          onDone={() => {
+            setEditing(null);
+            load();
+          }}
+        />
+      ) : null}
+      {deleting ? (
+        <DeleteAppointmentDialog
+          a={deleting}
+          onClose={() => setDeleting(null)}
+          onDone={() => {
+            setDeleting(null);
+            load();
+            if (records.appointments.length <= 1) setDetails((d) => (d === 'appointments' ? null : d));
+          }}
+        />
+      ) : null}
     </>
   );
 }
@@ -197,10 +224,12 @@ function Line({ label, value, link }: { label: string; value: string | null; lin
   );
 }
 
-function RecordsDialog({ type, records, onClose }: { type: 'appointments' | 'payments'; records: ContactRecords; onClose: () => void }) {
+function RecordsDialog({ type, records, onClose, onEdit, onDelete }: { type: 'appointments' | 'payments'; records: ContactRecords; onClose: () => void; onEdit: (a: AppointmentItem) => void; onDelete: (a: AppointmentItem) => void }) {
   const t = useTranslations('Integrations');
   const locale = useLocale();
   const items = type === 'payments' ? records.payments : records.appointments;
+  // Appointments get Delete / Edit instead of Close: in the footer for one appointment, on each card when there are several.
+  const single = type === 'appointments' && items.length === 1 ? (items[0] as AppointmentItem) : null;
 
   const textOf = (it: AppointmentItem | PaymentItem): string => {
     if (type === 'payments') {
@@ -221,14 +250,35 @@ function RecordsDialog({ type, records, onClose }: { type: 'appointments' | 'pay
           {items.map((it) => (
             <div key={it.id} className="bg-muted/50 min-w-0 space-y-1.5 rounded-lg p-3">
               {type === 'payments' ? <PaymentDetails p={it as PaymentItem} locale={locale} /> : <AppointmentDetails a={it as AppointmentItem} locale={locale} />}
-              <div className="flex justify-end pt-1">
+              <div className="flex items-center justify-end gap-2 pt-1">
                 <CopyAll text={textOf(it)} />
+                {type === 'appointments' && !single ? (
+                  <>
+                    {canEditAppointment(it as AppointmentItem) ? (
+                      <Button variant="outline" size="xs" onClick={() => onEdit(it as AppointmentItem)}>
+                        {t('inbox.edit')}
+                      </Button>
+                    ) : null}
+                    <Button variant="destructive" size="xs" onClick={() => onDelete(it as AppointmentItem)}>
+                      {t('inbox.delete')}
+                    </Button>
+                  </>
+                ) : null}
               </div>
             </div>
           ))}
         </div>
         <DialogFooter className="m-0 rounded-none px-4 py-3">
-          <Button onClick={onClose}>{t('inbox.close')}</Button>
+          {single ? (
+            <>
+              <Button variant="destructive" onClick={() => onDelete(single)}>
+                {t('inbox.delete')}
+              </Button>
+              {canEditAppointment(single) ? <Button onClick={() => onEdit(single)}>{t('inbox.edit')}</Button> : null}
+            </>
+          ) : (
+            <Button onClick={onClose}>{t('inbox.close')}</Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

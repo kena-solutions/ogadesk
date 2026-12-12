@@ -591,7 +591,20 @@
       "reference": "المرجع",
       "for": "لأجل",
       "paidAt": "تاريخ الدفع",
-      "channel": "القناة"
+      "channel": "القناة",
+      "more": "المزيد من الإجراءات",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "editAppointment": "تعديل الموعد",
+      "deleteAppointmentTitle": "حذف هذا الموعد؟",
+      "deleteAppointmentBody": "سيُزال من تقويمك وسيتم إبلاغ المدعو بالإلغاء. لا يمكن التراجع عن ذلك.",
+      "apptTitle": "العنوان",
+      "apptDate": "التاريخ",
+      "apptTime": "وقت البدء",
+      "apptDuration": "المدة (بالدقائق)",
+      "apptSave": "حفظ التغييرات",
+      "apptSaved": "تم تحديث الموعد.",
+      "apptDeleted": "تم حذف الموعد."
     },
     "catalog": {
       "whatsapp": {

@@ -591,7 +591,20 @@
       "reference": "Referensi",
       "for": "Untuk",
       "paidAt": "Dibayar pada",
-      "channel": "Saluran"
+      "channel": "Saluran",
+      "more": "Tindakan lainnya",
+      "edit": "Ubah",
+      "delete": "Hapus",
+      "editAppointment": "Ubah janji temu",
+      "deleteAppointmentTitle": "Hapus janji temu ini?",
+      "deleteAppointmentBody": "Janji akan dihapus dari kalender Anda dan undangan akan diberi tahu bahwa janji dibatalkan. Tindakan ini tidak bisa dibatalkan.",
+      "apptTitle": "Judul",
+      "apptDate": "Tanggal",
+      "apptTime": "Waktu mulai",
+      "apptDuration": "Durasi (menit)",
+      "apptSave": "Simpan perubahan",
+      "apptSaved": "Janji temu diperbarui.",
+      "apptDeleted": "Janji temu dihapus."
     },
     "catalog": {
       "whatsapp": {

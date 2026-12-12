@@ -591,7 +591,20 @@
       "reference": "Kumbukumbu",
       "for": "Kwa",
       "paidAt": "Imelipwa",
-      "channel": "Njia"
+      "channel": "Njia",
+      "more": "Vitendo zaidi",
+      "edit": "Hariri",
+      "delete": "Futa",
+      "editAppointment": "Hariri miadi",
+      "deleteAppointmentTitle": "Futa miadi hii?",
+      "deleteAppointmentBody": "Itaondolewa kwenye kalenda yako na mwalikwa ataarifiwa kuwa imeghairiwa. Haiwezi kutenduliwa.",
+      "apptTitle": "Kichwa",
+      "apptDate": "Tarehe",
+      "apptTime": "Muda wa kuanza",
+      "apptDuration": "Muda (dakika)",
+      "apptSave": "Hifadhi mabadiliko",
+      "apptSaved": "Miadi imesasishwa.",
+      "apptDeleted": "Miadi imefutwa."
     },
     "catalog": {
       "whatsapp": {

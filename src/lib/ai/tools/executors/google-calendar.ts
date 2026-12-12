@@ -201,6 +201,33 @@ export async function getCalendarEvent(token: string, calendarId: string, eventI
   return { status: String(j.status ?? 'confirmed'), attendees, start: at(j.start), end: at(j.end) }
 }
 
+/** Change an event's title and/or time (guests get an update). */
+export async function patchCalendarEvent(
+  token: string,
+  calendarId: string,
+  eventId: string,
+  change: { title?: string; startIso?: string; endIso?: string; timezone?: string },
+  f: typeof fetch = fetch,
+): Promise<void> {
+  const body: Record<string, unknown> = {}
+  if (change.title) body.summary = change.title
+  if (change.startIso && change.endIso) {
+    body.start = { dateTime: change.startIso, ...(change.timezone ? { timeZone: change.timezone } : {}) }
+    body.end = { dateTime: change.endIso, ...(change.timezone ? { timeZone: change.timezone } : {}) }
+  }
+  await gcal(token, `/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}?sendUpdates=all`, { method: 'PATCH', body: JSON.stringify(body) }, f)
+}
+
+/** Remove an event (guests are told). An event that is already gone counts as deleted. */
+export async function deleteCalendarEvent(token: string, calendarId: string, eventId: string, f: typeof fetch = fetch): Promise<void> {
+  try {
+    await gcal(token, `/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}?sendUpdates=all`, { method: 'DELETE' }, f)
+  } catch (e) {
+    if (e instanceof GoogleCalendarError && (e.status === 404 || e.status === 410)) return
+    throw e
+  }
+}
+
 /** A fresh access token for a connected calendar (cached per integration). */
 export const calendarAccessToken = (...a: Parameters<typeof accessToken>) => accessToken(...a)
 

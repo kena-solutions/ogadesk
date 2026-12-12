@@ -1,0 +1,166 @@
+'use client';
+
+// Edit / delete one appointment from the contact panel: the "⋮" menu, the edit form and the delete confirmation.
+
+import { useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { MoreVertical, Pencil, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import type { AppointmentItem } from '@/lib/integrations/contact-records';
+
+const FINISHED = ['Completed', 'Cancelled'];
+export const canEditAppointment = (a: AppointmentItem) => !FINISHED.includes(a.status);
+
+/** The appointment's start as wall-clock date/time in its own time zone (what the edit form shows). */
+function localParts(iso: string | null, timeZone: string | null): { date: string; time: string } {
+  const d = iso ? new Date(iso) : null;
+  if (!d || Number.isNaN(d.getTime())) return { date: '', time: '' };
+  const fmt = (tz?: string) =>
+    Object.fromEntries(
+      new Intl.DateTimeFormat('en-CA', { ...(tz ? { timeZone: tz } : {}), hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+        .formatToParts(d)
+        .map((p) => [p.type, p.value]),
+    );
+  let p: Record<string, string>;
+  try {
+    p = fmt(timeZone ?? undefined);
+  } catch {
+    p = fmt();
+  }
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+}
+
+async function call(id: string, init: RequestInit): Promise<void> {
+  const res = await fetch(`/api/integrations/contact-records/${id}`, { ...init, headers: { 'content-type': 'application/json' } });
+  const j = (await res.json().catch(() => ({}))) as { error?: string; ok?: boolean };
+  if (!res.ok || j.ok === false) throw new Error(j.error || `HTTP ${res.status}`);
+}
+
+/** The vertical-ellipsis menu beside the expand icon. */
+export function AppointmentMenu({ onEdit, onDelete, editable }: { onEdit: () => void; onDelete: () => void; editable: boolean }) {
+  const t = useTranslations('Integrations');
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon-xs" aria-label={t('inbox.more')} />}>
+        <MoreVertical className="size-3.5" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="border-border bg-popover w-36">
+        {editable ? (
+          <DropdownMenuItem onClick={onEdit}>
+            <Pencil className="size-3.5" />
+            {t('inbox.edit')}
+          </DropdownMenuItem>
+        ) : null}
+        <DropdownMenuItem variant="destructive" onClick={onDelete}>
+          <Trash2 className="size-3.5" />
+          {t('inbox.delete')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function EditAppointmentDialog({ a, onClose, onDone }: { a: AppointmentItem; onClose: () => void; onDone: () => void }) {
+  const t = useTranslations('Integrations');
+  const start = localParts(a.startsAt, a.timezone);
+  const mins = a.startsAt && a.endsAt ? Math.max(5, Math.round((Date.parse(a.endsAt) - Date.parse(a.startsAt)) / 60000)) : 30;
+  const [title, setTitle] = useState(a.title);
+  const [date, setDate] = useState(start.date);
+  const [time, setTime] = useState(start.time);
+  const [duration, setDuration] = useState(String(mins));
+  const [busy, setBusy] = useState(false);
+  const valid = !!date && !!time && Number(duration) >= 5 && title.trim().length > 0;
+
+  const save = async () => {
+    setBusy(true);
+    try {
+      await call(a.id, { method: 'PATCH', body: JSON.stringify({ title: title.trim(), date, time, duration_minutes: Number(duration) }) });
+      toast.success(t('inbox.apptSaved'));
+      onDone();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t('inbox.failed'));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t('inbox.editAppointment')}</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="appt-title">{t('inbox.apptTitle')}</Label>
+            <Input id="appt-title" value={title} maxLength={200} onChange={(e) => setTitle(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="appt-date">{t('inbox.apptDate')}</Label>
+              <Input id="appt-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="appt-time">{t('inbox.apptTime')}</Label>
+              <Input id="appt-time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="appt-duration">{t('inbox.apptDuration')}</Label>
+            <Input id="appt-duration" type="number" min={5} max={480} step={5} value={duration} onChange={(e) => setDuration(e.target.value)} />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={busy}>
+            {t('inbox.cancel')}
+          </Button>
+          <Button onClick={() => void save()} disabled={busy || !valid}>
+            {t('inbox.apptSave')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function DeleteAppointmentDialog({ a, onClose, onDone }: { a: AppointmentItem; onClose: () => void; onDone: () => void }) {
+  const t = useTranslations('Integrations');
+  const [busy, setBusy] = useState(false);
+
+  const remove = async () => {
+    setBusy(true);
+    try {
+      await call(a.id, { method: 'DELETE' });
+      toast.success(t('inbox.apptDeleted'));
+      onDone();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t('inbox.failed'));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
+      <DialogContent className="sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>{t('inbox.deleteAppointmentTitle')}</DialogTitle>
+          <DialogDescription>{t('inbox.deleteAppointmentBody')}</DialogDescription>
+        </DialogHeader>
+        <p className="truncate text-sm font-medium">{a.title}</p>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={busy}>
+            {t('inbox.cancel')}
+          </Button>
+          <Button variant="destructive" onClick={() => void remove()} disabled={busy}>
+            {t('inbox.delete')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

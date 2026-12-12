@@ -6159,7 +6159,20 @@
       "reference": "Referencia",
       "for": "Para",
       "paidAt": "Pagado el",
-      "channel": "Canal"
+      "channel": "Canal",
+      "more": "Más acciones",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "editAppointment": "Editar cita",
+      "deleteAppointmentTitle": "¿Eliminar esta cita?",
+      "deleteAppointmentBody": "Se quitará de tu calendario y se avisará al invitado de la cancelación. No se puede deshacer.",
+      "apptTitle": "Título",
+      "apptDate": "Fecha",
+      "apptTime": "Hora de inicio",
+      "apptDuration": "Duración (minutos)",
+      "apptSave": "Guardar cambios",
+      "apptSaved": "Cita actualizada.",
+      "apptDeleted": "Cita eliminada."
     },
     "catalog": {
       "whatsapp": {
