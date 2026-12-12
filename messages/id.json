@@ -5762,7 +5762,8 @@
             "body": "Ini menghapus formulir dan semua kiriman. Kontak yang sudah dibuat tetap ada di Kontak. Tidak bisa dibatalkan.",
             "cta": "Hapus permanen"
           }
-        }
+        },
+        "selectedCountArchived": "{count} formulir arsip dipilih"
       }
     },
     "new": {

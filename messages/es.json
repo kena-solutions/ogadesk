@@ -5045,7 +5045,8 @@
             "body": "Se eliminan los formularios y todos sus envíos. Los contactos ya creados siguen en Contactos. No se puede deshacer.",
             "cta": "Eliminar para siempre"
           }
-        }
+        },
+        "selectedCountArchived": "{count, plural, one {# formulario archivado seleccionado} other {# formularios archivados seleccionados}}"
       }
     },
     "new": {

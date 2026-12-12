@@ -257,6 +257,29 @@ export default function FormsPage() {
 
   const near = (u: number, l: number | null) => l !== null && l > 0 && u / l >= 0.8;
 
+  const selectionBar = (
+  <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-muted/40 px-4 py-2">
+    <p className="text-sm text-foreground">{t(selArchived ? "bulk.selectedCountArchived" : "bulk.selectedCount", { count: selected.size })}</p>
+    <div className="flex items-center gap-2">
+      <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())} className="text-muted-foreground hover:text-foreground">
+        {t("bulk.clear")}
+      </Button>
+      {(() => {
+        const b = bulkActions({ statuses: selectedRows.map((f) => f.status), archived: selArchived, canManage, canDelete });
+        return (
+          <>
+            <FormsBulkActionsMenu items={b.menu} disabled={working} onAction={onBulkAction} />
+            <GatedButton variant="destructive" size="sm" canAct={b.danger.enabled} gateReason={tGate("reasons.manageForms")} disabled={working} onClick={() => onBulkAction(b.danger.action)}>
+              <Trash2 className="size-4" />
+              {t(selArchived ? "bulk.deleteSelected" : "bulk.archiveSelected")}
+            </GatedButton>
+          </>
+        );
+      })()}
+    </div>
+  </div>
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -291,28 +314,7 @@ export default function FormsPage() {
         </div>
       ) : null}
 
-      {selected.size > 0 && (
-        <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-muted/40 px-4 py-2">
-          <p className="text-sm text-foreground">{t("bulk.selectedCount", { count: selected.size })}</p>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())} className="text-muted-foreground hover:text-foreground">
-              {t("bulk.clear")}
-            </Button>
-            {(() => {
-              const b = bulkActions({ statuses: selectedRows.map((f) => f.status), archived: selArchived, canManage, canDelete });
-              return (
-                <>
-                  <FormsBulkActionsMenu items={b.menu} disabled={working} onAction={onBulkAction} />
-                  <GatedButton variant="destructive" size="sm" canAct={b.danger.enabled} gateReason={tGate("reasons.manageForms")} disabled={working} onClick={() => onBulkAction(b.danger.action)}>
-                    <Trash2 className="size-4" />
-                    {t(selArchived ? "bulk.deleteSelected" : "bulk.archiveSelected")}
-                  </GatedButton>
-                </>
-              );
-            })()}
-          </div>
-        </div>
-      )}
+      {selected.size > 0 && !selArchived && selectionBar}
 
       {forms.length === 0 ? (
         <EmptyState title={t("emptyTitle")} hint={t("emptyHint")} icon={ClipboardList} />
@@ -368,6 +370,8 @@ export default function FormsPage() {
       )}
 
       {archivedRows.length > 0 && (
+        <div className="space-y-3">
+        {selected.size > 0 && selArchived && selectionBar}
         <div className="rounded-xl border border-border">
           <button type="button" onClick={() => setShowArchived(!showArchived)} className="flex w-full items-center justify-between px-4 py-3 text-sm text-muted-foreground" aria-expanded={showArchived}>
             {t("archivedTitle", { count: archivedRows.length })}
@@ -384,6 +388,7 @@ export default function FormsPage() {
               ))}
             </ul>
           )}
+        </div>
         </div>
       )}
 

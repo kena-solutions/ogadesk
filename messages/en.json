@@ -5045,7 +5045,8 @@
             "body": "This deletes the forms and all of their submissions. Contacts already created stay in Contacts. This cannot be undone.",
             "cta": "Delete permanently"
           }
-        }
+        },
+        "selectedCountArchived": "{count, plural, one {# archived form selected} other {# archived forms selected}}"
       }
     },
     "new": {

@@ -5045,7 +5045,8 @@
             "body": "Isso exclui os formulários e todos os seus envios. Os contatos já criados permanecem em Contatos. Não é possível desfazer.",
             "cta": "Excluir permanentemente"
           }
-        }
+        },
+        "selectedCountArchived": "{count, plural, one {# formulário arquivado selecionado} other {# formulários arquivados selecionados}}"
       }
     },
     "new": {

@@ -5045,7 +5045,8 @@
             "body": "Cela supprime les formulaires et toutes leurs soumissions. Les contacts déjà créés restent dans Contacts. Action irréversible.",
             "cta": "Supprimer définitivement"
           }
-        }
+        },
+        "selectedCountArchived": "{count, plural, one {# formulaire archivé sélectionné} other {# formulaires archivés sélectionnés}}"
       }
     },
     "new": {

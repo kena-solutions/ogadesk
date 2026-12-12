@@ -5762,7 +5762,8 @@
             "body": "Hii inafuta fomu na majibu yake yote. Anwani zilizoundwa tayari zinabaki kwenye Anwani. Haiwezi kutenduliwa.",
             "cta": "Futa kabisa"
           }
-        }
+        },
+        "selectedCountArchived": "Fomu {count} za kumbukumbu zimechaguliwa"
       }
     },
     "new": {
