@@ -82,7 +82,7 @@ export function AdsConnection({ network, name, row, platformOk, report, onChange
 
   return (
     <div className="space-y-4">
-      {!platformOk ? <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-900 dark:bg-amber-950/30">{t('notConfigured', { name })}</p> : null}
+      {!platformOk ? <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">{t('notConfigured', { name })}</p> : null}
 
       {!row ? (
         connectButton(t('connect', { name }))
