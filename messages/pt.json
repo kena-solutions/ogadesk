@@ -5122,7 +5122,9 @@
       "desktop": "Computador",
       "mobile": "Celular",
       "previewHint": "Pré-visualização ao vivo. Nada é enviado daqui.",
-      "previewHintSupport": "Pré-visualização ao vivo em um site de exemplo. Clique no botão; nada é enviado daqui."
+      "previewHintSupport": "Pré-visualização ao vivo em um site de exemplo. Clique no botão; nada é enviado daqui.",
+      "tabForm": "Formulário",
+      "tabDesign": "Design"
     },
     "edit": {
       "addField": "Adicionar campo",

@@ -12,7 +12,6 @@ import { ImageIcon, Link2, Loader2, Trash2, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { UrlInput } from "@/components/ui/url-input";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
@@ -194,7 +193,7 @@ export function MediaDialog({ open, onOpenChange, currentUrl, library, uploader,
 
   return (
     <Dialog open={open} onOpenChange={(o) => !deleting && close(o)}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl" overlayProps={{ onClick: () => !deleting && close(false) }}>
         {confirm ? (
           <>
             <DialogHeader>
@@ -306,7 +305,6 @@ export function MediaDialog({ open, onOpenChange, currentUrl, library, uploader,
                     })}
                   </ul>
                 )}
-                {linkRow}
               </div>
             ) : (
               <div>

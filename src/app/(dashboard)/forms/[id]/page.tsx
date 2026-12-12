@@ -16,9 +16,9 @@ import { FieldList } from "@/components/forms/field-list";
 import { buildPreviewConfig } from "@/components/forms/preview-config";
 import { Results } from "@/components/forms/results";
 import { SettingsSheet } from "@/components/forms/settings-sheet";
+import { DesignPanel } from "@/components/forms/design-panel";
 import { ShareDialog } from "@/components/forms/share-dialog";
 import { previewEditAction } from "@/lib/forms/preview-edit";
-import { ThemeSelect } from "@/components/forms/theme-select";
 import type { VerifyAvailability } from "@/lib/forms/verify";
 import { SupportEditor } from "@/components/forms/support-editor";
 import { useFormEditorData } from "@/components/forms/use-form-data";
@@ -49,7 +49,7 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
   const data = useFormEditorData(accountId);
   const [state, dispatch] = useReducer(editorReducer, undefined, initialState);
   const [meta, setMeta] = useState<FormMeta | null>(null);
-  const [tab, setTab] = useState<"edit" | "results">("edit");
+  const [tab, setTab] = useState<"edit" | "design" | "results">("edit");
   const [saving, setSaving] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -170,9 +170,10 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
         </div>
       </div>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as "edit" | "results")}>
+      <Tabs value={tab} onValueChange={(v) => setTab(v as "edit" | "design" | "results")}>
         <TabsList>
-          <TabsTrigger value="edit">{t("tabEdit")}</TabsTrigger>
+          <TabsTrigger value="edit">{isSupport ? t("tabEdit") : t("tabForm")}</TabsTrigger>
+          {!isSupport && <TabsTrigger value="design">{t("tabDesign")}</TabsTrigger>}
           <TabsTrigger value="results">{t("tabResults")}</TabsTrigger>
         </TabsList>
       </Tabs>
@@ -184,12 +185,12 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
           <div>
             {isSupport ? (
               <SupportEditor fields={state.fields} settings={state.settings} canEdit={canEdit} dispatch={dispatch} onPlaySound={() => setPlayTick((n) => n + 1)} pipelines={data.pipelines} />
-            ) : (
-              <div className="mb-4 max-w-[12rem]">
-                <ThemeSelect value={state.settings.theme} canEdit={canEdit} onChange={(theme) => dispatch({ type: "settings", patch: { theme } })} />
+            ) : tab === "design" ? (
+              <div className="space-y-4">
+                <DesignPanel kind={meta.kind} settings={state.settings} canEdit={canEdit} advanced={advanced} patch={(p) => dispatch({ type: "settings", patch: p })} />
               </div>
-            )}
-            {!isSupport && (
+            ) : null}
+            {!isSupport && tab !== "design" && (
               <FieldList fields={state.fields} data={data} qualifyOn={state.settings.qualification.enabled} canEdit={canEdit} dispatch={dispatch} />
             )}
           </div>

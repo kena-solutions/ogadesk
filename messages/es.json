@@ -5122,7 +5122,9 @@
       "desktop": "Escritorio",
       "mobile": "Móvil",
       "previewHint": "Vista previa en vivo. Aquí no se envía nada.",
-      "previewHintSupport": "Vista previa en vivo en un sitio de ejemplo. Haz clic en el botón; aquí no se envía nada."
+      "previewHintSupport": "Vista previa en vivo en un sitio de ejemplo. Haz clic en el botón; aquí no se envía nada.",
+      "tabForm": "Formulario",
+      "tabDesign": "Diseño"
     },
     "edit": {
       "addField": "Agregar campo",

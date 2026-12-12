@@ -5122,7 +5122,9 @@
       "desktop": "Ordinateur",
       "mobile": "Mobile",
       "previewHint": "Aperçu en direct. Rien n'est envoyé d'ici.",
-      "previewHintSupport": "Aperçu en direct sur un site d'exemple. Cliquez sur le bouton ; rien n'est envoyé d'ici."
+      "previewHintSupport": "Aperçu en direct sur un site d'exemple. Cliquez sur le bouton ; rien n'est envoyé d'ici.",
+      "tabForm": "Formulaire",
+      "tabDesign": "Design"
     },
     "edit": {
       "addField": "Ajouter un champ",

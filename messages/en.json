@@ -5122,7 +5122,9 @@
       "desktop": "Desktop",
       "mobile": "Mobile",
       "previewHint": "Live preview. Nothing is sent from here.",
-      "previewHintSupport": "Live preview on a sample site. Click the button, nothing is sent from here."
+      "previewHintSupport": "Live preview on a sample site. Click the button, nothing is sent from here.",
+      "tabForm": "Form",
+      "tabDesign": "Design"
     },
     "edit": {
       "addField": "Add field",

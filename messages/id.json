@@ -5826,7 +5826,9 @@
       "desktop": "Desktop",
       "mobile": "Seluler",
       "previewHint": "Pratinjau langsung. Tidak ada yang dikirim dari sini.",
-      "previewHintSupport": "Pratinjau langsung di situs contoh. Klik tombolnya, tidak ada yang dikirim dari sini."
+      "previewHintSupport": "Pratinjau langsung di situs contoh. Klik tombolnya, tidak ada yang dikirim dari sini.",
+      "tabForm": "Formulir",
+      "tabDesign": "Desain"
     },
     "edit": {
       "addField": "Tambah kolom",

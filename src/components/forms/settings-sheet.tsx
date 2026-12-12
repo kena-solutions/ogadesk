@@ -1,8 +1,6 @@
 'use client';
 
-import { SegmentedControl } from '@/components/ui/segmented-control';
 import { ImagePicker } from '@/components/media/image-picker';
-import { AlignCenter, AlignLeft, AlignRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -13,18 +11,18 @@ import { Input } from '@/components/ui/input';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { UrlInput } from '@/components/ui/url-input';
 import { Label } from '@/components/ui/label';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { CountrySelect } from '@/components/country-select';
-import { COUNTRIES, DEFAULT_COUNTRY, normalizeFormPhone, splitInternational } from '@/lib/forms/countries';
+import { DEFAULT_COUNTRY, normalizeFormPhone, splitInternational } from '@/lib/forms/countries';
 import type { FormKind, FormSettings } from '@/lib/forms/types';
 import type { VerifyAvailability } from '@/lib/forms/verify';
 import { cn } from '@/lib/utils';
 import type { FormEditorData } from './use-form-data';
-
-const selectCls = 'h-9 w-full rounded-lg border border-border bg-muted px-2 text-sm text-foreground disabled:opacity-60';
+import { DesignPanel } from './design-panel';
+import { Row, selectCls } from './settings-row';
 
 interface Props {
   open: boolean;
@@ -138,17 +136,7 @@ function ChatNumberPicker({
   );
 }
 
-function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-xs text-muted-foreground">{label}</Label>
-      {children}
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
-    </div>
-  );
-}
-
-/** One side sheet, grouped into tabs: Submit, Qualify, Design, Limits, Share. */
+/** One side sheet, grouped into tabs: Submit, Qualify, Design (Support only), Limits, Share. */
 export function SettingsSheet({ open, onOpenChange, kind, formName = '', settings, data, canEdit, advanced, verifyAvailability = null, hasRequiredEmail = false, onVerifyTemplateCreated, liveChat = false, patch }: Props) {
   const t = useTranslations('Forms.settings');
   const s = settings;
@@ -167,20 +155,20 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
       <SheetContent side="right" className="flex w-full flex-col gap-0 sm:max-w-md">
         <SheetHeader>
           <SheetTitle>{t('title')}</SheetTitle>
-          <SheetDescription>{liveChat ? t('subtitleLiveChat') : t('subtitle')}</SheetDescription>
         </SheetHeader>
 
         <Tabs defaultValue="submit" className="flex min-h-0 flex-1 flex-col">
           <TabsList className="bg-muted/50 border-border mx-4 mt-1 border-b">
             <TabsTrigger value="submit" className={trigger}>{t('tabs.submit')}</TabsTrigger>
             {lead && <TabsTrigger value="qualify" className={trigger}>{t('tabs.qualify')}</TabsTrigger>}
-            <TabsTrigger value="design" className={trigger}>{t('tabs.design')}</TabsTrigger>
+            {!lead && <TabsTrigger value="design" className={trigger}>{t('tabs.design')}</TabsTrigger>}
             {showLimits && <TabsTrigger value="limits" className={trigger}>{t('tabs.limits')}</TabsTrigger>}
             {lead && <TabsTrigger value="share" className={trigger}>{t('tabs.share')}</TabsTrigger>}
           </TabsList>
 
           {/* Submit */}
           <TabsContent value="submit" className={panel}>
+            <p className="text-sm text-muted-foreground">{liveChat ? t('subtitleLiveChat') : t('subtitle')}</p>
           {!liveChat && (
             <>
           {/* 1. After submit */}
@@ -424,148 +412,11 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
           )}
 
           {/* Design */}
-          <TabsContent value="design" className={panel}>
-                {!liveChat && (
-                  <>
-                <Row label={t('formTitle')}>
-                  <Input disabled={!canEdit} value={s.title ?? ''} onChange={(e) => patch({ title: e.target.value })} />
-                </Row>
-                <Row label={t('description')}>
-                  <Textarea rows={2} disabled={!canEdit} value={s.description ?? ''} onChange={(e) => patch({ description: e.target.value })} />
-                </Row>
-                <Row label={t('buttonText')}>
-                  <Input disabled={!canEdit} value={s.buttonText ?? ''} onChange={(e) => patch({ buttonText: e.target.value })} />
-                </Row>
-                  </>
-                )}
-                <div className="grid grid-cols-2 gap-3">
-                  {!liveChat && (
-                  <Row label={t('accent')}>
-                    <input type="color" disabled={!canEdit} value={s.accent ?? '#10b981'} onChange={(e) => patch({ accent: e.target.value })} className="h-9 w-full rounded-lg border border-border bg-muted" />
-                  </Row>
-                  )}
-                  <Row label={t('language')}>
-                    <select className={selectCls} disabled={!canEdit} value={s.language ?? 'en'} onChange={(e) => patch({ language: e.target.value })}>
-                      {['en', 'es', 'fr', 'pt', 'ko'].map((l) => (
-                        <option key={l} value={l}>
-                          {l.toUpperCase()}
-                        </option>
-                      ))}
-                    </select>
-                  </Row>
-                </div>
-                {!liveChat && (
-                  <>
-                <Row label={t('logoUrl')}>
-                  <ImagePicker disabled={!canEdit} value={s.logoUrl} shape="wide" onChange={(url) => patch({ logoUrl: url ?? undefined })} />
-                </Row>
-                {s.logoUrl && (
-                  <div className="grid grid-cols-2 gap-3">
-                    <Row label={t('logoAlign')}>
-                      <SegmentedControl
-                        aria-label={t('logoAlign')}
-                        disabled={!canEdit}
-                        value={s.logoAlign ?? 'left'}
-                        onChange={(logoAlign) => patch({ logoAlign })}
-                        options={[
-                          { value: 'left', label: t('alignLeft'), icon: <AlignLeft className="size-4" />, iconOnly: true },
-                          { value: 'center', label: t('alignCenter'), icon: <AlignCenter className="size-4" />, iconOnly: true },
-                          { value: 'right', label: t('alignRight'), icon: <AlignRight className="size-4" />, iconOnly: true },
-                        ]}
-                      />
-                    </Row>
-                    <Row label={t('logoSize')}>
-                      <SegmentedControl
-                        aria-label={t('logoSize')}
-                        disabled={!canEdit}
-                        value={s.logoSize ?? 'medium'}
-                        onChange={(logoSize) => patch({ logoSize })}
-                        options={[
-                          { value: 'small', label: t('sizeSmall') },
-                          { value: 'medium', label: t('sizeMedium') },
-                          { value: 'large', label: t('sizeLarge') },
-                        ]}
-                      />
-                    </Row>
-                  </div>
-                )}
-                  </>
-                )}
-                {kind === 'lead' && (
-                  <Row label={t('backgroundImage')} hint={t('backgroundImageHint')}>
-                    <ImagePicker disabled={!canEdit} value={s.backgroundImage} shape="wide" onChange={(url) => patch({ backgroundImage: url ?? undefined })} />
-                  </Row>
-                )}
-                {kind === 'lead' && s.backgroundImage && (
-                  <div className="space-y-4">
-                    <Row label={t('backgroundFit')}>
-                      <SegmentedControl
-                        aria-label={t('backgroundFit')}
-                        disabled={!canEdit}
-                        value={s.backgroundFit ?? 'cover'}
-                        onChange={(backgroundFit) => patch({ backgroundFit })}
-                        options={[
-                          { value: 'cover', label: t('fitCover') },
-                          { value: 'contain', label: t('fitContain') },
-                          { value: 'tile', label: t('fitTile') },
-                        ]}
-                      />
-                    </Row>
-                    <div className="grid grid-cols-2 gap-3">
-                      <Row label={t('backgroundPosition')}>
-                        <SegmentedControl
-                          aria-label={t('backgroundPosition')}
-                          disabled={!canEdit}
-                          value={s.backgroundPosition ?? 'center'}
-                          onChange={(backgroundPosition) => patch({ backgroundPosition })}
-                          options={[
-                            { value: 'top', label: t('posTop') },
-                            { value: 'center', label: t('posCenter') },
-                            { value: 'bottom', label: t('posBottom') },
-                          ]}
-                        />
-                      </Row>
-                      <Row label={t('backgroundOverlay')}>
-                        <SegmentedControl
-                          aria-label={t('backgroundOverlay')}
-                          disabled={!canEdit}
-                          value={s.backgroundOverlay ?? 'soft'}
-                          onChange={(backgroundOverlay) => patch({ backgroundOverlay })}
-                          options={[
-                            { value: 'none', label: t('overlayNone') },
-                            { value: 'soft', label: t('overlaySoft') },
-                            { value: 'strong', label: t('overlayStrong') },
-                          ]}
-                        />
-                      </Row>
-                    </div>
-                  </div>
-                )}
-                <Row label={t('theme')} hint={t('themeHint')}>
-                  <select className={selectCls} disabled={!canEdit} value={s.theme ?? 'auto'} onChange={(e) => patch({ theme: e.target.value })}>
-                    <option value="auto">{t('themeAuto')}</option>
-                    <option value="light">{t('themeLight')}</option>
-                    <option value="dark">{t('themeDark')}</option>
-                  </select>
-                </Row>
-                <div className="space-y-1">
-                  <label className="flex items-center gap-2 text-sm">
-                    <Switch disabled={!canEdit || !advanced} checked={advanced && s.hideBranding === true} onCheckedChange={(on) => patch({ hideBranding: on })} />
-                    {t('hideBranding')}
-                  </label>
-                  <p className="text-xs text-muted-foreground">{advanced ? t('hideBrandingHint') : t('hideBrandingLocked')}</p>
-                </div>
-                <Row label={t('defaultCountry')} hint={t('defaultCountryHint')}>
-                  <select className={selectCls} disabled={!canEdit} value={(s.defaultCountry ?? 'auto') === 'auto' ? 'auto' : (s.defaultCountry as string).toUpperCase()} onChange={(e) => patch({ defaultCountry: e.target.value })}>
-                    <option value="auto">{t('countryAuto')}</option>
-                    {COUNTRIES.filter((c, i, arr) => arr.findIndex((x) => x.iso === c.iso) === i).map((c) => (
-                      <option key={c.iso} value={c.iso}>
-                        {c.name} (+{c.cc})
-                      </option>
-                    ))}
-                  </select>
-                </Row>
-          </TabsContent>
+          {!lead && (
+            <TabsContent value="design" className={panel}>
+              <DesignPanel kind={kind} settings={s} canEdit={canEdit} advanced={advanced} liveChat={liveChat} patch={patch} />
+            </TabsContent>
+          )}
 
           {/* Limits */}
           {showLimits && (

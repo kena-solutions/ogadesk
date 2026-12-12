@@ -5826,7 +5826,9 @@
       "desktop": "Kompyuta",
       "mobile": "Simu",
       "previewHint": "Hakikisho la moja kwa moja. Hakuna kinachotumwa kutoka hapa.",
-      "previewHintSupport": "Hakikisho la moja kwa moja kwenye tovuti ya mfano. Bofya kitufe, hakuna kinachotumwa kutoka hapa."
+      "previewHintSupport": "Hakikisho la moja kwa moja kwenye tovuti ya mfano. Bofya kitufe, hakuna kinachotumwa kutoka hapa.",
+      "tabForm": "Fomu",
+      "tabDesign": "Muundo"
     },
     "edit": {
       "addField": "Ongeza sehemu",
