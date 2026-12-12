@@ -35,6 +35,8 @@ export interface ContactsConfig {
   tag_cursor?: string | null
   last_synced_at?: string
   linked?: number
+  /** How many contacts the Google account holds (from the last full or partial read). */
+  google_total?: number
   pending?: boolean
 }
 
@@ -113,6 +115,7 @@ async function pull(db: SupabaseClient, integ: IntegrationRow, cfg: ContactsConf
         res = await listConnections(token, {}, f)
       } else throw e
     }
+    if (res.total !== null && !cfg.sync_token) cfg.google_total = res.total
     const byName = await linksBy(db, integ.id, 'resource_name', res.people.map((p) => p.resourceName))
     for (const p of res.people) {
       const link = byName.get(p.resourceName)

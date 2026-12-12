@@ -76,13 +76,33 @@ export const updateTimeOf = (p: GPerson): string | null => p.metadata?.sources?.
 
 const GROUP_NAME = 'OgaDesk'
 
-/** The "OgaDesk" label (contact group) every pushed contact joins; created on first use. */
+/** The "OgaDesk" label (contact group) every pushed contact joins; found by name, created on first use. */
 export async function ensureGroup(token: string, f: typeof fetch = fetch): Promise<string> {
-  const list = await people(token, '/contactGroups?pageSize=200&groupFields=name', { method: 'GET' }, f)
-  const hit = (list.contactGroups as { resourceName: string; name?: string; groupType?: string }[] | undefined)?.find((g) => g.name === GROUP_NAME && g.groupType === 'USER_CONTACT_GROUP')
-  if (hit) return hit.resourceName
-  const made = await people(token, '/contactGroups', { method: 'POST', body: JSON.stringify({ contactGroup: { name: GROUP_NAME } }) }, f)
-  return String(made.resourceName)
+  const find = async (): Promise<string | null> => {
+    let pageToken: string | undefined
+    do {
+      const q = new URLSearchParams({ pageSize: '200', groupFields: 'name,groupType' })
+      if (pageToken) q.set('pageToken', pageToken)
+      const list = await people(token, `/contactGroups?${q}`, { method: 'GET' }, f)
+      const hit = (list.contactGroups as { resourceName: string; name?: string; groupType?: string }[] | undefined)?.find((g) => g.name === GROUP_NAME && g.groupType !== 'SYSTEM_CONTACT_GROUP')
+      if (hit) return hit.resourceName
+      pageToken = typeof list.nextPageToken === 'string' ? list.nextPageToken : undefined
+    } while (pageToken)
+    return null
+  }
+  const have = await find()
+  if (have) return have
+  try {
+    const made = await people(token, '/contactGroups', { method: 'POST', body: JSON.stringify({ contactGroup: { name: GROUP_NAME } }) }, f)
+    return String(made.resourceName)
+  } catch (e) {
+    // Someone (or an earlier run) created it a moment ago: use that one.
+    if (e instanceof PeopleError && e.status === 409) {
+      const again = await find()
+      if (again) return again
+    }
+    throw e
+  }
 }
 
 export async function addToGroup(token: string, group: string, resourceNames: string[], f: typeof fetch = fetch): Promise<void> {
@@ -96,7 +116,7 @@ export async function listConnections(
   token: string,
   opts: { pageToken?: string; syncToken?: string },
   f: typeof fetch = fetch,
-): Promise<{ people: GPerson[]; nextPageToken: string | null; nextSyncToken: string | null }> {
+): Promise<{ people: GPerson[]; nextPageToken: string | null; nextSyncToken: string | null; total: number | null }> {
   const q = new URLSearchParams({ personFields: FIELDS, pageSize: '200', requestSyncToken: 'true' })
   if (opts.pageToken) q.set('pageToken', opts.pageToken)
   if (opts.syncToken) q.set('syncToken', opts.syncToken)
@@ -105,6 +125,7 @@ export async function listConnections(
     people: (j.connections as GPerson[] | undefined) ?? [],
     nextPageToken: typeof j.nextPageToken === 'string' ? j.nextPageToken : null,
     nextSyncToken: typeof j.nextSyncToken === 'string' ? j.nextSyncToken : null,
+    total: typeof j.totalPeople === 'number' ? j.totalPeople : typeof j.totalItems === 'number' ? j.totalItems : null,
   }
 }
 

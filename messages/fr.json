@@ -6552,7 +6552,8 @@
         "connected": "Google Contacts connecté.",
         "reconnected": "Google Contacts reconnecté.",
         "scopes": "Veuillez autoriser l'accès à vos contacts pour continuer."
-      }
+      },
+      "statusTotals": "{google, number} contacts dans Google · {linked, number} synchronisés · {when}"
     },
     "calendars": {
       "title": "Vos calendriers",

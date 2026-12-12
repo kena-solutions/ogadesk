@@ -866,7 +866,8 @@
         "connected": "Google Contacts imeunganishwa.",
         "reconnected": "Google Contacts imeunganishwa tena.",
         "scopes": "Tafadhali ruhusu ufikiaji wa anwani zako ili kuendelea."
-      }
+      },
+      "statusTotals": "Anwani {google, number} kwenye Google · {linked, number} zimesawazishwa · {when}"
     },
     "calendars": {
       "title": "Your calendars",

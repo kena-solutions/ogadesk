@@ -39,11 +39,11 @@ describe('updateTimeOf', () => {
 
 describe('Google calls', () => {
   it('lists connections with the sync token and reports the next ones', async () => {
-    const f = reply(200, { connections: [{ resourceName: 'people/1' }], nextSyncToken: 'tok2' })
+    const f = reply(200, { connections: [{ resourceName: 'people/1' }], nextSyncToken: 'tok2', totalPeople: 41 })
     const r = await listConnections('t', { syncToken: 'tok1' }, f)
     expect(call(f)[0]).toContain('syncToken=tok1')
     expect(call(f)[0]).toContain('requestSyncToken=true')
-    expect(r).toEqual({ people: [{ resourceName: 'people/1' }], nextPageToken: null, nextSyncToken: 'tok2' })
+    expect(r).toEqual({ people: [{ resourceName: 'people/1' }], nextPageToken: null, nextSyncToken: 'tok2', total: 41 })
   })
   it('creates contacts in one batch and returns them in order', async () => {
     const f = reply(200, { createdPeople: [{ person: { resourceName: 'people/a', etag: 'e1' } }] })
@@ -63,11 +63,25 @@ describe('Google calls', () => {
     const f = reply(200, { responses: [{ requestedResourceName: 'people/1', person: { resourceName: 'people/1', etag: 'x' } }, { requestedResourceName: 'people/2' }] })
     expect(Object.keys(await batchGet('t', ['people/1', 'people/2'], f))).toEqual(['people/1'])
   })
-  it('finds the OgaDesk label or creates it', async () => {
-    const have = reply(200, { contactGroups: [{ resourceName: 'contactGroups/9', name: 'OgaDesk', groupType: 'USER_CONTACT_GROUP' }] })
+  it('finds the OgaDesk label by name (the list only returns the fields asked for) or creates it', async () => {
+    const have = reply(200, { contactGroups: [{ resourceName: 'contactGroups/9', name: 'OgaDesk' }] })
     expect(await ensureGroup('t', have)).toBe('contactGroups/9')
+    expect(call(have)[0]).toContain('groupFields=name%2CgroupType')
     const make = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 200 })).mockResolvedValueOnce(new Response(JSON.stringify({ resourceName: 'contactGroups/10' }), { status: 200 })) as unknown as typeof fetch
     expect(await ensureGroup('t', make)).toBe('contactGroups/10')
+  })
+  it('never mistakes a built-in group for the label, and reads every page of groups', async () => {
+    const f = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ contactGroups: [{ resourceName: 'contactGroups/myContacts', name: 'OgaDesk', groupType: 'SYSTEM_CONTACT_GROUP' }], nextPageToken: 'p2' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ contactGroups: [{ resourceName: 'contactGroups/77', name: 'OgaDesk', groupType: 'USER_CONTACT_GROUP' }] }), { status: 200 })) as unknown as typeof fetch
+    expect(await ensureGroup('t', f)).toBe('contactGroups/77')
+  })
+  it('uses the existing label when Google says the name is already taken', async () => {
+    const f = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({}), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: 'Contact group name already exists.' } }), { status: 409 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ contactGroups: [{ resourceName: 'contactGroups/5', name: 'OgaDesk', groupType: 'USER_CONTACT_GROUP' }] }), { status: 200 })) as unknown as typeof fetch
+    expect(await ensureGroup('t', f)).toBe('contactGroups/5')
   })
   it('turns an error reply into a PeopleError with the status', async () => {
     await expect(listConnections('t', {}, reply(403, { error: { message: 'People API has not been used' } }))).rejects.toMatchObject({ name: 'PeopleError', status: 403 })

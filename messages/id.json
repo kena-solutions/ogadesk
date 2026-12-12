@@ -866,7 +866,8 @@
         "connected": "Google Contacts terhubung.",
         "reconnected": "Google Contacts terhubung kembali.",
         "scopes": "Izinkan akses ke kontak Anda untuk melanjutkan."
-      }
+      },
+      "statusTotals": "{google, number} kontak di Google · {linked, number} tersinkron · {when}"
     },
     "calendars": {
       "title": "Your calendars",

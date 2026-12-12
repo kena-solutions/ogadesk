@@ -29,6 +29,7 @@ import { CredentialsPanel, type KeyStatus } from './credentials-panel';
 import { LogoTile } from './brand-logo';
 import {
   EMPTY_SUMMARY,
+  rememberCatalogTab,
   itemState,
   StatusPill,
   type Summary,
@@ -73,6 +74,10 @@ function Panel({
 export function IntegrationDetail({ id }: { id: string }) {
   const t = useTranslations('Integrations');
   const item = catalogItem(id);
+  const category = item?.category;
+  useEffect(() => {
+    if (category) rememberCatalogTab(category);
+  }, [category]);
   const [data, setData] = useState<ListResponse | null>(null);
   const [calls, setCalls] = useState<Call[]>([]);
   const [openCall, setOpenCall] = useState<Call | null>(null);
@@ -180,6 +185,8 @@ export function IntegrationDetail({ id }: { id: string }) {
       .sort()
       .pop() ?? null;
   const usage = data?.usage;
+  // Google Calendar / Contacts: one calm column, without the status and plan-usage side panels.
+  const lean = item.kind === 'google_calendar' || item.kind === 'google_contacts';
   const guideKeys = ['1', '2', '3', '4'].filter((n) =>
     t.has(`catalog.${item.id}.steps.${n}`)
   );
@@ -217,9 +224,9 @@ export function IntegrationDetail({ id }: { id: string }) {
           <Loader2 className="text-primary size-6 animate-spin" />
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className={lean ? 'max-w-3xl' : 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]'}>
           <div className="space-y-6">
-            <Panel title={t('connectCard.title', { name: item.name })}>
+            <Panel title={lean && rows.length > 0 ? item.name : t('connectCard.title', { name: item.name })}>
               {notLive ? (
                 <p className="text-muted-foreground text-sm">
                   {t('notLiveNote')}
@@ -287,7 +294,8 @@ export function IntegrationDetail({ id }: { id: string }) {
             ) : null}
           </div>
 
-          <div className="space-y-6">
+          <div className={lean ? 'mt-6' : 'space-y-6'}>
+            {!lean ? (
             <Panel title={t('connection.title')}>
               <dl className="space-y-3 text-sm">
                 <div className="flex items-center justify-between">
@@ -337,6 +345,8 @@ export function IntegrationDetail({ id }: { id: string }) {
                 ) : null}
               </dl>
             </Panel>
+            ) : null}
+            {item.kind !== 'google_contacts' ? (
             <Panel title={t('log.title')}>
               {isAds ? (
                 adsLog.length === 0 ? (
@@ -388,6 +398,7 @@ export function IntegrationDetail({ id }: { id: string }) {
                 </ul>
               )}
             </Panel>
+            ) : null}
           </div>
         </div>
       )}

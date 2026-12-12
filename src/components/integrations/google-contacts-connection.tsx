@@ -23,6 +23,7 @@ interface Cfg {
   tag_ids?: string[]
   last_synced_at?: string
   linked?: number
+  google_total?: number
   pending?: boolean
 }
 interface Tag {
@@ -134,7 +135,9 @@ export function GoogleContactsConnection({ row, platformOk, onChange }: { row: I
     ? t('statusReconnect')
     : cfg.pending
       ? t('statusSyncing', { count: cfg.linked ?? 0 })
-      : last
+      : last && typeof cfg.google_total === 'number'
+        ? t('statusTotals', { google: cfg.google_total, linked: cfg.linked ?? 0, when: ago ?? '' })
+        : last
         ? t('statusSynced', { when: ago ?? '', count: cfg.linked ?? 0 })
         : t('statusWaiting')
 

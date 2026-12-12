@@ -185,16 +185,26 @@ export function CatalogShell() {
   )
 }
 
+// What the catalog showed last, so coming back from an integration's page lands on the same tab at once (no skeleton,
+// no jump to the first tab); fresh data is still fetched in the background.
+let lastTab: CatalogCategory | null = null
+let lastData: { integrations: Integration[]; whatsapp: WhatsAppConnection[]; summary: Summary; live: Record<string, boolean> } | null = null
+
+/** An integration's page calls this so "Back" returns to its category when the catalog was not open before. */
+export function rememberCatalogTab(category: CatalogCategory) {
+  lastTab ??= category
+}
+
 export function CatalogPage() {
   const t = useTranslations('Integrations')
   const tg = useTranslations('Settings.integrations.google')
-  const [picked, setPicked] = useState<CatalogCategory>('channels')
-  const [integrations, setIntegrations] = useState<Integration[]>([])
-  const [whatsapp, setWhatsapp] = useState<WhatsAppConnection[]>([])
-  const [loading, setLoading] = useState(true)
+  const [picked, setPicked] = useState<CatalogCategory>(() => lastTab ?? 'channels')
+  const [integrations, setIntegrations] = useState<Integration[]>(() => lastData?.integrations ?? [])
+  const [whatsapp, setWhatsapp] = useState<WhatsAppConnection[]>(() => lastData?.whatsapp ?? [])
+  const [loading, setLoading] = useState(() => !lastData)
   const [picker, setPicker] = useState(false)
-  const [summary, setSummary] = useState<Summary>(EMPTY_SUMMARY)
-  const [live, setLive] = useState<Record<string, boolean>>({})
+  const [summary, setSummary] = useState<Summary>(() => lastData?.summary ?? EMPTY_SUMMARY)
+  const [live, setLive] = useState<Record<string, boolean>>(() => lastData?.live ?? {})
 
   const load = useCallback(async () => {
     const [ints, wa, sum] = await Promise.allSettled([
@@ -208,6 +218,14 @@ export function CatalogPage() {
       setLive(ints.value.live ?? {})
     }
     if (wa.status === 'fulfilled') setWhatsapp(wa.value.connections)
+    if (ints.status === 'fulfilled') {
+      lastData = {
+        integrations: ints.value.integrations,
+        live: ints.value.live ?? {},
+        summary: sum.status === 'fulfilled' ? sum.value : EMPTY_SUMMARY,
+        whatsapp: wa.status === 'fulfilled' ? wa.value.connections : [],
+      }
+    }
     setLoading(false)
   }, [])
 
@@ -233,7 +251,10 @@ export function CatalogPage() {
   // A category with nothing in it is not shown; if the picked one empties out (admin switched things off), fall back.
   const tabs = CATEGORIES.filter((c) => c === 'all' || counts[c] > 0)
   const tab = tabs.includes(picked) ? picked : (tabs[0] ?? 'all')
-  const setTab = setPicked
+  const setTab = (c: CatalogCategory) => {
+    lastTab = c
+    setPicked(c)
+  }
   const items = tab === 'all' ? visible : visible.filter((i) => i.category === tab)
   const whatsappItem = catalogItem('whatsapp')!
   const webChatItem = catalogItem('web_chat')!

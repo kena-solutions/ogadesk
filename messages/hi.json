@@ -866,7 +866,8 @@
         "connected": "Google संपर्क कनेक्ट हो गए।",
         "reconnected": "Google संपर्क फिर से कनेक्ट हो गए।",
         "scopes": "जारी रखने के लिए संपर्कों की अनुमति दें।"
-      }
+      },
+      "statusTotals": "Google में {google, number} संपर्क · {linked, number} सिंक · {when}"
     },
     "calendars": {
       "title": "Your calendars",

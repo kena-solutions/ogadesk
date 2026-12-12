@@ -866,7 +866,8 @@
         "connected": "تم ربط جهات اتصال Google.",
         "reconnected": "تمت إعادة ربط جهات اتصال Google.",
         "scopes": "يرجى السماح بالوصول إلى جهات اتصالك للمتابعة."
-      }
+      },
+      "statusTotals": "{google, number} جهة اتصال في Google · تمت مزامنة {linked, number} · {when}"
     },
     "calendars": {
       "title": "Your calendars",

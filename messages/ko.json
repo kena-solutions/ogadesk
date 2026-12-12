@@ -6552,7 +6552,8 @@
         "connected": "Google 연락처가 연결되었습니다.",
         "reconnected": "Google 연락처가 다시 연결되었습니다.",
         "scopes": "계속하려면 연락처 접근을 허용해 주세요."
-      }
+      },
+      "statusTotals": "Google 연락처 {google, number}개 · 동기화 {linked, number}개 · {when}"
     },
     "calendars": {
       "title": "Your calendars",
