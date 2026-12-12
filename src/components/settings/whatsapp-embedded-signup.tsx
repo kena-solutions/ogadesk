@@ -303,6 +303,25 @@ export function WhatsAppEmbeddedSignup({
   const [connections, setConnections] = useState<Connection[] | null>(null);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<DisconnectTarget | null>(null);
+  const [checking, setChecking] = useState<string | null>(null);
+  const [diag, setDiag] = useState<{ id: string; findings: { level: 'ok' | 'problem' | 'info'; text: string }[] } | null>(null);
+
+  async function checkPermissions(id: string) {
+    setChecking(id);
+    try {
+      const res = await fetch(`/api/whatsapp/connections/${id}/diagnose`, { method: 'POST' });
+      const body = await res.json();
+      if (!res.ok) {
+        toast.error(body.error || 'Could not check permissions');
+        return;
+      }
+      setDiag({ id, findings: body.findings ?? [] });
+    } catch {
+      toast.error('Could not check permissions');
+    } finally {
+      setChecking(null);
+    }
+  }
 
   const loadConnections = () =>
     fetch('/api/whatsapp/connections')
@@ -371,8 +390,18 @@ export function WhatsAppEmbeddedSignup({
                     <RequireRole min="admin">
                       <Button
                         variant="ghost"
+                        size="sm"
+                        className="text-xs text-muted-foreground"
+                        disabled={checking === c.id}
+                        onClick={() => void checkPermissions(c.id)}
+                      >
+                        {checking === c.id ? 'Checking...' : 'Check permissions'}
+                      </Button>
+                      <Button
+                        variant="ghost"
                         size="icon"
                         aria-label="Remove number"
+
                         className="text-muted-foreground hover:text-destructive"
                         onClick={() =>
                           setRemoving({
@@ -393,6 +422,16 @@ export function WhatsAppEmbeddedSignup({
                 </li>
               ))}
             </ul>
+            {diag && (
+              <div className="mt-3 space-y-1 rounded-lg border border-border bg-muted/40 p-3 text-xs">
+                {diag.findings.map((f, i) => (
+                  <p key={i} className={f.level === 'problem' ? 'text-destructive' : f.level === 'ok' ? 'text-foreground' : 'text-muted-foreground'}>
+                    {f.level === 'ok' ? '\u2713 ' : f.level === 'problem' ? '\u2717 ' : ''}
+                    {f.text}
+                  </p>
+                ))}
+              </div>
+            )}
             {!adding && (
               <Button
                 variant="outline"
