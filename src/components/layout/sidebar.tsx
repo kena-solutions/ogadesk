@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { isFeatureEnabled } from "@/lib/features/use-cases";
 import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher";
 import {
+  ChevronRight,
   Crown,
   Shield,
   User,
@@ -57,32 +58,46 @@ const ROLE_CHIP: Record<
   },
 };
 
-// Pipelines has two flavours; they show as sub-links while on the page.
-function PipelinesSubmenu() {
-  const t = useTranslations("Pipelines.page");
-  const kind = useSearchParams().get("kind") === "support" ? "support" : "sales";
-  const links = [
-    { href: "/pipelines", key: "sales", label: t("kindSales") },
-    { href: "/pipelines?kind=support", key: "support", label: t("kindSupport") },
-  ];
+// Sub-links under a nav item. Open while the item is active, and on hover / keyboard focus.
+function Submenu({ links }: { links: { href: string; label: string; active: boolean; beta?: boolean }[] }) {
+  const t = useTranslations("Sidebar");
   return (
     <ul className="ml-5 mt-1 flex flex-col gap-1 border-l border-border pl-2">
       {links.map((l) => (
-        <li key={l.key}>
+        <li key={l.href}>
           <Link
             href={l.href}
             className={cn(
-              "block rounded-lg px-3 py-1.5 text-sm transition-colors",
-              kind === l.key
+              "flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm transition-colors",
+              l.active
                 ? "bg-primary/10 font-medium text-primary"
                 : "text-muted-foreground hover:bg-muted hover:text-foreground",
             )}
           >
-            {l.label}
+            <span className="flex-1">{l.label}</span>
+            {l.beta && (
+              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                {t("beta")}
+              </span>
+            )}
           </Link>
         </li>
       ))}
     </ul>
+  );
+}
+
+// Pipelines has two flavours (?kind=support); the kind comes from the URL.
+function PipelinesSubmenu() {
+  const t = useTranslations("Pipelines.page");
+  const kind = useSearchParams().get("kind") === "support" ? "support" : "sales";
+  return (
+    <Submenu
+      links={[
+        { href: "/pipelines", label: t("kindSales"), active: kind === "sales" },
+        { href: "/pipelines?kind=support", label: t("kindSupport"), active: kind === "support" },
+      ]}
+    />
   );
 }
 
@@ -172,16 +187,19 @@ export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps
         {/* Main navigation */}
         <nav className="flex-1 overflow-y-auto px-3 py-4">
           <ul className="flex flex-col gap-1">
-            {navItems.filter((item) => isFeatureEnabled(item.feature, useCases)).map((item) => {
+            {navItems.filter((item) => !item.parent && isFeatureEnabled(item.feature, useCases)).map((item) => {
+              const children = navItems.filter((c) => c.parent === item.href && isFeatureEnabled(c.feature, useCases));
+              const hasSub = item.href === "/pipelines" || children.length > 0;
               const isActive =
                 pathname === item.href ||
-                (item.href !== "/dashboard" && pathname.startsWith(item.href));
+                (item.href !== "/dashboard" && pathname.startsWith(item.href)) ||
+                children.some((c) => pathname.startsWith(c.href));
 
               const showUnreadDot =
                 item.href === "/inbox" && totalUnread > 0 && !isActive;
 
               return (
-                <li key={item.href}>
+                <li key={item.href} className="group/nav">
                   <Link
                     href={item.href}
                     className={cn(
@@ -202,6 +220,15 @@ export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps
                         {t("beta")}
                       </span>
                     )}
+                    {hasSub && (
+                      <ChevronRight
+                        aria-hidden
+                        className={cn(
+                          "h-4 w-4 shrink-0 transition-transform duration-200 group-hover/nav:rotate-90 group-focus-within/nav:rotate-90",
+                          isActive && "rotate-90",
+                        )}
+                      />
+                    )}
                     {showUnreadDot && (
                       <span
                         aria-label={t("unreadConversations", { count: totalUnread })}
@@ -212,10 +239,27 @@ export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps
                       </span>
                     )}
                   </Link>
-                  {item.href === "/pipelines" && isActive && (
-                    <Suspense fallback={null}>
-                      <PipelinesSubmenu />
-                    </Suspense>
+                  {hasSub && (
+                    // Open while on the page, and on hover / keyboard focus.
+                    <div className={cn(isActive ? "block" : "hidden group-hover/nav:block group-focus-within/nav:block")}>
+                      {item.href === "/pipelines" ? (
+                        <Suspense fallback={null}>
+                          <PipelinesSubmenu />
+                        </Suspense>
+                      ) : (
+                        <Submenu
+                          links={[
+                            { href: item.href, label: t("automationRules"), active: pathname.startsWith(item.href) },
+                            ...children.map((c) => ({
+                              href: c.href,
+                              label: t(c.labelKey as string),
+                              active: pathname.startsWith(c.href),
+                              beta: c.beta,
+                            })),
+                          ]}
+                        />
+                      )}
+                    </div>
                   )}
                 </li>
               );

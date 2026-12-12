@@ -382,17 +382,6 @@ function PipelinesPageInner() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <SegmentedControl<PipelineKind>
-            value={kind}
-            onChange={setKind}
-            aria-label={t("kindLabel")}
-            noTruncate
-            className="w-auto"
-            options={[
-              { value: "sales", label: t("kindSales") },
-              { value: "support", label: t("kindSupport") },
-            ]}
-          />
           {/* Pipeline selector dropdown */}
           <DropdownMenu>
             <DropdownMenuTrigger

@@ -108,7 +108,7 @@ function SignedInShell({
       <CommandPalette />
       <UpgradeHost />
       <Sidebar open={sidebarOpen} onClose={closeSidebar} totalUnread={totalUnread} />
-      <div className="relative flex flex-1 flex-col overflow-clip">
+      <div className="relative flex min-w-0 flex-1 flex-col overflow-clip">
         <SupportSessionBanner />
         <Header onOpenSidebar={() => setSidebarOpen(true)} />
         {/* Thinner horizontal padding on mobile so cards have room to breathe. */}

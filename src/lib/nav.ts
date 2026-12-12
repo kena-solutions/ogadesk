@@ -29,6 +29,8 @@ export interface NavItem {
   beta?: boolean;
   /** Use-case gate (src/lib/features/use-cases.ts). Omitted = always shown. */
   feature?: FeatureId;
+  /** Shown as a sub-link under the item with this href instead of in the main list. */
+  parent?: string;
 }
 
 export const navItems: NavItem[] = [
@@ -39,7 +41,7 @@ export const navItems: NavItem[] = [
   { href: "/pipelines", labelKey: "pipelines", icon: GitBranch, feature: "nav.pipelines" },
   { href: "/broadcasts", labelKey: "broadcasts", icon: Radio, feature: "nav.broadcasts" },
   { href: "/automations", labelKey: "automations", icon: Zap, feature: "nav.automations" },
-  { href: "/flows", labelKey: "flows", icon: Workflow, beta: true, feature: "nav.flows" },
+  { href: "/flows", labelKey: "flows", icon: Workflow, beta: true, feature: "nav.flows", parent: "/automations" },
   { href: "/agents", labelKey: "aiAgents", icon: Bot, feature: "nav.aiAgents" },
   { href: "/integrations", labelKey: "integrations", icon: Blocks, feature: "nav.integrations" },
 ];
