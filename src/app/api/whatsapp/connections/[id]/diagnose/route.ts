@@ -9,8 +9,12 @@ import { resolveWhatsAppConfig, resolveWhatsAppCredentialsAsync, NoConnectionErr
 
 const BASE = `https://graph.facebook.com/${'v21.0'}`
 
-async function graph(path: string, token: string) {
-  const res = await fetch(`${BASE}${path}`, { headers: { Authorization: `Bearer ${token}` } })
+async function graph(path: string, token: string, post?: unknown) {
+  const res = await fetch(`${BASE}${path}`, {
+    method: post ? 'POST' : 'GET',
+    headers: { Authorization: `Bearer ${token}`, ...(post ? { 'Content-Type': 'application/json' } : {}) },
+    ...(post ? { body: JSON.stringify(post) } : {}),
+  })
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown> & { error?: { message?: string; code?: number; error_subcode?: number } }
   return { ok: res.ok, status: res.status, body }
 }
@@ -73,6 +77,28 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       level: tpl.ok ? 'ok' : 'problem',
       text: tpl.ok ? 'Can read this account’s templates.' : `Cannot read this account’s templates: ${tpl.body.error?.message ?? `HTTP ${tpl.status}`}${tpl.body.error?.code ? ` (code ${tpl.body.error.code})` : ''}.`,
     })
+
+    // 2b. Can it WRITE? Send a template with no components, which Meta always rejects as invalid. The permission check
+    // runs first, so "invalid parameter" (100) means we are allowed to create templates and a permission error (10 /
+    // 200) means we are not. Nothing is created.
+    const probe = await graph(`/${wabaId}/message_templates`, creds.accessToken, {
+      name: 'ogadesk_permission_probe',
+      language: 'en_US',
+      category: 'UTILITY',
+      components: [],
+    })
+    const pc = probe.body.error?.code
+    if (probe.ok || pc === 100) {
+      findings.push({ level: 'ok', text: 'Allowed to create templates on this account.' })
+    } else if (pc === 10 || pc === 200 || /permission/i.test(probe.body.error?.message ?? '')) {
+      findings.push({
+        level: 'problem',
+        text:
+          'NOT allowed to create templates on this account (read works, write does not). Fix: Meta Business Settings > Users > System users > open the OgaDesk system user > Add assets > WhatsApp accounts > choose this account > turn on Manage WhatsApp business account (full control) > Save. Then press Try again.',
+      })
+    } else {
+      findings.push({ level: 'info', text: `Could not test creating templates: ${probe.body.error?.message ?? `HTTP ${probe.status}`}.` })
+    }
 
     // 3. Does the account itself answer?
     const waba = await graph(`/${wabaId}?fields=id,name`, creds.accessToken)
