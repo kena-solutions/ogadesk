@@ -36,20 +36,6 @@ describe('records cache', () => {
     expect(fetchFn).toHaveBeenCalledTimes(1)
   })
 
-  it('prefetches only when an integration is connected', async () => {
-    const none = stubFetch([])
-    let c = await import('./records-cache')
-    await c.prefetchRecords(['c1', 'c2'])
-    expect(none.mock.calls.filter(([u]) => String(u).includes('contact-records'))).toHaveLength(0)
-
-    vi.resetModules()
-    const some = stubFetch([{ id: 'i', kind: 'paystack', name: 'Pay' }])
-    c = await import('./records-cache')
-    await c.prefetchRecords(['c1', 'c2'])
-    await Promise.resolve()
-    expect(some.mock.calls.filter(([u]) => String(u).includes('contact-records'))).toHaveLength(2)
-  })
-
   it('keeps the connected list for the next panel', async () => {
     const fetchFn = stubFetch([{ id: 'i', kind: 'paystack', name: 'Pay' }])
     const c = await import('./records-cache')

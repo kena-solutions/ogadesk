@@ -2,9 +2,9 @@
 // opens instead of after two round trips (which integrations are connected, then that contact's records).
 //
 //   * The connected-integrations list is shared and kept for a few minutes.
-//   * Each contact's records are kept in memory: the panel shows what is cached straight away and refreshes it in the
-//     background; the inbox warms the cache for the first conversations and for a row you hover.
-// Nothing is fetched at all while no calendar / payments integration is connected.
+//   * The inbox loads that list as soon as it opens (preloadConnected), so the Appointments / Payments sections are
+//     already on screen when a conversation is opened. The lists under them load normally.
+//   * Each contact's records are kept in memory: reopening a contact shows its last list at once and refreshes it.
 
 import type { Connected } from '@/components/inbox/integration-actions'
 import type { ContactRecords } from '@/lib/integrations/contact-records'
@@ -70,13 +70,6 @@ export function loadRecords(contactId: string, force = false): Promise<ContactRe
     })
   recordsInflight.set(contactId, p)
   return p
-}
-
-/** Warm the cache for these contacts, but only if an integration that shows records is connected. */
-export async function prefetchRecords(contactIds: string[]): Promise<void> {
-  const list = await loadConnected()
-  if (list.length === 0) return
-  for (const id of contactIds) void loadRecords(id)
 }
 
 export function invalidateRecords(contactId?: string): void {

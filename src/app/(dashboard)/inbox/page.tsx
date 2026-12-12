@@ -10,6 +10,9 @@ import {
 } from "@/lib/inbox/conversations";
 import type { Conversation, Message, Contact, ConversationStatus } from "@/types";
 import { useRealtime } from "@/hooks/use-realtime";
+import { useAuth } from "@/hooks/use-auth";
+import { isFeatureEnabled } from "@/lib/features/use-cases";
+import { loadConnected } from "@/lib/integrations/records-cache";
 import { ConversationList } from "@/components/inbox/conversation-list";
 import { parseInboxFilter } from "@/lib/inbox/inbox-filters";
 import { MessageThread } from "@/components/inbox/message-thread";
@@ -54,6 +57,13 @@ function InboxPageInner() {
    * automatically instead of showing the empty center panel.
    */
   const deepLinkConvId = searchParams.get("c");
+
+  // Load which integrations are connected as soon as the inbox opens, so the contact panel's Appointments / Payments
+  // sections are already there when a conversation is selected (their lists then load normally).
+  const { useCases } = useAuth();
+  useEffect(() => {
+    if (isFeatureEnabled("action.integrationActions", useCases)) void loadConnected();
+  }, [useCases]);
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversation, setActiveConversation] =
