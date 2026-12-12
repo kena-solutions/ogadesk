@@ -16,6 +16,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { providerFor, type InboxAction } from '@/lib/integrations/providers';
 import { formatMoney } from '@/lib/integrations/send-details';
 import type { AppointmentItem, ContactRecords, PaymentItem } from '@/lib/integrations/contact-records';
+import { EMPTY_RECORDS, loadConnected, loadRecords, peekConnected, peekRecords } from '@/lib/integrations/records-cache';
 
 interface ContactLike {
   id: string;
@@ -59,8 +60,10 @@ function minutesBetween(a: string | null, b: string | null): number | null {
 export function ContactIntegrationRecords({ contact, conversationId }: { contact: ContactLike; conversationId: string | null }) {
   const t = useTranslations('Integrations');
   const locale = useLocale();
-  const [connected, setConnected] = useState<Connected[]>([]);
-  const [records, setRecords] = useState<ContactRecords>({ appointments: [], payments: [] });
+  // Start from the cache so the sections show immediately; the fetches below only refresh them.
+  const [connected, setConnected] = useState<Connected[]>(() => peekConnected() ?? []);
+  const [fetched, setFetched] = useState<{ contactId: string; data: ContactRecords } | null>(null);
+  const records: ContactRecords = fetched?.contactId === contact.id ? fetched.data : (peekRecords(contact.id) ?? EMPTY_RECORDS);
   const [run, setRun] = useState<{ integration: Connected; action: InboxAction } | null>(null);
   const [details, setDetails] = useState<'appointments' | 'payments' | null>(null);
   const [editing, setEditing] = useState<AppointmentItem | null>(null);
@@ -68,29 +71,24 @@ export function ContactIntegrationRecords({ contact, conversationId }: { contact
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/integrations/inbox-actions')
-      .then((r) => (r.ok ? r.json() : { integrations: [] }))
-      .then((j: { integrations?: Connected[] }) => {
-        if (!cancelled) setConnected(j.integrations ?? []);
-      })
-      .catch(() => {});
+    loadConnected().then((list) => {
+      if (!cancelled) setConnected(list);
+    });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  const load = useCallback(() => {
-    fetch(`/api/integrations/contact-records?contact_id=${contact.id}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((j: ContactRecords | null) => {
-        if (j) setRecords(j);
-      })
-      .catch(() => {});
-  }, [contact.id]);
+  // `force` after the person changed something (booked, edited, sent a payment link): skip the cached copy.
+  const load = useCallback(
+    (force = false) => {
+      loadRecords(contact.id, force).then((data) => setFetched({ contactId: contact.id, data }));
+    },
+    [contact.id],
+  );
 
   useEffect(() => {
     if (connected.length === 0) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
   }, [connected.length, load]);
 
@@ -151,7 +149,7 @@ export function ContactIntegrationRecords({ contact, conversationId }: { contact
           conversationId={conversationId}
           onClose={() => {
             setRun(null);
-            load();
+            load(true);
           }}
         />
       ) : null}
@@ -163,7 +161,7 @@ export function ContactIntegrationRecords({ contact, conversationId }: { contact
           onClose={() => setEditing(null)}
           onDone={() => {
             setEditing(null);
-            load();
+            load(true);
           }}
         />
       ) : null}
@@ -174,7 +172,7 @@ export function ContactIntegrationRecords({ contact, conversationId }: { contact
           onClose={() => setDeleting(null)}
           onDone={() => {
             setDeleting(null);
-            load();
+            load(true);
             if (records.appointments.length <= 1) setDetails((d) => (d === 'appointments' ? null : d));
           }}
         />

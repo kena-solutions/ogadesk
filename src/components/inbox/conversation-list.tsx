@@ -13,6 +13,7 @@ import { CHANNEL_IDS, channelOf, type ChannelId } from "@/lib/channels/registry"
 import { ChannelBadge } from "@/components/inbox/channel-badge";
 import { StatusFilterMenu } from "@/components/integrations/status-filter-menu";
 import { useIntegrationStatus } from "@/hooks/use-integration-status";
+import { prefetchRecords } from "@/lib/integrations/records-cache";
 import { connectionName, useWhatsAppConnections } from "@/hooks/use-whatsapp-connections";
 import type { StatusFilterKind } from "@/lib/integrations/status-filters";
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
@@ -266,6 +267,21 @@ export function ConversationList({
 
     return result;
   }, [conversations, filter, now, search, selectedTagIds, selectedCompany, selectedChannels, activeNumbers, statusSel, statusIds]);
+
+  // Warm the contact panel's Appointments / Payments for the conversations most likely to be opened next, so they show
+  // instantly. Does nothing (no requests) unless a calendar or payments integration is connected.
+  const topContactIds = filtered.slice(0, 5).map((c) => c.contact_id).join(",");
+  useEffect(() => {
+    if (!topContactIds) return;
+    const ids = topContactIds.split(",");
+    const run = () => void prefetchRecords(ids);
+    if (typeof window.requestIdleCallback === "function") {
+      const h = window.requestIdleCallback(run, { timeout: 3000 });
+      return () => window.cancelIdleCallback(h);
+    }
+    const h = window.setTimeout(run, 500);
+    return () => window.clearTimeout(h);
+  }, [topContactIds]);
 
   const toggleTag = useCallback((id: string) => {
     setSelectedTagIds((prev) =>
@@ -640,6 +656,10 @@ function ConversationItem({
   const handleClick = useCallback(() => {
     onSelect(conversation);
   }, [onSelect, conversation]);
+  // Hovering a row is a strong hint it's about to be opened: fetch its Appointments / Payments now.
+  const warm = useCallback(() => {
+    void prefetchRecords([conversation.contact_id]);
+  }, [conversation.contact_id]);
 
   const timeAgo = conversation.last_message_at
     ? formatDistanceToNow(new Date(conversation.last_message_at), {
@@ -651,6 +671,8 @@ function ConversationItem({
   return (
     <button
       onClick={handleClick}
+      onMouseEnter={warm}
+      onFocus={warm}
       className={cn(
         "flex w-full items-start gap-3 px-3 py-3 text-left transition-colors hover:bg-muted/50",
         isActive && "border-l-2 border-primary bg-muted/70"
