@@ -156,7 +156,8 @@
     "workspaceSwitchFailed": "تعذّر تبديل مساحة العمل. حاول مرة أخرى.",
     "cancel": "إلغاء",
     "assistant": "مساعد الذكاء الاصطناعي",
-    "integrations": "التكاملات"
+    "integrations": "التكاملات",
+    "templates": "القوالب"
   },
   "Header": {
     "dashboard": "لوحة التحكم",
@@ -180,7 +181,8 @@
     },
     "forms": "النماذج",
     "partner": "برنامج الشركاء",
-    "integrations": "التكاملات"
+    "integrations": "التكاملات",
+    "templates": "القوالب"
   },
   "ModeToggle": {
     "switchMode": "التبديل إلى الوضع {mode}"

@@ -63,7 +63,8 @@
     "workspaceSwitchFailed": "Impossible de changer d'espace de travail. Veuillez réessayer.",
     "cancel": "Annuler",
     "assistant": "Assistant IA",
-    "integrations": "Intégrations"
+    "integrations": "Intégrations",
+    "templates": "Modèles"
   },
   "Header": {
     "dashboard": "Tableau de bord",
@@ -87,7 +88,8 @@
     },
     "forms": "Formulaires",
     "partner": "Programme partenaire",
-    "integrations": "Intégrations"
+    "integrations": "Intégrations",
+    "templates": "Modèles"
   },
   "ModeToggle": {
     "switchMode": "Passer en mode {mode}"

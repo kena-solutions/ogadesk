@@ -156,7 +156,8 @@
     "workspaceSwitchFailed": "वर्कस्पेस नहीं बदल सका। कृपया फिर से कोशिश करें।",
     "cancel": "रद्द करें",
     "assistant": "AI असिस्टेंट",
-    "integrations": "इंटीग्रेशन"
+    "integrations": "इंटीग्रेशन",
+    "templates": "टेम्पलेट"
   },
   "Header": {
     "dashboard": "डैशबोर्ड",
@@ -180,7 +181,8 @@
     },
     "forms": "फ़ॉर्म",
     "partner": "पार्टनर प्रोग्राम",
-    "integrations": "इंटीग्रेशन"
+    "integrations": "इंटीग्रेशन",
+    "templates": "टेम्पलेट"
   },
   "ModeToggle": {
     "switchMode": "{mode} मोड पर जाएँ"

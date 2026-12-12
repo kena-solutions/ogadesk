@@ -19,6 +19,7 @@ export const featureUseCases = {
   // Navigation
   'nav.pipelines': ['sales', 'support'],
   'nav.forms': ALL, // developers embed forms, support uses them for intake
+  'nav.templates': NON_DEV, // WhatsApp message templates: used by broadcasts, automations and flows
   'nav.broadcasts': ['marketing', 'sales'],
   'nav.automations': NON_DEV,
   'nav.aiAgents': NON_DEV,

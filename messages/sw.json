@@ -156,7 +156,8 @@
     "workspaceSwitchFailed": "Imeshindikana kubadilisha eneo la kazi. Tafadhali jaribu tena.",
     "cancel": "Ghairi",
     "assistant": "Msaidizi wa AI",
-    "integrations": "Miunganisho"
+    "integrations": "Miunganisho",
+    "templates": "Violezo"
   },
   "Header": {
     "dashboard": "Dashibodi",
@@ -180,7 +181,8 @@
     },
     "forms": "Fomu",
     "partner": "Mpango wa washirika",
-    "integrations": "Miunganisho"
+    "integrations": "Miunganisho",
+    "templates": "Violezo"
   },
   "ModeToggle": {
     "switchMode": "Badili kwenda hali ya {mode}"

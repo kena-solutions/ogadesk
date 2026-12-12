@@ -156,7 +156,8 @@
     "workspaceSwitchFailed": "Gagal mengganti ruang kerja. Silakan coba lagi.",
     "cancel": "Batal",
     "assistant": "Asisten AI",
-    "integrations": "Integrasi"
+    "integrations": "Integrasi",
+    "templates": "Templat"
   },
   "Header": {
     "dashboard": "Dasbor",
@@ -180,7 +181,8 @@
     },
     "forms": "Formulir",
     "partner": "Program mitra",
-    "integrations": "Integrasi"
+    "integrations": "Integrasi",
+    "templates": "Templat"
   },
   "ModeToggle": {
     "switchMode": "Beralih ke mode {mode}"

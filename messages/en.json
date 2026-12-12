@@ -63,7 +63,8 @@
     "workspaceSwitchFailed": "Couldn't switch workspace. Please try again.",
     "cancel": "Cancel",
     "assistant": "AI assistant",
-    "integrations": "Integrations"
+    "integrations": "Integrations",
+    "templates": "Templates"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -87,7 +88,8 @@
     },
     "forms": "Forms",
     "partner": "Partner program",
-    "integrations": "Integrations"
+    "integrations": "Integrations",
+    "templates": "Templates"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
