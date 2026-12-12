@@ -30,8 +30,9 @@ const t = getT('LibErrors')
 //                   estimated cost and every attempt, so the admin can monitor spend and failovers.
 // ============================================================
 
-export type RunMode = 'auto_reply' | 'draft' | 'playground' | 'assistant'
-const PURPOSE: Record<RunMode, AiPurpose> = { auto_reply: 'chat', draft: 'draft', playground: 'playground', assistant: 'chat' }
+export type RunMode = 'auto_reply' | 'draft' | 'playground' | 'assistant' | 'auto_tag'
+// Tag suggestions are short classification calls, so they use the providers the admin enabled for drafts.
+const PURPOSE: Record<RunMode, AiPurpose> = { auto_reply: 'chat', draft: 'draft', playground: 'playground', assistant: 'chat', auto_tag: 'draft' }
 
 export interface RunArgs {
   config: AiConfig

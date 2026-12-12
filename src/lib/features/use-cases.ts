@@ -52,6 +52,9 @@ export const featureUseCases = {
   'action.integrationActions': ['support', 'sales'], // Book now / Send payment link in the contact panel
   'action.aiAssistant': ALL, // the floating assistant button and Ctrl/Cmd+J
 
+  'action.autoTagSuggestions': NON_DEV, // suggested tags on a chat's contact in the inbox, and "Suggest tags" in its tag menu
+
+  'card.autoTagging': NON_DEV, // the Auto-tagging card in Settings → Fields & tags
   'card.googleContacts': ['support', 'sales', 'marketing'], // Google Contacts sync on the Integrations page
   'card.conversions': ['marketing', 'sales'], // Meta / TikTok conversion feeds on the Integrations page
 

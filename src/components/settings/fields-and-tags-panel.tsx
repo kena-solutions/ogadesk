@@ -5,6 +5,7 @@ import { useCan } from '@/hooks/use-can';
 import { useTranslations } from 'next-intl';
 
 import { CustomFieldsSettings } from './custom-fields-settings';
+import { AutoTagSettings } from './auto-tag-settings';
 import { SettingsPanelHead } from './settings-panel-head';
 import { TagManager } from './tag-manager';
 
@@ -25,6 +26,7 @@ export function FieldsAndTagsPanel() {
         title={t('title')}
         description={t('description')}
       />
+      <AutoTagSettings />
       <TagManager />
       {canEditSettings ? <CustomFieldsSettings /> : null}
     </section>

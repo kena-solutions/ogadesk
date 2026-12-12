@@ -18,7 +18,7 @@ import {
   StickyNote,
   Plus,
   X,
-  Ban, LifeBuoy } from "lucide-react";
+  Ban, LifeBuoy, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,6 +28,7 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -39,6 +40,7 @@ import { addContactTag, deleteContactTag } from "@/lib/contacts/tag-api";
 import { BulkBlockDialog } from "@/components/contacts/bulk-block-dialog";
 import { BulkDealDialog } from "@/components/contacts/bulk-deal-dialog";
 import { CreateTicketButton } from "@/components/inbox/create-ticket-button";
+import { TagSuggestionChips, useTagSuggestions } from "@/components/inbox/tag-suggestions-bar";
 import { ContactIntegrationRecords } from "@/components/inbox/contact-integration-records";
 
 interface ContactSidebarProps {
@@ -53,6 +55,7 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
   const tSidebar = useTranslations("Inbox.sidebar");
   const dateLocale = getDateLocale(useLocale());
   const tThread = useTranslations("Inbox.messageThread");
+  const tSuggest = useTranslations("Inbox.tagSuggestions");
 
   const { accountId, accountRole, useCases } = useAuth();
   const canManageContactTags = accountRole ? canSendMessages(accountRole) : false;
@@ -132,6 +135,12 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
       setSavingTags(false);
     }
   }, [contact, fetchContactData, savingTags, tags, tSidebar]);
+
+  const showTagSuggestions = isFeatureEnabled("action.autoTagSuggestions", useCases);
+  const tagSuggestions = useTagSuggestions(conversationId, showTagSuggestions, fetchContactData);
+  const autoAddedTagIds = new Set(
+    tagSuggestions.items.filter((i) => i.status === "auto_applied" && i.tag_id).map((i) => i.tag_id as string),
+  );
 
   const handleCopyPhone = useCallback(async () => {
     // Copies whatever the row displays - a BSUID-only contact has no
@@ -337,15 +346,24 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
                         ))
                       )}
                     </DropdownMenuGroup>
+                    {showTagSuggestions && conversationId && (
+                      <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={() => void tagSuggestions.scan()} className="gap-2 text-sm">
+                          <Sparkles className="h-3.5 w-3.5 text-primary" />
+                          {tSuggest("suggestTags")}
+                        </DropdownMenuItem>
+                      </>
+                    )}
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
             </div>
             <div className="mt-2 flex flex-wrap gap-1">
-              {tags.length === 0 ? (
+              {tags.length === 0 && !tagSuggestions.items.some((i) => i.status === "pending") && (
                 <p className="px-1 text-xs text-muted-foreground">{tSidebar("noTags")}</p>
-              ) : (
-                tags.map((tag) => (
+              )}
+              {tags.map((tag) => (
                   <span
                     key={tag.contact_tag_id}
                     className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium"
@@ -354,6 +372,11 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
                       color: tag.color,
                     }}
                   >
+                    {autoAddedTagIds.has(tag.id) && (
+                      <span title={tSuggest("addedAutomatically")} className="inline-flex">
+                        <Sparkles className="h-2.5 w-2.5" aria-label={tSuggest("addedAutomatically")} />
+                      </span>
+                    )}
                     <span>{tag.name}</span>
                     {canManageContactTags && (
                       <button
@@ -369,8 +392,13 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
                       </button>
                     )}
                   </span>
-                ))
-              )}
+              ))}
+              <TagSuggestionChips
+                items={tagSuggestions.items}
+                busy={tagSuggestions.busy}
+                decide={(item, action) => void tagSuggestions.decide(item, action)}
+                canManage={canManageContactTags && showTagSuggestions}
+              />
             </div>
           </div>
 

@@ -1759,6 +1759,82 @@ MARKETING_PAGES.push(
   },
 )
 
+// Auto-tagging from conversations. Keep claims to what it does: it only picks from the workspace's own tags (a new tag is
+// only ever a suggestion someone approves), "Suggest" is the default, and it uses the workspace's AI credits.
+MARKETING_PAGES.push(
+  {
+    slug: 'whatsapp-auto-tagging',
+    kind: 'solutions',
+    name: 'Auto-tagging',
+    metaTitle: 'Auto-tag WhatsApp customers from their conversations',
+    metaDescription: 'OgaDesk reads what customers write and suggests the right tags, or adds them for you. You choose how much it does, or switch it off.',
+    eyebrow: 'Auto-tagging',
+    h1: 'Tags that fill themselves in from the conversation',
+    lead: 'A customer asks about pricing, another wants a refund. OgaDesk reads the chat and suggests the tag that fits, so your contacts stay organised without anyone doing it by hand.',
+    problems: [
+      { title: 'Tagging is the job nobody does', body: 'Everyone means to tag the customer after the chat, and then the next message arrives. Half your contacts end up with no tags at all.' },
+      { title: 'Filters only work on tidy data', body: 'Segments, broadcasts and automations that rely on tags miss customers who were never tagged.' },
+      { title: 'Rules and keywords miss the point', body: 'A customer who writes “how much for the big one?” never says the word pricing, and a keyword rule never fires.' },
+    ],
+    features: [
+      { title: 'Suggestions in the inbox', body: 'Suggested tags appear next to the contact’s tags. One click adds a tag, and the small cross dismisses it. Nothing is added until you click.' },
+      { title: 'You choose how much it does', body: 'Keep it on Suggest, let it add the obvious tags itself with Hybrid, add every match automatically with Auto, or turn it off.' },
+      { title: 'Uses the tags you already have', body: 'It only picks from your own tags. If you want, it can also suggest a tag you do not have yet, and you approve it before it exists.' },
+      { title: 'Works with your automations', body: 'A tag added by auto-tagging triggers the same “tag added” automations as one added by hand, so a tag can start a follow-up or assign a teammate.' },
+      { title: 'Easy to undo', body: 'Tags added automatically are marked with a small sparkle. Remove one like any other tag, and a tag you dismissed does not come back for that chat.' },
+      { title: 'Uses your AI credits, lightly', body: 'Each look at a conversation is a short AI call that counts against your plan’s AI credits. Turn it off whenever you like, and it stops using them.' },
+    ],
+    steps: [
+      { title: 'Create the tags you care about', body: 'Pricing, Refund, Hot lead, VIP: whatever your team already uses to sort customers.' },
+      { title: 'Pick a mode', body: 'In Settings, under Fields & tags, choose Suggest, Hybrid or Auto. New workspaces start on Suggest.' },
+      { title: 'Let the chat do the work', body: 'A few minutes after a customer writes, suggested tags show up in the inbox. Click to add, or dismiss.' },
+    ],
+    faq: [
+      { question: 'Will it tag customers without asking?', answer: 'Not unless you ask it to. The default is Suggest, where every tag waits for your click. Hybrid and Auto add tags by themselves, and you can switch them off at any time.' },
+      { question: 'Can it invent new tags?', answer: 'Only if you allow it, and then only as a suggestion. A new tag is created when you approve it, never before.' },
+      { question: 'Does it use my AI credits?', answer: 'Yes. Each time it looks at a conversation it uses a small amount of your plan’s AI credits. If your plan has no AI or the credits run out, it pauses and no tags are suggested. You can switch it off in Settings.' },
+      { question: 'When does it look at a conversation?', answer: 'After the customer writes and the chat goes quiet for a few minutes, and again after their next message. You can also ask it to look now from the tag menu in the inbox.' },
+    ],
+    related: ['whatsapp-crm', 'shared-whatsapp-inbox', 'whatsapp-automations', 'ai-whatsapp-auto-reply'],
+  },
+  {
+    slug: 'etiquetage-automatique-whatsapp',
+    kind: 'solutions',
+    lang: 'fr',
+    name: 'Étiquetage automatique',
+    metaTitle: 'Étiquetez automatiquement vos clients WhatsApp',
+    metaDescription: 'OgaDesk lit ce que vos clients écrivent et suggère les bonnes étiquettes, ou les ajoute pour vous. Vous choisissez, ou vous le désactivez.',
+    eyebrow: 'Étiquetage automatique',
+    h1: 'Des étiquettes qui se remplissent à partir de la conversation',
+    lead: 'Un client demande un prix, un autre un remboursement. OgaDesk lit la discussion et suggère l’étiquette qui convient, pour que vos contacts restent organisés sans effort.',
+    problems: [
+      { title: 'L’étiquetage, personne ne le fait', body: 'Chacun veut étiqueter le client après la discussion, puis un nouveau message arrive. La moitié de vos contacts n’ont aucune étiquette.' },
+      { title: 'Les filtres ne valent que si les données sont propres', body: 'Segments, diffusions et automatisations basés sur les étiquettes oublient les clients jamais étiquetés.' },
+      { title: 'Les mots-clés ratent l’essentiel', body: 'Un client qui écrit « c’est combien le grand modèle ? » ne dit jamais « prix », et une règle par mot-clé ne se déclenche pas.' },
+    ],
+    features: [
+      { title: 'Des suggestions dans la boîte de réception', body: 'Les étiquettes suggérées apparaissent à côté de celles du contact. Un clic l’ajoute, la petite croix l’ignore. Rien n’est ajouté sans votre clic.' },
+      { title: 'Vous choisissez ce qu’il fait', body: 'Restez sur Suggérer, laissez-le ajouter les évidences avec Hybride, ajoutez tout automatiquement avec Auto, ou désactivez-le.' },
+      { title: 'Il utilise vos étiquettes', body: 'Il ne choisit que parmi vos étiquettes. Si vous le souhaitez, il peut aussi en suggérer une que vous n’avez pas encore, et vous la validez avant qu’elle n’existe.' },
+      { title: 'Compatible avec vos automatisations', body: 'Une étiquette ajoutée automatiquement déclenche les mêmes automatisations « étiquette ajoutée » qu’une étiquette ajoutée à la main.' },
+      { title: 'Facile à annuler', body: 'Les étiquettes ajoutées automatiquement portent une petite étincelle. Retirez-les comme les autres, et une étiquette ignorée ne revient pas pour cette discussion.' },
+      { title: 'Utilise vos crédits IA, légèrement', body: 'Chaque lecture d’une conversation est un court appel IA qui compte dans les crédits IA de votre forfait. Désactivez-le quand vous voulez, et il cesse d’en utiliser.' },
+    ],
+    steps: [
+      { title: 'Créez vos étiquettes', body: 'Prix, Remboursement, Prospect chaud, VIP : celles que votre équipe utilise déjà pour trier les clients.' },
+      { title: 'Choisissez un mode', body: 'Dans Paramètres, sous Champs et étiquettes, choisissez Suggérer, Hybride ou Auto. Les nouveaux espaces démarrent sur Suggérer.' },
+      { title: 'Laissez la discussion travailler', body: 'Quelques minutes après le message d’un client, les étiquettes suggérées apparaissent. Cliquez pour ajouter, ou ignorez.' },
+    ],
+    faq: [
+      { question: 'Étiquette-t-il les clients sans me demander ?', answer: 'Seulement si vous le décidez. Par défaut, chaque étiquette attend votre clic. Hybride et Auto ajoutent des étiquettes seuls, et vous pouvez les désactiver à tout moment.' },
+      { question: 'Peut-il inventer des étiquettes ?', answer: 'Seulement si vous l’autorisez, et uniquement sous forme de suggestion. Une nouvelle étiquette n’est créée qu’après votre validation.' },
+      { question: 'Utilise-t-il mes crédits IA ?', answer: 'Oui. Chaque lecture d’une conversation utilise un peu de vos crédits IA. Si votre forfait n’inclut pas l’IA ou si les crédits sont épuisés, il se met en pause et aucune étiquette n’est suggérée. Vous pouvez le désactiver dans les paramètres.' },
+      { question: 'Quand regarde-t-il une conversation ?', answer: 'Quand le client a écrit puis que la discussion reste calme quelques minutes, et après son message suivant. Vous pouvez aussi le lancer depuis le menu des étiquettes.' },
+    ],
+    related: ['crm-whatsapp', 'automatisations-whatsapp', 'boite-de-reception-whatsapp-partagee'],
+  },
+)
+
 const restOfAfricaFaq = (country: string, currency: string): MarketingPage['faq'] => [
   { question: `Can I use my existing WhatsApp number in ${country}?`, answer: 'Yes. You can link the number from your WhatsApp Business app, or connect a new number through Meta.' },
   { question: `Are prices shown in ${currency}?`, answer: `Plans are priced in naira and shown in ${currency} as an estimate. The amount you pay is shown at checkout.` },

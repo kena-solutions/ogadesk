@@ -26,6 +26,7 @@ describe('runScheduled', () => {
       { job: 'knowledge', result: 200 },
       { job: 'ai-followups', result: 200 },
       { job: 'ai-suggestions', result: 200 },
+      { job: 'ai-auto-tag', result: 200 },
       { job: 'ads-sync', result: 200 },
       { job: 'conversions', result: 200 },
       { job: 'integrations-sync', result: 200 },
@@ -44,6 +45,7 @@ describe('runScheduled', () => {
       ['POST', '/api/ai/knowledge/cron', 'auto-secret', CRON_ORIGIN],
       ['POST', '/api/ai/followups/cron', 'auto-secret', CRON_ORIGIN],
       ['POST', '/api/ai/suggestions/cron', 'auto-secret', CRON_ORIGIN],
+      ['POST', '/api/ai/auto-tag/cron', 'auto-secret', CRON_ORIGIN],
       ['POST', '/api/ads/cron', 'auto-secret', CRON_ORIGIN],
       ['POST', '/api/conversions/flush', 'auto-secret', CRON_ORIGIN],
       ['POST', '/api/integrations/sync/cron', 'auto-secret', CRON_ORIGIN],
@@ -69,11 +71,12 @@ describe('runScheduled', () => {
       .mockResolvedValueOnce(new Response('{}', { status: 200 }))
       .mockResolvedValueOnce(new Response('{}', { status: 200 }))
       .mockResolvedValueOnce(new Response('{}', { status: 200 }))
+      .mockResolvedValueOnce(new Response('{}', { status: 200 }))
     const out = await runScheduled(env())
-    expect(out.map((o) => o.result)).toEqual(['error', 503, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200])
+    expect(out.map((o) => o.result)).toEqual(['error', 503, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200])
   })
 
   it('lists exactly the jobs the app has endpoints for', () => {
-    expect(CRON_JOBS.map((j) => j.path)).toEqual(['/api/crm/flush', '/api/currency/refresh', '/api/automations/cron', '/api/flows/cron', '/api/forms/stats/cron', '/api/ai/knowledge/cron', '/api/ai/followups/cron', '/api/ai/suggestions/cron', '/api/ads/cron', '/api/conversions/flush', '/api/integrations/sync/cron', '/api/billing/sweep'])
+    expect(CRON_JOBS.map((j) => j.path)).toEqual(['/api/crm/flush', '/api/currency/refresh', '/api/automations/cron', '/api/flows/cron', '/api/forms/stats/cron', '/api/ai/knowledge/cron', '/api/ai/followups/cron', '/api/ai/suggestions/cron', '/api/ai/auto-tag/cron', '/api/ads/cron', '/api/conversions/flush', '/api/integrations/sync/cron', '/api/billing/sweep'])
   })
 })
