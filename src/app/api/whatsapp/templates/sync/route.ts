@@ -7,10 +7,12 @@ import {
 } from '@/lib/auth/account'
 import { resolveWhatsAppCredentialsAsync, type WhatsAppConfigRow } from '@/lib/whatsapp/resolve-config'
 import { normalizeStatus } from '@/lib/whatsapp/template-status-normalize'
+import { alertKindForStatus, alertTemplateChangeAsAdmin } from '@/lib/whatsapp/template-alerts'
 import type { AuthTemplateOptions, TemplateButton, TemplateSampleValues } from '@/types'
 import { AUTH_BODY_TEXT } from '@/lib/whatsapp/template-validators'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
+import { isUuid } from '@/lib/api/v1/pagination'
 
 const t = getT('Api')
 
@@ -140,7 +142,7 @@ function extractSampleValues(
   return sv
 }
 
-export async function POST() {
+export async function POST(request?: Request) {
   try {
     // Syncing rewrites the account-wide template catalog, which is
     // settings-class data: `canEditSettings` and the message_templates
@@ -151,10 +153,24 @@ export async function POST() {
     const limit = checkRateLimit(`whatsapp-admin:${userId}`, RATE_LIMITS.whatsappAdmin)
     if (!limit.success) return rateLimitResponse(limit)
 
-    const { data: configs, error: configsError } = await supabase
+    // Optional body { whatsapp_config_id }: sync just that number instead of all of them.
+    let onlyConfigId: string | null = null
+    if (request) {
+      const body = (await request.json().catch(() => null)) as { whatsapp_config_id?: unknown } | null
+      if (body?.whatsapp_config_id != null) {
+        if (typeof body.whatsapp_config_id !== 'string' || !isUuid(body.whatsapp_config_id)) {
+          return NextResponse.json({ error: 'whatsapp_config_id must be a valid id.' }, { status: 400 })
+        }
+        onlyConfigId = body.whatsapp_config_id
+      }
+    }
+
+    let configsQuery = supabase
       .from('whatsapp_config')
       .select('*')
       .eq('account_id', accountId)
+    if (onlyConfigId) configsQuery = configsQuery.eq('id', onlyConfigId)
+    const { data: configs, error: configsError } = await configsQuery
 
     if (configsError) {
       return NextResponse.json(
@@ -270,7 +286,7 @@ export async function POST() {
 
       const { data: matches, error: lookupErr } = await supabase
         .from('message_templates')
-        .select('id')
+        .select('id, status')
         .eq('account_id', accountId)
         .eq('whatsapp_config_id', config.id)
         .eq('name', t.name)
@@ -302,6 +318,17 @@ export async function POST() {
           })
         } else {
           updated++
+          // A status change found by the sync (approved, rejected, paused...) is worth telling the team about.
+          const kind = row.status !== existing.status ? alertKindForStatus(row.status) : null
+          if (kind) {
+            await alertTemplateChangeAsAdmin({
+              accountId,
+              templateId: existing.id,
+              name: t.name,
+              kind,
+              whatsappConfigId: config.id,
+            })
+          }
         }
       } else {
         const { error: insErr } = await supabase

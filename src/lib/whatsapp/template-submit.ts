@@ -11,6 +11,7 @@ import { buildMetaTemplatePayload } from '@/lib/whatsapp/template-components'
 import { ensureMediaHeaderHandle } from '@/lib/whatsapp/template-header-handle'
 import { normalizeStatus } from '@/lib/whatsapp/template-status-normalize'
 import { getT } from '@/lib/i18n/translate'
+import { alertTemplateChangeAsAdmin } from '@/lib/whatsapp/template-alerts'
 
 const t = getT('Api')
 
@@ -161,7 +162,7 @@ export async function submitTemplateForAccount(
     } catch (err) {
       if (err instanceof AmbiguousConnectionError) {
         return NextResponse.json(
-          { error: 'This account has more than one WhatsApp connection, specify whatsapp_config_id.' },
+          { error: 'This account has more than one WhatsApp number. Pass `from` (the number to use, e.g. +14155550123) or whatsapp_config_id.' },
           { status: 400 },
         )
       }
@@ -239,7 +240,7 @@ export async function submitTemplateForAccount(
       const message = e instanceof Error ? e.message : t('templates.metaSubmitFailed')
       // Persist the failure so the user can retry; row stays DRAFT
       // until they fix and re-submit.
-      await saveTemplateRow(
+      const { data: failedRow } = await saveTemplateRow(
         supabase,
         existingDraftId,
         userId,
@@ -250,6 +251,14 @@ export async function submitTemplateForAccount(
           whatsappConfigId: configId,
         }),
       )
+      await alertTemplateChangeAsAdmin({
+        accountId,
+        templateId: (failedRow as { id?: string } | null)?.id ?? '',
+        name: payload.name,
+        kind: 'submit_failed',
+        reason: message,
+        whatsappConfigId: configId,
+      })
       const isRateLimit = /\b429\b/.test(message)
       return NextResponse.json(
         {

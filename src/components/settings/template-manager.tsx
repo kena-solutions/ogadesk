@@ -33,6 +33,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useTranslations } from 'next-intl';
+import { canRetryTemplate } from '@/lib/whatsapp/template-retry-rules';
+import { connectionName, useWhatsAppConnections } from '@/hooks/use-whatsapp-connections';
 import { Card, CardContent } from '@/components/ui/card';
 import { SettingsPanelHead } from './settings-panel-head';
 import {
@@ -153,6 +155,21 @@ export function TemplateManager() {
   // dialog title + CTA. Set to the template id to pre-fill from a row.
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [retryingId, setRetryingId] = useState<string | null>(null);
+  // Several WhatsApp numbers: templates are approved per number, so list, sync and create per number.
+  // With one number none of this shows.
+  const { connections: waNumbers, multiple: hasManyNumbers } = useWhatsAppConnections();
+  const [numberFilter, setNumberFilter] = useState<string>('all');
+  const [createOnNumber, setCreateOnNumber] = useState<string>('');
+  const activeNumber = hasManyNumbers && waNumbers.some((n) => n.id === numberFilter) ? numberFilter : 'all';
+  const visibleTemplates = useMemo(
+    () => (activeNumber === 'all' ? templates : templates.filter((x) => x.whatsapp_config_id === activeNumber)),
+    [templates, activeNumber],
+  );
+  const numberLabel = (id: string | null | undefined) => {
+    const n = id ? waNumbers.find((x) => x.id === id) : undefined;
+    return n ? connectionName(n) : null;
+  };
   const editingTemplate = templates.find((template) => template.id === editingId);
   const categoryLocked =
     editingTemplate !== undefined && !canEditTemplateCategory(editingTemplate.status);
@@ -241,6 +258,8 @@ export function TemplateManager() {
       buttons: form.buttons.length > 0 ? form.buttons : undefined,
       sample_values:
         Object.keys(sample_values).length > 0 ? sample_values : undefined,
+      // The number to create it on (only asked for with 2+ numbers).
+      whatsapp_config_id: hasManyNumbers && !editingId && createOnNumber ? createOnNumber : undefined,
     };
   }
 
@@ -264,6 +283,12 @@ export function TemplateManager() {
 
   function openCreate() {
     setEditingId(null);
+    // Default to the number being viewed, else the first connected one.
+    setCreateOnNumber(
+      activeNumber !== 'all'
+        ? activeNumber
+        : (waNumbers.find((n) => n.status === 'connected') ?? waNumbers[0])?.id ?? '',
+    );
     setForm(emptyForm);
     setDialogOpen(true);
   }
@@ -316,7 +341,11 @@ export function TemplateManager() {
     if (!user) return;
     setSyncing(true);
     try {
-      const res = await fetch('/api/whatsapp/templates/sync', { method: 'POST' });
+      const res = await fetch('/api/whatsapp/templates/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(activeNumber === 'all' ? {} : { whatsapp_config_id: activeNumber }),
+      });
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data?.error || t('syncFailedHttp', { status: res.status }));
@@ -351,6 +380,22 @@ export function TemplateManager() {
       toast.error(err instanceof Error ? err.message : t('toastSyncError'));
     } finally {
       setSyncing(false);
+    }
+  }
+
+  async function handleRetry(template: { id: string; name: string }) {
+    if (retryingId) return;
+    setRetryingId(template.id);
+    try {
+      const res = await fetch(`/api/whatsapp/templates/${template.id}/retry`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || t('toastRetryFailed'));
+      toast.success(t('toastRetrySuccess', { name: template.name }));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('toastRetryFailed'));
+    } finally {
+      if (accountId) await fetchTemplates(accountId);
+      setRetryingId(null);
     }
   }
 
@@ -546,7 +591,28 @@ export function TemplateManager() {
         }
       />
 
-      {templates.length === 0 ? (
+      {hasManyNumbers && (
+        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={t('numberFilterLabel')}>
+          {[{ id: 'all', name: t('allNumbers') }, ...waNumbers.map((n) => ({ id: n.id, name: connectionName(n) }))].map((o) => (
+            <button
+              key={o.id}
+              type="button"
+              role="tab"
+              aria-selected={activeNumber === o.id}
+              onClick={() => setNumberFilter(o.id)}
+              className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                activeNumber === o.id
+                  ? 'border-primary bg-primary/10 text-primary'
+                  : 'border-border text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              {o.name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {visibleTemplates.length === 0 ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
             <p className="text-muted-foreground text-sm">{t('noTemplates')}</p>
@@ -557,7 +623,7 @@ export function TemplateManager() {
         </Card>
       ) : (
         <div className="grid gap-3 xl:grid-cols-2">
-          {templates.map((template) => {
+          {visibleTemplates.map((template) => {
             const statusKey = template.status || 'DRAFT';
             const status = templateStatusConfig[statusKey];
             return (
@@ -578,6 +644,9 @@ export function TemplateManager() {
                         <span className="text-xs text-muted-foreground uppercase">
                           {template.language}
                         </span>
+                      )}
+                      {hasManyNumbers && activeNumber === 'all' && numberLabel(template.whatsapp_config_id) && (
+                        <span className="text-xs text-muted-foreground">· {numberLabel(template.whatsapp_config_id)}</span>
                       )}
                       {template.quality_score && (
                         <span
@@ -625,7 +694,24 @@ export function TemplateManager() {
                         {t('edit')}
                       </Button>
                     )}
-                    {(statusKey === 'REJECTED' || statusKey === 'PAUSED') && (
+                    {canRetryTemplate(template) && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleRetry(template)}
+                        disabled={retryingId === template.id}
+                        title={t('retryTitle')}
+                        className="text-muted-foreground hover:text-primary hover:bg-primary/10 h-8 px-2"
+                      >
+                        {retryingId === template.id ? (
+                          <Loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <RotateCcw className="size-3.5" />
+                        )}
+                        {t('retry')}
+                      </Button>
+                    )}
+                    {(statusKey === 'REJECTED' || statusKey === 'PAUSED') && !canRetryTemplate(template) && (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -690,6 +776,26 @@ export function TemplateManager() {
                 : t('dialogNewDesc')}
             </DialogDescription>
           </DialogHeader>
+
+          {hasManyNumbers && !editingId && (
+            <div className="space-y-2">
+              <Label className="text-muted-foreground">{t('createOnNumber')}</Label>
+              <Select value={createOnNumber} onValueChange={(v) => setCreateOnNumber(v ?? '')}>
+                <SelectTrigger className="w-full bg-muted border-border text-foreground">
+                  <SelectValue placeholder={t('createOnNumber')} />
+                </SelectTrigger>
+                <SelectContent className="bg-popover border-border">
+                  {waNumbers.map((n) => (
+                    <SelectItem key={n.id} value={n.id} className="text-popover-foreground focus:bg-muted focus:text-popover-foreground">
+                      {connectionName(n)}
+                      {n.display_phone_number && connectionName(n) !== n.display_phone_number ? ` · ${n.display_phone_number}` : ''}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-[11px] text-muted-foreground">{t('createOnNumberHint')}</p>
+            </div>
+          )}
 
           {form.category === 'Authentication' && (
             <div className="flex items-start gap-2 rounded border border-amber-700/40 bg-amber-950/30 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
@@ -1114,7 +1220,7 @@ export function TemplateManager() {
             </Button>
             <Button
               onClick={handleSubmit}
-              disabled={submitting || form.category === 'Authentication'}
+              disabled={submitting || form.category === 'Authentication' || (hasManyNumbers && !editingId && !createOnNumber)}
               className="bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {submitting ? (

@@ -5,7 +5,7 @@ import {
   requireRole,
   toErrorResponse,
 } from '@/lib/auth/account'
-import { decrypt } from '@/lib/whatsapp/encryption'
+import { resolveWhatsAppConfig, resolveWhatsAppCredentialsAsync } from '@/lib/whatsapp/resolve-config'
 import { editMessageTemplate } from '@/lib/whatsapp/meta-api'
 import {
   validateTemplatePayload,
@@ -88,7 +88,7 @@ export async function PATCH(
     // meta_template_id and status - fetch explicitly.
     const { data: existing, error: lookupErr } = await supabase
       .from('message_templates')
-      .select('id, name, status, category, meta_template_id, language')
+      .select('id, name, status, category, meta_template_id, language, whatsapp_config_id')
       .eq('id', id)
       .eq('account_id', accountId)
       .maybeSingle()
@@ -143,18 +143,17 @@ export async function PATCH(
     }
 
     if (!isDryRun()) {
-      const { data: config, error: configError } = await supabase
-        .from('whatsapp_config')
-        .select('*')
-        .eq('account_id', accountId)
-        .single()
-      if (configError || !config) {
+      // Edit on the number the template belongs to (an account can have several).
+      let accessToken: string
+      try {
+        const config = await resolveWhatsAppConfig(supabase, accountId, existing.whatsapp_config_id ?? null)
+        accessToken = (await resolveWhatsAppCredentialsAsync(config)).accessToken
+      } catch {
         return NextResponse.json(
           { error: t('common.whatsappNotConfiguredDot') },
           { status: 400 },
         )
       }
-      const accessToken = decrypt(config.access_token)
 
       // Media headers (image/video/document) need a fresh Resumable-Upload
       // handle on every edit (Meta replaces components wholesale). Derive

@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { resolveAuditUserId } from '@/lib/api/v1/contacts'
 import { submitTemplateForAccount } from '@/lib/whatsapp/template-submit'
+import { retryTemplateForAccount } from '@/lib/whatsapp/template-retry'
+import { canRetryTemplate } from '@/lib/whatsapp/template-retry-rules'
 import type { TemplatePayload } from '@/lib/whatsapp/template-validators'
 import { crmTrack } from '@/lib/crm'
 
@@ -15,8 +17,9 @@ export type EnsureOtpTemplateResult =
 /**
  * Make sure a connection has the default authentication template that
  * POST /api/v1/verifications uses (`otp_verification`, en_US, copy-code, 10 min).
- * Idempotent: if any row with that name exists for this connection (whatever its
- * status) nothing is submitted. Needs the service-role client.
+ * Idempotent: if a row with that name exists for this connection nothing new is created,
+ * except that one which never reached WhatsApp (failed submission) or was rejected is tried
+ * again, so "Retry" works. Needs the service-role client.
  */
 export async function ensureOtpTemplate(
   db: SupabaseClient,
@@ -25,14 +28,21 @@ export async function ensureOtpTemplate(
 ): Promise<EnsureOtpTemplateResult> {
   const { data: existing } = await db
     .from('message_templates')
-    .select('id, status')
+    .select('id, status, meta_template_id, category')
     .eq('account_id', accountId)
     .eq('whatsapp_config_id', configId)
     .eq('name', OTP_TEMPLATE_NAME)
     .limit(1)
-  if (existing && existing.length > 0) return { created: false, status: (existing[0].status as string | null) ?? null }
-
   const userId = await resolveAuditUserId(db, accountId)
+  if (existing && existing.length > 0) {
+    const row = existing[0] as { id: string; status: string | null; meta_template_id: string | null; category: string | null }
+    if (!canRetryTemplate(row)) return { created: false, status: row.status ?? null }
+    const retried = await retryTemplateForAccount(db, accountId, userId, row.id)
+    const out = (await retried.json().catch(() => ({}))) as { error?: string; template?: { status?: string } }
+    if (!retried.ok) return { created: false, error: out.error ?? `Template submission failed (${retried.status})` }
+    return { created: true, status: out.template?.status ?? null }
+  }
+
   const payload = {
     name: OTP_TEMPLATE_NAME,
     category: 'Authentication',

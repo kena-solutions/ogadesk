@@ -6,6 +6,11 @@ export function isBillingNotification(type: Notification['type']): boolean {
   return type === 'trial_ending' || type === 'trial_ended' || type === 'plan_archived' || type === 'plan_restored';
 }
 
+/** Notifications about a WhatsApp template: clicking one opens Settings > Templates. */
+export function isTemplateNotification(type: Notification['type']): boolean {
+  return type === 'template_approved' || type === 'template_rejected' || type === 'template_submit_failed' || type === 'template_status';
+}
+
 /** Localize system notifications without rewriting stored text or personal names. */
 export function notificationText(
   notification: Pick<Notification, 'type' | 'title' | 'body'>,

@@ -22,7 +22,7 @@ const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }
   sw: () => import('../../../messages/sw.json'),
 }
 
-export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_ending' | 'trial_ended'
+export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_ending' | 'trial_ended' | 'template_status'
 
 export interface RenderedEmail {
   subject: string
@@ -78,12 +78,29 @@ export interface TrialVars {
   days?: number
 }
 
+export type TemplateEmailKind = 'approved' | 'rejected' | 'paused' | 'disabled' | 'submit_failed'
+
+export interface TemplateStatusVars {
+  name: string
+  template: string
+  status: TemplateEmailKind
+  /** The number's name, when the workspace has several. */
+  number?: string | null
+  /** Why WhatsApp rejected it / why the submit failed. */
+  reason?: string | null
+}
+
 export interface FormCodeVars {
   code: string
   formName: string
   minutes: number
 }
 
+export async function renderEmail(
+  kind: 'template_status',
+  locale: string | null | undefined,
+  vars: TemplateStatusVars,
+): Promise<RenderedEmail>
 export async function renderEmail(
   kind: 'form_code',
   locale: string | null | undefined,
@@ -107,7 +124,7 @@ export async function renderEmail(
 export async function renderEmail(
   kind: EmailKind,
   locale: string | null | undefined,
-  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars,
+  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars,
 ): Promise<RenderedEmail> {
   const t = await translator(locale)
 
@@ -125,7 +142,20 @@ export async function renderEmail(
   }
 
   const footer = t('footer')
-  const name = (vars as WelcomeVars | QuotaVars | TrialVars).name || t('fallbackName')
+  const name = (vars as WelcomeVars | QuotaVars | TrialVars | TemplateStatusVars).name || t('fallbackName')
+
+  if (kind === 'template_status') {
+    const v = vars as TemplateStatusVars
+    const values = { name, template: v.template, number: v.number ?? '' }
+    const key = `templateStatus.${v.status}`
+    const paragraphs = [t(`${key}.body`, values)]
+    if (v.number) paragraphs.push(t('templateStatus.number', values))
+    if (v.reason) paragraphs.push(t('templateStatus.reason', { reason: v.reason }))
+    paragraphs.push(t(`${key}.advice`, values))
+    const cta = { label: t('templateStatus.cta'), url: `${SITE_URL}/settings?tab=templates` }
+    const heading = t(`${key}.subject`, values)
+    return { subject: heading, html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
+  }
 
   if (kind === 'trial_ending' || kind === 'trial_ended') {
     const v = vars as TrialVars

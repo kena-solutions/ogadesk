@@ -42,6 +42,7 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { crmTrack } from '@/lib/crm'
+import { alertKindForStatus, alertTemplateChange } from '@/lib/whatsapp/template-alerts'
 import {
   clearsRejectionReason,
   templateStatusFromWebhookEvent,
@@ -172,7 +173,7 @@ async function handleStatusUpdate(
     .from('message_templates')
     .update(update)
     .eq('meta_template_id', metaTemplateId)
-    .select('id, account_id, name, category')
+    .select('id, account_id, name, category, whatsapp_config_id')
 
   if (error) {
     console.error(
@@ -207,11 +208,24 @@ async function handleStatusUpdate(
   }
 
   // Lifecycle signal for the CRM: an approved/rejected template is a milestone.
-  const row = data[0] as { account_id?: string; name?: string; category?: string }
+  const row = data[0] as { id?: string; account_id?: string; name?: string; category?: string; whatsapp_config_id?: string | null }
   if (row?.account_id && (status === 'APPROVED' || status === 'REJECTED')) {
     await crmTrack(status === 'APPROVED' ? 'template_approved' : 'template_rejected', {
       accountId: row.account_id,
       properties: { template: row.name ?? '', category: row.category ?? '' },
+    })
+  }
+
+  // Tell the workspace's owners and admins (in-app) about the outcome.
+  const kind = alertKindForStatus(status)
+  if (row?.account_id && row.id && kind) {
+    await alertTemplateChange(supabase, {
+      accountId: row.account_id,
+      templateId: row.id,
+      name: row.name ?? value.message_template_name ?? 'template',
+      kind,
+      reason: status === 'REJECTED' ? (update.rejection_reason as string) : null,
+      whatsappConfigId: row.whatsapp_config_id ?? null,
     })
   }
 }

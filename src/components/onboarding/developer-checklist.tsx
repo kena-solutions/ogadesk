@@ -16,7 +16,14 @@ import { ONBOARDED_EVENT } from './onboarding-dialog'
 interface DevState {
   show: boolean
   whatsappConnected: boolean
-  template: { exists: boolean; status: string | null; rejectionReason: string | null }
+  template: {
+    exists: boolean
+    status: string | null
+    rejectionReason: string | null
+    submissionError?: string | null
+    /** Never reached WhatsApp: can be tried again. */
+    failed?: boolean
+  }
   hasApiKey: boolean
   hasSentOtp: boolean
 }
@@ -133,20 +140,27 @@ export function DeveloperChecklist() {
                     ? t('template.approved')
                     : state.template.status === 'REJECTED'
                       ? t('template.rejected')
-                      : t('template.pending')}
+                      : state.template.failed
+                        ? t('template.failed')
+                        : t('template.pending')}
                 </Badge>
               ) : (
                 <Badge variant="secondary">{t('template.missing')}</Badge>
               )}
-              {state.whatsappConnected && (!state.template.exists || state.template.status === 'REJECTED') && (
+              {state.whatsappConnected && (!state.template.exists || state.template.status === 'REJECTED' || state.template.failed) && (
                 <Button
                   size="sm"
                   disabled={busy !== null}
                   onClick={() => call('template', () => fetch('/api/onboarding/otp-template', { method: 'POST' }), () => void load())}
                 >
                   {busy === 'template' && <Loader2 className="size-4 animate-spin" />}
-                  {t('template.create')}
+                  {state.template.exists ? t('template.retry') : t('template.create')}
                 </Button>
+              )}
+              {(state.template.failed ? state.template.submissionError : state.template.status === 'REJECTED' ? state.template.rejectionReason : null) && (
+                <p className="text-destructive w-full text-xs">
+                  {state.template.failed ? state.template.submissionError : state.template.rejectionReason}
+                </p>
               )}
             </div>,
           )}

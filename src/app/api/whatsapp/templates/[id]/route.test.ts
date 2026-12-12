@@ -24,6 +24,7 @@ const TEMPLATE = {
   category: 'Marketing',
   meta_template_id: 'meta-1',
   language: 'en_US',
+  whatsapp_config_id: 'cfg-1',
 }
 
 let templateRow: Record<string, unknown> = TEMPLATE

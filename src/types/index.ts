@@ -214,6 +214,8 @@ export interface Conversation {
   contact_id: string;
   /** Channel the thread lives on (migration 086). Rows that predate it are 'whatsapp'. */
   channel?: 'whatsapp' | 'web_chat';
+  /** Which of the workspace's WhatsApp numbers this thread is on (null before multi-number support, or after the number was removed). */
+  whatsapp_config_id?: string | null;
   /** The widget (forms row) a website chat came from. */
   form_id?: string | null;
   status: ConversationStatus;
@@ -255,7 +257,11 @@ export type NotificationType =
   | 'trial_ended'
   | 'plan_archived'
   | 'plan_restored'
-  | 'ai_handoff';
+  | 'ai_handoff'
+  | 'template_approved'
+  | 'template_rejected'
+  | 'template_submit_failed'
+  | 'template_status';
 
 export interface Notification {
   id: string;
@@ -422,6 +428,8 @@ export interface TemplateSampleValues {
 export interface MessageTemplate {
   id: string;
   user_id: string;
+  /** The WhatsApp number this template belongs to (approval is per number). */
+  whatsapp_config_id?: string | null;
   name: string;
   category: 'Marketing' | 'Utility' | 'Authentication';
   language?: string;

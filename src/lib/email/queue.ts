@@ -4,7 +4,7 @@ import { isEmailEnabled } from '@/lib/crm/registry'
 import { scheduleFlush } from '@/lib/crm'
 import type { EmailMessage } from '@/lib/crm/types'
 import { getEntitlements } from '@/lib/billing/entitlements'
-import { renderEmail } from './render'
+import { renderEmail, type TemplateStatusVars } from './render'
 import { platformSender } from './platform'
 
 /** The default sender set in the admin console (falls back to EMAIL_FROM_* while it is not set). */
@@ -98,4 +98,34 @@ export async function queueTrialEmail(
     `once:email_${kind}:${accountId}:${onceId}`,
     { userId, accountId },
   )
+}
+
+/**
+ * "Your WhatsApp template was approved / rejected / paused ..." to each owner and admin of the workspace, in their
+ * own language. Deduped per person, template and outcome within a 30 minute window, so a webhook that Meta redelivers
+ * does not email twice but a template rejected again after a fix does.
+ */
+export async function queueTemplateStatusEmails(
+  db: SupabaseClient,
+  accountId: string,
+  info: { templateId: string; template: string; status: TemplateStatusVars['status']; number?: string | null; reason?: string | null },
+): Promise<number> {
+  const from = await sender()
+  if (!(await isEmailEnabled()) || !from) return 0
+  const { data } = await db.from('account_members').select('user_id').eq('account_id', accountId).in('account_role', ['owner', 'admin'])
+  const bucket = Math.floor(Date.now() / (30 * 60_000))
+  let queued = 0
+  for (const m of (data ?? []) as { user_id: string }[]) {
+    const who = await person(db, m.user_id)
+    if (!who) continue
+    const rendered = await renderEmail('template_status', who.locale, { name: who.name, template: info.template, status: info.status, number: info.number, reason: info.reason })
+    const ok = await queue(
+      db,
+      { to: { email: who.email, name: who.name || undefined }, from, subject: rendered.subject, html: rendered.html, text: rendered.text, tags: ['template_status'] },
+      `once:email_template_status:${info.templateId}:${info.status}:${m.user_id}:${bucket}`,
+      { userId: m.user_id, accountId },
+    )
+    if (ok) queued += 1
+  }
+  return queued
 }
