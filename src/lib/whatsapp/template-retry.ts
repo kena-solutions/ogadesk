@@ -31,20 +31,30 @@ export async function retryTemplateForAccount(db: SupabaseClient, accountId: str
     if (!del.ok) return NextResponse.json({ error: del.message }, { status: del.status })
   }
 
-  const payload = {
-    name: row.name,
-    category: row.category,
-    language: row.language,
-    header_type: row.header_type ?? undefined,
-    header_content: row.header_content ?? undefined,
-    header_media_url: row.header_media_url ?? undefined,
-    header_handle: row.header_handle ?? undefined,
-    body_text: row.body_text,
-    footer_text: row.footer_text ?? undefined,
-    buttons: row.buttons ?? undefined,
-    sample_values: row.sample_values ?? undefined,
-    auth_options: row.category === 'Authentication' ? row.auth_config ?? undefined : undefined,
-    whatsapp_config_id: row.whatsapp_config_id ?? undefined,
-  } as unknown as TemplatePayload
+  // Authentication templates have fixed wording: the stored footer / button / body are what WhatsApp's rules produced
+  // from auth_options, and sending them back is rejected. Resubmit from the options alone.
+  const payload = (row.category === 'Authentication'
+    ? {
+        name: row.name,
+        category: row.category,
+        language: row.language,
+        body_text: '',
+        auth_options: row.auth_config ?? undefined,
+        whatsapp_config_id: row.whatsapp_config_id ?? undefined,
+      }
+    : {
+        name: row.name,
+        category: row.category,
+        language: row.language,
+        header_type: row.header_type ?? undefined,
+        header_content: row.header_content ?? undefined,
+        header_media_url: row.header_media_url ?? undefined,
+        header_handle: row.header_handle ?? undefined,
+        body_text: row.body_text,
+        footer_text: row.footer_text ?? undefined,
+        buttons: row.buttons ?? undefined,
+        sample_values: row.sample_values ?? undefined,
+        whatsapp_config_id: row.whatsapp_config_id ?? undefined,
+      }) as unknown as TemplatePayload
   return submitTemplateForAccount(db, accountId, userId, payload)
 }
