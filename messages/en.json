@@ -793,7 +793,20 @@
         "blockedCount": "{count, plural, one {# contact blocked} other {# contacts blocked}}",
         "unblockedCount": "{count, plural, one {# contact unblocked} other {# contacts unblocked}}",
         "alreadyBlockedCount": "{count, plural, one {# was already blocked} other {# were already blocked}}",
-        "notBlockedCount": "{count, plural, one {# was not blocked} other {# were not blocked}}"
+        "notBlockedCount": "{count, plural, one {# was not blocked} other {# were not blocked}}",
+        "download": {
+          "action": "Download contacts",
+          "title": "Download {count, plural, one {# contact} other {# contacts}}",
+          "subtitle": "Choose a file format.",
+          "csv": "CSV",
+          "csvHint": "Opens in Excel or Google Sheets. Can be imported back.",
+          "vcf": "VCF",
+          "vcfHint": "Import into your phone, Outlook or Google Contacts.",
+          "button": "Download",
+          "cancel": "Cancel",
+          "done": "Downloaded {count, plural, one {# contact} other {# contacts}}.",
+          "failed": "Could not prepare the download."
+        }
       },
       "tagsButton": "Tags",
       "tagManage": {

@@ -42,6 +42,7 @@ export const featureUseCases = {
   // Buttons / actions
   'action.createDeal': ['sales'],
   'action.createTicket': ['support'],
+  'action.exportContacts': ALL, // download selected contacts as CSV / VCF
   'action.sendTemplate': ['marketing', 'sales'],
   'action.createFlow': NON_DEV,
   'action.createBroadcast': ['marketing', 'sales'],

@@ -2020,7 +2020,20 @@
         "blockedCount": "{count, plural, one {Anwani # imezuiwa} other {Anwani # zimezuiwa}}",
         "unblockedCount": "{count, plural, one {Anwani # imeondolewa kizuizi} other {Anwani # zimeondolewa kizuizi}}",
         "alreadyBlockedCount": "{count, plural, one {# ilikuwa tayari imezuiwa} other {# zilikuwa tayari zimezuiwa}}",
-        "notBlockedCount": "{count, plural, one {# haikuwa imezuiwa} other {# hazikuwa zimezuiwa}}"
+        "notBlockedCount": "{count, plural, one {# haikuwa imezuiwa} other {# hazikuwa zimezuiwa}}",
+        "download": {
+          "action": "Pakua anwani",
+          "title": "Pakua anwani {count}",
+          "subtitle": "Chagua aina ya faili.",
+          "csv": "CSV",
+          "csvHint": "Hufunguka katika Excel au Google Sheets. Inaweza kuingizwa tena.",
+          "vcf": "VCF",
+          "vcfHint": "Ingiza kwenye simu yako, Outlook au Google Contacts.",
+          "button": "Pakua",
+          "cancel": "Ghairi",
+          "done": "Anwani {count} zimepakuliwa.",
+          "failed": "Imeshindwa kuandaa upakuaji."
+        }
       },
       "tagsButton": "Lebo",
       "tagManage": {

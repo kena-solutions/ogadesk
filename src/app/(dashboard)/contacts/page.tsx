@@ -98,6 +98,7 @@ import { useRouter } from 'next/navigation';
 import { BulkActionsMenu, type BulkAction } from '@/components/contacts/bulk-actions-menu';
 import { BulkTagDialog } from '@/components/contacts/bulk-tag-dialog';
 import { BulkBlockDialog } from '@/components/contacts/bulk-block-dialog';
+import { BulkDownloadDialog } from '@/components/contacts/bulk-download-dialog';
 import { BulkDealDialog } from '@/components/contacts/bulk-deal-dialog';
 import { BROADCAST_CONTACTS_KEY } from '@/lib/contacts/bulk';
 import { FilterBuilder, customKindMap } from '@/components/segments/filter-builder';
@@ -205,7 +206,7 @@ function ContactsPageInner() {
   const [fieldsRefreshKey, setFieldsRefreshKey] = useState(0);
   // One contact's Block / Unblock from the row menu (reuses the bulk dialog).
   const [singleBlock, setSingleBlock] = useState<{ contact: ContactWithTags; mode: 'block' | 'unblock' } | null>(null);
-  const [bulkAction, setBulkAction] = useState<'add-tag' | 'remove-tag' | 'add-deal' | 'create-ticket' | 'block' | 'unblock' | null>(null);
+  const [bulkAction, setBulkAction] = useState<'add-tag' | 'remove-tag' | 'add-deal' | 'create-ticket' | 'block' | 'unblock' | 'download' | null>(null);
   // After a refresh or a bulk action the selection should survive: when this
   // timestamp is in the future the next fetches keep (and prune) the selection.
   const keepSelectionUntil = useRef(0);
@@ -750,27 +751,8 @@ function ContactsPageInner() {
     });
   }
 
-  /** Download every contact matching the current search + filters, with all custom fields. */
-  async function exportCsv() {
-    setExporting(true);
-    try {
-      const PAGE = 1000;
-      const all: Contact[] = [];
-      for (let offset = 0; ; offset += PAGE) {
-        const { data, error } = await supabase.rpc('filter_contacts', {
-          p_filter: effectiveFilter,
-          p_search: contactSearchPattern(search.trim()),
-          p_limit: PAGE,
-          p_offset: offset,
-          p_sort_field: sort?.field ?? null,
-          p_sort_dir: sort?.dir ?? 'desc',
-        });
-        if (error) throw error;
-        const rows = (data ?? []) as { contact: Contact }[];
-        all.push(...rows.map((r) => r.contact));
-        if (rows.length < PAGE) break;
-      }
-
+  /** The CSV text for these contacts: their tags and every custom field column. */
+  async function csvFor(all: Contact[]): Promise<string> {
       const tagNamesByContact: Record<string, string[]> = {};
       const valuesByContact: Record<string, Record<string, string>> = {};
       const refLabels: Record<string, string> = {};
@@ -814,6 +796,45 @@ function ContactsPageInner() {
         valuesByContact,
         referenceLabel: (id) => refLabels[id],
       });
+      return csv;
+  }
+
+  /** Tag names per contact, for the VCF categories. */
+  async function tagNamesFor(list: Contact[]): Promise<Record<string, string[]>> {
+    const out: Record<string, string[]> = {};
+    for (let i = 0; i < list.length; i += 100) {
+      const ids = list.slice(i, i + 100).map((c) => c.id);
+      const { data } = await supabase.from('contact_tags').select('contact_id, tag_id').in('contact_id', ids);
+      for (const row of data ?? []) {
+        const name = tagsMap[row.tag_id]?.name;
+        if (name) (out[row.contact_id] ??= []).push(name);
+      }
+    }
+    return out;
+  }
+
+  /** Download every contact matching the current search + filters, with all custom fields. */
+  async function exportCsv() {
+    setExporting(true);
+    try {
+      const PAGE = 1000;
+      const all: Contact[] = [];
+      for (let offset = 0; ; offset += PAGE) {
+        const { data, error } = await supabase.rpc('filter_contacts', {
+          p_filter: effectiveFilter,
+          p_search: contactSearchPattern(search.trim()),
+          p_limit: PAGE,
+          p_offset: offset,
+          p_sort_field: sort?.field ?? null,
+          p_sort_dir: sort?.dir ?? 'desc',
+        });
+        if (error) throw error;
+        const rows = (data ?? []) as { contact: Contact }[];
+        all.push(...rows.map((r) => r.contact));
+        if (rows.length < PAGE) break;
+      }
+
+      const csv = await csvFor(all);
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -1739,6 +1760,9 @@ function ContactsPageInner() {
             void fetchContacts();
           }}
         />
+      )}
+      {bulkAction === 'download' && (
+        <BulkDownloadDialog contacts={selectedContacts} buildCsv={csvFor} loadTagNames={tagNamesFor} onClose={() => setBulkAction(null)} />
       )}
       {bulkAction === 'add-deal' && (
         <BulkDealDialog kind="sales" contacts={selectedContacts} onClose={() => setBulkAction(null)} onDone={() => undefined} />

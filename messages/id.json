@@ -2020,7 +2020,20 @@
         "blockedCount": "{count, plural, other {# kontak diblokir}}",
         "unblockedCount": "{count, plural, other {# kontak dibuka blokirnya}}",
         "alreadyBlockedCount": "{count, plural, other {# sudah diblokir}}",
-        "notBlockedCount": "{count, plural, other {# tidak diblokir}}"
+        "notBlockedCount": "{count, plural, other {# tidak diblokir}}",
+        "download": {
+          "action": "Unduh kontak",
+          "title": "Unduh {count} kontak",
+          "subtitle": "Pilih format file.",
+          "csv": "CSV",
+          "csvHint": "Terbuka di Excel atau Google Sheets. Bisa diimpor kembali.",
+          "vcf": "VCF",
+          "vcfHint": "Impor ke ponsel, Outlook, atau Google Contacts.",
+          "button": "Unduh",
+          "cancel": "Batal",
+          "done": "{count} kontak diunduh.",
+          "failed": "Unduhan tidak dapat disiapkan."
+        }
       },
       "tagsButton": "Tag",
       "tagManage": {

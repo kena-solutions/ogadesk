@@ -2020,7 +2020,20 @@
         "blockedCount": "{count, plural, one {# संपर्क ब्लॉक हुआ} other {# संपर्क ब्लॉक हुए}}",
         "unblockedCount": "{count, plural, one {# संपर्क अनब्लॉक हुआ} other {# संपर्क अनब्लॉक हुए}}",
         "alreadyBlockedCount": "{count, plural, one {# पहले से ब्लॉक था} other {# पहले से ब्लॉक थे}}",
-        "notBlockedCount": "{count, plural, one {# ब्लॉक नहीं था} other {# ब्लॉक नहीं थे}}"
+        "notBlockedCount": "{count, plural, one {# ब्लॉक नहीं था} other {# ब्लॉक नहीं थे}}",
+        "download": {
+          "action": "संपर्क डाउनलोड करें",
+          "title": "{count} संपर्क डाउनलोड करें",
+          "subtitle": "फ़ाइल फ़ॉर्मेट चुनें।",
+          "csv": "CSV",
+          "csvHint": "Excel या Google Sheets में खुलता है। वापस इम्पोर्ट किया जा सकता है।",
+          "vcf": "VCF",
+          "vcfHint": "अपने फ़ोन, Outlook या Google Contacts में इम्पोर्ट करें।",
+          "button": "डाउनलोड करें",
+          "cancel": "रद्द करें",
+          "done": "{count} संपर्क डाउनलोड हुए।",
+          "failed": "डाउनलोड तैयार नहीं हो सका।"
+        }
       },
       "tagsButton": "टैग",
       "tagManage": {

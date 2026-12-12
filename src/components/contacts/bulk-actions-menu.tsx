@@ -1,6 +1,6 @@
 'use client';
 
-import { Ban, ChevronDown, CircleCheck, DollarSign, LifeBuoy, Send, Tag, TagsIcon } from 'lucide-react';
+import { Ban, ChevronDown, CircleCheck, DollarSign, Download, LifeBuoy, Send, Tag, TagsIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/hooks/use-auth';
 import { isFeatureEnabled } from '@/lib/features/use-cases';
@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-export type BulkAction = 'add-tag' | 'remove-tag' | 'send-template' | 'add-deal' | 'create-ticket' | 'block' | 'unblock';
+export type BulkAction = 'add-tag' | 'remove-tag' | 'send-template' | 'add-deal' | 'create-ticket' | 'block' | 'unblock' | 'download';
 
 /** One "Actions" dropdown for the selection bar, so the bar stays a single quiet row. */
 export function BulkActionsMenu({
@@ -63,6 +63,12 @@ export function BulkActionsMenu({
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator className="bg-border" />
+        {isFeatureEnabled('action.exportContacts', useCases) && (
+          <DropdownMenuItem onClick={() => onAction('download')}>
+            <Download className="size-4" />
+            {t('download.action')}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={() => onAction('block')}>
           <Ban className="size-4" />
           {t('block')}

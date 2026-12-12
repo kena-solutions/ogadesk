@@ -2020,7 +2020,20 @@
         "blockedCount": "{count, plural, one {تم حظر جهة اتصال واحدة} other {تم حظر # من جهات الاتصال}}",
         "unblockedCount": "{count, plural, one {أُلغي حظر جهة اتصال واحدة} other {أُلغي حظر # من جهات الاتصال}}",
         "alreadyBlockedCount": "{count, plural, one {# كانت محظورة بالفعل} other {# كانت محظورة بالفعل}}",
-        "notBlockedCount": "{count, plural, one {# لم تكن محظورة} other {# لم تكن محظورة}}"
+        "notBlockedCount": "{count, plural, one {# لم تكن محظورة} other {# لم تكن محظورة}}",
+        "download": {
+          "action": "تنزيل جهات الاتصال",
+          "title": "تنزيل {count} من جهات الاتصال",
+          "subtitle": "اختر صيغة الملف.",
+          "csv": "CSV",
+          "csvHint": "يفتح في Excel أو Google Sheets ويمكن استيراده مجددًا.",
+          "vcf": "VCF",
+          "vcfHint": "استورده إلى هاتفك أو Outlook أو جهات اتصال Google.",
+          "button": "تنزيل",
+          "cancel": "إلغاء",
+          "done": "تم تنزيل {count} من جهات الاتصال.",
+          "failed": "تعذّر تجهيز التنزيل."
+        }
       },
       "tagsButton": "الوسوم",
       "tagManage": {

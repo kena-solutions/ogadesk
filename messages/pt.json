@@ -793,7 +793,20 @@
         "blockedCount": "{count, plural, =1 {# contato bloqueado} other {# contatos bloqueados}}",
         "unblockedCount": "{count, plural, =1 {# contato desbloqueado} other {# contatos desbloqueados}}",
         "alreadyBlockedCount": "{count, plural, =1 {# já estava bloqueado} other {# já estavam bloqueados}}",
-        "notBlockedCount": "{count, plural, =1 {# não estava bloqueado} other {# não estavam bloqueados}}"
+        "notBlockedCount": "{count, plural, =1 {# não estava bloqueado} other {# não estavam bloqueados}}",
+        "download": {
+          "action": "Baixar contatos",
+          "title": "Baixar {count, plural, one {# contato} other {# contatos}}",
+          "subtitle": "Escolha um formato de arquivo.",
+          "csv": "CSV",
+          "csvHint": "Abre no Excel ou Google Sheets. Pode ser importado de volta.",
+          "vcf": "VCF",
+          "vcfHint": "Importe no celular, Outlook ou Google Contacts.",
+          "button": "Baixar",
+          "cancel": "Cancelar",
+          "done": "{count, plural, one {# contato baixado} other {# contatos baixados}}.",
+          "failed": "Não foi possível preparar o download."
+        }
       },
       "tagsButton": "Tags",
       "tagManage": {

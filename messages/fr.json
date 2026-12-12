@@ -793,7 +793,20 @@
         "blockedCount": "{count, plural, one {# contact bloqué} other {# contacts bloqués}}",
         "unblockedCount": "{count, plural, one {# contact débloqué} other {# contacts débloqués}}",
         "alreadyBlockedCount": "{count, plural, one {# était déjà bloqué} other {# étaient déjà bloqués}}",
-        "notBlockedCount": "{count, plural, one {# n'était pas bloqué} other {# n'étaient pas bloqués}}"
+        "notBlockedCount": "{count, plural, one {# n'était pas bloqué} other {# n'étaient pas bloqués}}",
+        "download": {
+          "action": "Télécharger les contacts",
+          "title": "Télécharger {count, plural, one {# contact} other {# contacts}}",
+          "subtitle": "Choisissez un format de fichier.",
+          "csv": "CSV",
+          "csvHint": "S'ouvre dans Excel ou Google Sheets. Peut être réimporté.",
+          "vcf": "VCF",
+          "vcfHint": "À importer dans votre téléphone, Outlook ou Google Contacts.",
+          "button": "Télécharger",
+          "cancel": "Annuler",
+          "done": "{count, plural, one {# contact téléchargé} other {# contacts téléchargés}}.",
+          "failed": "Impossible de préparer le téléchargement."
+        }
       },
       "tagsButton": "Étiquettes",
       "tagManage": {
