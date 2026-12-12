@@ -19,7 +19,7 @@ const CHIP =
   'inline-flex h-8 max-w-full items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
 
 function dotOf(n: Pick<NumberHealth, 'state' | 'quality'>): string {
-  return n.state === 'connected' ? DOT_CLASS[n.quality] : n.state === 'disconnected' ? DOT_CLASS.RED : DOT_CLASS.UNKNOWN
+  return n.state === 'connected' ? DOT_CLASS[n.quality ?? 'UNKNOWN'] : n.state === 'disconnected' ? DOT_CLASS.RED : DOT_CLASS.UNKNOWN
 }
 
 export function WhatsAppHealthChip() {
@@ -55,7 +55,7 @@ export function WhatsAppHealthChip() {
       ? t('disconnected')
       : n.state === 'unavailable'
         ? t('unavailable')
-        : [n.displayPhoneNumber, t(`quality.${n.quality}`), limitText(n)].filter(Boolean).join(' · ')
+        : [n.displayPhoneNumber, t(`quality.${n.quality ?? 'UNKNOWN'}`), limitText(n)].filter(Boolean).join(' · ')
 
   const summary = summarizeHealth(numbers)
 
