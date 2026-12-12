@@ -1498,7 +1498,10 @@
       "noMessagesYet": "अभी कोई संदेश नहीं",
       "unknown": "अज्ञात",
       "channel": "चैनल",
-      "allOfChannel": "सभी {channel}"
+      "allOfChannel": "सभी {channel}",
+      "done": "हो गया",
+      "widgetActive": "सक्रिय",
+      "widgetPaused": "रुका हुआ"
     },
     "messageThread": {
       "backToConversations": "बातचीत पर वापस जाएँ",

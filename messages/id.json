@@ -1498,7 +1498,10 @@
       "noMessagesYet": "Belum ada pesan",
       "unknown": "Tidak diketahui",
       "channel": "Kanal",
-      "allOfChannel": "Semua {channel}"
+      "allOfChannel": "Semua {channel}",
+      "done": "Selesai",
+      "widgetActive": "Aktif",
+      "widgetPaused": "Dijeda"
     },
     "messageThread": {
       "backToConversations": "Kembali ke percakapan",

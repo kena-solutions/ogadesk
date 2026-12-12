@@ -412,7 +412,10 @@
       "noMessagesYet": "아직 메시지가 없습니다",
       "unknown": "알 수 없음",
       "channel": "채널",
-      "allOfChannel": "{channel} 전체"
+      "allOfChannel": "{channel} 전체",
+      "done": "완료",
+      "widgetActive": "활성",
+      "widgetPaused": "일시중지"
     },
     "messageThread": {
       "backToConversations": "대화 목록으로 돌아가기",

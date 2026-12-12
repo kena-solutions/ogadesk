@@ -1498,7 +1498,10 @@
       "noMessagesYet": "لا رسائل بعد",
       "unknown": "غير معروف",
       "channel": "القناة",
-      "allOfChannel": "كل {channel}"
+      "allOfChannel": "كل {channel}",
+      "done": "تم",
+      "widgetActive": "نشط",
+      "widgetPaused": "متوقف مؤقتًا"
     },
     "messageThread": {
       "backToConversations": "العودة إلى المحادثات",

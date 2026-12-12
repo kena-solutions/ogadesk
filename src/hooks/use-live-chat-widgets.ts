@@ -10,6 +10,7 @@ import { parseFormSettings } from '@/lib/forms/types'
 export interface LiveChatWidget {
   id: string
   name: string
+  status: string
 }
 
 const TTL_MS = 5 * 60_000
@@ -22,13 +23,14 @@ async function load(): Promise<LiveChatWidget[]> {
     inflight = (async () => {
       const { data } = await createClient()
         .from('forms')
-        .select('id, name, settings')
+        .select('id, name, status, settings')
         .eq('kind', 'support')
         .is('archived_at', null)
         .order('created_at', { ascending: true })
       const list = (data ?? [])
-        .filter((f) => parseFormSettings(f.settings).widget?.mode === 'live_chat')
-        .map((f) => ({ id: f.id as string, name: f.name as string }))
+        .filter((f) => f.status !== 'draft' && parseFormSettings(f.settings).widget?.mode === 'live_chat')
+        .map((f) => ({ id: f.id as string, name: f.name as string, status: f.status as string }))
+        .sort((a, b) => Number(b.status === 'active') - Number(a.status === 'active'))
       cache = { at: Date.now(), list }
       return list
     })()

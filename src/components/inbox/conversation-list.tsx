@@ -128,9 +128,10 @@ export function ConversationList({
             hint: n.display_phone_number && connectionName(n) !== n.display_phone_number ? n.display_phone_number : undefined,
           }))
         : [],
-      web_chat: liveWidgets.length > 1 ? liveWidgets.map((w) => ({ id: w.id, name: w.name })) : [],
+      // Live chat lists its widgets even when there is one: the source (and whether it is on) is useful to see.
+      web_chat: liveWidgets.map((w) => ({ id: w.id, name: w.name, hint: w.status === "active" ? t("widgetActive") : t("widgetPaused") })),
     }),
-    [waNumbers, liveWidgets]
+    [waNumbers, liveWidgets, t]
   );
   const channelOfSource = useCallback(
     (id: string): ChannelId | null => CHANNEL_IDS.find((c) => channelSources[c].some((x) => x.id === id)) ?? null,
@@ -563,6 +564,10 @@ export function ConversationList({
                           </span>
                         </DropdownMenuCheckboxItem>
                       ))}
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem className="justify-center text-sm font-medium text-primary">
+                        {t("done")}
+                      </DropdownMenuItem>
                     </DropdownMenuSubContent>
                   </DropdownMenuSub>
                 );

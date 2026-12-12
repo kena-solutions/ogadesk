@@ -412,7 +412,10 @@
       "noMessagesYet": "Nenhuma mensagem ainda",
       "unknown": "Desconhecido",
       "channel": "Canal",
-      "allOfChannel": "Todo o {channel}"
+      "allOfChannel": "Todo o {channel}",
+      "done": "Concluir",
+      "widgetActive": "Ativo",
+      "widgetPaused": "Em pausa"
     },
     "messageThread": {
       "backToConversations": "Voltar às conversas",

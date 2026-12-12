@@ -1498,7 +1498,10 @@
       "noMessagesYet": "Bado hakuna jumbe",
       "unknown": "Haijulikani",
       "channel": "Njia",
-      "allOfChannel": "{channel} yote"
+      "allOfChannel": "{channel} yote",
+      "done": "Imekamilika",
+      "widgetActive": "Inatumika",
+      "widgetPaused": "Imesitishwa"
     },
     "messageThread": {
       "backToConversations": "Rudi kwenye mazungumzo",
