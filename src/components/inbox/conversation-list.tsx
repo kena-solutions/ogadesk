@@ -27,6 +27,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -481,6 +482,7 @@ export function ConversationList({
               {hasManyNumbers && (
                 <>
                   <DropdownMenuSeparator />
+                  <DropdownMenuGroup>
                   <DropdownMenuLabel className="text-[11px] text-muted-foreground">{t("numbers")}</DropdownMenuLabel>
                   {waNumbers.map((n) => (
                     <DropdownMenuCheckboxItem
@@ -498,6 +500,7 @@ export function ConversationList({
                       </span>
                     </DropdownMenuCheckboxItem>
                   ))}
+                  </DropdownMenuGroup>
                 </>
               )}
             </DropdownMenuContent>
