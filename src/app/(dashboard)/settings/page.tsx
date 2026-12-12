@@ -14,7 +14,6 @@ import { AppearancePanel } from '@/components/settings/appearance-panel';
 import { LanguagePanel } from '@/components/settings/language-panel';
 import { LOCALE_NAMES, isLocale } from '@/i18n/locales';
 import { WhatsAppEmbeddedSignup } from '@/components/settings/whatsapp-embedded-signup';
-import { TemplateManager } from '@/components/settings/template-manager';
 import { TimezonePanel } from '@/components/settings/timezone-panel';
 import { TablesPanel } from '@/components/settings/tables-panel';
 import { QuickRepliesManager } from '@/components/settings/quick-replies-manager';
@@ -75,6 +74,12 @@ function SettingsPageInner() {
     router.replace(google ? `/integrations?google=${encodeURIComponent(google)}` : '/integrations');
   }, [toIntegrations, searchParams, router]);
 
+  // Templates moved to their own page in the sidebar; old links and bookmarks land there.
+  const toTemplates = searchParams.get('tab') === 'templates';
+  useEffect(() => {
+    if (toTemplates) router.replace('/message-templates');
+  }, [toTemplates, router]);
+
   // Cheap, fetch-free rail hints. The Overview landing carries the
   // full live status/counts; the rail just surfaces the two that are
   // already in context.
@@ -102,7 +107,6 @@ function SettingsPageInner() {
         <ReachabilityCard />
       </>
     ),
-    templates: <TemplateManager />,
     'quick-replies': <QuickRepliesManager />,
     fields: <FieldsAndTagsPanel />,
     tables: <TablesPanel />,

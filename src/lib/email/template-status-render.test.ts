@@ -7,7 +7,7 @@ describe('template_status email', () => {
     expect(e.subject).toContain('otp_verification')
     expect(e.text).toContain('Sales line')
     expect(e.text).toContain('INVALID_FORMAT')
-    expect(e.html).toContain('/settings?tab=templates')
+    expect(e.html).toContain('/message-templates')
   })
   it('renders every outcome in every language without leftover placeholders', async () => {
     for (const locale of ['en', 'fr', 'es', 'pt', 'ko', 'ar', 'hi', 'id', 'sw']) {

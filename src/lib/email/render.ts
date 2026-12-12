@@ -152,7 +152,7 @@ export async function renderEmail(
     if (v.number) paragraphs.push(t('templateStatus.number', values))
     if (v.reason) paragraphs.push(t('templateStatus.reason', { reason: v.reason }))
     paragraphs.push(t(`${key}.advice`, values))
-    const cta = { label: t('templateStatus.cta'), url: `${SITE_URL}/settings?tab=templates` }
+    const cta = { label: t('templateStatus.cta'), url: `${SITE_URL}/message-templates` }
     const heading = t(`${key}.subject`, values)
     return { subject: heading, html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
   }

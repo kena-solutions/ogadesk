@@ -22,7 +22,7 @@ export default function NotificationsPage() {
       if (isBillingNotification(n.type)) {
         router.push('/settings?tab=billing');
       } else if (isTemplateNotification(n.type)) {
-        router.push('/settings?tab=templates');
+        router.push('/message-templates');
       } else if (n.conversation_id) {
         router.push(`/inbox?c=${n.conversation_id}`);
       } else if (n.contact_id) {

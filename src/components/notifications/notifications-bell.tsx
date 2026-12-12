@@ -33,7 +33,7 @@ export function NotificationsBell() {
     if (!n.read_at) void markRead(n.id);
     setOpen(false);
     if (isBillingNotification(n.type)) router.push('/settings?tab=billing');
-    else if (isTemplateNotification(n.type)) router.push('/settings?tab=templates');
+    else if (isTemplateNotification(n.type)) router.push('/message-templates');
     else if (n.conversation_id) router.push(`/inbox?c=${n.conversation_id}`);
     else if (n.contact_id) router.push(`/contacts?open=${n.contact_id}`);
   }
