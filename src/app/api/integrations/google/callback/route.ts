@@ -8,12 +8,13 @@ import { requireRole } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { resolveCredentials } from '@/lib/integrations/credentials'
 import { publicOrigin } from '@/lib/seo'
-import { exchangeCode, verifyState } from '@/lib/integrations/google-oauth'
-import { googleRedirectPath, saveGoogleConnection } from '@/lib/integrations/google-connect'
+import { CONTACTS_SCOPE, exchangeCode, verifyState } from '@/lib/integrations/google-oauth'
+import { googleRedirectPath, saveGoogleConnection, saveGoogleContactsConnection } from '@/lib/integrations/google-connect'
 
 export async function GET(request: Request) {
   const origin = publicOrigin(request)
-  const back = (reason: string) => NextResponse.redirect(`${origin}/integrations?google=${reason}`)
+  let dest = '/integrations'
+  const back = (reason: string) => NextResponse.redirect(`${origin}${dest}?google=${reason}`)
   try {
     const url = new URL(request.url)
     if (url.searchParams.get('error')) return back('denied')
@@ -21,17 +22,24 @@ export async function GET(request: Request) {
     const secret = process.env.ENCRYPTION_KEY
     const state = secret ? await verifyState(url.searchParams.get('state') ?? '', secret) : null
     if (!code || !state) return back('expired')
+    const kind = state.k ?? 'google_calendar'
+    if (kind === 'google_contacts') dest = '/integrations/google_contacts'
 
     const ctx = await requireRole('admin')
     if (ctx.accountId !== state.aid || ctx.userId !== state.uid) return back('expired')
 
     const db = supabaseAdmin()
-    const creds = (await resolveCredentials(db, ctx.accountId, 'google_calendar')).values
+    const creds = (await resolveCredentials(db, ctx.accountId, kind)).values
     const clientId = creds?.client_id
     const clientSecret = creds?.client_secret
     if (!clientId || !clientSecret) return back('not_configured')
 
     const tokens = await exchangeCode({ code, clientId, clientSecret, redirectUri: `${origin}${googleRedirectPath}` })
+    if (kind === 'google_contacts') {
+      if (!tokens.scope.split(' ').includes(CONTACTS_SCOPE)) return back('scopes')
+      const saved = await saveGoogleContactsConnection(db, { accountId: ctx.accountId, userId: ctx.userId, email: tokens.email, refreshToken: tokens.refreshToken })
+      return back(saved.reconnected ? 'reconnected' : 'connected')
+    }
     if (!/calendar\.events/.test(tokens.scope)) return back('scopes')
     const { data: acct } = await db.from('accounts').select('timezone').eq('id', ctx.accountId).maybeSingle()
     const saved = await saveGoogleConnection(db, {

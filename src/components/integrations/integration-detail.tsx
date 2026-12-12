@@ -23,6 +23,7 @@ import {
 import { catalogItem, type CatalogItem } from '@/lib/integrations/catalog';
 import { AdsConnection, type AdsReport } from './ads-connection';
 import { ConversionsConnection } from './conversions-connection';
+import { GoogleContactsConnection } from './google-contacts-connection';
 import { CredentialsPanel, type KeyStatus } from './credentials-panel';
 import { LogoTile } from './brand-logo';
 import {
@@ -40,6 +41,7 @@ interface ListResponse {
   keys?: Record<string, KeyStatus>;
   platform?: {
     google_calendar?: boolean;
+    google_contacts?: boolean;
     meta_ads?: boolean;
     tiktok_ads?: boolean;
   };
@@ -104,6 +106,21 @@ export function IntegrationDetail({ id }: { id: string }) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  // Google sends the admin back to ?google=<result> after the consent screen.
+  const tGoogleResult = useTranslations('Settings.integrations.google');
+  const tContactsResult = useTranslations('Integrations.googleContacts.result');
+  useEffect(() => {
+    const g = new URLSearchParams(window.location.search).get('google');
+    if (!g) return;
+    const own = ['connected', 'reconnected', 'scopes'].includes(g) && id === 'google_contacts';
+    (g === 'connected' || g === 'reconnected' ? toast.success : toast.error)(
+      own ? tContactsResult(g) : tGoogleResult(g)
+    );
+    const u = new URL(window.location.href);
+    u.searchParams.delete('google');
+    window.history.replaceState(null, '', u.toString());
+  }, [tGoogleResult, tContactsResult, id]);
 
   // The network sends the admin back to ?ads=<result> after sign-in.
   const tAdsResult = useTranslations('Integrations.ads.result');
@@ -206,6 +223,12 @@ export function IntegrationDetail({ id }: { id: string }) {
                 <p className="text-muted-foreground text-sm">
                   {t('notLiveNote')}
                 </p>
+              ) : item.kind === 'google_contacts' ? (
+                <GoogleContactsConnection
+                  row={rows[0]}
+                  platformOk={data?.platform?.google_contacts !== false}
+                  onChange={() => void load()}
+                />
               ) : isConv ? (
                 <ConversionsConnection
                   network={item.kind === 'meta_conversions' ? 'meta' : 'tiktok'}

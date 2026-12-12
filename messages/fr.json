@@ -6419,6 +6419,14 @@
       },
       "twilio": {
         "description": "Envoyez et recevez des SMS dans le monde entier avec Twilio."
+      },
+      "google_contacts": {
+        "description": "Gardez vos contacts synchronisés avec Google Contacts, dans les deux sens, automatiquement.",
+        "steps": {
+          "1": "Cliquez sur Se connecter avec Google et autorisez l'accès à vos contacts.",
+          "2": "Choisissez d'envoyer tous les contacts ou seulement ceux avec étiquette, et d'importer ou non les contacts Google.",
+          "3": "C'est tout. Les changements se synchronisent toutes les quelques minutes, ou cliquez sur Synchroniser."
+        }
       }
     },
     "notLiveNote": "Cette intégration est désactivée pour le moment.",
@@ -6462,6 +6470,46 @@
       "copyAll": "Tout copier",
       "copied": "Copié",
       "close": "Fermer"
+    },
+    "googleContacts": {
+      "notConfigured": "La connexion Google n'est pas encore configurée sur cette plateforme. Un administrateur doit ajouter l'ID client et le secret OAuth Google (Console → Paramètres de la plateforme → Intégrations) avant que les espaces de travail puissent connecter Google Contacts.",
+      "intro": "Gardez vos contacts synchronisés avec votre compte Google, dans les deux sens.",
+      "connect": "Se connecter avec Google",
+      "failed": "Un problème est survenu. Réessayez.",
+      "synced": "Contacts synchronisés.",
+      "disconnected": "Google Contacts déconnecté.",
+      "statusReconnect": "L'accès Google a pris fin. Reconnectez-vous pour continuer.",
+      "statusSyncing": "Synchronisation… {count, plural, one {# contact lié pour l'instant} other {# contacts liés pour l'instant}}",
+      "statusSynced": "Synchronisé {when} · {count, plural, one {# contact lié} other {# contacts liés}}",
+      "statusWaiting": "Connecté. La première synchronisation démarre dans quelques minutes.",
+      "reconnect": "Reconnecter",
+      "syncNow": "Synchroniser",
+      "push": {
+        "title": "Envoyer les contacts vers Google",
+        "hint": "Les contacts nouveaux et modifiés apparaissent dans Google Contacts sous le libellé « OgaDesk »."
+      },
+      "which": {
+        "title": "Quels contacts",
+        "all": "Tous les contacts",
+        "tagged": "Avec étiquette",
+        "noTags": "Vous n'avez pas encore d'étiquettes."
+      },
+      "pull": {
+        "title": "Ajouter les contacts Google à OgaDesk",
+        "hint": "Les personnes enregistrées dans Google apparaissent ici, si elles ont un numéro de téléphone."
+      },
+      "remove": {
+        "title": "Supprimer de Google quand je supprime un contact",
+        "hint": "Désactivé par défaut. Supprimer dans Google ne supprime jamais rien dans OgaDesk."
+      },
+      "disconnectConfirm": "Les contacts déjà dans Google y restent.",
+      "disconnect": "Déconnecter",
+      "cancel": "Annuler",
+      "result": {
+        "connected": "Google Contacts connecté.",
+        "reconnected": "Google Contacts reconnecté.",
+        "scopes": "Veuillez autoriser l'accès à vos contacts pour continuer."
+      }
     }
   },
   "CommandPalette": {

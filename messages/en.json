@@ -6419,6 +6419,14 @@
       },
       "twilio": {
         "description": "Send and receive SMS worldwide via Twilio."
+      },
+      "google_contacts": {
+        "description": "Keep your contacts in sync with Google Contacts, both ways, automatically.",
+        "steps": {
+          "1": "Click Sign in with Google and allow access to your contacts.",
+          "2": "Choose whether to send all contacts or only tagged ones, and whether to bring Google contacts in.",
+          "3": "That is it. Changes sync every few minutes, or press Sync now."
+        }
       }
     },
     "notLiveNote": "This integration is switched off for now.",
@@ -6462,6 +6470,46 @@
       "copyAll": "Copy all",
       "copied": "Copied",
       "close": "Close"
+    },
+    "googleContacts": {
+      "notConfigured": "Google sign-in is not set up on this platform yet. A platform admin must add the Google OAuth client ID and secret (Console → Platform settings → Integrations) before workspaces can connect Google Contacts.",
+      "intro": "Keep your contacts in step with your Google account, in both directions.",
+      "connect": "Sign in with Google",
+      "failed": "Something went wrong. Try again.",
+      "synced": "Contacts synced.",
+      "disconnected": "Google Contacts disconnected.",
+      "statusReconnect": "Google access ended. Reconnect to keep syncing.",
+      "statusSyncing": "Syncing… {count, plural, one {# contact linked so far} other {# contacts linked so far}}",
+      "statusSynced": "Synced {when} · {count, plural, one {# contact linked} other {# contacts linked}}",
+      "statusWaiting": "Connected. The first sync starts within a few minutes.",
+      "reconnect": "Reconnect",
+      "syncNow": "Sync now",
+      "push": {
+        "title": "Send contacts to Google",
+        "hint": "New and edited contacts appear in Google Contacts under the “OgaDesk” label."
+      },
+      "which": {
+        "title": "Which contacts",
+        "all": "All contacts",
+        "tagged": "Only tagged",
+        "noTags": "You have no tags yet."
+      },
+      "pull": {
+        "title": "Add Google contacts to OgaDesk",
+        "hint": "People you save in Google show up here. Only those with a phone number."
+      },
+      "remove": {
+        "title": "Remove from Google when I delete a contact",
+        "hint": "Off by default. Deleting in Google never deletes anything in OgaDesk."
+      },
+      "disconnectConfirm": "Contacts already in Google stay there.",
+      "disconnect": "Disconnect",
+      "cancel": "Cancel",
+      "result": {
+        "connected": "Google Contacts connected.",
+        "reconnected": "Google Contacts reconnected.",
+        "scopes": "Please allow access to your contacts to continue."
+      }
     }
   },
   "CommandPalette": {

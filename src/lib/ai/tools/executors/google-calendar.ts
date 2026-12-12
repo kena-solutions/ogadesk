@@ -156,8 +156,9 @@ async function accessToken(db: SupabaseClient, integrationId: string, refreshTok
   const hit = tokenCache.get(integrationId)
   if (hit && hit.expiresAt > nowMs + 60_000) return hit.token
   if (!refreshToken) throw new GoogleAuthError('Google Calendar needs to be connected again.', 'invalid_grant')
-  const { data: owner } = await db.from('integrations').select('account_id').eq('id', integrationId).maybeSingle()
-  const creds = owner ? (await resolveCredentials(db, owner.account_id as string, 'google_calendar')).values : null
+  const { data: owner } = await db.from('integrations').select('account_id, kind').eq('id', integrationId).maybeSingle()
+  // Each Google integration (Calendar, Contacts) has its own credential entry, though both usually use the platform's client.
+  const creds = owner ? (await resolveCredentials(db, owner.account_id as string, owner.kind === 'google_contacts' ? 'google_contacts' : 'google_calendar')).values : null
   const clientId = creds?.client_id
   const clientSecret = creds?.client_secret
   if (!clientId || !clientSecret) throw new GoogleAuthError('Google sign-in is not set up on this platform yet.')

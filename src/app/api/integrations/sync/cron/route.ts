@@ -4,6 +4,7 @@ import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { syncCalendarBookings } from '@/lib/calendar/sync'
 import { ensureWatches } from '@/lib/calendar/watch'
 import { publicOrigin } from '@/lib/seo'
+import { syncAllContacts } from '@/lib/google-contacts/sync'
 import { syncPendingPayments } from '@/lib/paystack/requests'
 
 /**
@@ -19,11 +20,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
   const db = supabaseAdmin()
-  const [calendar, payments] = await Promise.allSettled([syncCalendarBookings(db), syncPendingPayments(db)])
+  const [calendar, payments, contacts] = await Promise.allSettled([syncCalendarBookings(db), syncPendingPayments(db), syncAllContacts(db)])
   // Keep Google's push channels registered / renewed (best effort; the sync above still covers a missed push).
   await ensureWatches(db, publicOrigin(request), process.env.ENCRYPTION_KEY ?? '').catch(() => {})
   return NextResponse.json({
     calendar: calendar.status === 'fulfilled' ? calendar.value : { error: String(calendar.reason) },
+    contacts: contacts.status === 'fulfilled' ? contacts.value : { error: String(contacts.reason) },
     payments: payments.status === 'fulfilled' ? payments.value : { error: String(payments.reason) },
   })
 }

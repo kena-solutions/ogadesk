@@ -28,6 +28,10 @@ export const SPECS: Record<string, CredentialField[]> = {
     { name: 'client_id', secret: false, platformKey: 'GOOGLE_OAUTH_CLIENT_ID', pattern: /^[\w.-]+\.apps\.googleusercontent\.com$/ },
     { name: 'client_secret', secret: true, platformKey: 'GOOGLE_OAUTH_CLIENT_SECRET' },
   ],
+  google_contacts: [
+    { name: 'client_id', secret: false, platformKey: 'GOOGLE_OAUTH_CLIENT_ID', pattern: /^[\w.-]+\.apps\.googleusercontent\.com$/ },
+    { name: 'client_secret', secret: true, platformKey: 'GOOGLE_OAUTH_CLIENT_SECRET' },
+  ],
   meta_ads: [
     { name: 'app_id', secret: false, platformKey: 'META_APP_ID', pattern: /^\d{5,20}$/ },
     { name: 'app_secret', secret: true, platformKey: 'META_APP_SECRET' },

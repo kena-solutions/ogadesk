@@ -73,6 +73,11 @@ export async function GET(request: Request) {
     const origin = publicOrigin(request)
     const withHooks = await Promise.all(
       (ints.data ?? []).map(async (i) => {
+        if (i.kind === 'google_contacts') {
+          // Sync bookkeeping stays server-side; the page only needs the settings and the status line.
+          const { sync_token: _t, pull_page: _p, push_cursor: _c, tag_cursor: _g, group: _r, ...cfg } = (i.config ?? {}) as Record<string, unknown>
+          return { ...i, config: cfg, webhook_url: null as string | null }
+        }
         if (i.kind !== 'paystack') return { ...i, webhook_url: null as string | null }
         const cfg = (i.config ?? {}) as { webhook_token?: string }
         let token = cfg.webhook_token
@@ -86,7 +91,7 @@ export async function GET(request: Request) {
     return NextResponse.json({
       live,
       keys,
-      platform: { google_calendar: usable('google_calendar'), meta_ads: usable('meta_ads'), tiktok_ads: usable('tiktok_ads') },
+      platform: { google_calendar: usable('google_calendar'), google_contacts: usable('google_contacts'), meta_ads: usable('meta_ads'), tiktok_ads: usable('tiktok_ads') },
       integrations: withHooks.map((i) => ({ ...i, tools: byIntegration.get(i.id as string) ?? [] })),
       usage: {
         used: (ints.data ?? []).filter((i) => !(NON_AI_KINDS as readonly string[]).includes(i.kind as string)).length,

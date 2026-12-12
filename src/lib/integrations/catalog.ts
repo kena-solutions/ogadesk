@@ -21,7 +21,7 @@ export const CATEGORIES = [
 export type CatalogCategory = (typeof CATEGORIES)[number]
 export type RealCategory = Exclude<CatalogCategory, 'all'>
 
-export type FallbackIcon = 'chat' | 'card' | 'plug' | 'globe' | 'webhook' | 'key' | 'phone' | 'video' | 'sparkles' | 'sheet' | 'hash' | 'building' | 'cart' | 'send'
+export type FallbackIcon = 'chat' | 'card' | 'plug' | 'globe' | 'webhook' | 'key' | 'phone' | 'video' | 'sparkles' | 'sheet' | 'hash' | 'building' | 'cart' | 'send' | 'users'
 
 export interface CatalogItem {
   id: string
@@ -35,7 +35,7 @@ export interface CatalogItem {
   color?: string
   status: 'available' | 'coming_soon'
   /** An existing `integrations.kind` this entry creates. */
-  kind?: 'google_calendar' | 'paystack' | 'mcp' | 'http' | 'meta_ads' | 'tiktok_ads' | 'meta_conversions' | 'tiktok_conversions'
+  kind?: 'google_calendar' | 'google_contacts' | 'paystack' | 'mcp' | 'http' | 'meta_ads' | 'tiktok_ads' | 'meta_conversions' | 'tiktok_conversions'
   /** Use-case gate (src/lib/features/use-cases.ts); omitted = always listed. */
   feature?: FeatureId
   /** Where "Connect" goes when it is not an `integrations` kind. */
@@ -58,6 +58,7 @@ export const CATALOG: CatalogItem[] = [
 
   // Productivity
   { id: 'google_calendar', name: 'Google Calendar', category: 'productivity', brand: 'googlecalendar', status: 'available', kind: 'google_calendar' },
+  { id: 'google_contacts', name: 'Google Contacts', category: 'productivity', fallback: 'users', color: '4285f4', status: 'available', kind: 'google_contacts', feature: 'card.googleContacts' },
   { id: 'google_sheets', name: 'Google Sheets', category: 'productivity', brand: 'googlesheets', status: 'coming_soon' },
   { id: 'slack', name: 'Slack', category: 'productivity', fallback: 'hash', color: '4a154b', status: 'coming_soon' },
   { id: 'zoom', name: 'Zoom', category: 'productivity', brand: 'zoom', status: 'coming_soon' },

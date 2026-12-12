@@ -51,6 +51,7 @@ export const featureUseCases = {
   'action.integrationActions': ['support', 'sales'], // Book now / Send payment link in the contact panel
   'action.aiAssistant': ALL, // the floating assistant button and Ctrl/Cmd+J
 
+  'card.googleContacts': ['support', 'sales', 'marketing'], // Google Contacts sync on the Integrations page
   'card.conversions': ['marketing', 'sales'], // Meta / TikTok conversion feeds on the Integrations page
 
   // Settings / onboarding

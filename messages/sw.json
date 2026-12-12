@@ -772,6 +772,14 @@
       },
       "twilio": {
         "description": "Tuma na upokee SMS duniani kote kupitia Twilio."
+      },
+      "google_contacts": {
+        "description": "Weka anwani zako zikiwa zimesawazishwa na Google Contacts, pande zote mbili, kiotomatiki.",
+        "steps": {
+          "1": "Bofya Ingia kwa Google na ruhusu ufikiaji wa anwani zako.",
+          "2": "Chagua kutuma anwani zote au zenye lebo tu, na kama utaleta anwani za Google.",
+          "3": "Ndiyo hiyo. Mabadiliko husawazishwa kila dakika chache, au bonyeza Sawazisha sasa."
+        }
       }
     },
     "notLiveNote": "Muunganisho huu umezimwa kwa sasa.",
@@ -815,6 +823,46 @@
       "copyAll": "Nakili yote",
       "copied": "Imenakiliwa",
       "close": "Funga"
+    },
+    "googleContacts": {
+      "notConfigured": "Kuingia kwa Google bado hakujaandaliwa kwenye jukwaa hili. Msimamizi wa jukwaa lazima aongeze client ID na siri ya Google OAuth kabla nafasi za kazi hazijaunganisha Google Contacts.",
+      "intro": "Weka anwani zako zikiwa zimesawazishwa na akaunti yako ya Google, pande zote mbili.",
+      "connect": "Ingia kwa Google",
+      "failed": "Kuna tatizo. Jaribu tena.",
+      "synced": "Anwani zimesawazishwa.",
+      "disconnected": "Google Contacts imekatwa.",
+      "statusReconnect": "Ufikiaji wa Google umeisha. Unganisha tena ili kuendelea kusawazisha.",
+      "statusSyncing": "Inasawazisha… anwani {count} zimeunganishwa hadi sasa",
+      "statusSynced": "Imesawazishwa {when} · anwani {count} zimeunganishwa",
+      "statusWaiting": "Imeunganishwa. Usawazishaji wa kwanza utaanza ndani ya dakika chache.",
+      "reconnect": "Unganisha tena",
+      "syncNow": "Sawazisha sasa",
+      "push": {
+        "title": "Tuma anwani kwa Google",
+        "hint": "Anwani mpya na zilizohaririwa huonekana kwenye Google Contacts chini ya lebo ya “OgaDesk”."
+      },
+      "which": {
+        "title": "Anwani zipi",
+        "all": "Anwani zote",
+        "tagged": "Zenye lebo tu",
+        "noTags": "Bado huna lebo."
+      },
+      "pull": {
+        "title": "Ongeza anwani za Google kwenye OgaDesk",
+        "hint": "Watu unaowahifadhi kwenye Google huonekana hapa, ikiwa wana namba ya simu."
+      },
+      "remove": {
+        "title": "Futa kwenye Google ninapofuta anwani",
+        "hint": "Imezimwa kwa chaguo-msingi. Kufuta kwenye Google hakufuti chochote kwenye OgaDesk."
+      },
+      "disconnectConfirm": "Anwani ambazo tayari ziko kwenye Google zinabaki huko.",
+      "disconnect": "Kata muunganisho",
+      "cancel": "Ghairi",
+      "result": {
+        "connected": "Google Contacts imeunganishwa.",
+        "reconnected": "Google Contacts imeunganishwa tena.",
+        "scopes": "Tafadhali ruhusu ufikiaji wa anwani zako ili kuendelea."
+      }
     }
   },
   "CommandPalette": {

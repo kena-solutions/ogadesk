@@ -772,6 +772,14 @@
       },
       "twilio": {
         "description": "Kirim dan terima SMS ke seluruh dunia lewat Twilio."
+      },
+      "google_contacts": {
+        "description": "Jaga kontak Anda tetap sinkron dengan Google Contacts, dua arah dan otomatis.",
+        "steps": {
+          "1": "Klik Masuk dengan Google dan izinkan akses ke kontak Anda.",
+          "2": "Pilih kirim semua kontak atau hanya yang bertag, dan apakah kontak Google dibawa masuk.",
+          "3": "Selesai. Perubahan disinkronkan setiap beberapa menit, atau tekan Sinkronkan sekarang."
+        }
       }
     },
     "notLiveNote": "Integrasi ini sedang dinonaktifkan.",
@@ -815,6 +823,46 @@
       "copyAll": "Salin semua",
       "copied": "Tersalin",
       "close": "Tutup"
+    },
+    "googleContacts": {
+      "notConfigured": "Login Google belum disiapkan di platform ini. Admin platform harus menambahkan client ID dan secret Google OAuth sebelum workspace dapat menghubungkan Google Contacts.",
+      "intro": "Jaga kontak Anda tetap sinkron dengan akun Google, dua arah.",
+      "connect": "Masuk dengan Google",
+      "failed": "Terjadi kesalahan. Coba lagi.",
+      "synced": "Kontak disinkronkan.",
+      "disconnected": "Google Contacts diputuskan.",
+      "statusReconnect": "Akses Google berakhir. Hubungkan kembali untuk terus menyinkronkan.",
+      "statusSyncing": "Menyinkronkan… {count} kontak tertaut sejauh ini",
+      "statusSynced": "Disinkronkan {when} · {count} kontak tertaut",
+      "statusWaiting": "Terhubung. Sinkronisasi pertama dimulai dalam beberapa menit.",
+      "reconnect": "Hubungkan ulang",
+      "syncNow": "Sinkronkan sekarang",
+      "push": {
+        "title": "Kirim kontak ke Google",
+        "hint": "Kontak baru dan yang diedit muncul di Google Contacts dengan label “OgaDesk”."
+      },
+      "which": {
+        "title": "Kontak mana",
+        "all": "Semua kontak",
+        "tagged": "Hanya yang bertag",
+        "noTags": "Anda belum punya tag."
+      },
+      "pull": {
+        "title": "Tambahkan kontak Google ke OgaDesk",
+        "hint": "Orang yang Anda simpan di Google muncul di sini, jika punya nomor telepon."
+      },
+      "remove": {
+        "title": "Hapus dari Google saat saya menghapus kontak",
+        "hint": "Nonaktif secara default. Menghapus di Google tidak pernah menghapus apa pun di OgaDesk."
+      },
+      "disconnectConfirm": "Kontak yang sudah ada di Google tetap di sana.",
+      "disconnect": "Putuskan",
+      "cancel": "Batal",
+      "result": {
+        "connected": "Google Contacts terhubung.",
+        "reconnected": "Google Contacts terhubung kembali.",
+        "scopes": "Izinkan akses ke kontak Anda untuk melanjutkan."
+      }
     }
   },
   "CommandPalette": {

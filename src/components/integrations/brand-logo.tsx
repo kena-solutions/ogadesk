@@ -1,4 +1,4 @@
-import { CreditCard, Globe, Hash, KeyRound, MessageCircle, Phone, Plug, Send, ShoppingCart, Sparkles, Table2, Video, Webhook, Building2 } from 'lucide-react'
+import { CreditCard, Globe, Hash, KeyRound, MessageCircle, Phone, Plug, Send, ShoppingCart, Sparkles, Table2, Video, Webhook, Building2, Users } from 'lucide-react'
 
 import { BRAND_ICONS } from '@/lib/integrations/brand-icons'
 import type { CatalogItem, FallbackIcon } from '@/lib/integrations/catalog'
@@ -19,6 +19,7 @@ const FALLBACKS: Record<FallbackIcon, typeof Plug> = {
   building: Building2,
   cart: ShoppingCart,
   send: Send,
+  users: Users,
 }
 
 /** The integration's own mark in its brand colour (simple-icons data), or a tinted generic icon when there is none. */

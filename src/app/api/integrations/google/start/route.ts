@@ -9,18 +9,23 @@ import { integrationIsLive } from '@/lib/integrations/live'
 import { resolveCredentials } from '@/lib/integrations/credentials'
 import { publicOrigin } from '@/lib/seo'
 import { assertCanAddIntegration } from '@/lib/integrations/manage'
-import { authUrl, signState } from '@/lib/integrations/google-oauth'
+import { authUrl, signState, type GoogleKind } from '@/lib/integrations/google-oauth'
 import { googleRedirectPath } from '@/lib/integrations/google-connect'
 import { FeatureLockedError, PlanLimitError } from '@/lib/billing/entitlements'
 
 export async function GET(request: Request) {
-  const back = (reason: string) => NextResponse.redirect(`${publicOrigin(request)}/integrations?google=${reason}`)
+  const back = (reason: string) => {
+    const dest = new URL(request.url).searchParams.get('kind') === 'google_contacts' ? '/integrations/google_contacts' : '/integrations'
+    return NextResponse.redirect(`${publicOrigin(request)}${dest}?google=${reason}`)
+  }
   try {
     const ctx = await requireRole('admin')
     const db = supabaseAdmin()
-    if (!(await integrationIsLive('google_calendar', db))) return back('not_configured')
+    const kind: GoogleKind = new URL(request.url).searchParams.get('kind') === 'google_contacts' ? 'google_contacts' : 'google_calendar'
+    if (!(await integrationIsLive(kind, db))) return back('not_configured')
     const reconnect = new URL(request.url).searchParams.get('reconnect') === '1'
-    if (!reconnect) {
+    // Contacts sync is not an AI tool: no plan feature or AI-tools limit applies to it (like the ad accounts).
+    if (!reconnect && kind === 'google_calendar') {
       try {
         await assertCanAddIntegration(db, ctx.accountId)
       } catch (e) {
@@ -28,11 +33,11 @@ export async function GET(request: Request) {
         throw e
       }
     }
-    const clientId = (await resolveCredentials(db, ctx.accountId, 'google_calendar')).values?.client_id
+    const clientId = (await resolveCredentials(db, ctx.accountId, kind)).values?.client_id
     const secret = process.env.ENCRYPTION_KEY
     if (!clientId || !secret) return back('not_configured')
-    const state = await signState({ aid: ctx.accountId, uid: ctx.userId }, secret)
-    return NextResponse.redirect(authUrl(clientId, `${publicOrigin(request)}${googleRedirectPath}`, state))
+    const state = await signState({ aid: ctx.accountId, uid: ctx.userId, k: kind }, secret)
+    return NextResponse.redirect(authUrl(clientId, `${publicOrigin(request)}${googleRedirectPath}`, state, kind))
   } catch (err) {
     console.error('[google start]', err instanceof Error ? err.message : err)
     return back('error')

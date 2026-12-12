@@ -14,6 +14,13 @@ export const GOOGLE_SCOPES = [
   // Read-only list of calendar names/ids, so the booking calendar can be picked when there is more than one.
   'https://www.googleapis.com/auth/calendar.calendarlist.readonly',
 ]
+/** Each Google integration asks only for what it needs. */
+export type GoogleKind = 'google_calendar' | 'google_contacts'
+export const CONTACTS_SCOPE = 'https://www.googleapis.com/auth/contacts'
+export const SCOPES_BY_KIND: Record<GoogleKind, string[]> = {
+  google_calendar: GOOGLE_SCOPES,
+  google_contacts: ['openid', 'email', CONTACTS_SCOPE],
+}
 export const STATE_TTL_SEC = 600
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth'
 const TOKEN_URL = 'https://oauth2.googleapis.com/token'
@@ -21,6 +28,8 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token'
 export interface OAuthState {
   aid: string
   uid: string
+  /** Which Google integration the admin is connecting (absent = Calendar, for flows started before Contacts existed). */
+  k?: GoogleKind
   exp: number
   n: string
 }
@@ -65,22 +74,24 @@ export async function verifyState(token: string, secret: string, nowSec = Math.f
   try {
     const p = JSON.parse(new TextDecoder().decode(fromB64url(body) ?? new Uint8Array())) as OAuthState
     if (typeof p.aid !== 'string' || typeof p.uid !== 'string' || typeof p.exp !== 'number') return null
+    if (p.k !== undefined && p.k !== 'google_calendar' && p.k !== 'google_contacts') return null
     return p.exp > nowSec ? p : null
   } catch {
     return null
   }
 }
 
-export function authUrl(clientId: string, redirectUri: string, state: string): string {
+export function authUrl(clientId: string, redirectUri: string, state: string, kind: GoogleKind = 'google_calendar'): string {
   const u = new URL(AUTH_URL)
   u.searchParams.set('client_id', clientId)
   u.searchParams.set('redirect_uri', redirectUri)
   u.searchParams.set('response_type', 'code')
-  u.searchParams.set('scope', GOOGLE_SCOPES.join(' '))
+  u.searchParams.set('scope', SCOPES_BY_KIND[kind].join(' '))
   u.searchParams.set('access_type', 'offline')
   // Always ask, so Google returns a refresh token even when this account connected before.
   u.searchParams.set('prompt', 'consent')
-  u.searchParams.set('include_granted_scopes', 'true')
+  // Calendar keeps its incremental grant; Contacts must not inherit Calendar access, so it holds only its own scope.
+  if (kind === 'google_calendar') u.searchParams.set('include_granted_scopes', 'true')
   u.searchParams.set('state', state)
   return u.toString()
 }
