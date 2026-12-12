@@ -23,7 +23,8 @@
 //       "params": ["A123"] | { "body": [...] }   // array = positional body; object = structured
 //     },
 //     "reply_to_message_id": "<uuid>",       // optional, must be in the same conversation
-//     "whatsapp_config_id": "<uuid>",       // optional; required on accounts with several WhatsApp numbers
+//     "from": "+2348127216323",             // optional; the WhatsApp number to send from. Needed with several numbers
+//     "whatsapp_config_id": "<uuid>",       // optional alternative to `from`
 //     "name": "Jane Doe"                     // optional, names a newly-created contact
 //   }
 //
@@ -45,6 +46,7 @@ import {
 import type { InteractiveMessagePayload } from '@/lib/whatsapp/interactive';
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver';
 import { isUuid } from '@/lib/api/v1/pagination';
+import { resolveConnectionRef } from '@/lib/whatsapp/connection-ref';
 import { assertMessageQuota } from '@/lib/billing/usage';
 import { scheduleQuotaCheck } from '@/lib/billing/quota-alerts';
 
@@ -102,13 +104,13 @@ export async function POST(request: Request) {
         ? (body.interactive_payload as InteractiveMessagePayload)
         : null;
 
-    const whatsappConfigId =
-      typeof body.whatsapp_config_id === 'string' && body.whatsapp_config_id
-        ? body.whatsapp_config_id
-        : null;
-    if (body.whatsapp_config_id != null && (!whatsappConfigId || !isUuid(whatsappConfigId))) {
-      return fail('bad_request', "'whatsapp_config_id' must be a valid id", 400);
-    }
+    // The sending number: `from` (+international) or `whatsapp_config_id`, both optional.
+    const ref = await resolveConnectionRef(ctx.supabase, ctx.accountId, {
+      id: body.whatsapp_config_id,
+      from: body.from,
+    });
+    if (!ref.ok) return fail(ref.code, ref.message, 400);
+    const whatsappConfigId = ref.id;
 
     validateSendMessageParams({
       messageType: type,

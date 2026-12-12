@@ -831,7 +831,8 @@
     "hintClose": "tutup",
     "pages": {
       "notifications": "Notifikasi",
-      "integrations": "Integrasi"
+      "integrations": "Integrasi",
+      "assistant": "Asisten AI"
     },
     "actions": {
       "newContact": "Kontak baru",
@@ -978,7 +979,9 @@
         "pending": "Menunggu persetujuan WhatsApp",
         "approved": "Disetujui",
         "rejected": "Ditolak",
-        "create": "Buat templat"
+        "create": "Buat templat",
+        "failed": "Belum terkirim",
+        "retry": "Coba lagi"
       },
       "key": {
         "title": "Buat kunci API",
@@ -1440,7 +1443,8 @@
       "noConversations": "Tidak ada percakapan",
       "noMessagesYet": "Belum ada pesan",
       "unknown": "Tidak diketahui",
-      "channel": "Kanal"
+      "channel": "Kanal",
+      "numbers": "Nomor WhatsApp"
     },
     "messageThread": {
       "backToConversations": "Kembali ke percakapan",
@@ -4135,7 +4139,15 @@
         "Marketing": "Pemasaran",
         "Utility": "Utilitas",
         "Authentication": "Autentikasi"
-      }
+      },
+      "retry": "Coba lagi",
+      "retryTitle": "Kirim templat ini ke WhatsApp lagi",
+      "toastRetrySuccess": "\"{name}\" dikirim ke WhatsApp lagi.",
+      "toastRetryFailed": "Templat gagal dicoba lagi.",
+      "numberFilterLabel": "Filter menurut nomor WhatsApp",
+      "allNumbers": "Semua nomor",
+      "createOnNumber": "Nomor WhatsApp",
+      "createOnNumberHint": "Templat disetujui per nomor. Pilih nomor yang akan mengirimnya."
     },
     "whatsapp": {
       "title": "Koneksi WhatsApp",
@@ -4240,7 +4252,19 @@
       "phoneNumberIdNotNumeric": "ID nomor telepon hanya boleh berisi angka. Salin id numerik dari Meta → WhatsApp → API Setup, bukan nomor teleponnya.",
       "wabaIdNotNumeric": "ID Akun WhatsApp Business hanya boleh berisi angka. Salin dari Meta → WhatsApp → API Setup.",
       "wabaSubscribed": "Akun WhatsApp Business berlangganan ke aplikasi ini, webhook masuk dapat dikirim.",
-      "wabaNotSubscribed": "Akun WhatsApp Business belum berlangganan ke aplikasi ini, jadi Meta tidak akan mengirim webhook masuk. Masukkan ulang token akses dan simpan lagi untuk berlangganan."
+      "wabaNotSubscribed": "Akun WhatsApp Business belum berlangganan ke aplikasi ini, jadi Meta tidak akan mengirim webhook masuk. Masukkan ulang token akses dan simpan lagi untuk berlangganan.",
+      "removeDialog": {
+        "title": "Hapus {name}?",
+        "description": "Nomor ini akan diputuskan dari ruang kerja Anda.",
+        "keeps": "Percakapan dan pesan Anda tetap tersimpan.",
+        "stops": "Anda tidak akan bisa mengirim dan menerima pesan di nomor ini.",
+        "templates": "Templat untuk nomor ini tidak dapat dikirim lagi.",
+        "typeToConfirm": "Ketik {code} untuk mengonfirmasi",
+        "cancel": "Batal",
+        "confirm": "Hapus nomor",
+        "removed": "Nomor dihapus",
+        "failed": "Nomor gagal dihapus. Coba lagi."
+      }
     },
     "browserNotifications": {
       "title": "Notifikasi peramban",
@@ -5356,6 +5380,36 @@
       "body": "Halo {name}, uji coba gratis {plan} Anda sudah selesai, jadi sekarang Anda memakai paket Gratis.",
       "advice": "Tidak ada yang dihapus. Pilih paket untuk mendapatkan kembali fitur dan batas {plan}.",
       "cta": "Pilih paket"
+    },
+    "templateStatus": {
+      "cta": "Buka templat",
+      "number": "Nomor: {number}",
+      "reason": "Alasan: {reason}",
+      "approved": {
+        "subject": "Templat \"{template}\" disetujui",
+        "body": "Halo {name}, WhatsApp menyetujui templat pesan \"{template}\" Anda.",
+        "advice": "Anda sudah bisa mengirimkannya."
+      },
+      "rejected": {
+        "subject": "Templat \"{template}\" ditolak",
+        "body": "Halo {name}, WhatsApp menolak templat pesan \"{template}\" Anda.",
+        "advice": "Perbaiki lalu kirim ulang dari daftar templat Anda."
+      },
+      "paused": {
+        "subject": "Templat \"{template}\" dijeda",
+        "body": "Halo {name}, WhatsApp menjeda templat \"{template}\" Anda, biasanya karena pelanggan melaporkannya atau memberi nilai rendah.",
+        "advice": "Tinjau kembali kalimatnya. Templat bisa dipakai lagi setelah WhatsApp mencabut jeda."
+      },
+      "disabled": {
+        "subject": "Templat \"{template}\" dinonaktifkan",
+        "body": "Halo {name}, WhatsApp menonaktifkan templat pesan \"{template}\" Anda.",
+        "advice": "Buat versi baru agar tetap bisa mengirim."
+      },
+      "submit_failed": {
+        "subject": "Templat \"{template}\" gagal dikirim",
+        "body": "Halo {name}, templat \"{template}\" Anda tidak sampai ke WhatsApp.",
+        "advice": "Buka templat Anda dan ketuk Coba lagi."
+      }
     }
   },
   "MediaPicker": {
@@ -5697,7 +5751,6 @@
       "deleted": "Formulir dihapus",
       "actionFailed": "Tindakan itu gagal",
       "cancel": "Batal",
-      "archivedTitle": "Diarsipkan ({count})",
       "confirm": {
         "archive": {
           "title": "Arsipkan \"{name}\"?",
@@ -5765,7 +5818,14 @@
           }
         },
         "selectedCountArchived": "{count} formulir arsip dipilih"
-      }
+      },
+      "tabs": {
+        "all": "Semua ({count})",
+        "published": "Terbit ({count})",
+        "unpublished": "Belum terbit ({count})",
+        "archived": "Arsip ({count})"
+      },
+      "tabEmpty": "Belum ada formulir di sini."
     },
     "new": {
       "title": "Formulir baru",

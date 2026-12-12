@@ -2,6 +2,18 @@ import { TEMPLATE_LIMITS } from '@/lib/whatsapp/template-validators'
 import type { OpenApiObject } from './types'
 
 const uuid = { type: 'string', format: 'uuid' }
+// Which WhatsApp number sends. Named by the number itself so integrators never handle internal ids.
+const FROM_NUMBER = {
+  type: 'string',
+  description:
+    'The WhatsApp number to send from, in international format with a leading `+`. Required when the workspace has more than one number; list them with `GET /channels` (the `phone` field). Optional with a single number.',
+  examples: ['+2348127216323'],
+}
+const FROM_NUMBER_TEMPLATE = {
+  ...FROM_NUMBER,
+  description:
+    'The WhatsApp number to create the template on (templates belong to one number). Required when the workspace has more than one number; see `GET /channels`.',
+}
 const ts = { type: 'string', format: 'date-time' }
 
 // Shared building blocks used by every path module.
@@ -134,9 +146,10 @@ export const schemas: Record<string, OpenApiObject> = {
         },
       },
       reply_to_message_id: { ...uuid, description: 'Quote an earlier message in the same conversation (its `id`).' },
+      from: FROM_NUMBER,
       whatsapp_config_id: {
         ...uuid,
-        description: 'Send from this WhatsApp number. Required when the workspace has more than one number.',
+        description: 'Alternative to `from`: the number\'s `id` from `GET /channels`. Use one of the two, not both.',
       },
       name: { type: 'string', description: 'Name for the contact, used only if the contact is created by this call.' },
     },
@@ -210,7 +223,7 @@ export const schemas: Record<string, OpenApiObject> = {
       meta_template_id: { type: ['string', 'null'] },
       rejection_reason: { type: ['string', 'null'] },
       submission_error: { type: ['string', 'null'] },
-      whatsapp_config_id: { type: ['string', 'null'] },
+      whatsapp_config_id: { type: ['string', 'null'], description: 'The WhatsApp number this template belongs to (`id` from `GET /channels`).' },
       last_submitted_at: { type: ['string', 'null'], format: 'date-time' },
       created_at: ts,
     },
@@ -300,7 +313,8 @@ export const schemas: Record<string, OpenApiObject> = {
         description: 'Example values Meta uses to review variables. Required when the body or header uses `{{n}}`.',
         properties: { body: { type: 'array', items: { type: 'string' } }, header: { type: 'array', items: { type: 'string' } } },
       },
-      whatsapp_config_id: { ...uuid, description: 'Required when the workspace has more than one WhatsApp number.' },
+      from: FROM_NUMBER_TEMPLATE,
+      whatsapp_config_id: { ...uuid, description: 'Alternative to `from`: the number\'s `id` from `GET /channels`.' },
     },
   },
   CreateVerificationRequest: {
@@ -315,7 +329,8 @@ export const schemas: Record<string, OpenApiObject> = {
       },
       code_length: { type: 'integer', minimum: 4, maximum: 8, default: 6, description: 'Length of the generated code.' },
       ttl_seconds: { type: 'integer', minimum: 60, maximum: 900, default: 300, description: 'How long the code stays valid.' },
-      whatsapp_config_id: { ...uuid, description: 'Send from this WhatsApp number. Required when the workspace has more than one number.' },
+      from: FROM_NUMBER,
+      whatsapp_config_id: { ...uuid, description: 'Alternative to `from`: the number\'s `id` from `GET /channels`. Use one of the two, not both.' },
       template: {
         type: 'object',
         description: 'The approved authentication template to use. Defaults to `otp_verification` in `en_US`.',

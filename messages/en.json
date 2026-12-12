@@ -405,7 +405,8 @@
       "noConversations": "No conversations found",
       "noMessagesYet": "No messages yet",
       "unknown": "Unknown",
-      "channel": "Channel"
+      "channel": "Channel",
+      "numbers": "WhatsApp numbers"
     },
     "messageThread": {
       "backToConversations": "Back to conversations",
@@ -2309,7 +2310,15 @@
         "Marketing": "Marketing",
         "Utility": "Utility",
         "Authentication": "Authentication"
-      }
+      },
+      "retry": "Retry",
+      "retryTitle": "Send this template to WhatsApp again",
+      "toastRetrySuccess": "\"{name}\" was sent to WhatsApp again.",
+      "toastRetryFailed": "Couldn't retry the template.",
+      "numberFilterLabel": "Filter by WhatsApp number",
+      "allNumbers": "All numbers",
+      "createOnNumber": "WhatsApp number",
+      "createOnNumberHint": "Templates are approved per number. Pick the number that will send it."
     },
     "roles": {
       "admin": "Admin",
@@ -2424,7 +2433,19 @@
       "phoneNumberIdNotNumeric": "Phone Number ID must contain only digits. Copy the numeric id from Meta → WhatsApp → API Setup, not the phone number itself.",
       "wabaIdNotNumeric": "WhatsApp Business Account ID must contain only digits. Copy it from Meta → WhatsApp → API Setup.",
       "wabaSubscribed": "The WhatsApp Business Account is subscribed to this app, inbound webhooks can be delivered.",
-      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it."
+      "wabaNotSubscribed": "The WhatsApp Business Account is not subscribed to this app, so Meta will not deliver inbound webhooks. Re-enter the access token and save again to subscribe it.",
+      "removeDialog": {
+        "title": "Remove {name}?",
+        "description": "This disconnects the number from your workspace.",
+        "keeps": "Your conversations and messages are kept.",
+        "stops": "You will stop sending and receiving on this number.",
+        "templates": "Templates for this number can no longer be sent.",
+        "typeToConfirm": "Type {code} to confirm",
+        "cancel": "Cancel",
+        "confirm": "Remove number",
+        "removed": "Number removed",
+        "failed": "Couldn't remove the number. Try again."
+      }
     },
     "sections": {
       "overview": "Overview",
@@ -4979,7 +5000,6 @@
       "deleted": "Form deleted",
       "actionFailed": "That did not work",
       "cancel": "Cancel",
-      "archivedTitle": "Archived ({count})",
       "confirm": {
         "archive": {
           "title": "Archive \"{name}\"?",
@@ -5047,7 +5067,14 @@
           }
         },
         "selectedCountArchived": "{count, plural, one {# archived form selected} other {# archived forms selected}}"
-      }
+      },
+      "tabs": {
+        "all": "All ({count})",
+        "published": "Published ({count})",
+        "unpublished": "Unpublished ({count})",
+        "archived": "Archived ({count})"
+      },
+      "tabEmpty": "No forms here yet."
     },
     "new": {
       "title": "New form",
@@ -5689,7 +5716,9 @@
         "pending": "Waiting for WhatsApp's approval",
         "approved": "Approved",
         "rejected": "Rejected",
-        "create": "Create template"
+        "create": "Create template",
+        "failed": "Not sent",
+        "retry": "Try again"
       },
       "key": {
         "title": "Create an API key",
@@ -5790,6 +5819,36 @@
       "body": "Hi {name}, your free {plan} trial is over, so you're now on the Free plan.",
       "advice": "Nothing is deleted. Choose a plan to get your {plan} features and limits back.",
       "cta": "Choose a plan"
+    },
+    "templateStatus": {
+      "cta": "Open templates",
+      "number": "Number: {number}",
+      "reason": "Reason: {reason}",
+      "approved": {
+        "subject": "Template \"{template}\" was approved",
+        "body": "Hi {name}, WhatsApp approved your message template \"{template}\".",
+        "advice": "You can send it now."
+      },
+      "rejected": {
+        "subject": "Template \"{template}\" was rejected",
+        "body": "Hi {name}, WhatsApp rejected your message template \"{template}\".",
+        "advice": "Fix it and send it again from your templates."
+      },
+      "paused": {
+        "subject": "Template \"{template}\" was paused",
+        "body": "Hi {name}, WhatsApp paused your message template \"{template}\", usually because customers reported it or rated it low.",
+        "advice": "Review the wording. It can be used again once WhatsApp lifts the pause."
+      },
+      "disabled": {
+        "subject": "Template \"{template}\" was disabled",
+        "body": "Hi {name}, WhatsApp disabled your message template \"{template}\".",
+        "advice": "Create a new version of it to keep sending."
+      },
+      "submit_failed": {
+        "subject": "Template \"{template}\" could not be submitted",
+        "body": "Hi {name}, your message template \"{template}\" did not reach WhatsApp.",
+        "advice": "Open your templates and tap Retry."
+      }
     }
   },
   "Partner": {
@@ -6400,7 +6459,8 @@
     "hintClose": "close",
     "pages": {
       "notifications": "Notifications",
-      "integrations": "Integrations"
+      "integrations": "Integrations",
+      "assistant": "AI assistant"
     },
     "actions": {
       "newContact": "New contact",

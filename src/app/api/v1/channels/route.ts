@@ -1,5 +1,5 @@
 // GET /api/v1/channels (workspace:read) - where this workspace talks to customers: its WhatsApp connections (never their
-// credentials). Website live chat widgets are forms: use /forms.
+// credentials). `phone` is what you pass as `from` to send from that number. Website live chat widgets are forms: use /forms.
 import { requireApiKey } from '@/lib/auth/api-context'
 import { fail, ok, toApiErrorResponse } from '@/lib/api/v1/respond'
 

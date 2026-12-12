@@ -405,7 +405,8 @@
       "noConversations": "No se encontraron conversaciones",
       "noMessagesYet": "Aún no hay mensajes",
       "unknown": "Desconocido",
-      "channel": "Canal"
+      "channel": "Canal",
+      "numbers": "Números de WhatsApp"
     },
     "messageThread": {
       "backToConversations": "Volver a las conversaciones",
@@ -2309,7 +2310,15 @@
         "Marketing": "Marketing",
         "Utility": "Utilidad",
         "Authentication": "Autenticación"
-      }
+      },
+      "retry": "Reintentar",
+      "retryTitle": "Enviar esta plantilla a WhatsApp de nuevo",
+      "toastRetrySuccess": "\"{name}\" se envió de nuevo a WhatsApp.",
+      "toastRetryFailed": "No se pudo reintentar la plantilla.",
+      "numberFilterLabel": "Filtrar por número de WhatsApp",
+      "allNumbers": "Todos los números",
+      "createOnNumber": "Número de WhatsApp",
+      "createOnNumberHint": "Las plantillas se aprueban por número. Elige el número que la enviará."
     },
     "roles": {
       "admin": "Administrador",
@@ -2424,7 +2433,19 @@
       "phoneNumberIdNotNumeric": "El Phone Number ID debe contener solo dígitos. Copia el id numérico desde Meta → WhatsApp → Configuración de la API, no el número de teléfono en sí.",
       "wabaIdNotNumeric": "El ID de la cuenta de WhatsApp Business debe contener solo dígitos. Cópialo desde Meta → WhatsApp → Configuración de la API.",
       "wabaSubscribed": "La cuenta de WhatsApp Business está suscrita a esta app: los webhooks entrantes pueden entregarse.",
-      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla."
+      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla.",
+      "removeDialog": {
+        "title": "¿Quitar {name}?",
+        "description": "Este número se desconectará de tu espacio de trabajo.",
+        "keeps": "Tus conversaciones y mensajes se conservan.",
+        "stops": "Dejarás de enviar y recibir mensajes con este número.",
+        "templates": "Las plantillas de este número ya no se podrán enviar.",
+        "typeToConfirm": "Escribe {code} para confirmar",
+        "cancel": "Cancelar",
+        "confirm": "Quitar número",
+        "removed": "Número eliminado",
+        "failed": "No se pudo quitar el número. Inténtalo de nuevo."
+      }
     },
     "sections": {
       "overview": "Resumen",
@@ -4979,7 +5000,6 @@
       "deleted": "Formulario eliminado",
       "actionFailed": "No funcionó",
       "cancel": "Cancelar",
-      "archivedTitle": "Archivados ({count})",
       "confirm": {
         "archive": {
           "title": "¿Archivar «{name}»?",
@@ -5047,7 +5067,14 @@
           }
         },
         "selectedCountArchived": "{count, plural, one {# formulario archivado seleccionado} other {# formularios archivados seleccionados}}"
-      }
+      },
+      "tabs": {
+        "all": "Todos ({count})",
+        "published": "Publicados ({count})",
+        "unpublished": "No publicados ({count})",
+        "archived": "Archivados ({count})"
+      },
+      "tabEmpty": "Aún no hay formularios aquí."
     },
     "new": {
       "title": "Nuevo formulario",
@@ -5689,7 +5716,9 @@
         "pending": "Esperando la aprobación de WhatsApp",
         "approved": "Aprobada",
         "rejected": "Rechazada",
-        "create": "Crear plantilla"
+        "create": "Crear plantilla",
+        "failed": "No enviada",
+        "retry": "Reintentar"
       },
       "key": {
         "title": "Crea una clave de API",
@@ -5790,6 +5819,36 @@
       "body": "Hola {name}, tu prueba gratis de {plan} terminó, así que ahora estás en el plan Gratis.",
       "advice": "No se elimina nada. Elige un plan para recuperar las funciones y límites de {plan}.",
       "cta": "Elegir un plan"
+    },
+    "templateStatus": {
+      "cta": "Abrir plantillas",
+      "number": "Número: {number}",
+      "reason": "Motivo: {reason}",
+      "approved": {
+        "subject": "La plantilla \"{template}\" fue aprobada",
+        "body": "Hola {name}, WhatsApp aprobó tu plantilla de mensaje \"{template}\".",
+        "advice": "Ya puedes enviarla."
+      },
+      "rejected": {
+        "subject": "La plantilla \"{template}\" fue rechazada",
+        "body": "Hola {name}, WhatsApp rechazó tu plantilla de mensaje \"{template}\".",
+        "advice": "Corrígela y vuelve a enviarla desde tus plantillas."
+      },
+      "paused": {
+        "subject": "La plantilla \"{template}\" fue pausada",
+        "body": "Hola {name}, WhatsApp pausó tu plantilla \"{template}\", normalmente porque los clientes la reportaron o la calificaron mal.",
+        "advice": "Revisa el texto. Podrás usarla de nuevo cuando WhatsApp quite la pausa."
+      },
+      "disabled": {
+        "subject": "La plantilla \"{template}\" fue desactivada",
+        "body": "Hola {name}, WhatsApp desactivó tu plantilla de mensaje \"{template}\".",
+        "advice": "Crea una nueva versión para seguir enviándola."
+      },
+      "submit_failed": {
+        "subject": "No se pudo enviar la plantilla \"{template}\"",
+        "body": "Hola {name}, tu plantilla \"{template}\" no llegó a WhatsApp.",
+        "advice": "Abre tus plantillas y pulsa Reintentar."
+      }
     }
   },
   "Partner": {
@@ -6400,7 +6459,8 @@
     "hintClose": "cerrar",
     "pages": {
       "notifications": "Notificaciones",
-      "integrations": "Integraciones"
+      "integrations": "Integraciones",
+      "assistant": "Asistente de IA"
     },
     "actions": {
       "newContact": "Nuevo contacto",

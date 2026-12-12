@@ -22,7 +22,7 @@ export interface WhatsAppConfigRow {
 export class AmbiguousConnectionError extends Error {
   constructor() {
     super(
-      'This account has more than one WhatsApp connection, specify whatsapp_config_id.'
+      'This account has more than one WhatsApp number. Pass `from` (the number to send from, e.g. +14155550123) or whatsapp_config_id.'
     );
     this.name = 'AmbiguousConnectionError';
   }

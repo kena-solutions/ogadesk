@@ -6,12 +6,14 @@ import {
   CONVERSATION_SELECT,
   matchesChannelFilter,
   matchesContactFilters,
+  matchesNumberFilter,
   normalizeConversations,
 } from "@/lib/inbox/conversations";
 import { CHANNEL_IDS, channelOf, type ChannelId } from "@/lib/channels/registry";
 import { ChannelBadge } from "@/components/inbox/channel-badge";
 import { StatusFilterMenu } from "@/components/integrations/status-filter-menu";
 import { useIntegrationStatus } from "@/hooks/use-integration-status";
+import { connectionName, useWhatsAppConnections } from "@/hooks/use-whatsapp-connections";
 import type { StatusFilterKind } from "@/lib/integrations/status-filters";
 import { applyInboxFilter, type InboxFilter } from "@/lib/inbox/inbox-filters";
 import { cn } from "@/lib/utils";
@@ -26,6 +28,8 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -89,6 +93,34 @@ export function ConversationList({
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [selectedCompany, setSelectedCompany] = useState<string | null>(null);
   const [selectedChannels, setSelectedChannels] = useState<ChannelId[]>([]);
+  // Which WhatsApp numbers to show. Only offered with 2+ numbers; the list comes from a shared in-memory cache
+  // (no request per render) and the choice is remembered on this device.
+  const { connections: waNumbers, multiple: hasManyNumbers } = useWhatsAppConnections();
+  const [selectedNumbers, setSelectedNumbers] = useState<string[]>([]);
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("inbox.numberFilter") ?? "[]");
+      if (Array.isArray(saved)) setSelectedNumbers(saved.filter((x): x is string => typeof x === "string"));
+    } catch {
+      /* ignore a corrupt value */
+    }
+  }, []);
+  // Drop numbers that no longer exist (removed since the choice was saved) so a stale id can't hide every conversation.
+  const activeNumbers = useMemo(
+    () => (hasManyNumbers ? selectedNumbers.filter((id) => waNumbers.some((n) => n.id === id)) : []),
+    [hasManyNumbers, selectedNumbers, waNumbers]
+  );
+  const toggleNumber = useCallback((id: string) => {
+    setSelectedNumbers((prev) => {
+      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      try {
+        localStorage.setItem("inbox.numberFilter", JSON.stringify(next));
+      } catch {
+        /* storage unavailable */
+      }
+      return next;
+    });
+  }, []);
   const tChannels = useTranslations("Channels");
   const tFilters = useTranslations("IntegrationFilters");
   // Appointment / Payment status filters (only offered when Google Calendar / Paystack is connected): the server says which
@@ -212,6 +244,9 @@ export function ConversationList({
     if (selectedChannels.length > 0) {
       result = result.filter((c) => matchesChannelFilter(c, selectedChannels));
     }
+    if (activeNumbers.length > 0) {
+      result = result.filter((c) => matchesNumberFilter(c, activeNumbers));
+    }
 
     for (const kind of ["appointment", "payment"] as const) {
       const ids = statusIds[kind];
@@ -229,7 +264,7 @@ export function ConversationList({
     }
 
     return result;
-  }, [conversations, filter, now, search, selectedTagIds, selectedCompany, selectedChannels, statusSel, statusIds]);
+  }, [conversations, filter, now, search, selectedTagIds, selectedCompany, selectedChannels, activeNumbers, statusSel, statusIds]);
 
   const toggleTag = useCallback((id: string) => {
     setSelectedTagIds((prev) =>
@@ -247,12 +282,18 @@ export function ConversationList({
     setSelectedTagIds([]);
     setSelectedCompany(null);
     setSelectedChannels([]);
+    setSelectedNumbers([]);
+    try {
+      localStorage.removeItem("inbox.numberFilter");
+    } catch {
+      /* storage unavailable */
+    }
     setStatusSel({ appointment: null, payment: null });
     setStatusIds({ appointment: null, payment: null });
   }, []);
 
   const hasContactFilters =
-    selectedTagIds.length > 0 || selectedCompany !== null || selectedChannels.length > 0 || statusSel.appointment !== null || statusSel.payment !== null;
+    selectedTagIds.length > 0 || selectedCompany !== null || selectedChannels.length > 0 || activeNumbers.length > 0 || statusSel.appointment !== null || statusSel.payment !== null;
 
   const handleSearchChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -406,15 +447,15 @@ export function ConversationList({
             <DropdownMenuTrigger
               className={cn(
                 "inline-flex items-center justify-center h-7 gap-1 px-2 text-xs rounded-md hover:bg-muted",
-                selectedChannels.length > 0
+                selectedChannels.length + activeNumbers.length > 0
                   ? "text-primary"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
               {t("channel")}
-              {selectedChannels.length > 0 && (
+              {selectedChannels.length + activeNumbers.length > 0 && (
                 <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                  {selectedChannels.length}
+                  {selectedChannels.length + activeNumbers.length}
                 </span>
               )}
               <ChevronDown className="h-3 w-3" />
@@ -437,6 +478,28 @@ export function ConversationList({
                   </span>
                 </DropdownMenuCheckboxItem>
               ))}
+              {hasManyNumbers && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="text-[11px] text-muted-foreground">{t("numbers")}</DropdownMenuLabel>
+                  {waNumbers.map((n) => (
+                    <DropdownMenuCheckboxItem
+                      key={n.id}
+                      checked={activeNumbers.includes(n.id)}
+                      onCheckedChange={() => toggleNumber(n.id)}
+                      closeOnClick
+                      className="text-sm text-popover-foreground"
+                    >
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate">{connectionName(n)}</span>
+                        {n.display_phone_number && connectionName(n) !== n.display_phone_number && (
+                          <span className="truncate text-[11px] text-muted-foreground">{n.display_phone_number}</span>
+                        )}
+                      </span>
+                    </DropdownMenuCheckboxItem>
+                  ))}
+                </>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -474,6 +537,20 @@ export function ConversationList({
                 <X className="h-3 w-3" />
               </button>
             ))}
+            {activeNumbers.map((id) => {
+              const n = waNumbers.find((x) => x.id === id);
+              return (
+                <button
+                  key={id}
+                  onClick={() => toggleNumber(id)}
+                  className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-foreground hover:bg-muted/70"
+                >
+                  <ChannelBadge channel="whatsapp" label={tChannels("whatsapp")} size={12} className="ring-0" />
+                  <span className="max-w-24 truncate">{n ? connectionName(n) : id}</span>
+                  <X className="h-3 w-3" />
+                </button>
+              );
+            })}
             {(["appointment", "payment"] as const).map((kind) =>
               statusSel[kind] ? (
                 <button

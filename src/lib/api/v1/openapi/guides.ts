@@ -71,8 +71,30 @@ How it behaves:
 - **Resends.** Sending again to the same number cancels the previous pending code.
 - **Abuse protection.** At most 5 codes per number every 10 minutes (\`429 otp_rate_limited\`, with \`Retry-After\`). Add your own per-user limits too.
 - **Delivery.** \`GET /verifications/{id}\` returns \`delivery.status\` (\`sent\`, \`delivered\`, \`read\`, \`failed\`) and, on failure, WhatsApp's \`error\` (for example the number is not on WhatsApp). The \`message.status_updated\` webhook carries the same \`error\` and a \`verification_id\`.
-- **Several numbers?** Pass \`whatsapp_config_id\` to choose which WhatsApp number sends the code.
+- **Several numbers?** Pass \`from\` (for example \`+2348127216323\`) to choose which WhatsApp number sends the code. See [Several WhatsApp numbers](#several-whatsapp-numbers).
 - **Costs.** WhatsApp bills authentication messages per message to your WhatsApp Business account.
+
+## Several WhatsApp numbers
+
+A workspace can connect more than one WhatsApp number. With a single number nothing changes: every call uses it. With two or more, say which number a call uses with \`from\`, the number itself in international format:
+
+\`\`\`bash
+# which numbers do I have?
+curl {{BASE_URL}}/api/v1/channels -H "Authorization: Bearer $OGADESK_API_KEY"
+# -> { "data": { "whatsapp": [ { "id": "...", "phone": "+234 812 721 6323", "status": "connected" }, ... ] } }
+
+# send from one of them
+curl -X POST {{BASE_URL}}/api/v1/messages \\
+  -H "Authorization: Bearer $OGADESK_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "from": "+2348127216323", "to": "+2348012345678", "type": "text", "text": "Hello" }'
+\`\`\`
+
+- **Where \`from\` works:** \`POST /messages\`, \`POST /verifications\` and \`POST /templates\`; \`GET /templates\` takes \`?from=\` to list one number's templates.
+- **Spacing doesn't matter.** \`+234 812 721 6323\` and \`+2348127216323\` are the same number.
+- **Templates belong to one number.** A template is approved per number, so create it with \`from\` and send it from the same number. The template's \`whatsapp_config_id\` shows where it lives.
+- **Replies stay on the same number.** Sending to a customer who already wrote to one of your numbers uses that number unless you pass \`from\`.
+- **Errors.** No \`from\` with several numbers, to a customer who has not written to any of them yet, returns \`400 ambiguous_connection\`; a \`from\` that is not one of your numbers returns \`400 bad_request\` and lists the numbers you have.
+- **Prefer ids?** \`whatsapp_config_id\` (the \`id\` from \`/channels\`) still works everywhere. Pass one of the two, not both.
 
 ## Authentication
 
@@ -106,7 +128,7 @@ Branch on \`code\`, not on \`message\` (messages may be reworded).
 | 409 | \`conflict\` | The resource already exists |
 | 404 | \`template_not_found\` | No authentication template with that name/language |
 | 409 | \`template_not_approved\` | The template is still pending or was rejected by Meta |
-| 400 | \`ambiguous_connection\` | The workspace has several WhatsApp numbers: pass \`whatsapp_config_id\` |
+| 400 | \`ambiguous_connection\` | The workspace has several WhatsApp numbers: pass \`from\` |
 | 429 | \`rate_limited\` | Too many requests; see \`Retry-After\` |
 | 429 | \`otp_rate_limited\` | Too many codes requested for one phone number; see \`Retry-After\` |
 | 502 | \`meta_error\` | WhatsApp (Meta) rejected the request; the message contains Meta's reason |

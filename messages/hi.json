@@ -831,7 +831,8 @@
     "hintClose": "बंद करें",
     "pages": {
       "notifications": "नोटिफ़िकेशन",
-      "integrations": "इंटीग्रेशन"
+      "integrations": "इंटीग्रेशन",
+      "assistant": "AI असिस्टेंट"
     },
     "actions": {
       "newContact": "नया संपर्क",
@@ -978,7 +979,9 @@
         "pending": "WhatsApp की मंज़ूरी का इंतज़ार",
         "approved": "मंज़ूर",
         "rejected": "अस्वीकृत",
-        "create": "टेम्पलेट बनाएँ"
+        "create": "टेम्पलेट बनाएँ",
+        "failed": "भेजा नहीं गया",
+        "retry": "फिर कोशिश करें"
       },
       "key": {
         "title": "API कुंजी बनाएँ",
@@ -1440,7 +1443,8 @@
       "noConversations": "कोई बातचीत नहीं मिली",
       "noMessagesYet": "अभी कोई संदेश नहीं",
       "unknown": "अज्ञात",
-      "channel": "चैनल"
+      "channel": "चैनल",
+      "numbers": "WhatsApp नंबर"
     },
     "messageThread": {
       "backToConversations": "बातचीत पर वापस जाएँ",
@@ -4135,7 +4139,15 @@
         "Marketing": "मार्केटिंग",
         "Utility": "यूटिलिटी",
         "Authentication": "ऑथेंटिकेशन"
-      }
+      },
+      "retry": "फिर कोशिश करें",
+      "retryTitle": "इस टेम्पलेट को WhatsApp को दोबारा भेजें",
+      "toastRetrySuccess": "\"{name}\" को WhatsApp को दोबारा भेजा गया।",
+      "toastRetryFailed": "टेम्पलेट दोबारा नहीं भेजा जा सका।",
+      "numberFilterLabel": "WhatsApp नंबर से फ़िल्टर करें",
+      "allNumbers": "सभी नंबर",
+      "createOnNumber": "WhatsApp नंबर",
+      "createOnNumberHint": "टेम्पलेट हर नंबर के लिए अलग मंज़ूर होते हैं। वह नंबर चुनें जो इसे भेजेगा।"
     },
     "whatsapp": {
       "title": "WhatsApp कनेक्शन",
@@ -4240,7 +4252,19 @@
       "phoneNumberIdNotNumeric": "फ़ोन नंबर ID में सिर्फ़ अंक होने चाहिए। Meta → WhatsApp → API Setup से संख्यात्मक id कॉपी करें, फ़ोन नंबर नहीं।",
       "wabaIdNotNumeric": "WhatsApp Business खाता ID में सिर्फ़ अंक होने चाहिए। इसे Meta → WhatsApp → API Setup से कॉपी करें।",
       "wabaSubscribed": "WhatsApp Business खाता इस ऐप से सब्सक्राइब है, आने वाले वेबहुक डिलीवर हो सकते हैं।",
-      "wabaNotSubscribed": "WhatsApp Business खाता इस ऐप से सब्सक्राइब नहीं है, इसलिए Meta आने वाले वेबहुक नहीं भेजेगा। सब्सक्राइब करने के लिए एक्सेस टोकन फिर दर्ज करें और सेव करें।"
+      "wabaNotSubscribed": "WhatsApp Business खाता इस ऐप से सब्सक्राइब नहीं है, इसलिए Meta आने वाले वेबहुक नहीं भेजेगा। सब्सक्राइब करने के लिए एक्सेस टोकन फिर दर्ज करें और सेव करें।",
+      "removeDialog": {
+        "title": "{name} हटाएँ?",
+        "description": "यह नंबर आपके वर्कस्पेस से डिस्कनेक्ट हो जाएगा।",
+        "keeps": "आपकी बातचीत और संदेश सुरक्षित रहेंगे।",
+        "stops": "इस नंबर पर संदेश भेजना और पाना बंद हो जाएगा।",
+        "templates": "इस नंबर के टेम्पलेट अब भेजे नहीं जा सकेंगे।",
+        "typeToConfirm": "पुष्टि के लिए {code} लिखें",
+        "cancel": "रद्द करें",
+        "confirm": "नंबर हटाएँ",
+        "removed": "नंबर हटा दिया गया",
+        "failed": "नंबर नहीं हटाया जा सका। फिर कोशिश करें।"
+      }
     },
     "browserNotifications": {
       "title": "ब्राउज़र नोटिफ़िकेशन",
@@ -5356,6 +5380,36 @@
       "body": "नमस्ते {name}, आपका मुफ़्त {plan} ट्रायल खत्म हो गया है, इसलिए आप अब फ़्री प्लान पर हैं।",
       "advice": "कुछ भी नहीं हटाया गया है। {plan} की सुविधाएँ और सीमाएँ वापस पाने के लिए प्लान चुनें।",
       "cta": "प्लान चुनें"
+    },
+    "templateStatus": {
+      "cta": "टेम्पलेट खोलें",
+      "number": "नंबर: {number}",
+      "reason": "कारण: {reason}",
+      "approved": {
+        "subject": "टेम्पलेट \"{template}\" मंज़ूर हो गया",
+        "body": "नमस्ते {name}, WhatsApp ने आपका मैसेज टेम्पलेट \"{template}\" मंज़ूर कर दिया है।",
+        "advice": "अब आप इसे भेज सकते हैं।"
+      },
+      "rejected": {
+        "subject": "टेम्पलेट \"{template}\" अस्वीकार हुआ",
+        "body": "नमस्ते {name}, WhatsApp ने आपका मैसेज टेम्पलेट \"{template}\" अस्वीकार कर दिया है।",
+        "advice": "इसे ठीक करके अपने टेम्पलेट से दोबारा भेजें।"
+      },
+      "paused": {
+        "subject": "टेम्पलेट \"{template}\" रोक दिया गया",
+        "body": "नमस्ते {name}, WhatsApp ने आपका टेम्पलेट \"{template}\" रोक दिया है, आमतौर पर ग्राहकों की शिकायत या कम रेटिंग के कारण।",
+        "advice": "शब्दों की समीक्षा करें। WhatsApp रोक हटाएगा तो यह फिर इस्तेमाल हो सकेगा।"
+      },
+      "disabled": {
+        "subject": "टेम्पलेट \"{template}\" बंद कर दिया गया",
+        "body": "नमस्ते {name}, WhatsApp ने आपका मैसेज टेम्पलेट \"{template}\" बंद कर दिया है।",
+        "advice": "भेजना जारी रखने के लिए इसका नया संस्करण बनाएँ।"
+      },
+      "submit_failed": {
+        "subject": "टेम्पलेट \"{template}\" जमा नहीं हो सका",
+        "body": "नमस्ते {name}, आपका टेम्पलेट \"{template}\" WhatsApp तक नहीं पहुँचा।",
+        "advice": "अपने टेम्पलेट खोलें और फिर कोशिश करें दबाएँ।"
+      }
     }
   },
   "MediaPicker": {
@@ -5697,7 +5751,6 @@
       "deleted": "फ़ॉर्म हटा",
       "actionFailed": "यह काम नहीं हुआ",
       "cancel": "रद्द करें",
-      "archivedTitle": "आर्काइव ({count})",
       "confirm": {
         "archive": {
           "title": "\"{name}\" आर्काइव करें?",
@@ -5765,7 +5818,14 @@
           }
         },
         "selectedCountArchived": "{count, plural, one {# संग्रहीत फ़ॉर्म चुना गया} other {# संग्रहीत फ़ॉर्म चुने गए}}"
-      }
+      },
+      "tabs": {
+        "all": "सभी ({count})",
+        "published": "प्रकाशित ({count})",
+        "unpublished": "अप्रकाशित ({count})",
+        "archived": "संग्रहीत ({count})"
+      },
+      "tabEmpty": "यहाँ अभी कोई फ़ॉर्म नहीं है।"
     },
     "new": {
       "title": "नया फ़ॉर्म",

@@ -405,7 +405,8 @@
       "noConversations": "Aucune conversation trouvée",
       "noMessagesYet": "Aucun message pour le moment",
       "unknown": "Inconnu",
-      "channel": "Canal"
+      "channel": "Canal",
+      "numbers": "Numéros WhatsApp"
     },
     "messageThread": {
       "backToConversations": "Retour aux conversations",
@@ -2309,7 +2310,15 @@
         "Marketing": "Marketing",
         "Utility": "Utilitaire",
         "Authentication": "Authentification"
-      }
+      },
+      "retry": "Réessayer",
+      "retryTitle": "Renvoyer ce modèle à WhatsApp",
+      "toastRetrySuccess": "« {name} » a été renvoyé à WhatsApp.",
+      "toastRetryFailed": "Impossible de réessayer le modèle.",
+      "numberFilterLabel": "Filtrer par numéro WhatsApp",
+      "allNumbers": "Tous les numéros",
+      "createOnNumber": "Numéro WhatsApp",
+      "createOnNumberHint": "Les modèles sont approuvés par numéro. Choisissez le numéro qui l’enverra."
     },
     "roles": {
       "admin": "Administrateur",
@@ -2424,7 +2433,19 @@
       "phoneNumberIdNotNumeric": "L'ID du numéro de téléphone ne doit contenir que des chiffres. Copiez l'identifiant numérique depuis Meta → WhatsApp → Configuration de l'API, et non le numéro de téléphone lui-même.",
       "wabaIdNotNumeric": "L'ID du compte WhatsApp Business ne doit contenir que des chiffres. Copiez-le depuis Meta → WhatsApp → Configuration de l'API.",
       "wabaSubscribed": "Le compte WhatsApp Business est abonné à cette application : les webhooks entrants peuvent être distribués.",
-      "wabaNotSubscribed": "Le compte WhatsApp Business n'est pas abonné à cette application : Meta ne distribuera donc pas les webhooks entrants. Saisissez de nouveau le jeton d'accès et enregistrez pour l'abonner."
+      "wabaNotSubscribed": "Le compte WhatsApp Business n'est pas abonné à cette application : Meta ne distribuera donc pas les webhooks entrants. Saisissez de nouveau le jeton d'accès et enregistrez pour l'abonner.",
+      "removeDialog": {
+        "title": "Supprimer {name} ?",
+        "description": "Ce numéro sera déconnecté de votre espace de travail.",
+        "keeps": "Vos conversations et messages sont conservés.",
+        "stops": "Vous ne pourrez plus envoyer ni recevoir de messages avec ce numéro.",
+        "templates": "Les modèles de ce numéro ne pourront plus être envoyés.",
+        "typeToConfirm": "Saisissez {code} pour confirmer",
+        "cancel": "Annuler",
+        "confirm": "Supprimer le numéro",
+        "removed": "Numéro supprimé",
+        "failed": "Impossible de supprimer le numéro. Réessayez."
+      }
     },
     "sections": {
       "overview": "Vue d'ensemble",
@@ -4979,7 +5000,6 @@
       "deleted": "Formulaire supprimé",
       "actionFailed": "Cela n'a pas fonctionné",
       "cancel": "Annuler",
-      "archivedTitle": "Archivés ({count})",
       "confirm": {
         "archive": {
           "title": "Archiver « {name} » ?",
@@ -5047,7 +5067,14 @@
           }
         },
         "selectedCountArchived": "{count, plural, one {# formulaire archivé sélectionné} other {# formulaires archivés sélectionnés}}"
-      }
+      },
+      "tabs": {
+        "all": "Tous ({count})",
+        "published": "Publiés ({count})",
+        "unpublished": "Non publiés ({count})",
+        "archived": "Archivés ({count})"
+      },
+      "tabEmpty": "Aucun formulaire ici."
     },
     "new": {
       "title": "Nouveau formulaire",
@@ -5689,7 +5716,9 @@
         "pending": "En attente d'approbation par WhatsApp",
         "approved": "Approuvé",
         "rejected": "Rejeté",
-        "create": "Créer le modèle"
+        "create": "Créer le modèle",
+        "failed": "Non envoyé",
+        "retry": "Réessayer"
       },
       "key": {
         "title": "Créer une clé API",
@@ -5790,6 +5819,36 @@
       "body": "Bonjour {name}, votre essai gratuit du forfait {plan} est terminé : vous êtes maintenant sur le forfait Gratuit.",
       "advice": "Rien n'est supprimé. Choisissez un forfait pour retrouver les fonctionnalités et limites de {plan}.",
       "cta": "Choisir un forfait"
+    },
+    "templateStatus": {
+      "cta": "Ouvrir les modèles",
+      "number": "Numéro : {number}",
+      "reason": "Motif : {reason}",
+      "approved": {
+        "subject": "Le modèle « {template} » a été approuvé",
+        "body": "Bonjour {name}, WhatsApp a approuvé votre modèle de message « {template} ».",
+        "advice": "Vous pouvez l’envoyer dès maintenant."
+      },
+      "rejected": {
+        "subject": "Le modèle « {template} » a été refusé",
+        "body": "Bonjour {name}, WhatsApp a refusé votre modèle de message « {template} ».",
+        "advice": "Corrigez-le puis renvoyez-le depuis vos modèles."
+      },
+      "paused": {
+        "subject": "Le modèle « {template} » a été mis en pause",
+        "body": "Bonjour {name}, WhatsApp a mis en pause votre modèle « {template} », généralement parce que des clients l’ont signalé ou mal noté.",
+        "advice": "Relisez le texte. Il pourra être réutilisé quand WhatsApp lèvera la pause."
+      },
+      "disabled": {
+        "subject": "Le modèle « {template} » a été désactivé",
+        "body": "Bonjour {name}, WhatsApp a désactivé votre modèle de message « {template} ».",
+        "advice": "Créez-en une nouvelle version pour continuer à l’envoyer."
+      },
+      "submit_failed": {
+        "subject": "Le modèle « {template} » n’a pas pu être envoyé",
+        "body": "Bonjour {name}, votre modèle « {template} » n’est pas parvenu à WhatsApp.",
+        "advice": "Ouvrez vos modèles et touchez Réessayer."
+      }
     }
   },
   "Partner": {
@@ -6400,7 +6459,8 @@
     "hintClose": "fermer",
     "pages": {
       "notifications": "Notifications",
-      "integrations": "Intégrations"
+      "integrations": "Intégrations",
+      "assistant": "Assistant IA"
     },
     "actions": {
       "newContact": "Nouveau contact",

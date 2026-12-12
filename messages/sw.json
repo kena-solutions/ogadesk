@@ -831,7 +831,8 @@
     "hintClose": "funga",
     "pages": {
       "notifications": "Arifa",
-      "integrations": "Miunganisho"
+      "integrations": "Miunganisho",
+      "assistant": "Msaidizi wa AI"
     },
     "actions": {
       "newContact": "Anwani mpya",
@@ -978,7 +979,9 @@
         "pending": "Kinasubiri idhini ya WhatsApp",
         "approved": "Kimeidhinishwa",
         "rejected": "Kimekataliwa",
-        "create": "Unda kiolezo"
+        "create": "Unda kiolezo",
+        "failed": "Hakijatumwa",
+        "retry": "Jaribu tena"
       },
       "key": {
         "title": "Tengeneza ufunguo wa API",
@@ -1440,7 +1443,8 @@
       "noConversations": "Hakuna mazungumzo yaliyopatikana",
       "noMessagesYet": "Bado hakuna jumbe",
       "unknown": "Haijulikani",
-      "channel": "Njia"
+      "channel": "Njia",
+      "numbers": "Namba za WhatsApp"
     },
     "messageThread": {
       "backToConversations": "Rudi kwenye mazungumzo",
@@ -4135,7 +4139,15 @@
         "Marketing": "Masoko",
         "Utility": "Huduma",
         "Authentication": "Uthibitishaji"
-      }
+      },
+      "retry": "Jaribu tena",
+      "retryTitle": "Tuma kiolezo hiki kwa WhatsApp tena",
+      "toastRetrySuccess": "\"{name}\" kimetumwa kwa WhatsApp tena.",
+      "toastRetryFailed": "Imeshindwa kujaribu tena kiolezo.",
+      "numberFilterLabel": "Chuja kwa namba ya WhatsApp",
+      "allNumbers": "Namba zote",
+      "createOnNumber": "Namba ya WhatsApp",
+      "createOnNumberHint": "Violezo huidhinishwa kwa kila namba. Chagua namba itakayokituma."
     },
     "whatsapp": {
       "title": "Muunganisho wa WhatsApp",
@@ -4240,7 +4252,19 @@
       "phoneNumberIdNotNumeric": "Kitambulisho cha nambari ya simu lazima kiwe na tarakimu tu. Nakili kitambulisho cha nambari kutoka Meta → WhatsApp → API Setup, si nambari ya simu yenyewe.",
       "wabaIdNotNumeric": "Kitambulisho cha Akaunti ya WhatsApp Business lazima kiwe na tarakimu tu. Kinakili kutoka Meta → WhatsApp → API Setup.",
       "wabaSubscribed": "Akaunti ya WhatsApp Business imejisajili kwa programu hii, webhook zinazoingia zinaweza kuwasilishwa.",
-      "wabaNotSubscribed": "Akaunti ya WhatsApp Business haijajisajili kwa programu hii, kwa hivyo Meta haitawasilisha webhook zinazoingia. Weka tena tokeni ya ufikiaji na uhifadhi tena ili kuisajili."
+      "wabaNotSubscribed": "Akaunti ya WhatsApp Business haijajisajili kwa programu hii, kwa hivyo Meta haitawasilisha webhook zinazoingia. Weka tena tokeni ya ufikiaji na uhifadhi tena ili kuisajili.",
+      "removeDialog": {
+        "title": "Ondoa {name}?",
+        "description": "Namba hii itaondolewa kwenye eneo lako la kazi.",
+        "keeps": "Mazungumzo na ujumbe wako vitabaki.",
+        "stops": "Hutaweza tena kutuma wala kupokea ujumbe kwa namba hii.",
+        "templates": "Violezo vya namba hii havitaweza kutumwa tena.",
+        "typeToConfirm": "Andika {code} kuthibitisha",
+        "cancel": "Ghairi",
+        "confirm": "Ondoa namba",
+        "removed": "Namba imeondolewa",
+        "failed": "Imeshindwa kuondoa namba. Jaribu tena."
+      }
     },
     "browserNotifications": {
       "title": "Arifa za kivinjari",
@@ -5356,6 +5380,36 @@
       "body": "Habari {name}, jaribio lako la bure la {plan} limeisha, kwa hiyo sasa uko kwenye mpango wa Bure.",
       "advice": "Hakuna kinachofutwa. Chagua mpango ili kurudisha vipengele na viwango vya {plan}.",
       "cta": "Chagua mpango"
+    },
+    "templateStatus": {
+      "cta": "Fungua violezo",
+      "number": "Namba: {number}",
+      "reason": "Sababu: {reason}",
+      "approved": {
+        "subject": "Kiolezo \"{template}\" kimeidhinishwa",
+        "body": "Habari {name}, WhatsApp imeidhinisha kiolezo chako cha ujumbe \"{template}\".",
+        "advice": "Sasa unaweza kukituma."
+      },
+      "rejected": {
+        "subject": "Kiolezo \"{template}\" kimekataliwa",
+        "body": "Habari {name}, WhatsApp imekataa kiolezo chako cha ujumbe \"{template}\".",
+        "advice": "Kirekebishe kisha ukitume tena kutoka kwenye violezo vyako."
+      },
+      "paused": {
+        "subject": "Kiolezo \"{template}\" kimesitishwa",
+        "body": "Habari {name}, WhatsApp imesitisha kiolezo chako \"{template}\", kwa kawaida kwa sababu wateja waliripoti au kukipa alama za chini.",
+        "advice": "Pitia maneno yake. Kitaweza kutumika tena WhatsApp ikiondoa kusitishwa."
+      },
+      "disabled": {
+        "subject": "Kiolezo \"{template}\" kimezimwa",
+        "body": "Habari {name}, WhatsApp imezima kiolezo chako cha ujumbe \"{template}\".",
+        "advice": "Tengeneza toleo jipya ili uendelee kutuma."
+      },
+      "submit_failed": {
+        "subject": "Kiolezo \"{template}\" hakikuweza kutumwa",
+        "body": "Habari {name}, kiolezo chako \"{template}\" hakikufika WhatsApp.",
+        "advice": "Fungua violezo vyako na ubonyeze Jaribu tena."
+      }
     }
   },
   "MediaPicker": {
@@ -5697,7 +5751,6 @@
       "deleted": "Fomu imefutwa",
       "actionFailed": "Hilo halikufanikiwa",
       "cancel": "Ghairi",
-      "archivedTitle": "Zilizohifadhiwa ({count})",
       "confirm": {
         "archive": {
           "title": "Hifadhi \"{name}\" kwenye kumbukumbu?",
@@ -5765,7 +5818,14 @@
           }
         },
         "selectedCountArchived": "Fomu {count} za kumbukumbu zimechaguliwa"
-      }
+      },
+      "tabs": {
+        "all": "Zote ({count})",
+        "published": "Zilizochapishwa ({count})",
+        "unpublished": "Zisizochapishwa ({count})",
+        "archived": "Za kumbukumbu ({count})"
+      },
+      "tabEmpty": "Hakuna fomu hapa bado."
     },
     "new": {
       "title": "Fomu mpya",

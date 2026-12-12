@@ -63,6 +63,15 @@ export function matchesChannelFilter(
 }
 
 /**
+ * Whether a conversation is on one of the selected WhatsApp numbers. Empty selection is a no-op. Threads on another
+ * channel, or with no number recorded, never match a selected number.
+ */
+export function matchesNumberFilter(conversation: Conversation, configIds: string[]): boolean {
+  if (configIds.length === 0) return true;
+  return !!conversation.whatsapp_config_id && configIds.includes(conversation.whatsapp_config_id);
+}
+
+/**
  * Whether a conversation passes the contact-based Inbox filters (issue #272).
  * Empty `tagIds` and null `company` are no-ops, so the default (no filters)
  * always matches. Tags use OR logic, consistent with Broadcast audiences.

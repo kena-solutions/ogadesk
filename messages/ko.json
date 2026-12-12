@@ -405,7 +405,8 @@
       "noConversations": "대화를 찾을 수 없습니다",
       "noMessagesYet": "아직 메시지가 없습니다",
       "unknown": "알 수 없음",
-      "channel": "채널"
+      "channel": "채널",
+      "numbers": "WhatsApp 번호"
     },
     "messageThread": {
       "backToConversations": "대화 목록으로 돌아가기",
@@ -2309,7 +2310,15 @@
         "Marketing": "마케팅",
         "Utility": "유틸리티",
         "Authentication": "인증"
-      }
+      },
+      "retry": "다시 시도",
+      "retryTitle": "이 템플릿을 WhatsApp에 다시 보내기",
+      "toastRetrySuccess": "\"{name}\" 템플릿을 WhatsApp에 다시 보냈습니다.",
+      "toastRetryFailed": "템플릿을 다시 시도하지 못했습니다.",
+      "numberFilterLabel": "WhatsApp 번호로 필터",
+      "allNumbers": "모든 번호",
+      "createOnNumber": "WhatsApp 번호",
+      "createOnNumberHint": "템플릿은 번호별로 승인됩니다. 이 템플릿을 보낼 번호를 선택하세요."
     },
     "roles": {
       "admin": "관리자",
@@ -2424,7 +2433,19 @@
       "phoneNumberIdNotNumeric": "전화번호 ID는 숫자만 포함해야 합니다. 전화번호가 아닌, Meta → WhatsApp → API 설정에 표시된 숫자 ID를 복사하세요.",
       "wabaIdNotNumeric": "WhatsApp 비즈니스 계정 ID는 숫자만 포함해야 합니다. Meta → WhatsApp → API 설정에서 복사하세요.",
       "wabaSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있어 수신 웹훅을 받을 수 있습니다.",
-      "wabaNotSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있지 않아 Meta가 수신 웹훅을 전달하지 않습니다. 액세스 토큰을 다시 입력하고 저장해 구독하세요."
+      "wabaNotSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있지 않아 Meta가 수신 웹훅을 전달하지 않습니다. 액세스 토큰을 다시 입력하고 저장해 구독하세요.",
+      "removeDialog": {
+        "title": "{name} 번호를 삭제할까요?",
+        "description": "이 번호가 워크스페이스에서 연결 해제됩니다.",
+        "keeps": "대화와 메시지는 그대로 유지됩니다.",
+        "stops": "이 번호로는 더 이상 메시지를 보내거나 받을 수 없습니다.",
+        "templates": "이 번호의 템플릿은 더 이상 보낼 수 없습니다.",
+        "typeToConfirm": "확인하려면 {code}을(를) 입력하세요",
+        "cancel": "취소",
+        "confirm": "번호 삭제",
+        "removed": "번호를 삭제했습니다",
+        "failed": "번호를 삭제하지 못했습니다. 다시 시도해 주세요."
+      }
     },
     "sections": {
       "overview": "개요",
@@ -4979,7 +5000,6 @@
       "deleted": "양식을 삭제했습니다",
       "actionFailed": "처리하지 못했습니다",
       "cancel": "취소",
-      "archivedTitle": "보관됨 ({count})",
       "confirm": {
         "archive": {
           "title": "\"{name}\"을(를) 보관할까요?",
@@ -5047,7 +5067,14 @@
           }
         },
         "selectedCountArchived": "보관된 양식 {count}개 선택됨"
-      }
+      },
+      "tabs": {
+        "all": "전체 ({count})",
+        "published": "게시됨 ({count})",
+        "unpublished": "미게시 ({count})",
+        "archived": "보관됨 ({count})"
+      },
+      "tabEmpty": "아직 양식이 없습니다."
     },
     "new": {
       "title": "새 양식",
@@ -5689,7 +5716,9 @@
         "pending": "WhatsApp 승인 대기 중",
         "approved": "승인됨",
         "rejected": "거부됨",
-        "create": "템플릿 만들기"
+        "create": "템플릿 만들기",
+        "failed": "전송 안 됨",
+        "retry": "다시 시도"
       },
       "key": {
         "title": "API 키 만들기",
@@ -5790,6 +5819,36 @@
       "body": "{name}님, {plan} 무료 체험이 끝나 이제 무료 요금제를 사용 중입니다.",
       "advice": "삭제되는 것은 없습니다. 요금제를 선택하면 {plan} 기능과 한도를 되찾을 수 있습니다.",
       "cta": "요금제 선택"
+    },
+    "templateStatus": {
+      "cta": "템플릿 열기",
+      "number": "번호: {number}",
+      "reason": "사유: {reason}",
+      "approved": {
+        "subject": "\"{template}\" 템플릿이 승인되었습니다",
+        "body": "{name}님, WhatsApp이 \"{template}\" 메시지 템플릿을 승인했습니다.",
+        "advice": "지금 바로 보낼 수 있습니다."
+      },
+      "rejected": {
+        "subject": "\"{template}\" 템플릿이 거부되었습니다",
+        "body": "{name}님, WhatsApp이 \"{template}\" 메시지 템플릿을 거부했습니다.",
+        "advice": "내용을 수정한 뒤 템플릿에서 다시 보내 주세요."
+      },
+      "paused": {
+        "subject": "\"{template}\" 템플릿이 일시 중지되었습니다",
+        "body": "{name}님, WhatsApp이 \"{template}\" 템플릿을 일시 중지했습니다. 보통 고객이 신고했거나 낮게 평가했을 때 발생합니다.",
+        "advice": "문구를 검토해 주세요. WhatsApp이 중지를 해제하면 다시 사용할 수 있습니다."
+      },
+      "disabled": {
+        "subject": "\"{template}\" 템플릿이 비활성화되었습니다",
+        "body": "{name}님, WhatsApp이 \"{template}\" 메시지 템플릿을 비활성화했습니다.",
+        "advice": "계속 보내려면 새 버전을 만들어 주세요."
+      },
+      "submit_failed": {
+        "subject": "\"{template}\" 템플릿을 제출하지 못했습니다",
+        "body": "{name}님, \"{template}\" 템플릿이 WhatsApp에 전달되지 않았습니다.",
+        "advice": "템플릿을 열고 다시 시도를 눌러 주세요."
+      }
     }
   },
   "Partner": {
@@ -6400,7 +6459,8 @@
     "hintClose": "닫기",
     "pages": {
       "notifications": "알림",
-      "integrations": "연동"
+      "integrations": "연동",
+      "assistant": "AI 어시스턴트"
     },
     "actions": {
       "newContact": "새 연락처",

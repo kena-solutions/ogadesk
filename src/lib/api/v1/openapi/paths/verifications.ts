@@ -67,7 +67,7 @@ export const verificationPaths: PathItems = {
             },
           }),
         },
-        '400': { description: 'Invalid input, no WhatsApp number connected (`whatsapp_not_configured`), several numbers and no `whatsapp_config_id` (`ambiguous_connection`), or the template is not an authentication template.', content: json(ref('Error')) },
+        '400': { description: 'Invalid input, no WhatsApp number connected (`whatsapp_not_configured`), several numbers and no `from` (`ambiguous_connection`), or the template is not an authentication template.', content: json(ref('Error')) },
         '401': res('Unauthorized'),
         '402': res('PlanLimit'),
         '403': res('Forbidden'),

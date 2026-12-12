@@ -117,6 +117,47 @@ export const paths: PathItems = {
       },
     },
   },
+  '/channels': {
+    get: {
+      tags: ['Workspace'],
+      operationId: 'listChannels',
+      summary: 'List your WhatsApp numbers',
+      description:
+        'The WhatsApp numbers connected to the workspace, never their credentials. Use `phone` as the `from` value when sending, creating templates or sending a code. Requires `workspace:read`.',
+      responses: {
+        '200': {
+          description: 'Your numbers.',
+          content: json({
+            type: 'object',
+            properties: {
+              data: {
+                type: 'object',
+                properties: {
+                  whatsapp: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      properties: {
+                        id: { type: 'string', format: 'uuid' },
+                        label: { type: ['string', 'null'] },
+                        phone: { type: ['string', 'null'], description: 'The number, pass this as `from`.', examples: ['+234 812 721 6323'] },
+                        business_name: { type: ['string', 'null'] },
+                        status: { type: ['string', 'null'], enum: ['connected', 'disconnected', null] },
+                        mode: { type: ['string', 'null'] },
+                        connected_at: { type: ['string', 'null'], format: 'date-time' },
+                        problem: { type: ['string', 'null'], description: 'Why the number is not working, when it is not.' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          }),
+        },
+        ...errors('Unauthorized', 'Forbidden', 'RateLimited'),
+      },
+    },
+  },
   '/workspace': {
     get: {
       tags: ['Workspace'],
@@ -201,7 +242,7 @@ export const paths: PathItems = {
       summary: 'Send a message',
       description:
         'Sends a WhatsApp message to a phone number. The contact and conversation are created automatically if they do not exist.\n\n' +
-        'Outside the 24-hour customer-service window only an approved **template** can be sent. Requires the `messages:send` scope.\n\n' +
+        'Outside the 24-hour customer-service window only an approved **template** can be sent. With several WhatsApp numbers, say which one sends with `from`. Requires the `messages:send` scope.\n\n' +
         'Delivery is asynchronous: a `201` means WhatsApp accepted the message. Track `sent`, `delivered`, `read` and `failed` with the `message.status_updated` webhook or by listing the conversation messages.',
       requestBody: {
         required: true,
@@ -263,6 +304,18 @@ export const paths: PathItems = {
           description: 'Filter by approval status.',
           schema: { type: 'string', enum: ['APPROVED', 'PENDING', 'REJECTED', 'DRAFT', 'PAUSED', 'DISABLED'] },
         },
+        {
+          name: 'from',
+          in: 'query',
+          description: 'Only templates on this WhatsApp number (international format, e.g. `+2348127216323`). Templates are per number.',
+          schema: { type: 'string' },
+        },
+        {
+          name: 'whatsapp_config_id',
+          in: 'query',
+          description: 'Alternative to `from`: the number\'s `id` from `GET /channels`.',
+          schema: { type: 'string', format: 'uuid' },
+        },
       ],
       responses: {
         '200': { description: 'A page of templates.', content: json(listOf('Template')) },
@@ -274,7 +327,7 @@ export const paths: PathItems = {
       operationId: 'createTemplate',
       summary: 'Create a template',
       description:
-        "Creates a template and submits it to Meta for review (usually answered within 24 hours). The workspace needs a connected WhatsApp number; with several numbers pass `whatsapp_config_id`. Requires the `templates:write` scope.",
+        "Creates a template and submits it to Meta for review (usually answered within 24 hours). The workspace needs a connected WhatsApp number; with several numbers pass `from` (the number, e.g. `+2348127216323`) to say which one. Templates belong to a single number: approval is per number. Requires the `templates:write` scope.",
       requestBody: { required: true, content: json(ref('CreateTemplateRequest')) },
       responses: {
         '201': { description: 'Saved and submitted. Check `status`.', content: json(wrap('Template')) },

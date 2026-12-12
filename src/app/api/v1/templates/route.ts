@@ -6,7 +6,7 @@
 //
 // POST needs the account to have a WhatsApp connection (it is
 // submitted to that connection's WABA). With more than one
-// connection, pass `whatsapp_config_id`. Reuses the same submit
+// connection, pass `from` (the number, e.g. +2348127216323) or `whatsapp_config_id`. Reuses the same submit
 // pipeline as the dashboard, so validation and Meta behaviour match.
 // ============================================================
 
@@ -14,6 +14,7 @@ import { requireApiKey } from '@/lib/auth/api-context';
 import { ok, okList, fail, toApiErrorResponse } from '@/lib/api/v1/respond';
 import { parseListParams, keysetFilter, buildPage } from '@/lib/api/v1/pagination';
 import { resolveAuditUserId } from '@/lib/api/v1/contacts';
+import { resolveConnectionRef } from '@/lib/whatsapp/connection-ref';
 import { submitTemplateForAccount } from '@/lib/whatsapp/template-submit';
 import type { TemplatePayload } from '@/lib/whatsapp/template-validators';
 
@@ -26,12 +27,19 @@ export async function GET(request: Request) {
     const { limit, cursor } = parseListParams(request);
     const url = new URL(request.url);
     const status = url.searchParams.get('status');
+    // Narrow to one WhatsApp number: ?from=+2348127216323 or ?whatsapp_config_id=<uuid>.
+    const ref = await resolveConnectionRef(ctx.supabase, ctx.accountId, {
+      id: url.searchParams.get('whatsapp_config_id'),
+      from: url.searchParams.get('from'),
+    });
+    if (!ref.ok) return fail(ref.code, ref.message, 400);
 
     let query = ctx.supabase
       .from('message_templates')
       .select(TEMPLATE_SELECT)
       .eq('account_id', ctx.accountId);
     if (status) query = query.eq('status', status.toUpperCase());
+    if (ref.id) query = query.eq('whatsapp_config_id', ref.id);
     query = query
       .order('created_at', { ascending: false })
       .order('id', { ascending: false })
@@ -67,6 +75,12 @@ export async function POST(request: Request) {
     if (!payload || typeof payload !== 'object') {
       return fail('bad_request', 'Request body must be a JSON object', 400);
     }
+
+    // `from` (the number's own phone) -> the connection it belongs to.
+    const refInput = payload as unknown as { from?: unknown; whatsapp_config_id?: unknown };
+    const ref = await resolveConnectionRef(ctx.supabase, ctx.accountId, { id: refInput.whatsapp_config_id, from: refInput.from });
+    if (!ref.ok) return fail(ref.code, ref.message, 400);
+    if (ref.id) (payload as unknown as { whatsapp_config_id: string }).whatsapp_config_id = ref.id;
 
     const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
     const res = await submitTemplateForAccount(
