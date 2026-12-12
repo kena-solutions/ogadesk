@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ChevronDown, ClipboardList, Copy, Loader2, MessageCircle, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { ClipboardList, Copy, Loader2, MessageCircle, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import { useCan } from "@/hooks/use-can";
 import { useUrlAction } from "@/hooks/use-url-action";
 import { createClient } from "@/lib/supabase/client";
 import { TEMPLATE_SLUGS } from "@/lib/forms/template-slugs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ShareDialog } from "@/components/forms/share-dialog";
 import { rowActions, type RowAction } from "@/components/forms/row-actions";
 import { FormStatsCell } from "@/components/forms/form-stats";
@@ -67,7 +68,7 @@ export default function FormsPage() {
   const [startKind, setStartKind] = useState<"lead" | "support" | null>(null);
   useUrlAction("new", () => { setStartKind(initialKind); setNewOpen(true); }, canManage);
   const [archivedRows, setArchivedRows] = useState<FormListRow[]>([]);
-  const [showArchived, setShowArchived] = useState(false);
+  const [tab, setTab] = useState<"all" | "published" | "unpublished" | "archived">("all");
   const [shareFor, setShareFor] = useState<FormListRow | null>(null);
   // One confirmation dialog for every destructive row action.
   const [confirm, setConfirm] = useState<{ action: "archive" | "unpublish" | "delete"; form: FormListRow } | null>(null);
@@ -164,6 +165,11 @@ export default function FormsPage() {
     }
   }
 
+  const shown = useMemo(
+    () => (forms ?? []).filter((f) => (tab === "published" ? f.status === "active" : tab === "unpublished" ? f.status !== "active" : true)),
+    [forms, tab],
+  );
+  const count = (f: (r: FormListRow) => boolean) => (forms ?? []).filter(f).length;
   const archivedIds = useMemo(() => new Set(archivedRows.map((f) => f.id)), [archivedRows]);
   const selectedRows = useMemo(() => [...(forms ?? []), ...archivedRows].filter((f) => selected.has(f.id)), [forms, archivedRows, selected]);
   const selArchived = selectedRows.length > 0 && selectedRows.every((f) => archivedIds.has(f.id));
@@ -314,21 +320,38 @@ export default function FormsPage() {
         </div>
       ) : null}
 
-      {selected.size > 0 && !selArchived && selectionBar}
+      <Tabs
+        value={tab}
+        onValueChange={(v) => {
+          setTab(v as typeof tab);
+          setSelected(new Set());
+        }}
+      >
+        <TabsList>
+          <TabsTrigger value="all">{t("tabs.all", { count: forms.length })}</TabsTrigger>
+          <TabsTrigger value="published">{t("tabs.published", { count: count((f) => f.status === "active") })}</TabsTrigger>
+          <TabsTrigger value="unpublished">{t("tabs.unpublished", { count: count((f) => f.status !== "active") })}</TabsTrigger>
+          <TabsTrigger value="archived">{t("tabs.archived", { count: archivedRows.length })}</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
-      {forms.length === 0 ? (
+      {selected.size > 0 && selectionBar}
+
+      {tab === "archived" ? null : forms.length === 0 ? (
         <EmptyState title={t("emptyTitle")} hint={t("emptyHint")} icon={ClipboardList} />
+      ) : shown.length === 0 ? (
+        <EmptyState title={t("tabEmpty")} icon={ClipboardList} />
       ) : (
         <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
           <li className="flex items-center gap-3 px-4 py-2 text-xs text-muted-foreground">
             <Checkbox
               aria-label={t("bulk.selectAll")}
-              checked={forms.length > 0 && forms.every((f) => selected.has(f.id))}
-              onCheckedChange={(on) => setSelected(on ? new Set(forms.map((f) => f.id)) : new Set())}
+              checked={shown.every((f) => selected.has(f.id))}
+              onCheckedChange={(on) => setSelected(on ? new Set(shown.map((f) => f.id)) : new Set())}
             />
             {t("bulk.selectAll")}
           </li>
-          {forms.map((f) => {
+          {shown.map((f) => {
             const s = stats.get(f.id) ?? null;
             return (
               <li key={f.id} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50">
@@ -369,28 +392,28 @@ export default function FormsPage() {
         </ul>
       )}
 
-      {archivedRows.length > 0 && (
-        <div className="space-y-3">
-        {selected.size > 0 && selArchived && selectionBar}
-        <div className="rounded-xl border border-border">
-          <button type="button" onClick={() => setShowArchived(!showArchived)} className="flex w-full items-center justify-between px-4 py-3 text-sm text-muted-foreground" aria-expanded={showArchived}>
-            {t("archivedTitle", { count: archivedRows.length })}
-            <ChevronDown className={`size-4 transition-transform ${showArchived ? "rotate-180" : ""}`} />
-          </button>
-          {showArchived && (
-            <ul className="divide-y divide-border border-t border-border">
-              {archivedRows.map((f) => (
-                <li key={f.id} className="flex items-center gap-3 px-4 py-2.5">
-                  <Checkbox aria-label={f.name} checked={selected.has(f.id)} onCheckedChange={(on) => toggle(f.id, Boolean(on))} />
-                  <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{f.name}</span>
-                  <RowMenu form={f} archived />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        </div>
-      )}
+      {tab === "archived" &&
+        (archivedRows.length === 0 ? (
+          <EmptyState title={t("tabEmpty")} icon={ClipboardList} />
+        ) : (
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+            <li className="flex items-center gap-3 px-4 py-2 text-xs text-muted-foreground">
+              <Checkbox
+                aria-label={t("bulk.selectAll")}
+                checked={archivedRows.every((f) => selected.has(f.id))}
+                onCheckedChange={(on) => setSelected(on ? new Set(archivedRows.map((f) => f.id)) : new Set())}
+              />
+              {t("bulk.selectAll")}
+            </li>
+            {archivedRows.map((f) => (
+              <li key={f.id} className="flex items-center gap-3 px-4 py-2.5">
+                <Checkbox aria-label={f.name} checked={selected.has(f.id)} onCheckedChange={(on) => toggle(f.id, Boolean(on))} />
+                <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">{f.name}</span>
+                <RowMenu form={f} archived />
+              </li>
+            ))}
+          </ul>
+        ))}
 
       <NewFormDialog open={newOpen} initialKind={startKind} onOpenChange={(o) => { setNewOpen(o); if (!o) setStartKind(null); }} onCreated={(id) => router.push(`/forms/${id}`)} />
 
