@@ -11,6 +11,7 @@ import {
 } from '@/lib/auth/account';
 import {
   exchangeEmbeddedSignupCode,
+  grantSystemUserWabaAccess,
   registerPhoneNumber,
   subscribeWabaToApp,
   verifyPhoneNumber,
@@ -89,9 +90,6 @@ export async function POST(request: Request) {
     );
     if (!limit.success) return rateLimitResponse(limit);
 
-    // Plan gate - before any Meta side effects.
-    await assertCanAddWhatsAppConnection(supabase, accountId);
-
     const body = await request.json();
     const { code, wabaId, phoneNumberId, isCoexistence } = body as {
       code?: string;
@@ -106,6 +104,16 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    // Connecting a number this workspace already has is a reconnect (it refreshes access), not a new connection.
+    const { data: existing } = await supabaseAdmin()
+      .from('whatsapp_config')
+      .select('id')
+      .eq('phone_number_id', phoneNumberId)
+      .eq('account_id', accountId)
+      .maybeSingle();
+    // Plan gate - before any Meta side effects.
+    if (!existing) await assertCanAddWhatsAppConnection(supabase, accountId);
 
     const appId = await metaValue('META_APP_ID');
     const appSecret = await metaValue('META_APP_SECRET');
@@ -181,6 +189,12 @@ export async function POST(request: Request) {
       return metaFailure(err, 'subscribe_waba', metaCtx);
     }
 
+    // Step 3b - make the system user a manager of this WABA so template create / edit / delete work. Best effort.
+    const grant = await grantSystemUserWabaAccess({ wabaId, grantorToken: exchangedToken, systemUserToken });
+    if (!grant.ok) {
+      console.warn('[whatsapp/embedded-signup] could not give the system user WABA access:', grant.reason);
+    }
+
     // Step 4 - phone details, for display in the connections list.
     let phoneInfo;
     try {
@@ -192,26 +206,23 @@ export async function POST(request: Request) {
       return metaFailure(err, 'verify_number', metaCtx);
     }
 
-    const { data: inserted, error: insertError } = await supabase
-      .from('whatsapp_config')
-      .insert({
-        account_id: accountId,
-        user_id: userId,
-        mode: 'shared',
-        signup_type: isCoexistence ? 'existing_number' : 'new_number',
-        phone_number_id: phoneNumberId,
-        waba_id: wabaId,
-        display_phone_number: phoneInfo.display_phone_number ?? null,
-        verified_name: phoneInfo.verified_name ?? null,
-        access_token: null,
-        verify_token: null,
-        status: 'connected',
-        connected_at: new Date().toISOString(),
-        registered_at: isCoexistence ? null : new Date().toISOString(),
-        subscribed_apps_at: new Date().toISOString(),
-      })
-      .select('id')
-      .single();
+    const row = {
+      mode: 'shared',
+      signup_type: isCoexistence ? 'existing_number' : 'new_number',
+      phone_number_id: phoneNumberId,
+      waba_id: wabaId,
+      display_phone_number: phoneInfo.display_phone_number ?? null,
+      verified_name: phoneInfo.verified_name ?? null,
+      access_token: null,
+      verify_token: null,
+      status: 'connected',
+      connected_at: new Date().toISOString(),
+      registered_at: isCoexistence ? null : new Date().toISOString(),
+      subscribed_apps_at: new Date().toISOString(),
+    };
+    const { data: inserted, error: insertError } = existing
+      ? await supabaseAdmin().from('whatsapp_config').update(row).eq('id', existing.id).eq('account_id', accountId).select('id').single()
+      : await supabase.from('whatsapp_config').insert({ account_id: accountId, user_id: userId, ...row }).select('id').single();
 
     if (insertError) {
       console.error(
@@ -224,7 +235,7 @@ export async function POST(request: Request) {
       );
     }
 
-    await onWhatsAppConnected(accountId, inserted.id, {
+    if (!existing) await onWhatsAppConnected(accountId, inserted.id, {
       mode: 'shared',
       signup_type: isCoexistence ? 'existing_number' : 'new_number',
     });
@@ -233,6 +244,9 @@ export async function POST(request: Request) {
       success: true,
       id: inserted.id,
       phone_info: phoneInfo,
+      reconnected: Boolean(existing),
+      // false = WhatsApp did not let us manage this account's templates; the UI says to reconnect.
+      template_access: grant.ok,
     });
   } catch (error) {
     if (error instanceof PlanLimitError) {

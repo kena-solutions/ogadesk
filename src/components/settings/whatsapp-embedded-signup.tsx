@@ -172,7 +172,10 @@ function useEmbeddedSignup(onConnected?: () => void) {
         toast.error(body.error || 'Failed to complete WhatsApp connection');
         return;
       }
-      toast.success('WhatsApp connected');
+      toast.success(body.reconnected ? 'WhatsApp reconnected' : 'WhatsApp connected');
+      if (body.template_access === false) {
+        toast.warning("Connected, but WhatsApp didn't let OgaDesk manage templates for this account yet. Try connecting it once more, choosing the same business account.");
+      }
       onConnected?.();
     } catch (err) {
       toast.error(

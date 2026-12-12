@@ -278,6 +278,39 @@ export async function subscribeWabaToApp(
 }
 
 /**
+ * Give the platform's system user full control of a customer's WABA, so its token can create and manage message
+ * templates there (template calls need WABA-level access, which register / phone lookups do not). Uses the token the
+ * embedded-signup code was just exchanged for, which is the only moment the customer's grant is in hand. Idempotent.
+ * Returns false instead of throwing: connecting a number must never fail because of this.
+ */
+export async function grantSystemUserWabaAccess(args: {
+  wabaId: string
+  /** The just-exchanged embedded-signup token. */
+  grantorToken: string
+  /** The platform system-user token (its own id is looked up from it). */
+  systemUserToken: string
+}): Promise<{ ok: boolean; reason?: string }> {
+  try {
+    const me = await fetch(`${META_API_BASE}/me?fields=id`, {
+      headers: { Authorization: `Bearer ${args.systemUserToken}` },
+    })
+    const meBody = (await me.json().catch(() => ({}))) as { id?: string }
+    if (!me.ok || !meBody.id) return { ok: false, reason: 'system user not found' }
+    const res = await fetch(
+      `${META_API_BASE}/${args.wabaId}/assigned_users?user=${encodeURIComponent(meBody.id)}&tasks=${encodeURIComponent(JSON.stringify(['MANAGE']))}`,
+      { method: 'POST', headers: { Authorization: `Bearer ${args.grantorToken}` } },
+    )
+    if (!res.ok) {
+      const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } }
+      return { ok: false, reason: body.error?.message ?? `HTTP ${res.status}` }
+    }
+    return { ok: true }
+  } catch (err) {
+    return { ok: false, reason: err instanceof Error ? err.message : 'request failed' }
+  }
+}
+
+/**
  * Stop this Meta app receiving the WABA's webhooks. Used when the last
  * connection on a WABA is removed. Best-effort for callers: a failure
  * here must never block deleting the connection.
