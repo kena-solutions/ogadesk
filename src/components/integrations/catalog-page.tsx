@@ -309,7 +309,6 @@ export function CatalogPage() {
             <ChannelAccountCard
               key={w.id}
               item={whatsappItem}
-              id={w.id}
               title={w.label || w.verified_name || 'WhatsApp'}
               subtitle={`WhatsApp${w.display_phone_number ? ` · ${w.display_phone_number}` : ''}`}
               manageHref="/settings?tab=whatsapp"
