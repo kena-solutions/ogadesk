@@ -5271,6 +5271,7 @@
       "nameInvalid": "Nama templat hanya boleh huruf kecil, angka, dan garis bawah (1-512 karakter).",
       "bodyNotContiguous": "Variabel isi harus berurutan mulai dari {first}, ditemukan {found}.",
       "bodyRequired": "Teks isi wajib diisi.",
+      "bodyVariableAtEdge": "Variabel seperti {placeholder} tidak boleh jadi hal pertama atau terakhir di isi pesan. Tambahkan kata sebelum dan sesudahnya.",
       "bodyTooLong": "Teks isi melebihi {max} karakter (saat ini {got}).",
       "footerTooLong": "Teks footer melebihi {max} karakter (saat ini {got}).",
       "footerNoVariables": "Teks footer tidak boleh berisi variabel {placeholder} (aturan Meta).",

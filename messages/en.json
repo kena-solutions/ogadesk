@@ -4492,6 +4492,7 @@
       "nameInvalid": "Template name must use only lowercase letters, digits, and underscores (1-512 chars).",
       "bodyNotContiguous": "Body variables must be contiguous starting at {first}, found {found}.",
       "bodyRequired": "Body text is required.",
+      "bodyVariableAtEdge": "A variable like {placeholder} can't be the first or last thing in the body. Put some words before and after it.",
       "bodyTooLong": "Body text exceeds {max} chars (got {got}).",
       "footerTooLong": "Footer text exceeds {max} chars (got {got}).",
       "footerNoVariables": "Footer text cannot contain {placeholder} variables (Meta rule).",

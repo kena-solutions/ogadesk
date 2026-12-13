@@ -4492,6 +4492,7 @@
       "nameInvalid": "O nome do modelo deve usar apenas letras minúsculas, dígitos e sublinhados (1-512 caracteres).",
       "bodyNotContiguous": "As variáveis do corpo devem ser sequenciais começando em {first}, encontradas: {found}.",
       "bodyRequired": "O texto do corpo é obrigatório.",
+      "bodyVariableAtEdge": "Uma variável como {placeholder} não pode ser a primeira nem a última coisa do corpo. Coloque algumas palavras antes e depois.",
       "bodyTooLong": "O texto do corpo excede {max} caracteres (tem {got}).",
       "footerTooLong": "O texto do rodapé excede {max} caracteres (tem {got}).",
       "footerNoVariables": "O texto do rodapé não pode conter variáveis {placeholder} (regra da Meta).",

@@ -272,9 +272,14 @@ describe('validateTemplatePayload, integration', () => {
     expect(() =>
       validateTemplatePayload({
         ...baseValid,
-        body_text: 'Hi {{1}}',
+        body_text: 'Hi {{1}}, welcome aboard',
       }),
     ).toThrow(/exactly 1 sample/);
+  });
+
+  it('rejects a body that ends or starts with a variable', () => {
+    expect(() => validateTemplatePayload({ ...baseValid, body_text: 'Hello {{1}}' })).toThrow(/first or last/);
+    expect(() => validateTemplatePayload({ ...baseValid, body_text: '{{1}} is here' })).toThrow(/first or last/);
   });
 });
 

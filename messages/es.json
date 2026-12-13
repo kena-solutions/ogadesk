@@ -4492,6 +4492,7 @@
       "nameInvalid": "El nombre de la plantilla solo puede usar letras minúsculas, dígitos y guiones bajos (1-512 caracteres).",
       "bodyNotContiguous": "Las variables del cuerpo deben ser consecutivas a partir de {first}; se encontraron: {found}.",
       "bodyRequired": "El texto del cuerpo es obligatorio.",
+      "bodyVariableAtEdge": "Una variable como {placeholder} no puede ser lo primero ni lo último del cuerpo. Pon algunas palabras antes y después.",
       "bodyTooLong": "El texto del cuerpo supera los {max} caracteres (tiene {got}).",
       "footerTooLong": "El texto del pie supera los {max} caracteres (tiene {got}).",
       "footerNoVariables": "El texto del pie no puede contener variables {placeholder} (regla de Meta).",

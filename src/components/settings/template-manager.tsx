@@ -154,6 +154,8 @@ export function TemplateManager() {
   // submit handler from POST /submit to PATCH /[id] and changes the
   // dialog title + CTA. Set to the template id to pre-fill from a row.
   const [editingId, setEditingId] = useState<string | null>(null);
+  // A draft that never reached WhatsApp (a failed submission): fixed up in the dialog and submitted fresh.
+  const [draftEditId, setDraftEditId] = useState<MessageTemplate | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [retryingId, setRetryingId] = useState<string | null>(null);
   // Several WhatsApp numbers: templates are approved per number, so list, sync and create per number.
@@ -263,7 +265,15 @@ export function TemplateManager() {
     };
   }
 
+  function openEditDraft(template: MessageTemplate) {
+    openEdit(template);
+    setEditingId(null);
+    setDraftEditId(template);
+    setCreateOnNumber(template.whatsapp_config_id ?? '');
+  }
+
   function openEdit(template: MessageTemplate) {
+    setDraftEditId(null);
     setEditingId(template.id);
     setForm({
       name: template.name,
@@ -283,6 +293,7 @@ export function TemplateManager() {
 
   function openCreate() {
     setEditingId(null);
+    setDraftEditId(null);
     // Default to the number being viewed, else the first connected one.
     setCreateOnNumber(
       activeNumber !== 'all'
@@ -326,9 +337,15 @@ export function TemplateManager() {
             ? t('toastSubmitEditSuccess')
             : t('toastSubmitNewSuccess'),
       );
+      // Renaming a failed draft leaves the old one behind; remove it now that the new one went through.
+      if (draftEditId && (draftEditId.name !== form.name || draftEditId.language !== form.language)) {
+        await fetch(`/api/whatsapp/templates/${draftEditId.id}`, { method: 'DELETE' }).catch(() => null);
+        if (accountId) await fetchTemplates(accountId);
+      }
       setDialogOpen(false);
       setForm(emptyForm);
       setEditingId(null);
+      setDraftEditId(null);
     } catch (err) {
       console.error('Submit error:', err);
       toast.error(err instanceof Error ? err.message : t('toastSubmitFailed'));
@@ -694,6 +711,19 @@ export function TemplateManager() {
                         {t('edit')}
                       </Button>
                     )}
+                    {canRetryTemplate(template) && !template.meta_template_id && template.category !== 'Authentication' && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openEditDraft(template)}
+                        title={t('editTitle')}
+                        aria-label={t('editLabel')}
+                        className="text-muted-foreground hover:text-primary hover:bg-primary/10 h-8 px-2"
+                      >
+                        <Pencil className="size-3.5" />
+                        {t('edit')}
+                      </Button>
+                    )}
                     {canRetryTemplate(template) && (
                       <Button
                         variant="ghost"
@@ -761,6 +791,7 @@ export function TemplateManager() {
           setDialogOpen(open);
           if (!open) {
             setEditingId(null);
+            setDraftEditId(null);
             setForm(emptyForm);
           }
         }}
@@ -768,7 +799,7 @@ export function TemplateManager() {
         <DialogContent className="bg-popover border-border sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-popover-foreground">
-              {editingId ? t('dialogEditTitle') : t('dialogNewTitle')}
+              {editingId || draftEditId ? t('dialogEditTitle') : t('dialogNewTitle')}
             </DialogTitle>
             <DialogDescription className="text-muted-foreground">
               {editingId
@@ -1210,7 +1241,7 @@ export function TemplateManager() {
             </div>
           </div>
 
-          <DialogFooter className="bg-popover border-border">
+          <DialogFooter className="sticky -bottom-4 z-10 bg-popover border-border">
             <Button
               variant="outline"
               onClick={() => setDialogOpen(false)}

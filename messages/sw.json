@@ -5271,6 +5271,7 @@
       "nameInvalid": "Jina la kiolezo lazima liwe herufi ndogo, tarakimu na mstari chini tu (herufi 1-512).",
       "bodyNotContiguous": "Vigeu vya mwili lazima vifuatane kuanzia {first}, imepatikana {found}.",
       "bodyRequired": "Maandishi ya mwili yanahitajika.",
+      "bodyVariableAtEdge": "Kigeu kama {placeholder} hakiwezi kuwa cha kwanza wala cha mwisho kwenye mwili. Weka maneno kabla na baada yake.",
       "bodyTooLong": "Maandishi ya mwili yanazidi herufi {max} (sasa {got}).",
       "footerTooLong": "Maandishi ya kijachini yanazidi herufi {max} (sasa {got}).",
       "footerNoVariables": "Maandishi ya kijachini hayawezi kuwa na vigeu {placeholder} (sheria ya Meta).",

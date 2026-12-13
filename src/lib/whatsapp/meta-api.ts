@@ -44,6 +44,8 @@ interface MetaErrorResponse {
     fbtrace_id?: string
     /** WhatsApp-specific envelope - `details` is the human-readable part. */
     error_data?: { messaging_product?: string; details?: string }
+    /** Meta's plain-language explanation, when it gives one (the `message` is often just "Invalid parameter"). */
+    error_user_msg?: string
   }
 }
 
@@ -99,6 +101,7 @@ async function readMetaError(response: Response, fallback: string): Promise<Meta
     const data = (await response.json()) as MetaErrorResponse
     envelope = data.error
     if (envelope?.message) message = envelope.message
+    if (envelope?.error_user_msg && envelope.error_user_msg !== message) message = `${message}: ${envelope.error_user_msg}`
   } catch {
     // response body wasn't JSON - keep the fallback
   }

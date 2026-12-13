@@ -4466,6 +4466,7 @@
       "nameInvalid": "Le nom du modèle ne doit contenir que des lettres minuscules, des chiffres et des tirets bas (1 à 512 caractères).",
       "bodyNotContiguous": "Les variables du corps doivent se suivre à partir de {first}, trouvé {found}.",
       "bodyRequired": "Le texte du corps est obligatoire.",
+      "bodyVariableAtEdge": "Une variable comme {placeholder} ne peut pas être le premier ni le dernier élément du corps. Ajoutez des mots avant et après.",
       "bodyTooLong": "Le texte du corps dépasse {max} caractères (reçu {got}).",
       "footerTooLong": "Le texte du pied de page dépasse {max} caractères (reçu {got}).",
       "footerNoVariables": "Le texte du pied de page ne peut pas contenir de variables {placeholder} (règle Meta).",

@@ -122,6 +122,13 @@ function assertBodyContiguous(indices: number[]): void {
   }
 }
 
+export function assertVariableNotAtEdge(bodyText: string, variableCount: number): void {
+  // WhatsApp refuses a body that starts or ends with a variable ("Hello {{1}}") and answers only "Invalid parameter".
+  if (variableCount > 0 && (/^\s*\{\{\d+\}\}/.test(bodyText) || /\{\{\d+\}\}[\s.!?,:;]*$/.test(bodyText))) {
+    throw new Error(t('bodyVariableAtEdge', { placeholder: '{{1}}' }));
+  }
+}
+
 export function validateBody(bodyText: string): number[] {
   if (!bodyText.trim()) throw new Error(t('bodyRequired'));
   if (bodyText.length > TEMPLATE_LIMITS.bodyMaxLength) {
@@ -434,6 +441,8 @@ export function validateTemplatePayload(payload: TemplatePayload): {
   }
   if (payload.category === 'Authentication') validateAuthOptions(payload.auth_options);
   const bodyVars = validateBody(payload.body_text);
+  // (Authentication bodies are WhatsApp's own fixed text, which starts with the code.)
+  if (payload.category !== 'Authentication') assertVariableNotAtEdge(payload.body_text, bodyVars.length);
   validateFooter(payload.footer_text);
   const headerResult = validateHeader(payload);
   validateButtons(payload.buttons);
