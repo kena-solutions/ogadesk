@@ -154,10 +154,11 @@ export async function POST(request: Request) {
 
     // Step 1 - finalize the Tech Provider grant; the token is stored below.
     let exchangedToken: string;
+    let tokenExpiresInSeconds: number | null = null;
     try {
-      exchangedToken = (
-        await exchangeEmbeddedSignupCode({ code, appId, appSecret })
-      ).accessToken;
+      const exchanged = await exchangeEmbeddedSignupCode({ code, appId, appSecret });
+      exchangedToken = exchanged.accessToken;
+      tokenExpiresInSeconds = exchanged.expiresInSeconds;
     } catch (err) {
       return metaFailure(err, 'verify_number', metaCtx);
     }
@@ -240,6 +241,8 @@ export async function POST(request: Request) {
       id: inserted.id,
       phone_info: phoneInfo,
       reconnected: Boolean(existing),
+      // Set when WhatsApp issued a token that runs out; the signup configuration in Meta should be the system-user type.
+      token_expires_in_days: tokenExpiresInSeconds ? Math.max(1, Math.round(tokenExpiresInSeconds / 86400)) : null,
     });
   } catch (error) {
     if (error instanceof PlanLimitError) {

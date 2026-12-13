@@ -180,6 +180,9 @@ function useEmbeddedSignup(onConnected?: () => void) {
         return;
       }
       toast.success(body.reconnected ? 'WhatsApp reconnected' : 'WhatsApp connected');
+      if (typeof body.token_expires_in_days === 'number') {
+        toast.warning(`Connected, but WhatsApp gave access that runs out in about ${body.token_expires_in_days} days. In Meta, set the signup configuration to the "System user access token" type so it never needs reconnecting.`, { duration: 15000 });
+      }
       onConnected?.();
     } catch (err) {
       toast.error(

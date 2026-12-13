@@ -52,6 +52,9 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       }
       if (d) {
         scopes = d.scopes ?? []
+        if (d.is_valid && d.expires_at && d.expires_at > 0) {
+          findings.push({ level: 'problem', text: `This token expires on ${new Date(d.expires_at * 1000).toISOString().slice(0, 10)}. Set the signup configuration in Meta to the "System user access token" type and reconnect once so it never expires.` })
+        }
         findings.push({ level: d.is_valid ? 'ok' : 'problem', text: d.is_valid ? `Token is valid (${d.type ?? 'unknown type'}).` : 'The saved Meta token is no longer valid. Generate a new system-user token and save it in the admin console.' })
         const mgmt = scopes.includes('whatsapp_business_management')
         findings.push({ level: mgmt ? 'ok' : 'problem', text: mgmt ? 'Token has whatsapp_business_management.' : 'Token is missing whatsapp_business_management. Generate it again with that permission ticked.' })

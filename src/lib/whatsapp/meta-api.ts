@@ -398,18 +398,19 @@ export interface ExchangeEmbeddedSignupCodeArgs {
  */
 export async function exchangeEmbeddedSignupCode(
   args: ExchangeEmbeddedSignupCodeArgs
-): Promise<{ accessToken: string }> {
+): Promise<{ accessToken: string; expiresInSeconds: number | null }> {
   const { code, appId, appSecret } = args
   const params = new URLSearchParams({ client_id: appId, client_secret: appSecret, code })
   const response = await fetch(`${META_API_BASE}/oauth/access_token?${params.toString()}`)
   if (!response.ok) {
     await throwMetaError(response, `Meta API error: ${response.status}`)
   }
-  const data = (await response.json()) as { access_token?: string }
+  const data = (await response.json()) as { access_token?: string; expires_in?: number }
   if (!data.access_token) {
     throw new Error('Embedded Signup code exchange did not return an access token.')
   }
-  return { accessToken: data.access_token }
+  // No expires_in (or 0) = the token does not expire (a system-user type signup configuration).
+  return { accessToken: data.access_token, expiresInSeconds: data.expires_in && data.expires_in > 0 ? data.expires_in : null }
 }
 
 // ============================================================
