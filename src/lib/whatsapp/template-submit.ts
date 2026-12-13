@@ -237,8 +237,9 @@ export async function submitTemplateForAccount(
       metaTemplateId = meta.id
       metaStatus = meta.status
     } catch (e) {
+      // Keep WhatsApp's own wording after ours, so the real cause is visible when the hint is not the whole story.
       const message = isMetaPermissionError(e)
-        ? t('templates.metaPermissionDenied')
+        ? `${t('templates.metaPermissionDenied')} (${e instanceof Error ? e.message : ''})`
         : e instanceof Error ? e.message : t('templates.metaSubmitFailed')
       // Persist the failure so the user can retry; row stays DRAFT
       // until they fix and re-submit.
