@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { Copy, Loader2, MoreVertical, PlusCircle, Settings2, Trash2 } from 'lucide-react'
+import { Loader2, MoreVertical, PlusCircle, Settings2, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { ConnectWhatsAppDialog } from '@/components/settings/whatsapp-embedded-signup'
@@ -103,7 +103,7 @@ function CatalogCard({ item, state }: { item: CatalogItem; state: ItemState }) {
   )
 }
 
-function ChannelAccountCard({ item, title, subtitle, id, manageHref, manageLabel, onRemove }: { item: CatalogItem; title: string; subtitle: string; id?: string; manageHref: string; manageLabel?: string; onRemove?: () => void }) {
+function ChannelAccountCard({ item, title, subtitle, manageHref, manageLabel, onRemove }: { item: CatalogItem; title: string; subtitle: string; manageHref: string; manageLabel?: string; onRemove?: () => void }) {
   const t = useTranslations('Integrations')
   return (
     <div className="bg-card hover:border-primary/40 relative flex flex-col items-center gap-2 rounded-2xl border p-5 pt-8 text-center shadow-xs transition">
@@ -117,16 +117,6 @@ function ChannelAccountCard({ item, title, subtitle, id, manageHref, manageLabel
             <Settings2 className="size-4" />
             {manageLabel ?? t('channelMenu.manage')}
           </DropdownMenuItem>
-          {id ? (
-            <DropdownMenuItem
-              onClick={() => {
-                void navigator.clipboard.writeText(id).then(() => toast.success(t('channelMenu.copied')))
-              }}
-            >
-              <Copy className="size-4" />
-              {t('channelMenu.copyId')}
-            </DropdownMenuItem>
-          ) : null}
           {onRemove ? (
             <DropdownMenuItem onClick={onRemove} className="text-destructive focus:text-destructive">
               <Trash2 className="size-4" />
@@ -333,7 +323,6 @@ export function CatalogPage() {
               <ChannelAccountCard
                 key={c.id}
                 item={webChatItem}
-                id={c.id}
                 title={c.name}
                 subtitle={t(c.mode === 'whatsapp' ? 'webChatCard.whatsappSubtitle' : 'webChatCard.liveSubtitle', { status: t(`webChatCard.${c.status === 'active' ? 'active' : c.status === 'paused' ? 'paused' : 'draft'}`) })}
                 manageHref={`/forms/${c.id}`}
