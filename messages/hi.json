@@ -905,6 +905,26 @@
       "deleteTitle": "Delete \"{name}\"?",
       "deleteBody": "This permanently deletes the calendar and all its events in Google. This can't be undone.",
       "deleteConfirm": "Delete calendar"
+    },
+    "disconnectDialog": {
+      "button": "डिस्कनेक्ट करें",
+      "title": "{name} डिस्कनेक्ट करें?",
+      "body": "कनेक्शन हट जाएगा। जो पहले बन चुका है वह रहेगा।",
+      "bodyContacts": "सिंक रुक जाएगा। डिफ़ॉल्ट रूप से कुछ भी नहीं हटता: संपर्क भी हटाने हों तो नीचे चुनें।",
+      "deleteHere": {
+        "title": "Google से आए {count} संपर्क हटाएं",
+        "hint": "बातचीत समेत OgaDesk से हट जाएंगे। जो संपर्क पहले से यहाँ थे वे कभी नहीं हटते।"
+      },
+      "deleteGoogle": {
+        "title": "OgaDesk ने Google को भेजे {count} संपर्क हटाएं",
+        "hint": "“OgaDesk” लेबल समेत आपके Google संपर्क से हट जाएंगे। जो संपर्क पहले से Google में थे वे कभी नहीं हटते।"
+      },
+      "cannotUndo": "हटाए गए संपर्क वापस नहीं आ सकते।",
+      "cancel": "रद्द करें",
+      "confirm": "डिस्कनेक्ट करें",
+      "confirmDelete": "डिस्कनेक्ट करें और हटाएं",
+      "done": "{name} डिस्कनेक्ट हो गया।",
+      "failed": "डिस्कनेक्ट नहीं हो सका। कुछ नहीं बदला।"
     }
   },
   "CommandPalette": {

@@ -6594,6 +6594,26 @@
       "deleteTitle": "Supprimer « {name} » ?",
       "deleteBody": "Cela supprime définitivement le calendrier et tous ses événements dans Google. Action irréversible.",
       "deleteConfirm": "Supprimer le calendrier"
+    },
+    "disconnectDialog": {
+      "button": "Déconnecter",
+      "title": "Déconnecter {name} ?",
+      "body": "La connexion est supprimée. Ce qu'elle a déjà créé reste.",
+      "bodyContacts": "La synchronisation s'arrête. Par défaut, rien n'est supprimé : choisissez ci-dessous si vous voulez aussi supprimer des contacts.",
+      "deleteHere": {
+        "title": "Supprimer {count, plural, one {le # contact venu} other {les # contacts venus}} de Google",
+        "hint": "Supprimés d'OgaDesk avec leurs conversations. Les contacts que vous aviez déjà ici ne sont jamais supprimés."
+      },
+      "deleteGoogle": {
+        "title": "Supprimer {count, plural, one {le # contact envoyé} other {les # contacts envoyés}} par OgaDesk à Google",
+        "hint": "Supprimés de vos Google Contacts, avec le libellé « OgaDesk ». Les contacts déjà présents dans Google ne sont jamais supprimés."
+      },
+      "cannotUndo": "Les contacts supprimés ne peuvent pas être récupérés.",
+      "cancel": "Annuler",
+      "confirm": "Déconnecter",
+      "confirmDelete": "Déconnecter et supprimer",
+      "done": "{name} déconnecté.",
+      "failed": "Impossible de déconnecter. Rien n'a été modifié."
     }
   },
   "CommandPalette": {

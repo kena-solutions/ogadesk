@@ -905,6 +905,26 @@
       "deleteTitle": "Delete \"{name}\"?",
       "deleteBody": "This permanently deletes the calendar and all its events in Google. This can't be undone.",
       "deleteConfirm": "Delete calendar"
+    },
+    "disconnectDialog": {
+      "button": "Kata muunganisho",
+      "title": "Kata muunganisho wa {name}?",
+      "body": "Muunganisho unaondolewa. Kilichokwisha kuundwa kinabaki.",
+      "bodyContacts": "Usawazishaji unasimama. Kwa chaguo-msingi hakuna kinachofutwa: chagua hapa chini ukitaka pia kufuta anwani.",
+      "deleteHere": {
+        "title": "Futa anwani {count} zilizotoka Google",
+        "hint": "Zinaondolewa kwenye OgaDesk pamoja na mazungumzo yake. Anwani ulizokuwa nazo hapa hazifutwi kamwe."
+      },
+      "deleteGoogle": {
+        "title": "Futa anwani {count} ambazo OgaDesk ilituma Google",
+        "hint": "Zinaondolewa kwenye Google Contacts yako, pamoja na lebo ya “OgaDesk”. Anwani zilizokuwa tayari Google hazifutwi kamwe."
+      },
+      "cannotUndo": "Anwani zilizofutwa haziwezi kurudishwa.",
+      "cancel": "Ghairi",
+      "confirm": "Kata muunganisho",
+      "confirmDelete": "Kata muunganisho na ufute",
+      "done": "{name} imekatwa.",
+      "failed": "Imeshindwa kukata muunganisho. Hakuna kilichobadilishwa."
     }
   },
   "CommandPalette": {

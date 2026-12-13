@@ -56,8 +56,7 @@ export function GoogleContactsConnection({ row, platformOk, onChange }: { row: I
   const cfg = (row?.config ?? {}) as Cfg
   const [settings, setSettings] = useState({ push: cfg.push !== false, pull: cfg.pull !== false, remove_on_delete: cfg.remove_on_delete === true, tag_ids: cfg.tag_ids ?? [] })
   const [tags, setTags] = useState<Tag[]>([])
-  const [busy, setBusy] = useState<'sync' | 'remove' | null>(null)
-  const [confirm, setConfirm] = useState(false)
+  const [busy, setBusy] = useState<'sync' | null>(null)
   const [only, setOnly] = useState((cfg.tag_ids ?? []).length > 0)
   const [now] = useState(() => Date.now())
 
@@ -109,20 +108,6 @@ export function GoogleContactsConnection({ row, platformOk, onChange }: { row: I
       toast.error(e instanceof Error ? e.message : t('failed'))
     } finally {
       setBusy(null)
-      onChange()
-    }
-  }
-
-  const disconnect = async () => {
-    setBusy('remove')
-    try {
-      await api(`/api/integrations/${row.id}`, { method: 'DELETE' })
-      toast.success(t('disconnected'))
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : t('failed'))
-    } finally {
-      setBusy(null)
-      setConfirm(false)
       onChange()
     }
   }
@@ -213,24 +198,6 @@ export function GoogleContactsConnection({ row, platformOk, onChange }: { row: I
         ) : null}
         <Row title={t('pull.title')} hint={t('pull.hint')} checked={settings.pull} onChange={(on) => void save({ ...settings, pull: on })} />
         <Row title={t('remove.title')} hint={t('remove.hint')} checked={settings.remove_on_delete} onChange={(on) => void save({ ...settings, remove_on_delete: on })} />
-      </div>
-
-      <div className="mt-2 border-t pt-4">
-        {confirm ? (
-          <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span className="text-muted-foreground">{t('disconnectConfirm')}</span>
-            <Button size="sm" variant="destructive" onClick={() => void disconnect()} disabled={busy !== null}>
-              {t('disconnect')}
-            </Button>
-            <Button size="sm" variant="ghost" onClick={() => setConfirm(false)}>
-              {t('cancel')}
-            </Button>
-          </div>
-        ) : (
-          <Button size="sm" variant="ghost" className="text-muted-foreground -ml-2" onClick={() => setConfirm(true)}>
-            {t('disconnect')}
-          </Button>
-        )}
       </div>
     </div>
   )

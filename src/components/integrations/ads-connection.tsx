@@ -35,7 +35,6 @@ const money = (v: number, currency: string) => {
 export function AdsConnection({ network, name, row, platformOk, report, onChange }: { network: 'meta' | 'tiktok'; name: string; row: Integration | undefined; platformOk: boolean; report: AdsReport | null; onChange: () => void }) {
   const t = useTranslations('Integrations.ads')
   const [busy, setBusy] = useState(false)
-  const [confirm, setConfirm] = useState(false)
   const cfg = (row?.config ?? {}) as { accounts?: AdAccount[]; ad_account_id?: string | null }
   const accounts = cfg.accounts ?? []
 
@@ -50,26 +49,6 @@ export function AdsConnection({ network, name, row, platformOk, report, onChange
       toast.error(e instanceof Error ? e.message : t('syncFailed'))
     } finally {
       setBusy(false)
-      onChange()
-    }
-  }
-
-  const disconnect = async () => {
-    if (!row) return
-    if (!confirm) {
-      setConfirm(true)
-      setTimeout(() => setConfirm(false), 4000)
-      return
-    }
-    setBusy(true)
-    try {
-      await api(`/api/integrations/${row.id}`, { method: 'DELETE' })
-      toast.success(t('disconnected'))
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : t('syncFailed'))
-    } finally {
-      setBusy(false)
-      setConfirm(false)
       onChange()
     }
   }
@@ -124,9 +103,6 @@ export function AdsConnection({ network, name, row, platformOk, report, onChange
             <Button variant="outline" disabled={busy || !cfg.ad_account_id} onClick={() => void post({ action: 'sync' })}>
               {busy ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
               {t('syncNow')}
-            </Button>
-            <Button variant="ghost" className="text-destructive" disabled={busy} onClick={() => void disconnect()}>
-              {confirm ? t('confirmDisconnect') : t('disconnect')}
             </Button>
           </div>
         </div>

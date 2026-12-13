@@ -6594,6 +6594,26 @@
       "deleteTitle": "Delete \"{name}\"?",
       "deleteBody": "This permanently deletes the calendar and all its events in Google. This can't be undone.",
       "deleteConfirm": "Delete calendar"
+    },
+    "disconnectDialog": {
+      "button": "Disconnect",
+      "title": "Disconnect {name}?",
+      "body": "The connection is removed. Anything it already created stays.",
+      "bodyContacts": "Syncing stops. By default nothing is deleted anywhere: pick below if you also want to remove contacts.",
+      "deleteHere": {
+        "title": "Delete the {count, plural, one {# contact} other {# contacts}} that came in from Google",
+        "hint": "Removed from OgaDesk with their conversations. Contacts you already had here are never deleted."
+      },
+      "deleteGoogle": {
+        "title": "Delete the {count, plural, one {# contact} other {# contacts}} OgaDesk sent to Google",
+        "hint": "Removed from your Google Contacts, along with the “OgaDesk” label. Contacts that were already in Google are never deleted."
+      },
+      "cannotUndo": "Deleted contacts cannot be brought back.",
+      "cancel": "Cancel",
+      "confirm": "Disconnect",
+      "confirmDelete": "Disconnect and delete",
+      "done": "{name} disconnected.",
+      "failed": "Could not disconnect. Nothing was changed."
     }
   },
   "CommandPalette": {

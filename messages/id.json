@@ -905,6 +905,26 @@
       "deleteTitle": "Delete \"{name}\"?",
       "deleteBody": "This permanently deletes the calendar and all its events in Google. This can't be undone.",
       "deleteConfirm": "Delete calendar"
+    },
+    "disconnectDialog": {
+      "button": "Putuskan",
+      "title": "Putuskan {name}?",
+      "body": "Koneksi dihapus. Yang sudah dibuatnya tetap ada.",
+      "bodyContacts": "Sinkronisasi berhenti. Secara default tidak ada yang dihapus: pilih di bawah jika Anda juga ingin menghapus kontak.",
+      "deleteHere": {
+        "title": "Hapus {count} kontak yang datang dari Google",
+        "hint": "Dihapus dari OgaDesk beserta percakapannya. Kontak yang sudah Anda miliki di sini tidak pernah dihapus."
+      },
+      "deleteGoogle": {
+        "title": "Hapus {count} kontak yang dikirim OgaDesk ke Google",
+        "hint": "Dihapus dari Google Contacts Anda, beserta label “OgaDesk”. Kontak yang sudah ada di Google tidak pernah dihapus."
+      },
+      "cannotUndo": "Kontak yang dihapus tidak bisa dikembalikan.",
+      "cancel": "Batal",
+      "confirm": "Putuskan",
+      "confirmDelete": "Putuskan dan hapus",
+      "done": "{name} diputuskan.",
+      "failed": "Tidak dapat memutuskan. Tidak ada yang berubah."
     }
   },
   "CommandPalette": {

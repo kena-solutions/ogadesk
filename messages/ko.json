@@ -6594,6 +6594,26 @@
       "deleteTitle": "Delete \"{name}\"?",
       "deleteBody": "This permanently deletes the calendar and all its events in Google. This can't be undone.",
       "deleteConfirm": "Delete calendar"
+    },
+    "disconnectDialog": {
+      "button": "연결 해제",
+      "title": "{name} 연결을 해제할까요?",
+      "body": "연결이 제거됩니다. 이미 만들어진 항목은 그대로 유지됩니다.",
+      "bodyContacts": "동기화가 중지됩니다. 기본적으로 아무것도 삭제되지 않습니다. 연락처도 삭제하려면 아래에서 선택하세요.",
+      "deleteHere": {
+        "title": "Google에서 가져온 연락처 {count}개 삭제",
+        "hint": "대화와 함께 OgaDesk에서 삭제됩니다. 원래 여기 있던 연락처는 삭제되지 않습니다."
+      },
+      "deleteGoogle": {
+        "title": "OgaDesk가 Google로 보낸 연락처 {count}개 삭제",
+        "hint": "“OgaDesk” 라벨과 함께 Google 연락처에서 삭제됩니다. 원래 Google에 있던 연락처는 삭제되지 않습니다."
+      },
+      "cannotUndo": "삭제된 연락처는 복구할 수 없습니다.",
+      "cancel": "취소",
+      "confirm": "연결 해제",
+      "confirmDelete": "연결 해제 및 삭제",
+      "done": "{name} 연결이 해제되었습니다.",
+      "failed": "연결을 해제할 수 없습니다. 변경된 것은 없습니다."
     }
   },
   "CommandPalette": {

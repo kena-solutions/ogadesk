@@ -25,6 +25,7 @@ import { catalogItem, type CatalogItem } from '@/lib/integrations/catalog';
 import { AdsConnection, type AdsReport } from './ads-connection';
 import { ConversionsConnection } from './conversions-connection';
 import { GoogleContactsConnection } from './google-contacts-connection';
+import { DisconnectButton } from './disconnect-button';
 import { CredentialsPanel, type KeyStatus } from './credentials-panel';
 import { LogoTile } from './brand-logo';
 import {
@@ -50,6 +51,7 @@ interface ListResponse {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const SINGLE_KINDS: string[] = ['google_calendar', 'google_contacts', 'paystack', 'meta_ads', 'tiktok_ads', 'meta_conversions', 'tiktok_conversions'];
 const fmt = (iso: string) =>
   new Date(iso).toLocaleString(undefined, {
     dateStyle: 'medium',
@@ -189,6 +191,8 @@ export function IntegrationDetail({ id }: { id: string }) {
       .sort()
       .pop() ?? null;
   const usage = data?.usage;
+  // One connection, shown with a Disconnect button on the right of the header. (MCP / HTTP can hold several: they keep their per-row menu.)
+  const canDisconnect = !notLive && rows.length === 1 && SINGLE_KINDS.includes(item.kind as string);
   // Google Calendar / Contacts: once connected, the card is titled with the integration's name, not "Connect …".
   const lean = item.kind === 'google_calendar' || item.kind === 'google_contacts';
   const guideKeys = ['1', '2', '3', '4'].filter((n) =>
@@ -210,7 +214,7 @@ export function IntegrationDetail({ id }: { id: string }) {
 
       <header className="flex items-start gap-4">
         <LogoTile item={item} size="lg" />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="font-heading text-3xl font-semibold tracking-tight">
               {item.name}
@@ -221,6 +225,7 @@ export function IntegrationDetail({ id }: { id: string }) {
             {t(`catalog.${item.id}.description`)}
           </p>
         </div>
+        {canDisconnect ? <DisconnectButton name={item.name} row={rows[0]} onDone={() => void load()} /> : null}
       </header>
 
       {loading ? (

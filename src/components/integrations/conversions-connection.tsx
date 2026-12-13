@@ -27,8 +27,7 @@ export function ConversionsConnection({ network, name, row, onChange }: { networ
   const [dataset, setDataset] = useState(cfg.dataset_id ?? '')
   const [token, setToken] = useState('')
   const [testCode, setTestCode] = useState(cfg.test_event_code ?? '')
-  const [busy, setBusy] = useState<'save' | 'test' | 'events' | 'remove' | null>(null)
-  const [confirm, setConfirm] = useState(false)
+  const [busy, setBusy] = useState<'save' | 'test' | 'events' | null>(null)
   const events = { lead: cfg.events?.lead !== false, won: cfg.events?.won !== false }
 
   const run = async (kind: NonNullable<typeof busy>, fn: () => Promise<void>) => {
@@ -61,19 +60,6 @@ export function ConversionsConnection({ network, name, row, onChange }: { networ
       if (r.ok) toast.success(t('testSent'))
       else toast.error(r.error || t('failed'))
     })
-
-  const remove = async () => {
-    if (!confirm) {
-      setConfirm(true)
-      setTimeout(() => setConfirm(false), 4000)
-      return
-    }
-    await run('remove', async () => {
-      await api(`/api/integrations/${row!.id}`, { method: 'DELETE' })
-      toast.success(t('removed'))
-    })
-    setConfirm(false)
-  }
 
   return (
     <div className="space-y-4">
@@ -117,9 +103,6 @@ export function ConversionsConnection({ network, name, row, onChange }: { networ
             <Button variant="outline" disabled={busy !== null || !testCode.trim() || testCode !== (cfg.test_event_code ?? '')} onClick={() => void test()}>
               {busy === 'test' ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
               {t('sendTest')}
-            </Button>
-            <Button variant="ghost" className="text-destructive" disabled={busy !== null} onClick={() => void remove()}>
-              {confirm ? t('confirmRemove') : t('remove')}
             </Button>
           </div>
         </div>

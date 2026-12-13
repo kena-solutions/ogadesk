@@ -160,3 +160,8 @@ export async function batchGet(token: string, resourceNames: string[], f: typeof
   }
   return out
 }
+
+/** Remove the "OgaDesk" label itself (never the contacts in it). */
+export async function deleteGroup(token: string, group: string, f: typeof fetch = fetch): Promise<void> {
+  await people(token, `/${group}?deleteContacts=false`, { method: 'DELETE' }, f)
+}

@@ -6594,6 +6594,26 @@
       "deleteTitle": "Delete \"{name}\"?",
       "deleteBody": "This permanently deletes the calendar and all its events in Google. This can't be undone.",
       "deleteConfirm": "Delete calendar"
+    },
+    "disconnectDialog": {
+      "button": "Desconectar",
+      "title": "Desconectar {name}?",
+      "body": "A conexão é removida. O que ela já criou permanece.",
+      "bodyContacts": "A sincronização para. Por padrão nada é excluído: escolha abaixo se também quer remover contatos.",
+      "deleteHere": {
+        "title": "Excluir {count, plural, one {o # contato que veio} other {os # contatos que vieram}} do Google",
+        "hint": "Removidos do OgaDesk com suas conversas. Contatos que você já tinha aqui nunca são excluídos."
+      },
+      "deleteGoogle": {
+        "title": "Excluir {count, plural, one {o # contato que o OgaDesk enviou} other {os # contatos que o OgaDesk enviou}} ao Google",
+        "hint": "Removidos do seu Google Contacts, junto com o marcador «OgaDesk». Contatos que já estavam no Google nunca são excluídos."
+      },
+      "cannotUndo": "Contatos excluídos não podem ser recuperados.",
+      "cancel": "Cancelar",
+      "confirm": "Desconectar",
+      "confirmDelete": "Desconectar e excluir",
+      "done": "{name} desconectado.",
+      "failed": "Não foi possível desconectar. Nada foi alterado."
     }
   },
   "CommandPalette": {

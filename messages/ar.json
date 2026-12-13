@@ -905,6 +905,26 @@
       "deleteTitle": "Delete \"{name}\"?",
       "deleteBody": "This permanently deletes the calendar and all its events in Google. This can't be undone.",
       "deleteConfirm": "Delete calendar"
+    },
+    "disconnectDialog": {
+      "button": "فصل",
+      "title": "فصل {name}؟",
+      "body": "تتم إزالة الاتصال. ما أنشأه سابقًا يبقى.",
+      "bodyContacts": "تتوقف المزامنة. افتراضيًا لا يُحذف أي شيء: اختر أدناه إن أردت حذف جهات اتصال أيضًا.",
+      "deleteHere": {
+        "title": "حذف {count} من جهات الاتصال التي جاءت من Google",
+        "hint": "تُحذف من OgaDesk مع محادثاتها. جهات الاتصال التي كانت لديك هنا لا تُحذف أبدًا."
+      },
+      "deleteGoogle": {
+        "title": "حذف {count} من جهات الاتصال التي أرسلها OgaDesk إلى Google",
+        "hint": "تُحذف من جهات اتصال Google مع تصنيف «OgaDesk». جهات الاتصال التي كانت في Google أصلًا لا تُحذف أبدًا."
+      },
+      "cannotUndo": "لا يمكن استرجاع جهات الاتصال المحذوفة.",
+      "cancel": "إلغاء",
+      "confirm": "فصل",
+      "confirmDelete": "فصل وحذف",
+      "done": "تم فصل {name}.",
+      "failed": "تعذّر الفصل. لم يتغير شيء."
     }
   },
   "CommandPalette": {

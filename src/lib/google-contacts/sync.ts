@@ -122,8 +122,8 @@ async function linksBy(db: SupabaseClient, integrationId: string, col: 'contact_
   return out
 }
 
-function linkRow(integ: IntegrationRow, l: { id?: string; contact_id: string | null; resource_name: string; etag: string | null; content_hash: string | null }) {
-  return { ...(l.id ? { id: l.id } : {}), account_id: integ.account_id, integration_id: integ.id, contact_id: l.contact_id, resource_name: l.resource_name, etag: l.etag, content_hash: l.content_hash, synced_at: iso(), pending_delete: false }
+function linkRow(integ: IntegrationRow, l: { id?: string; contact_id: string | null; resource_name: string; etag: string | null; content_hash: string | null; origin?: 'google' | 'ogadesk' }) {
+  return { ...(l.id ? { id: l.id } : {}), ...(l.origin ? { origin: l.origin } : {}), account_id: integ.account_id, integration_id: integ.id, contact_id: l.contact_id, resource_name: l.resource_name, etag: l.etag, content_hash: l.content_hash, synced_at: iso(), pending_delete: false }
 }
 
 // ------------------------------------------------------------------ pull
@@ -252,7 +252,7 @@ async function pullPage(db: SupabaseClient, integ: IntegrationRow, cfg: Contacts
       if (r.created) created++
       else await fillBlanks(db, integ.account_id, r.id, g)
       // A matched existing contact keeps its own values: the link carries Google's fingerprint, so the push step shares ours.
-      newLinks.push(linkRow(integ, { contact_id: r.id, resource_name: person.resourceName, etag: person.etag ?? null, content_hash: hash }))
+      newLinks.push(linkRow(integ, { contact_id: r.id, resource_name: person.resourceName, etag: person.etag ?? null, content_hash: hash, origin: 'google' }))
       taggedIds.push(r.id)
     } catch (e) {
       console.error('[google-contacts] pull create failed:', e instanceof Error ? e.message : e)
@@ -390,7 +390,7 @@ async function pushBatch(db: SupabaseClient, integ: IntegrationRow, cfg: Contact
   }
   for (const slice of chunks(plan.create, BATCH)) {
     const made = await batchCreate(token, slice.map((x) => toGoogleBody(x.m)), f)
-    const rowsOut = slice.flatMap((x, k) => (made[k]?.resourceName ? [linkRow(integ, { contact_id: x.c.id, resource_name: made[k]!.resourceName, etag: made[k]!.etag ?? null, content_hash: x.hash })] : []))
+    const rowsOut = slice.flatMap((x, k) => (made[k]?.resourceName ? [linkRow(integ, { contact_id: x.c.id, resource_name: made[k]!.resourceName, etag: made[k]!.etag ?? null, content_hash: x.hash, origin: 'ogadesk' })] : []))
     if (rowsOut.length) {
       await db.from('google_contact_links').upsert(rowsOut, { onConflict: 'integration_id,resource_name' })
       if (cfg.group) await addToGroup(token, cfg.group, rowsOut.map((r) => r.resource_name), f).catch((e) => console.error('[google-contacts] label failed:', e instanceof Error ? e.message : e))
