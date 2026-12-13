@@ -5030,7 +5030,8 @@
       },
       "aiOnlyNote": "Mipangilio hii ni ya wasaidizi wa AI. Timu yako inaweza kuzitumia kila wakati kutoka Kikasha.",
       "primaryCalendarFull": "Kalenda kuu",
-      "reconnectForCalendars": "Unganisha Google tena ili kuchagua kati ya kalenda zako nyingine"
+      "reconnectForCalendars": "Unganisha Google tena ili kuchagua kati ya kalenda zako nyingine",
+      "aiToolsTitle": "Zana za msaidizi wa AI"
     },
     "webhooks": {
       "title": "Webhook",

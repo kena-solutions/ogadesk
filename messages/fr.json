@@ -3358,7 +3358,8 @@
       },
       "aiOnlyNote": "Ces réglages concernent les assistants IA. Votre équipe peut toujours les utiliser depuis la boîte de réception.",
       "primaryCalendarFull": "Agenda principal",
-      "reconnectForCalendars": "Reconnectez Google pour choisir parmi vos autres agendas"
+      "reconnectForCalendars": "Reconnectez Google pour choisir parmi vos autres agendas",
+      "aiToolsTitle": "Outils de l'assistant IA"
     },
     "webhooks": {
       "title": "Webhooks",

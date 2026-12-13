@@ -5030,7 +5030,8 @@
       },
       "aiOnlyNote": "ये सेटिंग्स AI असिस्टेंट के लिए हैं। आपकी टीम इन्हें हमेशा इनबॉक्स से इस्तेमाल कर सकती है।",
       "primaryCalendarFull": "प्राथमिक कैलेंडर",
-      "reconnectForCalendars": "अपने अन्य कैलेंडर में से चुनने के लिए Google दोबारा कनेक्ट करें"
+      "reconnectForCalendars": "अपने अन्य कैलेंडर में से चुनने के लिए Google दोबारा कनेक्ट करें",
+      "aiToolsTitle": "AI सहायक के टूल"
     },
     "webhooks": {
       "title": "वेबहुक",

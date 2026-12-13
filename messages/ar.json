@@ -5030,7 +5030,8 @@
       },
       "aiOnlyNote": "هذه الإعدادات خاصة بمساعدي الذكاء الاصطناعي. يمكن لفريقك استخدامها دائمًا من صندوق الوارد.",
       "primaryCalendarFull": "التقويم الرئيسي",
-      "reconnectForCalendars": "أعد ربط Google لاختيار أحد تقاويمك الأخرى"
+      "reconnectForCalendars": "أعد ربط Google لاختيار أحد تقاويمك الأخرى",
+      "aiToolsTitle": "أدوات مساعد الذكاء الاصطناعي"
     },
     "webhooks": {
       "title": "خطافات الويب",

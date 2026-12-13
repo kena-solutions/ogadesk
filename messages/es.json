@@ -3358,7 +3358,8 @@
       },
       "aiOnlyNote": "Estos ajustes son para los asistentes de IA. Tu equipo siempre puede usarlos desde la bandeja de entrada.",
       "primaryCalendarFull": "Calendario principal",
-      "reconnectForCalendars": "Reconecta Google para elegir entre tus otros calendarios"
+      "reconnectForCalendars": "Reconecta Google para elegir entre tus otros calendarios",
+      "aiToolsTitle": "Herramientas del asistente de IA"
     },
     "webhooks": {
       "title": "Webhooks",

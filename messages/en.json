@@ -3358,7 +3358,8 @@
       },
       "aiOnlyNote": "These settings are for AI assistants. Your team can always use these from the Inbox.",
       "primaryCalendarFull": "Primary calendar",
-      "reconnectForCalendars": "Reconnect Google to choose from your other calendars"
+      "reconnectForCalendars": "Reconnect Google to choose from your other calendars",
+      "aiToolsTitle": "AI assistant tools"
     },
     "webhooks": {
       "title": "Webhooks",

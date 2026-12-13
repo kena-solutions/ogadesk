@@ -5030,7 +5030,8 @@
       },
       "aiOnlyNote": "Pengaturan ini untuk asisten AI. Tim Anda selalu bisa memakainya dari Kotak Masuk.",
       "primaryCalendarFull": "Kalender utama",
-      "reconnectForCalendars": "Hubungkan ulang Google untuk memilih dari kalender Anda yang lain"
+      "reconnectForCalendars": "Hubungkan ulang Google untuk memilih dari kalender Anda yang lain",
+      "aiToolsTitle": "Alat asisten AI"
     },
     "webhooks": {
       "title": "Webhook",

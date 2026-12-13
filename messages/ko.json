@@ -3358,7 +3358,8 @@
       },
       "aiOnlyNote": "이 설정은 AI 어시스턴트용입니다. 팀원은 받은편지함에서 언제든 사용할 수 있습니다.",
       "primaryCalendarFull": "기본 캘린더",
-      "reconnectForCalendars": "다른 캘린더 중에서 고르려면 Google을 다시 연결하세요"
+      "reconnectForCalendars": "다른 캘린더 중에서 고르려면 Google을 다시 연결하세요",
+      "aiToolsTitle": "AI 어시스턴트 도구"
     },
     "webhooks": {
       "title": "웹훅",

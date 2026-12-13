@@ -26,6 +26,7 @@ import {
   RefreshCw,
   Trash2,
   X,
+  ChevronDown,
 } from 'lucide-react';
 
 import { RequireRole } from '@/components/auth/require-role';
@@ -291,7 +292,23 @@ export function IntegrationsPanel() {
 
 // ---------------------------------------------------------------- one integration
 
-export function IntegrationCard({ integration: i, onChange, onRemoved }: { integration: Integration; onChange: (i: Integration) => void; onRemoved: () => void }) {
+/** Folds its children behind a quiet "AI assistant tools" row when `on`; otherwise renders them as they are. */
+function Fold({ on, title, count, children }: { on: boolean; title: string; count: number; children: React.ReactNode }) {
+  if (!on) return <>{children}</>;
+  return (
+    <details className="group border-t pt-3">
+      <summary className="text-muted-foreground hover:text-foreground flex cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
+        <span>
+          {title} <span className="font-normal">· {count}</span>
+        </span>
+        <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="mt-3">{children}</div>
+    </details>
+  );
+}
+
+export function IntegrationCard({ integration: i, onChange, onRemoved, compact = false, before }: { integration: Integration; onChange: (i: Integration) => void; onRemoved: () => void; /** Detail page of a single-account integration: no repeated name/kind/status chips, AI tools folded away. */ compact?: boolean; /** Shown between the header and the tools (e.g. the calendars list). */ before?: React.ReactNode }) {
   const t = useTranslations('Settings.integrations');
   const item = catalogItem(i.kind);
   const [busy, setBusy] = useState(false);
@@ -384,11 +401,11 @@ export function IntegrationCard({ integration: i, onChange, onRemoved }: { integ
           {item ? <LogoTile item={item} /> : null}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-medium">{i.name}</span>
-              <Badge className="border-border bg-muted text-muted-foreground text-[10px]">{t(`kinds.${i.kind}`)}</Badge>
-              {statusBadge}
+              <span className="font-medium">{compact ? String(i.config.email ?? i.name) : i.name}</span>
+              {compact ? null : <Badge className="border-border bg-muted text-muted-foreground text-[10px]">{t(`kinds.${i.kind}`)}</Badge>}
+              {compact && i.status === 'connected' ? null : statusBadge}
             </div>
-            <p className="text-muted-foreground mt-0.5 truncate font-mono text-xs">{detail}</p>
+            <p className="text-muted-foreground mt-0.5 truncate font-mono text-xs">{compact ? String(i.config.timezone ?? '') : detail}</p>
             {i.last_error && i.status !== 'connected' ? <p className="mt-1 text-xs text-red-600 dark:text-red-400">{i.last_error}</p> : null}
           </div>
           <RequireRole min="admin">
@@ -426,6 +443,9 @@ export function IntegrationCard({ integration: i, onChange, onRemoved }: { integ
           </RequireRole>
         </div>
 
+        {before}
+
+        <Fold on={compact && i.tools.length > 0} title={t('aiToolsTitle')} count={i.tools.length}>
         {i.tools.length === 0 ? (
           <p className="text-muted-foreground text-xs">{i.kind === 'http' ? t('noActions') : t('noTools')}</p>
         ) : (
@@ -492,6 +512,7 @@ export function IntegrationCard({ integration: i, onChange, onRemoved }: { integ
             </p>
           </div>
         )}
+        </Fold>
       </CardContent>
 
       {editing ? <EditDialog integration={i} onClose={() => setEditing(false)} onSaved={(n) => { onChange({ ...i, ...n, tools: i.tools }); setEditing(false); }} /> : null}

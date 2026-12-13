@@ -60,12 +60,12 @@ function Panel({
   title,
   children,
 }: {
-  title: string;
+  title?: string;
   children: React.ReactNode;
 }) {
   return (
     <section className="bg-card rounded-2xl border p-6 shadow-xs">
-      <h2 className="font-heading mb-4 text-xl font-semibold">{title}</h2>
+      {title ? <h2 className="font-heading mb-4 text-xl font-semibold">{title}</h2> : null}
       {children}
     </section>
   );
@@ -226,7 +226,7 @@ export function IntegrationDetail({ id }: { id: string }) {
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="space-y-6">
-            <Panel title={lean && rows.length > 0 ? item.name : t('connectCard.title', { name: item.name })}>
+            <Panel title={lean && rows.length > 0 ? undefined : t('connectCard.title', { name: item.name })}>
               {notLive ? (
                 <p className="text-muted-foreground text-sm">
                   {t('notLiveNote')}
@@ -537,12 +537,13 @@ function ConnectBody({
             integration={r}
             onChange={onChange}
             onRemoved={onChange}
+            compact={r.kind === 'google_calendar'}
+            before={
+              r.kind === 'google_calendar' && r.status === 'connected' ? (
+                <GoogleCalendarsPanel integrationId={r.id} />
+              ) : undefined
+            }
           />
-          {r.kind === 'google_calendar' && r.status === 'connected' ? (
-            <div className="rounded-lg border p-4">
-              <GoogleCalendarsPanel integrationId={r.id} />
-            </div>
-          ) : null}
           {r.kind === 'paystack' && r.webhook_url ? (
             <PaystackWebhook url={r.webhook_url} />
           ) : null}
