@@ -90,27 +90,35 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
 
     // 2b. Can it WRITE? Really try: create a tiny throwaway utility template, then delete it. Reports WhatsApp's exact
     // answer (code / subcode / trace id), for the saved sign-up access and, when different, the platform token.
-    const tryCreate = async (label: string, token: string) => {
+    const tryCreate = async (label: string, token: string, kind: 'utility' | 'authentication' = 'utility') => {
       const name = `ogadesk_probe_${Date.now().toString(36)}`
       const r = await graph(`/${wabaId}/message_templates`, token, {
         name,
         language: 'en_US',
-        category: 'UTILITY',
-        components: [{ type: 'BODY', text: 'This is a connection test.' }],
+        category: kind === 'authentication' ? 'AUTHENTICATION' : 'UTILITY',
+        components:
+          kind === 'authentication'
+            ? [
+                { type: 'BODY', add_security_recommendation: true },
+                { type: 'FOOTER', code_expiration_minutes: 10 },
+                { type: 'BUTTONS', buttons: [{ type: 'OTP', otp_type: 'COPY_CODE', text: 'Copy code' }] },
+              ]
+            : [{ type: 'BODY', text: 'This is a connection test.' }],
       })
       const e = r.body.error as { message?: string; code?: number; error_subcode?: number; fbtrace_id?: string; error_user_msg?: string } | undefined
       if (r.ok) {
         await fetch(`${BASE}/${wabaId}/message_templates?name=${encodeURIComponent(name)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }).catch(() => null)
-        findings.push({ level: 'ok', text: `${label}: created a test template and removed it. Creating templates works.` })
+        findings.push({ level: 'ok', text: `${label}: created a test ${kind} template and removed it. Creating templates works.` })
       } else {
         findings.push({
           level: 'problem',
-          text: `${label}: WhatsApp refused. "${e?.error_user_msg ?? e?.message ?? `HTTP ${r.status}`}" (code ${e?.code ?? '-'}, subcode ${e?.error_subcode ?? '-'}, trace ${e?.fbtrace_id ?? '-'}).`,
+          text: `${label}: WhatsApp refused a ${kind} template. "${e?.error_user_msg ?? e?.message ?? `HTTP ${r.status}`}" (code ${e?.code ?? '-'}, subcode ${e?.error_subcode ?? '-'}, trace ${e?.fbtrace_id ?? '-'}).`,
         })
       }
     }
     const hasSignupToken = config.mode === 'shared' && Boolean(config.waba_access_token)
     await tryCreate(hasSignupToken ? 'Saved sign-up access' : 'Access in use', creds.accessToken)
+    await tryCreate(hasSignupToken ? 'Saved sign-up access' : 'Access in use', creds.accessToken, 'authentication')
     if (hasSignupToken) {
       try {
         const platform = await resolveWhatsAppCredentialsAsync(config)
