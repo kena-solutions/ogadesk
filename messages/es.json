@@ -3462,7 +3462,6 @@
     },
     "autoTag": {
       "title": "Etiquetado automático",
-      "description": "Etiquetas que encajan con cada cliente, elegidas según lo que escribe.",
       "modes": {
         "off": "Desactivado",
         "suggest": "Sugerir",
@@ -3475,9 +3474,8 @@
         "hybrid": "Las etiquetas evidentes se añaden solas. Sugerimos el resto.",
         "auto": "Las etiquetas que encajan se añaden automáticamente."
       },
-      "allowNew": "Permitir que sugiramos etiquetas que aún no tienes. Siempre las apruebas tú.",
-      "free": "Usa tus créditos de IA.",
-      "adminOnly": "Solo los administradores pueden cambiar esto.",
+      "allowNew": "Sugerir también etiquetas nuevas",
+      "free": "Usa créditos de IA.",
       "saved": "Guardado",
       "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
     }

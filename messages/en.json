@@ -3462,7 +3462,6 @@
     },
     "autoTag": {
       "title": "Auto-tagging",
-      "description": "Tags that fit a customer, picked from what they write.",
       "modes": {
         "off": "Off",
         "suggest": "Suggest",
@@ -3470,14 +3469,13 @@
         "auto": "Auto"
       },
       "modeHelp": {
-        "off": "Tags are only added by you.",
-        "suggest": "We suggest tags in the inbox. You choose which to add.",
-        "hybrid": "Obvious tags are added automatically. We suggest the rest.",
-        "auto": "Matching tags are added automatically."
+        "off": "Only you add tags.",
+        "suggest": "Suggested in the inbox. You pick.",
+        "hybrid": "Obvious ones added, the rest suggested.",
+        "auto": "Matching tags added automatically."
       },
-      "allowNew": "Let us suggest tags you don't have yet. You always approve them.",
-      "free": "Uses your AI credits.",
-      "adminOnly": "Only admins can change this.",
+      "allowNew": "Also suggest new tags",
+      "free": "Uses AI credits.",
       "saved": "Saved",
       "saveFailed": "Could not save. Try again."
     }

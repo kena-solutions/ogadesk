@@ -56,6 +56,7 @@ import {
   SlidersHorizontal,
   Filter,
   Tag as TagIcon,
+  Settings,
 } from 'lucide-react';
 import { ContactForm } from '@/components/contacts/contact-form';
 import { ContactDetailView } from '@/components/contacts/contact-detail-view';
@@ -76,6 +77,7 @@ import { MediaCell } from '@/components/custom-fields/media-cell';
 import { LinkCell, isLinkType } from '@/components/custom-fields/link-cell';
 import { ExpandableText } from '@/components/ui/expandable-text';
 import { DeleteTagDialog } from '@/components/contacts/delete-tag-dialog';
+import { AutoTagDialog, useCanSetAutoTagging } from '@/components/settings/auto-tag-settings';
 import { fetchTagUsage, clearTagUsageCache } from '@/lib/contacts/tag-usage';
 import {
   clearTableMetaCache,
@@ -171,6 +173,9 @@ function ContactsPageInner() {
   const supabase = createClient();
   const canEdit = useCan('send-messages');
   const canEditSettings = useCan('edit-settings');
+  const canSetAutoTagging = useCanSetAutoTagging();
+  const tAutoTag = useTranslations('Settings.autoTag');
+  const [autoTagOpen, setAutoTagOpen] = useState(false);
 
   const [contacts, setContacts] = useState<ContactWithTags[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1050,11 +1055,24 @@ function ContactsPageInner() {
             <PopoverContent align="start" className="w-64 p-0">
               <div className="flex items-center justify-between border-b border-border px-3 py-2">
                 <span className="text-sm font-medium text-popover-foreground">{t('filterByTags')}</span>
-                {tagFilterIds.length > 0 && (
-                  <button onClick={clearTagFilter} className="text-xs text-muted-foreground hover:text-foreground">
-                    {t('clearAll')}
-                  </button>
-                )}
+                <div className="flex items-center gap-2">
+                  {tagFilterIds.length > 0 && (
+                    <button onClick={clearTagFilter} className="text-xs text-muted-foreground hover:text-foreground">
+                      {t('clearAll')}
+                    </button>
+                  )}
+                  {canSetAutoTagging && (
+                    <button
+                      type="button"
+                      onClick={() => setAutoTagOpen(true)}
+                      title={tAutoTag('title')}
+                      aria-label={tAutoTag('title')}
+                      className="cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    >
+                      <Settings className="size-3.5" />
+                    </button>
+                  )}
+                </div>
               </div>
               <TagPickerList
                 tags={allTags}
@@ -1716,6 +1734,8 @@ function ContactsPageInner() {
           )}
         </div>
       )}
+
+      {canSetAutoTagging && <AutoTagDialog open={autoTagOpen} onOpenChange={setAutoTagOpen} />}
 
       {tagToDelete && (
         <DeleteTagDialog

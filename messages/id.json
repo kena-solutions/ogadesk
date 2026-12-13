@@ -5128,7 +5128,6 @@
     },
     "autoTag": {
       "title": "Tag otomatis",
-      "description": "Tag yang cocok untuk pelanggan, dipilih dari apa yang mereka tulis.",
       "modes": {
         "off": "Mati",
         "suggest": "Sarankan",
@@ -5141,9 +5140,8 @@
         "hybrid": "Tag yang jelas ditambahkan otomatis. Sisanya kami sarankan.",
         "auto": "Tag yang cocok ditambahkan otomatis."
       },
-      "allowNew": "Izinkan kami menyarankan tag yang belum Anda miliki. Anda selalu menyetujuinya.",
-      "free": "Memakai kredit AI Anda.",
-      "adminOnly": "Hanya admin yang dapat mengubah ini.",
+      "allowNew": "Sarankan juga tag baru",
+      "free": "Memakai kredit AI.",
       "saved": "Tersimpan",
       "saveFailed": "Gagal menyimpan. Coba lagi."
     }

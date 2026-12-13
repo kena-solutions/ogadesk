@@ -5128,7 +5128,6 @@
     },
     "autoTag": {
       "title": "Kuweka lebo kiotomatiki",
-      "description": "Lebo zinazomfaa mteja, zilizochaguliwa kutokana na anachoandika.",
       "modes": {
         "off": "Imezimwa",
         "suggest": "Pendekeza",
@@ -5141,9 +5140,8 @@
         "hybrid": "Lebo zilizo wazi huongezwa kiotomatiki. Tunapendekeza zilizobaki.",
         "auto": "Lebo zinazofaa huongezwa kiotomatiki."
       },
-      "allowNew": "Turuhusu kupendekeza lebo ambazo bado huna. Wewe huziidhinisha kila wakati.",
-      "free": "Inatumia mikopo yako ya AI.",
-      "adminOnly": "Wasimamizi pekee wanaweza kubadilisha hili.",
+      "allowNew": "Pendekeza pia lebo mpya",
+      "free": "Inatumia mikopo ya AI.",
       "saved": "Imehifadhiwa",
       "saveFailed": "Imeshindwa kuhifadhi. Jaribu tena."
     }

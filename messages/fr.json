@@ -3462,7 +3462,6 @@
     },
     "autoTag": {
       "title": "Étiquetage automatique",
-      "description": "Des étiquettes adaptées à chaque client, choisies d’après ce qu’il écrit.",
       "modes": {
         "off": "Désactivé",
         "suggest": "Suggérer",
@@ -3470,14 +3469,13 @@
         "auto": "Auto"
       },
       "modeHelp": {
-        "off": "Les étiquettes ne sont ajoutées que par vous.",
-        "suggest": "Nous suggérons des étiquettes dans la boîte de réception. Vous choisissez lesquelles ajouter.",
-        "hybrid": "Les étiquettes évidentes sont ajoutées automatiquement. Nous suggérons les autres.",
-        "auto": "Les étiquettes correspondantes sont ajoutées automatiquement."
+        "off": "Vous seul ajoutez les étiquettes.",
+        "suggest": "Suggérées dans la boîte. Vous choisissez.",
+        "hybrid": "Les évidentes sont ajoutées, le reste suggéré.",
+        "auto": "Les étiquettes qui correspondent sont ajoutées."
       },
-      "allowNew": "Nous laisser suggérer des étiquettes que vous n’avez pas encore. Vous les validez toujours.",
-      "free": "Utilise vos crédits IA.",
-      "adminOnly": "Seuls les administrateurs peuvent modifier ceci.",
+      "allowNew": "Suggérer aussi de nouvelles étiquettes",
+      "free": "Utilise des crédits IA.",
       "saved": "Enregistré",
       "saveFailed": "Échec de l’enregistrement. Réessayez."
     }
