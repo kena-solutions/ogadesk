@@ -38,6 +38,13 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     const appSecret = await metaValue('META_APP_SECRET')
     const findings: { level: 'ok' | 'problem' | 'info'; text: string }[] = []
 
+    findings.push({
+      level: config.mode === 'shared' && !config.waba_access_token ? 'problem' : 'info',
+      text: config.mode === 'shared' && !config.waba_access_token
+        ? 'No access from the WhatsApp signup is saved for this number, so the platform token is used. Reconnect this number once.'
+        : 'Using the access saved from this number\'s WhatsApp signup.',
+    })
+
     // 1. What the token is and which permissions it carries.
     let scopes: string[] = []
     let wabaGranted: boolean | null = null
