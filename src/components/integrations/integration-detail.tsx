@@ -59,10 +59,14 @@ const fmt = (iso: string) =>
 function Panel({
   title,
   children,
+  bare = false,
 }: {
   title?: string;
   children: React.ReactNode;
+  /** The content already is a card (Google Calendar's account card): no second box around it. */
+  bare?: boolean;
 }) {
+  if (bare) return <>{children}</>;
   return (
     <section className="bg-card rounded-2xl border p-6 shadow-xs">
       {title ? <h2 className="font-heading mb-4 text-xl font-semibold">{title}</h2> : null}
@@ -226,7 +230,10 @@ export function IntegrationDetail({ id }: { id: string }) {
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <div className="space-y-6">
-            <Panel title={lean && rows.length > 0 ? undefined : t('connectCard.title', { name: item.name })}>
+            <Panel
+              title={lean && rows.length > 0 ? undefined : t('connectCard.title', { name: item.name })}
+              bare={item.kind === 'google_calendar' && rows.length > 0 && !notLive}
+            >
               {notLive ? (
                 <p className="text-muted-foreground text-sm">
                   {t('notLiveNote')}
