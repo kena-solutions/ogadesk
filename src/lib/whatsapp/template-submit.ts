@@ -238,7 +238,9 @@ export async function submitTemplateForAccount(
       metaStatus = meta.status
     } catch (e) {
       // Keep WhatsApp's own wording after ours, so the real cause is visible when the hint is not the whole story.
-      const message = isMetaPermissionError(e)
+      const message = isMetaAuthNotEnabled(e)
+        ? `${t('templates.metaAuthNotEnabled')} (${e instanceof Error ? e.message : ''})`
+        : isMetaPermissionError(e)
         ? `${t('templates.metaPermissionDenied')} (${e instanceof Error ? e.message : ''}${e instanceof MetaApiError ? ` · code ${e.code ?? '-'}/${e.subcode ?? '-'} · ${e.details ?? 'no details'} · trace ${e.fbtraceId ?? '-'}` : ''})`
         : e instanceof Error ? e.message : t('templates.metaSubmitFailed')
       // Persist the failure so the user can retry; row stays DRAFT
@@ -307,6 +309,13 @@ export async function submitTemplateForAccount(
 }
 
 /** Meta refused because the app has no permission on this WhatsApp account (error 10 / 200, or its wording). */
+/** WhatsApp has not switched on verification-code (Authentication) templates for this account (not a token problem). */
+export function isMetaAuthNotEnabled(e: unknown): boolean {
+  if (!(e instanceof Error)) return false
+  const subcode = (e as { subcode?: number | null }).subcode
+  return subcode === 2388185 || /does not have permission to create message template/i.test(e.message)
+}
+
 export function isMetaPermissionError(e: unknown): boolean {
   if (!(e instanceof Error)) return false
   const code = (e as { code?: number | null }).code

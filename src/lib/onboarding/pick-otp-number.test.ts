@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { pickOtpNumber } from './otp-template'
-import { isMetaPermissionError } from '@/lib/whatsapp/template-submit'
+import { isMetaAuthNotEnabled, isMetaPermissionError } from '@/lib/whatsapp/template-submit'
 import { MetaApiError } from '@/lib/whatsapp/meta-api'
 
 function db(connected: string[], templates: { whatsapp_config_id: string; status: string; meta_template_id: string | null }[]) {
@@ -45,5 +45,13 @@ describe('isMetaPermissionError', () => {
     expect(isMetaPermissionError(new MetaApiError('x', { code: 190, httpStatus: 400 }))).toBe(true)
     expect(isMetaPermissionError(new Error("Unsupported post request. Object with ID '1' does not exist, cannot be loaded due to missing permissions, or does not support this operation."))).toBe(true)
     expect(isMetaPermissionError(new Error('Invalid parameter'))).toBe(false)
+  })
+})
+
+describe('isMetaAuthNotEnabled', () => {
+  it('recognises WhatsApp not enabling verification-code templates', () => {
+    expect(isMetaAuthNotEnabled(new MetaApiError('x', { code: 10, subcode: 2388185, httpStatus: 400 }))).toBe(true)
+    expect(isMetaAuthNotEnabled(new Error('This WhatsApp Business account does not have permission to create message template'))).toBe(true)
+    expect(isMetaAuthNotEnabled(new MetaApiError('Application does not have permission for this action', { code: 10, httpStatus: 400 }))).toBe(false)
   })
 })

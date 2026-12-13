@@ -85,6 +85,9 @@ interface TemplateFormData {
   body_samples: string[];
   footer_text: string;
   buttons: TemplateButton[];
+  /** Authentication only. */
+  auth_security: boolean;
+  auth_minutes: number;
 }
 
 const emptyForm: TemplateFormData = {
@@ -99,6 +102,8 @@ const emptyForm: TemplateFormData = {
   body_samples: [],
   footer_text: '',
   buttons: [],
+  auth_security: true,
+  auth_minutes: 10,
 };
 
 const COMMON_LANGUAGE_CODES = [
@@ -244,6 +249,17 @@ export function TemplateManager() {
       sample_values.header = [form.header_sample.trim()];
     }
 
+    if (form.category === 'Authentication') {
+      return {
+        name: form.name.trim(),
+        category: form.category,
+        language: form.language.trim() || 'en_US',
+        body_text: '',
+        auth_options: { add_security_recommendation: form.auth_security, code_expiration_minutes: form.auth_minutes, otp_type: 'COPY_CODE' },
+        whatsapp_config_id: hasManyNumbers && !editingId && createOnNumber ? createOnNumber : undefined,
+      };
+    }
+
     return {
       name: form.name.trim(),
       category: form.category,
@@ -287,6 +303,8 @@ export function TemplateManager() {
       body_samples: template.sample_values?.body ?? [],
       footer_text: template.footer_text ?? '',
       buttons: template.buttons ?? [],
+      auth_security: template.auth_config?.add_security_recommendation ?? true,
+      auth_minutes: template.auth_config?.code_expiration_minutes ?? 10,
     });
     setDialogOpen(true);
   }
@@ -307,7 +325,6 @@ export function TemplateManager() {
   async function handleSubmit() {
     // AUTHENTICATION is blocked by the persistent banner + disabled
     // submit button; this is a defensive second line of defense.
-    if (form.category === 'Authentication') return;
     try {
       setSubmitting(true);
       const isEdit = editingId !== null;
@@ -698,7 +715,7 @@ export function TemplateManager() {
                     )}
                   </div>
                   <div className="flex items-center gap-1 shrink-0 ml-2">
-                    {statusKey === 'APPROVED' && (
+                    {statusKey === 'APPROVED' && template.category !== 'Authentication' && (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -711,7 +728,7 @@ export function TemplateManager() {
                         {t('edit')}
                       </Button>
                     )}
-                    {canRetryTemplate(template) && !template.meta_template_id && template.category !== 'Authentication' && (
+                    {canRetryTemplate(template) && !template.meta_template_id && (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -828,13 +845,6 @@ export function TemplateManager() {
             </div>
           )}
 
-          {form.category === 'Authentication' && (
-            <div className="flex items-start gap-2 rounded border border-amber-700/40 bg-amber-950/30 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
-              <AlertCircle className="size-4 mt-0.5 shrink-0" />
-              <p>{t.rich('authWarning', { bold: (chunks) => <strong>{chunks}</strong> })}</p>
-            </div>
-          )}
-
           <div className="space-y-4 py-2">
             <div className="space-y-2">
               <Label className="text-muted-foreground">{t('templateName')}</Label>
@@ -914,6 +924,40 @@ export function TemplateManager() {
               </div>
             </div>
 
+            {form.category === 'Authentication' ? (
+              <div className="space-y-4 rounded-lg border border-border bg-muted/40 p-4">
+                <div className="space-y-1">
+                  <Label className="text-muted-foreground">{t('authPreviewLabel')}</Label>
+                  <p className="rounded-md bg-background px-3 py-2 text-sm">
+                    123456 {t('authPreviewBody')}
+                    {form.auth_security ? ` ${t('authPreviewSecurity')}` : ''}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">{t('authFixedHint')}</p>
+                </div>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={form.auth_security}
+                    onChange={(e) => setForm({ ...form, auth_security: e.target.checked })}
+                  />
+                  {t('authSecurityToggle')}
+                </label>
+                <div className="space-y-2">
+                  <Label className="text-muted-foreground">{t('authExpiry')}</Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    max={90}
+                    value={form.auth_minutes}
+                    onChange={(e) => setForm({ ...form, auth_minutes: Math.max(1, Math.min(90, Number(e.target.value) || 10)) })}
+                    className="w-32 bg-muted border-border text-foreground"
+                  />
+                  <p className="text-[11px] text-muted-foreground">{t('authExpiryHint')}</p>
+                </div>
+                <p className="text-xs text-muted-foreground">{t('authButtonHint')}</p>
+              </div>
+            ) : (
+              <>
             <div className="space-y-2">
               <Label className="text-muted-foreground">{t('header')}</Label>
               <Select
@@ -1239,6 +1283,8 @@ export function TemplateManager() {
                 </div>
               )}
             </div>
+              </>
+            )}
           </div>
 
           <DialogFooter className="sticky -bottom-4 z-10 bg-popover border-border">
@@ -1251,7 +1297,7 @@ export function TemplateManager() {
             </Button>
             <Button
               onClick={handleSubmit}
-              disabled={submitting || form.category === 'Authentication' || (hasManyNumbers && !editingId && !createOnNumber)}
+              disabled={submitting || (hasManyNumbers && !editingId && !createOnNumber)}
               className="bg-primary hover:bg-primary/90 text-primary-foreground"
             >
               {submitting ? (

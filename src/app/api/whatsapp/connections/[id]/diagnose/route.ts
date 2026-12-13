@@ -112,7 +112,9 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       } else {
         findings.push({
           level: 'problem',
-          text: `${label}: WhatsApp refused a ${kind} template. "${e?.error_user_msg ?? e?.message ?? `HTTP ${r.status}`}" (code ${e?.code ?? '-'}, subcode ${e?.error_subcode ?? '-'}, trace ${e?.fbtrace_id ?? '-'}).`,
+          text: kind === 'authentication' && (e?.error_subcode === 2388185 || /permission to create message template/i.test(e?.message ?? ''))
+            ? `${label}: WhatsApp has not enabled verification-code templates on this account yet (usually needs a verified business in Meta Business Settings). Normal templates are fine. (trace ${e?.fbtrace_id ?? '-'})`
+            : `${label}: WhatsApp refused a ${kind} template. "${e?.error_user_msg ?? e?.message ?? `HTTP ${r.status}`}" (code ${e?.code ?? '-'}, subcode ${e?.error_subcode ?? '-'}, trace ${e?.fbtrace_id ?? '-'}).`,
         })
       }
     }
