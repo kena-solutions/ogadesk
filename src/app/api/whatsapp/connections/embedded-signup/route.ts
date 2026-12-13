@@ -11,7 +11,6 @@ import {
 } from '@/lib/auth/account';
 import {
   exchangeEmbeddedSignupCode,
-  grantSystemUserWabaAccess,
   registerPhoneNumber,
   subscribeWabaToApp,
   verifyPhoneNumber,
@@ -27,6 +26,7 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from '@/lib/rate-limit';
+import { encrypt } from '@/lib/whatsapp/encryption';
 import { getT } from '@/lib/i18n/translate';
 
 const t = getT('Api');
@@ -73,12 +73,11 @@ function metaFailure(
  * the frontend's FB.login callback + WA_EMBEDDED_SIGNUP postMessage
  * listener captures.
  *
- * Unlike the manual/custom connection flow, no access token is ever
- * persisted - the `code` exchange only finalizes Meta's Tech Provider
- * asset-sharing grant (needed for the webhook subscribe call below);
- * every later Graph API call for this connection reuses the
- * platform's own long-lived META_SYSTEM_USER_ACCESS_TOKEN instead,
- * per Meta's Tech Provider permission model.
+ * The token from the code exchange is stored
+ * (encrypted, `waba_access_token`) and used for calls on the customer's
+ * WhatsApp account (templates, webhook subscription); Meta refuses the
+ * platform system-user token there. Sending and phone lookups still use
+ * the platform's META_SYSTEM_USER_ACCESS_TOKEN.
  */
 export async function POST(request: Request) {
   try {
@@ -153,7 +152,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Step 1 - finalize the Tech Provider grant. Never persisted.
+    // Step 1 - finalize the Tech Provider grant; the token is stored below.
     let exchangedToken: string;
     try {
       exchangedToken = (
@@ -189,12 +188,6 @@ export async function POST(request: Request) {
       return metaFailure(err, 'subscribe_waba', metaCtx);
     }
 
-    // Step 3b - make the system user a manager of this WABA so template create / edit / delete work. Best effort.
-    const grant = await grantSystemUserWabaAccess({ wabaId, grantorToken: exchangedToken, systemUserToken });
-    if (!grant.ok) {
-      console.warn('[whatsapp/embedded-signup] could not give the system user WABA access:', grant.reason);
-    }
-
     // Step 4 - phone details, for display in the connections list.
     let phoneInfo;
     try {
@@ -214,6 +207,8 @@ export async function POST(request: Request) {
       display_phone_number: phoneInfo.display_phone_number ?? null,
       verified_name: phoneInfo.verified_name ?? null,
       access_token: null,
+      // Kept: Meta only lets this grant's token manage templates on the customer's account.
+      waba_access_token: encrypt(exchangedToken),
       verify_token: null,
       status: 'connected',
       connected_at: new Date().toISOString(),
@@ -245,8 +240,6 @@ export async function POST(request: Request) {
       id: inserted.id,
       phone_info: phoneInfo,
       reconnected: Boolean(existing),
-      // false = WhatsApp did not let us manage this account's templates; the UI says to reconnect.
-      template_access: grant.ok,
     });
   } catch (error) {
     if (error instanceof PlanLimitError) {

@@ -5,7 +5,7 @@
 import { NextResponse } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { metaValue } from '@/lib/platform-config'
-import { resolveWhatsAppConfig, resolveWhatsAppCredentialsAsync, NoConnectionError } from '@/lib/whatsapp/resolve-config'
+import { resolveWhatsAppConfig, resolveWabaCredentialsAsync, NoConnectionError } from '@/lib/whatsapp/resolve-config'
 
 const BASE = `https://graph.facebook.com/${'v21.0'}`
 
@@ -33,7 +33,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     const wabaId = config.waba_id
     if (!wabaId) return NextResponse.json({ error: 'This number has no WhatsApp account id saved.' }, { status: 400 })
 
-    const creds = await resolveWhatsAppCredentialsAsync(config)
+    const creds = await resolveWabaCredentialsAsync(config)
     const appId = await metaValue('META_APP_ID')
     const appSecret = await metaValue('META_APP_SECRET')
     const findings: { level: 'ok' | 'problem' | 'info'; text: string }[] = []

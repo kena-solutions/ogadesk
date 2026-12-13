@@ -2,6 +2,13 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { metaValue } from '@/lib/platform-config';
 import { decrypt } from './encryption';
 
+export class WabaTokenMissingError extends Error {
+  constructor() {
+    super('WhatsApp access for this number is missing or expired. Reconnect it in Settings > WhatsApp.');
+    this.name = 'WabaTokenMissingError';
+  }
+}
+
 /**
  * A `whatsapp_config` row, typed loosely (selects `*` at call sites) -
  * narrowed here to the fields the resolver and its callers touch.
@@ -124,6 +131,21 @@ export function resolveWhatsAppCredentials(
 export async function resolveWhatsAppCredentialsAsync(config: WhatsAppConfigRow) {
   const token = config.mode === 'shared' ? await metaValue('META_SYSTEM_USER_ACCESS_TOKEN') : undefined
   return resolveWhatsAppCredentials(config, token)
+}
+
+/**
+ * Credentials for calls on the WhatsApp Business Account itself (templates, webhook subscription).
+ * Meta refuses the platform system-user token there for accounts it was not granted, so a shared
+ * connection uses the token stored from its Embedded Signup. Sending and phone lookups keep using
+ * resolveWhatsAppCredentialsAsync. Connections made before the token was stored fall back to the
+ * normal credentials (custom ones always worked that way).
+ */
+export async function resolveWabaCredentialsAsync(config: WhatsAppConfigRow) {
+  const stored = config.waba_access_token
+  if (config.mode === 'shared' && typeof stored === 'string' && stored) {
+    return { accessToken: decrypt(stored), phoneNumberId: config.phone_number_id, wabaId: config.waba_id }
+  }
+  return resolveWhatsAppCredentialsAsync(config)
 }
 
 /**

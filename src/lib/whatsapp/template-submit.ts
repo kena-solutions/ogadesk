@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { resolveWhatsAppConfig, resolveWhatsAppCredentialsAsync, AmbiguousConnectionError, NoConnectionError } from '@/lib/whatsapp/resolve-config'
+import { resolveWhatsAppConfig, resolveWabaCredentialsAsync, AmbiguousConnectionError, NoConnectionError } from '@/lib/whatsapp/resolve-config'
 import { submitMessageTemplate } from '@/lib/whatsapp/meta-api'
 import {
   normalizeAuthPayload,
@@ -211,7 +211,7 @@ export async function submitTemplateForAccount(
     if (!config.waba_id) {
       return NextResponse.json({ error: t('common.wabaIdMissing') }, { status: 400 })
     }
-    const accessToken = (await resolveWhatsAppCredentialsAsync(config)).accessToken
+    const accessToken = (await resolveWabaCredentialsAsync(config)).accessToken
 
     // Media headers (image/video/document) need a Resumable-Upload
     // handle (Meta rejects a plain URL at creation). Derive it from
@@ -309,5 +309,10 @@ export async function submitTemplateForAccount(
 export function isMetaPermissionError(e: unknown): boolean {
   if (!(e instanceof Error)) return false
   const code = (e as { code?: number | null }).code
-  return code === 10 || code === 200 || /does not have permission for this action/i.test(e.message)
+  return (
+    code === 10 ||
+    code === 190 ||
+    code === 200 ||
+    /does not have permission for this action|does not exist, cannot be loaded due to missing permissions|access token .*(expired|invalid)/i.test(e.message)
+  )
 }

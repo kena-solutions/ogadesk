@@ -2477,7 +2477,7 @@
         "description": "Ce numéro sera déconnecté de votre espace de travail.",
         "keeps": "Vos conversations et messages sont conservés.",
         "stops": "Vous ne pourrez plus envoyer ni recevoir de messages avec ce numéro.",
-        "templates": "Les modèles de ce numéro ne pourront plus être envoyés.",
+        "templates": "Les modèles liés à ce numéro sont supprimés de votre espace de travail.",
         "typeToConfirm": "Saisissez {code} pour confirmer",
         "cancel": "Annuler",
         "confirm": "Supprimer le numéro",

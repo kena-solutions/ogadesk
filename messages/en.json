@@ -2477,7 +2477,7 @@
         "description": "This disconnects the number from your workspace.",
         "keeps": "Your conversations and messages are kept.",
         "stops": "You will stop sending and receiving on this number.",
-        "templates": "Templates for this number can no longer be sent.",
+        "templates": "The templates that came with this number are deleted from your workspace.",
         "typeToConfirm": "Type {code} to confirm",
         "cancel": "Cancel",
         "confirm": "Remove number",

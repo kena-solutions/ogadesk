@@ -5,7 +5,7 @@ import {
   requireRole,
   toErrorResponse,
 } from '@/lib/auth/account'
-import { resolveWhatsAppConfig, resolveWhatsAppCredentialsAsync } from '@/lib/whatsapp/resolve-config'
+import { resolveWhatsAppConfig, resolveWabaCredentialsAsync } from '@/lib/whatsapp/resolve-config'
 import { editMessageTemplate } from '@/lib/whatsapp/meta-api'
 import {
   validateTemplatePayload,
@@ -147,7 +147,7 @@ export async function PATCH(
       let accessToken: string
       try {
         const config = await resolveWhatsAppConfig(supabase, accountId, existing.whatsapp_config_id ?? null)
-        accessToken = (await resolveWhatsAppCredentialsAsync(config)).accessToken
+        accessToken = (await resolveWabaCredentialsAsync(config)).accessToken
       } catch {
         return NextResponse.json(
           { error: t('common.whatsappNotConfiguredDot') },

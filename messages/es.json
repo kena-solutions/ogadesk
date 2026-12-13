@@ -2477,7 +2477,7 @@
         "description": "Este número se desconectará de tu espacio de trabajo.",
         "keeps": "Tus conversaciones y mensajes se conservan.",
         "stops": "Dejarás de enviar y recibir mensajes con este número.",
-        "templates": "Las plantillas de este número ya no se podrán enviar.",
+        "templates": "Las plantillas de este número se eliminan de tu espacio de trabajo.",
         "typeToConfirm": "Escribe {code} para confirmar",
         "cancel": "Cancelar",
         "confirm": "Quitar número",

@@ -6,7 +6,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { getT } from '@/lib/i18n/translate'
-import { resolveWhatsAppConfig, resolveWhatsAppCredentialsAsync } from '@/lib/whatsapp/resolve-config'
+import { resolveWhatsAppConfig, resolveWabaCredentialsAsync } from '@/lib/whatsapp/resolve-config'
 import { deleteMessageTemplate } from '@/lib/whatsapp/meta-api'
 
 const t = getT('Api')
@@ -39,7 +39,7 @@ export async function deleteTemplateForAccount(db: SupabaseClient, accountId: st
     try {
       await deleteMessageTemplate({
         wabaId: config.waba_id,
-        accessToken: (await resolveWhatsAppCredentialsAsync(config)).accessToken,
+        accessToken: (await resolveWabaCredentialsAsync(config)).accessToken,
         name: existing.name,
         metaTemplateId: existing.meta_template_id,
       })

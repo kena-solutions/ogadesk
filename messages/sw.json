@@ -4384,7 +4384,7 @@
         "description": "Namba hii itaondolewa kwenye eneo lako la kazi.",
         "keeps": "Mazungumzo na ujumbe wako vitabaki.",
         "stops": "Hutaweza tena kutuma wala kupokea ujumbe kwa namba hii.",
-        "templates": "Violezo vya namba hii havitaweza kutumwa tena.",
+        "templates": "Violezo vya namba hii vitafutwa kwenye nafasi yako ya kazi.",
         "typeToConfirm": "Andika {code} kuthibitisha",
         "cancel": "Ghairi",
         "confirm": "Ondoa namba",

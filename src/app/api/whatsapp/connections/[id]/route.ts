@@ -20,6 +20,7 @@ import { encrypt } from '@/lib/whatsapp/encryption';
 import {
   resolveWhatsAppConfig,
   resolveWhatsAppCredentialsAsync,
+  resolveWabaCredentialsAsync,
   NoConnectionError,
 } from '@/lib/whatsapp/resolve-config';
 import { getT } from '@/lib/i18n/translate';
@@ -115,7 +116,7 @@ export async function GET(
       try {
         const subs = await getSubscribedApps({
           wabaId: config.waba_id,
-          accessToken,
+          accessToken: (await resolveWabaCredentialsAsync(config)).accessToken,
         });
         const state = appSubscriptionState(subs, await metaValue('META_APP_ID'));
         wabaSubscription = {
@@ -242,7 +243,7 @@ export async function PATCH(
  * no pool to release a shared connection back to; "shared" only
  * describes whose Meta App the tenant onboarded through, not shared
  * inventory, so deleting it is the same operation either way.)
- * Historical conversations/message_templates keep their
+ * The number's templates are deleted with it; conversations keep their
  * whatsapp_config_id reference nulled via ON DELETE SET NULL.
  */
 export async function DELETE(
@@ -265,7 +266,7 @@ export async function DELETE(
           .eq('waba_id', config.waba_id)
           .neq('id', id);
         if (!sharing) {
-          const creds = await resolveWhatsAppCredentialsAsync(config);
+          const creds = await resolveWabaCredentialsAsync(config);
           await unsubscribeWabaFromApp({
             wabaId: config.waba_id,
             accessToken: creds.accessToken,
@@ -279,27 +280,10 @@ export async function DELETE(
       );
     }
 
-    // Removing a number detaches its templates (whatsapp_config_id -> NULL). A detached template may not share a
-    // name + language with another detached one, so a copy that would clash is dropped first: it is only this
-    // number's local copy, and "Sync from Meta" brings back anything still on WhatsApp.
+    // Removing a number removes the templates that came with it (this workspace's copies; anything already on
+    // WhatsApp's side is left alone, since the account may still be used elsewhere). Only this number's rows.
     try {
-      const { data: own } = await supabase
-        .from('message_templates')
-        .select('id, name, language')
-        .eq('account_id', accountId)
-        .eq('whatsapp_config_id', id);
-      if (own && own.length > 0) {
-        const { data: detached } = await supabase
-          .from('message_templates')
-          .select('name, language')
-          .eq('account_id', accountId)
-          .is('whatsapp_config_id', null);
-        const taken = new Set((detached ?? []).map((r) => `${r.name}\u0000${r.language}`));
-        const clashing = own.filter((r) => taken.has(`${r.name}\u0000${r.language}`)).map((r) => r.id as string);
-        if (clashing.length > 0) {
-          await supabase.from('message_templates').delete().eq('account_id', accountId).in('id', clashing);
-        }
-      }
+      await supabase.from('message_templates').delete().eq('account_id', accountId).eq('whatsapp_config_id', id);
     } catch (err) {
       console.warn('[whatsapp/connections] template cleanup before delete failed:', err instanceof Error ? err.message : err);
     }

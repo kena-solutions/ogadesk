@@ -42,6 +42,8 @@ describe('isMetaPermissionError', () => {
   it('recognises Meta permission errors', () => {
     expect(isMetaPermissionError(new Error('Application does not have permission for this action'))).toBe(true)
     expect(isMetaPermissionError(new MetaApiError('x', { code: 10, httpStatus: 400 }))).toBe(true)
+    expect(isMetaPermissionError(new MetaApiError('x', { code: 190, httpStatus: 400 }))).toBe(true)
+    expect(isMetaPermissionError(new Error("Unsupported post request. Object with ID '1' does not exist, cannot be loaded due to missing permissions, or does not support this operation."))).toBe(true)
     expect(isMetaPermissionError(new Error('Invalid parameter'))).toBe(false)
   })
 })

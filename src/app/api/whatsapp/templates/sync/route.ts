@@ -5,7 +5,7 @@ import {
   requireRole,
   toErrorResponse,
 } from '@/lib/auth/account'
-import { resolveWhatsAppCredentialsAsync, type WhatsAppConfigRow } from '@/lib/whatsapp/resolve-config'
+import { resolveWabaCredentialsAsync, type WhatsAppConfigRow } from '@/lib/whatsapp/resolve-config'
 import { normalizeStatus } from '@/lib/whatsapp/template-status-normalize'
 import { alertKindForStatus, alertTemplateChangeAsAdmin } from '@/lib/whatsapp/template-alerts'
 import type { AuthTemplateOptions, TemplateButton, TemplateSampleValues } from '@/types'
@@ -194,7 +194,7 @@ export async function POST(request?: Request) {
     // with more than one WABA gets every connection's catalog synced
     // in one call, rather than requiring a separate call per connection.
     for (const config of connections) {
-      const accessToken = (await resolveWhatsAppCredentialsAsync(config)).accessToken
+      const accessToken = (await resolveWabaCredentialsAsync(config)).accessToken
 
       const metaTemplates: MetaTemplate[] = []
       let nextUrl:

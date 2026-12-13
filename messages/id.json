@@ -4384,7 +4384,7 @@
         "description": "Nomor ini akan diputuskan dari ruang kerja Anda.",
         "keeps": "Percakapan dan pesan Anda tetap tersimpan.",
         "stops": "Anda tidak akan bisa mengirim dan menerima pesan di nomor ini.",
-        "templates": "Templat untuk nomor ini tidak dapat dikirim lagi.",
+        "templates": "Templat milik nomor ini dihapus dari ruang kerja Anda.",
         "typeToConfirm": "Ketik {code} untuk mengonfirmasi",
         "cancel": "Batal",
         "confirm": "Hapus nomor",
