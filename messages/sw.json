@@ -845,8 +845,7 @@
       "synced": "Anwani zimesawazishwa.",
       "disconnected": "Google Contacts imekatwa.",
       "statusReconnect": "Ufikiaji wa Google umeisha. Unganisha tena ili kuendelea kusawazisha.",
-      "statusSyncing": "Inasawazisha… anwani {count} zimeunganishwa hadi sasa",
-      "statusSynced": "Imesawazishwa {when} · anwani {count} zimeunganishwa",
+      "statusSyncing": "Inasawazisha… anwani {count} kutoka Google hadi sasa",
       "statusWaiting": "Imeunganishwa. Usawazishaji wa kwanza utaanza ndani ya dakika chache.",
       "reconnect": "Unganisha tena",
       "syncNow": "Sawazisha sasa",
@@ -876,7 +875,7 @@
         "reconnected": "Google Contacts imeunganishwa tena.",
         "scopes": "Tafadhali ruhusu ufikiaji wa anwani zako ili kuendelea."
       },
-      "statusTotals": "Anwani {google, number} kwenye Google · {linked, number} zimesawazishwa · {when}"
+      "statusFromGoogle": "Anwani {count} zimesawazishwa kutoka Google · {when}"
     },
     "calendars": {
       "title": "Your calendars",

@@ -6530,8 +6530,7 @@
       "synced": "Contacts synced.",
       "disconnected": "Google Contacts disconnected.",
       "statusReconnect": "Google access ended. Reconnect to keep syncing.",
-      "statusSyncing": "Syncing… {count, plural, one {# contact linked so far} other {# contacts linked so far}}",
-      "statusSynced": "Synced {when} · {count, plural, one {# contact linked} other {# contacts linked}}",
+      "statusSyncing": "Syncing… {count, plural, one {# contact from Google so far} other {# contacts from Google so far}}",
       "statusWaiting": "Connected. The first sync starts within a few minutes.",
       "reconnect": "Reconnect",
       "syncNow": "Sync now",
@@ -6561,7 +6560,7 @@
         "reconnected": "Google Contacts reconnected.",
         "scopes": "Please allow access to your contacts to continue."
       },
-      "statusTotals": "{google, number} contacts in Google · {linked, number} synced · {when}"
+      "statusFromGoogle": "{count, plural, one {# contact synced from Google} other {# contacts synced from Google}} · {when}"
     },
     "calendars": {
       "title": "Your calendars",

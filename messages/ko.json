@@ -6530,8 +6530,7 @@
       "synced": "연락처가 동기화되었습니다.",
       "disconnected": "Google 연락처 연결이 해제되었습니다.",
       "statusReconnect": "Google 접근이 종료되었습니다. 계속 동기화하려면 다시 연결하세요.",
-      "statusSyncing": "동기화 중… 지금까지 연락처 {count}개 연결됨",
-      "statusSynced": "{when} 동기화됨 · 연락처 {count}개 연결됨",
+      "statusSyncing": "동기화 중… 지금까지 Google 연락처 {count}개",
       "statusWaiting": "연결되었습니다. 첫 동기화는 몇 분 안에 시작됩니다.",
       "reconnect": "다시 연결",
       "syncNow": "지금 동기화",
@@ -6561,7 +6560,7 @@
         "reconnected": "Google 연락처가 다시 연결되었습니다.",
         "scopes": "계속하려면 연락처 접근을 허용해 주세요."
       },
-      "statusTotals": "Google 연락처 {google, number}개 · 동기화 {linked, number}개 · {when}"
+      "statusFromGoogle": "Google에서 동기화된 연락처 {count}개 · {when}"
     },
     "calendars": {
       "title": "Your calendars",

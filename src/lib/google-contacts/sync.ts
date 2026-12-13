@@ -14,6 +14,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { calendarAccessToken } from '@/lib/ai/tools/executors/google-calendar'
 import { resolveAuditUserId, findOrCreateContact } from '@/lib/api/v1/contacts'
+import { resolveImportTagIds } from '@/lib/contacts/resolve-import-tags'
+import { addContactTagAndDispatch } from '@/lib/contacts/tag-events'
 import { normalizePhone, parseInternationalPhone } from '@/lib/whatsapp/phone-utils'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import {
@@ -35,12 +37,14 @@ export interface ContactsConfig {
   tag_cursor?: string | null
   last_synced_at?: string
   linked?: number
-  /** How many contacts the Google account holds (from the last full or partial read). */
-  google_total?: number
+  /** How many contacts came in from Google (the ones carrying the Google tag). */
+  from_google?: number
   pending?: boolean
 }
 
 export const BATCH = 200
+/** Every contact that comes in from Google gets this tag (created on first use). */
+export const GOOGLE_TAG = 'google-contact'
 const PAGES_PER_STEP = 3
 
 export type PullAction = 'skip' | 'apply-google' | 'keep-ours'
@@ -100,6 +104,19 @@ async function linksBy(db: SupabaseClient, integrationId: string, col: 'contact_
 
 async function pull(db: SupabaseClient, integ: IntegrationRow, cfg: ContactsConfig, token: string, f: typeof fetch): Promise<{ created: number; updated: number; more: boolean }> {
   const auditUser = await resolveAuditUserId(db, integ.account_id)
+  // The "google-contact" tag: looked up (or created) once per run; tagging is best effort and never stops the sync.
+  let tagId: string | null | undefined
+  const tagGoogle = async (contactId: string) => {
+    try {
+      if (tagId === undefined) {
+        const r = await resolveImportTagIds(db, { accountId: integ.account_id, userId: auditUser, tagNames: [GOOGLE_TAG], canCreateTags: true })
+        tagId = r.tagIdByKey.get(GOOGLE_TAG) ?? null
+      }
+      if (tagId) await addContactTagAndDispatch({ db, accountId: integ.account_id, contactId, tagId })
+    } catch (e) {
+      console.error('[google-contacts] tagging failed:', e instanceof Error ? e.message : e)
+    }
+  }
   let created = 0
   let updated = 0
   let pageToken = cfg.pull_page
@@ -115,7 +132,6 @@ async function pull(db: SupabaseClient, integ: IntegrationRow, cfg: ContactsConf
         res = await listConnections(token, {}, f)
       } else throw e
     }
-    if (res.total !== null && !cfg.sync_token) cfg.google_total = res.total
     const byName = await linksBy(db, integ.id, 'resource_name', res.people.map((p) => p.resourceName))
     for (const p of res.people) {
       const link = byName.get(p.resourceName)
@@ -152,6 +168,7 @@ async function pull(db: SupabaseClient, integ: IntegrationRow, cfg: ContactsConf
         // A matched existing contact keeps its own values: link with Google's fingerprint so the push step shares them.
         const hash = r.created && now ? await hashMapped(mappedFromContact(now as ContactRow)) : gHash
         await db.from('google_contact_links').upsert({ account_id: integ.account_id, integration_id: integ.id, contact_id: r.id, resource_name: p.resourceName, etag: p.etag ?? null, content_hash: hash, synced_at: iso() }, { onConflict: 'integration_id,resource_name' })
+        await tagGoogle(r.id)
       } catch (e) {
         console.error('[google-contacts] pull create failed:', e instanceof Error ? e.message : e)
       }
@@ -288,6 +305,14 @@ async function removeDeleted(db: SupabaseClient, integ: IntegrationRow, cfg: Con
   return cfg.remove_on_delete ? rows.length : 0
 }
 
+/** How many contacts carry the Google tag (0 when nothing has come in yet). */
+async function countFromGoogle(db: SupabaseClient, accountId: string): Promise<number> {
+  const { data: tag } = await db.from('tags').select('id').eq('account_id', accountId).ilike('name', GOOGLE_TAG).limit(1).maybeSingle()
+  if (!tag) return 0
+  const { count } = await db.from('contact_tags').select('contact_id', { count: 'exact', head: true }).eq('tag_id', tag.id as string)
+  return count ?? 0
+}
+
 // ------------------------------------------------------------------ one run
 
 export interface SyncSummary {
@@ -333,7 +358,7 @@ export async function syncIntegration(db: SupabaseClient, integ: IntegrationRow,
     }
 
     const { count } = await db.from('google_contact_links').select('id', { count: 'exact', head: true }).eq('integration_id', integ.id).eq('pending_delete', false)
-    const next: ContactsConfig = { ...cfg, last_synced_at: new Date(nowMs).toISOString(), linked: count ?? 0, pending: total.more }
+    const next: ContactsConfig = { ...cfg, last_synced_at: new Date(nowMs).toISOString(), linked: count ?? 0, from_google: await countFromGoogle(db, integ.account_id), pending: total.more }
     await db.from('integrations').update({ config: next, status: 'connected', last_error: null, last_ok_at: new Date(nowMs).toISOString() }).eq('id', integ.id)
     return total
   } catch (e) {

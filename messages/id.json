@@ -845,8 +845,7 @@
       "synced": "Kontak disinkronkan.",
       "disconnected": "Google Contacts diputuskan.",
       "statusReconnect": "Akses Google berakhir. Hubungkan kembali untuk terus menyinkronkan.",
-      "statusSyncing": "Menyinkronkan… {count} kontak tertaut sejauh ini",
-      "statusSynced": "Disinkronkan {when} · {count} kontak tertaut",
+      "statusSyncing": "Menyinkronkan… {count} kontak dari Google sejauh ini",
       "statusWaiting": "Terhubung. Sinkronisasi pertama dimulai dalam beberapa menit.",
       "reconnect": "Hubungkan ulang",
       "syncNow": "Sinkronkan sekarang",
@@ -876,7 +875,7 @@
         "reconnected": "Google Contacts terhubung kembali.",
         "scopes": "Izinkan akses ke kontak Anda untuk melanjutkan."
       },
-      "statusTotals": "{google, number} kontak di Google · {linked, number} tersinkron · {when}"
+      "statusFromGoogle": "{count} kontak disinkronkan dari Google · {when}"
     },
     "calendars": {
       "title": "Your calendars",
