@@ -118,7 +118,7 @@ export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps
 
   // Sub-links open on hover only after the pointer rests on the row for a moment, so sweeping the mouse down the
   // sidebar doesn't pop menus open by accident. Leaving closes at once; keyboard focus opens at once (CSS).
-  const HOVER_OPEN_MS = 1000;
+  const HOVER_OPEN_MS = 250;
   const [hoverOpen, setHoverOpen] = useState<string | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearHover = () => {
