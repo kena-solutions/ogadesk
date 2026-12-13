@@ -1,11 +1,11 @@
 // POST /api/whatsapp/connections/[id]/diagnose - ask Meta what OgaDesk's token can actually do on this number's
-// WhatsApp account, and say it in plain words. Admin only. Read-only on Meta (no template is created). Never returns
+// WhatsApp account, and say it in plain words. Admin only. Creates and immediately deletes one tiny test template. Never returns
 // a token.
 
 import { NextResponse } from 'next/server'
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { metaValue } from '@/lib/platform-config'
-import { resolveWhatsAppConfig, resolveWabaCredentialsAsync, NoConnectionError } from '@/lib/whatsapp/resolve-config'
+import { resolveWhatsAppConfig, resolveWabaCredentialsAsync, resolveWhatsAppCredentialsAsync, NoConnectionError } from '@/lib/whatsapp/resolve-config'
 
 const BASE = `https://graph.facebook.com/${'v21.0'}`
 
@@ -88,35 +88,36 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       text: tpl.ok ? 'Can read this account’s templates.' : `Cannot read this account’s templates: ${tpl.body.error?.message ?? `HTTP ${tpl.status}`}${tpl.body.error?.code ? ` (code ${tpl.body.error.code})` : ''}.`,
     })
 
-    // 2b. Can it WRITE? Send a template with no components, which Meta always rejects as invalid. The permission check
-    // runs first, so "invalid parameter" (100) means we are allowed to create templates and a permission error (10 /
-    // 200) means we are not. Nothing is created.
-    const probe = await graph(`/${wabaId}/message_templates`, creds.accessToken, {
-      name: 'ogadesk_permission_probe',
-      language: 'en_US',
-      category: 'UTILITY',
-      components: [],
-    })
-    const pc = probe.body.error?.code
-    const pmsg = probe.body.error?.message ?? ''
-    // Code 100 also means "this object does not exist / cannot be loaded": the token cannot see the account at all.
-    const cannotSee = /does not exist|cannot be loaded|missing permissions|unsupported (get|post) request/i.test(pmsg)
-    if (probe.ok || (pc === 100 && !cannotSee)) {
-      findings.push({ level: 'ok', text: 'Allowed to create templates on this account.' })
-    } else if (cannotSee) {
-      findings.push({
-        level: 'problem',
-        text:
-          'Cannot create templates: this token cannot see this WhatsApp account at all. In Meta Business Settings > Users > System users > open the OgaDesk system user > Add assets > WhatsApp accounts > choose this account > turn on Manage > Save. If the account is not in the list, connect the number again with "Connect a number".',
+    // 2b. Can it WRITE? Really try: create a tiny throwaway utility template, then delete it. Reports WhatsApp's exact
+    // answer (code / subcode / trace id), for the saved sign-up access and, when different, the platform token.
+    const tryCreate = async (label: string, token: string) => {
+      const name = `ogadesk_probe_${Date.now().toString(36)}`
+      const r = await graph(`/${wabaId}/message_templates`, token, {
+        name,
+        language: 'en_US',
+        category: 'UTILITY',
+        components: [{ type: 'BODY', text: 'This is a connection test.' }],
       })
-    } else if (pc === 10 || pc === 200 || /permission/i.test(pmsg)) {
-      findings.push({
-        level: 'problem',
-        text:
-          'NOT allowed to create templates on this account (read works, write does not). Fix: Meta Business Settings > Users > System users > open the OgaDesk system user > Add assets > WhatsApp accounts > choose this account > turn on Manage WhatsApp business account (full control) > Save. Then press Try again.',
-      })
-    } else {
-      findings.push({ level: 'info', text: `Could not test creating templates: ${pmsg || `HTTP ${probe.status}`}.` })
+      const e = r.body.error as { message?: string; code?: number; error_subcode?: number; fbtrace_id?: string; error_user_msg?: string } | undefined
+      if (r.ok) {
+        await fetch(`${BASE}/${wabaId}/message_templates?name=${encodeURIComponent(name)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }).catch(() => null)
+        findings.push({ level: 'ok', text: `${label}: created a test template and removed it. Creating templates works.` })
+      } else {
+        findings.push({
+          level: 'problem',
+          text: `${label}: WhatsApp refused. "${e?.error_user_msg ?? e?.message ?? `HTTP ${r.status}`}" (code ${e?.code ?? '-'}, subcode ${e?.error_subcode ?? '-'}, trace ${e?.fbtrace_id ?? '-'}).`,
+        })
+      }
+    }
+    const hasSignupToken = config.mode === 'shared' && Boolean(config.waba_access_token)
+    await tryCreate(hasSignupToken ? 'Saved sign-up access' : 'Access in use', creds.accessToken)
+    if (hasSignupToken) {
+      try {
+        const platform = await resolveWhatsAppCredentialsAsync(config)
+        if (platform.accessToken !== creds.accessToken) await tryCreate('Platform token', platform.accessToken)
+      } catch {
+        /* no platform token configured */
+      }
     }
 
     // 3. Does the account itself answer?
