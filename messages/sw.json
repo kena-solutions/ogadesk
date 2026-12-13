@@ -401,7 +401,16 @@
       "copied": "Imenakiliwa.",
       "usage": "Matumizi katika API",
       "manageChat": "Simamia gumzo la moja kwa moja",
-      "manageForm": "Simamia fomu"
+      "manageForm": "Simamia fomu",
+      "remove": "Ondoa"
+    },
+    "removeChat": {
+      "title": "Futa {name}?",
+      "body": "Hii inaiondoa na majibu yake milele. Mazungumzo na ujumbe wako vinabaki.",
+      "cancel": "Ghairi",
+      "confirm": "Futa",
+      "done": "Imefutwa.",
+      "failed": "Imeshindwa kufuta. Jaribu tena."
     },
     "webChatCard": {
       "title": "Gumzo la tovuti",

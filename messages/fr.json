@@ -6086,7 +6086,16 @@
       "copied": "Copié.",
       "usage": "Utilisation dans l'API",
       "manageChat": "Gérer le chat en direct",
-      "manageForm": "Gérer le formulaire"
+      "manageForm": "Gérer le formulaire",
+      "remove": "Supprimer"
+    },
+    "removeChat": {
+      "title": "Supprimer {name} ?",
+      "body": "Cela le supprime définitivement, avec ses réponses. Vos conversations et messages sont conservés.",
+      "cancel": "Annuler",
+      "confirm": "Supprimer",
+      "done": "Supprimé.",
+      "failed": "Suppression impossible. Réessayez."
     },
     "webChatCard": {
       "title": "Chat du site",

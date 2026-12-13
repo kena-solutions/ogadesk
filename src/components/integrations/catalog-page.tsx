@@ -7,10 +7,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { Copy, Loader2, MoreVertical, PlusCircle, Settings2 } from 'lucide-react'
+import { Copy, Loader2, MoreVertical, PlusCircle, Settings2, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { ConnectWhatsAppDialog } from '@/components/settings/whatsapp-embedded-signup'
+import { DisconnectWhatsAppDialog, type DisconnectTarget } from '@/components/settings/disconnect-whatsapp-dialog'
+import { invalidateWhatsAppConnections } from '@/hooks/use-whatsapp-connections'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { api, type Integration } from '@/components/settings/integrations-panel'
@@ -101,7 +103,7 @@ function CatalogCard({ item, state }: { item: CatalogItem; state: ItemState }) {
   )
 }
 
-function ChannelAccountCard({ item, title, subtitle, id, manageHref, manageLabel }: { item: CatalogItem; title: string; subtitle: string; id?: string; manageHref: string; manageLabel?: string }) {
+function ChannelAccountCard({ item, title, subtitle, id, manageHref, manageLabel, onRemove }: { item: CatalogItem; title: string; subtitle: string; id?: string; manageHref: string; manageLabel?: string; onRemove?: () => void }) {
   const t = useTranslations('Integrations')
   return (
     <div className="bg-card hover:border-primary/40 relative flex flex-col items-center gap-2 rounded-2xl border p-5 pt-8 text-center shadow-xs transition">
@@ -123,6 +125,12 @@ function ChannelAccountCard({ item, title, subtitle, id, manageHref, manageLabel
             >
               <Copy className="size-4" />
               {t('channelMenu.copyId')}
+            </DropdownMenuItem>
+          ) : null}
+          {onRemove ? (
+            <DropdownMenuItem onClick={onRemove} className="text-destructive focus:text-destructive">
+              <Trash2 className="size-4" />
+              {t('channelMenu.remove')}
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuContent>
@@ -205,6 +213,28 @@ export function CatalogPage() {
   const [loading, setLoading] = useState(() => !lastData)
   const [picker, setPicker] = useState(false)
   const [connectWhatsApp, setConnectWhatsApp] = useState(false)
+  const { canEditSettings } = useAuth()
+  const [removingNumber, setRemovingNumber] = useState<DisconnectTarget | null>(null)
+  const [deletingChat, setDeletingChat] = useState<{ id: string; name: string } | null>(null)
+  const [deleteBusy, setDeleteBusy] = useState(false)
+
+  async function deleteChat() {
+    if (!deletingChat) return
+    setDeleteBusy(true)
+    try {
+      // The API archives first; a second call with ?permanent=1 removes it for good.
+      const first = await fetch(`/api/forms/${deletingChat.id}`, { method: 'DELETE' })
+      const second = first.ok ? await fetch(`/api/forms/${deletingChat.id}?permanent=1`, { method: 'DELETE' }) : first
+      if (!second.ok) throw new Error('failed')
+      toast.success(t('removeChat.done'))
+      setDeletingChat(null)
+      await load()
+    } catch {
+      toast.error(t('removeChat.failed'))
+    } finally {
+      setDeleteBusy(false)
+    }
+  }
   const [summary, setSummary] = useState<Summary>(() => lastData?.summary ?? EMPTY_SUMMARY)
   const [live, setLive] = useState<Record<string, boolean>>(() => lastData?.live ?? {})
 
@@ -293,6 +323,7 @@ export function CatalogPage() {
               title={w.label || w.verified_name || 'WhatsApp'}
               subtitle={`WhatsApp${w.display_phone_number ? ` · ${w.display_phone_number}` : ''}`}
               manageHref="/settings?tab=whatsapp"
+              onRemove={canEditSettings ? () => setRemovingNumber({ id: w.id, name: w.label || w.verified_name || w.display_phone_number || 'WhatsApp', phone: w.display_phone_number }) : undefined}
             />
           ))}
           {live.web_chat === false ? null : summary.liveChats.length === 0 ? (
@@ -307,6 +338,7 @@ export function CatalogPage() {
                 subtitle={t(c.mode === 'whatsapp' ? 'webChatCard.whatsappSubtitle' : 'webChatCard.liveSubtitle', { status: t(`webChatCard.${c.status === 'active' ? 'active' : c.status === 'paused' ? 'paused' : 'draft'}`) })}
                 manageHref={`/forms/${c.id}`}
                 manageLabel={t(c.mode === 'whatsapp' ? 'channelMenu.manageForm' : 'channelMenu.manageChat')}
+                onRemove={canEditSettings ? () => setDeletingChat({ id: c.id, name: c.name }) : undefined}
               />
             ))
           )}
@@ -362,6 +394,34 @@ export function CatalogPage() {
               )
             })}
           </ul>
+        </DialogContent>
+      </Dialog>
+
+      <DisconnectWhatsAppDialog
+        target={removingNumber}
+        onClose={() => setRemovingNumber(null)}
+        onRemoved={() => {
+          setRemovingNumber(null)
+          invalidateWhatsAppConnections()
+          void load()
+        }}
+      />
+
+      <Dialog open={deletingChat !== null} onOpenChange={(o) => !o && !deleteBusy && setDeletingChat(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t('removeChat.title', { name: deletingChat?.name ?? '' })}</DialogTitle>
+            <DialogDescription>{t('removeChat.body')}</DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" disabled={deleteBusy} onClick={() => setDeletingChat(null)}>
+              {t('removeChat.cancel')}
+            </Button>
+            <Button variant="destructive" disabled={deleteBusy} onClick={() => void deleteChat()}>
+              {deleteBusy ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
+              {t('removeChat.confirm')}
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
 

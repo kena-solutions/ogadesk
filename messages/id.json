@@ -401,7 +401,16 @@
       "copied": "Disalin.",
       "usage": "Penggunaan di API",
       "manageChat": "Kelola live chat",
-      "manageForm": "Kelola formulir"
+      "manageForm": "Kelola formulir",
+      "remove": "Hapus"
+    },
+    "removeChat": {
+      "title": "Hapus {name}?",
+      "body": "Ini menghapusnya beserta isian formulirnya secara permanen. Percakapan dan pesan Anda tetap ada.",
+      "cancel": "Batal",
+      "confirm": "Hapus",
+      "done": "Dihapus.",
+      "failed": "Tidak dapat menghapus. Coba lagi."
     },
     "webChatCard": {
       "title": "Chat situs web",

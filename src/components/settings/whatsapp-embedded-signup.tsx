@@ -352,25 +352,30 @@ function ConnectWhatsAppSteps({
             <DialogTitle>Connect WhatsApp</DialogTitle>
             <DialogDescription>How would you like to connect?</DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <OptionCard
-              icon={<Zap className="size-4" />}
-              title="Connect a number"
-              description={
-                platformReady
-                  ? 'Quick and guided, no Meta developer account needed. We connect it through our platform.'
-                  : 'Not available on this deployment yet.'
-              }
-              disabled={!platformReady}
-              onClick={() => setStep('number')}
-            />
-            <OptionCard
-              icon={<Wrench className="size-4" />}
-              title="Manual setup"
-              description="Use your own Meta app and API credentials."
-              onClick={() => setStep('manual')}
-            />
-          </div>
+          {clientConfig === null ? (
+            <div className="text-muted-foreground flex items-center gap-2 py-6 text-sm">
+              <Loader2 className="size-4 animate-spin" />
+              Loading...
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3 sm:flex-row">
+              {/* Guided connect only when this platform has it set up; otherwise just the manual route, no dead card. */}
+              {platformReady && (
+                <OptionCard
+                  icon={<Zap className="size-4" />}
+                  title="Connect a number"
+                  description="Quick and guided, no Meta developer account needed. We connect it through our platform."
+                  onClick={() => setStep('number')}
+                />
+              )}
+              <OptionCard
+                icon={<Wrench className="size-4" />}
+                title="Manual setup"
+                description="Use your own Meta app and API credentials."
+                onClick={() => setStep('manual')}
+              />
+            </div>
+          )}
         </>
       )}
 
@@ -382,18 +387,16 @@ function ConnectWhatsAppSteps({
             <DialogDescription>Choose the kind of number you want to connect.</DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <OptionCard
-              icon={<Smartphone className="size-4" />}
-              title="Connect an existing number"
-              description={
-                clientConfig?.coexistenceConfigId
-                  ? 'Already use the WhatsApp Business app? Link that number, the app keeps working and your chat history is imported.'
-                  : 'Not available on this deployment yet.'
-              }
-              disabled={!sdkReady || connecting !== null || !clientConfig?.coexistenceConfigId}
-              busy={connecting === 'coexistence'}
-              onClick={() => launch('coexistence')}
-            />
+            {clientConfig?.coexistenceConfigId && (
+              <OptionCard
+                icon={<Smartphone className="size-4" />}
+                title="Connect an existing number"
+                description="Already use the WhatsApp Business app? Link that number, the app keeps working and your chat history is imported."
+                disabled={!sdkReady || connecting !== null}
+                busy={connecting === 'coexistence'}
+                onClick={() => launch('coexistence')}
+              />
+            )}
             <OptionCard
               icon={<PlusCircle className="size-4" />}
               title="Connect a new number"

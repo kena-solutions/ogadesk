@@ -6086,7 +6086,16 @@
       "copied": "Copiado.",
       "usage": "Uso en la API",
       "manageChat": "Gestionar chat en vivo",
-      "manageForm": "Gestionar formulario"
+      "manageForm": "Gestionar formulario",
+      "remove": "Eliminar"
+    },
+    "removeChat": {
+      "title": "¿Eliminar {name}?",
+      "body": "Se elimina para siempre junto con sus respuestas. Tus conversaciones y mensajes se conservan.",
+      "cancel": "Cancelar",
+      "confirm": "Eliminar",
+      "done": "Eliminado.",
+      "failed": "No se pudo eliminar. Inténtalo de nuevo."
     },
     "webChatCard": {
       "title": "Chat web",

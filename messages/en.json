@@ -6086,7 +6086,16 @@
       "copied": "Copied.",
       "usage": "Usage in API",
       "manageChat": "Manage live chat",
-      "manageForm": "Manage form"
+      "manageForm": "Manage form",
+      "remove": "Remove"
+    },
+    "removeChat": {
+      "title": "Delete {name}?",
+      "body": "This removes it and its form entries for good. Your conversations and messages are kept.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "done": "Deleted.",
+      "failed": "Could not delete. Try again."
     },
     "webChatCard": {
       "title": "Website Chat",
