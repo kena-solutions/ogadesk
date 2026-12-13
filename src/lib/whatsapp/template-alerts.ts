@@ -6,12 +6,13 @@ import { queueTemplateStatusEmails } from '@/lib/email/queue'
 // their message templates, or when a submission fails. Best effort: never throws, because a missed alert
 // must not break the webhook, the sync or the submit that triggered it.
 
-export type TemplateAlertKind = 'approved' | 'rejected' | 'paused' | 'disabled' | 'submit_failed'
+export type TemplateAlertKind = 'approved' | 'rejected' | 'paused' | 'disabled' | 'submit_failed' | 'submitted'
 
 const NOTIFICATION_TYPE = {
   approved: 'template_approved',
   rejected: 'template_rejected',
   submit_failed: 'template_submit_failed',
+  submitted: 'template_status',
   paused: 'template_status',
   disabled: 'template_status',
 } as const
@@ -38,6 +39,8 @@ export function templateAlertText(kind: TemplateAlertKind, name: string, numberL
       return { title: `Template "${name}" was paused`, body: `WhatsApp paused it${on}, usually because customers reported it or gave it low ratings.` }
     case 'disabled':
       return { title: `Template "${name}" was disabled`, body: `WhatsApp disabled it${on}. Create a new version to keep sending.` }
+    case 'submitted':
+      return { title: `Template "${name}" was submitted`, body: `Sent to WhatsApp for review${on}. We'll tell you when it's approved.` }
     case 'submit_failed':
       return { title: `Template "${name}" couldn't be submitted`, body: `${reason || 'WhatsApp did not accept it.'} Open Templates and tap Retry.` }
   }

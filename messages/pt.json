@@ -5898,6 +5898,11 @@
       "cta": "Abrir modelos",
       "number": "Número: {number}",
       "reason": "Motivo: {reason}",
+      "submitted": {
+        "subject": "O modelo \"{template}\" foi enviado",
+        "body": "Olá {name}, seu modelo de mensagem \"{template}\" foi enviado ao WhatsApp para análise.",
+        "advice": "Avisaremos por e-mail quando for aprovado ou rejeitado."
+      },
       "approved": {
         "subject": "O modelo \"{template}\" foi aprovado",
         "body": "Olá {name}, o WhatsApp aprovou o seu modelo de mensagem \"{template}\".",

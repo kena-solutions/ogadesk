@@ -5898,6 +5898,11 @@
       "cta": "Abrir plantillas",
       "number": "Número: {number}",
       "reason": "Motivo: {reason}",
+      "submitted": {
+        "subject": "La plantilla «{template}» fue enviada",
+        "body": "Hola {name}, tu plantilla de mensaje «{template}» se envió a WhatsApp para revisión.",
+        "advice": "Te escribiremos de nuevo cuando sea aprobada o rechazada."
+      },
       "approved": {
         "subject": "La plantilla \"{template}\" fue aprobada",
         "body": "Hola {name}, WhatsApp aprobó tu plantilla de mensaje \"{template}\".",

@@ -5898,6 +5898,11 @@
       "cta": "템플릿 열기",
       "number": "번호: {number}",
       "reason": "사유: {reason}",
+      "submitted": {
+        "subject": "\"{template}\" 템플릿을 제출했습니다",
+        "body": "{name}님, 메시지 템플릿 \"{template}\"을(를) 검토를 위해 WhatsApp에 보냈습니다.",
+        "advice": "승인되거나 거부되면 다시 이메일로 알려드리겠습니다."
+      },
       "approved": {
         "subject": "\"{template}\" 템플릿이 승인되었습니다",
         "body": "{name}님, WhatsApp이 \"{template}\" 메시지 템플릿을 승인했습니다.",

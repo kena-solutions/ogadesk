@@ -11,7 +11,7 @@ import { buildMetaTemplatePayload } from '@/lib/whatsapp/template-components'
 import { ensureMediaHeaderHandle } from '@/lib/whatsapp/template-header-handle'
 import { normalizeStatus } from '@/lib/whatsapp/template-status-normalize'
 import { getT } from '@/lib/i18n/translate'
-import { alertTemplateChangeAsAdmin } from '@/lib/whatsapp/template-alerts'
+import { alertTemplateChangeAsAdmin, alertKindForStatus } from '@/lib/whatsapp/template-alerts'
 
 const t = getT('Api')
 
@@ -299,6 +299,17 @@ export async function submitTemplateForAccount(
       },
       { status: 500 },
     )
+  }
+
+  // Tell the workspace admins it went to WhatsApp (bell + email); approval or rejection follows later.
+  if (!dryRun) {
+    await alertTemplateChangeAsAdmin({
+      accountId,
+      templateId: (row as { id?: string } | null)?.id ?? '',
+      name: payload.name,
+      kind: alertKindForStatus(normalizeStatus(metaStatus)) ?? 'submitted',
+      whatsappConfigId: configId,
+    })
   }
 
   return NextResponse.json({

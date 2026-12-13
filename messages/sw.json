@@ -5560,6 +5560,11 @@
       "cta": "Fungua violezo",
       "number": "Namba: {number}",
       "reason": "Sababu: {reason}",
+      "submitted": {
+        "subject": "Kiolezo \"{template}\" kimewasilishwa",
+        "body": "Habari {name}, kiolezo chako cha ujumbe \"{template}\" kimetumwa WhatsApp kukaguliwa.",
+        "advice": "Tutakutumia barua pepe tena kitakapoidhinishwa au kukataliwa."
+      },
       "approved": {
         "subject": "Kiolezo \"{template}\" kimeidhinishwa",
         "body": "Habari {name}, WhatsApp imeidhinisha kiolezo chako cha ujumbe \"{template}\".",

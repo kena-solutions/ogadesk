@@ -11,7 +11,7 @@ describe('template_status email', () => {
   })
   it('renders every outcome in every language without leftover placeholders', async () => {
     for (const locale of ['en', 'fr', 'es', 'pt', 'ko', 'ar', 'hi', 'id', 'sw']) {
-      for (const status of ['approved', 'rejected', 'paused', 'disabled', 'submit_failed'] as const) {
+      for (const status of ['approved', 'rejected', 'paused', 'disabled', 'submit_failed', 'submitted'] as const) {
         const e = await renderEmail('template_status', locale, { name: 'Ada', template: 'welcome', status })
         expect(e.subject, `${locale}/${status}`).toContain('welcome')
         expect(e.text).not.toMatch(/\{\w+\}/)

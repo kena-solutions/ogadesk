@@ -78,7 +78,7 @@ export interface TrialVars {
   days?: number
 }
 
-export type TemplateEmailKind = 'approved' | 'rejected' | 'paused' | 'disabled' | 'submit_failed'
+export type TemplateEmailKind = 'approved' | 'rejected' | 'paused' | 'disabled' | 'submit_failed' | 'submitted'
 
 export interface TemplateStatusVars {
   name: string

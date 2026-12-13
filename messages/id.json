@@ -5560,6 +5560,11 @@
       "cta": "Buka templat",
       "number": "Nomor: {number}",
       "reason": "Alasan: {reason}",
+      "submitted": {
+        "subject": "Templat \"{template}\" telah dikirim",
+        "body": "Halo {name}, templat pesan \"{template}\" Anda sudah dikirim ke WhatsApp untuk ditinjau.",
+        "advice": "Kami akan mengirim email lagi saat disetujui atau ditolak."
+      },
       "approved": {
         "subject": "Templat \"{template}\" disetujui",
         "body": "Halo {name}, WhatsApp menyetujui templat pesan \"{template}\" Anda.",

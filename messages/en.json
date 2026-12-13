@@ -5898,6 +5898,11 @@
       "cta": "Open templates",
       "number": "Number: {number}",
       "reason": "Reason: {reason}",
+      "submitted": {
+        "subject": "Template \"{template}\" was submitted",
+        "body": "Hi {name}, your message template \"{template}\" was sent to WhatsApp for review.",
+        "advice": "We'll email you again when it is approved or rejected."
+      },
       "approved": {
         "subject": "Template \"{template}\" was approved",
         "body": "Hi {name}, WhatsApp approved your message template \"{template}\".",
