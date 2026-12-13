@@ -21,6 +21,13 @@ import {
 } from '@/components/ui/card';
 import { invalidateWhatsAppConnections } from '@/hooks/use-whatsapp-connections';
 import { RequireRole } from '@/components/auth/require-role';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { WhatsAppConfig } from './whatsapp-config';
 import {
   DisconnectWhatsAppDialog,
@@ -286,6 +293,135 @@ function OptionCard({
 type Step = 'choose' | 'number' | 'manual';
 
 /**
+ * Connect a WhatsApp number without leaving the page: one modal holds every step.
+ *
+ *   choose ─┬─ "Connect a number" ─┬─ existing number (coexistence)
+ *           │                      └─ new number
+ *           └─ "Manual setup"  ──── bring-your-own Meta app form
+ *
+ * The Facebook SDK and the signup config load only while the modal is open.
+ */
+export function ConnectWhatsAppDialog({
+  open,
+  onOpenChange,
+  onConnected,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onConnected?: () => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      {open && (
+        <ConnectWhatsAppSteps
+          close={() => onOpenChange(false)}
+          onConnected={onConnected}
+        />
+      )}
+    </Dialog>
+  );
+}
+
+function ConnectWhatsAppSteps({
+  close,
+  onConnected,
+}: {
+  close: () => void;
+  onConnected?: () => void;
+}) {
+  const { clientConfig, sdkReady, connecting, launch } = useEmbeddedSignup(() => {
+    invalidateWhatsAppConnections();
+    close();
+    onConnected?.();
+  });
+  const [step, setStep] = useState<Step>('choose');
+  const platformReady = !!clientConfig?.configured;
+
+  const back = (
+    <Button variant="ghost" size="sm" className="-ml-2 w-fit" onClick={() => setStep('choose')}>
+      <ArrowLeft className="size-4" />
+      Back
+    </Button>
+  );
+
+  return (
+    <DialogContent className={step === 'manual' ? 'max-h-[85vh] overflow-y-auto sm:max-w-2xl' : 'sm:max-w-lg'}>
+      {step === 'choose' && (
+        <>
+          <DialogHeader>
+            <DialogTitle>Connect WhatsApp</DialogTitle>
+            <DialogDescription>How would you like to connect?</DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <OptionCard
+              icon={<Zap className="size-4" />}
+              title="Connect a number"
+              description={
+                platformReady
+                  ? 'Quick and guided, no Meta developer account needed. We connect it through our platform.'
+                  : 'Not available on this deployment yet.'
+              }
+              disabled={!platformReady}
+              onClick={() => setStep('number')}
+            />
+            <OptionCard
+              icon={<Wrench className="size-4" />}
+              title="Manual setup"
+              description="Use your own Meta app and API credentials."
+              onClick={() => setStep('manual')}
+            />
+          </div>
+        </>
+      )}
+
+      {step === 'number' && (
+        <>
+          <DialogHeader>
+            {back}
+            <DialogTitle>Connect a number</DialogTitle>
+            <DialogDescription>Choose the kind of number you want to connect.</DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <OptionCard
+              icon={<Smartphone className="size-4" />}
+              title="Connect an existing number"
+              description={
+                clientConfig?.coexistenceConfigId
+                  ? 'Already use the WhatsApp Business app? Link that number, the app keeps working and your chat history is imported.'
+                  : 'Not available on this deployment yet.'
+              }
+              disabled={!sdkReady || connecting !== null || !clientConfig?.coexistenceConfigId}
+              busy={connecting === 'coexistence'}
+              onClick={() => launch('coexistence')}
+            />
+            <OptionCard
+              icon={<PlusCircle className="size-4" />}
+              title="Connect a new number"
+              description="Set up a brand-new WhatsApp Business number on the Cloud API."
+              disabled={!sdkReady || connecting !== null}
+              busy={connecting === 'standard'}
+              onClick={() => launch('standard')}
+            />
+          </div>
+        </>
+      )}
+
+      {step === 'manual' && (
+        <>
+          <DialogHeader>
+            {back}
+            <DialogTitle>Manual setup</DialogTitle>
+            <DialogDescription>Use your own Meta app and API credentials.</DialogDescription>
+          </DialogHeader>
+          <WhatsAppConfig />
+        </>
+      )}
+    </DialogContent>
+  );
+}
+
+
+/**
  * WhatsApp connection entry point.
  *
  *   choose ─┬─ "Connect a number" ─┬─ existing number (coexistence)
@@ -297,9 +433,6 @@ export function WhatsAppEmbeddedSignup({
 }: {
   onConnected?: () => void;
 }) {
-  const { clientConfig, sdkReady, connecting, launch } =
-    useEmbeddedSignup(onConnected);
-  const [step, setStep] = useState<Step>('choose');
   const [connections, setConnections] = useState<Connection[] | null>(null);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<DisconnectTarget | null>(null);
@@ -334,21 +467,6 @@ export function WhatsAppEmbeddedSignup({
   }, []);
 
   const hasConnections = (connections?.length ?? 0) > 0;
-  const showChooser = connections !== null && (!hasConnections || adding);
-  const platformReady = !!clientConfig?.configured;
-
-  const back = (
-    <Button
-      variant="ghost"
-      size="sm"
-      className="-ml-2 w-fit"
-      onClick={() => setStep('choose')}
-    >
-      <ArrowLeft className="size-4" />
-      Back
-    </Button>
-  );
-
   return (
     <div className="flex flex-col gap-6">
       {hasConnections && (
@@ -422,115 +540,68 @@ export function WhatsAppEmbeddedSignup({
                 </li>
               ))}
             </ul>
-            {diag && (
-              <div className="mt-3 space-y-1 rounded-lg border border-border bg-muted/40 p-3 text-xs">
-                {diag.findings.map((f, i) => (
-                  <p key={i} className={f.level === 'problem' ? 'text-destructive' : f.level === 'ok' ? 'text-foreground' : 'text-muted-foreground'}>
-                    {f.level === 'ok' ? '\u2713 ' : f.level === 'problem' ? '\u2717 ' : ''}
-                    {f.text}
-                  </p>
-                ))}
-              </div>
-            )}
-            {!adding && (
+            <RequireRole min="admin">
               <Button
                 variant="outline"
                 className="w-fit"
-                onClick={() => {
-                  setAdding(true);
-                  setStep('choose');
-                }}
+                onClick={() => setAdding(true)}
               >
                 <PlusCircle className="size-4" />
                 Add another number
               </Button>
-            )}
+            </RequireRole>
           </CardContent>
         </Card>
       )}
 
-      {showChooser && step === 'choose' && (
+      {connections !== null && !hasConnections && (
         <Card>
           <CardHeader>
             <CardTitle>Connect WhatsApp</CardTitle>
-            <CardDescription>
-              How would you like to connect?
-            </CardDescription>
+            <CardDescription>No number connected yet.</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-3 sm:flex-row">
-            <OptionCard
-              icon={<Zap className="size-4" />}
-              title="Connect a number"
-              description={
-                platformReady
-                  ? 'Quick and guided, no Meta developer account needed. We connect it through our platform.'
-                  : 'Not available on this deployment yet.'
-              }
-              disabled={!platformReady}
-              onClick={() => setStep('number')}
-            />
-            <OptionCard
-              icon={<Wrench className="size-4" />}
-              title="Manual setup"
-              description="Use your own Meta app and API credentials."
-              onClick={() => setStep('manual')}
-            />
+          <CardContent>
+            <RequireRole min="admin">
+              <Button onClick={() => setAdding(true)}>
+                <PlusCircle className="size-4" />
+                Connect WhatsApp
+              </Button>
+            </RequireRole>
           </CardContent>
         </Card>
       )}
 
-      {showChooser && step === 'number' && (
-        <Card>
-          <CardHeader>
-            {back}
-            <CardTitle>Connect a number</CardTitle>
-            <CardDescription>
-              Choose the kind of number you want to connect.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-3 sm:flex-row">
-            <OptionCard
-              icon={<Smartphone className="size-4" />}
-              title="Connect an existing number"
-              description={
-                clientConfig?.coexistenceConfigId
-                  ? 'Already use the WhatsApp Business app? Link that number, the app keeps working and your chat history is imported.'
-                  : 'Not available on this deployment yet.'
-              }
-              disabled={
-                !sdkReady ||
-                connecting !== null ||
-                !clientConfig?.coexistenceConfigId
-              }
-              busy={connecting === 'coexistence'}
-              onClick={() => launch('coexistence')}
-            />
-            <OptionCard
-              icon={<PlusCircle className="size-4" />}
-              title="Connect a new number"
-              description="Set up a brand-new WhatsApp Business number on the Cloud API."
-              disabled={!sdkReady || connecting !== null}
-              busy={connecting === 'standard'}
-              onClick={() => launch('standard')}
-            />
-          </CardContent>
-        </Card>
-      )}
+      <ConnectWhatsAppDialog
+        open={adding}
+        onOpenChange={setAdding}
+        onConnected={() => {
+          loadConnections();
+          onConnected?.();
+        }}
+      />
 
-      {showChooser && step === 'manual' && (
-        <div className="flex flex-col gap-3">
-          {back}
-          <WhatsAppConfig />
-        </div>
-      )}
+      <Dialog open={diag !== null} onOpenChange={(o) => !o && setDiag(null)}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Permission check</DialogTitle>
+            <DialogDescription>What OgaDesk can do on this number&apos;s WhatsApp account.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1.5 text-sm">
+            {diag?.findings.map((f, i) => (
+              <p key={i} className={f.level === 'problem' ? 'text-destructive' : f.level === 'ok' ? 'text-foreground' : 'text-muted-foreground'}>
+                {f.level === 'ok' ? '\u2713 ' : f.level === 'problem' ? '\u2717 ' : ''}
+                {f.text}
+              </p>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <DisconnectWhatsAppDialog
         target={removing}
         onClose={() => setRemoving(null)}
         onRemoved={() => {
           setRemoving(null);
-          setAdding(false);
-          setStep('choose');
           invalidateWhatsAppConnections();
           loadConnections();
         }}

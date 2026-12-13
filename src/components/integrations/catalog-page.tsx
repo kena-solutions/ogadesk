@@ -10,6 +10,7 @@ import { toast } from 'sonner'
 import { Copy, Loader2, MoreVertical, PlusCircle, Settings2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import { ConnectWhatsAppDialog } from '@/components/settings/whatsapp-embedded-signup'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { api, type Integration } from '@/components/settings/integrations-panel'
@@ -203,6 +204,7 @@ export function CatalogPage() {
   const [whatsapp, setWhatsapp] = useState<WhatsAppConnection[]>(() => lastData?.whatsapp ?? [])
   const [loading, setLoading] = useState(() => !lastData)
   const [picker, setPicker] = useState(false)
+  const [connectWhatsApp, setConnectWhatsApp] = useState(false)
   const [summary, setSummary] = useState<Summary>(() => lastData?.summary ?? EMPTY_SUMMARY)
   const [live, setLive] = useState<Record<string, boolean>>(() => lastData?.live ?? {})
 
@@ -340,6 +342,17 @@ export function CatalogPage() {
                 <li key={item.id}>
                   {soon ? (
                     <div className="flex items-center gap-3 rounded-lg p-3 opacity-60">{row}</div>
+                  ) : item.id === 'whatsapp' ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPicker(false)
+                        setConnectWhatsApp(true)
+                      }}
+                      className="hover:bg-muted flex w-full items-center gap-3 rounded-lg p-3 text-left"
+                    >
+                      {row}
+                    </button>
                   ) : (
                     <Link href={item.id === 'web_chat' ? '/forms?new=1&kind=support' : (item.href ?? `/integrations/${item.id}`)} className="hover:bg-muted flex items-center gap-3 rounded-lg p-3">
                       {row}
@@ -351,6 +364,8 @@ export function CatalogPage() {
           </ul>
         </DialogContent>
       </Dialog>
+
+      <ConnectWhatsAppDialog open={connectWhatsApp} onOpenChange={setConnectWhatsApp} onConnected={() => void load()} />
     </section>
   )
 }

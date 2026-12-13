@@ -11,6 +11,7 @@ import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { ConnectWhatsAppDialog } from '@/components/settings/whatsapp-embedded-signup'
 import { ONBOARDED_EVENT } from './onboarding-dialog'
 
 interface TemplateState {
@@ -58,6 +59,7 @@ export function DeveloperChecklist() {
   const [state, setState] = useState<DevState | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [numberId, setNumberId] = useState<string | null>(null)
+  const [connectOpen, setConnectOpen] = useState(false)
   const [newKey, setNewKey] = useState<string | null>(null)
   const [to, setTo] = useState('')
   const [verificationId, setVerificationId] = useState<string | null>(null)
@@ -154,9 +156,9 @@ export function DeveloperChecklist() {
             t('connect.title'),
             t('connect.description'),
             !state.whatsappConnected && (
-              <Link href="/settings?tab=whatsapp" className={buttonVariants({ size: 'sm' })}>
+              <Button size="sm" onClick={() => setConnectOpen(true)}>
                 {t('connect.action')}
-              </Link>
+              </Button>
             ),
           )}
 
@@ -372,6 +374,7 @@ export function DeveloperChecklist() {
           )}
         </ol>
       </CardContent>
+      <ConnectWhatsAppDialog open={connectOpen} onOpenChange={setConnectOpen} onConnected={() => void load()} />
     </Card>
   )
 }

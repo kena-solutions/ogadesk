@@ -103,7 +103,7 @@ function SettingsPageInner() {
     timezone: <TimezonePanel />,
     whatsapp: (
       <>
-        <WhatsAppEmbeddedSignup onConnected={() => window.location.reload()} />
+        <WhatsAppEmbeddedSignup />
         <ReachabilityCard />
       </>
     ),

@@ -88,16 +88,25 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       components: [],
     })
     const pc = probe.body.error?.code
-    if (probe.ok || pc === 100) {
+    const pmsg = probe.body.error?.message ?? ''
+    // Code 100 also means "this object does not exist / cannot be loaded": the token cannot see the account at all.
+    const cannotSee = /does not exist|cannot be loaded|missing permissions|unsupported (get|post) request/i.test(pmsg)
+    if (probe.ok || (pc === 100 && !cannotSee)) {
       findings.push({ level: 'ok', text: 'Allowed to create templates on this account.' })
-    } else if (pc === 10 || pc === 200 || /permission/i.test(probe.body.error?.message ?? '')) {
+    } else if (cannotSee) {
+      findings.push({
+        level: 'problem',
+        text:
+          'Cannot create templates: this token cannot see this WhatsApp account at all. In Meta Business Settings > Users > System users > open the OgaDesk system user > Add assets > WhatsApp accounts > choose this account > turn on Manage > Save. If the account is not in the list, connect the number again with "Connect a number".',
+      })
+    } else if (pc === 10 || pc === 200 || /permission/i.test(pmsg)) {
       findings.push({
         level: 'problem',
         text:
           'NOT allowed to create templates on this account (read works, write does not). Fix: Meta Business Settings > Users > System users > open the OgaDesk system user > Add assets > WhatsApp accounts > choose this account > turn on Manage WhatsApp business account (full control) > Save. Then press Try again.',
       })
     } else {
-      findings.push({ level: 'info', text: `Could not test creating templates: ${probe.body.error?.message ?? `HTTP ${probe.status}`}.` })
+      findings.push({ level: 'info', text: `Could not test creating templates: ${pmsg || `HTTP ${probe.status}`}.` })
     }
 
     // 3. Does the account itself answer?
