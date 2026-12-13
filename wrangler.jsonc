@@ -13,6 +13,11 @@
 	// (the deploy failed with error 10021 at 61.6 MiB). The maps only make Cloudflare-side stack traces
 	// prettier; browser crash reports use Sentry's own upload (next.config.ts). Turn back on after the bundle shrinks.
 	"upload_source_maps": false,
+	// Cloudflare Workers Logs: request and console logs, searchable in the dashboard under Observability.
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1
+	},
 	"routes": [
 		{
 			"pattern": "ogadesk.com",
