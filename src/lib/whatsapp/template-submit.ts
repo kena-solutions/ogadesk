@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { resolveWhatsAppConfig, resolveWabaCredentialsAsync, AmbiguousConnectionError, NoConnectionError } from '@/lib/whatsapp/resolve-config'
-import { submitMessageTemplate } from '@/lib/whatsapp/meta-api'
+import { submitMessageTemplate, MetaApiError } from '@/lib/whatsapp/meta-api'
 import {
   normalizeAuthPayload,
   validateTemplatePayload,
@@ -239,7 +239,7 @@ export async function submitTemplateForAccount(
     } catch (e) {
       // Keep WhatsApp's own wording after ours, so the real cause is visible when the hint is not the whole story.
       const message = isMetaPermissionError(e)
-        ? `${t('templates.metaPermissionDenied')} (${e instanceof Error ? e.message : ''})`
+        ? `${t('templates.metaPermissionDenied')} (${e instanceof Error ? e.message : ''}${e instanceof MetaApiError ? ` · code ${e.code ?? '-'}/${e.subcode ?? '-'} · ${e.details ?? 'no details'} · trace ${e.fbtraceId ?? '-'}` : ''})`
         : e instanceof Error ? e.message : t('templates.metaSubmitFailed')
       // Persist the failure so the user can retry; row stays DRAFT
       // until they fix and re-submit.
