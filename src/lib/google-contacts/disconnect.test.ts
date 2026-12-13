@@ -32,8 +32,9 @@ const deleted = (calls: Call[], table: string) => calls.filter((c) => c.table ==
 
 describe('previewDisconnect', () => {
   it('counts what could be deleted on each side', async () => {
-    const { db } = fakeDb((table) => ({ count: table === 'contacts' ? 683 : 941 }))
-    expect(await previewDisconnect(db, integ)).toEqual({ fromGoogle: 683, sentToGoogle: 941 })
+    // This account's links point at two contacts, both created by the sync; 941 contacts were sent to Google.
+    const { db } = fakeDb((table) => (table === 'contacts' ? { data: [{ id: 'c1' }, { id: 'c2' }] } : { data: [{ contact_id: 'c1' }, { contact_id: 'c2' }], count: 941 }))
+    expect(await previewDisconnect(db, integ)).toEqual({ fromGoogle: 2, sentToGoogle: 941 })
   })
 })
 
@@ -63,8 +64,7 @@ describe('disconnectGoogleContacts', () => {
   })
 
   it('deletes the contacts created from Google when asked, in chunks, and nothing else', async () => {
-    let round = 0
-    const { db, calls } = fakeDb((table, op) => (table === 'contacts' && op === 'select' ? { data: round++ === 0 ? [{ id: 'c1' }, { id: 'c2' }] : [] } : { data: [] }))
+    const { db, calls } = fakeDb((table, op) => (table === 'contacts' && op === 'select' ? { data: [{ id: 'c1' }, { id: 'c2' }] } : table === 'google_contact_links' ? { data: [{ contact_id: 'c1' }, { contact_id: 'c2' }] } : { data: [] }))
     const r = await disconnectGoogleContacts(db, integ, { deleteOgadeskContacts: true, deleteGoogleContacts: false }, { fetch: vi.fn() as unknown as typeof fetch })
     expect(r).toEqual({ ok: true, deletedHere: 2, deletedInGoogle: 0 })
     expect(deleted(calls, 'contacts')).toHaveLength(1)

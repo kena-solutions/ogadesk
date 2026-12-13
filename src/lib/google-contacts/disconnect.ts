@@ -1,6 +1,7 @@
 // Disconnecting Google Contacts, with two optional clean-ups the admin ticks in a confirmation dialog (both off by default):
-//   deleteOgadeskContacts  delete the OgaDesk contacts that were CREATED from Google contacts (a contact that already
-//                          existed here and merely matched a Google one is never deleted)
+//   deleteOgadeskContacts  delete the OgaDesk contacts that were CREATED from THIS Google account's contacts (a contact that
+//                          already existed here and merely matched a Google one, or came from another connected
+//                          Google account, is never deleted)
 //   deleteGoogleContacts   delete the Google contacts that OgaDesk created from its own contacts, and the "OgaDesk" label
 //                          (a contact that already lived in the person's Google account is never deleted)
 // Nothing is removed until Google has accepted its part; if that fails the connection is put back as it was.
@@ -23,12 +24,29 @@ export interface DisconnectPreview {
   sentToGoogle: number
 }
 
+/** The contacts this Google account brought in: linked through it, and created by the sync (not merely matched). */
+async function createdFromThisAccount(db: SupabaseClient, integ: IntegrationRow): Promise<string[]> {
+  const linked: string[] = []
+  for (let offset = 0; ; offset += 1000) {
+    const { data } = await db.from('google_contact_links').select('contact_id').eq('integration_id', integ.id).eq('origin', 'google').order('id', { ascending: true }).range(offset, offset + 999)
+    const rows = (data ?? []) as { contact_id: string | null }[]
+    linked.push(...rows.map((r) => r.contact_id).filter((id): id is string => !!id))
+    if (rows.length < 1000) break
+  }
+  const created: string[] = []
+  for (let i = 0; i < linked.length; i += 150) {
+    const { data } = await db.from('contacts').select('id').eq('account_id', integ.account_id).eq('lead_source', GOOGLE_LEAD_SOURCE).in('id', linked.slice(i, i + 150))
+    created.push(...((data ?? []) as { id: string }[]).map((r) => r.id))
+  }
+  return created
+}
+
 export async function previewDisconnect(db: SupabaseClient, integ: IntegrationRow): Promise<DisconnectPreview> {
-  const [a, b] = await Promise.all([
-    db.from('contacts').select('id', { count: 'exact', head: true }).eq('account_id', integ.account_id).eq('lead_source', GOOGLE_LEAD_SOURCE),
+  const [created, b] = await Promise.all([
+    createdFromThisAccount(db, integ),
     db.from('google_contact_links').select('id', { count: 'exact', head: true }).eq('integration_id', integ.id).eq('origin', 'ogadesk'),
   ])
-  return { fromGoogle: a.count ?? 0, sentToGoogle: b.count ?? 0 }
+  return { fromGoogle: created.length, sentToGoogle: b.count ?? 0 }
 }
 
 export type DisconnectResult = { ok: true; deletedHere: number; deletedInGoogle: number } | { ok: false; error: string }
@@ -78,11 +96,10 @@ export async function disconnectGoogleContacts(
     }
 
     if (opts.deleteOgadeskContacts) {
-      for (let guard = 0; guard < 500; guard++) {
-        const { data } = await db.from('contacts').select('id').eq('account_id', integ.account_id).eq('lead_source', GOOGLE_LEAD_SOURCE).limit(DELETE_CHUNK)
-        const ids = ((data ?? []) as { id: string }[]).map((r) => r.id)
-        if (ids.length === 0) break
-        const { error } = await db.from('contacts').delete().eq('account_id', integ.account_id).in('id', ids)
+      const all = await createdFromThisAccount(db, integ)
+      for (let i = 0; i < all.length; i += DELETE_CHUNK) {
+        const ids = all.slice(i, i + DELETE_CHUNK)
+        const { error } = await db.from('contacts').delete().eq('account_id', integ.account_id).eq('lead_source', GOOGLE_LEAD_SOURCE).in('id', ids)
         if (error) throw new Error(error.message)
         deletedHere += ids.length
       }

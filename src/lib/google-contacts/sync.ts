@@ -38,6 +38,7 @@ export interface ContactsConfig {
   push_cursor?: { at: string; id: string } | null
   tag_cursor?: string | null
   tag_backfilled?: boolean
+  email_tag_backfilled?: boolean
   // what the page shows
   last_synced_at?: string
   /** Contacts linked to a Google contact (in Google). */
@@ -56,6 +57,8 @@ export interface ContactsConfig {
 export const BATCH = 100
 /** Every contact that comes in from Google gets this tag (created on first use). */
 export const GOOGLE_TAG = 'google-contact'
+/** Contacts from a given Google account also carry this tag, so they are easy to tell apart when several are connected. */
+export const emailTagName = (email: string) => `google:${email.trim().toLowerCase()}`
 /** A cron run stops starting new units after this long (the Worker may be cut off at about 30 s). */
 export const CRON_BUDGET_MS = 12_000
 /** "Sync now" can take longer: an admin is waiting on a normal request. */
@@ -166,28 +169,36 @@ export async function planPull(people: GPerson[], links: Map<string, LinkRow>, c
 }
 
 interface Tagger {
-  /** True when every contact now carries the tag. */
-  tag(contactIds: string[]): Promise<boolean>
+  /** True when every contact now carries the tags (by default "google-contact" and the account's own email tag). */
+  tag(contactIds: string[], names?: string[]): Promise<boolean>
 }
 
 /** The "google-contact" tag: looked up (or created) once, then added to many contacts in one write. Best effort. */
-function makeTagger(db: SupabaseClient, accountId: string, auditUser: () => Promise<string>): Tagger {
-  let tagId: string | null | undefined
+function makeTagger(db: SupabaseClient, accountId: string, auditUser: () => Promise<string>, email?: string): Tagger {
+  const defaults = [GOOGLE_TAG, ...(email ? [emailTagName(email)] : [])]
+  const ids = new Map<string, string | null>()
   return {
-    async tag(contactIds) {
+    async tag(contactIds, names = defaults) {
       if (contactIds.length === 0) return true
       let ok = true
       try {
-        if (tagId === undefined) {
-          const r = await resolveImportTagIds(db, { accountId, userId: await auditUser(), tagNames: [GOOGLE_TAG], canCreateTags: true })
-          tagId = r.tagIdByKey.get(GOOGLE_TAG) ?? null
+        const missing = names.filter((n) => !ids.has(n.toLowerCase()))
+        if (missing.length) {
+          const r = await resolveImportTagIds(db, { accountId, userId: await auditUser(), tagNames: missing, canCreateTags: true })
+          for (const n of missing) ids.set(n.toLowerCase(), r.tagIdByKey.get(n.trim().toLowerCase()) ?? null)
         }
-        if (!tagId) return false
-        for (const part of chunks(contactIds, 500)) {
-          const { error } = await db.from('contact_tags').upsert(part.map((contact_id) => ({ contact_id, tag_id: tagId })), { onConflict: 'contact_id,tag_id', ignoreDuplicates: true })
-          if (error) {
-            console.error('[google-contacts] tagging failed:', error.message)
+        for (const name of names) {
+          const tagId = ids.get(name.toLowerCase())
+          if (!tagId) {
             ok = false
+            continue
+          }
+          for (const part of chunks(contactIds, 500)) {
+            const { error } = await db.from('contact_tags').upsert(part.map((contact_id) => ({ contact_id, tag_id: tagId })), { onConflict: 'contact_id,tag_id', ignoreDuplicates: true })
+            if (error) {
+              console.error('[google-contacts] tagging failed:', error.message)
+              ok = false
+            }
           }
         }
       } catch (e) {
@@ -309,6 +320,22 @@ async function backfillTag(db: SupabaseClient, integ: IntegrationRow, cfg: Conta
   }
   // Only mark it done when every contact got the tag; otherwise the next run tries again.
   if (all) cfg.tag_backfilled = true
+}
+
+/** Contacts already linked to this Google account get its email tag once (the "google-contact" tag is not repeated). */
+async function backfillEmailTag(db: SupabaseClient, integ: IntegrationRow, cfg: ContactsConfig, tagger: Tagger): Promise<void> {
+  if (!cfg.email) {
+    cfg.email_tag_backfilled = true
+    return
+  }
+  let all = true
+  for (let offset = 0; ; offset += 1000) {
+    const { data } = await db.from('google_contact_links').select('contact_id').eq('integration_id', integ.id).eq('origin', 'google').order('id', { ascending: true }).range(offset, offset + 999)
+    const rows = (data ?? []) as { contact_id: string | null }[]
+    all = (await tagger.tag(rows.map((r) => r.contact_id).filter((id): id is string => !!id), [emailTagName(cfg.email)])) && all
+    if (rows.length < 1000) break
+  }
+  if (all) cfg.email_tag_backfilled = true
 }
 
 // ------------------------------------------------------------------ push
@@ -450,7 +477,7 @@ export async function syncIntegration(db: SupabaseClient, integ: IntegrationRow,
 
   let audit: Promise<string> | null = null
   const auditUser = () => (audit ??= resolveAuditUserId(db, integ.account_id))
-  const tagger = makeTagger(db, integ.account_id, auditUser)
+  const tagger = makeTagger(db, integ.account_id, auditUser, cfg.email)
 
   const save = async (extra: Record<string, unknown> = {}) => {
     const next: ContactsConfig = { ...cfg, ...(await progress(db, integ, cfg)), last_synced_at: new Date(clock()).toISOString(), pending: total.more }
@@ -468,6 +495,7 @@ export async function syncIntegration(db: SupabaseClient, integ: IntegrationRow,
     const token = await calendarAccessToken(db, integ.id, refresh, f, clock())
     if (cfg.push !== false && !cfg.group) cfg.group = await ensureGroup(token, f)
     if (cfg.pull !== false && !cfg.tag_backfilled) await backfillTag(db, integ, cfg, tagger)
+    if (cfg.pull !== false && !cfg.email_tag_backfilled) await backfillEmailTag(db, integ, cfg, tagger)
 
     let more = false
     do {

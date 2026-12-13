@@ -1,11 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { hashMapped } from './people-api'
-import { mappedFromContact, planPull, planPush, pullDecision, syncIntegration, type IntegrationRow, type LinkRow } from './sync'
+import { findOrCreateContact } from '@/lib/api/v1/contacts'
+import { emailTagName, mappedFromContact, planPull, planPush, pullDecision, syncIntegration, type IntegrationRow, type LinkRow } from './sync'
 
 vi.mock('@/lib/ai/tools/executors/google-calendar', () => ({ calendarAccessToken: vi.fn().mockResolvedValue('tok') }))
 vi.mock('@/lib/api/v1/contacts', () => ({ resolveAuditUserId: vi.fn().mockResolvedValue('u1'), findOrCreateContact: vi.fn() }))
-vi.mock('@/lib/contacts/resolve-import-tags', () => ({ resolveImportTagIds: vi.fn().mockResolvedValue({ tagIdByKey: new Map([['google-contact', 'tag1']]), skippedNames: [] }) }))
+vi.mock('@/lib/contacts/resolve-import-tags', () => ({ resolveImportTagIds: vi.fn(async (_db: unknown, p: { tagNames: string[] }) => ({ tagIdByKey: new Map(p.tagNames.map((n) => [n.trim().toLowerCase(), `tag:${n.trim().toLowerCase()}`])), skippedNames: [] })) }))
 vi.mock('@/lib/whatsapp/encryption', () => ({ decrypt: () => JSON.stringify({ refresh_token: 'r' }) }))
 
 describe('pullDecision', () => {
@@ -97,7 +98,7 @@ function fakeDb(answer: (table: string, op: string) => { data?: unknown; count?:
   return { db: { from } as never, calls }
 }
 
-const integ = (config: Record<string, unknown>): IntegrationRow => ({ id: 'i1', account_id: 'a1', secrets: 'x', config: { pull: true, push: false, tag_backfilled: true, ...config } as never })
+const integ = (config: Record<string, unknown>): IntegrationRow => ({ id: 'i1', account_id: 'a1', secrets: 'x', config: { pull: true, push: false, tag_backfilled: true, email_tag_backfilled: true, ...config } as never })
 const page = (body: unknown) => vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: 200 })) as unknown as typeof fetch
 const savedConfigs = (calls: { table: string; op: string; args: unknown[] }[]) => calls.filter((c) => c.table === 'integrations' && c.op === 'update').map((c) => (c.args[0] as { config: Record<string, unknown> }).config)
 
@@ -119,6 +120,17 @@ describe('syncIntegration', () => {
     await syncIntegration(db, integ({}), { fetch: f })
     expect(savedConfigs(calls).at(-1)).toMatchObject({ sync_token: 'sync1', pull_full: false, pending: false })
   })
+  it('tags a contact that comes in from Google with google-contact and with its Google account', async () => {
+    vi.mocked(findOrCreateContact).mockResolvedValue({ id: 'c9', created: true })
+    const { db, calls } = fakeDb(() => ({ data: [] }))
+    const f = page({ connections: [{ resourceName: 'people/9', names: [{ displayName: 'Ife' }], phoneNumbers: [{ canonicalForm: '+2348022222222' }] }], nextSyncToken: 's' })
+    await syncIntegration(db, integ({ email: 'Dataslid@Gmail.com' }), { fetch: f })
+    const tagged = calls.filter((c) => c.table === 'contact_tags' && c.op === 'upsert')
+    expect(tagged.map((c) => (c.args[0] as { tag_id: string; contact_id: string }[])[0])).toEqual([
+      { contact_id: 'c9', tag_id: 'tag:google-contact' },
+      { contact_id: 'c9', tag_id: 'tag:google:dataslid@gmail.com' },
+    ])
+  })
   it('records the error and keeps the cursors when Google refuses', async () => {
     const { db, calls } = fakeDb(() => ({ data: [] }))
     const f = page({ error: { message: 'People API has not been used' } })
@@ -128,5 +140,11 @@ describe('syncIntegration', () => {
     const upd = calls.filter((c) => c.table === 'integrations').at(-1)!.args[0] as { last_error: string; config: Record<string, unknown> }
     expect(upd.last_error).toContain('People API')
     expect(upd.config.pull_page).toBe('keep')
+  })
+})
+
+describe('emailTagName', () => {
+  it('names a tag after the connected Google account, lowercased', () => {
+    expect(emailTagName(' Dataslid@Gmail.com ')).toBe('google:dataslid@gmail.com')
   })
 })
