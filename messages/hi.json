@@ -845,7 +845,7 @@
       "synced": "संपर्क सिंक हो गए।",
       "disconnected": "Google संपर्क डिस्कनेक्ट हो गए।",
       "statusReconnect": "Google एक्सेस खत्म हो गया। सिंक जारी रखने के लिए फिर से कनेक्ट करें।",
-      "statusSyncing": "सिंक हो रहा है… अब तक Google के {count} संपर्क",
+      "statusSyncing": "सिंक हो रहा है…",
       "statusWaiting": "कनेक्ट हो गया। पहला सिंक कुछ मिनटों में शुरू होगा।",
       "reconnect": "फिर से कनेक्ट करें",
       "syncNow": "अभी सिंक करें",
@@ -875,7 +875,9 @@
         "reconnected": "Google संपर्क फिर से कनेक्ट हो गए।",
         "scopes": "जारी रखने के लिए संपर्कों की अनुमति दें।"
       },
-      "statusFromGoogle": "Google से {count} संपर्क सिंक हुए · {when}"
+      "statusFromGoogle": "Google से {count} संपर्क सिंक हुए · {when}",
+      "progressFrom": "Google से {done, number}/{total, number}",
+      "progressTo": "Google को {done, number}/{total, number}"
     },
     "calendars": {
       "title": "Your calendars",

@@ -24,6 +24,10 @@ interface Cfg {
   last_synced_at?: string
   linked?: number
   from_google?: number
+  pull_full?: boolean
+  google_total?: number
+  pull_done?: number
+  send_total?: number
   pending?: boolean
 }
 interface Tag {
@@ -131,10 +135,14 @@ export function GoogleContactsConnection({ row, platformOk, onChange }: { row: I
     const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
     return mins < 60 ? rtf.format(-mins, 'minute') : mins < 1440 ? rtf.format(-Math.round(mins / 60), 'hour') : rtf.format(-Math.round(mins / 1440), 'day')
   })()
+  // While a big first sync is under way: how far each direction is. Afterwards: the quiet "N synced from Google" line.
+  const parts: string[] = []
+  if (cfg.pending && cfg.pull !== false && cfg.pull_full && typeof cfg.google_total === 'number') parts.push(t('progressFrom', { done: Math.min(cfg.pull_done ?? 0, cfg.google_total), total: cfg.google_total }))
+  if (cfg.pending && cfg.push !== false && typeof cfg.send_total === 'number') parts.push(t('progressTo', { done: Math.min(cfg.linked ?? 0, cfg.send_total), total: cfg.send_total }))
   const status = needsReconnect
     ? t('statusReconnect')
     : cfg.pending
-      ? t('statusSyncing', { count: cfg.from_google ?? 0 })
+      ? [t('statusSyncing'), ...parts].join(' · ')
       : last
         ? t('statusFromGoogle', { count: cfg.from_google ?? 0, when: ago ?? '' })
         : t('statusWaiting')

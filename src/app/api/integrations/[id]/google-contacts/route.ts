@@ -9,7 +9,7 @@ import { requireRole } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { integrationError, readJson } from '@/lib/integrations/http'
-import { syncIntegration, type ContactsConfig, type IntegrationRow } from '@/lib/google-contacts/sync'
+import { MANUAL_BUDGET_MS, syncIntegration, type ContactsConfig, type IntegrationRow } from '@/lib/google-contacts/sync'
 
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('settings'), push: z.boolean(), pull: z.boolean(), remove_on_delete: z.boolean(), tag_ids: z.array(z.string().uuid()).max(50) }),
@@ -40,7 +40,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     }
 
     if (row.status !== 'connected') return NextResponse.json({ ok: false, error: 'Reconnect Google first.' })
-    const result = await syncIntegration(db, row as IntegrationRow, { steps: 4 })
+    const result = await syncIntegration(db, row as IntegrationRow, { budgetMs: MANUAL_BUDGET_MS })
     if ('error' in result) return NextResponse.json({ ok: false, error: result.error })
     return NextResponse.json({ ok: true, ...result })
   } catch (err) {

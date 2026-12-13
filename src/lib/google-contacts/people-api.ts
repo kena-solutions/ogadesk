@@ -114,10 +114,10 @@ export async function addToGroup(token: string, group: string, resourceNames: st
 /** One page of the account's contacts. `syncToken` asks only for what changed since the last run. */
 export async function listConnections(
   token: string,
-  opts: { pageToken?: string; syncToken?: string },
+  opts: { pageToken?: string; syncToken?: string; pageSize?: number },
   f: typeof fetch = fetch,
 ): Promise<{ people: GPerson[]; nextPageToken: string | null; nextSyncToken: string | null; total: number | null }> {
-  const q = new URLSearchParams({ personFields: FIELDS, pageSize: '200', requestSyncToken: 'true' })
+  const q = new URLSearchParams({ personFields: FIELDS, pageSize: String(opts.pageSize ?? 100), requestSyncToken: 'true' })
   if (opts.pageToken) q.set('pageToken', opts.pageToken)
   if (opts.syncToken) q.set('syncToken', opts.syncToken)
   const j = await people(token, `/people/me/connections?${q}`, { method: 'GET' }, f)

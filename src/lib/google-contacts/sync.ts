@@ -1,26 +1,28 @@
 // Two-way sync between a workspace's contacts and one connected Google account (People API).
 //
 //   pull  Google → OgaDesk: what changed in Google since the last run (People "sync token"). New Google contacts with a
-//         phone number become OgaDesk contacts (same de-dup as every other way a contact is created); edits update the
-//         linked contact. A contact deleted in Google is only unlinked, never deleted here.
+//         phone number become OgaDesk contacts (same de-dup as every other way a contact is created) and get the
+//         "google-contact" tag; edits update the linked contact. A contact deleted in Google is only unlinked.
 //   push  OgaDesk → Google: new and edited contacts (optionally only those with chosen tags) go to Google inside an
 //         "OgaDesk" label. A contact deleted here is removed from Google only when the workspace switched that on.
 //
 // Each link remembers a fingerprint of the synced fields (name, phone, email, company). A change counts only when the
 // fingerprint differs, so the two sides never ping-pong. When both sides changed, the most recent edit wins.
-// Work is batched (about 200 contacts a step); a big first sync continues over the next runs from saved cursors.
+//
+// The Worker's cron may be cut off about 30 seconds after it starts, so a run is a series of small units (one Google
+// page, one push batch) with a time budget, and progress (cursors, counts) is saved after EVERY unit. A run that is
+// cut off, or ends because its time is up, simply continues from where it stopped on the next one.
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { calendarAccessToken } from '@/lib/ai/tools/executors/google-calendar'
 import { resolveAuditUserId, findOrCreateContact } from '@/lib/api/v1/contacts'
 import { resolveImportTagIds } from '@/lib/contacts/resolve-import-tags'
-import { addContactTagAndDispatch } from '@/lib/contacts/tag-events'
 import { normalizePhone, parseInternationalPhone } from '@/lib/whatsapp/phone-utils'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import {
   addToGroup, batchCreate, batchDelete, batchGet, batchUpdate, ensureGroup, hashMapped, listConnections, mapFromGoogle, toGoogleBody, updateTimeOf,
-  PeopleError, type Mapped,
+  PeopleError, type GPerson, type Mapped,
 } from './people-api'
 
 export interface ContactsConfig {
@@ -35,17 +37,30 @@ export interface ContactsConfig {
   pull_page?: string
   push_cursor?: { at: string; id: string } | null
   tag_cursor?: string | null
+  tag_backfilled?: boolean
+  // what the page shows
   last_synced_at?: string
+  /** Contacts linked to a Google contact (in Google). */
   linked?: number
-  /** How many contacts came in from Google (the ones carrying the Google tag). */
+  /** Contacts that came in from Google (carry the Google tag). */
   from_google?: number
+  /** A full read of the Google account is under way: how many people it holds and how many are done. */
+  pull_full?: boolean
+  google_total?: number
+  pull_done?: number
+  /** OgaDesk contacts that will be sent (only known when no tag filter is set). */
+  send_total?: number
   pending?: boolean
 }
 
-export const BATCH = 200
+export const BATCH = 100
 /** Every contact that comes in from Google gets this tag (created on first use). */
 export const GOOGLE_TAG = 'google-contact'
-const PAGES_PER_STEP = 3
+/** A cron run stops starting new units after this long (the Worker may be cut off at about 30 s). */
+export const CRON_BUDGET_MS = 12_000
+/** "Sync now" can take longer: an admin is waiting on a normal request. */
+export const MANUAL_BUDGET_MS = 35_000
+const CONCURRENCY = 5
 
 export type PullAction = 'skip' | 'apply-google' | 'keep-ours'
 
@@ -66,7 +81,7 @@ interface ContactRow {
   company: string | null
   updated_at: string
 }
-interface LinkRow {
+export interface LinkRow {
   id: string
   contact_id: string | null
   resource_name: string
@@ -91,97 +106,168 @@ export function mappedFromContact(c: Pick<ContactRow, 'phone' | 'name' | 'email'
 
 const iso = () => new Date().toISOString()
 
+/** Run `fn` over `items`, a few at a time. */
+async function eachLimited<T>(items: T[], fn: (item: T) => Promise<void>): Promise<void> {
+  for (let i = 0; i < items.length; i += CONCURRENCY) await Promise.all(items.slice(i, i + CONCURRENCY).map(fn))
+}
+
+const chunks = <T>(list: T[], n: number): T[][] => Array.from({ length: Math.ceil(list.length / n) }, (_, i) => list.slice(i * n, (i + 1) * n))
+
 async function linksBy(db: SupabaseClient, integrationId: string, col: 'contact_id' | 'resource_name', values: string[]): Promise<Map<string, LinkRow>> {
   const out = new Map<string, LinkRow>()
-  for (let i = 0; i < values.length; i += 150) {
-    const { data } = await db.from('google_contact_links').select('id, contact_id, resource_name, etag, content_hash, synced_at, pending_delete').eq('integration_id', integrationId).in(col, values.slice(i, i + 150))
+  for (const part of chunks(values, 150)) {
+    const { data } = await db.from('google_contact_links').select('id, contact_id, resource_name, etag, content_hash, synced_at, pending_delete').eq('integration_id', integrationId).in(col, part)
     for (const l of (data ?? []) as LinkRow[]) out.set(String(l[col]), l)
   }
   return out
 }
 
+function linkRow(integ: IntegrationRow, l: { id?: string; contact_id: string | null; resource_name: string; etag: string | null; content_hash: string | null }) {
+  return { ...(l.id ? { id: l.id } : {}), account_id: integ.account_id, integration_id: integ.id, contact_id: l.contact_id, resource_name: l.resource_name, etag: l.etag, content_hash: l.content_hash, synced_at: iso(), pending_delete: false }
+}
+
 // ------------------------------------------------------------------ pull
 
-async function pull(db: SupabaseClient, integ: IntegrationRow, cfg: ContactsConfig, token: string, f: typeof fetch): Promise<{ created: number; updated: number; more: boolean }> {
-  const auditUser = await resolveAuditUserId(db, integ.account_id)
-  // The "google-contact" tag: looked up (or created) once per run; tagging is best effort and never stops the sync.
+export interface PullPlan {
+  /** Links whose Google contact was deleted there (the OgaDesk contact is kept). */
+  unlink: string[]
+  /** Linked contacts: keep the link up to date, and change the contact when Google won. */
+  linked: { link: LinkRow; contact: ContactRow; g: Mapped; hash: string; etag: string | null; apply: boolean; keepOurs: boolean }[]
+  /** Google contacts with a phone number that have no link yet. */
+  create: { person: GPerson; g: Mapped; hash: string }[]
+}
+
+/** Decide what a page of Google contacts means for us. Pure: the caller does the writing. */
+export async function planPull(people: GPerson[], links: Map<string, LinkRow>, contacts: Map<string, ContactRow>): Promise<PullPlan> {
+  const plan: PullPlan = { unlink: [], linked: [], create: [] }
+  for (const p of people) {
+    const link = links.get(p.resourceName)
+    if (p.metadata?.deleted) {
+      if (link) plan.unlink.push(link.id)
+      continue
+    }
+    const g = mapFromGoogle(p)
+    const hash = await hashMapped(g)
+    if (link?.contact_id) {
+      const contact = contacts.get(link.contact_id)
+      if (!contact) {
+        plan.unlink.push(link.id)
+        continue
+      }
+      const action = pullDecision({ linkHash: link.content_hash, googleHash: hash, contactHash: await hashMapped(mappedFromContact(contact)), googleUpdated: updateTimeOf(p), contactUpdated: contact.updated_at })
+      plan.linked.push({ link, contact, g, hash, etag: p.etag ?? link.etag, apply: action === 'apply-google', keepOurs: action === 'keep-ours' })
+      continue
+    }
+    if (link) continue // its contact was deleted here: handled with the delete markers
+    if (!parseInternationalPhone(g.phone)) continue // a contact needs a phone number here
+    plan.create.push({ person: p, g, hash })
+  }
+  return plan
+}
+
+interface Tagger {
+  /** True when every contact now carries the tag. */
+  tag(contactIds: string[]): Promise<boolean>
+}
+
+/** The "google-contact" tag: looked up (or created) once, then added to many contacts in one write. Best effort. */
+function makeTagger(db: SupabaseClient, accountId: string, auditUser: () => Promise<string>): Tagger {
   let tagId: string | null | undefined
-  const tagGoogle = async (contactId: string) => {
-    try {
-      if (tagId === undefined) {
-        const r = await resolveImportTagIds(db, { accountId: integ.account_id, userId: auditUser, tagNames: [GOOGLE_TAG], canCreateTags: true })
-        tagId = r.tagIdByKey.get(GOOGLE_TAG) ?? null
-      }
-      if (tagId) await addContactTagAndDispatch({ db, accountId: integ.account_id, contactId, tagId })
-    } catch (e) {
-      console.error('[google-contacts] tagging failed:', e instanceof Error ? e.message : e)
-    }
-  }
-  let created = 0
-  let updated = 0
-  let pageToken = cfg.pull_page
-  let more = false
-  for (let page = 0; page < PAGES_PER_STEP; page++) {
-    let res
-    try {
-      res = await listConnections(token, { pageToken, syncToken: pageToken ? undefined : cfg.sync_token }, f)
-    } catch (e) {
-      // The saved sync token expired (Google keeps them about a week): start over with a full read.
-      if (e instanceof PeopleError && e.status === 400 && cfg.sync_token && !pageToken) {
-        cfg.sync_token = undefined
-        res = await listConnections(token, {}, f)
-      } else throw e
-    }
-    const byName = await linksBy(db, integ.id, 'resource_name', res.people.map((p) => p.resourceName))
-    for (const p of res.people) {
-      const link = byName.get(p.resourceName)
-      if (p.metadata?.deleted) {
-        if (link) await db.from('google_contact_links').delete().eq('id', link.id) // unlink only
-        continue
-      }
-      const g = mapFromGoogle(p)
-      const gHash = await hashMapped(g)
-      if (link?.contact_id) {
-        const { data: c } = await db.from('contacts').select('id, phone, name, email, company, updated_at').eq('id', link.contact_id).eq('account_id', integ.account_id).maybeSingle()
-        if (!c) {
-          await db.from('google_contact_links').delete().eq('id', link.id)
-          continue
-        }
-        const contact = c as ContactRow
-        const action = pullDecision({ linkHash: link.content_hash, googleHash: gHash, contactHash: await hashMapped(mappedFromContact(contact)), googleUpdated: updateTimeOf(p), contactUpdated: contact.updated_at })
-        if (action === 'apply-google') {
-          await applyToContact(db, integ.account_id, contact, g)
-          updated++
-        }
-        // 'keep-ours' leaves the link's hash alone, so the push step sends our version to Google.
-        if (action !== 'keep-ours') await db.from('google_contact_links').update({ content_hash: gHash, etag: p.etag ?? link.etag, synced_at: iso() }).eq('id', link.id)
-        else await db.from('google_contact_links').update({ etag: p.etag ?? link.etag }).eq('id', link.id)
-        continue
-      }
-      if (link) continue // linked to a contact that no longer exists (marked for delete handling)
-      if (!parseInternationalPhone(g.phone)) continue // a contact needs a phone number here
+  return {
+    async tag(contactIds) {
+      if (contactIds.length === 0) return true
+      let ok = true
       try {
-        const r = await findOrCreateContact(db, integ.account_id, auditUser, { phone: g.phone, name: g.name || null, email: g.email || null, company: g.company || null, leadSource: 'Google Contacts' })
-        if (r.created) created++
-        else await fillBlanks(db, integ.account_id, r.id, g)
-        const { data: now } = await db.from('contacts').select('phone, name, email, company').eq('id', r.id).maybeSingle()
-        // A matched existing contact keeps its own values: link with Google's fingerprint so the push step shares them.
-        const hash = r.created && now ? await hashMapped(mappedFromContact(now as ContactRow)) : gHash
-        await db.from('google_contact_links').upsert({ account_id: integ.account_id, integration_id: integ.id, contact_id: r.id, resource_name: p.resourceName, etag: p.etag ?? null, content_hash: hash, synced_at: iso() }, { onConflict: 'integration_id,resource_name' })
-        await tagGoogle(r.id)
+        if (tagId === undefined) {
+          const r = await resolveImportTagIds(db, { accountId, userId: await auditUser(), tagNames: [GOOGLE_TAG], canCreateTags: true })
+          tagId = r.tagIdByKey.get(GOOGLE_TAG) ?? null
+        }
+        if (!tagId) return false
+        for (const part of chunks(contactIds, 500)) {
+          const { error } = await db.from('contact_tags').upsert(part.map((contact_id) => ({ contact_id, tag_id: tagId })), { onConflict: 'contact_id,tag_id', ignoreDuplicates: true })
+          if (error) {
+            console.error('[google-contacts] tagging failed:', error.message)
+            ok = false
+          }
+        }
       } catch (e) {
-        console.error('[google-contacts] pull create failed:', e instanceof Error ? e.message : e)
+        console.error('[google-contacts] tagging failed:', e instanceof Error ? e.message : e)
+        ok = false
       }
-    }
-    pageToken = res.nextPageToken ?? undefined
-    if (!pageToken) {
-      if (res.nextSyncToken) cfg.sync_token = res.nextSyncToken
-      break
-    }
-    more = true
+      return ok
+    },
   }
+}
+
+async function pullPage(db: SupabaseClient, integ: IntegrationRow, cfg: ContactsConfig, token: string, tagger: Tagger, auditUser: () => Promise<string>, f: typeof fetch): Promise<{ created: number; updated: number; more: boolean }> {
+  let pageToken = cfg.pull_page
+  let res
+  try {
+    res = await listConnections(token, { pageToken, syncToken: pageToken ? undefined : cfg.sync_token }, f)
+  } catch (e) {
+    // The saved sync token expired (Google keeps them about a week): start over with a full read.
+    if (e instanceof PeopleError && e.status === 400 && cfg.sync_token && !pageToken) {
+      cfg.sync_token = undefined
+      pageToken = undefined
+      res = await listConnections(token, {}, f)
+    } else throw e
+  }
+  if (!pageToken && !cfg.sync_token) {
+    // First page of a full read: start the progress count.
+    cfg.pull_full = true
+    cfg.pull_done = 0
+  }
+  if (cfg.pull_full) {
+    if (res.total !== null) cfg.google_total = res.total
+    cfg.pull_done = (cfg.pull_done ?? 0) + res.people.length
+  }
+
+  const links = await linksBy(db, integ.id, 'resource_name', res.people.map((p) => p.resourceName))
+  const contactIds = [...links.values()].map((l) => l.contact_id).filter((id): id is string => !!id)
+  const contacts = new Map<string, ContactRow>()
+  for (const part of chunks(contactIds, 150)) {
+    const { data } = await db.from('contacts').select('id, phone, name, email, company, updated_at').eq('account_id', integ.account_id).in('id', part)
+    for (const c of (data ?? []) as ContactRow[]) contacts.set(c.id, c)
+  }
+  const plan = await planPull(res.people, links, contacts)
+
+  if (plan.unlink.length) await db.from('google_contact_links').delete().in('id', plan.unlink)
+
+  let updated = 0
+  await eachLimited(plan.linked.filter((x) => x.apply), async (x) => {
+    await applyToContact(db, integ.account_id, x.contact, x.g)
+    updated++
+  })
+  const linkRows = plan.linked
+    // 'keep-ours' leaves the link's fingerprint alone, so the push step sends our version to Google.
+    .map((x) => linkRow(integ, { id: x.link.id, contact_id: x.link.contact_id, resource_name: x.link.resource_name, etag: x.etag, content_hash: x.keepOurs ? x.link.content_hash : x.hash }))
+  if (linkRows.length) await db.from('google_contact_links').upsert(linkRows, { onConflict: 'id' })
+
+  let created = 0
+  const newLinks: ReturnType<typeof linkRow>[] = []
+  const taggedIds: string[] = []
+  await eachLimited(plan.create, async ({ person, g, hash }) => {
+    try {
+      const r = await findOrCreateContact(db, integ.account_id, await auditUser(), { phone: g.phone, name: g.name || null, email: g.email || null, company: g.company || null, leadSource: 'Google Contacts' })
+      if (r.created) created++
+      else await fillBlanks(db, integ.account_id, r.id, g)
+      // A matched existing contact keeps its own values: the link carries Google's fingerprint, so the push step shares ours.
+      newLinks.push(linkRow(integ, { contact_id: r.id, resource_name: person.resourceName, etag: person.etag ?? null, content_hash: hash }))
+      taggedIds.push(r.id)
+    } catch (e) {
+      console.error('[google-contacts] pull create failed:', e instanceof Error ? e.message : e)
+    }
+  })
+  if (newLinks.length) await db.from('google_contact_links').upsert(newLinks, { onConflict: 'integration_id,resource_name' })
+  await tagger.tag(taggedIds)
+
+  pageToken = res.nextPageToken ?? undefined
   cfg.pull_page = pageToken
-  return { created, updated, more: more && !!pageToken }
+  if (!pageToken) {
+    if (res.nextSyncToken) cfg.sync_token = res.nextSyncToken
+    cfg.pull_full = false
+  }
+  return { created, updated, more: !!pageToken }
 }
 
 async function applyToContact(db: SupabaseClient, accountId: string, c: ContactRow, g: Mapped): Promise<void> {
@@ -210,6 +296,19 @@ async function fillBlanks(db: SupabaseClient, accountId: string, id: string, g: 
   if (g.email && !c.email) patch.email = g.email
   if (g.company && !c.company) patch.company = g.company
   if (Object.keys(patch).length) await db.from('contacts').update(patch).eq('id', id).eq('account_id', accountId)
+}
+
+/** Contacts that came in from Google before the tag existed get it once (no automations are triggered for this). */
+async function backfillTag(db: SupabaseClient, integ: IntegrationRow, cfg: ContactsConfig, tagger: Tagger): Promise<void> {
+  let all = true
+  for (let offset = 0; ; offset += 1000) {
+    const { data } = await db.from('contacts').select('id').eq('account_id', integ.account_id).eq('lead_source', 'Google Contacts').order('id', { ascending: true }).range(offset, offset + 999)
+    const ids = ((data ?? []) as { id: string }[]).map((r) => r.id)
+    all = (await tagger.tag(ids)) && all
+    if (ids.length < 1000) break
+  }
+  // Only mark it done when every contact got the tag; otherwise the next run tries again.
+  if (all) cfg.tag_backfilled = true
 }
 
 // ------------------------------------------------------------------ push
@@ -241,7 +340,26 @@ async function candidates(db: SupabaseClient, integ: IntegrationRow, cfg: Contac
   return { rows: [...seen.values()], full: scan.length === BATCH || (tags.length > 0 && cfg.tag_cursor !== null) }
 }
 
-async function push(db: SupabaseClient, integ: IntegrationRow, cfg: ContactsConfig, token: string, f: typeof fetch): Promise<{ created: number; updated: number; more: boolean }> {
+export interface PushPlan {
+  create: { c: ContactRow; m: Mapped; hash: string }[]
+  update: { c: ContactRow; m: Mapped; hash: string; link: LinkRow }[]
+}
+
+/** Which of these contacts are new to Google and which changed since they were sent. Pure. */
+export async function planPush(rows: ContactRow[], links: Map<string, LinkRow>): Promise<PushPlan> {
+  const plan: PushPlan = { create: [], update: [] }
+  for (const c of rows) {
+    const m = mappedFromContact(c)
+    if (!m.name && !m.phone && !m.email) continue
+    const hash = await hashMapped(m)
+    const link = links.get(c.id)
+    if (!link) plan.create.push({ c, m, hash })
+    else if (link.content_hash !== hash) plan.update.push({ c, m, hash, link })
+  }
+  return plan
+}
+
+async function pushBatch(db: SupabaseClient, integ: IntegrationRow, cfg: ContactsConfig, token: string, f: typeof fetch): Promise<{ created: number; updated: number; more: boolean }> {
   const { rows, full } = await candidates(db, integ, cfg)
   let list = rows
   const tags = cfg.tag_ids ?? []
@@ -251,45 +369,32 @@ async function push(db: SupabaseClient, integ: IntegrationRow, cfg: ContactsConf
     list = list.filter((c) => ok.has(c.id))
   }
   const links = await linksBy(db, integ.id, 'contact_id', list.map((c) => c.id))
-  const toCreate: { c: ContactRow; m: Mapped; hash: string }[] = []
-  const toUpdate: { c: ContactRow; m: Mapped; hash: string; link: LinkRow }[] = []
-  for (const c of list) {
-    const m = mappedFromContact(c)
-    if (!m.name && !m.phone && !m.email) continue
-    const hash = await hashMapped(m)
-    const link = links.get(c.id)
-    if (!link) toCreate.push({ c, m, hash })
-    else if (link.content_hash !== hash) toUpdate.push({ c, m, hash, link })
-  }
+  const plan = await planPush(list, links)
 
   let created = 0
   let updated = 0
-  if (toUpdate.length) {
-    const fresh = await batchGet(token, toUpdate.map((u) => u.link.resource_name), f)
-    const live = toUpdate.filter((u) => fresh[u.link.resource_name])
-    for (const gone of toUpdate.filter((u) => !fresh[u.link.resource_name])) {
+  if (plan.update.length) {
+    const fresh = await batchGet(token, plan.update.map((u) => u.link.resource_name), f)
+    const live = plan.update.filter((u) => fresh[u.link.resource_name])
+    for (const gone of plan.update.filter((u) => !fresh[u.link.resource_name])) {
       // Deleted in Google: drop the link, and send the contact again as a new one.
       await db.from('google_contact_links').delete().eq('id', gone.link.id)
-      toCreate.push({ c: gone.c, m: gone.m, hash: gone.hash })
+      plan.create.push({ c: gone.c, m: gone.m, hash: gone.hash })
     }
-    for (let i = 0; i < live.length; i += BATCH) {
-      const slice = live.slice(i, i + BATCH)
+    for (const slice of chunks(live, BATCH)) {
       const bodies = Object.fromEntries(slice.map((u) => [u.link.resource_name, { ...toGoogleBody(u.m), etag: fresh[u.link.resource_name]!.etag }]))
       const res = await batchUpdate(token, bodies, f)
-      for (const u of slice) {
-        await db.from('google_contact_links').update({ content_hash: u.hash, etag: res[u.link.resource_name]?.etag ?? null, synced_at: iso() }).eq('id', u.link.id)
-        updated++
-      }
+      await db.from('google_contact_links').upsert(slice.map((u) => linkRow(integ, { id: u.link.id, contact_id: u.link.contact_id, resource_name: u.link.resource_name, etag: res[u.link.resource_name]?.etag ?? null, content_hash: u.hash })), { onConflict: 'id' })
+      updated += slice.length
     }
   }
-  for (let i = 0; i < toCreate.length; i += BATCH) {
-    const slice = toCreate.slice(i, i + BATCH)
+  for (const slice of chunks(plan.create, BATCH)) {
     const made = await batchCreate(token, slice.map((x) => toGoogleBody(x.m)), f)
-    const rows = slice.flatMap((x, k) => (made[k]?.resourceName ? [{ account_id: integ.account_id, integration_id: integ.id, contact_id: x.c.id, resource_name: made[k]!.resourceName, etag: made[k]!.etag ?? null, content_hash: x.hash, synced_at: iso(), pending_delete: false }] : []))
-    if (rows.length) {
-      await db.from('google_contact_links').upsert(rows, { onConflict: 'integration_id,resource_name' })
-      if (cfg.group) await addToGroup(token, cfg.group, rows.map((r) => r.resource_name), f).catch((e) => console.error('[google-contacts] label failed:', e instanceof Error ? e.message : e))
-      created += rows.length
+    const rowsOut = slice.flatMap((x, k) => (made[k]?.resourceName ? [linkRow(integ, { contact_id: x.c.id, resource_name: made[k]!.resourceName, etag: made[k]!.etag ?? null, content_hash: x.hash })] : []))
+    if (rowsOut.length) {
+      await db.from('google_contact_links').upsert(rowsOut, { onConflict: 'integration_id,resource_name' })
+      if (cfg.group) await addToGroup(token, cfg.group, rowsOut.map((r) => r.resource_name), f).catch((e) => console.error('[google-contacts] label failed:', e instanceof Error ? e.message : e))
+      created += rowsOut.length
     }
   }
   return { created, updated, more: full }
@@ -305,12 +410,21 @@ async function removeDeleted(db: SupabaseClient, integ: IntegrationRow, cfg: Con
   return cfg.remove_on_delete ? rows.length : 0
 }
 
-/** How many contacts carry the Google tag (0 when nothing has come in yet). */
-async function countFromGoogle(db: SupabaseClient, accountId: string): Promise<number> {
-  const { data: tag } = await db.from('tags').select('id').eq('account_id', accountId).ilike('name', GOOGLE_TAG).limit(1).maybeSingle()
-  if (!tag) return 0
-  const { count } = await db.from('contact_tags').select('contact_id', { count: 'exact', head: true }).eq('tag_id', tag.id as string)
-  return count ?? 0
+// ------------------------------------------------------------------ progress
+
+/** The numbers the page shows: linked, came from Google, and how many will be sent. */
+async function progress(db: SupabaseClient, integ: IntegrationRow, cfg: ContactsConfig): Promise<Pick<ContactsConfig, 'linked' | 'from_google' | 'send_total'>> {
+  const [{ count: linked }, tag, sendTotal] = await Promise.all([
+    db.from('google_contact_links').select('id', { count: 'exact', head: true }).eq('integration_id', integ.id).eq('pending_delete', false),
+    db.from('tags').select('id').eq('account_id', integ.account_id).ilike('name', GOOGLE_TAG).limit(1).maybeSingle(),
+    (cfg.tag_ids ?? []).length === 0 && cfg.push !== false ? db.from('contacts').select('id', { count: 'exact', head: true }).eq('account_id', integ.account_id) : Promise.resolve(null),
+  ])
+  let fromGoogle = 0
+  if (tag.data) {
+    const { count } = await db.from('contact_tags').select('contact_id', { count: 'exact', head: true }).eq('tag_id', tag.data.id as string)
+    fromGoogle = count ?? 0
+  }
+  return { linked: linked ?? 0, from_google: fromGoogle, send_total: sendTotal ? (sendTotal.count ?? undefined) : undefined }
 }
 
 // ------------------------------------------------------------------ one run
@@ -322,12 +436,28 @@ export interface SyncSummary {
   more: boolean
 }
 
-/** Run up to `steps` rounds of pull + push for one connected Google Contacts account. Never throws: errors land on the row. */
-export async function syncIntegration(db: SupabaseClient, integ: IntegrationRow, opts: { steps?: number; fetch?: typeof fetch; now?: () => number } = {}): Promise<SyncSummary | { error: string }> {
+/**
+ * Run pull and push units until nothing is left or the time budget is used. Progress is saved after every unit, so a run
+ * that is cut off loses nothing. Never throws: errors land on the row.
+ */
+export async function syncIntegration(db: SupabaseClient, integ: IntegrationRow, opts: { budgetMs?: number; fetch?: typeof fetch; now?: () => number } = {}): Promise<SyncSummary | { error: string }> {
   const f = opts.fetch ?? fetch
-  const nowMs = (opts.now ?? Date.now)()
+  const clock = opts.now ?? Date.now
+  const started = clock()
+  const hasTime = () => clock() - started < (opts.budgetMs ?? CRON_BUDGET_MS)
   const cfg: ContactsConfig = { ...(integ.config ?? {}) }
   const total: SyncSummary = { pulled: { created: 0, updated: 0 }, pushed: { created: 0, updated: 0 }, removed: 0, more: false }
+
+  let audit: Promise<string> | null = null
+  const auditUser = () => (audit ??= resolveAuditUserId(db, integ.account_id))
+  const tagger = makeTagger(db, integ.account_id, auditUser)
+
+  const save = async (extra: Record<string, unknown> = {}) => {
+    const next: ContactsConfig = { ...cfg, ...(await progress(db, integ, cfg)), last_synced_at: new Date(clock()).toISOString(), pending: total.more }
+    const { error } = await db.from('integrations').update({ config: next, ...extra }).eq('id', integ.id)
+    if (error) console.error('[google-contacts] could not save progress:', error.message)
+  }
+
   try {
     let refresh: string | undefined
     try {
@@ -335,53 +465,63 @@ export async function syncIntegration(db: SupabaseClient, integ: IntegrationRow,
     } catch {
       refresh = undefined
     }
-    const token = await calendarAccessToken(db, integ.id, refresh, f, nowMs)
+    const token = await calendarAccessToken(db, integ.id, refresh, f, clock())
     if (cfg.push !== false && !cfg.group) cfg.group = await ensureGroup(token, f)
+    if (cfg.pull !== false && !cfg.tag_backfilled) await backfillTag(db, integ, cfg, tagger)
 
-    for (let step = 0; step < (opts.steps ?? 1); step++) {
-      let more = false
+    let more = false
+    do {
+      more = false
       if (cfg.pull !== false) {
-        const r = await pull(db, integ, cfg, token, f)
+        const r = await pullPage(db, integ, cfg, token, tagger, auditUser, f)
         total.pulled.created += r.created
         total.pulled.updated += r.updated
         more ||= r.more
+        total.more = more
+        await save()
       }
-      if (cfg.push !== false) {
-        const r = await push(db, integ, cfg, token, f)
+      if (cfg.push !== false && hasTime()) {
+        const r = await pushBatch(db, integ, cfg, token, f)
         total.pushed.created += r.created
         total.pushed.updated += r.updated
         more ||= r.more
+        total.more = more
+        await save()
       }
       total.removed += await removeDeleted(db, integ, cfg, token, f)
-      total.more = more
-      if (!more) break
-    }
+    } while (more && hasTime())
 
-    const { count } = await db.from('google_contact_links').select('id', { count: 'exact', head: true }).eq('integration_id', integ.id).eq('pending_delete', false)
-    const next: ContactsConfig = { ...cfg, last_synced_at: new Date(nowMs).toISOString(), linked: count ?? 0, from_google: await countFromGoogle(db, integ.account_id), pending: total.more }
-    await db.from('integrations').update({ config: next, status: 'connected', last_error: null, last_ok_at: new Date(nowMs).toISOString() }).eq('id', integ.id)
+    total.more = more
+    await save({ status: 'connected', last_error: null, last_ok_at: new Date(clock()).toISOString() })
     return total
   } catch (e) {
     const msg = e instanceof Error ? e.message : 'Google Contacts sync failed.'
     console.error('[google-contacts] sync failed:', msg)
-    // Keep the cursors we advanced (their work is done) and record the problem for the UI.
-    await db.from('integrations').update({ config: { ...cfg, last_synced_at: new Date(nowMs).toISOString() }, last_error: msg.slice(0, 300), last_error_at: new Date(nowMs).toISOString(), ...(e instanceof PeopleError && e.status === 401 ? { status: 'needs_reauth' } : {}) }).eq('id', integ.id)
+    // Keep the cursors we advanced (their work is done) and record the problem for the page.
+    await save({ last_error: msg.slice(0, 300), last_error_at: new Date(clock()).toISOString(), ...(e instanceof PeopleError && e.status === 401 ? { status: 'needs_reauth' } : {}) })
     return { error: msg }
   }
 }
 
-/** Cron: every connected Google Contacts account that has not synced in the last few minutes. */
-export async function syncAllContacts(db: SupabaseClient, opts: { fetch?: typeof fetch; now?: () => number; limit?: number } = {}): Promise<{ ran: number; failed: number }> {
-  const nowMs = (opts.now ?? Date.now)()
+/** Cron: every connected Google Contacts account that has not synced in the last few minutes, within one time budget. */
+export async function syncAllContacts(db: SupabaseClient, opts: { fetch?: typeof fetch; now?: () => number; limit?: number; budgetMs?: number } = {}): Promise<{ ran: number; failed: number; pending: number }> {
+  const clock = opts.now ?? Date.now
+  const started = clock()
+  const budget = opts.budgetMs ?? CRON_BUDGET_MS
   const { data } = await db.from('integrations').select('id, account_id, config, secrets').eq('kind', 'google_contacts').eq('status', 'connected').limit(opts.limit ?? 25)
   let ran = 0
   let failed = 0
+  let pending = 0
   for (const row of (data ?? []) as IntegrationRow[]) {
+    const left = budget - (clock() - started)
+    if (left < 1000) break
+    // A run that stopped for lack of time is "pending": it goes again at once on the next tick, not after a rest.
     const last = row.config?.last_synced_at ? Date.parse(row.config.last_synced_at) : 0
-    if (nowMs - last < 4 * 60_000) continue
-    const r = await syncIntegration(db, row, { steps: 2, fetch: opts.fetch, now: opts.now })
+    if (!row.config?.pending && clock() - last < 4 * 60_000) continue
+    const r = await syncIntegration(db, row, { budgetMs: left, fetch: opts.fetch, now: opts.now })
     ran++
     if ('error' in r) failed++
+    else if (r.more) pending++
   }
-  return { ran, failed }
+  return { ran, failed, pending }
 }

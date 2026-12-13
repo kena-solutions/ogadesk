@@ -53,6 +53,8 @@ export const CRON_JOBS: readonly CronJob[] = [
   { name: 'conversions', path: '/api/conversions/flush', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Integrations: notice calendar invitations answered and payment links paid.
   { name: 'integrations-sync', path: '/api/integrations/sync/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
+  // Google Contacts: two-way contact sync, in small units with progress saved (its own job so it has its own time limit).
+  { name: 'google-contacts-sync', path: '/api/integrations/google-contacts/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Billing: expire stale checkouts, move ended paid periods (+ grace) to past_due.
   { name: 'billing-sweep', path: '/api/billing/sweep', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
 ]

@@ -845,7 +845,7 @@
       "synced": "تمت مزامنة جهات الاتصال.",
       "disconnected": "تم فصل جهات اتصال Google.",
       "statusReconnect": "انتهى الوصول إلى Google. أعد الربط لمتابعة المزامنة.",
-      "statusSyncing": "جارٍ المزامنة… {count} من جهات اتصال Google حتى الآن",
+      "statusSyncing": "جارٍ المزامنة…",
       "statusWaiting": "تم الربط. تبدأ أول مزامنة خلال دقائق.",
       "reconnect": "إعادة الربط",
       "syncNow": "مزامنة الآن",
@@ -875,7 +875,9 @@
         "reconnected": "تمت إعادة ربط جهات اتصال Google.",
         "scopes": "يرجى السماح بالوصول إلى جهات اتصالك للمتابعة."
       },
-      "statusFromGoogle": "{count} من جهات الاتصال تمت مزامنتها من Google · {when}"
+      "statusFromGoogle": "{count} من جهات الاتصال تمت مزامنتها من Google · {when}",
+      "progressFrom": "من Google {done, number} من {total, number}",
+      "progressTo": "إلى Google {done, number} من {total, number}"
     },
     "calendars": {
       "title": "Your calendars",
