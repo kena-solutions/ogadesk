@@ -61,6 +61,7 @@ export function TagPickerList({
   onDelete,
   onWarmDelete,
   mode = 'multi',
+  filterOnType = false,
 }: {
   tags: Tag[]
   selectedIds: string[]
@@ -72,9 +73,13 @@ export function TagPickerList({
   onDelete?: (tag: Tag) => void
   onWarmDelete?: (tag: Tag) => void
   mode?: 'multi' | 'single'
+  /** What is typed in the box also narrows the list below it (for long lists); Enter still creates. */
+  filterOnType?: boolean
 }) {
   const t = useTranslations('Contacts.page')
   const [name, setName] = useState('')
+  const q = filterOnType ? name.trim().toLowerCase() : ''
+  const shown = q ? tags.filter((tag) => tag.name.toLowerCase().includes(q)) : tags
 
   async function submit() {
     if (!name.trim() || creating) return
@@ -114,10 +119,10 @@ export function TagPickerList({
         </div>
       )}
       <div className="max-h-64 overflow-y-auto py-1">
-        {tags.length === 0 ? (
+        {shown.length === 0 ? (
           <p className="px-3 py-4 text-center text-xs text-muted-foreground">{t('noTagsYet')}</p>
         ) : (
-          tags.map((tag) => {
+          shown.map((tag) => {
             const on = selectedIds.includes(tag.id)
             return (
               <div key={tag.id} className="group/row flex items-center hover:bg-muted">

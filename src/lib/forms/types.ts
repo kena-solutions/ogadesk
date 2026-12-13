@@ -136,6 +136,8 @@ export const formSettingsSchema = z
 
     /** Tag every lead with this tag name (created on first use). null/'' = none. */
     autoTag: z.string().trim().max(60).nullable().optional(),
+    /** Existing tags (ids) added to every lead on top of the tag name above. */
+    tagIds: z.array(z.string().uuid()).max(20).optional(),
     tagsQualified: z.array(z.string().trim().max(60)).max(10).optional(),
     tagsNotQualified: z.array(z.string().trim().max(60)).max(10).optional(),
 

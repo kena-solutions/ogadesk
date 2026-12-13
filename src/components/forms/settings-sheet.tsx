@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 import type { FormEditorData } from './use-form-data';
 import { DesignPanel } from './design-panel';
 import { Row, selectCls } from './settings-row';
+import { TagMultiPicker } from './tag-multi-picker';
 
 interface Props {
   open: boolean;
@@ -223,6 +224,10 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
               placeholder={tagSuggestion(formName) || t('tagPlaceholder')}
               onChange={(e) => patch({ autoTag: e.target.value === '' ? null : e.target.value })}
             />
+          </Row>
+          {/* Existing tags to add to every lead as well (pick as many as you like) */}
+          <Row label={t('tagExisting')} hint={t('tagExistingHint')}>
+            <TagMultiPicker value={s.tagIds ?? []} disabled={!canEdit} onChange={(ids) => patch({ tagIds: ids })} />
           </Row>
           {!liveChat && (
             <>

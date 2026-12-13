@@ -573,7 +573,13 @@ export async function runSideEffects(db: Db, c: FinishCtx): Promise<void> {
       ...(c.qualified === false ? settings.tagsNotQualified ?? [] : []),
     ].filter((n): n is string => !!n && n.trim() !== '')
     if (names.length > 0) await addContactTags(db, accountId, userId, cid, names)
-    for (const tagId of v.tagIds) await addContactTagAndDispatch({ db, accountId, contactId: cid, tagId })
+    // Existing tags the form always applies, plus any the visitor picked. A tag deleted since is skipped, not an error.
+    const wanted = [...new Set([...(settings.tagIds ?? []), ...v.tagIds])]
+    if (wanted.length > 0) {
+      const { data: live } = await db.from('tags').select('id').eq('account_id', accountId).in('id', wanted)
+      const alive = new Set(((live ?? []) as { id: string }[]).map((r) => r.id))
+      for (const tagId of wanted) if (alive.has(tagId)) await addContactTagAndDispatch({ db, accountId, contactId: cid, tagId })
+    }
   })
 
   await step('note', async () => {
