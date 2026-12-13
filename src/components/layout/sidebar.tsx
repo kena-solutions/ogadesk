@@ -4,7 +4,7 @@ import Link from "next/link";
 import { BrandLogo } from "@/components/brand-logo";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { isFeatureEnabled } from "@/lib/features/use-cases";
@@ -116,6 +116,25 @@ export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps
   const pathname = usePathname();
   const { profileLoading, accountRole, useCases } = useAuth();
 
+  // Sub-links open on hover only after the pointer rests on the row for a moment, so sweeping the mouse down the
+  // sidebar doesn't pop menus open by accident. Leaving closes at once; keyboard focus opens at once (CSS).
+  const HOVER_OPEN_MS = 1000;
+  const [hoverOpen, setHoverOpen] = useState<string | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearHover = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  };
+  const startHover = (href: string) => {
+    clearHover();
+    hoverTimer.current = setTimeout(() => setHoverOpen(href), HOVER_OPEN_MS);
+  };
+  const endHover = () => {
+    clearHover();
+    setHoverOpen(null);
+  };
+  useEffect(() => clearHover, []);
+
   // Close the drawer when route changes - users opened it to navigate,
   // so once they pick a destination the drawer should get out of the way.
   useEffect(() => {
@@ -199,7 +218,12 @@ export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps
                 item.href === "/inbox" && totalUnread > 0 && !isActive;
 
               return (
-                <li key={item.href} className="group/nav">
+                <li
+                  key={item.href}
+                  className="group/nav"
+                  onMouseEnter={hasSub ? () => startHover(item.href) : undefined}
+                  onMouseLeave={hasSub ? endHover : undefined}
+                >
                   <Link
                     href={item.href}
                     className={cn(
@@ -224,8 +248,8 @@ export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps
                       <ChevronRight
                         aria-hidden
                         className={cn(
-                          "h-4 w-4 shrink-0 transition-transform duration-200 group-hover/nav:rotate-90 group-focus-within/nav:rotate-90",
-                          isActive && "rotate-90",
+                          "h-4 w-4 shrink-0 transition-transform duration-200 group-focus-within/nav:rotate-90",
+                          (isActive || hoverOpen === item.href) && "rotate-90",
                         )}
                       />
                     )}
@@ -241,7 +265,7 @@ export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps
                   </Link>
                   {hasSub && (
                     // Open while on the page, and on hover / keyboard focus.
-                    <div className={cn(isActive ? "block" : "hidden group-hover/nav:block group-focus-within/nav:block")}>
+                    <div className={cn(isActive || hoverOpen === item.href ? "block" : "hidden group-focus-within/nav:block")}>
                       {item.href === "/pipelines" ? (
                         <Suspense fallback={null}>
                           <PipelinesSubmenu />
