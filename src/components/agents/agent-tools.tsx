@@ -2,6 +2,7 @@
 
 // Which integrations (Settings → Integrations) this agent's AI may use. All connected ones by default.
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -109,9 +110,9 @@ export function AgentTools({ agent, canEdit, onSaved }: { agent: AgentDto; canEd
         ) : items.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             {t('none')}{' '}
-            <a href="/integrations" className="text-primary underline-offset-4 hover:underline">
+            <Link href="/integrations" className="text-primary underline-offset-4 hover:underline">
               {t('connect')}
-            </a>
+            </Link>
           </p>
         ) : (
           <>
