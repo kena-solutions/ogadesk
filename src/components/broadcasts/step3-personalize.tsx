@@ -13,9 +13,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { ArrowLeft, ArrowRight, Eye, ImageIcon, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, Eye, ImageIcon, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { extractTemplateVariables } from '@/lib/whatsapp/template-validators';
+import type { AudienceConfig } from '@/lib/broadcast-audience';
+import { fetchPreviewContacts } from '@/lib/broadcast-preview';
 
 type VariableType = 'static' | 'field' | 'custom_field';
 
@@ -26,6 +28,8 @@ interface VariableMapping {
 
 interface Step3Props {
   template: MessageTemplate;
+  /** Who the broadcast goes to; the preview steps through them. */
+  audience: AudienceConfig;
   variables: Record<string, VariableMapping>;
   onUpdate: (variables: Record<string, VariableMapping>) => void;
   /** Media URL for an IMAGE/VIDEO/DOCUMENT header, when the template has one. */
@@ -71,6 +75,7 @@ const SAMPLE_CONTACT: Contact = {
 
 export function Step3Personalize({
   template,
+  audience,
   variables,
   onUpdate,
   headerMediaUrl,
@@ -81,54 +86,60 @@ export function Step3Personalize({
   const t = useTranslations('Broadcasts.wizard');
   const [customFields, setCustomFields] = useState<CustomField[]>([]);
   const [loadingFields, setLoadingFields] = useState(true);
-  const [firstContact, setFirstContact] = useState<Contact | null>(null);
-  const [firstContactCustomValues, setFirstContactCustomValues] = useState<
-    Map<string, string>
+  const [previewContacts, setPreviewContacts] = useState<Contact[]>([]);
+  const [previewIndex, setPreviewIndex] = useState(0);
+  const [previewCustomValues, setPreviewCustomValues] = useState<
+    Map<string, Map<string, string>>
   >(new Map());
   const [loadingPreview, setLoadingPreview] = useState(true);
+  const previewContact = previewContacts[previewIndex] ?? null;
 
-  // Load user's custom fields + a representative contact for the
-  // live preview. Fall back to sample data if no contacts exist yet.
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const supabase = createClient();
-      const [fieldsRes, contactRes] = await Promise.all([
-        supabase.from('custom_fields').select('*').order('field_name'),
-        supabase
-          .from('contacts')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-      ]);
+      const { data } = await createClient().from('custom_fields').select('*').order('field_name');
       if (cancelled) return;
-
-      setCustomFields(fieldsRes.data ?? []);
+      setCustomFields(data ?? []);
       setLoadingFields(false);
-
-      const contact = contactRes.data ?? null;
-      setFirstContact(contact);
-
-      if (contact) {
-        const { data: customVals } = await supabase
-          .from('contact_custom_values')
-          .select('custom_field_id, value')
-          .eq('contact_id', contact.id);
-        if (!cancelled) {
-          const map = new Map<string, string>();
-          for (const row of customVals ?? []) {
-            map.set(row.custom_field_id, row.value ?? '');
-          }
-          setFirstContactCustomValues(map);
-        }
-      }
-      setLoadingPreview(false);
     })();
     return () => {
       cancelled = true;
     };
   }, []);
+
+  // The selected audience, for the live preview. Sample data when it is empty.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const supabase = createClient();
+      try {
+        const contacts = await fetchPreviewContacts(supabase, audience);
+        const ids = contacts.map((c) => c.id).filter((id) => !id.startsWith('csv-'));
+        const { data } = ids.length
+          ? await supabase
+              .from('contact_custom_values')
+              .select('contact_id, custom_field_id, value')
+              .in('contact_id', ids)
+          : { data: [] };
+        if (cancelled) return;
+        const values = new Map<string, Map<string, string>>();
+        for (const row of data ?? []) {
+          const fields = values.get(row.contact_id) ?? new Map<string, string>();
+          fields.set(row.custom_field_id, row.value ?? '');
+          values.set(row.contact_id, fields);
+        }
+        setPreviewContacts(contacts);
+        setPreviewCustomValues(values);
+        setPreviewIndex(0);
+      } catch (err) {
+        console.error('[broadcast] could not load the preview contacts:', err);
+      }
+      if (!cancelled) setLoadingPreview(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [audience]);
 
   // Positional {{1}} or named {{customer_name}} placeholders.
   const placeholders = useMemo(
@@ -195,14 +206,13 @@ export function Step3Personalize({
    * variable key "N" / "name".
    */
   const previewText = useMemo(() => {
-    const contact = firstContact ?? {
+    const contact = previewContact ?? {
       ...SAMPLE_CONTACT,
       name: t('personalize.sampleName'),
       company: t('personalize.sampleCompany'),
     };
-    const customValues = firstContact
-      ? firstContactCustomValues
-      : new Map<string, string>();
+    const customValues =
+      (previewContact && previewCustomValues.get(previewContact.id)) ?? new Map<string, string>();
 
     let text = template.body_text;
     for (const placeholder of placeholders) {
@@ -232,13 +242,13 @@ export function Step3Personalize({
     template.body_text,
     variables,
     placeholders,
-    firstContact,
-    firstContactCustomValues,
+    previewContact,
+    previewCustomValues,
     t,
   ]);
 
-  const previewLabel = firstContact
-    ? firstContact.name || firstContact.phone
+  const previewLabel = previewContact
+    ? previewContact.name || previewContact.phone
     : t('personalize.previewSample');
 
   return (
@@ -416,6 +426,33 @@ export function Step3Personalize({
           <span className="text-xs text-muted-foreground">({previewLabel})</span>
           {loadingPreview && (
             <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+          )}
+          {previewContacts.length > 1 && (
+            <div className="ml-auto flex items-center gap-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={t('personalize.previousContact')}
+                disabled={previewIndex === 0}
+                onClick={() => setPreviewIndex((i) => i - 1)}
+              >
+                <ChevronLeft className="h-4 w-4 rtl:rotate-180" />
+              </Button>
+              <span className="text-xs tabular-nums text-muted-foreground">
+                {t('personalize.previewPosition', { current: previewIndex + 1, total: previewContacts.length })}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={t('personalize.nextContact')}
+                disabled={previewIndex >= previewContacts.length - 1}
+                onClick={() => setPreviewIndex((i) => i + 1)}
+              >
+                <ChevronRight className="h-4 w-4 rtl:rotate-180" />
+              </Button>
+            </div>
           )}
         </div>
         <div className="rounded-lg bg-[#0e1a12] p-3">
