@@ -431,7 +431,9 @@ export async function sendMessageToConversation(
       db,
       accountId,
       templateName,
-      templateLanguage
+      templateLanguage,
+      // The sending number's own copy: the same name can exist on another number in another language.
+      config.id
     );
     if (resolved.malformed) {
       throw new SendMessageError(

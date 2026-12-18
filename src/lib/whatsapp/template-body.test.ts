@@ -121,8 +121,8 @@ describe('resolveTemplateRow', () => {
       'en_US'
     );
     expect(resolved.row?.language).toBe('en');
-    // Caller pinned a language - that is what Meta is sent.
-    expect(resolved.language).toBe('en_US');
+    // WhatsApp only has the row's translation: asking it for en_US fails with 132001.
+    expect(resolved.language).toBe('en');
   });
 
   it("resolves a bare 'en' row when the caller omits the language, and sends 'en'", async () => {

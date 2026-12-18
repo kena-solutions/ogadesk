@@ -1,5 +1,6 @@
 'use client';
 
+import { welcomeTemplateOptions } from '@/lib/forms/welcome-templates';
 import { ImagePicker } from '@/components/media/image-picker';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
@@ -330,15 +331,15 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                         }}
                       >
                         <option value="">{t('welcomeNone')}</option>
-                        {data.templates.map((tp) => (
+                        {welcomeTemplateOptions(data.templates, data.connections, s.whatsappConfigId).map((tp) => (
                           <option key={`${tp.name}|${tp.language}`} value={`${tp.name}|${tp.language}`}>
-                            {tp.name} ({tp.language})
+                            {tp.name} ({tp.language}){tp.numbers ? ` · ${tp.numbers}` : ''}
                           </option>
                         ))}
                       </select>
                       {s.welcomeTemplate &&
                         (() => {
-                          const tpl = data.templates.find((tp) => tp.name === s.welcomeTemplate?.name && tp.language === s.welcomeTemplate?.language);
+                          const tpl = welcomeTemplateOptions(data.templates, data.connections, s.whatsappConfigId).find((tp) => tp.name === s.welcomeTemplate?.name && tp.language === s.welcomeTemplate?.language);
                           // Only approved templates are listed, so a saved one that is missing can no longer be sent.
                           if (!tpl) return data.loading ? null : <p className="mt-2 text-xs text-amber-600">{t('welcomeNotApproved')}</p>;
                           const choices = paramChoices(fields ?? [], data.customFields, (k) => k.charAt(0).toUpperCase() + k.slice(1));

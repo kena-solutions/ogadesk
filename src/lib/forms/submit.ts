@@ -811,6 +811,9 @@ async function persist(
 /** Meta refusing the access token is a connection problem to fix in Integrations, not a bad lead. */
 export function friendlyWhatsappError(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e)
+  if (/132001|does not exist in the translation/i.test(m)) {
+    return 'This template isn\u2019t available on the sending number in this language. Choose another template or sync templates, then retry. ' + m
+  }
   if (/authori[sz]ation|access token|oauth|session has expired|invalid token|\(#?(190|10|200)\)/i.test(m)) {
     return 'WhatsApp refused the connection (expired or missing permission). Reconnect WhatsApp in Integrations, then retry. ' + m
   }
