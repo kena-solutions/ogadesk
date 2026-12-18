@@ -26,7 +26,7 @@ import {
   rateLimitResponse,
   RATE_LIMITS,
 } from '@/lib/rate-limit';
-import { encrypt } from '@/lib/whatsapp/encryption';
+import { assertEncryptionKey, encrypt } from '@/lib/whatsapp/encryption';
 import { getT } from '@/lib/i18n/translate';
 
 const t = getT('Api');
@@ -80,6 +80,8 @@ function metaFailure(
  * the platform's META_SYSTEM_USER_ACCESS_TOKEN.
  */
 export async function POST(request: Request) {
+  // Named in the error log, so a failure says how far the connection got.
+  let step = 'authorize';
   try {
     const { supabase, accountId, userId } = await requireRole('admin');
 
@@ -89,6 +91,7 @@ export async function POST(request: Request) {
     );
     if (!limit.success) return rateLimitResponse(limit);
 
+    step = 'read request';
     const body = await request.json();
     const { code, wabaId, phoneNumberId, isCoexistence } = body as {
       code?: string;
@@ -104,6 +107,7 @@ export async function POST(request: Request) {
       );
     }
 
+    step = 'check plan';
     // Connecting a number this workspace already has is a reconnect (it refreshes access), not a new connection.
     const { data: existing } = await supabaseAdmin()
       .from('whatsapp_config')
@@ -114,12 +118,20 @@ export async function POST(request: Request) {
     // Plan gate - before any Meta side effects.
     if (!existing) await assertCanAddWhatsAppConnection(supabase, accountId);
 
+    step = 'load platform settings';
     const appId = await metaValue('META_APP_ID');
     const appSecret = await metaValue('META_APP_SECRET');
     const systemUserToken = await metaValue('META_SYSTEM_USER_ACCESS_TOKEN');
     if (!appId || !appSecret || !systemUserToken) {
+      const missing = Object.entries({
+        META_APP_ID: appId,
+        META_APP_SECRET: appSecret,
+        META_SYSTEM_USER_ACCESS_TOKEN: systemUserToken,
+      })
+        .filter(([, value]) => !value)
+        .map(([name]) => name);
       console.error(
-        '[whatsapp/embedded-signup] Missing META_APP_ID / META_APP_SECRET / META_SYSTEM_USER_ACCESS_TOKEN'
+        `[whatsapp/embedded-signup] Missing platform settings: ${missing.join(', ')}`
       );
       return NextResponse.json(
         { error: t('common.internalServerError') },
@@ -127,8 +139,13 @@ export async function POST(request: Request) {
       );
     }
 
+    // The token is encrypted at the end: fail here, before anything changes on Meta's side.
+    step = 'check encryption key';
+    assertEncryptionKey();
+
     const metaCtx: MetaErrorContext = { phoneNumberId, wabaId };
 
+    step = 'check number ownership';
     // A phone_number_id still maps to exactly one account at a time -
     // reject if a different account already claimed it (same check
     // custom connections get).
@@ -152,6 +169,7 @@ export async function POST(request: Request) {
       );
     }
 
+    step = 'exchange code';
     // Step 1 - finalize the Tech Provider grant; the token is stored below.
     let exchangedToken: string;
     let tokenExpiresInSeconds: number | null = null;
@@ -163,6 +181,7 @@ export async function POST(request: Request) {
       return metaFailure(err, 'verify_number', metaCtx);
     }
 
+    step = 'register number';
     // Step 2 - register the number, UNLESS this is a coexistence
     // connection: the number is already live in the WhatsApp Business
     // app, and Cloud API's /register + PIN flow doesn't apply to it.
@@ -179,6 +198,7 @@ export async function POST(request: Request) {
       }
     }
 
+    step = 'subscribe account';
     // Step 3 - subscribe the WABA to our app. Must use the just-
     // exchanged token, not the system token - the system token lacks
     // subscribe-rights on a WABA it wasn't itself party to granting
@@ -189,6 +209,7 @@ export async function POST(request: Request) {
       return metaFailure(err, 'subscribe_waba', metaCtx);
     }
 
+    step = 'read phone details';
     // Step 4 - phone details, for display in the connections list.
     let phoneInfo;
     try {
@@ -200,6 +221,7 @@ export async function POST(request: Request) {
       return metaFailure(err, 'verify_number', metaCtx);
     }
 
+    step = 'save connection';
     const row = {
       mode: 'shared',
       signup_type: isCoexistence ? 'existing_number' : 'new_number',
@@ -231,6 +253,7 @@ export async function POST(request: Request) {
       );
     }
 
+    step = 'post-connect hooks';
     if (!existing) await onWhatsAppConnected(accountId, inserted.id, {
       mode: 'shared',
       signup_type: isCoexistence ? 'existing_number' : 'new_number',
@@ -254,7 +277,10 @@ export async function POST(request: Request) {
     if (error instanceof UnauthorizedError || error instanceof ForbiddenError) {
       return toErrorResponse(error);
     }
-    console.error('Error in WhatsApp embedded-signup POST:', error);
+    console.error(
+      `[whatsapp/embedded-signup] Failed at step "${step}": ${error instanceof Error ? error.message : String(error)}`,
+      error
+    );
     return NextResponse.json(
       { error: t('common.internalServerError') },
       { status: 500 }
