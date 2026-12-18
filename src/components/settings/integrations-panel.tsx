@@ -10,6 +10,7 @@
 // Secrets are write-only: only hints like ••••1234 come back.
 // ============================================================
 
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTranslations } from 'next-intl';
@@ -194,9 +195,9 @@ export function IntegrationsPanel() {
         <Card className="border-amber-300 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30">
           <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
             <p className="text-sm">{t('upgradeBody', { plan: usage.plan })}</p>
-            <a href="/settings?tab=billing" className="text-primary text-sm font-medium underline-offset-4 hover:underline">
+            <Link href="/settings?tab=billing" className="text-primary text-sm font-medium underline-offset-4 hover:underline">
               {t('upgradeCta')}
-            </a>
+            </Link>
           </CardContent>
         </Card>
       ) : usage ? (

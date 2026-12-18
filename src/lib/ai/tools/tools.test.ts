@@ -20,6 +20,7 @@ describe('provider tool formats', () => {
     { role: 'tool' as const, results: [{ toolCallId: 'call_1', name: 'cal__book', content: 'booked' }] },
   ]
   it('OpenAI: tools as functions, assistant tool_calls then tool messages, tool_choice none on the last round', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const b = openAiBody({ ...base, turns, noTools: true }, 'max_completion_tokens') as Record<string, any>
     expect(b.tools[0]).toEqual({ type: 'function', function: { name: 'cal__book', description: 'Book', parameters: base.tools[0]!.inputSchema } })
     expect(b.tool_choice).toBe('none')
@@ -31,6 +32,7 @@ describe('provider tool formats', () => {
     expect(parseOpenAi({ choices: [{ message: { tool_calls: [{ function: { name: 'x', arguments: 'not json' } }] } }] }).toolCalls[0]!.arguments).toEqual({})
   })
   it('Anthropic: tool_use blocks in the assistant turn, tool_result blocks in a user turn', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const b = anthropicBody({ ...base, turns }) as Record<string, any>
     expect(b.tools[0]).toEqual({ name: 'cal__book', description: 'Book', input_schema: base.tools[0]!.inputSchema })
     expect(b.messages.slice(-2)).toEqual([
@@ -126,6 +128,7 @@ describe('MCP client', () => {
   })
 
   it('handshakes with a session, lists tools with paging, calls a tool with the bearer token', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const seen: { body: any; headers: Record<string, string> }[] = []
     const f = vi.fn(async (_u: string, init: RequestInit) => {
       const body = JSON.parse(String(init.body))
