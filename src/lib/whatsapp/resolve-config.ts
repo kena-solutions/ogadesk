@@ -86,11 +86,12 @@ export async function resolveWhatsAppConfig(
  *
  * - `mode === 'custom'` - decrypt the row's own `access_token`, as
  *   every connection did before multi-connection support existed.
- * - `mode === 'shared'` - the row never stores a token. Every shared
- *   connection's Graph API calls reuse one platform-level system-user
- *   token (`META_SYSTEM_USER_ACCESS_TOKEN`), since Meta's Tech
- *   Provider permission model already grants that token access to
- *   any WABA that completed Embedded Signup with us.
+ * - `mode === 'shared'` - use the token stored from the number's own
+ *   Embedded Signup (`waba_access_token`): it is what grants access to
+ *   the customer's WhatsApp account, and Meta answers "Authorization
+ *   Error" to the platform token where that account was never assigned
+ *   to it. Numbers connected before the token was stored fall back to
+ *   the platform system-user token (`META_SYSTEM_USER_ACCESS_TOKEN`).
  */
 export function resolveWhatsAppCredentials(
   config: WhatsAppConfigRow,
@@ -102,7 +103,8 @@ export function resolveWhatsAppCredentials(
   wabaId: string | null;
 } {
   if (config.mode === 'shared') {
-    const accessToken = systemUserToken;
+    const stored = config.waba_access_token;
+    const accessToken = typeof stored === 'string' && stored ? decrypt(stored) : systemUserToken;
     if (!accessToken) {
       throw new Error(
         'META_SYSTEM_USER_ACCESS_TOKEN is not configured, shared WhatsApp connections cannot send.'
@@ -129,24 +131,15 @@ export function resolveWhatsAppCredentials(
 
 /** Same as resolveWhatsAppCredentials, with the system-user token read from the admin console first (see platform-config). */
 export async function resolveWhatsAppCredentialsAsync(config: WhatsAppConfigRow) {
-  const token = config.mode === 'shared' ? await metaValue('META_SYSTEM_USER_ACCESS_TOKEN') : undefined
+  const token = config.mode === 'shared' && !config.waba_access_token ? await metaValue('META_SYSTEM_USER_ACCESS_TOKEN') : undefined
   return resolveWhatsAppCredentials(config, token)
 }
 
 /**
  * Credentials for calls on the WhatsApp Business Account itself (templates, webhook subscription).
- * Meta refuses the platform system-user token there for accounts it was not granted, so a shared
- * connection uses the token stored from its Embedded Signup. Sending and phone lookups keep using
- * resolveWhatsAppCredentialsAsync. Connections made before the token was stored fall back to the
- * normal credentials (custom ones always worked that way).
+ * The same token as sending; kept as its own name so those call sites say what they need.
  */
-export async function resolveWabaCredentialsAsync(config: WhatsAppConfigRow) {
-  const stored = config.waba_access_token
-  if (config.mode === 'shared' && typeof stored === 'string' && stored) {
-    return { accessToken: decrypt(stored), phoneNumberId: config.phone_number_id, wabaId: config.waba_id }
-  }
-  return resolveWhatsAppCredentialsAsync(config)
-}
+export const resolveWabaCredentialsAsync = resolveWhatsAppCredentialsAsync
 
 /**
  * The number an outgoing message leaves from, plus its Graph credentials. Order:

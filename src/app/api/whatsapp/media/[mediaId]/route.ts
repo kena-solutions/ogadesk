@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getMediaUrl, downloadMedia } from '@/lib/whatsapp/meta-api'
-import { decrypt } from '@/lib/whatsapp/encryption'
+import { resolveWhatsAppCredentialsAsync, type WhatsAppConfigRow } from '@/lib/whatsapp/resolve-config'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
 import { mediaProxyHeaders } from '@/lib/media/proxy-response-headers'
@@ -56,24 +56,32 @@ export async function GET(
       )
     }
 
-    // Fetch and decrypt WhatsApp config
-    const { data: config, error: configError } = await supabase
+    const { data: configs, error: configError } = await supabase
       .from('whatsapp_config')
       .select('*')
       .eq('account_id', accountId)
-      .single()
 
-    if (configError || !config) {
+    if (configError || !configs || configs.length === 0) {
       return NextResponse.json(
         { error: t('common.whatsappNotConfigured') },
         { status: 400 }
       )
     }
 
-    const accessToken = decrypt(config.access_token)
-
-    // Get the download URL from Meta
-    const mediaInfo = await getMediaUrl({ mediaId, accessToken })
+    // A media id does not say which number received it, so try each of the workspace's numbers.
+    let found: { accessToken: string; mediaInfo: Awaited<ReturnType<typeof getMediaUrl>> } | null = null
+    let lastError: unknown
+    for (const config of configs as WhatsAppConfigRow[]) {
+      try {
+        const { accessToken } = await resolveWhatsAppCredentialsAsync(config)
+        found = { accessToken, mediaInfo: await getMediaUrl({ mediaId, accessToken }) }
+        break
+      } catch (err) {
+        lastError = err
+      }
+    }
+    if (!found) throw lastError
+    const { accessToken, mediaInfo } = found
 
     // Download the binary data
     const { buffer, contentType } = await downloadMedia({

@@ -2,7 +2,7 @@ import { isBlocked } from '@/lib/contacts/block-guard';
 import { NextResponse } from 'next/server';
 import { requireRole, toErrorResponse } from '@/lib/auth/account';
 import { sendReactionMessage } from '@/lib/whatsapp/meta-api';
-import { decrypt } from '@/lib/whatsapp/encryption';
+import { resolveSendCredentials } from '@/lib/whatsapp/resolve-config';
 import { resolveContactSendTarget } from '@/lib/whatsapp/wa-identity';
 import {
   checkRateLimit,
@@ -102,26 +102,24 @@ export async function POST(request: Request) {
       );
     }
 
-    // WhatsApp config + access token. Account-scoped post-multi-user.
-    const { data: config, error: configError } = await supabase
-      .from('whatsapp_config')
-      .select('phone_number_id, access_token')
-      .eq('account_id', accountId)
-      .single();
-
-    if (configError || !config) {
+    // The number this conversation is on, with the same access sending uses.
+    let creds;
+    try {
+      creds = await resolveSendCredentials(supabase, accountId, {
+        conversationId: targetMessage.conversation_id,
+      });
+    } catch (err) {
+      console.error('[whatsapp/react] no usable WhatsApp connection:', err);
       return NextResponse.json(
         { error: t('common.whatsappNotConfiguredDot') },
         { status: 400 },
       );
     }
 
-    const accessToken = decrypt(config.access_token);
-
     try {
       await sendReactionMessage({
-        phoneNumberId: config.phone_number_id,
-        accessToken,
+        phoneNumberId: creds.phoneNumberId,
+        accessToken: creds.accessToken,
         to: sendTarget.target,
         targetMessageId: targetMessage.message_id,
         emoji,

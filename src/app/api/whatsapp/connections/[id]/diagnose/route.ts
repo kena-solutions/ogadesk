@@ -123,7 +123,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     await tryCreate(hasSignupToken ? 'Saved sign-up access' : 'Access in use', creds.accessToken, 'authentication')
     if (hasSignupToken) {
       try {
-        const platform = await resolveWhatsAppCredentialsAsync(config)
+        const platform = await resolveWhatsAppCredentialsAsync({ ...config, waba_access_token: null })
         if (platform.accessToken !== creds.accessToken) await tryCreate('Platform token', platform.accessToken)
       } catch {
         /* no platform token configured */

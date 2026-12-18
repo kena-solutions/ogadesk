@@ -30,10 +30,12 @@ vi.mock('@/lib/supabase/server', () => ({
         maybeSingle: async () => ({
           data: table === 'profiles' && h.accountId ? { account_id: h.accountId } : null,
         }),
-        single: async () => ({
-          data: table === 'whatsapp_config' ? { access_token: 'enc-token' } : null,
-          error: null,
-        }),
+        // The route lists the workspace's numbers by awaiting the query itself.
+        then: (resolve: (value: unknown) => unknown) =>
+          resolve({
+            data: table === 'whatsapp_config' ? [{ mode: 'custom', access_token: 'enc-token' }] : [],
+            error: null,
+          }),
       }
       return chain
     },
