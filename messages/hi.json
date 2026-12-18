@@ -336,7 +336,8 @@
     "valid": "सही लग रहा है: {number} ({country})",
     "keepTyping": "लिखते रहें…",
     "tooShort": "यह नंबर बहुत छोटा लगता है",
-    "tooLong": "यह नंबर बहुत लंबा लगता है"
+    "tooLong": "यह नंबर बहुत लंबा लगता है",
+    "invalidNumber": "यह मान्य मोबाइल नंबर नहीं लगता"
   },
   "Channels": {
     "whatsapp": "WhatsApp",
@@ -6321,9 +6322,19 @@
         "qualify": "क्वालिफ़ाई",
         "design": "डिज़ाइन",
         "limits": "सीमाएँ",
-        "share": "शेयर"
+        "share": "शेयर",
+        "notifications": "सूचनाएँ"
       },
-      "qualifyPointsHint": "हर विकल्प के अंक फ़ॉर्म फ़ील्ड में तय करें।"
+      "qualifyPointsHint": "हर विकल्प के अंक फ़ॉर्म फ़ील्ड में तय करें।",
+      "notificationsSubtitle": "नए लीड की जानकारी किसे और कैसे मिलती है।",
+      "emailDigest": "नए लीड का सारांश मुझे ईमेल करें",
+      "emailEvery": "हर बार ईमेल भेजें",
+      "emailEveryHint": "जब भी कोई लिंक {count} और लीड लाए, सूची के साथ एक ईमेल।",
+      "emailTo": "इन्हें भेजें",
+      "emailToHint": "कार्यक्षेत्र का ईमेल इस्तेमाल करने के लिए खाली छोड़ें।",
+      "emailToPlaceholder": "कार्यक्षेत्र का ईमेल (डिफ़ॉल्ट)",
+      "emailToInvalid": "मान्य ईमेल पता दर्ज करें।",
+      "placeholders": "खाली फ़ील्ड में उदाहरण टेक्स्ट दिखाएँ"
     },
     "support": {
       "askName": "उनका नाम पूछें",
@@ -6435,7 +6446,31 @@
       "embedScript": "सबसे आसान: एक div और एक स्क्रिप्ट।",
       "embedIframe": "या एक सादा iframe:",
       "embedHtml": "या फ़ॉर्म पर भेजने वाला आपका अपना HTML फ़ॉर्म:",
-      "notPublished": "यह फ़ॉर्म अभी प्रकाशित नहीं है, इसलिए प्रकाशित करने तक लिंक काम नहीं करेगा।"
+      "notPublished": "यह फ़ॉर्म अभी प्रकाशित नहीं है, इसलिए प्रकाशित करने तक लिंक काम नहीं करेगा।",
+      "linksLabel": "आपके लिंक",
+      "defaultLink": "डिफ़ॉल्ट",
+      "unnamedLink": "बिना शीर्षक",
+      "addLink": "लिंक जोड़ें",
+      "linkN": "लिंक {n}",
+      "linkName": "लिंक का नाम",
+      "deleteLink": "यह लिंक हटाएँ",
+      "defaultLinkHint": "सामान्य लिंक में ट्रैकिंग नहीं है। लोग कहाँ से आते हैं, यह जानने के लिए लिंक जोड़ें।",
+      "unsavedLinks": "अपने लिंक रखने के लिए फ़ॉर्म सहेजें।",
+      "saveLinks": "सहेजें",
+      "valueCreateFailed": "यह मान सहेजा नहीं जा सका।",
+      "valueDeleteFailed": "यह मान हटाया नहीं जा सका।",
+      "valueDeleteWarning": "जो लिंक इसे इस्तेमाल करते हैं वे चलते रहेंगे; पुराने लीड नहीं बदलेंगे।",
+      "pick": {
+        "source": "स्रोत चुनें",
+        "medium": "माध्यम चुनें",
+        "campaign": "अभियान चुनें",
+        "none": "कोई नहीं",
+        "label": {
+          "source": "स्रोत",
+          "medium": "माध्यम",
+          "campaign": "अभियान"
+        }
+      }
     },
     "results": {
       "lastDays": "पिछले {days} दिन",
@@ -6506,7 +6541,26 @@
       "verifiedWhatsapp": "सत्यापित WhatsApp नंबर",
       "verifiedEmail": "सत्यापित ईमेल",
       "unverified": "सत्यापित नहीं",
-      "unverifiedHint": "कोड नहीं भेजा जा सका, इसलिए यह लीड बिना सत्यापन के सेव हुई।"
+      "unverifiedHint": "कोड नहीं भेजा जा सका, इसलिए यह लीड बिना सत्यापन के सेव हुई।",
+      "byLink": "लिंक के अनुसार",
+      "linkDefault": "डिफ़ॉल्ट (बिना ट्रैकिंग)",
+      "linkOther": "अन्य"
+    },
+    "picker": {
+      "search": "खोजें",
+      "searchOrCreate": "खोजें या बनाने के लिए लिखें",
+      "empty": "अभी कुछ नहीं है",
+      "create": "\"{name}\" बनाएँ",
+      "delete": "हटाएँ",
+      "cancel": "रद्द करें",
+      "confirmDelete": "\"{name}\" हटाएँ?",
+      "deleteItem": "{name} हटाएँ",
+      "created": "\"{name}\" बन गया",
+      "deleted": "हटाया गया",
+      "deletedUsed": "हटाया गया। इसे इस्तेमाल करने वाले फ़ॉर्म इसे नहीं दिखाएँगे: {forms}",
+      "createFailed": "बनाया नहीं जा सका",
+      "deleteFailed": "हटाया नहीं जा सका",
+      "fieldDeleteWarning": "संपर्कों में पहले से सहेजे मान बने रहेंगे।"
     }
   },
   "Api": {

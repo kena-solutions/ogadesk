@@ -8,6 +8,13 @@ export interface PublicStrings {
   sending: string
   required: string
   invalid_phone: string
+  phoneKeepTyping: string
+  phoneTooShort: string
+  phoneInvalid: string
+  placeholderName: string
+  placeholderEmail: string
+  placeholderMessage: string
+  placeholderCompany: string
   invalid_email: string
   invalid_choice: string
   generic_error: string
@@ -95,6 +102,13 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     sending: 'Sending...',
     required: 'This field is required',
     invalid_phone: 'Enter a valid WhatsApp number',
+    phoneKeepTyping: 'Keep typing…',
+    phoneTooShort: 'This number looks too short',
+    phoneInvalid: "This doesn't look like a valid mobile number",
+    placeholderName: 'Your name',
+    placeholderEmail: 'you@example.com',
+    placeholderMessage: 'How can we help?',
+    placeholderCompany: 'Your company',
     invalid_email: 'Enter a valid email address',
     invalid_choice: 'Choose one of the options',
     generic_error: 'Something went wrong. Please try again.',
@@ -180,6 +194,13 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     sending: 'Enviando...',
     required: 'Este campo es obligatorio',
     invalid_phone: 'Ingresa un número de WhatsApp válido',
+    phoneKeepTyping: 'Sigue escribiendo…',
+    phoneTooShort: 'Este número parece demasiado corto',
+    phoneInvalid: 'Esto no parece un número móvil válido',
+    placeholderName: 'Tu nombre',
+    placeholderEmail: 'tu@ejemplo.com',
+    placeholderMessage: '¿En qué podemos ayudarte?',
+    placeholderCompany: 'Tu empresa',
     invalid_email: 'Ingresa un correo válido',
     invalid_choice: 'Elige una de las opciones',
     generic_error: 'Algo salió mal. Inténtalo de nuevo.',
@@ -265,6 +286,13 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     sending: 'Envoi...',
     required: 'Ce champ est obligatoire',
     invalid_phone: 'Saisissez un numéro WhatsApp valide',
+    phoneKeepTyping: 'Continuez à saisir…',
+    phoneTooShort: 'Ce numéro semble trop court',
+    phoneInvalid: "Ce n'est pas un numéro de mobile valide",
+    placeholderName: 'Votre nom',
+    placeholderEmail: 'vous@exemple.com',
+    placeholderMessage: 'Comment pouvons-nous vous aider ?',
+    placeholderCompany: 'Votre entreprise',
     invalid_email: 'Saisissez une adresse e-mail valide',
     invalid_choice: 'Choisissez une des options',
     generic_error: "Une erreur s'est produite. Réessayez.",
@@ -350,6 +378,13 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     sending: 'Enviando...',
     required: 'Este campo é obrigatório',
     invalid_phone: 'Informe um número de WhatsApp válido',
+    phoneKeepTyping: 'Continue digitando…',
+    phoneTooShort: 'Este número parece curto demais',
+    phoneInvalid: 'Isto não parece um número de celular válido',
+    placeholderName: 'Seu nome',
+    placeholderEmail: 'voce@exemplo.com',
+    placeholderMessage: 'Como podemos ajudar?',
+    placeholderCompany: 'Sua empresa',
     invalid_email: 'Informe um e-mail válido',
     invalid_choice: 'Escolha uma das opções',
     generic_error: 'Algo deu errado. Tente novamente.',
@@ -435,6 +470,13 @@ export const PUBLIC_STRINGS: Record<PublicLang, PublicStrings> = {
     sending: '보내는 중...',
     required: '필수 항목입니다',
     invalid_phone: '올바른 WhatsApp 번호를 입력하세요',
+    phoneKeepTyping: '계속 입력하세요…',
+    phoneTooShort: '번호가 너무 짧습니다',
+    phoneInvalid: '올바른 휴대폰 번호가 아닙니다',
+    placeholderName: '이름',
+    placeholderEmail: 'you@example.com',
+    placeholderMessage: '무엇을 도와드릴까요?',
+    placeholderCompany: '회사명',
     invalid_email: '올바른 이메일을 입력하세요',
     invalid_choice: '옵션 중에서 선택하세요',
     generic_error: '문제가 발생했습니다. 다시 시도하세요.',

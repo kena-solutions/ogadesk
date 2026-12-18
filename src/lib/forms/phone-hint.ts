@@ -1,4 +1,5 @@
 import { callingCode, findCountry } from './countries'
+import { checkE164 } from './phone'
 
 export type PhoneHint =
   | { state: 'empty' }
@@ -6,7 +7,6 @@ export type PhoneHint =
   | { state: 'invalid' }
   | { state: 'valid'; formatted: string; country: string }
 
-const MIN_DIGITS = 8 // country code + number, E.164 lower bound used across the app
 const MAX_DIGITS = 15
 
 /** "8127423455" -> "812 742 3455". */
@@ -26,6 +26,8 @@ export function phoneHint(full: string, iso: string): PhoneHint {
   const national = digits.startsWith(cc) ? digits.slice(cc.length) : digits
   if (!national) return { state: 'empty' }
   if (digits.length > MAX_DIGITS) return { state: 'invalid' }
-  if (digits.length < MIN_DIGITS) return { state: 'partial' }
+  const check = checkE164(full.startsWith('+') ? full : `+${digits}`)
+  if (check.status === 'incomplete') return { state: 'partial' }
+  if (check.status !== 'valid') return { state: 'invalid' }
   return { state: 'valid', formatted: `+${cc} ${groupNational(national)}`, country: findCountry(iso)?.name ?? '' }
 }

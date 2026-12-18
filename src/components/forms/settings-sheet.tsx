@@ -24,6 +24,7 @@ import type { FormEditorData } from './use-form-data';
 import { DesignPanel } from './design-panel';
 import { Row, selectCls } from './settings-row';
 import { TagMultiPicker } from './tag-multi-picker';
+import { CustomFieldPicker } from './custom-field-picker';
 
 interface Props {
   open: boolean;
@@ -159,10 +160,11 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
         </SheetHeader>
 
         <Tabs defaultValue="submit" className="flex min-h-0 flex-1 flex-col">
-          <TabsList className="bg-muted/50 border-border mx-4 mt-1 border-b">
+          <TabsList className="bg-muted/50 border-border mx-4 mt-1 h-auto flex-wrap border-b">
             <TabsTrigger value="submit" className={trigger}>{t('tabs.submit')}</TabsTrigger>
             {lead && <TabsTrigger value="qualify" className={trigger}>{t('tabs.qualify')}</TabsTrigger>}
             {!lead && <TabsTrigger value="design" className={trigger}>{t('tabs.design')}</TabsTrigger>}
+            {!liveChat && <TabsTrigger value="notifications" className={trigger}>{t('tabs.notifications')}</TabsTrigger>}
             {showLimits && <TabsTrigger value="limits" className={trigger}>{t('tabs.limits')}</TabsTrigger>}
             {lead && <TabsTrigger value="share" className={trigger}>{t('tabs.share')}</TabsTrigger>}
           </TabsList>
@@ -259,34 +261,6 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
             )}
           </Row>
 
-          {/* Notify */}
-          <Row label={t('notify')} hint={t('notifyHint')}>
-            <select className={selectCls} disabled={!canEdit} value={s.notify.mode} onChange={(e) => patch({ notify: { mode: e.target.value } })}>
-              <option value="all">{t('notifyAll')}</option>
-              <option value="selected">{t('notifySelected')}</option>
-            </select>
-            {s.notify.mode === 'selected' && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {data.agents.map((g) => {
-                  const cur = s.notify.agentIds ?? [];
-                  const on = cur.includes(g.id);
-                  return (
-                    <button
-                      key={g.id}
-                      type="button"
-                      disabled={!canEdit}
-                      aria-pressed={on}
-                      onClick={() => patch({ notify: { agentIds: on ? cur.filter((x) => x !== g.id) : [...cur, g.id] } })}
-                      className={cn('rounded-full border px-2.5 py-1 text-xs', on ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground')}
-                    >
-                      {g.name}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </Row>
-
             </>
           )}
           {!liveChat && (
@@ -308,6 +282,12 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                     </Row>
                   )}
             </>
+          )}
+          {lead && (
+            <label className="flex items-center gap-2 text-sm">
+              <Switch disabled={!canEdit} checked={s.placeholders !== false} onCheckedChange={(on) => patch({ placeholders: on })} />
+              {t('placeholders')}
+            </label>
           )}
           {lead && (
             <>
@@ -402,16 +382,16 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
           )}
               <p className="text-xs text-muted-foreground">{t('qualifyPointsHint')}</p>
                     <Row label={t('scoreField')} hint={t('scoreFieldHint')}>
-                      <select className={selectCls} disabled={!canEdit} value={s.scoreFieldId ?? ''} onChange={(e) => patch({ scoreFieldId: e.target.value || undefined })}>
-                        <option value="">{t('scoreFieldNone')}</option>
-                        {data.customFields
-                          .filter((f) => f.field_type === 'number')
-                          .map((f) => (
-                            <option key={f.id} value={f.id}>
-                              {f.field_name}
-                            </option>
-                          ))}
-                      </select>
+                      <CustomFieldPicker
+                        data={data}
+                        types={['number']}
+                        createType="number"
+                        disabled={!canEdit}
+                        value={s.scoreFieldId}
+                        onChange={(id) => patch({ scoreFieldId: id })}
+                        placeholder={t('scoreFieldNone')}
+                        noneLabel={t('scoreFieldNone')}
+                      />
                     </Row>
             </TabsContent>
           )}
@@ -420,6 +400,41 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
           {!lead && (
             <TabsContent value="design" className={panel}>
               <DesignPanel kind={kind} settings={s} canEdit={canEdit} advanced={advanced} liveChat={liveChat} patch={patch} />
+            </TabsContent>
+          )}
+
+          {/* Notifications */}
+          {!liveChat && (
+            <TabsContent value="notifications" className={panel}>
+              <p className="text-sm text-muted-foreground">{t('notificationsSubtitle')}</p>
+              <EmailDigestCard t={t} canEdit={canEdit} email={s.notify.email} onChange={(email) => patch({ notify: { email } })} />
+          <Row label={t('notify')} hint={t('notifyHint')}>
+            <select className={selectCls} disabled={!canEdit} value={s.notify.mode} onChange={(e) => patch({ notify: { mode: e.target.value } })}>
+              <option value="all">{t('notifyAll')}</option>
+              <option value="selected">{t('notifySelected')}</option>
+            </select>
+            {s.notify.mode === 'selected' && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {data.agents.map((g) => {
+                  const cur = s.notify.agentIds ?? [];
+                  const on = cur.includes(g.id);
+                  return (
+                    <button
+                      key={g.id}
+                      type="button"
+                      disabled={!canEdit}
+                      aria-pressed={on}
+                      onClick={() => patch({ notify: { agentIds: on ? cur.filter((x) => x !== g.id) : [...cur, g.id] } })}
+                      className={cn('rounded-full border px-2.5 py-1 text-xs', on ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground')}
+                    >
+                      {g.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </Row>
+
             </TabsContent>
           )}
 
@@ -508,6 +523,51 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
         </Tabs>
       </SheetContent>
     </Sheet>
+  );
+}
+
+type DigestSettings = { enabled?: boolean; to?: string; every?: number } | undefined;
+
+/** "Email me when a link brings in N more leads": on by default, to the workspace email unless another is typed. */
+function EmailDigestCard({ t, canEdit, email, onChange }: { t: ReturnType<typeof useTranslations>; canEdit: boolean; email: DigestSettings; onChange: (e: { enabled: boolean; to?: string; every: number }) => void }) {
+  const enabled = email?.enabled !== false;
+  const every = email?.every ?? 10;
+  // Typed freely; only a valid address (or empty = workspace email) is saved, so a half-typed one never breaks the settings.
+  const [to, setTo] = useState(email?.to ?? '');
+  const bad = to.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to.trim());
+  const emit = (next: { enabled?: boolean; to?: string; every?: number }) =>
+    onChange({ enabled: next.enabled ?? enabled, to: (next.to ?? email?.to) || undefined, every: next.every ?? every });
+
+  return (
+    <div className="space-y-3 rounded-lg border border-border p-3">
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <Switch disabled={!canEdit} checked={enabled} onCheckedChange={(on) => emit({ enabled: on })} />
+        {t('emailDigest')}
+      </label>
+      {enabled && (
+        <>
+          <Row label={t('emailEvery')} hint={t('emailEveryHint', { count: every })}>
+            <Input type="number" min={1} max={100} disabled={!canEdit} value={every} onChange={(e) => emit({ every: Math.min(100, Math.max(1, Number(e.target.value) || 1)) })} />
+          </Row>
+          <Row label={t('emailTo')} hint={bad ? undefined : t('emailToHint')}>
+            <Input
+              type="email"
+              disabled={!canEdit}
+              value={to}
+              placeholder={t('emailToPlaceholder')}
+              aria-invalid={bad}
+              onChange={(e) => {
+                const v = e.target.value;
+                setTo(v);
+                if (v.trim() === '') onChange({ enabled, to: undefined, every });
+                else if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())) onChange({ enabled, to: v.trim(), every });
+              }}
+            />
+            {bad && <p className="text-xs text-destructive">{t('emailToInvalid')}</p>}
+          </Row>
+        </>
+      )}
+    </div>
   );
 }
 

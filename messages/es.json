@@ -5481,9 +5481,19 @@
         "qualify": "Calificar",
         "design": "Diseño",
         "limits": "Límites",
-        "share": "Compartir"
+        "share": "Compartir",
+        "notifications": "Notificaciones"
       },
-      "qualifyPointsHint": "Define los puntos de cada opción en los campos del formulario."
+      "qualifyPointsHint": "Define los puntos de cada opción en los campos del formulario.",
+      "notificationsSubtitle": "Quién se entera de un nuevo contacto y cómo.",
+      "emailDigest": "Enviarme un resumen de contactos nuevos",
+      "emailEvery": "Enviar un correo cada",
+      "emailEveryHint": "Un correo cada vez que un enlace trae {count} contactos más, con la lista.",
+      "emailTo": "Enviar a",
+      "emailToHint": "Déjalo vacío para usar el correo del espacio de trabajo.",
+      "emailToPlaceholder": "Correo del espacio de trabajo (por defecto)",
+      "emailToInvalid": "Ingresa un correo válido.",
+      "placeholders": "Mostrar texto de ejemplo en los campos vacíos"
     },
     "support": {
       "askName": "Pedir su nombre",
@@ -5595,7 +5605,31 @@
       "embedScript": "Lo más fácil: un div y un script.",
       "embedIframe": "O un iframe simple:",
       "embedHtml": "O tu propio formulario HTML que envía al formulario:",
-      "notPublished": "Este formulario aún no está publicado, así que el enlace no funcionará hasta que lo publiques."
+      "notPublished": "Este formulario aún no está publicado, así que el enlace no funcionará hasta que lo publiques.",
+      "linksLabel": "Tus enlaces",
+      "defaultLink": "Predeterminado",
+      "unnamedLink": "Sin título",
+      "addLink": "Añadir enlace",
+      "linkN": "Enlace {n}",
+      "linkName": "Nombre del enlace",
+      "deleteLink": "Eliminar este enlace",
+      "defaultLinkHint": "El enlace simple no tiene seguimiento. Añade un enlace para etiquetar de dónde vienen.",
+      "unsavedLinks": "Guarda el formulario para conservar tus enlaces.",
+      "saveLinks": "Guardar",
+      "valueCreateFailed": "No se pudo guardar ese valor.",
+      "valueDeleteFailed": "No se pudo eliminar ese valor.",
+      "valueDeleteWarning": "Los enlaces que ya lo usan siguen funcionando; los contactos anteriores no cambian.",
+      "pick": {
+        "source": "Elige una fuente",
+        "medium": "Elige un medio",
+        "campaign": "Elige una campaña",
+        "none": "Ninguno",
+        "label": {
+          "source": "Fuente",
+          "medium": "Medio",
+          "campaign": "Campaña"
+        }
+      }
     },
     "results": {
       "lastDays": "Últimos {days} días",
@@ -5666,7 +5700,26 @@
       "verifiedWhatsapp": "Número de WhatsApp verificado",
       "verifiedEmail": "Correo verificado",
       "unverified": "Sin verificar",
-      "unverifiedHint": "No se pudo enviar un código, así que este lead se guardó sin verificar."
+      "unverifiedHint": "No se pudo enviar un código, así que este lead se guardó sin verificar.",
+      "byLink": "Por enlace",
+      "linkDefault": "Predeterminado (sin seguimiento)",
+      "linkOther": "Otro"
+    },
+    "picker": {
+      "search": "Buscar",
+      "searchOrCreate": "Busca o escribe para crear",
+      "empty": "Aún no hay nada",
+      "create": "Crear \"{name}\"",
+      "delete": "Eliminar",
+      "cancel": "Cancelar",
+      "confirmDelete": "¿Eliminar \"{name}\"?",
+      "deleteItem": "Eliminar {name}",
+      "created": "Se creó \"{name}\"",
+      "deleted": "Eliminado",
+      "deletedUsed": "Eliminado. Los formularios que lo usan dejan de mostrarlo: {forms}",
+      "createFailed": "No se pudo crear",
+      "deleteFailed": "No se pudo eliminar",
+      "fieldDeleteWarning": "Los contactos conservan los valores ya guardados."
     }
   },
   "StarterForms": {
@@ -6707,7 +6760,8 @@
     "valid": "Perfecto: {number} ({country})",
     "keepTyping": "Sigue escribiendo…",
     "tooShort": "Este número parece demasiado corto",
-    "tooLong": "Este número parece demasiado largo"
+    "tooLong": "Este número parece demasiado largo",
+    "invalidNumber": "Esto no parece un número móvil válido"
   },
   "Blog": {
     "title": "Blog de {brand}",

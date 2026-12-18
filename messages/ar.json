@@ -336,7 +336,8 @@
     "valid": "يبدو صحيحًا: {number} ({country})",
     "keepTyping": "تابع الكتابة…",
     "tooShort": "يبدو هذا الرقم قصيرًا جدًا",
-    "tooLong": "يبدو هذا الرقم طويلًا جدًا"
+    "tooLong": "يبدو هذا الرقم طويلًا جدًا",
+    "invalidNumber": "لا يبدو هذا رقم جوال صالحًا"
   },
   "Channels": {
     "whatsapp": "واتساب",
@@ -6321,9 +6322,19 @@
         "qualify": "التأهيل",
         "design": "التصميم",
         "limits": "الحدود",
-        "share": "المشاركة"
+        "share": "المشاركة",
+        "notifications": "الإشعارات"
       },
-      "qualifyPointsHint": "حدّد نقاط كل خيار في حقول النموذج."
+      "qualifyPointsHint": "حدّد نقاط كل خيار في حقول النموذج.",
+      "notificationsSubtitle": "من يعرف بوجود عميل محتمل جديد وكيف.",
+      "emailDigest": "أرسل لي ملخصًا بالعملاء المحتملين الجدد",
+      "emailEvery": "أرسل بريدًا كل",
+      "emailEveryHint": "بريد واحد كلما جلب رابط {count} عملاء محتملين إضافيين، مع القائمة.",
+      "emailTo": "أرسل إلى",
+      "emailToHint": "اتركه فارغًا لاستخدام بريد مساحة العمل.",
+      "emailToPlaceholder": "بريد مساحة العمل (افتراضي)",
+      "emailToInvalid": "أدخل بريدًا إلكترونيًا صالحًا.",
+      "placeholders": "إظهار نص مثال في الحقول الفارغة"
     },
     "support": {
       "askName": "اطلب اسمه",
@@ -6435,7 +6446,31 @@
       "embedScript": "الأسهل: div وسكربت واحد.",
       "embedIframe": "أو iframe بسيط:",
       "embedHtml": "أو نموذج HTML خاص بك يرسل إلى النموذج:",
-      "notPublished": "هذا النموذج غير منشور بعد، لذا لن يعمل الرابط حتى تنشره."
+      "notPublished": "هذا النموذج غير منشور بعد، لذا لن يعمل الرابط حتى تنشره.",
+      "linksLabel": "روابطك",
+      "defaultLink": "افتراضي",
+      "unnamedLink": "بدون عنوان",
+      "addLink": "إضافة رابط",
+      "linkN": "رابط {n}",
+      "linkName": "اسم الرابط",
+      "deleteLink": "حذف هذا الرابط",
+      "defaultLinkHint": "الرابط البسيط بلا تتبع. أضف رابطًا لتحديد مصدر الزوار.",
+      "unsavedLinks": "احفظ النموذج للاحتفاظ بروابطك.",
+      "saveLinks": "حفظ",
+      "valueCreateFailed": "تعذر حفظ هذه القيمة.",
+      "valueDeleteFailed": "تعذر حذف هذه القيمة.",
+      "valueDeleteWarning": "الروابط التي تستخدمها تواصل العمل، ولا يتغير العملاء السابقون.",
+      "pick": {
+        "source": "اختر مصدرًا",
+        "medium": "اختر وسيطًا",
+        "campaign": "اختر حملة",
+        "none": "لا شيء",
+        "label": {
+          "source": "المصدر",
+          "medium": "الوسيط",
+          "campaign": "الحملة"
+        }
+      }
     },
     "results": {
       "lastDays": "آخر {days} يومًا",
@@ -6506,7 +6541,26 @@
       "verifiedWhatsapp": "رقم واتساب موثّق",
       "verifiedEmail": "بريد إلكتروني موثّق",
       "unverified": "غير موثّق",
-      "unverifiedHint": "تعذّر إرسال رمز، لذا حُفظ هذا العميل دون تحقق."
+      "unverifiedHint": "تعذّر إرسال رمز، لذا حُفظ هذا العميل دون تحقق.",
+      "byLink": "حسب الرابط",
+      "linkDefault": "افتراضي (بدون تتبع)",
+      "linkOther": "أخرى"
+    },
+    "picker": {
+      "search": "بحث",
+      "searchOrCreate": "ابحث أو اكتب للإنشاء",
+      "empty": "لا شيء هنا بعد",
+      "create": "إنشاء \"{name}\"",
+      "delete": "حذف",
+      "cancel": "إلغاء",
+      "confirmDelete": "حذف \"{name}\"؟",
+      "deleteItem": "حذف {name}",
+      "created": "تم إنشاء \"{name}\"",
+      "deleted": "تم الحذف",
+      "deletedUsed": "تم الحذف. النماذج التي تستخدمه لن تعرضه بعد الآن: {forms}",
+      "createFailed": "تعذر الإنشاء",
+      "deleteFailed": "تعذر الحذف",
+      "fieldDeleteWarning": "تحتفظ جهات الاتصال بالقيم المحفوظة مسبقًا."
     }
   },
   "Api": {

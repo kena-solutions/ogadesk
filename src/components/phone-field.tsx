@@ -129,7 +129,7 @@ export function PhoneField({
           ? t('valid', { number: status.formatted, country: status.country })
           : status.state === 'partial'
             ? focused ? t('keepTyping') : t('tooShort')
-            : t('tooLong')}
+            : t('invalidNumber')}
       </p>
     )}
     </div>

@@ -12,6 +12,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { useCan } from '@/hooks/use-can';
 import { createClient } from '@/lib/supabase/client';
 import type { FormField } from '@/lib/forms/types';
+import { DEFAULT_LINK_ID, matchLink, type ShareLink } from '@/lib/forms/share-links';
 
 interface Stats {
   visited: number;
@@ -53,12 +54,12 @@ function csvCell(v: unknown): string {
 }
 
 /** One screen: four numbers, one grouping dropdown, the submissions table. */
-export function Results({ formId, fields }: { formId: string; fields: FormField[] }) {
+export function Results({ formId, fields, links = [] }: { formId: string; fields: FormField[]; links?: ShareLink[] }) {
   const t = useTranslations('Forms.results');
   const canManage = useCan('manage-forms');
   const canDelete = useCan('delete-forms');
   const [days, setDays] = useState<(typeof RANGES)[number]>(30);
-  const [group, setGroup] = useState<'by_source' | 'by_campaign' | 'by_country' | 'by_device' | 'rejected'>('by_source');
+  const [group, setGroup] = useState<'by_link' | 'by_source' | 'by_campaign' | 'by_country' | 'by_device' | 'rejected'>('by_link');
   const [held, setHeld] = useState(0);
   const [stats, setStats] = useState<Stats | null>(null);
   const [rows, setRows] = useState<Submission[] | null>(null);
@@ -169,7 +170,23 @@ export function Results({ formId, fields }: { formId: string; fields: FormField[
     [t('submitted'), stats.submitted],
     [t('qualified'), stats.qualified],
   ];
-  const grouped = stats[group] ?? [];
+  /** Which share link a lead came through: its name, "Default" (no tracking) or the raw tags when no link describes them. */
+  const linkLabel = (r: Submission): string => {
+    const m = matchLink(r.utm, links);
+    if (m.name) return m.name;
+    if (m.id === DEFAULT_LINK_ID) return t('linkDefault');
+    return [r.utm?.source, r.utm?.medium, r.utm?.campaign].filter(Boolean).join(' / ') || t('linkOther');
+  };
+  const byLink = (() => {
+    const counts = new Map<string, number>();
+    for (const r of rows ?? []) {
+      if (r.outcome !== 'accepted' && r.outcome !== 'held') continue;
+      const k = linkLabel(r);
+      counts.set(k, (counts.get(k) ?? 0) + 1);
+    }
+    return [...counts].map(([key, count]) => ({ key, count })).sort((a, b) => b.count - a.count);
+  })();
+  const grouped = group === 'by_link' ? byLink : (stats[group] ?? []);
   const groupLabel = (key: string) => {
     if (group === 'rejected') return t.has(`reason.${key.replace(/[()]/g, '')}`) ? t(`reason.${key.replace(/[()]/g, '')}`) : key;
     if (group === 'by_device') return t.has(`device.${key.replace(/[()]/g, '')}`) ? t(`device.${key.replace(/[()]/g, '')}`) : key;
@@ -229,6 +246,7 @@ export function Results({ formId, fields }: { formId: string; fields: FormField[
         <div className="mb-3 flex items-center justify-between">
           <span className="text-sm font-medium">{t('whereFrom')}</span>
           <select className="h-8 rounded-md border border-border bg-muted px-2 text-sm" value={group} onChange={(e) => setGroup(e.target.value as typeof group)}>
+            <option value="by_link">{t('byLink')}</option>
             <option value="by_source">{t('bySource')}</option>
             <option value="by_campaign">{t('byCampaign')}</option>
             <option value="by_country">{t('byCountry')}</option>
@@ -279,7 +297,7 @@ export function Results({ formId, fields }: { formId: string; fields: FormField[
                   <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</td>
                   <td className="px-3 py-2">{pick(r, 'name') || '-'}</td>
                   <td className="px-3 py-2 font-mono text-xs">{pick(r, 'phone')}</td>
-                  <td className="px-3 py-2 text-muted-foreground">{r.utm?.source || '-'}</td>
+                  <td className="px-3 py-2 text-muted-foreground">{r.utm?.source || r.utm?.medium || r.utm?.campaign ? linkLabel(r) : '-'}</td>
                   <td className="px-3 py-2">
                     <Badge variant={r.outcome === 'accepted' ? 'default' : 'outline'}>{t(`outcome.${r.outcome}`)}</Badge>
                     {r.qualified === false ? <span className="ml-1 text-xs text-muted-foreground">{t('notQualified')}</span> : null}
@@ -322,8 +340,7 @@ export function Results({ formId, fields }: { formId: string; fields: FormField[
                 </dl>
                 <div className="text-xs text-muted-foreground">
                   {t('score')}: {selected.score}
-                  {selected.utm?.source ? ` · ${selected.utm.source}` : ''}
-                  {selected.utm?.campaign ? ` / ${selected.utm.campaign}` : ''}
+                  {selected.utm?.source || selected.utm?.medium || selected.utm?.campaign ? ` · ${linkLabel(selected)}` : ''}
                   {selected.country ? ` · ${selected.country}` : ''}
                   {selected.is_repeat ? ` · ${t('repeat')}` : ''}
                 </div>

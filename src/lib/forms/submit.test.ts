@@ -37,6 +37,7 @@ vi.mock('@/lib/billing/usage', () => ({ monthStartUtc: () => new Date('2026-01-0
 vi.mock('@/lib/whatsapp/send-message', () => ({ sendMessageToConversation: h.sendMessage }))
 vi.mock('@/lib/automations/engine', () => ({ runAutomationsForTrigger: h.runAutomations }))
 vi.mock('@/lib/webhooks/deliver', () => ({ dispatchWebhookEvent: h.dispatchWebhook }))
+vi.mock('./email-digest', () => ({ sendDigestIfDue: vi.fn(async () => 'not due') }))
 vi.mock('./definitions', () => ({ loadFormDefinitions: vi.fn(async () => h.defs) }))
 
 import { answerVars, buildWhatsappUrl, openState, purgeExpired, renderWhatsappText, runSideEffects, slugTag, submitForm } from './submit'

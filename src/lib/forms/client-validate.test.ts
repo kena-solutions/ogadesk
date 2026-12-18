@@ -35,3 +35,15 @@ describe('client-validate', () => {
     expect(validateMessage('aaaaaa', true)).toBe('invalid_message')
   })
 })
+
+describe('real mobile numbers only', () => {
+  it('rejects too-short and wrong-prefix numbers', () => {
+    expect(validatePhone('+23481990000', true)).toBe('invalid_phone') // too short
+    expect(validatePhone('+23411111182222', true)).toBe('invalid_phone') // 11... is not a Nigerian mobile prefix
+    expect(validatePhone('+2347000000000', true)).toBe('invalid_phone')
+  })
+  it('accepts real ones', () => {
+    expect(validatePhone('+2349012345678', true)).toBeNull()
+    expect(validatePhone('+14155552671', true)).toBeNull()
+  })
+})

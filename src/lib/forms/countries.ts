@@ -1,4 +1,5 @@
 import { COUNTRY_TABLE } from './country-table'
+import { checkE164, type PhoneCheck } from './phone'
 
 // Default-country handling for the form phone field: Nigerian visitors type
 // 0803..., so a form needs to know which calling code to put in front.
@@ -65,26 +66,32 @@ export function callingCode(iso: string | undefined | null): string {
  *  2348031234567    -> +2348031234567   (already starts with the calling code)
  */
 export function normalizeFormPhone(raw: unknown, defaultIso?: string | null): string | null {
+  return checkFormPhone(raw, defaultIso).e164
+}
+
+/** The "+digits" candidate for what was typed (country code added when missing), or null when it has non-digits. */
+function candidateE164(raw: unknown, defaultIso?: string | null): string | null {
   if (typeof raw !== 'string') return null
-  let s = raw.trim().replace(/[\s().-]/g, '')
-  if (!s) return null
+  const s = raw.trim().replace(/[\s().-]/g, '')
+  if (!s) return ''
   let digits: string
-  if (s.startsWith('+')) {
-    digits = s.slice(1)
-  } else if (s.startsWith('00')) {
-    digits = s.slice(2)
-  } else {
+  if (s.startsWith('+')) digits = s.slice(1)
+  else if (s.startsWith('00')) digits = s.slice(2)
+  else {
+    if (!/^\d+$/.test(s)) return null
     const cc = callingCode(defaultIso)
-    const d = s
-    if (!/^\d+$/.test(d)) return null
-    if (d.startsWith(cc) && d.length >= cc.length + 8) digits = d
-    else digits = cc + d.replace(/^0+/, '')
+    // Already starts with the calling code and is long enough to be a full number: keep it as typed.
+    digits = s.startsWith(cc) && s.length >= cc.length + 8 ? s : cc + s.replace(/^0+/, '')
   }
-  s = digits
-  if (!/^\d+$/.test(s)) return null
-  // E.164: at most 15 digits; at least a country code plus a few digits.
-  if (s.length < 8 || s.length > 15) return null
-  return '+' + s
+  if (!/^\d+$/.test(digits)) return null
+  return '+' + digits
+}
+
+/** Full verdict on what was typed: empty / incomplete (keep typing) / invalid (not a real mobile number) / valid. */
+export function checkFormPhone(raw: unknown, defaultIso?: string | null): PhoneCheck {
+  const c = candidateE164(raw, defaultIso)
+  if (c === null) return { status: 'invalid', e164: null }
+  return checkE164(c)
 }
 
 /** Client-side: what the visitor typed + the country picked, as +digits (or the raw text if it cannot be one). */

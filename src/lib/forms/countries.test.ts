@@ -40,3 +40,14 @@ describe('splitInternational', () => {
     expect(splitInternational('')).toBeNull()
   })
 })
+
+describe('checkFormPhone', () => {
+  it('tells incomplete from invalid from valid', async () => {
+    const { checkFormPhone } = await import('./countries')
+    expect(checkFormPhone('234 81990000', 'NG').status).toBe('incomplete')
+    expect(checkFormPhone('234 11111182222', 'NG').status).toBe('invalid')
+    expect(checkFormPhone('0803 123 4567', 'NG')).toMatchObject({ status: 'valid', e164: '+2348031234567' })
+    expect(checkFormPhone('', 'NG').status).toBe('empty')
+    expect(checkFormPhone('abc', 'NG').status).toBe('invalid')
+  })
+})

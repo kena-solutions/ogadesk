@@ -1,6 +1,9 @@
 'use client';
 
+import { useState } from 'react';
+
 import { CountrySelect } from '@/components/country-select';
+import { checkFormPhone } from '@/lib/forms/countries';
 
 // Country picker + number box shared by the lead form and the live chat. The
 // picker is a fixed-width button and the input flexes; no `w-full` on either, so
@@ -19,6 +22,7 @@ export function PhoneInput({
   describedBy,
   onBlur,
   searchPlaceholder,
+  hints,
 }: {
   id: string;
   value: string;
@@ -30,8 +34,16 @@ export function PhoneInput({
   describedBy?: string;
   onBlur?: () => void;
   searchPlaceholder?: string;
+  /** Live wording under the box; leave out to show none. */
+  hints?: { keepTyping: string; tooShort: string; invalid: string };
 }) {
+  const [focused, setFocused] = useState(false);
+  const check = checkFormPhone(value, country);
+  // Real-time: a wrong-looking number is flagged at once; a short one only reads as an error after the visitor leaves the box.
+  const hint = !hints || invalid ? null : check.status === 'incomplete' ? (focused ? hints.keepTyping : hints.tooShort) : check.status === 'invalid' ? hints.invalid : null;
+  const bad = hint !== null && !(check.status === 'incomplete' && focused);
   return (
+    <div className="w-full">
     <div className="flex w-full gap-2">
       <CountrySelect variant="public" value={country} onChange={onCountry} placeholder={searchPlaceholder} />
       <input
@@ -42,12 +54,22 @@ export function PhoneInput({
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
-        onBlur={onBlur}
+        onFocus={() => setFocused(true)}
+        onBlur={() => {
+          setFocused(false);
+          onBlur?.();
+        }}
         maxLength={32}
-        aria-invalid={invalid || undefined}
+        aria-invalid={invalid || bad || undefined}
         aria-describedby={describedBy}
         className={`${base} h-10 min-w-0 flex-1`}
       />
+    </div>
+    {hint ? (
+      <p role="status" className={`mt-1 text-xs ${bad ? 'text-red-500' : 'text-[color:var(--og-muted)]'}`}>
+        {hint}
+      </p>
+    ) : null}
     </div>
   );
 }

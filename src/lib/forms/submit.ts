@@ -19,6 +19,7 @@ import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 import { loadFormDefinitions, type FormDefinitions } from './definitions'
 import { chatNumber } from './chat-number'
 import { scoreAnswers } from './scoring'
+import { sendDigestIfDue } from './email-digest'
 import { consumeProof, effectiveVerifyMode, type VerifiedInfo } from './verify'
 import {
   parseFormFields,
@@ -685,6 +686,19 @@ export async function runSideEffects(db: Db, c: FinishCtx): Promise<void> {
       )
       if (error) throw new Error(error.message)
     })
+
+    // One email each time a link (UTM combination) collects another N leads. Never blocks the lead.
+    await step('email_digest', async () =>
+      sendDigestIfDue(db, {
+        accountId,
+        formId: form.id,
+        formName: form.name,
+        settings,
+        fields: parseFormFields(form.fields),
+        submissionId,
+        utm: c.payload.utm,
+      }),
+    )
 
     // Optional deal in a pipeline stage (qualified leads only when qualification is on).
     await step('deal', async () => {

@@ -11,7 +11,7 @@ Every submission becomes a **contact** (matched by phone number, so a returning 
 
 | What | How |
 |---|---|
-| Link / QR | Forms > open a form > Share. Add `?utm_source=...` (or use the "Add tracking" builder) per ad or poster. |
+| Link / QR | Forms > open a form > Share. A form can have several named links ("Default" plus your own), each with its own source / medium / campaign (pick from the workspace's reusable values, or create one on the spot) and its own QR. Results shows which link each lead came through. |
 | Embed on a page | `<div data-ogadesk-form="ID"></div>` and `<script src="https://YOUR-APP/embed.js" async></script>` |
 | Support button | `<script src="https://YOUR-APP/embed.js" data-widget="ID" async></script>` once, before `</body>` |
 | Plain iframe | `<iframe src="https://YOUR-APP/embed/f/ID" width="100%" height="520" style="border:0"></iframe>` |
@@ -81,6 +81,8 @@ Turn on "Qualify leads with points" in Settings. Give choice options points (and
 ## Automations, webhooks, MCP
 
 - Automation trigger **Form Submitted** (any form, or one). Answers are variables: `{{vars.name}}`, `{{vars.email}}`, `{{vars.message}}`, `{{vars.<custom field key>}}`, `{{vars.score}}`.
+- Email digest (Settings > Notifications): by default one email to the workspace owner each time a source/medium/campaign combination collects another 10 leads (the number and recipient are editable per form).
+- Phone numbers must be real mobile numbers for their country (checked with libphonenumber, same rule in the browser and on the server); the form warns while the visitor types.
 - Webhook event `form.submitted` with the form, contact id, qualified flag, answers and UTM.
 - MCP tools (hosted and the standalone `mcp-server/`): `list_forms`, `get_form`, `list_form_submissions` (scope `forms:read`); `create_form`, `update_form`, `archive_form` (scope `forms:manage`; a new form is a draft until `update_form` sets it `active`); `submit_form_lead` (scope `forms:write`). `get_forms_reference` explains every field kind and setting.
 

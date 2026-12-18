@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { renderSVG } from 'uqr';
 
 import { composeFormPhone, resolveDefaultCountry } from '@/lib/forms/countries';
+import { examplePhone } from '@/lib/forms/phone';
 import { PhoneInput } from './phone-input';
 import { validateEmail, validateMessage, validateName, validatePhone } from '@/lib/forms/client-validate';
 import { themeVars } from '@/lib/forms/theme';
@@ -538,7 +539,7 @@ export function PublicForm({
             accent={accent}
             country={country}
             onCountry={setCountry}
-            defaultCountry={config.defaultCountry}
+            placeholders={config.placeholders !== false}
           />
         ))}
 
@@ -579,6 +580,14 @@ function Label({ htmlFor, children, required }: { htmlFor?: string; children: Re
   );
 }
 
+/** Example text for the built-in fields; custom fields get none unless the owner wrote one. */
+function defaultPlaceholder(kind: string, t: ReturnType<typeof stringsFor>): string | undefined {
+  if (kind === 'name') return t.placeholderName;
+  if (kind === 'email') return t.placeholderEmail;
+  if (kind === 'company') return t.placeholderCompany;
+  return undefined;
+}
+
 const inputCls =
   'rounded-lg border border-[color:var(--og-border)] bg-[var(--og-input)] px-3 py-2.5 text-sm text-[color:var(--og-fg)] placeholder:text-[color:var(--og-muted)] focus:border-[color:var(--og-muted)] focus:outline-none focus:ring-2 focus:ring-[color:var(--og-ring)]';
 const inputFull = `w-full ${inputCls}`;
@@ -592,7 +601,7 @@ function FieldInput({
   accent,
   country,
   onCountry,
-  defaultCountry,
+  placeholders,
 }: {
   f: PublicField;
   value: unknown;
@@ -602,7 +611,7 @@ function FieldInput({
   accent: string;
   country: string;
   onCountry: (c: string) => void;
-  defaultCountry: string;
+  placeholders: boolean;
 }) {
   const id = `og-${f.id}`;
   const err = error ? (
@@ -660,7 +669,8 @@ function FieldInput({
           country={country}
           onCountry={onCountry}
           searchPlaceholder={t.searchCountry}
-          placeholder={f.placeholder || (country === defaultCountry && defaultCountry === 'NG' ? '0803 123 4567' : '')}
+          placeholder={f.placeholder || (placeholders ? examplePhone(country) : '')}
+          hints={{ keepTyping: t.phoneKeepTyping, tooShort: t.phoneTooShort, invalid: t.phoneInvalid }}
           invalid={!!error}
           describedBy={error ? `${id}-err` : undefined}
         />
@@ -779,7 +789,7 @@ function FieldInput({
           id={id}
           rows={4}
           value={String(value ?? '')}
-          placeholder={f.placeholder}
+          placeholder={f.placeholder || (placeholders ? t.placeholderMessage : undefined)}
           onChange={(e) => onChange(e.target.value)}
           className={inputFull}
           {...aria}
@@ -789,7 +799,7 @@ function FieldInput({
           id={id}
           type={type}
           value={String(value ?? '')}
-          placeholder={f.placeholder}
+          placeholder={f.placeholder || (placeholders ? defaultPlaceholder(f.kind, t) : undefined)}
           onChange={(e) => onChange(e.target.value)}
           className={inputFull}
           autoComplete={f.kind === 'name' ? 'name' : f.kind === 'email' ? 'email' : f.kind === 'company' ? 'organization' : undefined}

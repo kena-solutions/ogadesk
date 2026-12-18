@@ -5481,9 +5481,19 @@
         "qualify": "평가",
         "design": "디자인",
         "limits": "제한",
-        "share": "공유"
+        "share": "공유",
+        "notifications": "알림"
       },
-      "qualifyPointsHint": "점수는 양식 필드의 각 선택지에서 설정하세요."
+      "qualifyPointsHint": "점수는 양식 필드의 각 선택지에서 설정하세요.",
+      "notificationsSubtitle": "새 리드를 누가 어떻게 알게 되는지 설정합니다.",
+      "emailDigest": "새 리드 요약을 이메일로 받기",
+      "emailEvery": "이메일 발송 간격:",
+      "emailEveryHint": "링크로 리드가 {count}건 더 들어올 때마다 목록과 함께 이메일 한 통을 보냅니다.",
+      "emailTo": "받는 사람",
+      "emailToHint": "비워 두면 워크스페이스 이메일을 사용합니다.",
+      "emailToPlaceholder": "워크스페이스 이메일 (기본)",
+      "emailToInvalid": "올바른 이메일 주소를 입력하세요.",
+      "placeholders": "빈 입력란에 예시 문구 표시"
     },
     "support": {
       "askName": "이름 묻기",
@@ -5595,7 +5605,31 @@
       "embedScript": "가장 쉬운 방법: div 하나와 스크립트 하나.",
       "embedIframe": "또는 간단한 iframe:",
       "embedHtml": "또는 이 양식으로 전송하는 직접 만든 HTML 폼:",
-      "notPublished": "이 양식은 아직 게시되지 않아서 게시하기 전까지 링크가 작동하지 않습니다."
+      "notPublished": "이 양식은 아직 게시되지 않아서 게시하기 전까지 링크가 작동하지 않습니다.",
+      "linksLabel": "내 링크",
+      "defaultLink": "기본",
+      "unnamedLink": "제목 없음",
+      "addLink": "링크 추가",
+      "linkN": "링크 {n}",
+      "linkName": "링크 이름",
+      "deleteLink": "이 링크 삭제",
+      "defaultLinkHint": "기본 링크에는 추적이 없습니다. 링크를 추가해 유입 경로를 표시하세요.",
+      "unsavedLinks": "링크를 유지하려면 양식을 저장하세요.",
+      "saveLinks": "저장",
+      "valueCreateFailed": "값을 저장하지 못했습니다.",
+      "valueDeleteFailed": "값을 삭제하지 못했습니다.",
+      "valueDeleteWarning": "이미 사용 중인 링크는 계속 작동하며 이전 리드는 바뀌지 않습니다.",
+      "pick": {
+        "source": "소스 선택",
+        "medium": "매체 선택",
+        "campaign": "캠페인 선택",
+        "none": "없음",
+        "label": {
+          "source": "소스",
+          "medium": "매체",
+          "campaign": "캠페인"
+        }
+      }
     },
     "results": {
       "lastDays": "최근 {days}일",
@@ -5666,7 +5700,26 @@
       "verifiedWhatsapp": "인증된 WhatsApp 번호",
       "verifiedEmail": "인증된 이메일",
       "unverified": "인증 안 됨",
-      "unverifiedHint": "코드를 보낼 수 없어 이 리드는 인증 없이 저장되었습니다."
+      "unverifiedHint": "코드를 보낼 수 없어 이 리드는 인증 없이 저장되었습니다.",
+      "byLink": "링크별",
+      "linkDefault": "기본 (추적 없음)",
+      "linkOther": "기타"
+    },
+    "picker": {
+      "search": "검색",
+      "searchOrCreate": "검색하거나 입력해 만들기",
+      "empty": "아직 아무것도 없습니다",
+      "create": "\"{name}\" 만들기",
+      "delete": "삭제",
+      "cancel": "취소",
+      "confirmDelete": "\"{name}\" 삭제할까요?",
+      "deleteItem": "{name} 삭제",
+      "created": "\"{name}\" 생성됨",
+      "deleted": "삭제됨",
+      "deletedUsed": "삭제됨. 이를 사용하는 양식에서는 더 이상 표시되지 않습니다: {forms}",
+      "createFailed": "만들지 못했습니다",
+      "deleteFailed": "삭제하지 못했습니다",
+      "fieldDeleteWarning": "연락처에는 이미 저장된 값이 유지됩니다."
     }
   },
   "StarterForms": {
@@ -6707,7 +6760,8 @@
     "valid": "올바른 번호입니다: {number} ({country})",
     "keepTyping": "계속 입력하세요…",
     "tooShort": "번호가 너무 짧은 것 같습니다",
-    "tooLong": "번호가 너무 긴 것 같습니다"
+    "tooLong": "번호가 너무 긴 것 같습니다",
+    "invalidNumber": "올바른 휴대폰 번호가 아닙니다"
   },
   "Blog": {
     "title": "{brand} 블로그",

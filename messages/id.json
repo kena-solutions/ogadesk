@@ -336,7 +336,8 @@
     "valid": "Sudah benar: {number} ({country})",
     "keepTyping": "Lanjutkan mengetik…",
     "tooShort": "Nomor ini tampak terlalu pendek",
-    "tooLong": "Nomor ini tampak terlalu panjang"
+    "tooLong": "Nomor ini tampak terlalu panjang",
+    "invalidNumber": "Ini tidak tampak seperti nomor ponsel yang valid"
   },
   "Channels": {
     "whatsapp": "WhatsApp",
@@ -6321,9 +6322,19 @@
         "qualify": "Kualifikasi",
         "design": "Desain",
         "limits": "Batas",
-        "share": "Bagikan"
+        "share": "Bagikan",
+        "notifications": "Notifikasi"
       },
-      "qualifyPointsHint": "Atur poin tiap pilihan di kolom formulir."
+      "qualifyPointsHint": "Atur poin tiap pilihan di kolom formulir.",
+      "notificationsSubtitle": "Siapa yang diberi tahu soal lead baru, dan bagaimana.",
+      "emailDigest": "Kirimi saya ringkasan lead baru",
+      "emailEvery": "Kirim email setiap",
+      "emailEveryHint": "Satu email setiap kali sebuah tautan membawa {count} lead lagi, beserta daftarnya.",
+      "emailTo": "Kirim ke",
+      "emailToHint": "Kosongkan untuk memakai email ruang kerja.",
+      "emailToPlaceholder": "Email ruang kerja (default)",
+      "emailToInvalid": "Masukkan alamat email yang valid.",
+      "placeholders": "Tampilkan teks contoh di kolom kosong"
     },
     "support": {
       "askName": "Tanyakan nama",
@@ -6435,7 +6446,31 @@
       "embedScript": "Paling mudah: satu div dan satu skrip.",
       "embedIframe": "Atau iframe biasa:",
       "embedHtml": "Atau formulir HTML Anda sendiri yang mengirim ke formulir ini:",
-      "notPublished": "Formulir ini belum diterbitkan, jadi tautannya tidak berfungsi sampai Anda menerbitkannya."
+      "notPublished": "Formulir ini belum diterbitkan, jadi tautannya tidak berfungsi sampai Anda menerbitkannya.",
+      "linksLabel": "Tautan Anda",
+      "defaultLink": "Default",
+      "unnamedLink": "Tanpa judul",
+      "addLink": "Tambah tautan",
+      "linkN": "Tautan {n}",
+      "linkName": "Nama tautan",
+      "deleteLink": "Hapus tautan ini",
+      "defaultLinkHint": "Tautan biasa tidak dilacak. Tambahkan tautan untuk menandai asal pengunjung.",
+      "unsavedLinks": "Simpan formulir agar tautan Anda tersimpan.",
+      "saveLinks": "Simpan",
+      "valueCreateFailed": "Nilai itu tidak bisa disimpan.",
+      "valueDeleteFailed": "Nilai itu tidak bisa dihapus.",
+      "valueDeleteWarning": "Tautan yang sudah memakainya tetap berfungsi; lead sebelumnya tidak berubah.",
+      "pick": {
+        "source": "Pilih sumber",
+        "medium": "Pilih media",
+        "campaign": "Pilih kampanye",
+        "none": "Tidak ada",
+        "label": {
+          "source": "Sumber",
+          "medium": "Media",
+          "campaign": "Kampanye"
+        }
+      }
     },
     "results": {
       "lastDays": "{days} hari terakhir",
@@ -6506,7 +6541,26 @@
       "verifiedWhatsapp": "Nomor WhatsApp terverifikasi",
       "verifiedEmail": "Email terverifikasi",
       "unverified": "Tidak terverifikasi",
-      "unverifiedHint": "Kode tidak dapat dikirim, jadi prospek ini disimpan tanpa verifikasi."
+      "unverifiedHint": "Kode tidak dapat dikirim, jadi prospek ini disimpan tanpa verifikasi.",
+      "byLink": "Per tautan",
+      "linkDefault": "Default (tanpa pelacakan)",
+      "linkOther": "Lainnya"
+    },
+    "picker": {
+      "search": "Cari",
+      "searchOrCreate": "Cari atau ketik untuk membuat",
+      "empty": "Belum ada apa-apa",
+      "create": "Buat \"{name}\"",
+      "delete": "Hapus",
+      "cancel": "Batal",
+      "confirmDelete": "Hapus \"{name}\"?",
+      "deleteItem": "Hapus {name}",
+      "created": "\"{name}\" dibuat",
+      "deleted": "Dihapus",
+      "deletedUsed": "Dihapus. Formulir yang memakainya tidak lagi menampilkannya: {forms}",
+      "createFailed": "Tidak bisa dibuat",
+      "deleteFailed": "Tidak bisa dihapus",
+      "fieldDeleteWarning": "Kontak tetap menyimpan nilai yang sudah ada."
     }
   },
   "Api": {

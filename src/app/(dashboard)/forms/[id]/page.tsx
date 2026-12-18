@@ -179,7 +179,7 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
       </Tabs>
 
       {tab === "results" ? (
-        <Results formId={meta.id} fields={state.fields} />
+        <Results formId={meta.id} fields={state.fields} links={state.settings.shareLinks ?? []} />
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div>
@@ -210,7 +210,19 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
         </div>
       )}
 
-      <ShareDialog open={shareOpen} onOpenChange={setShareOpen} kind={meta.kind} publicId={meta.public_id} published={active} />
+      <ShareDialog
+        open={shareOpen}
+        onOpenChange={setShareOpen}
+        kind={meta.kind}
+        publicId={meta.public_id}
+        published={active}
+        settings={state.settings}
+        patch={(p) => dispatch({ type: "settings", patch: p })}
+        canEdit={canEdit}
+        dirty={dirty}
+        saving={saving}
+        onSave={() => void save().then((ok) => ok && toast.success(t("saved")))}
+      />
       <SettingsSheet
         open={settingsOpen}
         onOpenChange={setSettingsOpen}

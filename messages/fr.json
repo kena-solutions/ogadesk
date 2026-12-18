@@ -5481,9 +5481,19 @@
         "qualify": "Qualifier",
         "design": "Design",
         "limits": "Limites",
-        "share": "Partage"
+        "share": "Partage",
+        "notifications": "Notifications"
       },
-      "qualifyPointsHint": "Définissez les points de chaque choix dans les champs du formulaire."
+      "qualifyPointsHint": "Définissez les points de chaque choix dans les champs du formulaire.",
+      "notificationsSubtitle": "Qui est prévenu d'un nouveau lead, et comment.",
+      "emailDigest": "M'envoyer un récapitulatif des nouveaux leads",
+      "emailEvery": "Envoyer un e-mail tous les",
+      "emailEveryHint": "Un e-mail chaque fois qu'un lien apporte {count} leads de plus, avec la liste.",
+      "emailTo": "Envoyer à",
+      "emailToHint": "Laissez vide pour utiliser l'e-mail de l'espace de travail.",
+      "emailToPlaceholder": "E-mail de l'espace de travail (par défaut)",
+      "emailToInvalid": "Saisissez une adresse e-mail valide.",
+      "placeholders": "Afficher un texte d'exemple dans les champs vides"
     },
     "support": {
       "askName": "Demander leur nom",
@@ -5595,7 +5605,31 @@
       "embedScript": "Le plus simple : un div et un script.",
       "embedIframe": "Ou un simple iframe :",
       "embedHtml": "Ou votre propre formulaire HTML qui envoie au formulaire :",
-      "notPublished": "Ce formulaire n'est pas encore publié : le lien ne fonctionnera qu'après publication."
+      "notPublished": "Ce formulaire n'est pas encore publié : le lien ne fonctionnera qu'après publication.",
+      "linksLabel": "Vos liens",
+      "defaultLink": "Par défaut",
+      "unnamedLink": "Sans titre",
+      "addLink": "Ajouter un lien",
+      "linkN": "Lien {n}",
+      "linkName": "Nom du lien",
+      "deleteLink": "Supprimer ce lien",
+      "defaultLinkHint": "Le lien simple n'a pas de suivi. Ajoutez un lien pour repérer d'où viennent les gens.",
+      "unsavedLinks": "Enregistrez le formulaire pour conserver vos liens.",
+      "saveLinks": "Enregistrer",
+      "valueCreateFailed": "Impossible d'enregistrer cette valeur.",
+      "valueDeleteFailed": "Impossible de supprimer cette valeur.",
+      "valueDeleteWarning": "Les liens qui l'utilisent continuent de fonctionner ; les anciens leads ne changent pas.",
+      "pick": {
+        "source": "Choisir une source",
+        "medium": "Choisir un support",
+        "campaign": "Choisir une campagne",
+        "none": "Aucun",
+        "label": {
+          "source": "Source",
+          "medium": "Support",
+          "campaign": "Campagne"
+        }
+      }
     },
     "results": {
       "lastDays": "{days} derniers jours",
@@ -5666,7 +5700,26 @@
       "verifiedWhatsapp": "Numéro WhatsApp vérifié",
       "verifiedEmail": "E-mail vérifié",
       "unverified": "Non vérifié",
-      "unverifiedHint": "Un code n'a pas pu être envoyé : ce lead a été enregistré sans vérification."
+      "unverifiedHint": "Un code n'a pas pu être envoyé : ce lead a été enregistré sans vérification.",
+      "byLink": "Par lien",
+      "linkDefault": "Par défaut (sans suivi)",
+      "linkOther": "Autre"
+    },
+    "picker": {
+      "search": "Rechercher",
+      "searchOrCreate": "Rechercher ou saisir pour créer",
+      "empty": "Rien pour l'instant",
+      "create": "Créer « {name} »",
+      "delete": "Supprimer",
+      "cancel": "Annuler",
+      "confirmDelete": "Supprimer « {name} » ?",
+      "deleteItem": "Supprimer {name}",
+      "created": "« {name} » créé",
+      "deleted": "Supprimé",
+      "deletedUsed": "Supprimé. Les formulaires qui l'utilisent ne l'affichent plus : {forms}",
+      "createFailed": "Création impossible",
+      "deleteFailed": "Suppression impossible",
+      "fieldDeleteWarning": "Les contacts gardent les valeurs déjà enregistrées."
     }
   },
   "StarterForms": {
@@ -6707,7 +6760,8 @@
     "valid": "Parfait : {number} ({country})",
     "keepTyping": "Continuez à saisir…",
     "tooShort": "Ce numéro semble trop court",
-    "tooLong": "Ce numéro semble trop long"
+    "tooLong": "Ce numéro semble trop long",
+    "invalidNumber": "Ce n'est pas un numéro de mobile valide"
   },
   "Blog": {
     "title": "Blog {brand}",

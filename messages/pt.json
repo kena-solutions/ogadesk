@@ -5481,9 +5481,19 @@
         "qualify": "Qualificar",
         "design": "Design",
         "limits": "Limites",
-        "share": "Partilha"
+        "share": "Partilha",
+        "notifications": "Notificações"
       },
-      "qualifyPointsHint": "Defina os pontos de cada opção nos campos do formulário."
+      "qualifyPointsHint": "Defina os pontos de cada opção nos campos do formulário.",
+      "notificationsSubtitle": "Quem é avisado sobre um novo lead e como.",
+      "emailDigest": "Enviar-me um resumo dos novos leads",
+      "emailEvery": "Enviar um e-mail a cada",
+      "emailEveryHint": "Um e-mail sempre que um link trouxer mais {count} leads, com a lista.",
+      "emailTo": "Enviar para",
+      "emailToHint": "Deixe vazio para usar o e-mail do espaço de trabalho.",
+      "emailToPlaceholder": "E-mail do espaço de trabalho (padrão)",
+      "emailToInvalid": "Informe um e-mail válido.",
+      "placeholders": "Mostrar texto de exemplo nos campos vazios"
     },
     "support": {
       "askName": "Pedir o nome",
@@ -5595,7 +5605,31 @@
       "embedScript": "Mais fácil: uma div e um script.",
       "embedIframe": "Ou um iframe simples:",
       "embedHtml": "Ou seu próprio formulário HTML enviando para o formulário:",
-      "notPublished": "Este formulário ainda não foi publicado, então o link só funcionará depois de publicá-lo."
+      "notPublished": "Este formulário ainda não foi publicado, então o link só funcionará depois de publicá-lo.",
+      "linksLabel": "Seus links",
+      "defaultLink": "Padrão",
+      "unnamedLink": "Sem título",
+      "addLink": "Adicionar link",
+      "linkN": "Link {n}",
+      "linkName": "Nome do link",
+      "deleteLink": "Excluir este link",
+      "defaultLinkHint": "O link simples não tem rastreamento. Adicione um link para marcar de onde as pessoas vêm.",
+      "unsavedLinks": "Salve o formulário para manter seus links.",
+      "saveLinks": "Salvar",
+      "valueCreateFailed": "Não foi possível salvar esse valor.",
+      "valueDeleteFailed": "Não foi possível excluir esse valor.",
+      "valueDeleteWarning": "Os links que já o usam continuam funcionando; os leads anteriores não mudam.",
+      "pick": {
+        "source": "Escolha uma origem",
+        "medium": "Escolha um meio",
+        "campaign": "Escolha uma campanha",
+        "none": "Nenhum",
+        "label": {
+          "source": "Origem",
+          "medium": "Meio",
+          "campaign": "Campanha"
+        }
+      }
     },
     "results": {
       "lastDays": "Últimos {days} dias",
@@ -5666,7 +5700,26 @@
       "verifiedWhatsapp": "Número de WhatsApp verificado",
       "verifiedEmail": "E-mail verificado",
       "unverified": "Não verificado",
-      "unverifiedHint": "Não foi possível enviar um código, então este lead foi salvo sem verificação."
+      "unverifiedHint": "Não foi possível enviar um código, então este lead foi salvo sem verificação.",
+      "byLink": "Por link",
+      "linkDefault": "Padrão (sem rastreamento)",
+      "linkOther": "Outro"
+    },
+    "picker": {
+      "search": "Buscar",
+      "searchOrCreate": "Busque ou digite para criar",
+      "empty": "Nada por aqui ainda",
+      "create": "Criar \"{name}\"",
+      "delete": "Excluir",
+      "cancel": "Cancelar",
+      "confirmDelete": "Excluir \"{name}\"?",
+      "deleteItem": "Excluir {name}",
+      "created": "\"{name}\" criado",
+      "deleted": "Excluído",
+      "deletedUsed": "Excluído. Os formulários que o usam deixam de mostrá-lo: {forms}",
+      "createFailed": "Não foi possível criar",
+      "deleteFailed": "Não foi possível excluir",
+      "fieldDeleteWarning": "Os contatos mantêm os valores já salvos."
     }
   },
   "StarterForms": {
@@ -6707,7 +6760,8 @@
     "valid": "Tudo certo: {number} ({country})",
     "keepTyping": "Continue digitando…",
     "tooShort": "Este número parece curto demais",
-    "tooLong": "Este número parece longo demais"
+    "tooLong": "Este número parece longo demais",
+    "invalidNumber": "Isto não parece um número de celular válido"
   },
   "Blog": {
     "title": "Blog {brand}",

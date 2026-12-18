@@ -336,7 +336,8 @@
     "valid": "Inaonekana sawa: {number} ({country})",
     "keepTyping": "Endelea kuandika…",
     "tooShort": "Namba hii inaonekana fupi sana",
-    "tooLong": "Namba hii inaonekana ndefu sana"
+    "tooLong": "Namba hii inaonekana ndefu sana",
+    "invalidNumber": "Hii haionekani kuwa nambari halali ya simu"
   },
   "Channels": {
     "whatsapp": "WhatsApp",
@@ -6321,9 +6322,19 @@
         "qualify": "Kustahili",
         "design": "Muundo",
         "limits": "Mipaka",
-        "share": "Shiriki"
+        "share": "Shiriki",
+        "notifications": "Arifa"
       },
-      "qualifyPointsHint": "Weka pointi za kila chaguo kwenye sehemu za fomu."
+      "qualifyPointsHint": "Weka pointi za kila chaguo kwenye sehemu za fomu.",
+      "notificationsSubtitle": "Nani anajulishwa kuhusu lead mpya, na kwa njia gani.",
+      "emailDigest": "Nitumie muhtasari wa lead mpya kwa barua pepe",
+      "emailEvery": "Tuma barua pepe kila",
+      "emailEveryHint": "Barua pepe moja kila kiungo kinapoleta lead {count} zaidi, pamoja na orodha.",
+      "emailTo": "Tuma kwa",
+      "emailToHint": "Acha wazi kutumia barua pepe ya nafasi ya kazi.",
+      "emailToPlaceholder": "Barua pepe ya nafasi ya kazi (chaguo-msingi)",
+      "emailToInvalid": "Weka anwani sahihi ya barua pepe.",
+      "placeholders": "Onyesha maandishi ya mfano kwenye sehemu tupu"
     },
     "support": {
       "askName": "Uliza jina lao",
@@ -6435,7 +6446,31 @@
       "embedScript": "Rahisi zaidi: div moja na skripti moja.",
       "embedIframe": "Au iframe ya kawaida:",
       "embedHtml": "Au fomu yako ya HTML inayotuma kwenye fomu hii:",
-      "notPublished": "Fomu hii bado haijachapishwa, kwa hivyo kiungo hakitafanya kazi hadi uichapishe."
+      "notPublished": "Fomu hii bado haijachapishwa, kwa hivyo kiungo hakitafanya kazi hadi uichapishe.",
+      "linksLabel": "Viungo vyako",
+      "defaultLink": "Chaguo-msingi",
+      "unnamedLink": "Bila jina",
+      "addLink": "Ongeza kiungo",
+      "linkN": "Kiungo {n}",
+      "linkName": "Jina la kiungo",
+      "deleteLink": "Futa kiungo hiki",
+      "defaultLinkHint": "Kiungo cha kawaida hakina ufuatiliaji. Ongeza kiungo ili kuweka alama ya wanakotoka watu.",
+      "unsavedLinks": "Hifadhi fomu ili kuweka viungo vyako.",
+      "saveLinks": "Hifadhi",
+      "valueCreateFailed": "Thamani hiyo haikuweza kuhifadhiwa.",
+      "valueDeleteFailed": "Thamani hiyo haikuweza kufutwa.",
+      "valueDeleteWarning": "Viungo vinavyoitumia vinaendelea kufanya kazi; lead za awali hazibadiliki.",
+      "pick": {
+        "source": "Chagua chanzo",
+        "medium": "Chagua njia",
+        "campaign": "Chagua kampeni",
+        "none": "Hakuna",
+        "label": {
+          "source": "Chanzo",
+          "medium": "Njia",
+          "campaign": "Kampeni"
+        }
+      }
     },
     "results": {
       "lastDays": "Siku {days} zilizopita",
@@ -6506,7 +6541,26 @@
       "verifiedWhatsapp": "Nambari ya WhatsApp iliyothibitishwa",
       "verifiedEmail": "Barua pepe iliyothibitishwa",
       "unverified": "Haijathibitishwa",
-      "unverifiedHint": "Msimbo haukuweza kutumwa, kwa hivyo mteja huyu amehifadhiwa bila uthibitisho."
+      "unverifiedHint": "Msimbo haukuweza kutumwa, kwa hivyo mteja huyu amehifadhiwa bila uthibitisho.",
+      "byLink": "Kwa kiungo",
+      "linkDefault": "Chaguo-msingi (bila ufuatiliaji)",
+      "linkOther": "Nyingine"
+    },
+    "picker": {
+      "search": "Tafuta",
+      "searchOrCreate": "Tafuta au andika ili kuunda",
+      "empty": "Hakuna chochote bado",
+      "create": "Unda \"{name}\"",
+      "delete": "Futa",
+      "cancel": "Ghairi",
+      "confirmDelete": "Futa \"{name}\"?",
+      "deleteItem": "Futa {name}",
+      "created": "\"{name}\" imeundwa",
+      "deleted": "Imefutwa",
+      "deletedUsed": "Imefutwa. Fomu zinazoitumia hazitaionyesha tena: {forms}",
+      "createFailed": "Haikuweza kuundwa",
+      "deleteFailed": "Haikuweza kufutwa",
+      "fieldDeleteWarning": "Wawasiliani wanabaki na thamani zilizohifadhiwa tayari."
     }
   },
   "Api": {

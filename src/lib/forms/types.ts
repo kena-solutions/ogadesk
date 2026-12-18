@@ -113,6 +113,8 @@ export const formSettingsSchema = z
     /** Hide the "Powered by OgaDesk" badge. Only honoured on plans with forms_advanced. */
     hideBranding: z.boolean().optional(),
     noindex: z.boolean().optional(),
+    /** Show example placeholders in the empty fields (default on). */
+    placeholders: z.boolean().optional(),
     ogTitle: shortText.optional(),
     ogDescription: longText.optional(),
     ogImage: z.string().url().max(500).optional(),
@@ -149,11 +151,39 @@ export const formSettingsSchema = z
       .strict()
       .default({ mode: 'none' }),
 
+    /** Named share links (UTM combinations). None = just the plain "Default" link. */
+    shareLinks: z
+      .array(
+        z
+          .object({
+            id: z.string().trim().min(1).max(40),
+            name: z.string().trim().max(60),
+            source: z.string().trim().max(60).optional(),
+            medium: z.string().trim().max(60).optional(),
+            campaign: z.string().trim().max(60).optional(),
+            term: z.string().trim().max(60).optional(),
+            content: z.string().trim().max(60).optional(),
+          })
+          .strict(),
+      )
+      .max(20)
+      .optional(),
+
     /** Who gets the in-app notification: everyone who handles leads (default) or only the chosen people. The assignee is always included. */
     notify: z
       .object({
         mode: z.enum(['all', 'selected']).default('all'),
         agentIds: z.array(z.string().uuid()).max(50).optional(),
+        /** Email digest: one email each time a link collects another `every` leads. Default on, to the workspace email. */
+        email: z
+          .object({
+            enabled: z.boolean().default(true),
+            /** Override of the workspace email. */
+            to: z.string().trim().email().max(254).optional(),
+            every: z.number().int().min(1).max(100).default(10),
+          })
+          .strict()
+          .optional(),
       })
       .strict()
       .default({ mode: 'all' }),

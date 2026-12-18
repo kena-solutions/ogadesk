@@ -62,6 +62,7 @@ export function buildPreviewConfig(
     title: settings.title ?? name,
     description: settings.description,
     buttonText: settings.buttonText,
+    placeholders: settings.placeholders !== false,
     accent: settings.accent ?? '#10b981',
     logoUrl: settings.logoUrl,
     backgroundImage: settings.backgroundImage,

@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronDown, Copy, Download } from 'lucide-react';
+import { Check, ChevronDown, Copy, Download, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { renderSVG } from 'uqr';
@@ -9,7 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import type { FormKind } from '@/lib/forms/types';
+import type { FormKind, FormSettings } from '@/lib/forms/types';
+import { DEFAULT_LINK_ID, linkUrl, type ShareLink } from '@/lib/forms/share-links';
+import { UtmValuePicker, useUtmValues } from './utm-value-picker';
 
 function CopyBox({ value, multiline }: { value: string; multiline?: boolean }) {
   const t = useTranslations('Forms.share');
@@ -37,8 +39,8 @@ function CopyBox({ value, multiline }: { value: string; multiline?: boolean }) {
   );
 }
 
-function Disclosure({ title, children }: { title: string; children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+function Disclosure({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <div className="rounded-lg border border-border">
       <button type="button" onClick={() => setOpen(!open)} className="flex w-full items-center justify-between px-3 py-2.5 text-sm font-medium" aria-expanded={open}>
@@ -78,6 +80,12 @@ export function ShareDialog({
   kind,
   publicId,
   published = true,
+  settings,
+  patch,
+  canEdit = false,
+  dirty = false,
+  saving = false,
+  onSave,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -85,20 +93,36 @@ export function ShareDialog({
   publicId: string;
   /** False for a draft/paused form: the link will not work yet. */
   published?: boolean;
+  /** Lead forms: the form's settings, to keep several named links (UTM combinations) on it. */
+  settings?: FormSettings;
+  patch?: (p: Record<string, unknown>) => void;
+  canEdit?: boolean;
+  /** The form has unsaved changes (new links are saved with the form). */
+  dirty?: boolean;
+  saving?: boolean;
+  onSave?: () => void;
 }) {
   const t = useTranslations('Forms.share');
   const origin = typeof window === 'undefined' ? '' : window.location.origin;
-  const [utm, setUtm] = useState({ source: '', medium: '', campaign: '' });
+  const links: ShareLink[] = useMemo(() => settings?.shareLinks ?? [], [settings?.shareLinks]);
+  const [selectedId, setSelectedId] = useState(DEFAULT_LINK_ID);
+  const selected = links.find((l) => l.id === selectedId) ?? null;
+  const library = useUtmValues();
+  const setLinks = (next: ShareLink[]) => patch?.({ shareLinks: next });
+  const editLink = (id: string, change: Partial<ShareLink>) => setLinks(links.map((l) => (l.id === id ? { ...l, ...change } : l)));
+
+  function addLink() {
+    const id = `l_${Math.random().toString(36).slice(2, 8)}`;
+    setLinks([...links, { id, name: t('linkN', { n: links.length + 1 }) }]);
+    setSelectedId(id);
+  }
+  function deleteLink(id: string) {
+    setLinks(links.filter((l) => l.id !== id));
+    setSelectedId(DEFAULT_LINK_ID);
+  }
 
   const base = `${origin}/f/${publicId}`;
-  const link = useMemo(() => {
-    const p = new URLSearchParams();
-    if (utm.source) p.set('utm_source', utm.source);
-    if (utm.medium) p.set('utm_medium', utm.medium);
-    if (utm.campaign) p.set('utm_campaign', utm.campaign);
-    const q = p.toString();
-    return q ? `${base}?${q}` : base;
-  }, [base, utm]);
+  const link = useMemo(() => linkUrl(base, selected), [base, selected]);
   const svg = useMemo(() => renderSVG(link, { border: 2 }), [link]);
   const qrSrc = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 
@@ -146,6 +170,29 @@ export function ShareDialog({
           </div>
         ) : (
           <div className="space-y-4">
+            {patch ? (
+              <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={t('linksLabel')}>
+                {[{ id: DEFAULT_LINK_ID, name: t('defaultLink') }, ...links].map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selectedId === l.id}
+                    onClick={() => setSelectedId(l.id)}
+                    className={cn('max-w-40 truncate rounded-full border px-3 py-1 text-xs', selectedId === l.id ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:bg-muted')}
+                  >
+                    {l.name || t('unnamedLink')}
+                  </button>
+                ))}
+                {canEdit && links.length < 20 ? (
+                  <Button type="button" size="xs" variant="ghost" onClick={addLink} className="gap-1">
+                    <Plus className="size-3" />
+                    {t('addLink')}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+
             <CopyBox value={link} />
             <div className="flex items-center gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -162,14 +209,48 @@ export function ShareDialog({
               </div>
             </div>
 
-            <Disclosure title={t('tracking')}>
-              <p className="text-xs text-muted-foreground">{t('trackingHint')}</p>
-              <div className="grid gap-2 sm:grid-cols-3">
-                <Input placeholder="utm_source" value={utm.source} onChange={(e) => setUtm({ ...utm, source: e.target.value })} />
-                <Input placeholder="utm_medium" value={utm.medium} onChange={(e) => setUtm({ ...utm, medium: e.target.value })} />
-                <Input placeholder="utm_campaign" value={utm.campaign} onChange={(e) => setUtm({ ...utm, campaign: e.target.value })} />
+            {patch ? (
+              <Disclosure title={t('tracking')} defaultOpen={Boolean(selected)} key={selectedId}>
+                {selected ? (
+                  <>
+                    <p className="text-xs text-muted-foreground">{t('trackingHint')}</p>
+                    <div className="space-y-1">
+                      <span className="text-xs text-muted-foreground">{t('linkName')}</span>
+                      <Input disabled={!canEdit} value={selected.name} maxLength={60} onChange={(e) => editLink(selected.id, { name: e.target.value })} />
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      {(['source', 'medium', 'campaign'] as const).map((k) => (
+                        <div key={k} className="space-y-1">
+                          <span className="text-xs text-muted-foreground">{t(`pick.label.${k}`)}</span>
+                          <UtmValuePicker kind={k} disabled={!canEdit} library={library} value={selected[k]} onChange={(v) => editLink(selected.id, { [k]: v })} />
+                        </div>
+                      ))}
+                    </div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Input disabled={!canEdit} placeholder="utm_term" value={selected.term ?? ''} maxLength={60} onChange={(e) => editLink(selected.id, { term: e.target.value || undefined })} />
+                      <Input disabled={!canEdit} placeholder="utm_content" value={selected.content ?? ''} maxLength={60} onChange={(e) => editLink(selected.id, { content: e.target.value || undefined })} />
+                    </div>
+                    {canEdit ? (
+                      <Button type="button" size="xs" variant="ghost" className="gap-1 text-destructive" onClick={() => deleteLink(selected.id)}>
+                        <Trash2 className="size-3" />
+                        {t('deleteLink')}
+                      </Button>
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="text-xs text-muted-foreground">{t('defaultLinkHint')}</p>
+                )}
+              </Disclosure>
+            ) : null}
+
+            {dirty && onSave && canEdit ? (
+              <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-300">
+                <span>{t('unsavedLinks')}</span>
+                <Button type="button" size="xs" disabled={saving} onClick={onSave}>
+                  {t('saveLinks')}
+                </Button>
               </div>
-            </Disclosure>
+            ) : null}
 
             <Disclosure title={t('embed')}>
               <p className="text-xs text-muted-foreground">{t('embedScript')}</p>

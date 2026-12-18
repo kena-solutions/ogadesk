@@ -5481,9 +5481,19 @@
         "qualify": "Qualify",
         "design": "Design",
         "limits": "Limits",
-        "share": "Share"
+        "share": "Share",
+        "notifications": "Notifications"
       },
-      "qualifyPointsHint": "Set the points for each choice in the form fields."
+      "qualifyPointsHint": "Set the points for each choice in the form fields.",
+      "notificationsSubtitle": "Who hears about a new lead, and how.",
+      "emailDigest": "Email me a digest of new leads",
+      "emailEvery": "Send an email every",
+      "emailEveryHint": "One email each time a link brings in {count} more leads, listing them.",
+      "emailTo": "Send it to",
+      "emailToHint": "Leave empty to use the workspace email.",
+      "emailToPlaceholder": "Workspace email (default)",
+      "emailToInvalid": "Enter a valid email address.",
+      "placeholders": "Show example text in empty fields"
     },
     "support": {
       "askName": "Ask for their name",
@@ -5595,7 +5605,31 @@
       "embedScript": "Easiest: a div and one script.",
       "embedIframe": "Or a plain iframe:",
       "embedHtml": "Or your own HTML form posting to the form:",
-      "notPublished": "This form is not published yet, so the link will not work until you publish it."
+      "notPublished": "This form is not published yet, so the link will not work until you publish it.",
+      "linksLabel": "Your links",
+      "defaultLink": "Default",
+      "unnamedLink": "Untitled",
+      "addLink": "Add link",
+      "linkN": "Link {n}",
+      "linkName": "Link name",
+      "deleteLink": "Delete this link",
+      "defaultLinkHint": "The plain link has no tracking. Add a link to tag where people come from.",
+      "unsavedLinks": "Save the form to keep your links.",
+      "saveLinks": "Save",
+      "valueCreateFailed": "Could not save that value.",
+      "valueDeleteFailed": "Could not delete that value.",
+      "valueDeleteWarning": "Links already using it keep working; past leads are unchanged.",
+      "pick": {
+        "source": "Pick a source",
+        "medium": "Pick a medium",
+        "campaign": "Pick a campaign",
+        "none": "None",
+        "label": {
+          "source": "Source",
+          "medium": "Medium",
+          "campaign": "Campaign"
+        }
+      }
     },
     "results": {
       "lastDays": "Last {days} days",
@@ -5666,7 +5700,26 @@
       "verifiedWhatsapp": "Verified WhatsApp number",
       "verifiedEmail": "Verified email",
       "unverified": "Not verified",
-      "unverifiedHint": "A code could not be sent, so this lead was saved without verification."
+      "unverifiedHint": "A code could not be sent, so this lead was saved without verification.",
+      "byLink": "By link",
+      "linkDefault": "Default (no tracking)",
+      "linkOther": "Other"
+    },
+    "picker": {
+      "search": "Search",
+      "searchOrCreate": "Search or type to create",
+      "empty": "Nothing here yet",
+      "create": "Create \"{name}\"",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "confirmDelete": "Delete \"{name}\"?",
+      "deleteItem": "Delete {name}",
+      "created": "Created \"{name}\"",
+      "deleted": "Deleted",
+      "deletedUsed": "Deleted. Forms using it stop showing it: {forms}",
+      "createFailed": "Could not create it",
+      "deleteFailed": "Could not delete it",
+      "fieldDeleteWarning": "Contacts keep the values already saved."
     }
   },
   "StarterForms": {
@@ -6707,7 +6760,8 @@
     "valid": "Looks good: {number} ({country})",
     "keepTyping": "Keep typing…",
     "tooShort": "This number looks too short",
-    "tooLong": "This number looks too long"
+    "tooLong": "This number looks too long",
+    "invalidNumber": "This doesn't look like a valid mobile number"
   },
   "Blog": {
     "title": "{brand} Blog",

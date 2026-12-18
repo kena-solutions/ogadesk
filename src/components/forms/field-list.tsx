@@ -32,6 +32,7 @@ import {
 import { cn } from '@/lib/utils';
 import { ConditionEditor } from './condition-editor';
 import { CustomInputDialog } from './custom-input-dialog';
+import { CustomFieldPicker } from './custom-field-picker';
 import type { FormField } from '@/lib/forms/types';
 import type { EditorAction } from './editor-state';
 import type { FormEditorData } from './use-form-data';
@@ -258,21 +259,21 @@ function FieldCard({
               </div>
               <div className="space-y-1">
                 <Label className="text-xs text-muted-foreground">{t('hiddenTarget')}</Label>
-                <select
-                  value={field.targetField ?? ''}
+                <CustomFieldPicker
+                  data={data}
+                  types={['text', 'number', 'bool', 'date', 'datetime', 'enum', 'multi_enum', 'url', 'phone', 'email']}
+                  createType="text"
+                  idPrefix="cf:"
+                  value={field.targetField}
                   disabled={!canEdit}
-                  onChange={(e) => patch({ targetField: e.target.value || undefined })}
-                  className="h-8 w-full rounded-lg border border-border bg-muted px-2 text-sm text-foreground disabled:opacity-60"
-                >
-                  <option value="">{t('hiddenTargetNone')}</option>
-                  <option value="company">{t('hiddenTargetCompany')}</option>
-                  <option value="lead_source">{t('hiddenTargetSource')}</option>
-                  {data.customFields.map((cf) => (
-                    <option key={cf.id} value={`cf:${cf.id}`}>
-                      {cf.field_name}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(id) => patch({ targetField: id })}
+                  placeholder={t('hiddenTargetNone')}
+                  noneLabel={t('hiddenTargetNone')}
+                  builtIns={[
+                    { id: 'company', label: t('hiddenTargetCompany') },
+                    { id: 'lead_source', label: t('hiddenTargetSource') },
+                  ]}
+                />
                 <p className="text-xs text-muted-foreground">{t('hiddenTargetHint')}</p>
               </div>
             </div>
