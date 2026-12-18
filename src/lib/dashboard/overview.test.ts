@@ -139,6 +139,24 @@ describe('setup', () => {
     ])
   })
 
+  const ids = (useCases: string[]) => setupSteps(base, useCases).map((s) => s.id)
+
+  it('gives developer-only workspaces the API steps and none of the inbox ones', () => {
+    expect(ids(['developer'])).toEqual(['whatsapp', 'apiKey', 'apiDocs'])
+    const done = setupSteps(base, ['developer'], { hasApiKey: true, docsOpened: true })
+    expect(done.every((s) => s.done)).toBe(true)
+  })
+
+  it('adds the API steps for developers who also picked other use cases', () => {
+    expect(ids(['developer', 'sales'])).toEqual(['whatsapp', 'apiKey', 'apiDocs', 'contacts', 'template', 'teammate'])
+  })
+
+  it('leaves the API steps out without an explicit developer pick', () => {
+    const generic = ['whatsapp', 'contacts', 'template', 'teammate']
+    expect(ids(['support'])).toEqual(generic)
+    expect(ids([])).toEqual(generic)
+  })
+
   it('shows setup only until the first conversation exists', () => {
     expect(needsSetup(base)).toBe(true)
     expect(needsSetup({ ...base, hasConversations: true })).toBe(false)

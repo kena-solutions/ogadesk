@@ -10,10 +10,16 @@
  */
 import { GET as meGet } from '@/app/api/v1/me/route'
 import { GET as contactsGet, POST as contactsPost } from '@/app/api/v1/contacts/route'
-import { GET as contactGet, PATCH as contactPatch } from '@/app/api/v1/contacts/[id]/route'
+import { PATCH as contactsBulkPatch, DELETE as contactsBulkDelete } from '@/app/api/v1/contacts/bulk/route'
+import { GET as contactGet, PATCH as contactPatch, DELETE as contactDelete } from '@/app/api/v1/contacts/[id]/route'
 import { GET as conversationsGet } from '@/app/api/v1/conversations/route'
 import { GET as conversationGet, PATCH as conversationPatch } from '@/app/api/v1/conversations/[id]/route'
-import { GET as messagesGet } from '@/app/api/v1/conversations/[id]/messages/route'
+import { GET as messagesGet, POST as conversationReply } from '@/app/api/v1/conversations/[id]/messages/route'
+import { PATCH as conversationsBulkPatch } from '@/app/api/v1/conversations/bulk/route'
+import { GET as fieldGet } from '@/app/api/v1/custom-fields/[id]/route'
+import { POST as fieldsBulkPost, PATCH as fieldsBulkPatch, DELETE as fieldsBulkDelete } from '@/app/api/v1/custom-fields/bulk/route'
+import { GET as submissionGet, PATCH as submissionPatch, DELETE as submissionDelete } from '@/app/api/v1/forms/[id]/submissions/[sid]/route'
+import { DELETE as submissionsBulkDelete } from '@/app/api/v1/forms/[id]/submissions/bulk/route'
 import { POST as messagesPost } from '@/app/api/v1/messages/route'
 import { GET as broadcastsGet, POST as broadcastsPost } from '@/app/api/v1/broadcasts/route'
 import { GET as broadcastGet } from '@/app/api/v1/broadcasts/[id]/route'
@@ -98,7 +104,7 @@ import { POST as formsImportPost } from '@/app/api/v1/forms/import/route'
 import { POST as formReleasePost } from '@/app/api/v1/forms/[id]/submissions/release/route'
 import { GET as formSubmissionsGet, POST as formSubmissionsPost } from '@/app/api/v1/forms/[id]/submissions/route'
 
-type Handler = (req: Request, ctx: { params: Promise<{ id: string; recordId?: string }> }) => Promise<Response>
+type Handler = (req: Request, ctx: { params: Promise<{ id: string; recordId?: string; sid?: string }> }) => Promise<Response>
 
 export class ApiCallError extends Error {
   constructor(
@@ -118,7 +124,7 @@ async function call(
   handler: Handler,
   method: string,
   path: string,
-  opts: { query?: Record<string, string | number | undefined>; body?: unknown; id?: string; recordId?: string } = {},
+  opts: { query?: Record<string, string | number | undefined>; body?: unknown; id?: string; recordId?: string; sid?: string } = {},
 ): Promise<ApiResult> {
   const url = new URL(`https://mcp.internal/api/v1${path}`)
   for (const [k, v] of Object.entries(opts.query ?? {})) {
@@ -133,7 +139,7 @@ async function call(
       headers,
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     }),
-    { params: Promise.resolve({ id: opts.id ?? '', recordId: opts.recordId }) },
+    { params: Promise.resolve({ id: opts.id ?? '', recordId: opts.recordId, sid: opts.sid }) },
   )
 
   const text = await res.text()
@@ -163,6 +169,24 @@ export function createApiClient(authorization: string) {
     createContact: (body: unknown) => call(authorization, contactsPost as Handler, 'POST', '/contacts', { body }),
     updateContact: (id: string, body: unknown) =>
       call(authorization, contactPatch as Handler, 'PATCH', `/contacts/${enc(id)}`, { id, body }),
+    deleteContact: (id: string) => call(authorization, contactDelete as Handler, 'DELETE', `/contacts/${enc(id)}`, { id }),
+    updateContacts: (body: unknown) => call(authorization, contactsBulkPatch as Handler, 'PATCH', '/contacts/bulk', { body }),
+    deleteContacts: (body: unknown) => call(authorization, contactsBulkDelete as Handler, 'DELETE', '/contacts/bulk', { body }),
+    replyToConversation: (id: string, body: unknown) =>
+      call(authorization, conversationReply as Handler, 'POST', `/conversations/${enc(id)}/messages`, { id, body }),
+    updateConversations: (body: unknown) => call(authorization, conversationsBulkPatch as Handler, 'PATCH', '/conversations/bulk', { body }),
+    getCustomField: (id: string) => call(authorization, fieldGet as Handler, 'GET', `/custom-fields/${enc(id)}`, { id }),
+    createCustomFields: (body: unknown) => call(authorization, fieldsBulkPost as Handler, 'POST', '/custom-fields/bulk', { body }),
+    updateCustomFields: (body: unknown) => call(authorization, fieldsBulkPatch as Handler, 'PATCH', '/custom-fields/bulk', { body }),
+    deleteCustomFields: (body: unknown) => call(authorization, fieldsBulkDelete as Handler, 'DELETE', '/custom-fields/bulk', { body }),
+    getFormSubmission: (id: string, sid: string) =>
+      call(authorization, submissionGet as Handler, 'GET', `/forms/${enc(id)}/submissions/${enc(sid)}`, { id, sid }),
+    updateFormSubmission: (id: string, sid: string, body: unknown) =>
+      call(authorization, submissionPatch as Handler, 'PATCH', `/forms/${enc(id)}/submissions/${enc(sid)}`, { id, sid, body }),
+    deleteFormSubmission: (id: string, sid: string) =>
+      call(authorization, submissionDelete as Handler, 'DELETE', `/forms/${enc(id)}/submissions/${enc(sid)}`, { id, sid }),
+    deleteFormSubmissions: (id: string, body: unknown) =>
+      call(authorization, submissionsBulkDelete as Handler, 'DELETE', `/forms/${enc(id)}/submissions/bulk`, { id, body }),
     listConversations: (q: Record<string, string | number | undefined>) =>
       call(authorization, conversationsGet as Handler, 'GET', '/conversations', { query: q }),
     getConversation: (id: string) =>

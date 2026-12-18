@@ -18,12 +18,14 @@ The changelog is generated from git at build time (`scripts/build-changelog.mjs`
 - The type sets the badge: `feat` → New, `fix` → Fixed, anything else → Improved. The commit date is the entry date.
 - Write the trailer for customers, not developers: one short sentence about what they can now do or what now works, no file names, table names or jargon.
 - Add translations on extra lines when you can: `Changelog-fr:`, `Changelog-es:`, `Changelog-pt:`, `Changelog-ko:`, `Changelog-ar:`, `Changelog-hi:`, `Changelog-id:`, `Changelog-sw:`. Missing languages fall back to English.
+- Add `Changelog-link: /settings?tab=api` (a path on this site) so the entry gets a "Try it" link to where the change is. Leave it out when there is no sensible page. Commits made before this trailer get theirs from `scripts/changelog-links.json`.
 - Put the trailers last in the message, before the `Co-Authored-By` line. Example:
 
   ```
   feat(inbox): snooze a conversation until later
 
   Changelog: Snooze a conversation and it comes back to the top of your inbox when it's time.
+  Changelog-link: /inbox
   Changelog-fr: Mettez une conversation en pause : elle revient en haut de votre boîte au bon moment.
   ```
 

@@ -46,7 +46,6 @@ import { OverviewHeader } from '@/components/dashboard/overview-header'
 import { PipelineCard } from '@/components/dashboard/pipeline-card'
 import { ReplyQueueCard } from '@/components/dashboard/reply-queue-card'
 import { SetupChecklist } from '@/components/dashboard/setup-checklist'
-import { DeveloperChecklist } from '@/components/onboarding/developer-checklist'
 import { TeamCard } from '@/components/dashboard/team-card'
 
 const POLL_MS = 60_000
@@ -162,9 +161,10 @@ function DashboardPageInner() {
     [overview, now],
   )
 
-  // The generic checklist replaces the grid until the first conversation; workspaces without the inbox
-  // (developer-only) always get their dashboard, and DeveloperChecklist is their guide.
+  // The setup checklist replaces the grid until the first conversation. Workspaces without the inbox
+  // (developer-only) keep their dashboard, with the checklist above it until its steps are done.
   const showLayout = !(data && needsSetup(data.setup) && isFeatureEnabled('setup.generic', useCases))
+  const developerOnlySetup = data && !isFeatureEnabled('setup.generic', useCases)
   const enabled = (id: WidgetId) => isFeatureEnabled(WIDGET_FEATURE[id], useCases)
   const visible = visibleWidgets(layout).filter(enabled)
   const widgets: Record<WidgetId, () => ReactNode> = {
@@ -208,8 +208,7 @@ function DashboardPageInner() {
           : {})}
       />
 
-      {/* Only renders for workspaces that picked "Developer API". */}
-      {isFeatureEnabled('card.developerChecklist', useCases) && <DeveloperChecklist />}
+      {developerOnlySetup ? <SetupChecklist setup={data.setup} /> : null}
 
       {!showLayout && data ? (
         <SetupChecklist setup={data.setup} />

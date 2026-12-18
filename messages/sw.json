@@ -1006,7 +1006,8 @@
     "tryFree": "Jaribu {brand} bila malipo",
     "New": "Mpya",
     "Improved": "Imeboreshwa",
-    "Fixed": "Imerekebishwa"
+    "Fixed": "Imerekebishwa",
+    "tryIt": "Ijaribu"
   },
   "Help": {
     "metaTitle": "Kituo cha msaada",
@@ -1071,56 +1072,6 @@
     "marketingLabel": "Nitumie vidokezo vya bidhaa, habari na ofa",
     "marketingHint": "Si lazima. Unaweza kujiondoa wakati wowote.",
     "error": "Hatukuweza kuhifadhi majibu yako. Tafadhali jaribu tena.",
-    "developer": {
-      "title": "Usanidi wa msanidi",
-      "subtitle": "Tuma msimbo wako wa kwanza wa mara moja ndani ya dakika chache.",
-      "done": "imekamilika",
-      "todo": "bado",
-      "genericError": "Kuna hitilafu. Tafadhali jaribu tena.",
-      "connect": {
-        "title": "Unganisha nambari ya WhatsApp",
-        "description": "Misimbo hutumwa kutoka nambari yako mwenyewe.",
-        "action": "Unganisha nambari"
-      },
-      "template": {
-        "pickNumber": "Tuma kutoka",
-        "title": "Kiolezo cha uthibitishaji",
-        "description": "WhatsApp lazima kiidhinishe kabla misimbo haijatumwa. Kwa kawaida huchukua dakika chache.",
-        "missing": "Bado hakijaundwa",
-        "pending": "Kinasubiri idhini ya WhatsApp",
-        "approved": "Kimeidhinishwa",
-        "rejected": "Kimekataliwa",
-        "create": "Unda kiolezo",
-        "failed": "Hakijatumwa",
-        "retry": "Jaribu tena"
-      },
-      "key": {
-        "title": "Tengeneza ufunguo wa API",
-        "description": "Seva yako huutumia kuita API.",
-        "action": "Tengeneza ufunguo wa API",
-        "created": "Nakili ufunguo wako sasa. Huonyeshwa mara moja tu.",
-        "copy": "Nakili",
-        "copied": "Ufunguo umenakiliwa"
-      },
-      "test": {
-        "title": "Jitumie msimbo wa majaribio",
-        "description": "Tutatuma msimbo kwenye nambari yako ya WhatsApp.",
-        "waiting": "Inapatikana kiolezo kikishaidhinishwa.",
-        "phonePlaceholder": "+2348012345678",
-        "send": "Tuma msimbo",
-        "codePlaceholder": "Msimbo uliopokea",
-        "verify": "Thibitisha",
-        "sent": "Msimbo umetumwa. Uweke hapa.",
-        "verified": "Imethibitishwa. Usanidi wako unafanya kazi.",
-        "wrong": "Msimbo huo si sahihi (majaribio {n} yamebaki).",
-        "expired": "Msimbo huo hauwezi kutumika tena. Tuma mpya."
-      },
-      "docs": {
-        "title": "Soma nyaraka za API",
-        "description": "Endpoint, mifano na webhook.",
-        "action": "Fungua nyaraka"
-      }
-    },
     "phoneLabel": "Nambari yako ya WhatsApp",
     "workspaceLabel": "Jina la eneo la kazi",
     "workspacePlaceholder": "mf. Duka la Lagos",
@@ -1480,6 +1431,16 @@
             "title": "Unganisha nambari yako ya WhatsApp",
             "description": "Unganisha nambari ambayo wateja wako huandikia.",
             "action": "Unganisha"
+          },
+          "apiKey": {
+            "title": "Unda ufunguo wa API",
+            "description": "Seva yako huutumia kuita API.",
+            "action": "Unda ufunguo"
+          },
+          "apiDocs": {
+            "title": "Soma hati za API",
+            "description": "Endpoint, mifano na webhook.",
+            "action": "Fungua hati"
           },
           "contacts": {
             "title": "Ongeza anwani zako",

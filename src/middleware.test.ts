@@ -100,6 +100,14 @@ describe("middleware, refreshed auth cookies survive redirects", () => {
     expect(res.cookies.get(ROTATED.name)?.value).toBe(ROTATED.value);
   });
 
+  it("keeps the destination of a signed-out visitor, query and all", async () => {
+    mockUser = null;
+    const res = await middleware(new NextRequest("https://app.test/settings?tab=api"));
+    const to = new URL(res.headers.get("location")!);
+    expect(to.pathname).toBe("/login");
+    expect(to.searchParams.get("next")).toBe("/settings?tab=api");
+  });
+
   it("passes through (no redirect) for a signed-in user on a protected page", async () => {
     mockUser = { id: "user-1" };
     refreshedCookies = [ROTATED];

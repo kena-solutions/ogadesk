@@ -43,20 +43,12 @@ import {
   validateSendMessageParams,
   SendMessageError,
 } from '@/lib/whatsapp/send-message';
-import type { InteractiveMessagePayload } from '@/lib/whatsapp/interactive';
+import { parseSendBody, publicSendMessage } from '@/lib/api/v1/send-body';
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver';
 import { isUuid } from '@/lib/api/v1/pagination';
 import { resolveConnectionRef } from '@/lib/whatsapp/connection-ref';
 import { assertMessageQuota } from '@/lib/billing/usage';
 import { scheduleQuotaCheck } from '@/lib/billing/quota-alerts';
-
-// The send core speaks in internal field names; the public API's are different.
-function publicSendMessage(message: string): string {
-  return message
-    .replace(/\bmessage_type\b/g, "'type'")
-    .replace(/\bcontent_text\b/g, "'text'")
-    .replace(/\btemplate_name\b/g, "'template.name'");
-}
 
 export async function POST(request: Request) {
   try {
@@ -75,34 +67,8 @@ export async function POST(request: Request) {
       return fail('bad_request', "'to' is required", 400);
     }
 
-    const type = typeof body.type === 'string' ? body.type : 'text';
-
-    // Unpack the optional `template` object into the flat params the
-    // send core expects. `params` as an array → legacy positional body
-    // params; as an object → structured header/body/button params.
-    const template =
-      body.template && typeof body.template === 'object'
-        ? (body.template as Record<string, unknown>)
-        : null;
-    const templateParams = Array.isArray(template?.params)
-      ? (template.params as unknown[]).filter(
-          (p): p is string => typeof p === 'string'
-        )
-      : undefined;
-    const templateMessageParams =
-      template?.params && !Array.isArray(template.params)
-        ? template.params
-        : undefined;
-
-    // Validate the message shape BEFORE resolveConversationByPhone
-    // finds-or-creates a contact + conversation, so a bad payload 400s
-    // without leaving an orphan contact/conversation behind.
-    // Validated by `validateSendMessageParams` below; the cast just bridges
-    // the untyped JSON body to the send-core param type.
-    const interactivePayload =
-      body.interactive_payload && typeof body.interactive_payload === 'object'
-        ? (body.interactive_payload as InteractiveMessagePayload)
-        : null;
+    const message = parseSendBody(body);
+    const type = message.messageType;
 
     // The sending number: `from` (+international) or `whatsapp_config_id`, both optional.
     const ref = await resolveConnectionRef(ctx.supabase, ctx.accountId, {
@@ -112,13 +78,9 @@ export async function POST(request: Request) {
     if (!ref.ok) return fail(ref.code, ref.message, 400);
     const whatsappConfigId = ref.id;
 
-    validateSendMessageParams({
-      messageType: type,
-      contentText: typeof body.text === 'string' ? body.text : null,
-      mediaUrl: typeof body.media_url === 'string' ? body.media_url : null,
-      templateName: typeof template?.name === 'string' ? template.name : null,
-      interactivePayload,
-    });
+    // Validate the message shape BEFORE resolveConversationByPhone finds-or-creates a contact + conversation,
+    // so a bad payload 400s without leaving an orphan contact/conversation behind.
+    validateSendMessageParams(message);
 
     // Template messages are what WhatsApp bills, so they use the plan's
     // monthly allowance (free-form replies inside the 24h window do not).
@@ -149,24 +111,7 @@ export async function POST(request: Request) {
     const result = await sendMessageToConversation(
       ctx.supabase,
       ctx.accountId,
-      {
-        conversationId: resolved.conversationId,
-        messageType: type,
-        contentText: typeof body.text === 'string' ? body.text : null,
-        mediaUrl: typeof body.media_url === 'string' ? body.media_url : null,
-        filename: typeof body.filename === 'string' ? body.filename : null,
-        templateName: typeof template?.name === 'string' ? template.name : null,
-        templateLanguage:
-          typeof template?.language === 'string' ? template.language : null,
-        templateParams,
-        templateMessageParams,
-        interactivePayload,
-        whatsappConfigId,
-        replyToMessageId:
-          typeof body.reply_to_message_id === 'string'
-            ? body.reply_to_message_id
-            : null,
-      }
+      { ...message, conversationId: resolved.conversationId, whatsappConfigId }
     );
 
     if (type === 'template') scheduleQuotaCheck(ctx.accountId);

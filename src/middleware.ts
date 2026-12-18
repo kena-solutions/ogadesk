@@ -188,6 +188,9 @@ async function handle(request: NextRequest) {
   if (!user && protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
+    // Remember where they were going (a shared or changelog link), so signing in lands there.
+    url.search = ''
+    url.searchParams.set('next', `${request.nextUrl.pathname}${request.nextUrl.search}`)
     return withRefreshedCookies(NextResponse.redirect(url))
   }
 

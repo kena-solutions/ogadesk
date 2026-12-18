@@ -24,7 +24,7 @@ describe('developer-only workspaces', () => {
     for (const f of ['nav.inbox', 'nav.flows', 'widget.team', 'widget.activity', 'widget.kpis', 'tile.inbox', 'setup.generic', 'action.createFlow'] as const) {
       expect(isFeatureEnabled(f, dev)).toBe(false)
     }
-    expect(isFeatureEnabled('card.developerChecklist', dev)).toBe(true)
+    expect(isFeatureEnabled('setup.developer', dev)).toBe(true)
   })
   it('keep them when another use case or none is picked', () => {
     expect(isFeatureEnabled('nav.inbox', ['developer', 'support'])).toBe(true)

@@ -1006,7 +1006,8 @@
     "tryFree": "Coba {brand} gratis",
     "New": "Baru",
     "Improved": "Ditingkatkan",
-    "Fixed": "Diperbaiki"
+    "Fixed": "Diperbaiki",
+    "tryIt": "Coba"
   },
   "Help": {
     "metaTitle": "Pusat bantuan",
@@ -1071,56 +1072,6 @@
     "marketingLabel": "Kirimi saya tips produk, kabar, dan penawaran",
     "marketingHint": "Opsional. Anda dapat berhenti berlangganan kapan saja.",
     "error": "Kami tidak dapat menyimpan jawaban Anda. Silakan coba lagi.",
-    "developer": {
-      "title": "Pengaturan pengembang",
-      "subtitle": "Kirim kode sekali pakai pertama Anda dalam beberapa menit.",
-      "done": "selesai",
-      "todo": "belum",
-      "genericError": "Terjadi kesalahan. Silakan coba lagi.",
-      "connect": {
-        "title": "Hubungkan nomor WhatsApp",
-        "description": "Kode dikirim dari nomor Anda sendiri.",
-        "action": "Hubungkan nomor"
-      },
-      "template": {
-        "pickNumber": "Kirim dari",
-        "title": "Templat autentikasi",
-        "description": "WhatsApp harus menyetujuinya sebelum kode dapat dikirim. Biasanya butuh beberapa menit.",
-        "missing": "Belum dibuat",
-        "pending": "Menunggu persetujuan WhatsApp",
-        "approved": "Disetujui",
-        "rejected": "Ditolak",
-        "create": "Buat templat",
-        "failed": "Belum terkirim",
-        "retry": "Coba lagi"
-      },
-      "key": {
-        "title": "Buat kunci API",
-        "description": "Server Anda memakainya untuk memanggil API.",
-        "action": "Buat kunci API",
-        "created": "Salin kunci Anda sekarang. Kunci hanya ditampilkan sekali.",
-        "copy": "Salin",
-        "copied": "Kunci disalin"
-      },
-      "test": {
-        "title": "Kirim kode uji ke diri sendiri",
-        "description": "Kami akan mengirim kode ke nomor WhatsApp Anda sendiri.",
-        "waiting": "Tersedia setelah templat disetujui.",
-        "phonePlaceholder": "+2348012345678",
-        "send": "Kirim kode",
-        "codePlaceholder": "Kode yang Anda terima",
-        "verify": "Verifikasi",
-        "sent": "Kode terkirim. Masukkan di sini.",
-        "verified": "Terverifikasi. Pengaturan Anda berfungsi.",
-        "wrong": "Kode itu salah (sisa {n} percobaan).",
-        "expired": "Kode itu tidak dapat dipakai lagi. Kirim yang baru."
-      },
-      "docs": {
-        "title": "Baca dokumen API",
-        "description": "Endpoint, contoh, dan webhook.",
-        "action": "Buka dokumen"
-      }
-    },
     "phoneLabel": "Nomor WhatsApp Anda",
     "workspaceLabel": "Nama ruang kerja",
     "workspacePlaceholder": "mis. Toko Lagos",
@@ -1480,6 +1431,16 @@
             "title": "Hubungkan nomor WhatsApp Anda",
             "description": "Tautkan nomor yang dikirimi pesan oleh pelanggan.",
             "action": "Hubungkan"
+          },
+          "apiKey": {
+            "title": "Buat kunci API",
+            "description": "Server Anda memakainya untuk memanggil API.",
+            "action": "Buat kunci"
+          },
+          "apiDocs": {
+            "title": "Baca dokumentasi API",
+            "description": "Endpoint, contoh, dan webhook.",
+            "action": "Buka dokumentasi"
           },
           "contacts": {
             "title": "Tambahkan kontak Anda",

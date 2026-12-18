@@ -46,7 +46,17 @@ export default async function ChangelogPage() {
                 {e.changes.map((c, i) => (
                   <li key={i} className="flex items-start gap-3 text-sm">
                     <span className={cn('mt-0.5 shrink-0 rounded px-2 py-0.5 text-xs font-medium', kindStyle[c.kind])}>{t(c.kind)}</span>
-                    <span>{changeText(c.text, locale)}</span>
+                    <span>
+                      {changeText(c.text, locale)}
+                      {c.link && (
+                        <>
+                          {' '}
+                          <Link href={c.link} className="whitespace-nowrap font-medium underline underline-offset-4">
+                            {t('tryIt')} <span aria-hidden className="inline-block rtl:rotate-180">→</span>
+                          </Link>
+                        </>
+                      )}
+                    </span>
                   </li>
                 ))}
               </ul>

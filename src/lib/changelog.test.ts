@@ -16,6 +16,16 @@ describe('parseGitLog', () => {
     ])
   })
 
+  it('adds a link from the trailer or the map for older commits, same-site paths only', () => {
+    const raw =
+      rec('2026-11-27', 'feat: a', 'Changelog: A.\nChangelog-link: /settings?tab=api') +
+      rec('2026-11-27', 'feat: b', 'Changelog: B.') +
+      rec('2026-11-27', 'feat: c', 'Changelog: C.\nChangelog-link: //evil.test') +
+      rec('2026-11-27', 'feat: d', 'Changelog: D.\nChangelog-link: https://evil.test')
+    const links = parseGitLog(raw, { 'feat: b': '/forms' })[0].changes.reverse().map((c: { link?: string }) => c.link)
+    expect(links).toEqual(['/settings?tab=api', '/forms', undefined, undefined])
+  })
+
   it('ignores records without a date or subject', () => {
     expect(parseGitLog('\x1e\n')).toEqual([])
   })

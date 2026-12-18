@@ -42,6 +42,8 @@ class Builder {
   private payload: Row = {}
   private wantOne = false
   private headCount = false
+  /** `.select()` after update / delete: return the rows touched, as the real client does. */
+  private returning = false
   private orderKey: string | null = null
   private asc = true
   private limitN: number | null = null
@@ -51,6 +53,7 @@ class Builder {
 
   select(_cols?: string, o?: { count?: string; head?: boolean }) {
     if (o?.head) this.headCount = true
+    if (this.op === 'update' || this.op === 'delete') this.returning = true
     return this
   }
   insert(p: Row) { this.op = 'insert'; this.payload = p; return this }
@@ -80,6 +83,11 @@ class Builder {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   then(res: any, rej: any) { return this.exec().then(res, rej) }
 
+  private written(matched: Row[]) {
+    if (!this.returning) return null
+    return this.wantOne ? (matched[0] ?? null) : matched
+  }
+
   private async exec() {
     const rows = this.db.rows(this.table)
     if (this.op === 'insert') {
@@ -101,11 +109,11 @@ class Builder {
     let matched = rows.filter((r) => this.filters.every((f) => f(r)))
     if (this.op === 'update') {
       matched.forEach((r) => Object.assign(r, this.payload))
-      return { data: null, error: null }
+      return { data: this.written(matched), error: null }
     }
     if (this.op === 'delete') {
       this.db.tables[this.table] = rows.filter((r) => !matched.includes(r))
-      return { data: null, error: null }
+      return { data: this.written(matched), error: null }
     }
     if (this.orderKey) {
       const k = this.orderKey

@@ -2,51 +2,23 @@ import { WEBHOOK_EVENTS, WEBHOOK_EVENT_DESCRIPTIONS } from '@/lib/webhooks/event
 import type { OpenApiObject, PathItems } from '../types'
 import { verificationPaths } from './verifications'
 import { aiPaths } from './ai'
+import { chatPaths, replyOperation } from './chats'
+import { contactPaths } from './contacts'
+import { customFieldPaths } from './custom-fields'
+import { formPaths } from './forms'
+import { morePaths } from './more'
+import { cursorParam, errors, idParam, json, limitParam, listOf, ref, res, wrap } from './shared'
 
-const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` })
-const res = (name: string) => ({ $ref: `#/components/responses/${name}` })
-const idParam = (name: string, description: string) => ({
-  name,
-  in: 'path',
-  required: true,
-  description,
-  schema: { type: 'string', format: 'uuid' },
-})
-const limitParam = {
-  name: 'limit',
-  in: 'query',
-  description: 'Page size, 1 to 100.',
-  schema: { type: 'integer', minimum: 1, maximum: 100, default: 50 },
-}
-const cursorParam = {
-  name: 'cursor',
-  in: 'query',
-  description: "Opaque cursor from the previous response's `meta.next_cursor`.",
-  schema: { type: 'string' },
-}
-const errors = (...names: string[]) =>
-  Object.fromEntries(names.map((n) => [STATUS[n], res(n)])) as Record<string, OpenApiObject>
-const STATUS: Record<string, string> = {
-  BadRequest: '400',
-  Unauthorized: '401',
-  PlanLimit: '402',
-  Forbidden: '403',
-  NotFound: '404',
-  Conflict: '409',
-  RateLimited: '429',
-  MetaError: '502',
-}
-const listOf = (item: string) => ({
-  type: 'object',
-  properties: { data: { type: 'array', items: ref(item) }, meta: ref('PageMeta') },
-})
-const wrap = (item: string) => ({ type: 'object', properties: { data: ref(item) } })
-const json = (schema: OpenApiObject) => ({ 'application/json': { schema } })
 const eventList = WEBHOOK_EVENTS.map((e) => `- \`${e}\`: ${WEBHOOK_EVENT_DESCRIPTIONS[e]}`).join('\n')
 
 export const paths: PathItems = {
   ...verificationPaths,
   ...aiPaths,
+  ...contactPaths,
+  ...customFieldPaths,
+  ...formPaths,
+  ...chatPaths,
+  ...morePaths,
   '/me': {
     get: {
       tags: ['Account'],
@@ -288,6 +260,7 @@ export const paths: PathItems = {
         ...errors('Unauthorized', 'Forbidden', 'NotFound', 'RateLimited'),
       },
     },
+    post: replyOperation,
   },
   '/templates': {
     get: {

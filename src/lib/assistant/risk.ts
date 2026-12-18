@@ -11,6 +11,7 @@ const CONFIRM = new Set<string>([
   'create_api_key', 'revoke_api_key', 'create_workspace',
   'create_webhook', 'update_webhook', 'delete_webhook',
   'import_contacts', 'create_template',
+  'reply_to_conversation', 'update_contacts', 'update_conversations', 'update_custom_fields', 'update_form_submission',
 ])
 
 /** Turning something on for real: confirm when the call sets the status/active flag to a live value. */
@@ -30,6 +31,8 @@ export function classifyTool(name: string, args: Record<string, unknown> = {}): 
 }
 
 const WORDS: Record<string, string> = {
+  reply_to_conversation: 'Reply to a customer', update_contacts: 'Change several contacts', update_conversations: 'Change several conversations',
+  update_custom_fields: 'Change several custom fields', update_form_submission: 'Change a form lead',
   send_message: 'Send a message to a customer', send_broadcast: 'Send a broadcast', send_verification: 'Send a verification code',
   release_held_leads: 'Release held form leads', create_invitation: 'Invite a teammate', update_member_role: "Change a teammate's role",
   remove_member: 'Remove a teammate', revoke_invitation: 'Cancel an invitation', update_workspace: 'Change workspace settings',

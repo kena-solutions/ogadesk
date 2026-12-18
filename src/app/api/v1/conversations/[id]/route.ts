@@ -7,6 +7,7 @@
 import { requireApiKey } from '@/lib/auth/api-context';
 import { ok, fail, toApiErrorResponse } from '@/lib/api/v1/respond';
 import { isUuid } from '@/lib/api/v1/pagination';
+import { conversationPatch } from '@/lib/api/v1/conversation-patch';
 import {
   CONVERSATION_SELECT,
   normalizeConversation,
@@ -42,8 +43,6 @@ export async function GET(
   }
 }
 
-const STATUSES = ['open', 'pending', 'closed'] as const;
-
 /** PATCH { status?: open|pending|closed, assigned_agent_id?: uuid | null } */
 export async function PATCH(
   request: Request,
@@ -59,34 +58,7 @@ export async function PATCH(
       return fail('bad_request', 'Request body must be a JSON object', 400);
     }
 
-    const patch: Record<string, unknown> = {};
-    if (body.status !== undefined) {
-      if (typeof body.status !== 'string' || !(STATUSES as readonly string[]).includes(body.status)) {
-        return fail('bad_request', "'status' must be open, pending or closed", 400);
-      }
-      patch.status = body.status;
-    }
-    if (body.assigned_agent_id !== undefined) {
-      const agent = body.assigned_agent_id;
-      if (agent !== null) {
-        if (typeof agent !== 'string' || !isUuid(agent)) {
-          return fail('bad_request', "'assigned_agent_id' must be a user id or null", 400);
-        }
-        // Only people who work in this account can be assigned (viewers can't handle chats).
-        const { data: member } = await ctx.supabase
-          .from('profiles')
-          .select('user_id')
-          .eq('user_id', agent)
-          .eq('account_id', ctx.accountId)
-          .in('account_role', ['owner', 'admin', 'agent'])
-          .maybeSingle();
-        if (!member) return fail('bad_request', 'That user is not a team member who can take conversations', 400);
-      }
-      patch.assigned_agent_id = agent;
-    }
-    if (Object.keys(patch).length === 0) {
-      return fail('bad_request', "Send 'status' and/or 'assigned_agent_id'", 400);
-    }
+    const patch = await conversationPatch(ctx.supabase, ctx.accountId, body);
 
     const { data: updated, error } = await ctx.supabase
       .from('conversations')

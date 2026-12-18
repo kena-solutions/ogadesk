@@ -14,6 +14,7 @@ import { registerDevTools } from './dev-tools'
 import { registerOpsTools } from './ops-tools'
 import { registerWorkspaceTools } from './workspace-tools'
 import { registerAiTools } from './ai-tools'
+import { registerBulkTools } from './bulk-tools'
 import { registerGuidance } from './guidance'
 import { SERVER_INSTRUCTIONS } from './playbooks'
 
@@ -306,6 +307,7 @@ export function createWacrmMcpServer(
   registerOpsTools(server, api, scopes)
   registerWorkspaceTools(server, api, scopes)
   registerAiTools(server, api, scopes)
+  registerBulkTools(server, api, scopes)
   registerGuidance(server)
 
   return server

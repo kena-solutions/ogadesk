@@ -335,6 +335,16 @@
             "description": "Link the number your customers message.",
             "action": "Connect"
           },
+          "apiKey": {
+            "title": "Create an API key",
+            "description": "Your server uses it to call the API.",
+            "action": "Create key"
+          },
+          "apiDocs": {
+            "title": "Read the API docs",
+            "description": "Endpoints, examples and webhooks.",
+            "action": "Open docs"
+          },
           "contacts": {
             "title": "Add your contacts",
             "description": "Import a CSV, or contacts are added as people message you.",
@@ -5771,56 +5781,6 @@
     "marketingLabel": "Send me product tips, news and offers",
     "marketingHint": "Optional. You can unsubscribe at any time.",
     "error": "We couldn't save your answers. Please try again.",
-    "developer": {
-      "title": "Developer setup",
-      "subtitle": "Send your first one-time code in a few minutes.",
-      "done": "done",
-      "todo": "to do",
-      "genericError": "Something went wrong. Please try again.",
-      "connect": {
-        "title": "Connect a WhatsApp number",
-        "description": "Codes are sent from your own number.",
-        "action": "Connect a number"
-      },
-      "template": {
-        "pickNumber": "Send from",
-        "title": "Authentication template",
-        "description": "WhatsApp must approve it before codes can be sent. It usually takes a few minutes.",
-        "missing": "Not created yet",
-        "pending": "Waiting for WhatsApp's approval",
-        "approved": "Approved",
-        "rejected": "Rejected",
-        "create": "Create template",
-        "failed": "Not sent",
-        "retry": "Try again"
-      },
-      "key": {
-        "title": "Create an API key",
-        "description": "Your server uses it to call the API.",
-        "action": "Create API key",
-        "created": "Copy your key now. It is only shown once.",
-        "copy": "Copy",
-        "copied": "Key copied"
-      },
-      "test": {
-        "title": "Send yourself a test code",
-        "description": "We'll send a code to your own WhatsApp number.",
-        "waiting": "Available once the template is approved.",
-        "phonePlaceholder": "+2348012345678",
-        "send": "Send code",
-        "codePlaceholder": "The code you received",
-        "verify": "Verify",
-        "sent": "Code sent. Enter it here.",
-        "verified": "Verified. Your setup works.",
-        "wrong": "That code isn't right ({n} tries left).",
-        "expired": "That code can no longer be used. Send a new one."
-      },
-      "docs": {
-        "title": "Read the API docs",
-        "description": "Endpoints, examples and webhooks.",
-        "action": "Open docs"
-      }
-    },
     "phoneLabel": "Your WhatsApp number",
     "workspaceLabel": "Workspace name",
     "workspacePlaceholder": "e.g. Lagos store",
@@ -6755,7 +6715,8 @@
     "tryFree": "Try {brand} free",
     "New": "New",
     "Improved": "Improved",
-    "Fixed": "Fixed"
+    "Fixed": "Fixed",
+    "tryIt": "Try it"
   },
   "Help": {
     "metaTitle": "Help center",

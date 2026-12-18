@@ -43,6 +43,7 @@ describe('hosted MCP server', () => {
     expect(read).toEqual(
       [
         'get_custom_data_reference',
+        'get_custom_field',
         'get_segment',
         'get_table',
         'list_custom_fields',
@@ -57,15 +58,18 @@ describe('hosted MCP server', () => {
     expect(write).toEqual(
       [
         'create_custom_field',
+        'create_custom_fields',
         'create_segment',
         'create_table',
         'create_table_row',
         'delete_custom_field',
+        'delete_custom_fields',
         'delete_segment',
         'delete_table',
         'delete_table_row',
         'get_custom_data_reference',
         'update_custom_field',
+        'update_custom_fields',
         'update_segment',
         'update_table',
         'update_table_row',
@@ -79,7 +83,7 @@ describe('hosted MCP server', () => {
   it('adds write tools only with their scope', async () => {
     const t = await names(await connect(['contacts:write', 'messages:send', 'broadcasts:send']))
     expect(t).toEqual(
-      ['create_contact', 'create_tag', 'delete_tag', 'get_broadcast', 'import_contacts', 'list_broadcasts', 'list_tags', 'send_broadcast', 'send_message', 'update_contact', 'update_tag', 'whoami'].sort(),
+      ['create_contact', 'create_tag', 'delete_tag', 'get_broadcast', 'import_contacts', 'list_broadcasts', 'list_tags', 'reply_to_conversation', 'send_broadcast', 'send_message', 'update_contact', 'update_contacts', 'update_tag', 'whoami'].sort(),
     )
   })
 
@@ -181,9 +185,9 @@ describe('hosted MCP server', () => {
 
   it('exposes form tools by scope: read, manage (build) and write (submit) are separate', async () => {
     const read = await names(await connect(['forms:read']))
-    expect(read).toEqual(['export_form', 'get_form', 'get_forms_reference', 'list_form_submissions', 'list_forms', 'whoami'].sort())
+    expect(read).toEqual(['export_form', 'get_form', 'get_form_submission', 'get_forms_reference', 'list_form_submissions', 'list_forms', 'whoami'].sort())
     const manage = await names(await connect(['forms:manage']))
-    expect(manage).toEqual(['archive_form', 'create_form', 'import_form', 'release_held_leads', 'set_widget_faqs', 'update_form', 'whoami'].sort())
+    expect(manage).toEqual(['archive_form', 'create_form', 'delete_form_submission', 'delete_form_submissions', 'import_form', 'release_held_leads', 'set_widget_faqs', 'update_form', 'update_form_submission', 'whoami'].sort())
     const submit = await names(await connect(['forms:write']))
     expect(submit).toEqual(['submit_form_lead', 'whoami'])
     // A key with read + manage sees both, and a write-only automation key sees none of them.
@@ -207,7 +211,7 @@ describe('hosted MCP server', () => {
   it('key management and conversation actions need their own scopes, and destructive ones need confirm', async () => {
     expect(await names(await connect(['contacts:read']))).not.toContain('create_api_key')
     const t = await names(await connect(['keys:manage', 'conversations:write']))
-    expect(t).toEqual(['create_api_key', 'list_api_keys', 'revoke_api_key', 'update_conversation', 'whoami'].sort())
+    expect(t).toEqual(['create_api_key', 'list_api_keys', 'revoke_api_key', 'update_conversation', 'update_conversations', 'whoami'].sort())
     const c = await connect(['keys:manage', 'templates:write'])
     const r1 = await c.callTool({ name: 'create_api_key', arguments: { name: 'x', scopes: ['contacts:read'], confirm: false } })
     expect(r1.isError).toBe(true)

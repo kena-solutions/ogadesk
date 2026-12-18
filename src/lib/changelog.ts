@@ -9,7 +9,8 @@ export type Localized = { en: string } & Partial<Record<Locale, string>>
 export interface ChangelogEntry {
   /** ISO date, newest first. */
   date: string
-  changes: { kind: ChangeKind; text: Localized }[]
+  /** `link` is a path on this site where the change can be tried. */
+  changes: { kind: ChangeKind; text: Localized; link?: string }[]
 }
 
 export const changeText = (text: Localized, locale: Locale): string => text[locale] ?? text.en
@@ -24,6 +25,7 @@ const MANUAL: ChangelogEntry[] = [
     date: '2026-11-26',
     changes: [
       {
+        link: '/partners',
         kind: 'New',
         text: {
           en: 'Partner program: every customer gets a referral link, live stats and a leaderboard spot. See what you could earn at /partners.',
@@ -34,6 +36,7 @@ const MANUAL: ChangelogEntry[] = [
         },
       },
       {
+        link: '/settings?tab=billing',
         kind: 'New',
         text: {
           en: 'Prices now show in your own currency, converted from naira.',
@@ -44,6 +47,7 @@ const MANUAL: ChangelogEntry[] = [
         },
       },
       {
+        link: '/blog',
         kind: 'New',
         text: {
           en: 'A public blog and this changelog, in all five languages.',
@@ -54,6 +58,7 @@ const MANUAL: ChangelogEntry[] = [
         },
       },
       {
+        link: '/help',
         kind: 'New',
         text: {
           en: 'A help center with step-by-step guides, in every language.',
@@ -64,6 +69,7 @@ const MANUAL: ChangelogEntry[] = [
         },
       },
       {
+        link: '/settings?tab=language',
         kind: 'New',
         text: {
           en: 'OgaDesk now speaks Arabic, Hindi, Indonesian and Swahili.',
@@ -78,6 +84,7 @@ const MANUAL: ChangelogEntry[] = [
         },
       },
       {
+        link: '/#pricing',
         kind: 'Improved',
         text: {
           en: 'Prices on the plans section show in your currency, with a picker to change it.',
@@ -88,6 +95,7 @@ const MANUAL: ChangelogEntry[] = [
         },
       },
       {
+        link: '/settings?tab=profile',
         kind: 'Improved',
         text: {
           en: 'Marketing emails are a simple on/off switch in Settings → Your profile.',
@@ -103,6 +111,7 @@ const MANUAL: ChangelogEntry[] = [
     date: '2026-11-25',
     changes: [
       {
+        link: '/forms',
         kind: 'New',
         text: {
           en: 'Live chat: a message-first widget you can embed on your site, with visitor details saved to the contact.',
@@ -113,6 +122,7 @@ const MANUAL: ChangelogEntry[] = [
         },
       },
       {
+        link: '/contacts',
         kind: 'New',
         text: {
           en: 'Flag and searchable country picker on every phone field.',
@@ -123,6 +133,7 @@ const MANUAL: ChangelogEntry[] = [
         },
       },
       {
+        link: '/inbox',
         kind: 'Improved',
         text: {
           en: 'Newest conversations now appear first in the inbox.',
@@ -133,6 +144,7 @@ const MANUAL: ChangelogEntry[] = [
         },
       },
       {
+        link: '/forms',
         kind: 'Improved',
         text: {
           en: 'Forms list is calmer: single-line rows, with Import inside the New form dialog.',
@@ -143,6 +155,7 @@ const MANUAL: ChangelogEntry[] = [
         },
       },
       {
+        link: '/forms',
         kind: 'Fixed',
         text: {
           en: 'Live chat autofill no longer blocks sending.',

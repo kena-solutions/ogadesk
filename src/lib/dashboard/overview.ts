@@ -1,3 +1,4 @@
+import { isFeatureEnabled } from '@/lib/features/use-cases'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 export const OVERVIEW_RANGES = [1, 7, 30, 90] as const
@@ -274,18 +275,42 @@ export function bucketDate(t: string): Date {
 }
 
 export interface SetupStep {
-  id: 'whatsapp' | 'contacts' | 'template' | 'teammate'
+  id: 'whatsapp' | 'apiKey' | 'apiDocs' | 'contacts' | 'template' | 'teammate'
   done: boolean
   href: string
 }
 
-export function setupSteps(setup: OverviewSetup): SetupStep[] {
-  return [
-    { id: 'whatsapp', done: setup.whatsappConnected, href: '/settings?tab=whatsapp' },
-    { id: 'contacts', done: setup.hasContacts, href: '/contacts' },
-    { id: 'template', done: setup.hasApprovedTemplate, href: '/message-templates' },
-    { id: 'teammate', done: setup.memberCount > 1, href: '/settings?tab=members' },
-  ]
+export interface DeveloperSetup {
+  hasApiKey: boolean
+  docsOpened: boolean
+}
+
+// Developer steps need an explicit pick: isFeatureEnabled alone would also show them when nothing is picked.
+export function wantsDeveloperSteps(useCases: readonly string[]): boolean {
+  return useCases.includes('developer') && isFeatureEnabled('setup.developer', useCases)
+}
+
+export function setupSteps(
+  setup: OverviewSetup,
+  useCases: readonly string[] = [],
+  developer: DeveloperSetup = { hasApiKey: false, docsOpened: false },
+): SetupStep[] {
+  const generic = isFeatureEnabled('setup.generic', useCases)
+  const steps: SetupStep[] = [{ id: 'whatsapp', done: setup.whatsappConnected, href: '/settings?tab=whatsapp' }]
+  if (wantsDeveloperSteps(useCases)) {
+    steps.push(
+      { id: 'apiKey', done: developer.hasApiKey, href: '/settings?tab=api' },
+      { id: 'apiDocs', done: developer.docsOpened, href: '/docs' },
+    )
+  }
+  if (generic) {
+    steps.push(
+      { id: 'contacts', done: setup.hasContacts, href: '/contacts' },
+      { id: 'template', done: setup.hasApprovedTemplate, href: '/message-templates' },
+      { id: 'teammate', done: setup.memberCount > 1, href: '/settings?tab=members' },
+    )
+  }
+  return steps
 }
 
 export function needsSetup(setup: OverviewSetup): boolean {

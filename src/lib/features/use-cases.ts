@@ -36,7 +36,7 @@ export const featureUseCases = {
   'widget.team': NON_DEV,
   'widget.activity': NON_DEV,
   'tile.inbox': NON_DEV, // attention tiles: waiting, unassigned, reply windows closing
-  'setup.generic': NON_DEV, // generic WhatsApp/contacts/template/teammate checklist
+  'setup.generic': NON_DEV, // contacts/template/teammate setup steps (WhatsApp is shown to everyone)
   'kpi.dealsWon': ['sales'],
   'kpi.broadcasts': ['marketing'],
 
@@ -59,7 +59,7 @@ export const featureUseCases = {
   'card.conversions': ['marketing', 'sales'], // Meta / TikTok conversion feeds on the Integrations page
 
   // Settings / onboarding
-  'card.developerChecklist': ['developer'],
+  'setup.developer': ['developer'], // API key and API docs steps in the setup checklist
 } as const satisfies Record<string, readonly UseCase[]>
 
 export type FeatureId = keyof typeof featureUseCases

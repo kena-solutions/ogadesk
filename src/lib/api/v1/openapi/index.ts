@@ -1,5 +1,5 @@
 import { API_SCOPES, SCOPE_DESCRIPTIONS } from '@/lib/api-keys/scopes'
-import { INTRODUCTION, MCP_GUIDE } from './guides'
+import { CRM_GUIDE, INTRODUCTION, MCP_GUIDE } from './guides'
 import { paths } from './paths'
 import { schemas } from './schemas'
 import type { OpenApiObject } from './types'
@@ -30,7 +30,7 @@ export function buildOpenApiSpec(baseUrl: string): OpenApiObject {
     info: {
       title: 'OgaDesk API',
       version: '1.0.0',
-      description: `${`${INTRODUCTION}\n\n${MCP_GUIDE}`.replaceAll('{{BASE_URL}}', baseUrl)}\n\n${scopeTable}\n`,
+      description: `${`${INTRODUCTION}\n\n${CRM_GUIDE}\n\n${MCP_GUIDE}`.replaceAll('{{BASE_URL}}', baseUrl)}\n\n${scopeTable}\n`,
       contact: { name: 'OgaDesk support', url: baseUrl },
     },
     servers: [{ url: `${baseUrl}/api/v1`, description: 'Production' }],
@@ -40,6 +40,18 @@ export function buildOpenApiSpec(baseUrl: string): OpenApiObject {
       { name: 'AI agents', description: 'AI agents that answer customers, their knowledge library and connected tools.' },
       { name: 'Workspace', description: 'Manage the workspace, its invitations and team, and (with workspaces:manage) your other workspaces.' },
       { name: 'Verifications', description: 'Send one-time codes over WhatsApp and check them (OTP).' },
+      { name: 'Contacts', description: 'Create, edit and delete contacts, one at a time or in bulk.' },
+      { name: 'Custom fields', description: 'Your own typed fields on contacts.' },
+      { name: 'Tags', description: 'Labels on contacts.' },
+      { name: 'Custom tables', description: 'Your own tables and their rows.' },
+      { name: 'Segments', description: 'Saved, always up to date groups of contacts.' },
+      { name: 'Forms', description: 'Lead forms, support buttons and website live chat widgets.' },
+      { name: 'Leads', description: 'What people sent through your forms.' },
+      { name: 'Conversations', description: 'WhatsApp chats and website live chats.' },
+      { name: 'Broadcasts', description: 'One template to many recipients.' },
+      { name: 'Pipelines and deals', description: 'Sales and support boards.' },
+      { name: 'Automations and flows', description: 'Automations and chatbot flows.' },
+      { name: 'API keys', description: 'Create and revoke keys.' },
       { name: 'Messages', description: 'Send WhatsApp messages and read their delivery status.' },
       { name: 'Templates', description: 'Message templates (required for business-initiated messages).' },
       { name: 'Webhooks', description: 'Be notified about messages and delivery changes.' },

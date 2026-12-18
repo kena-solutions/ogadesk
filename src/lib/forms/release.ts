@@ -23,6 +23,14 @@ export interface ReleaseResult {
   run: () => Promise<void>
 }
 
+/** How many more leads this month's plan allowance has room for; null when unlimited. */
+export async function monthlyRoom(db: SupabaseClient, accountId: string, now: Date = new Date()): Promise<number | null> {
+  const limit = (await getLimit(db, accountId, 'form_submissions_per_month')).limit
+  if (limit === null) return null
+  const { data: counts } = await db.rpc('count_form_submissions', { p_account: accountId, p_since: monthStartUtc(now).toISOString() })
+  return Math.max(0, limit - Number((counts as { accepted?: number } | null)?.accepted ?? 0))
+}
+
 /** `db` must be the service-role client. */
 export async function releaseHeldLeads(db: SupabaseClient, form: FormRow, now: Date = new Date()): Promise<ReleaseResult> {
   const { data: held } = await db
@@ -37,13 +45,7 @@ export async function releaseHeldLeads(db: SupabaseClient, form: FormRow, now: D
   const rows = (held ?? []) as { id: string }[]
   if (rows.length === 0) return { released: 0, stillHeld: 0, reason: null, run: async () => undefined }
 
-  // Room left this month: the plan limit minus what is already accepted (all forms).
-  const limit = (await getLimit(db, form.account_id, 'form_submissions_per_month')).limit
-  let room = rows.length
-  if (limit !== null) {
-    const { data: counts } = await db.rpc('count_form_submissions', { p_account: form.account_id, p_since: monthStartUtc(now).toISOString() })
-    room = Math.max(0, limit - Number((counts as { accepted?: number } | null)?.accepted ?? 0))
-  }
+  const room = (await monthlyRoom(db, form.account_id, now)) ?? rows.length
   const batch = rows.slice(0, Math.min(RELEASE_BATCH, room))
   if (batch.length === 0) return { released: 0, stillHeld: rows.length, reason: 'plan_limit', run: async () => undefined }
 

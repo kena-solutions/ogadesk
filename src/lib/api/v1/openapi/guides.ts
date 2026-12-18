@@ -288,3 +288,81 @@ Start by asking the assistant to run \`whoami\` and \`get_usage\`: they show the
 
 Anything that messages customers or deletes data is only available to keys with the matching write scope, and assistants are told to ask you before doing it. The scope table below lists every scope.
 `
+
+export const CRM_GUIDE = `
+# Contacts and custom fields
+
+Add your own fields first, then fill them on contacts by their **key**.
+
+\`\`\`bash
+# 1. create fields (one with POST /custom-fields, several with /custom-fields/bulk)
+curl -X POST {{BASE_URL}}/api/v1/custom-fields/bulk \\
+  -H "Authorization: Bearer $OGADESK_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "fields": [ { "name": "Plan", "type": "enum", "options": { "options": ["Gold", "Silver"] } },
+                    { "name": "Renewal", "type": "date" } ] }'
+
+# 2. create one contact
+curl -X POST {{BASE_URL}}/api/v1/contacts \\
+  -H "Authorization: Bearer $OGADESK_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "phone": "+2348012345678", "name": "Ada", "custom_fields": { "plan": "Gold" } }'
+
+# 3. or up to 500 at once
+curl -X POST {{BASE_URL}}/api/v1/contacts/import \\
+  -H "Authorization: Bearer $OGADESK_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "contacts": [ { "phone": "+2348012345678", "name": "Ada" }, { "phone": "+2348098765432", "name": "Tunde" } ] }'
+
+# 4. edit many
+curl -X PATCH {{BASE_URL}}/api/v1/contacts/bulk \\
+  -H "Authorization: Bearer $OGADESK_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "ids": ["<contact id>"], "changes": { "custom_fields": { "plan": "Silver" } } }'
+
+# 5. delete many (permanent; needs contacts:delete)
+curl -X DELETE {{BASE_URL}}/api/v1/contacts/bulk \\
+  -H "Authorization: Bearer $OGADESK_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "ids": ["<contact id>"] }'
+\`\`\`
+
+**Bulk replies** are \`{ "summary": { "total": 2, ... }, "results": [ { "row": 1, "status": "updated" } ] }\`. One bad item does not stop the others, so check \`results\` for \`failed\`.
+
+## Custom fields and filters
+
+| Type | Value | Options |
+| --- | --- | --- |
+| \`text\` | string | |
+| \`number\` | number or \`"15,000"\` | \`format\`, \`currency\`, \`min\`, \`max\` |
+| \`bool\` | \`true\` / \`false\` | |
+| \`date\` | \`"YYYY-MM-DD"\` | \`include_time\` |
+| \`datetime\` | ISO time, UTC if no offset | |
+| \`enum\` | one of \`options\` | \`options\` |
+| \`multi_enum\` | array of \`options\` | \`options\` |
+| \`url\`, \`email\`, \`phone\` | a link, address or \`+\` number | |
+| \`reference\` | id of a row in a custom table | \`table_key\` |
+| \`media\` | a file already uploaded in the app | \`accept\` |
+
+Filters (used by segments, broadcasts and \`POST /contacts/filter\`) look like \`{ "version": 1, "op": "and", "rules": [ { "field": "cf:<field id>", "operator": "is", "value": "Gold" } ] }\`. \`field\` is \`name\`, \`phone\`, \`email\`, \`company\`, \`created_at\`, \`tags\`, \`blocked\`, \`lead_source\`, a \`utm_*\` field or \`cf:<custom field id>\`.
+
+| Field type | Operators |
+| --- | --- |
+| text, url, email, phone | \`contains\`, \`not_contains\`, \`equals\`, \`not_equals\`, \`is_empty\`, \`is_set\` |
+| number, date, datetime | \`eq\`, \`neq\`, \`gt\`, \`gte\`, \`lt\`, \`lte\`, \`between\`, \`is_empty\`, \`is_set\` |
+| bool | \`is_true\`, \`is_false\`, \`is_empty\`, \`is_set\` |
+| enum, reference | \`is\`, \`is_not\`, \`is_any_of\` (enum), \`is_empty\`, \`is_set\` |
+| multi_enum, tags | \`has_any\`, \`has_all\`, \`has_none\` |
+
+Dates also accept \`today\`, \`-7d\`, \`+30d\`, \`-1m\`, \`+1y\`.
+
+# Forms, leads and live chat
+
+A **form** is a lead form (\`kind: lead\`) or a support button (\`kind: support\`), which can run website live chat (template \`support_chat\`). Its leads are under \`/forms/{id}/submissions\`; its chats are conversations with \`channel: web_chat\`.
+
+\`\`\`bash
+# leads of a form
+curl {{BASE_URL}}/api/v1/forms/<form id>/submissions -H "Authorization: Bearer $OGADESK_API_KEY"
+
+# open live chats, then reply to one
+curl "{{BASE_URL}}/api/v1/conversations?channel=web_chat&status=open" -H "Authorization: Bearer $OGADESK_API_KEY"
+curl -X POST {{BASE_URL}}/api/v1/conversations/<conversation id>/messages \\
+  -H "Authorization: Bearer $OGADESK_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "text": "Hi, how can we help?" }'
+\`\`\`
+`

@@ -335,6 +335,16 @@
             "description": "Vincula el número al que escriben tus clientes.",
             "action": "Conectar"
           },
+          "apiKey": {
+            "title": "Crea una clave de API",
+            "description": "Tu servidor la usa para llamar a la API.",
+            "action": "Crear clave"
+          },
+          "apiDocs": {
+            "title": "Lee la documentación de la API",
+            "description": "Endpoints, ejemplos y webhooks.",
+            "action": "Abrir docs"
+          },
           "contacts": {
             "title": "Añade tus contactos",
             "description": "Importa un CSV, o los contactos se añaden cuando te escriben.",
@@ -5771,56 +5781,6 @@
     "marketingLabel": "Envíame consejos, novedades y ofertas",
     "marketingHint": "Opcional. Puedes darte de baja en cualquier momento.",
     "error": "No pudimos guardar tus respuestas. Inténtalo de nuevo.",
-    "developer": {
-      "title": "Configuración para desarrolladores",
-      "subtitle": "Envía tu primer código de un solo uso en pocos minutos.",
-      "done": "hecho",
-      "todo": "pendiente",
-      "genericError": "Algo salió mal. Inténtalo de nuevo.",
-      "connect": {
-        "title": "Conecta un número de WhatsApp",
-        "description": "Los códigos se envían desde tu propio número.",
-        "action": "Conectar un número"
-      },
-      "template": {
-        "pickNumber": "Enviar desde",
-        "title": "Plantilla de autenticación",
-        "description": "WhatsApp debe aprobarla antes de poder enviar códigos. Suele tardar unos minutos.",
-        "missing": "Aún no creada",
-        "pending": "Esperando la aprobación de WhatsApp",
-        "approved": "Aprobada",
-        "rejected": "Rechazada",
-        "create": "Crear plantilla",
-        "failed": "No enviada",
-        "retry": "Reintentar"
-      },
-      "key": {
-        "title": "Crea una clave de API",
-        "description": "Tu servidor la usa para llamar a la API.",
-        "action": "Crear clave de API",
-        "created": "Copia tu clave ahora. Solo se muestra una vez.",
-        "copy": "Copiar",
-        "copied": "Clave copiada"
-      },
-      "test": {
-        "title": "Envíate un código de prueba",
-        "description": "Enviaremos un código a tu propio número de WhatsApp.",
-        "waiting": "Disponible cuando se apruebe la plantilla.",
-        "phonePlaceholder": "+2348012345678",
-        "send": "Enviar código",
-        "codePlaceholder": "El código que recibiste",
-        "verify": "Verificar",
-        "sent": "Código enviado. Escríbelo aquí.",
-        "verified": "Verificado. Tu configuración funciona.",
-        "wrong": "Ese código no es correcto ({n} intentos restantes).",
-        "expired": "Ese código ya no se puede usar. Envía uno nuevo."
-      },
-      "docs": {
-        "title": "Lee la documentación de la API",
-        "description": "Endpoints, ejemplos y webhooks.",
-        "action": "Abrir documentación"
-      }
-    },
     "phoneLabel": "Tu número de WhatsApp",
     "workspaceLabel": "Nombre del espacio de trabajo",
     "workspacePlaceholder": "p. ej., Tienda de Lagos",
@@ -6755,7 +6715,8 @@
     "tryFree": "Prueba {brand} gratis",
     "New": "Nuevo",
     "Improved": "Mejorado",
-    "Fixed": "Corregido"
+    "Fixed": "Corregido",
+    "tryIt": "Probar"
   },
   "Help": {
     "metaTitle": "Centro de ayuda",

@@ -37,28 +37,8 @@ function routeOperations(): Array<{ path: string; method: string }> {
   return out
 }
 
-// Endpoints that exist but are not documented yet. Documenting one means
-// deleting it from this list; adding a route without documenting it OR listing
-// it here fails the test, so the docs can never silently fall behind.
-const NOT_DOCUMENTED_YET = [
-  /^\/openapi\.json$/, // the spec itself
-  /^\/contacts/,
-  /^\/conversations(\/\{id\})?$/,
-  /^\/broadcasts/,
-  /^\/pipelines/,
-  /^\/deals/,
-  /^\/automations/,
-  /^\/flows/,
-  /^\/tags/,
-  /^\/channels$/, // read-only list of WhatsApp connections; documented in the MCP tool list
-  /^\/team/,
-  /^\/custom-fields/,
-  /^\/tables/,
-  /^\/segments/,
-  /^\/forms/, // documented in docs/forms.md
-  /^\/api-keys/, // key management for MCP/automation; documented in Settings > API & MCP
-  /^\/templates\/\{id\}$/,
-]
+// Every route is documented. Only the spec itself is left out.
+const NOT_DOCUMENTED_YET = [/^\/openapi\.json$/]
 
 describe('OpenAPI spec', () => {
   const spec = buildOpenApiSpec(BASE)
