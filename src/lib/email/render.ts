@@ -22,7 +22,7 @@ const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }
   sw: () => import('../../../messages/sw.json'),
 }
 
-export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status'
+export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due'
 
 export interface RenderedEmail {
   subject: string
@@ -102,6 +102,20 @@ export interface FormCodeVars {
   minutes: number
 }
 
+export interface PromiseDueVars {
+  name: string
+  contact: string
+  what: string
+  /** Already formatted in the reader's time zone. */
+  when: string
+  chatPath: string
+}
+
+export async function renderEmail(
+  kind: 'promise_due',
+  locale: string | null | undefined,
+  vars: PromiseDueVars,
+): Promise<RenderedEmail>
 export async function renderEmail(
   kind: 'template_status',
   locale: string | null | undefined,
@@ -130,7 +144,7 @@ export async function renderEmail(
 export async function renderEmail(
   kind: EmailKind,
   locale: string | null | undefined,
-  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars,
+  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars,
 ): Promise<RenderedEmail> {
   const t = await translator(locale)
 
@@ -148,7 +162,16 @@ export async function renderEmail(
   }
 
   const footer = t('footer')
-  const name = (vars as WelcomeVars | QuotaVars | TrialVars | TemplateStatusVars).name || t('fallbackName')
+  const name = (vars as WelcomeVars | QuotaVars | TrialVars | TemplateStatusVars | PromiseDueVars).name || t('fallbackName')
+
+  if (kind === 'promise_due') {
+    const v = vars as PromiseDueVars
+    const values = { name, contact: v.contact, what: v.what, when: v.when }
+    const paragraphs = [t('promiseDue.body', values), t('promiseDue.advice')]
+    const cta = { label: t('promiseDue.cta'), url: `${SITE_URL}${v.chatPath}` }
+    const heading = t('promiseDue.heading', values)
+    return { subject: t('promiseDue.subject', values), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
+  }
 
   if (kind === 'template_status') {
     const v = vars as TemplateStatusVars

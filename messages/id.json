@@ -319,7 +319,9 @@
     "planRestoredTitle": "Item yang diarsipkan sudah kembali",
     "planRestoredBody": "Paket Anda punya ruang lagi, jadi item yang diarsipkannya telah dipulihkan.",
     "aiHandoffTitle": "Pelanggan butuh orang",
-    "aiHandoffBody": "AI meneruskan {contact} ke tim Anda."
+    "aiHandoffBody": "AI meneruskan {contact} ke tim Anda.",
+    "promiseDueTitle": "Janji pelanggan jatuh tempo",
+    "promiseDueBody": "{contact} menjanjikan sesuatu untuk hari ini."
   },
   "DashboardShell": {
     "loading": "Memuat..."
@@ -5154,7 +5156,11 @@
       "allowNew": "Sarankan juga tag baru",
       "free": "Memakai kredit AI.",
       "saved": "Tersimpan",
-      "saveFailed": "Gagal menyimpan. Coba lagi."
+      "saveFailed": "Gagal menyimpan. Coba lagi.",
+      "noAiPlan": "AI tidak termasuk dalam paket Anda. Upgrade untuk mendapatkan saran tag.",
+      "noCredits": "Kredit AI Anda habis. Tambah kredit atau hubungkan kunci AI Anda sendiri.",
+      "turnedOff": "Penandaan otomatis mati. Pilih mode di bawah.",
+      "billing": "Buka penagihan"
     }
   },
   "Validation": {
@@ -5577,6 +5583,13 @@
       "advice": "Kami akan mengirim email setiap hari menjelang berakhir. Pilih paket kapan saja untuk mempertahankan fitur dan batas {plan}.",
       "adviceBlocked": "Kami akan mengirim email setiap hari menjelang berakhir. Setelah berakhir, Anda perlu memilih paket untuk terus memakai OgaDesk. Tidak ada yang dihapus.",
       "cta": "Buka dasbor Anda"
+    },
+    "promiseDue": {
+      "subject": "Janji dari {contact} jatuh tempo",
+      "heading": "Janji pelanggan jatuh tempo",
+      "body": "Halo {name}, {contact} berjanji: \"{what}\" (jatuh tempo {when}).",
+      "advice": "Hubungi pelanggan dan tandai janji sebagai terpenuhi setelah selesai.",
+      "cta": "Buka obrolan"
     }
   },
   "MediaPicker": {
@@ -6918,5 +6931,22 @@
     "title": "Uji coba gratis Anda telah berakhir",
     "body": "Pilih paket untuk terus memakai OgaDesk. Tidak ada yang dihapus, dan semuanya kembali begitu Anda berlangganan.",
     "cta": "Pilih paket"
+  },
+  "ContactSummary": {
+    "title": "Ringkasan",
+    "summarize": "Ringkas",
+    "refresh": "Segarkan ringkasan",
+    "updated": "Diperbarui {time}",
+    "empty": "Belum ada ringkasan.",
+    "nothingToRead": "Belum cukup pesan untuk diringkas.",
+    "failed": "Tidak bisa meringkas. Coba lagi.",
+    "promises": "Janji pelanggan",
+    "due": "Jatuh tempo {date}",
+    "overdue": "Terlambat",
+    "markKept": "Tandai terpenuhi",
+    "dismiss": "Abaikan",
+    "editDate": "Ubah tanggal",
+    "saved": "Tersimpan",
+    "found": "{count} janji pelanggan disimpan."
   }
 }

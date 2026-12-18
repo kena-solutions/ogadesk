@@ -3502,7 +3502,11 @@
       "allowNew": "새 태그도 제안",
       "free": "AI 크레딧을 사용합니다.",
       "saved": "저장됨",
-      "saveFailed": "저장하지 못했습니다. 다시 시도하세요."
+      "saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
+      "noAiPlan": "현재 요금제에는 AI가 포함되어 있지 않습니다. 태그 제안을 받으려면 업그레이드하세요.",
+      "noCredits": "AI 크레딧이 모두 소진되었습니다. 크레딧을 추가하거나 자체 AI 키를 연결하세요.",
+      "turnedOff": "자동 태그가 꺼져 있습니다. 아래에서 모드를 선택하세요.",
+      "billing": "결제 열기"
     }
   },
   "SignupPage": {
@@ -3617,7 +3621,9 @@
     "planRestoredTitle": "보관된 항목이 돌아왔습니다",
     "planRestoredBody": "요금제에 다시 여유가 생겨 보관했던 항목을 복원했습니다.",
     "aiHandoffTitle": "고객이 상담원을 기다립니다",
-    "aiHandoffBody": "AI가 {contact}님을 팀에 넘겼습니다."
+    "aiHandoffBody": "AI가 {contact}님을 팀에 넘겼습니다.",
+    "promiseDueTitle": "고객 약속 기한이 되었습니다",
+    "promiseDueBody": "{contact} 님이 오늘까지 무언가를 약속했습니다."
   },
   "Agents": {
     "tabUsage": "사용량",
@@ -5910,6 +5916,13 @@
       "advice": "종료가 가까워지면 매일 이메일로 알려드립니다. 언제든 플랜을 선택해 {plan}의 기능과 한도를 유지하세요.",
       "adviceBlocked": "종료가 가까워지면 매일 이메일로 알려드립니다. 종료 후에는 OgaDesk를 계속 사용하려면 플랜을 선택해야 합니다. 데이터는 삭제되지 않습니다.",
       "cta": "대시보드 열기"
+    },
+    "promiseDue": {
+      "subject": "{contact} 님의 약속 기한이 되었습니다",
+      "heading": "고객 약속 기한이 되었습니다",
+      "body": "{name} 님, {contact} 님이 \"{what}\"을(를) 약속했습니다 (기한 {when}).",
+      "advice": "고객에게 연락하고 완료되면 이행됨으로 표시하세요.",
+      "cta": "채팅 열기"
     }
   },
   "Partner": {
@@ -6918,5 +6931,22 @@
     "title": "무료 체험이 끝났습니다",
     "body": "OgaDesk를 계속 사용하려면 플랜을 선택하세요. 삭제된 것은 없으며 구독하는 즉시 모두 복구됩니다.",
     "cta": "플랜 선택"
+  },
+  "ContactSummary": {
+    "title": "요약",
+    "summarize": "요약하기",
+    "refresh": "요약 새로고침",
+    "updated": "{time} 업데이트됨",
+    "empty": "아직 요약이 없습니다.",
+    "nothingToRead": "요약할 메시지가 아직 충분하지 않습니다.",
+    "failed": "요약하지 못했습니다. 다시 시도하세요.",
+    "promises": "고객 약속",
+    "due": "기한 {date}",
+    "overdue": "기한 지남",
+    "markKept": "이행됨으로 표시",
+    "dismiss": "무시",
+    "editDate": "날짜 변경",
+    "saved": "저장됨",
+    "found": "고객 약속 {count}건을 저장했습니다."
   }
 }

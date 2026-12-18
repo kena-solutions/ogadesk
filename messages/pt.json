@@ -3502,7 +3502,11 @@
       "allowNew": "Sugerir também etiquetas novas",
       "free": "Usa créditos de IA.",
       "saved": "Guardado",
-      "saveFailed": "Não foi possível guardar. Tente novamente."
+      "saveFailed": "Não foi possível guardar. Tente novamente.",
+      "noAiPlan": "A IA não está incluída no seu plano. Faça upgrade para receber sugestões de tags.",
+      "noCredits": "Seus créditos de IA acabaram. Adicione créditos ou conecte sua própria chave de IA.",
+      "turnedOff": "A marcação automática está desativada. Escolha um modo abaixo.",
+      "billing": "Abrir cobrança"
     }
   },
   "SignupPage": {
@@ -3617,7 +3621,9 @@
     "planRestoredTitle": "Os itens arquivados voltaram",
     "planRestoredBody": "Seu plano tem espaço de novo, então os itens que ele arquivou foram restaurados.",
     "aiHandoffTitle": "Um cliente precisa de uma pessoa",
-    "aiHandoffBody": "A IA passou {contact} para sua equipe."
+    "aiHandoffBody": "A IA passou {contact} para sua equipe.",
+    "promiseDueTitle": "Uma promessa de cliente venceu",
+    "promiseDueBody": "{contact} prometeu algo para hoje."
   },
   "Agents": {
     "tabUsage": "Uso",
@@ -5910,6 +5916,13 @@
       "advice": "Enviamos-lhe um email todos os dias à medida que se aproxima o fim. Escolha um plano quando quiser para manter as funcionalidades e os limites de {plan}.",
       "adviceBlocked": "Enviamos-lhe um email todos os dias à medida que se aproxima o fim. Quando terminar, terá de escolher um plano para continuar a usar o OgaDesk. Nunca se apaga nada.",
       "cta": "Abrir o seu painel"
+    },
+    "promiseDue": {
+      "subject": "Uma promessa de {contact} venceu",
+      "heading": "Uma promessa de cliente venceu",
+      "body": "Olá {name}, {contact} prometeu: \"{what}\" (para {when}).",
+      "advice": "Fale com o cliente e marque a promessa como cumprida quando estiver feita.",
+      "cta": "Abrir a conversa"
     }
   },
   "Partner": {
@@ -6918,5 +6931,22 @@
     "title": "O seu teste gratuito terminou",
     "body": "Escolha um plano para continuar a usar o OgaDesk. Nada foi apagado e tudo volta assim que subscrever.",
     "cta": "Escolher um plano"
+  },
+  "ContactSummary": {
+    "title": "Resumo",
+    "summarize": "Resumir",
+    "refresh": "Atualizar resumo",
+    "updated": "Atualizado {time}",
+    "empty": "Ainda sem resumo.",
+    "nothingToRead": "Ainda não há mensagens suficientes para resumir.",
+    "failed": "Não foi possível resumir. Tente novamente.",
+    "promises": "Promessas do cliente",
+    "due": "Para {date}",
+    "overdue": "Atrasada",
+    "markKept": "Marcar como cumprida",
+    "dismiss": "Dispensar",
+    "editDate": "Alterar data",
+    "saved": "Salvo",
+    "found": "{count} promessa(s) do cliente salva(s)."
   }
 }

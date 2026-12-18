@@ -49,6 +49,8 @@ Workspaces pick use cases at onboarding (`accounts.use_cases`, editable in Setti
 | kpi.broadcasts | marketing |
 | action.createDeal | sales |
 | action.integrationActions | support, sales (Book now / Send payment link in the contact panel) |
+| action.contactSummary | support, sales, marketing (AI summary on the contact panel / tab) |
+| action.customerPromises | support, sales (dated customer promises and their reminders) |
 | card.conversions | marketing, sales (Meta / TikTok conversion feeds) |
 | action.createTicket | support |
 | action.sendTemplate | marketing, sales |

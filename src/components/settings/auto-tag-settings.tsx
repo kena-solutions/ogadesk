@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
@@ -21,8 +22,44 @@ export function useCanSetAutoTagging() {
   return canEditSettings && isFeatureEnabled("card.autoTagging", useCases);
 }
 
-/** Compact auto-tagging settings, opened from the settings icon in the contacts Tags menu. Saves on change. */
-export function AutoTagDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export type SetupReason = "no_ai_plan" | "no_credits" | "off";
+const SETUP_REASONS: string[] = ["no_ai_plan", "no_credits", "off"];
+
+/**
+ * When an AI action cannot run (no AI in the plan, no credits, auto-tagging off), say so where the person is:
+ * admins get the settings box with the reason on top; everyone else gets a short message.
+ */
+export function useAutoTagSetup() {
+  const t = useTranslations("Settings.autoTag");
+  const canSet = useCanSetAutoTagging();
+  const [reason, setReason] = useState<SetupReason | null>(null);
+  /** True when `reason` was one of the setup reasons (and has been shown). */
+  const show = useCallback(
+    (r: string | null | undefined): boolean => {
+      if (!r || !SETUP_REASONS.includes(r)) return false;
+      if (canSet) setReason(r as SetupReason);
+      else toast.error(t(r === "no_ai_plan" ? "noAiPlan" : r === "no_credits" ? "noCredits" : "turnedOff"));
+      return true;
+    },
+    [canSet, t],
+  );
+  const dialog: ReactNode = canSet ? (
+    <AutoTagDialog open={reason !== null} onOpenChange={(o) => !o && setReason(null)} notice={reason} />
+  ) : null;
+  return { show, dialog };
+}
+
+/** Compact auto-tagging settings, opened from the settings icon in the Tags menus. Saves on change. */
+export function AutoTagDialog({
+  open,
+  onOpenChange,
+  notice = null,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Why AI could not run; shown on top of the settings. */
+  notice?: SetupReason | null;
+}) {
   const t = useTranslations("Settings.autoTag");
   const { accountId } = useAuth();
   const [mode, setMode] = useState<Mode | null>(null);
@@ -73,6 +110,16 @@ export function AutoTagDialog({ open, onOpenChange }: { open: boolean; onOpenCha
         <DialogHeader>
           <DialogTitle className="text-base">{t("title")}</DialogTitle>
         </DialogHeader>
+        {notice && (
+          <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-200">
+            <p>{t(notice === "no_ai_plan" ? "noAiPlan" : notice === "no_credits" ? "noCredits" : "turnedOff")}</p>
+            {notice !== "off" && (
+              <Link href="/settings?tab=billing" className="mt-1 inline-block font-medium text-primary hover:underline">
+                {t("billing")}
+              </Link>
+            )}
+          </div>
+        )}
         {mode !== null && (
           <div className="space-y-2.5">
             <SegmentedControl aria-label={t("title")} value={mode} onChange={changeMode} options={MODES.map((m) => ({ value: m, label: t(`modes.${m}`) }))} />

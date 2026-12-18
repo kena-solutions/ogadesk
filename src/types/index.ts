@@ -262,7 +262,8 @@ export type NotificationType =
   | 'template_approved'
   | 'template_rejected'
   | 'template_submit_failed'
-  | 'template_status';
+  | 'template_status'
+  | 'customer_promise_due';
 
 export interface Notification {
   id: string;

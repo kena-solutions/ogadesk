@@ -133,3 +133,29 @@ export async function queueTemplateStatusEmails(
   }
   return queued
 }
+
+/** "A promise your customer made is due" to the person who owns the chat. Once per promise. */
+export async function queuePromiseDueEmail(
+  db: SupabaseClient,
+  accountId: string,
+  userId: string,
+  info: { promiseId: string; contact: string; what: string; dueAt: string; timezone: string; chatPath: string },
+): Promise<boolean> {
+  const from = await sender()
+  if (!(await isEmailEnabled()) || !from) return false
+  const who = await person(db, userId)
+  if (!who) return false
+  let when = info.dueAt
+  try {
+    when = new Intl.DateTimeFormat(who.locale ?? 'en', { dateStyle: 'medium', timeStyle: 'short', timeZone: info.timezone }).format(new Date(info.dueAt))
+  } catch {
+    /* keep the ISO text */
+  }
+  const rendered = await renderEmail('promise_due', who.locale, { name: who.name, contact: info.contact, what: info.what, when, chatPath: info.chatPath })
+  return queue(
+    db,
+    { to: { email: who.email, name: who.name || undefined }, from, subject: rendered.subject, html: rendered.html, text: rendered.text, tags: ['promise_due'] },
+    `once:email_promise_due:${info.promiseId}`,
+    { userId, accountId },
+  )
+}

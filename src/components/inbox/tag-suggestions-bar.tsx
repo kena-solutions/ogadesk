@@ -8,6 +8,8 @@ import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Plus, X } from "lucide-react";
 
+import { useAutoTagSetup } from "@/components/settings/auto-tag-settings";
+
 export interface TagSuggestion {
   id: string;
   tag_id: string | null;
@@ -25,6 +27,7 @@ export function useTagSuggestions(conversationId: string | null | undefined, ena
   const t = useTranslations("Inbox.tagSuggestions");
   const [items, setItems] = useState<TagSuggestion[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
+  const setup = useAutoTagSetup();
 
   const load = useCallback(async () => {
     if (!conversationId || !enabled) return setItems([]);
@@ -70,8 +73,10 @@ export function useTagSuggestions(conversationId: string | null | undefined, ena
     const loading = toast.loading(t("looking"));
     try {
       const res = await fetch(`/api/conversations/${conversationId}/tag-suggestions/scan`, { method: "POST" });
-      const j = (await res.json().catch(() => ({}))) as { status?: string; applied?: number; suggested?: number };
+      const j = (await res.json().catch(() => ({}))) as { status?: string; reason?: string | null; applied?: number; suggested?: number };
       toast.dismiss(loading);
+      // No AI in the plan, no credits, or auto-tagging off: say so in the settings box instead of "nothing new".
+      if (setup.show(j.reason)) return;
       if (j.status === "no_credits") return void toast.error(t("noCredits"));
       if (!res.ok || j.status === "later") return void toast.error(t("failed"));
       await load();
@@ -81,9 +86,9 @@ export function useTagSuggestions(conversationId: string | null | undefined, ena
       toast.dismiss(loading);
       toast.error(t("failed"));
     }
-  }, [conversationId, load, onChanged, t]);
+  }, [conversationId, load, onChanged, t, setup]);
 
-  return { items, busy, decide, scan };
+  return { items, busy, decide, scan, setupDialog: setup.dialog };
 }
 
 export function TagSuggestionChips({

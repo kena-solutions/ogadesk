@@ -17,6 +17,13 @@ import { buildConversationContext } from './context';
 import { runGeneration } from './run';
 import { AiError } from './types';
 import { parseActions } from './tools/crm-actions';
+import {
+  PROMISE_TAG_COLOR,
+  PROMISE_TAG_NAME,
+  parseScan,
+  resolvePromises,
+  todayInZone,
+} from './promises';
 import type { AiConfig } from './types';
 
 export type AutoTagMode = 'off' | 'suggest' | 'auto' | 'hybrid';
@@ -27,14 +34,13 @@ const MAX_TAGS_LISTED = 60;
 const MAX_SUGGESTIONS = 3;
 const MAX_NEW_NAME = 40;
 
-export const AUTO_TAG_RULE = `You read a short chat between a business and a customer and pick tags that describe the customer or what they want.
-Choose ONLY from the tag list you are given, using the exact tag name. Pick a tag only when the customer's own words clearly support it.
-Pick at most three. If nothing clearly fits, pick none.
-Reply with a JSON array and nothing else, for example:
-[{"tag":"Pricing","confidence":0.9,"reason":"Asked how much the premium plan costs"}]
-"confidence" is a number from 0 to 1. "reason" is under 12 words, plain language. An empty array [] means no tag fits.`;
+export const AUTO_TAG_RULE = `You read a short chat between a business and a customer. Do three things and reply with one JSON object and nothing else:
+{"tags":[{"tag":"Pricing","confidence":0.9,"reason":"Asked how much the premium plan costs"}],"summary":"...","promises":[{"what":"Pay the deposit","due":"2026-12-21","confidence":0.9}]}
+1. "tags": choose ONLY from the tag list you are given, using the exact tag name. Pick a tag only when the customer's own words clearly support it. At most three. "confidence" is 0 to 1; "reason" is under 12 words. Use [] when nothing clearly fits or no list is given.
+2. "summary": 1 to 3 plain sentences on who the customer is, what they want and where things stand. No greetings, no guesses.
+3. "promises": only when the CUSTOMER clearly commits to do something on a specific day or time (pay, send documents, come in, call back). "what" is under 12 words. "due" is YYYY-MM-DD, or YYYY-MM-DDTHH:mm when a time is said, in the business's time zone, worked out from today's date. Skip vague promises with no date ("soon", "later") and anything the business promised. Use [] when there are none.`;
 
-export const AUTO_TAG_NEW_RULE = `You may also propose ONE new short tag (1-3 words) that is not in the list, when the chat clearly shows something the list cannot express. Use the same format.`;
+export const AUTO_TAG_NEW_RULE = `In "tags" you may also propose ONE new short tag (1-3 words) that is not in the list, when the chat clearly shows something the list cannot express.`;
 
 export interface RawSuggestion {
   tag: string;
@@ -169,16 +175,101 @@ function platformConfig(): AiConfig {
   };
 }
 
+export type ScanReason =
+  | 'no_ai_plan'
+  | 'no_credits'
+  | 'off'
+  | 'admin_paused'
+  | 'nothing_to_read';
+
 export type ScanResult = {
   status: 'done' | 'skipped' | 'later' | 'no_credits';
   applied: number;
   suggested: number;
+  /** Why nothing was done, so the screen can say what to fix. */
+  reason?: ScanReason;
+  /** A new summary was saved for the contact. */
+  summary?: boolean;
+  /** Promises saved from the chat. */
+  promises?: number;
 };
 const result = (
   status: ScanResult['status'],
   applied = 0,
-  suggested = 0
-): ScanResult => ({ status, applied, suggested });
+  suggested = 0,
+  extra: Partial<Pick<ScanResult, 'reason' | 'summary' | 'promises'>> = {}
+): ScanResult => ({ status, applied, suggested, ...extra });
+
+/** The workspace's "Customer promise" tag, created the first time one is needed. */
+async function ensurePromiseTag(
+  db: SupabaseClient,
+  accountId: string
+): Promise<string | null> {
+  const { data: found } = await db
+    .from('tags')
+    .select('id')
+    .eq('account_id', accountId)
+    .ilike('name', PROMISE_TAG_NAME)
+    .limit(1)
+    .maybeSingle();
+  if (found) return (found as { id: string }).id;
+  const { data: acct } = await db
+    .from('accounts')
+    .select('owner_user_id')
+    .eq('id', accountId)
+    .maybeSingle();
+  const owner = (acct as { owner_user_id: string | null } | null)
+    ?.owner_user_id;
+  if (!owner) return null;
+  const { data: made } = await db
+    .from('tags')
+    .insert({
+      account_id: accountId,
+      user_id: owner,
+      name: PROMISE_TAG_NAME,
+      color: PROMISE_TAG_COLOR,
+    })
+    .select('id')
+    .single();
+  return (made as { id: string } | null)?.id ?? null;
+}
+
+/** Save new promises (a repeat of one already saved is ignored) and tag the contact. Returns how many were new. */
+async function savePromises(
+  db: SupabaseClient,
+  args: {
+    accountId: string;
+    contactId: string;
+    conversationId: string;
+    promises: { what: string; dueAt: string; confidence: number }[];
+  }
+): Promise<number> {
+  let saved = 0;
+  for (const p of args.promises) {
+    const { error } = await db.from('customer_promises').insert({
+      account_id: args.accountId,
+      contact_id: args.contactId,
+      conversation_id: args.conversationId,
+      what: p.what,
+      due_at: p.dueAt,
+      confidence: p.confidence,
+    });
+    if (!error) saved++;
+    else if (error.code !== '23505')
+      console.error('[auto-tag] promise save failed:', error.message);
+  }
+  if (saved > 0) {
+    const tagId = await ensurePromiseTag(db, args.accountId).catch(() => null);
+    if (tagId)
+      await addContactTagAndDispatch({
+        db,
+        accountId: args.accountId,
+        contactId: args.contactId,
+        tagId,
+      }).catch(() => undefined);
+  }
+  return saved;
+}
 
 /** Look at one chat. `manual` (a person asked) also works when the workspace has the mode switched off. */
 export async function runAutoTag(
@@ -202,20 +293,21 @@ export async function runAutoTag(
 
     const { data: acct } = await db
       .from('accounts')
-      .select('auto_tag_mode, auto_tag_min_confidence, auto_tag_allow_new')
+      .select('auto_tag_mode, auto_tag_min_confidence, auto_tag_allow_new, timezone')
       .eq('id', c.account_id)
       .maybeSingle();
     const a = acct as {
       auto_tag_mode: AutoTagMode;
       auto_tag_min_confidence: number | string;
       auto_tag_allow_new: boolean;
+      timezone: string | null;
     } | null;
     if (!a) return result('skipped');
     const mode: AutoTagMode =
       a.auto_tag_mode === 'off' && opts.manual ? 'suggest' : a.auto_tag_mode;
-    if (mode === 'off') return result('skipped');
+    if (mode === 'off') return result('skipped', 0, 0, { reason: 'off' });
     if (!(await checkAiAdminGate(db, c.account_id)).allowed)
-      return result('skipped');
+      return result('skipped', 0, 0, { reason: 'admin_paused' });
 
     const since = new Date(Date.now() - 86_400_000).toISOString();
     const { count: scansToday } = await db
@@ -253,6 +345,7 @@ export async function runAutoTag(
       { data: tagRows },
       { data: ownRows },
       { data: doneRows },
+      { data: contactRow },
       transcript,
     ] = await Promise.all([
       db
@@ -266,10 +359,14 @@ export async function runAutoTag(
         .from('conversation_tag_suggestions')
         .select('tag_id, proposed_name')
         .eq('conversation_id', c.id),
+      db.from('contacts').select('ai_summary').eq('id', c.contact_id).maybeSingle(),
       buildConversationContext(db, c.id, TRANSCRIPT_MESSAGES),
     ]);
     const allowNew = a.auto_tag_allow_new === true;
-    const tags = (tagRows ?? []) as TagRef[];
+    // "Customer promise" is added by the promise engine, never picked by the model.
+    const tags = ((tagRows ?? []) as TagRef[]).filter(
+      (t) => t.name.trim().toLowerCase() !== PROMISE_TAG_NAME.toLowerCase()
+    );
     const have = new Set(
       ((ownRows ?? []) as { tag_id: string }[]).map((r) => r.tag_id)
     );
@@ -287,10 +384,12 @@ export async function runAutoTag(
         .filter((x): x is string => !!x)
     );
     const candidates = tags.filter((t) => !skipTagIds.has(t.id));
-    if ((candidates.length === 0 && !allowNew) || transcript.length === 0) {
+    if (transcript.length === 0) {
       await markScanned();
-      return result('skipped');
+      return result('skipped', 0, 0, { reason: 'nothing_to_read' });
     }
+    const previousSummary =
+      (contactRow as { ai_summary: string | null } | null)?.ai_summary ?? '';
 
     let allowedTagIds: string[] | null = null;
     if (c.ai_agent_id) {
@@ -316,6 +415,8 @@ export async function runAutoTag(
       .slice(0, 6000);
     const list =
       candidates.map((t) => `- ${t.name}`).join('\n') || '(none yet)';
+    const zone = a.timezone || 'UTC';
+    const today = todayInZone(zone);
     let text: string;
     try {
       ({ text } = await runGeneration(db, {
@@ -326,7 +427,11 @@ export async function runAutoTag(
         messages: [
           {
             role: 'user',
-            content: `Tags you may choose from:\n${list}\n\nChat:\n${lines}`,
+            content:
+              `Today is ${today.weekday} ${today.date}. The business's time zone is ${zone}.\n\n` +
+              `Tags you may choose from:\n${list}\n\n` +
+              (previousSummary ? `Earlier summary (update it):\n${previousSummary}\n\n` : '') +
+              `Chat:\n${lines}`,
           },
         ],
         accountId: c.account_id,
@@ -340,12 +445,15 @@ export async function runAutoTag(
         (e.code === 'ai_plan_feature' || e.code === 'ai_credits_exhausted')
       ) {
         await markScanned();
-        return result('no_credits');
+        return result('no_credits', 0, 0, {
+          reason: e.code === 'ai_plan_feature' ? 'no_ai_plan' : 'no_credits',
+        });
       }
       throw e;
     }
 
-    const items = resolveSuggestions(parseSuggestions(text), {
+    const answer = parseScan(text);
+    const items = resolveSuggestions(answer.tags, {
       tags,
       skipTagIds,
       skipNames,
@@ -383,8 +491,31 @@ export async function runAutoTag(
     }
     for (const r of plan.suggest) if (await save(r, 'pending')) suggested++;
 
+    let summarySaved = false;
+    if (answer.summary) {
+      const { error } = await db
+        .from('contacts')
+        .update({
+          ai_summary: answer.summary,
+          ai_summary_at: new Date().toISOString(),
+        })
+        .eq('id', c.contact_id);
+      summarySaved = !error;
+    }
+    const promises = await savePromises(db, {
+      accountId: c.account_id,
+      contactId: c.contact_id,
+      conversationId: c.id,
+      promises: resolvePromises(answer.promises, zone).filter(
+        (p) => p.confidence >= (Number(a.auto_tag_min_confidence) || 0.8)
+      ),
+    });
+
     await markScanned();
-    return result('done', applied, suggested);
+    return result('done', applied, suggested, {
+      summary: summarySaved,
+      promises,
+    });
   } catch (err) {
     console.error(
       '[auto-tag] failed:',

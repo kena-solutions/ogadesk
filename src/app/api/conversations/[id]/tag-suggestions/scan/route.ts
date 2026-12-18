@@ -16,7 +16,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     const { data: conv } = await supabase.from('conversations').select('id').eq('id', id).eq('account_id', accountId).maybeSingle()
     if (!conv) return NextResponse.json({ error: 'Not found' }, { status: 404 })
     const r = await runAutoTag(supabaseAdmin(), id, { manual: true })
-    return NextResponse.json({ status: r.status, applied: r.applied, suggested: r.suggested })
+    return NextResponse.json({ status: r.status, reason: r.reason ?? null, applied: r.applied, suggested: r.suggested, summary: r.summary ?? false, promises: r.promises ?? 0 })
   } catch (error) {
     return toErrorResponse(error)
   }

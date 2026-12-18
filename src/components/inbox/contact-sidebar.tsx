@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
+import { useCan } from "@/hooks/use-can";
 import { canSendMessages } from "@/lib/auth/roles";
 import { isFeatureEnabled } from "@/lib/features/use-cases";
 import { cn } from "@/lib/utils";
@@ -21,16 +22,6 @@ import {
   Ban, LifeBuoy, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { format } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
@@ -41,6 +32,8 @@ import { BulkBlockDialog } from "@/components/contacts/bulk-block-dialog";
 import { BulkDealDialog } from "@/components/contacts/bulk-deal-dialog";
 import { CreateTicketButton } from "@/components/inbox/create-ticket-button";
 import { TagSuggestionChips, useTagSuggestions } from "@/components/inbox/tag-suggestions-bar";
+import { TagPopover } from "@/components/tags/tag-popover";
+import { ContactSummary } from "@/components/contacts/contact-summary";
 import { ContactIntegrationRecords } from "@/components/inbox/contact-integration-records";
 
 interface ContactSidebarProps {
@@ -58,6 +51,7 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
   const tSuggest = useTranslations("Inbox.tagSuggestions");
 
   const { accountId, accountRole, useCases } = useAuth();
+  const canEditTags = useCan("edit-settings");
   const canManageContactTags = accountRole ? canSendMessages(accountRole) : false;
   const [copied, setCopied] = useState(false);
   const [deals, setDeals] = useState<Deal[]>([]);
@@ -301,6 +295,10 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
           {/* Divider */}
           <div className="my-4 border-t border-border" />
 
+          {/* Summary + promises */}
+          <ContactSummary contactId={contact.id} />
+          <div className="my-4 border-t border-border" />
+
           {/* Tags */}
           <div>
             <div className="flex items-center justify-between gap-2">
@@ -309,54 +307,20 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
                 {tSidebar("tags")}
               </div>
               {canManageContactTags && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger
-                    disabled={savingTags}
-                    style={{ cursor: savingTags ? "not-allowed" : "pointer" }}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
-                  >
-                    <Plus className="h-3 w-3" />
-                    {tSidebar("addTags")}
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56 border-border bg-popover">
-                    <DropdownMenuGroup>
-                      <DropdownMenuLabel className="text-xs text-muted-foreground">
-                        {tSidebar("availableTags")}
-                      </DropdownMenuLabel>
-                      {allTags.length === 0 ? (
-                        <DropdownMenuItem disabled className="text-xs text-muted-foreground">
-                          {tSidebar("noAvailableTags")}
-                        </DropdownMenuItem>
-                      ) : (
-                        allTags.map((tag) => (
-                          <DropdownMenuCheckboxItem
-                            key={tag.id}
-                            checked={tags.some((assigned) => assigned.id === tag.id)}
-                            onCheckedChange={() => void handleToggleTag(tag.id)}
-                            disabled={savingTags}
-                            style={{ cursor: savingTags ? "default" : "pointer" }}
-                            className="text-sm text-popover-foreground"
-                          >
-                            <span
-                              className="h-2 w-2 shrink-0 rounded-full"
-                              style={{ backgroundColor: tag.color }}
-                            />
-                            <span className="truncate">{tag.name}</span>
-                          </DropdownMenuCheckboxItem>
-                        ))
-                      )}
-                    </DropdownMenuGroup>
-                    {showTagSuggestions && conversationId && (
-                      <>
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem onClick={() => void tagSuggestions.scan()} className="gap-2 text-sm">
-                          <Sparkles className="h-3.5 w-3.5 text-primary" />
-                          {tSuggest("suggestTags")}
-                        </DropdownMenuItem>
-                      </>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                <TagPopover
+                  allTags={allTags}
+                  selectedIds={tags.map((tg) => tg.id)}
+                  onToggle={(tag) => void handleToggleTag(tag.id)}
+                  onTagsChanged={(next) => {
+                    setAllTags(next);
+                    void fetchContactData();
+                  }}
+                  canCreate={canEditTags}
+                  canDelete={canEditTags}
+                  disabled={savingTags}
+                  onSuggest={showTagSuggestions && conversationId ? () => void tagSuggestions.scan() : undefined}
+                  label={tSidebar("addTags")}
+                />
               )}
             </div>
             <div className="mt-2 flex flex-wrap gap-1">
@@ -399,6 +363,7 @@ export function ContactSidebar({ contact, conversationId, suggestedTicketTitle }
                 decide={(item, action) => void tagSuggestions.decide(item, action)}
                 canManage={canManageContactTags && showTagSuggestions}
               />
+              {tagSuggestions.setupDialog}
             </div>
           </div>
 

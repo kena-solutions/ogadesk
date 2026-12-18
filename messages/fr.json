@@ -3502,7 +3502,11 @@
       "allowNew": "Suggérer aussi de nouvelles étiquettes",
       "free": "Utilise des crédits IA.",
       "saved": "Enregistré",
-      "saveFailed": "Échec de l’enregistrement. Réessayez."
+      "saveFailed": "Échec de l’enregistrement. Réessayez.",
+      "noAiPlan": "L'IA n'est pas incluse dans votre forfait. Passez à un forfait supérieur pour obtenir des suggestions de tags.",
+      "noCredits": "Vous n'avez plus de crédits IA. Ajoutez des crédits ou connectez votre propre clé IA.",
+      "turnedOff": "Le tagging automatique est désactivé. Choisissez un mode ci-dessous.",
+      "billing": "Ouvrir la facturation"
     }
   },
   "SignupPage": {
@@ -3617,7 +3621,9 @@
     "planRestoredTitle": "Les éléments archivés sont de retour",
     "planRestoredBody": "Votre forfait a de nouveau de la place : les éléments qu'il avait archivés ont été restaurés.",
     "aiHandoffTitle": "Un client a besoin d’une personne",
-    "aiHandoffBody": "L'IA a transmis {contact} à votre équipe."
+    "aiHandoffBody": "L'IA a transmis {contact} à votre équipe.",
+    "promiseDueTitle": "Une promesse client arrive à échéance",
+    "promiseDueBody": "{contact} a promis quelque chose pour aujourd'hui."
   },
   "Agents": {
     "tabUsage": "Utilisation",
@@ -5910,6 +5916,13 @@
       "advice": "Nous vous écrirons chaque jour à l'approche de la fin. Choisissez une formule à tout moment pour garder les fonctionnalités et limites de {plan}.",
       "adviceBlocked": "Nous vous écrirons chaque jour à l'approche de la fin. À la fin, vous devrez choisir une formule pour continuer à utiliser OgaDesk. Rien n'est jamais supprimé.",
       "cta": "Ouvrir votre tableau de bord"
+    },
+    "promiseDue": {
+      "subject": "Une promesse de {contact} arrive à échéance",
+      "heading": "Une promesse client arrive à échéance",
+      "body": "Bonjour {name}, {contact} a promis : « {what} » (échéance {when}).",
+      "advice": "Relancez le client et marquez la promesse comme tenue une fois faite.",
+      "cta": "Ouvrir la discussion"
     }
   },
   "Partner": {
@@ -6918,5 +6931,22 @@
     "title": "Votre essai gratuit est terminé",
     "body": "Choisissez une formule pour continuer à utiliser OgaDesk. Rien n'a été supprimé et tout revient dès que vous vous abonnez.",
     "cta": "Choisir une formule"
+  },
+  "ContactSummary": {
+    "title": "Résumé",
+    "summarize": "Résumer",
+    "refresh": "Actualiser le résumé",
+    "updated": "Mis à jour {time}",
+    "empty": "Pas encore de résumé.",
+    "nothingToRead": "Pas assez de messages pour résumer.",
+    "failed": "Impossible de résumer. Réessayez.",
+    "promises": "Promesses du client",
+    "due": "Pour le {date}",
+    "overdue": "En retard",
+    "markKept": "Marquer comme tenue",
+    "dismiss": "Ignorer",
+    "editDate": "Changer la date",
+    "saved": "Enregistré",
+    "found": "{count} promesse(s) client enregistrée(s)."
   }
 }

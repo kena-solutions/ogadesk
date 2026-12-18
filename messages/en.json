@@ -3502,7 +3502,11 @@
       "allowNew": "Also suggest new tags",
       "free": "Uses AI credits.",
       "saved": "Saved",
-      "saveFailed": "Could not save. Try again."
+      "saveFailed": "Could not save. Try again.",
+      "noAiPlan": "AI isn't included in your plan. Upgrade to get tag suggestions.",
+      "noCredits": "You're out of AI credits. Add credits or connect your own AI key.",
+      "turnedOff": "Auto-tagging is off. Pick a mode below to use it.",
+      "billing": "Open billing"
     }
   },
   "SignupPage": {
@@ -3617,7 +3621,9 @@
     "planRestoredTitle": "Archived items are back",
     "planRestoredBody": "Your plan has room again, so the items it had archived were restored.",
     "aiHandoffTitle": "A customer needs a person",
-    "aiHandoffBody": "The AI handed {contact} to your team."
+    "aiHandoffBody": "The AI handed {contact} to your team.",
+    "promiseDueTitle": "A customer promise is due",
+    "promiseDueBody": "{contact} promised something for today."
   },
   "Agents": {
     "tabUsage": "Usage",
@@ -5910,6 +5916,13 @@
       "advice": "We'll email you each day as it gets close to ending. Choose a plan any time to keep your {plan} features and limits.",
       "adviceBlocked": "We'll email you each day as it gets close to ending. When it ends you'll need to choose a plan to keep using OgaDesk. Nothing is ever deleted.",
       "cta": "Open your dashboard"
+    },
+    "promiseDue": {
+      "subject": "A promise from {contact} is due",
+      "heading": "A customer promise is due",
+      "body": "Hi {name}, {contact} promised: \"{what}\" (due {when}).",
+      "advice": "Check in with them, and mark it as kept once it's done.",
+      "cta": "Open the chat"
     }
   },
   "Partner": {
@@ -6918,5 +6931,22 @@
     "title": "Your free trial has ended",
     "body": "Choose a plan to keep using OgaDesk. Nothing has been deleted, and everything is back as soon as you subscribe.",
     "cta": "Choose a plan"
+  },
+  "ContactSummary": {
+    "title": "Summary",
+    "summarize": "Summarize",
+    "refresh": "Refresh summary",
+    "updated": "Updated {time}",
+    "empty": "No summary yet.",
+    "nothingToRead": "Not enough messages to summarize yet.",
+    "failed": "Could not summarize. Try again.",
+    "promises": "Customer promises",
+    "due": "Due {date}",
+    "overdue": "Overdue",
+    "markKept": "Mark as kept",
+    "dismiss": "Dismiss",
+    "editDate": "Change date",
+    "saved": "Saved",
+    "found": "Saved {count} customer promise(s)."
   }
 }

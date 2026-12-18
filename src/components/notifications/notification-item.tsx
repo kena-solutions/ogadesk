@@ -1,6 +1,6 @@
 'use client';
 
-import { Archive, ArchiveRestore, Bell, Bot, ClipboardList, FileCheck2, FileWarning, FileX2, Hourglass, UserPlus } from 'lucide-react';
+import { Archive, ArchiveRestore, Bell, Bot, CalendarClock, ClipboardList, FileCheck2, FileWarning, FileX2, Hourglass, UserPlus } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useLocale, useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
@@ -23,6 +23,7 @@ const TYPE_ICON: Record<Notification['type'], typeof Bell> = {
   template_rejected: FileX2,
   template_submit_failed: FileWarning,
   template_status: FileWarning,
+  customer_promise_due: CalendarClock,
 };
 
 interface Props {

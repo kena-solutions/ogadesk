@@ -3502,7 +3502,11 @@
       "allowNew": "Sugerir también etiquetas nuevas",
       "free": "Usa créditos de IA.",
       "saved": "Guardado",
-      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "noAiPlan": "La IA no está incluida en tu plan. Mejora tu plan para recibir sugerencias de etiquetas.",
+      "noCredits": "Te quedaste sin créditos de IA. Agrega créditos o conecta tu propia clave de IA.",
+      "turnedOff": "El etiquetado automático está desactivado. Elige un modo abajo.",
+      "billing": "Abrir facturación"
     }
   },
   "SignupPage": {
@@ -3617,7 +3621,9 @@
     "planRestoredTitle": "Los elementos archivados han vuelto",
     "planRestoredBody": "Tu plan vuelve a tener espacio, así que se restauraron los elementos que había archivado.",
     "aiHandoffTitle": "Un cliente necesita a una persona",
-    "aiHandoffBody": "La IA pasó a {contact} a tu equipo."
+    "aiHandoffBody": "La IA pasó a {contact} a tu equipo.",
+    "promiseDueTitle": "Vence una promesa de un cliente",
+    "promiseDueBody": "{contact} prometió algo para hoy."
   },
   "Agents": {
     "tabUsage": "Uso",
@@ -5910,6 +5916,13 @@
       "advice": "Te escribiremos cada día cuando se acerque el final. Elige un plan cuando quieras para conservar las funciones y límites de {plan}.",
       "adviceBlocked": "Te escribiremos cada día cuando se acerque el final. Al terminar tendrás que elegir un plan para seguir usando OgaDesk. Nunca se borra nada.",
       "cta": "Abrir tu panel"
+    },
+    "promiseDue": {
+      "subject": "Vence una promesa de {contact}",
+      "heading": "Vence una promesa de un cliente",
+      "body": "Hola {name}, {contact} prometió: «{what}» (para {when}).",
+      "advice": "Contacta al cliente y marca la promesa como cumplida cuando esté lista.",
+      "cta": "Abrir el chat"
     }
   },
   "Partner": {
@@ -6918,5 +6931,22 @@
     "title": "Tu prueba gratuita ha terminado",
     "body": "Elige un plan para seguir usando OgaDesk. No se ha borrado nada y todo vuelve en cuanto te suscribas.",
     "cta": "Elegir un plan"
+  },
+  "ContactSummary": {
+    "title": "Resumen",
+    "summarize": "Resumir",
+    "refresh": "Actualizar resumen",
+    "updated": "Actualizado {time}",
+    "empty": "Aún no hay resumen.",
+    "nothingToRead": "Aún no hay suficientes mensajes para resumir.",
+    "failed": "No se pudo resumir. Inténtalo de nuevo.",
+    "promises": "Promesas del cliente",
+    "due": "Para el {date}",
+    "overdue": "Vencida",
+    "markKept": "Marcar como cumplida",
+    "dismiss": "Descartar",
+    "editDate": "Cambiar fecha",
+    "saved": "Guardado",
+    "found": "Se guardaron {count} promesa(s) del cliente."
   }
 }

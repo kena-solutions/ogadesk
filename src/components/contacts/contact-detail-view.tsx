@@ -48,6 +48,7 @@ import { BulkDealDialog } from '@/components/contacts/bulk-deal-dialog';
 import { ContactSourceCard } from '@/components/contacts/contact-source-card';
 import { BulkBlockDialog } from '@/components/contacts/bulk-block-dialog';
 import { ContactTagEditor } from '@/components/contacts/contact-tag-editor';
+import { ContactSummary } from '@/components/contacts/contact-summary';
 import { contactHandle } from '@/lib/whatsapp/wa-identity';
 import { PhoneField } from '@/components/phone-field';
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils';
@@ -551,6 +552,7 @@ export function ContactDetailView({
               {/* Details Tab */}
               <TabsContent value="details" className="flex-1 overflow-y-auto px-4 py-3">
                 <div className="space-y-3">
+                  {contact && <ContactSummary contactId={contact.id} className="rounded-lg border border-border bg-muted/30 p-3" />}
                   <div className="space-y-1.5">
                     <Label className="text-muted-foreground text-xs">{t('name')}</Label>
                     <Input

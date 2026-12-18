@@ -319,7 +319,9 @@
     "planRestoredTitle": "Vipengee vilivyohifadhiwa vimerudi",
     "planRestoredBody": "Mpango wako una nafasi tena, hivyo vipengee ulivyohifadhi vimerejeshwa.",
     "aiHandoffTitle": "Mteja anahitaji mtu",
-    "aiHandoffBody": "AI imempeleka {contact} kwa timu yako."
+    "aiHandoffBody": "AI imempeleka {contact} kwa timu yako.",
+    "promiseDueTitle": "Ahadi ya mteja imefika",
+    "promiseDueBody": "{contact} aliahidi kitu kwa leo."
   },
   "DashboardShell": {
     "loading": "Inapakia..."
@@ -5154,7 +5156,11 @@
       "allowNew": "Pendekeza pia lebo mpya",
       "free": "Inatumia mikopo ya AI.",
       "saved": "Imehifadhiwa",
-      "saveFailed": "Imeshindwa kuhifadhi. Jaribu tena."
+      "saveFailed": "Imeshindwa kuhifadhi. Jaribu tena.",
+      "noAiPlan": "AI haimo kwenye mpango wako. Boresha ili kupata mapendekezo ya lebo.",
+      "noCredits": "Mikopo yako ya AI imeisha. Ongeza mikopo au unganisha ufunguo wako wa AI.",
+      "turnedOff": "Uwekaji lebo otomatiki umezimwa. Chagua hali hapa chini.",
+      "billing": "Fungua malipo"
     }
   },
   "Validation": {
@@ -5577,6 +5583,13 @@
       "advice": "Tutakutumia barua pepe kila siku inapokaribia kuisha. Chagua mpango wakati wowote ili kuendelea na vipengele na viwango vya {plan}.",
       "adviceBlocked": "Tutakutumia barua pepe kila siku inapokaribia kuisha. Likiisha, utahitaji kuchagua mpango ili uendelee kutumia OgaDesk. Hakuna kinachofutwa.",
       "cta": "Fungua dashibodi yako"
+    },
+    "promiseDue": {
+      "subject": "Ahadi ya {contact} imefika",
+      "heading": "Ahadi ya mteja imefika",
+      "body": "Habari {name}, {contact} aliahidi: \"{what}\" (inatakiwa {when}).",
+      "advice": "Wasiliana na mteja na uweke alama ahadi imetimizwa ikikamilika.",
+      "cta": "Fungua mazungumzo"
     }
   },
   "MediaPicker": {
@@ -6918,5 +6931,22 @@
     "title": "Jaribio lako la bure limeisha",
     "body": "Chagua mpango ili uendelee kutumia OgaDesk. Hakuna kilichofutwa, na kila kitu kinarudi mara unapojiunga.",
     "cta": "Chagua mpango"
+  },
+  "ContactSummary": {
+    "title": "Muhtasari",
+    "summarize": "Fanya muhtasari",
+    "refresh": "Sasisha muhtasari",
+    "updated": "Imesasishwa {time}",
+    "empty": "Bado hakuna muhtasari.",
+    "nothingToRead": "Bado hakuna ujumbe wa kutosha kufanya muhtasari.",
+    "failed": "Imeshindwa kufanya muhtasari. Jaribu tena.",
+    "promises": "Ahadi za mteja",
+    "due": "Inatakiwa {date}",
+    "overdue": "Imechelewa",
+    "markKept": "Weka alama imetimizwa",
+    "dismiss": "Ondoa",
+    "editDate": "Badilisha tarehe",
+    "saved": "Imehifadhiwa",
+    "found": "Ahadi {count} za mteja zimehifadhiwa."
   }
 }

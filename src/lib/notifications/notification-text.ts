@@ -23,6 +23,9 @@ export function notificationText(
   if (notification.type === 'ai_handoff') {
     return { title: t('aiHandoffTitle'), body: notification.body || t('aiHandoffBody', { contact: names.contact || t('unknownContact') }) };
   }
+  if (notification.type === 'customer_promise_due') {
+    return { title: t('promiseDueTitle'), body: notification.body || t('promiseDueBody', { contact: names.contact || t('unknownContact') }) };
+  }
   if (notification.type !== 'conversation_assigned') {
     return { title: notification.title, body: notification.body };
   }
