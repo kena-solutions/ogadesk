@@ -6350,7 +6350,9 @@
       "whenNotSaveHint": "يُحفظون كجهات اتصال بالوسوم أدناه.",
       "whenNotBlockHint": "لا تُنشأ جهة اتصال. تراهم في النتائج ويمكنك إضافتهم لاحقًا.",
       "legacyTags": "Also tagged by name: {names}.",
-      "legacyTagsClear": "Clear"
+      "legacyTagsClear": "Clear",
+      "welcomeApproved": "معتمد",
+      "welcomeNotApproved": "لم يعد هذا القالب معتمدًا ولن يُرسل. اختر قالبًا آخر."
     },
     "support": {
       "askName": "اطلب اسمه",

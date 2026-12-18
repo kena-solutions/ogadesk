@@ -5509,7 +5509,9 @@
       "whenNotSaveHint": "Ils sont enregistrés comme contacts avec les étiquettes ci-dessous.",
       "whenNotBlockHint": "Aucun contact créé. Vous les voyez dans Résultats et pouvez les ajouter plus tard.",
       "legacyTags": "Aussi étiquetés par nom : {names}.",
-      "legacyTagsClear": "Effacer"
+      "legacyTagsClear": "Effacer",
+      "welcomeApproved": "Approuvé",
+      "welcomeNotApproved": "Ce modèle n'est plus approuvé et ne sera pas envoyé. Choisissez-en un autre."
     },
     "support": {
       "askName": "Demander leur nom",

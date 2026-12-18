@@ -20,7 +20,7 @@ export interface FormEditorData {
   tags: { id: string; name: string }[];
   agents: { id: string; name: string }[];
   pipelines: { id: string; name: string; kind: 'sales' | 'support'; stages: { id: string; name: string }[] }[];
-  templates: { name: string; language: string; variables: string[] }[];
+  templates: { name: string; language: string; variables: string[]; header?: string; body: string; footer?: string }[];
   /** The account's WhatsApp numbers (a form can send from a specific one). */
   connections: { id: string; name: string }[];
   loading: boolean;
@@ -52,7 +52,7 @@ export function useFormEditorData(accountId: string | null): FormEditorData {
         db.from('tags').select('id, name').eq('account_id', accountId).order('name'),
         db.from('workspace_members').select('user_id, full_name, account_role').eq('account_id', accountId),
         db.from('pipelines').select('id, name, kind, pipeline_stages(id, name, position)').eq('account_id', accountId),
-        db.from('message_templates').select('name, language, status, body_text').eq('account_id', accountId).eq('status', 'APPROVED'),
+        db.from('message_templates').select('name, language, status, header_type, header_content, body_text, footer_text').eq('account_id', accountId).eq('status', 'APPROVED'),
         db.from('whatsapp_config').select('id, label, display_phone_number, verified_name').eq('account_id', accountId),
       ]);
       const all = (fields.data ?? []) as (FieldDef & { table_id: string | null })[];
@@ -85,7 +85,14 @@ export function useFormEditorData(accountId: string | null): FormEditorData {
           kind: p.kind === 'support' ? ('support' as const) : ('sales' as const),
           stages: [...(p.pipeline_stages ?? [])].sort((a, b) => a.position - b.position),
         })),
-        templates: ((templates.data ?? []) as { name: string; language: string; body_text: string | null }[]).map((x) => ({ name: x.name, language: x.language, variables: extractTemplateVariables(x.body_text ?? '') })),
+        templates: ((templates.data ?? []) as { name: string; language: string; header_type: string | null; header_content: string | null; body_text: string | null; footer_text: string | null }[]).map((x) => ({
+          name: x.name,
+          language: x.language,
+          variables: extractTemplateVariables(x.body_text ?? ''),
+          header: x.header_type === 'text' ? (x.header_content ?? undefined) : undefined,
+          body: x.body_text ?? '',
+          footer: x.footer_text ?? undefined,
+        })),
         connections: ((connections.data ?? []) as { id: string; label: string | null; display_phone_number: string | null; verified_name: string | null }[]).map((c) => ({
           id: c.id,
           name: [c.label || c.verified_name, c.display_phone_number].filter(Boolean).join(' · ') || c.id.slice(0, 8),

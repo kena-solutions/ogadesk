@@ -3,11 +3,13 @@
 // Welcome message variables: one row per variable of the chosen template, each mapped to a form field (or typed text).
 // Stored as the template's params in order, e.g. ["{{name}}", "{{company}}"]; the server fills them from the answers.
 
+import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { Input } from '@/components/ui/input';
 import type { FormField } from '@/lib/forms/types';
 import type { FieldDef } from '@/lib/custom-fields/types';
+import { cn } from '@/lib/utils';
 import { selectCls } from './settings-row';
 
 const TEXT = '__text__';
@@ -29,6 +31,45 @@ export function paramChoices(fields: FormField[], customFields: FieldDef[], fall
     } else if (f.kind === 'hidden' && f.param) out.push({ token: `{{${f.param}}}`, label: f.label || f.param });
   }
   return out.filter((c, i) => out.findIndex((x) => x.token === c.token) === i);
+}
+
+/** The message as the lead will read it, each variable shown as the field (or text) that fills it. */
+export function TemplatePreview({
+  template,
+  params,
+  choices,
+}: {
+  template: { header?: string; body: string; footer?: string; variables: string[] };
+  params: string[];
+  choices: ParamChoice[];
+}) {
+  const t = useTranslations('Forms.settings');
+  const parts = template.body.split(/(\{\{[A-Za-z0-9_]+\}\})/g);
+  return (
+    <div className="mt-2 space-y-1.5 rounded-lg border border-border bg-muted/40 p-2.5">
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-600 dark:text-emerald-400">
+        <Check className="size-3" aria-hidden />
+        {t('welcomeApproved')}
+      </span>
+      {template.header ? <p className="text-sm font-medium">{template.header}</p> : null}
+      <p className="whitespace-pre-wrap break-words text-sm">
+        {parts.map((part, i) => {
+          const key = /^\{\{([A-Za-z0-9_]+)\}\}$/.exec(part)?.[1];
+          const at = key ? template.variables.indexOf(key) : -1;
+          if (at < 0) return part;
+          const value = (params[at] ?? '').trim();
+          const field = choices.find((c) => c.token === value);
+          if (value && !field) return <span key={i} className="font-medium">{value}</span>;
+          return (
+            <span key={i} className={cn('rounded px-1 font-medium', field ? 'bg-primary/10 text-primary' : 'bg-amber-500/15 text-amber-600')}>
+              {field ? `{{${field.label}}}` : part}
+            </span>
+          );
+        })}
+      </p>
+      {template.footer ? <p className="text-xs text-muted-foreground">{template.footer}</p> : null}
+    </div>
+  );
 }
 
 export function WelcomeParams({

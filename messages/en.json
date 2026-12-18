@@ -5509,7 +5509,9 @@
       "whenNotSaveHint": "They are saved as contacts with the tags below.",
       "whenNotBlockHint": "No contact is made. You can see them in Results and add them later.",
       "legacyTags": "Also tagged by name: {names}.",
-      "legacyTagsClear": "Clear"
+      "legacyTagsClear": "Clear",
+      "welcomeApproved": "Approved",
+      "welcomeNotApproved": "This template is no longer approved, so it will not be sent. Pick another one."
     },
     "support": {
       "askName": "Ask for their name",

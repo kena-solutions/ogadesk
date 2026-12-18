@@ -6350,7 +6350,9 @@
       "whenNotSaveHint": "उन्हें नीचे के टैग के साथ संपर्क के रूप में सहेजा जाता है।",
       "whenNotBlockHint": "कोई संपर्क नहीं बनता। परिणामों में देखें और बाद में जोड़ें।",
       "legacyTags": "Also tagged by name: {names}.",
-      "legacyTagsClear": "Clear"
+      "legacyTagsClear": "Clear",
+      "welcomeApproved": "स्वीकृत",
+      "welcomeNotApproved": "यह टेम्पलेट अब स्वीकृत नहीं है, इसलिए नहीं भेजा जाएगा। दूसरा चुनें।"
     },
     "support": {
       "askName": "उनका नाम पूछें",

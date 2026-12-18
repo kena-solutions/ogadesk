@@ -5509,7 +5509,9 @@
       "whenNotSaveHint": "São salvos como contatos com as tags abaixo.",
       "whenNotBlockHint": "Nenhum contato é criado. Veja em Resultados e adicione depois.",
       "legacyTags": "Também com tags por nome: {names}.",
-      "legacyTagsClear": "Limpar"
+      "legacyTagsClear": "Limpar",
+      "welcomeApproved": "Aprovado",
+      "welcomeNotApproved": "Este modelo não está mais aprovado e não será enviado. Escolha outro."
     },
     "support": {
       "askName": "Pedir o nome",

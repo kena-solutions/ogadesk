@@ -6350,7 +6350,9 @@
       "whenNotSaveHint": "Wanahifadhiwa kama mawasiliano na lebo zilizo chini.",
       "whenNotBlockHint": "Hakuna mawasiliano yanayoundwa. Waone kwenye Matokeo na uwaongeze baadaye.",
       "legacyTags": "Also tagged by name: {names}.",
-      "legacyTagsClear": "Clear"
+      "legacyTagsClear": "Clear",
+      "welcomeApproved": "Imeidhinishwa",
+      "welcomeNotApproved": "Kiolezo hiki hakijaidhinishwa tena, hakitatumwa. Chagua kingine."
     },
     "support": {
       "askName": "Uliza jina lao",

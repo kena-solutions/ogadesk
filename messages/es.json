@@ -5509,7 +5509,9 @@
       "whenNotSaveHint": "Se guardan como contactos con las etiquetas de abajo.",
       "whenNotBlockHint": "No se crea contacto. Los ves en Resultados y puedes añadirlos después.",
       "legacyTags": "También etiquetados por nombre: {names}.",
-      "legacyTagsClear": "Quitar"
+      "legacyTagsClear": "Quitar",
+      "welcomeApproved": "Aprobada",
+      "welcomeNotApproved": "Esta plantilla ya no está aprobada y no se enviará. Elige otra."
     },
     "support": {
       "askName": "Pedir su nombre",

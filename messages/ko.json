@@ -5509,7 +5509,9 @@
       "whenNotSaveHint": "아래 태그와 함께 연락처로 저장됩니다.",
       "whenNotBlockHint": "연락처가 만들어지지 않습니다. 결과에서 보고 나중에 추가할 수 있습니다.",
       "legacyTags": "Also tagged by name: {names}.",
-      "legacyTagsClear": "Clear"
+      "legacyTagsClear": "Clear",
+      "welcomeApproved": "승인됨",
+      "welcomeNotApproved": "이 템플릿은 더 이상 승인 상태가 아니어서 전송되지 않습니다. 다른 것을 고르세요."
     },
     "support": {
       "askName": "이름 묻기",

@@ -27,7 +27,7 @@ import { DesignPanel } from './design-panel';
 import { Row, selectCls } from './settings-row';
 import { TagMultiPicker } from './tag-multi-picker';
 import { CustomFieldPicker } from './custom-field-picker';
-import { WelcomeParams, paramChoices } from './welcome-params';
+import { TemplatePreview, WelcomeParams, paramChoices } from './welcome-params';
 
 interface Props {
   open: boolean;
@@ -336,15 +336,20 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                           </option>
                         ))}
                       </select>
-                      {s.welcomeTemplate && (
-                        <WelcomeParams
-                          variables={data.templates.find((tp) => tp.name === s.welcomeTemplate?.name && tp.language === s.welcomeTemplate?.language)?.variables ?? []}
-                          params={s.welcomeTemplate.params ?? []}
-                          choices={paramChoices(fields ?? [], data.customFields, (k) => k.charAt(0).toUpperCase() + k.slice(1))}
-                          disabled={!canEdit}
-                          onChange={(params) => patch({ welcomeTemplate: { ...s.welcomeTemplate, params } })}
-                        />
-                      )}
+                      {s.welcomeTemplate &&
+                        (() => {
+                          const tpl = data.templates.find((tp) => tp.name === s.welcomeTemplate?.name && tp.language === s.welcomeTemplate?.language);
+                          // Only approved templates are listed, so a saved one that is missing can no longer be sent.
+                          if (!tpl) return data.loading ? null : <p className="mt-2 text-xs text-amber-600">{t('welcomeNotApproved')}</p>;
+                          const choices = paramChoices(fields ?? [], data.customFields, (k) => k.charAt(0).toUpperCase() + k.slice(1));
+                          const params = s.welcomeTemplate.params ?? [];
+                          return (
+                            <>
+                              <TemplatePreview template={tpl} params={params} choices={choices} />
+                              <WelcomeParams variables={tpl.variables} params={params} choices={choices} disabled={!canEdit} onChange={(next) => patch({ welcomeTemplate: { ...s.welcomeTemplate, params: next } })} />
+                            </>
+                          );
+                        })()}
                       {s.welcomeTemplate && !(fields ?? []).some((f) => f.kind === 'consent') && (
                         <p className="mt-2 text-xs text-amber-600">{t('welcomeNeedsConsent')}</p>
                       )}

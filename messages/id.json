@@ -6350,7 +6350,9 @@
       "whenNotSaveHint": "Disimpan sebagai kontak dengan tag di bawah.",
       "whenNotBlockHint": "Kontak tidak dibuat. Lihat di Hasil dan tambahkan nanti.",
       "legacyTags": "Also tagged by name: {names}.",
-      "legacyTagsClear": "Clear"
+      "legacyTagsClear": "Clear",
+      "welcomeApproved": "Disetujui",
+      "welcomeNotApproved": "Template ini tidak lagi disetujui dan tidak akan dikirim. Pilih yang lain."
     },
     "support": {
       "askName": "Tanyakan nama",
