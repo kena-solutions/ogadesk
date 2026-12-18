@@ -111,6 +111,19 @@ To make links device-independent, switch the Supabase email templates
 These links are built from the **Site URL**, so that setting must be
 your production origin.
 
+## The OgaDesk design
+
+`supabase/templates/` holds every auth email in the same design as the app's own emails. Hosted Supabase does not read these files: paste each one into **Authentication → Email Templates** (subjects below). To send them from your own address, set **Authentication → SMTP Settings** too.
+
+| File | Template | Subject |
+|---|---|---|
+| `confirmation.html` | Confirm signup | Confirm your email |
+| `recovery.html` | Reset password | Reset your password |
+| `email_change.html` | Change email address | Confirm your new email |
+| `magic_link.html` | Magic link | Your sign-in link |
+| `invite.html` | Invite user | You have been invited to OgaDesk |
+| `reauthentication.html` | Reauthentication | Confirm it is you |
+
 ## Symptoms → causes
 
 | You see | Likely cause |

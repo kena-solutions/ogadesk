@@ -1,0 +1,61 @@
+// The one look of every OgaDesk email (the welcome email's). No imports, so the admin API can keep a
+// byte-identical copy (its drift test compares the two). Every send goes through `themed()`, so an email
+// written as plain text or bare HTML still goes out in this design.
+
+export interface EmailLayout {
+  heading: string
+  paragraphs: string[]
+  /** Short lines shown as a list, e.g. the latest leads. */
+  list?: string[]
+  /** A big one-time code. */
+  code?: string
+  cta?: { label: string; url: string }
+  footer: string
+  brand?: string
+  company?: string
+}
+
+export const DEFAULT_FOOTER = "You're receiving this service email because you have an OgaDesk account."
+
+const MARK = 'data-ogadesk-email'
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/** Escaped text with its line breaks kept and web addresses made clickable. */
+const rich = (s: string) =>
+  esc(s)
+    .replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)]/g, (u) => `<a href="${u}" style="color:#11875D">${u}</a>`)
+    .replace(/\n/g, '<br>')
+
+export function layout(opts: EmailLayout): string {
+  const green = '#11875D'
+  const brand = opts.brand ?? 'OgaDesk'
+  const company = opts.company ?? 'OgaDesk Ltd'
+  const row = (html: string, style: string) => `<tr><td style="${style}">${html}</td></tr>`
+  return [
+    `<!doctype html><html><body ${MARK} style="margin:0;padding:24px;background:#f4f7f6;font-family:Inter,Arial,sans-serif;color:#172A25">`,
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">',
+    '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;padding:32px">',
+    row(esc(brand), 'font-size:20px;font-weight:700;color:#104D3C;padding-bottom:16px'),
+    row(esc(opts.heading), 'font-size:22px;font-weight:700;padding-bottom:12px'),
+    ...opts.paragraphs.map((p) => row(rich(p), 'font-size:15px;line-height:1.6;padding-bottom:12px')),
+    ...(opts.list?.length
+      ? [row(opts.list.map((l) => `<div style="padding:8px 12px;margin-bottom:6px;background:#f1f7f4;border-radius:8px">${esc(l)}</div>`).join(''), 'font-size:14px;line-height:1.5;padding-bottom:8px')]
+      : []),
+    ...(opts.code
+      ? [row(`<div style="display:inline-block;font:700 30px/1 'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:6px;color:#104D3C;background:#f1f7f4;border-radius:10px;padding:14px 20px">${esc(opts.code)}</div>`, 'padding:4px 0 16px')]
+      : []),
+    ...(opts.cta
+      ? [row(`<a href="${esc(opts.cta.url)}" style="display:inline-block;background:${green};color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px">${esc(opts.cta.label)}</a>`, 'padding:8px 0 20px')]
+      : []),
+    row(`${esc(opts.footer)}<br>${esc(company)}`, 'font-size:12px;line-height:1.5;color:#6b7a76;border-top:1px solid #e3ebe8;padding-top:16px'),
+    '</table></td></tr></table></body></html>',
+  ].join('\n')
+}
+
+/** The HTML to send: ours as it is; anything else is rebuilt from the subject and plain text. */
+export function themed(subject: string, text: string, html?: string | null): string {
+  if (html && html.includes(MARK)) return html
+  const paragraphs = text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
+  return layout({ heading: subject, paragraphs, footer: DEFAULT_FOOTER })
+}

@@ -5,6 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { BRAND_NAME } from '@/lib/brand'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { decryptSecretsObject } from '@/lib/payments/secrets'
+import { themed } from './layout'
 import { sendWithFailover, type EmailInstance, type FailoverResult, type PlatformEmail } from './providers'
 
 export interface PlatformSender {
@@ -84,7 +85,7 @@ export async function sendPlatformEmail(
   const p = await loadEmailPlatform(opts.db)
   const from = message.from ?? (p.sender ? { email: p.sender.email, name: p.sender.name } : { email: '' })
   const admin = opts.db ?? supabaseAdmin()
-  return sendWithFailover(p.instances, { ...message, from, replyTo: message.replyTo ?? p.sender?.replyTo ?? null }, {
+  return sendWithFailover(p.instances, { ...message, html: themed(message.subject, message.text, message.html), from, replyTo: message.replyTo ?? p.sender?.replyTo ?? null }, {
     fetch: opts.fetch,
     report: async (id, ok, err) => {
       if (id === 'env') return

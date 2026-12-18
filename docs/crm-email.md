@@ -21,6 +21,10 @@ directly, not through the outbox), and console notices (e.g. "your business was 
 API with the same providers). Supabase still sends the auth emails. Text lives in the `Emails` namespace of
 `messages/*.json`.
 
+**One design.** Every email uses `src/lib/email/layout.ts` (the welcome email's look). The send functions in the app and
+the admin API rebuild anything else from its subject and plain text, so a new email cannot go out bare. The admin API
+keeps an identical copy of the layout, like the providers module.
+
 **Fallback while nothing is set in the console:** the old `EMAIL_PROVIDER=brevo` + `BREVO_API_KEY` +
 `EMAIL_FROM_ADDRESS` / `EMAIL_FROM_NAME` variables still work (`src/lib/email/platform.ts`). Once a provider
 and the sender are saved in the console, those are used instead.

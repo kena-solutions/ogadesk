@@ -1,8 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { BRAND_NAME } from '@/lib/brand'
 import { platformEmailEnabled, sendPlatformEmail } from '@/lib/email/platform'
-import { SITE_URL } from '@/lib/seo'
+import { renderEmail } from '@/lib/email/render'
 
 import { matchLink, type ShareLink } from './share-links'
 import type { FormField, FormSettings } from './types'
@@ -15,24 +14,6 @@ export const DEFAULT_DIGEST_EVERY = 10
 /** True when this is the 10th, 20th, 30th... lead. */
 export function digestDue(count: number, every: number): boolean {
   return every >= 1 && count > 0 && count % every === 0
-}
-
-const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-
-export interface DigestLead {
-  name: string
-  phone: string
-  at: string
-}
-
-export function buildDigestEmail(input: { formId: string; formName: string; linkLabel: string; count: number; leads: DigestLead[] }) {
-  const { formId, formName, linkLabel, count, leads } = input
-  const url = `${SITE_URL}/forms/${formId}`
-  const subject = `${count} leads so far from ${linkLabel} on "${formName}"`
-  const rows = leads.map((l) => `${l.name || '-'} · ${l.phone || '-'} · ${l.at.slice(0, 10)}`)
-  const text = `${subject}\n\nThe latest ${leads.length}:\n${rows.map((r) => `- ${r}`).join('\n')}\n\nSee all of them: ${url}\n\n${BRAND_NAME}`
-  const html = `<div style="font-family:system-ui,sans-serif;font-size:14px;color:#111"><p><strong>${esc(subject)}</strong></p><p>The latest ${leads.length}:</p><ul>${rows.map((r) => `<li>${esc(r)}</li>`).join('')}</ul><p><a href="${esc(url)}">See all of them</a></p></div>`
-  return { subject, text, html }
 }
 
 type Db = SupabaseClient
@@ -64,11 +45,10 @@ export async function sendDigestIfDue(
   if (!digestDue(count, every)) return 'not due'
   if (!(await platformEmailEnabled(db))) return 'email not configured'
 
-  let to = cfg?.to
-  if (!to) {
-    const { data } = await db.from('profiles').select('email').eq('account_id', args.accountId).eq('account_role', 'owner').not('email', 'is', null).limit(1)
-    to = ((data ?? []) as { email: string }[])[0]?.email
-  }
+  // The owner gives the language (and the address, unless another one was typed in the form).
+  const { data: owners } = await db.from('profiles').select('email, full_name, locale').eq('account_id', args.accountId).eq('account_role', 'owner').not('email', 'is', null).limit(1)
+  const owner = ((owners ?? []) as { email: string; full_name?: string | null; locale?: string | null }[])[0]
+  const to = cfg?.to || owner?.email
   if (!to) return 'no recipient'
 
   // The latest `every` leads of this combination.
@@ -89,8 +69,15 @@ export async function sendDigestIfDue(
 
   const links = (args.settings.shareLinks ?? []) as ShareLink[]
   const m = matchLink(args.utm, links)
-  const label = m.name ?? ([args.utm.source, args.utm.medium, args.utm.campaign].filter(Boolean).join(' / ') || 'the plain link')
-  const mail = buildDigestEmail({ formId: args.formId, formName: args.formName, linkLabel: label, count, leads })
+  const link = m.name ?? [args.utm.source, args.utm.medium, args.utm.campaign].filter(Boolean).join(' / ')
+  const mail = await renderEmail('lead_digest', owner?.locale, {
+    name: cfg?.to ? '' : String(owner?.full_name ?? '').trim().split(/\s+/)[0] ?? '',
+    form: args.formName,
+    link,
+    count,
+    leads: leads.map((l) => `${l.name || '-'} · ${l.phone || '-'} · ${l.at.slice(0, 10)}`),
+    path: `/forms/${args.formId}`,
+  })
   const r = await sendPlatformEmail({ to: { email: to }, subject: mail.subject, html: mail.html, text: mail.text, tags: ['form-digest'] })
   if (!r.ok) throw new Error(r.error)
   return `sent to ${to}`

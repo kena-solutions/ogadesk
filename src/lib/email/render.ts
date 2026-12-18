@@ -9,6 +9,7 @@ import { createTranslator } from 'next-intl'
 import { isLocale, type Locale } from '@/i18n/locales'
 import { BRAND_NAME, COMPANY_NAME } from '@/lib/brand'
 import { SITE_URL } from '@/lib/seo'
+import { layout as themedLayout, type EmailLayout } from './layout'
 
 const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }>> = {
   en: () => import('../../../messages/en.json'),
@@ -22,7 +23,7 @@ const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }
   sw: () => import('../../../messages/sw.json'),
 }
 
-export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due'
+export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'lead_digest'
 
 export interface RenderedEmail {
   subject: string
@@ -30,8 +31,7 @@ export interface RenderedEmail {
   text: string
 }
 
-const esc = (s: string) =>
-  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const layout = (opts: EmailLayout) => themedLayout({ brand: BRAND_NAME, company: COMPANY_NAME, ...opts })
 
 async function translator(locale: string | null | undefined) {
   const l: Locale = isLocale(locale) ? locale : 'en'
@@ -40,20 +40,6 @@ async function translator(locale: string | null | undefined) {
     key: string,
     values?: Record<string, string | number>,
   ) => string
-}
-
-function layout(opts: { heading: string; paragraphs: string[]; cta?: { label: string; url: string }; footer: string; code?: string }): string {
-  const green = '#11875D'
-  return `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f7f6;font-family:Inter,Arial,sans-serif;color:#172A25">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;padding:32px">
-<tr><td style="font-size:20px;font-weight:700;color:#104D3C;padding-bottom:16px">${esc(BRAND_NAME)}</td></tr>
-<tr><td style="font-size:22px;font-weight:700;padding-bottom:12px">${esc(opts.heading)}</td></tr>
-${opts.paragraphs.map((p) => `<tr><td style="font-size:15px;line-height:1.6;padding-bottom:12px">${esc(p)}</td></tr>`).join('\n')}
-${opts.code ? `<tr><td style="padding:4px 0 16px"><div style="display:inline-block;font:700 30px/1 'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:6px;color:#104D3C;background:#f1f7f4;border-radius:10px;padding:14px 20px">${esc(opts.code)}</div></td></tr>` : ''}
-${opts.cta ? `<tr><td style="padding:8px 0 20px"><a href="${esc(opts.cta.url)}" style="display:inline-block;background:${green};color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px">${esc(opts.cta.label)}</a></td></tr>` : ''}
-<tr><td style="font-size:12px;line-height:1.5;color:#6b7a76;border-top:1px solid #e3ebe8;padding-top:16px">${esc(opts.footer)}<br>${esc(COMPANY_NAME)}</td></tr>
-</table></td></tr></table></body></html>`
 }
 
 function plain(heading: string, paragraphs: string[], cta?: { label: string; url: string }, footer?: string, code?: string): string {
@@ -111,6 +97,21 @@ export interface PromiseDueVars {
   chatPath: string
 }
 
+export interface LeadDigestVars {
+  name: string
+  form: string
+  /** The link's name, or its source / medium / campaign; empty for the plain link. */
+  link: string
+  count: number
+  leads: string[]
+  path: string
+}
+
+export async function renderEmail(
+  kind: 'lead_digest',
+  locale: string | null | undefined,
+  vars: LeadDigestVars,
+): Promise<RenderedEmail>
 export async function renderEmail(
   kind: 'promise_due',
   locale: string | null | undefined,
@@ -144,7 +145,7 @@ export async function renderEmail(
 export async function renderEmail(
   kind: EmailKind,
   locale: string | null | undefined,
-  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars,
+  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | LeadDigestVars,
 ): Promise<RenderedEmail> {
   const t = await translator(locale)
 
@@ -158,6 +159,20 @@ export async function renderEmail(
       subject: t('formCode.subject', { code: v.code }),
       html: layout({ heading, paragraphs, footer, code: v.code }),
       text: plain(heading, paragraphs, undefined, footer, v.code),
+    }
+  }
+
+  if (kind === 'lead_digest') {
+    const v = vars as LeadDigestVars
+    const values = { name: v.name || t('fallbackName'), form: v.form, link: v.link || t('leadDigest.plainLink'), count: v.count }
+    const heading = t('leadDigest.heading', values)
+    const paragraphs = [t('leadDigest.body', { ...values, latest: v.leads.length })]
+    const cta = { label: t('leadDigest.cta'), url: `${SITE_URL}${v.path}` }
+    const footer = t('leadDigest.footer')
+    return {
+      subject: t('leadDigest.subject', values),
+      html: layout({ heading, paragraphs, list: v.leads, cta, footer }),
+      text: plain(heading, [...paragraphs, ...v.leads.map((l) => `- ${l}`)], cta, footer),
     }
   }
 
