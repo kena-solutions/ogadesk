@@ -20,6 +20,8 @@ vi.mock('@/lib/crm', () => ({ crmTrack: (...a: unknown[]) => crmTrack(...a), crm
 const trialOfferFor = vi.fn()
 const grantTrial = vi.fn()
 vi.mock('@/lib/billing/trial', () => ({ trialOfferFor: (...a: unknown[]) => trialOfferFor(...a), grantTrial: (...a: unknown[]) => grantTrial(...a) }))
+const announceTrialStarted = vi.fn(async (..._a: unknown[]) => {})
+vi.mock('@/lib/billing/trial-notices', () => ({ announceTrialStarted: (...a: unknown[]) => announceTrialStarted(...a) }))
 let cookieJar: Record<string, string> = {}
 let headerJar: Record<string, string> = {}
 vi.mock('next/headers', () => ({
@@ -138,7 +140,7 @@ describe('PATCH /api/onboarding (edit how you use OgaDesk)', () => {
 })
 
 describe('first card: workspace name and free trial', () => {
-  const TRIAL = { planId: 'pro', planName: 'Pro', days: 14 }
+  const TRIAL = { planId: 'pro', planName: 'Pro', days: 14, source: 'default' as const }
   const ANSWERS = { use_cases: ['support'] }
 
   it('GET offers the current workspace name and the trial they would start', async () => {
@@ -168,6 +170,7 @@ describe('first card: workspace name and free trial', () => {
     expect(trialOfferFor).toHaveBeenCalledWith(admin, 'u1', 'pro')
     expect(grantTrial).toHaveBeenCalledWith(admin, 'a1', 'u1', TRIAL)
     expect(await res.json()).toMatchObject({ ok: true, trial: { planId: 'pro', days: 14 } })
+    expect(announceTrialStarted).toHaveBeenCalledWith(admin, 'a1', expect.objectContaining({ planId: 'pro', endsAt: '2026-12-31T00:00:00Z' }))
     expect(res.headers.get('set-cookie')).toMatch(/ogadesk_plan=;/)
     expect(crmTrack).toHaveBeenCalledWith('onboarding_completed', expect.objectContaining({ properties: expect.objectContaining({ trial_plan: 'pro', trial_days: 14 }) }))
   })

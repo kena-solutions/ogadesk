@@ -253,6 +253,7 @@ export interface Conversation {
 export type NotificationType =
   | 'conversation_assigned'
   | 'form_submission'
+  | 'trial_started'
   | 'trial_ending'
   | 'trial_ended'
   | 'plan_archived'

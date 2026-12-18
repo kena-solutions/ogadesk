@@ -1079,7 +1079,8 @@
     "trialStarted": "Uji coba paket {plan} {days} hari Anda sudah dimulai.",
     "useCasesLabel": "Untuk apa Anda akan memakainya?",
     "useCasesPlaceholder": "Pilih kegunaan",
-    "useCasesSelected": "{count} dipilih"
+    "useCasesSelected": "{count} dipilih",
+    "trialBannerDefault": "Tidak ada paket yang dipilih, jadi Anda memulai uji coba gratis {plan} {days} hari secara default. Tanpa kartu."
   },
   "Partner": {
     "title": "Program mitra",
@@ -1501,6 +1502,12 @@
         "resolved": "Diselesaikan AI",
         "rate": "Tingkat penyelesaian",
         "hours": "Jam dihemat"
+      },
+      "trial": {
+        "chip": "Uji coba {plan} · sisa {days} hari",
+        "chipDefault": "Uji coba {plan} (default) · sisa {days} hari",
+        "titleChosen": "Uji coba gratis Anda berakhir {date}. Klik untuk memilih paket.",
+        "titleDefault": "Tidak ada paket yang dipilih, jadi uji coba default diterapkan. Berakhir {date}. Klik untuk memilih paket."
       }
     }
   },
@@ -5512,14 +5519,20 @@
       "heading": "Uji coba {plan} hampir selesai",
       "body": "Halo {name}, uji coba gratis {plan} Anda berakhir dalam {days} hari.",
       "advice": "Pilih paket sebelum berakhir agar fitur, batas {plan} dan semua yang Anda buat tetap ada. Jika tidak, Anda pindah ke paket Gratis.",
-      "cta": "Pilih paket"
+      "cta": "Pilih paket",
+      "adviceMoved": "Pilih paket sebelum berakhir untuk mempertahankan fitur {plan}. Jika tidak, Anda akan pindah ke paket {fallback}.",
+      "adviceBlocked": "Pilih paket sebelum berakhir. Jika tidak, Anda perlu memilih paket untuk terus memakai OgaDesk. Tidak ada yang dihapus."
     },
     "trialEnded": {
       "subject": "Uji coba {plan} telah berakhir",
       "heading": "Uji coba {plan} telah berakhir",
       "body": "Halo {name}, uji coba gratis {plan} Anda sudah selesai, jadi sekarang Anda memakai paket Gratis.",
       "advice": "Tidak ada yang dihapus. Pilih paket untuk mendapatkan kembali fitur dan batas {plan}.",
-      "cta": "Pilih paket"
+      "cta": "Pilih paket",
+      "bodyMoved": "Halo {name}, uji coba gratis {plan} Anda telah berakhir, jadi sekarang Anda memakai paket {fallback}.",
+      "adviceMoved": "Tidak ada yang dihapus. Pilih paket untuk mendapatkan kembali fitur dan batas {plan}.",
+      "bodyBlocked": "Halo {name}, uji coba gratis {plan} Anda telah berakhir.",
+      "adviceBlocked": "Ruang kerja Anda dijeda sampai Anda memilih paket. Tidak ada yang dihapus, dan semuanya kembali begitu Anda berlangganan."
     },
     "templateStatus": {
       "cta": "Buka templat",
@@ -5555,6 +5568,15 @@
         "body": "Halo {name}, templat \"{template}\" Anda tidak sampai ke WhatsApp.",
         "advice": "Buka templat Anda dan ketuk Coba lagi."
       }
+    },
+    "trialStarted": {
+      "subject": "Uji coba {plan} {days} hari Anda dimulai",
+      "heading": "Selamat datang di uji coba {plan}",
+      "body": "Halo {name}, uji coba gratis {plan} {days} hari Anda telah dimulai. Semua fitur {plan} bisa Anda pakai tanpa kartu.",
+      "bodyDefault": "Halo {name}, Anda belum memilih paket, jadi kami memulai uji coba gratis {plan} {days} hari secara default. Semua fitur {plan} bisa Anda pakai tanpa kartu.",
+      "advice": "Kami akan mengirim email setiap hari menjelang berakhir. Pilih paket kapan saja untuk mempertahankan fitur dan batas {plan}.",
+      "adviceBlocked": "Kami akan mengirim email setiap hari menjelang berakhir. Setelah berakhir, Anda perlu memilih paket untuk terus memakai OgaDesk. Tidak ada yang dihapus.",
+      "cta": "Buka dasbor Anda"
     }
   },
   "MediaPicker": {
@@ -6891,5 +6913,10 @@
       "Failed": "Gagal",
       "Abandoned": "Ditinggalkan"
     }
+  },
+  "TrialPaywall": {
+    "title": "Uji coba gratis Anda telah berakhir",
+    "body": "Pilih paket untuk terus memakai OgaDesk. Tidak ada yang dihapus, dan semuanya kembali begitu Anda berlangganan.",
+    "cta": "Pilih paket"
   }
 }

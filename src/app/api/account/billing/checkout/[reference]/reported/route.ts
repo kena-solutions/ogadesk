@@ -7,7 +7,7 @@ import { supabaseAdmin } from '@/lib/flows/admin-client'
 
 export async function POST(_request: Request, { params }: { params: Promise<{ reference: string }> }) {
   try {
-    const ctx = await requireRole('admin')
+    const ctx = await requireRole('admin', { allowPaywalled: true })
     const { reference } = await params
     const { data } = await supabaseAdmin().from('checkout_sessions').update({ status: 'transfer_reported' })
       .eq('reference', reference).eq('account_id', ctx.accountId).eq('status', 'awaiting_transfer').select('id').maybeSingle()

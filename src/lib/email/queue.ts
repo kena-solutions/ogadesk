@@ -77,21 +77,25 @@ export async function queueQuotaEmail(
   )
 }
 
-/** "Your trial is ending" / "Your trial ended", to the workspace owner, once per trial. */
+/**
+ * "Your trial started" / "Your trial is ending" / "Your trial ended", to the workspace owner. `onceId` makes each
+ * one go out once: the end date for started, the date for the daily countdown, the day it ended for ended.
+ */
 export async function queueTrialEmail(
   db: SupabaseClient,
   accountId: string,
-  kind: 'trial_ending' | 'trial_ended',
+  kind: 'trial_started' | 'trial_ending' | 'trial_ended',
   planName: string,
   onceId: string,
   days?: number,
+  extra: { isDefault?: boolean; action?: 'fallback' | 'block'; fallbackPlan?: string } = {},
 ): Promise<boolean> {
   const from = await sender()
   if (!(await isEmailEnabled()) || !from) return false
   const userId = await ownerUserId(db, accountId)
   const who = userId ? await person(db, userId) : null
   if (!userId || !who) return false
-  const rendered = await renderEmail(kind, who.locale, { name: who.name, planName, days })
+  const rendered = await renderEmail(kind, who.locale, { name: who.name, planName, days, ...extra })
   return queue(
     db,
     { to: { email: who.email, name: who.name || undefined }, from, subject: rendered.subject, html: rendered.html, text: rendered.text, tags: [kind] },

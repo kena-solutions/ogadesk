@@ -37,6 +37,7 @@ import { forbidden, rateLimited, unauthorized } from '@/lib/api/v1/respond';
 import { checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 import { assertFeature } from '@/lib/billing/entitlements';
 import { AccountSuspendedError, assertAccountNotSuspended } from '@/lib/auth/suspension';
+import { TrialExpiredError, assertAccountNotPaywalled } from '@/lib/auth/paywall';
 
 export interface ApiKeyContext {
   /** Discriminant - lets shared logic tell key auth from cookie auth. */
@@ -117,6 +118,13 @@ export async function requireApiKey(
     await assertAccountNotSuspended(supabaseAdmin(), row.account_id);
   } catch (e) {
     if (e instanceof AccountSuspendedError) throw forbidden(e.message);
+    throw e;
+  }
+  // A workspace waiting for payment after its free trial cannot use its API keys either.
+  try {
+    await assertAccountNotPaywalled(supabaseAdmin(), row.account_id);
+  } catch (e) {
+    if (e instanceof TrialExpiredError) throw forbidden(e.message);
     throw e;
   }
 

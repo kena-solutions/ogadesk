@@ -3,7 +3,7 @@ import type { Translate } from '@/lib/i18n/translate';
 
 /** Notifications about the plan: clicking one opens Billing. */
 export function isBillingNotification(type: Notification['type']): boolean {
-  return type === 'trial_ending' || type === 'trial_ended' || type === 'plan_archived' || type === 'plan_restored';
+  return type === 'trial_started' || type === 'trial_ending' || type === 'trial_ended' || type === 'plan_archived' || type === 'plan_restored';
 }
 
 /** Notifications about a WhatsApp template: clicking one opens Settings > Templates. */

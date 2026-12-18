@@ -400,6 +400,12 @@
         "resolved": "Resolved by AI",
         "rate": "Resolution rate",
         "hours": "Hours saved"
+      },
+      "trial": {
+        "chip": "{plan} trial · {days, plural, one {# day} other {# days}} left",
+        "chipDefault": "{plan} trial (default) · {days, plural, one {# day} other {# days}} left",
+        "titleChosen": "Your free trial ends {date}. Click to choose a plan.",
+        "titleDefault": "No plan was chosen, so the default trial was applied. It ends {date}. Click to choose a plan."
       }
     }
   },
@@ -5788,7 +5794,8 @@
     "trialStarted": "Your {days}-day {plan} trial has started.",
     "useCasesLabel": "What will you use it for?",
     "useCasesPlaceholder": "Select use cases",
-    "useCasesSelected": "{count} selected"
+    "useCasesSelected": "{count} selected",
+    "trialBannerDefault": "No plan was chosen, so you're starting the default {days}-day {plan} free trial. No card needed."
   },
   "Emails": {
     "footer": "You're receiving this service email because you have an OgaDesk account.",
@@ -5845,14 +5852,20 @@
       "heading": "Your {plan} trial is almost over",
       "body": "Hi {name}, your free {plan} trial ends in {days, plural, one {# day} other {# days}}.",
       "advice": "Choose a plan before it ends to keep your {plan} features, limits and everything you've built. Otherwise you'll move to the Free plan.",
-      "cta": "Choose a plan"
+      "cta": "Choose a plan",
+      "adviceMoved": "Choose a plan before it ends to keep your {plan} features. Otherwise you'll move to the {fallback} plan.",
+      "adviceBlocked": "Choose a plan before it ends. Otherwise you'll need to pick one to keep using OgaDesk. Nothing is deleted."
     },
     "trialEnded": {
       "subject": "Your {plan} trial has ended",
       "heading": "Your {plan} trial has ended",
       "body": "Hi {name}, your free {plan} trial is over, so you're now on the Free plan.",
       "advice": "Nothing is deleted. Choose a plan to get your {plan} features and limits back.",
-      "cta": "Choose a plan"
+      "cta": "Choose a plan",
+      "bodyMoved": "Hi {name}, your free {plan} trial is over, so you're now on the {fallback} plan.",
+      "adviceMoved": "Nothing is deleted. Choose a plan to get your {plan} features and limits back.",
+      "bodyBlocked": "Hi {name}, your free {plan} trial is over.",
+      "adviceBlocked": "Your workspace is paused until you choose a plan. Nothing is deleted, and everything is back the moment you subscribe."
     },
     "templateStatus": {
       "cta": "Open templates",
@@ -5888,6 +5901,15 @@
         "body": "Hi {name}, your message template \"{template}\" did not reach WhatsApp.",
         "advice": "Open your templates and tap Retry."
       }
+    },
+    "trialStarted": {
+      "subject": "Your {days}-day {plan} trial has started",
+      "heading": "Welcome to your {plan} trial",
+      "body": "Hi {name}, your free {days}-day {plan} trial has started. Everything in {plan} is yours to use, and no card is needed.",
+      "bodyDefault": "Hi {name}, you didn't choose a plan, so we started you on our default free {days}-day {plan} trial. Everything in {plan} is yours to use, and no card is needed.",
+      "advice": "We'll email you each day as it gets close to ending. Choose a plan any time to keep your {plan} features and limits.",
+      "adviceBlocked": "We'll email you each day as it gets close to ending. When it ends you'll need to choose a plan to keep using OgaDesk. Nothing is ever deleted.",
+      "cta": "Open your dashboard"
     }
   },
   "Partner": {
@@ -6891,5 +6913,10 @@
       "Failed": "Failed",
       "Abandoned": "Abandoned"
     }
+  },
+  "TrialPaywall": {
+    "title": "Your free trial has ended",
+    "body": "Choose a plan to keep using OgaDesk. Nothing has been deleted, and everything is back as soon as you subscribe.",
+    "cta": "Choose a plan"
   }
 }

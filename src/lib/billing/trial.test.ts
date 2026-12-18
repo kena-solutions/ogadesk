@@ -32,15 +32,15 @@ function fakeDb(opts: { used?: boolean; plans?: Plan[]; rpc?: unknown } = {}) {
 
 describe('trialOfferFor', () => {
   it('offers the plan they clicked when it has a trial', async () => {
-    expect(await trialOfferFor(fakeDb().db, 'u1', 'starter')).toEqual({ planId: 'starter', planName: 'Starter', days: 7 })
+    expect(await trialOfferFor(fakeDb().db, 'u1', 'starter')).toEqual({ planId: 'starter', planName: 'Starter', days: 7, source: 'chosen' })
   })
   it('falls back to the default signup trial when they clicked nothing, or something without a trial', async () => {
-    expect(await trialOfferFor(fakeDb().db, 'u1', null)).toEqual({ planId: 'pro', planName: 'Pro', days: 14 })
-    expect(await trialOfferFor(fakeDb().db, 'u1', 'free')).toEqual({ planId: 'pro', planName: 'Pro', days: 14 })
-    expect(await trialOfferFor(fakeDb().db, 'u1', 'nope')).toEqual({ planId: 'pro', planName: 'Pro', days: 14 })
+    expect(await trialOfferFor(fakeDb().db, 'u1', null)).toEqual({ planId: 'pro', planName: 'Pro', days: 14, source: 'default' })
+    expect(await trialOfferFor(fakeDb().db, 'u1', 'free')).toEqual({ planId: 'pro', planName: 'Pro', days: 14, source: 'default' })
+    expect(await trialOfferFor(fakeDb().db, 'u1', 'nope')).toEqual({ planId: 'pro', planName: 'Pro', days: 14, source: 'default' })
   })
   it('ignores a malformed hint instead of querying with it', async () => {
-    expect(await trialOfferFor(fakeDb().db, 'u1', "x'; drop table plans;--")).toEqual({ planId: 'pro', planName: 'Pro', days: 14 })
+    expect(await trialOfferFor(fakeDb().db, 'u1', "x'; drop table plans;--")).toEqual({ planId: 'pro', planName: 'Pro', days: 14, source: 'default' })
   })
   it('offers nothing when no plan has a trial, an inactive plan, or the person already had one', async () => {
     expect(await trialOfferFor(fakeDb({ plans: PLANS.map((p) => ({ ...p, trial_days: 0 })) }).db, 'u1', 'pro')).toBeNull()
@@ -50,11 +50,11 @@ describe('trialOfferFor', () => {
 })
 
 describe('grantTrial', () => {
-  const offer = { planId: 'pro', planName: 'Pro', days: 14 }
+  const offer = { planId: 'pro', planName: 'Pro', days: 14, source: 'default' as const }
   it('returns the granted trial from the database function', async () => {
     const f = fakeDb({ rpc: { granted: true, days: 14, endsAt: '2026-12-31T00:00:00Z' } })
     expect(await grantTrial(f.db, 'a1', 'u1', offer)).toEqual({ ...offer, days: 14, endsAt: '2026-12-31T00:00:00Z' })
-    expect(f.rpc).toHaveBeenCalledWith('grant_trial', { p_account: 'a1', p_user: 'u1', p_plan: 'pro' })
+    expect(f.rpc).toHaveBeenCalledWith('grant_trial', { p_account: 'a1', p_user: 'u1', p_plan: 'pro', p_source: 'default' })
   })
   it('returns null when the database refuses (already used, not free, ...) or errors', async () => {
     expect(await grantTrial(fakeDb({ rpc: { granted: false, reason: 'already_used' } }).db, 'a1', 'u1', offer)).toBeNull()

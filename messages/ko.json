@@ -400,6 +400,12 @@
         "resolved": "AI가 해결",
         "rate": "해결률",
         "hours": "절약한 시간"
+      },
+      "trial": {
+        "chip": "{plan} 체험 · {days}일 남음",
+        "chipDefault": "{plan} 체험(기본) · {days}일 남음",
+        "titleChosen": "무료 체험이 {date}에 끝납니다. 클릭해 플랜을 선택하세요.",
+        "titleDefault": "선택한 플랜이 없어 기본 체험이 적용되었습니다. {date}에 끝납니다. 클릭해 플랜을 선택하세요."
       }
     }
   },
@@ -5788,7 +5794,8 @@
     "trialStarted": "{days}일 {plan} 체험이 시작되었습니다.",
     "useCasesLabel": "어떤 용도로 사용하시나요?",
     "useCasesPlaceholder": "용도 선택",
-    "useCasesSelected": "{count}개 선택됨"
+    "useCasesSelected": "{count}개 선택됨",
+    "trialBannerDefault": "선택한 플랜이 없어 기본 {days}일 무료 {plan} 체험을 시작합니다. 카드는 필요 없습니다."
   },
   "Emails": {
     "footer": "OgaDesk 계정이 있어 이 서비스 이메일을 받으셨습니다.",
@@ -5845,14 +5852,20 @@
       "heading": "{plan} 체험이 곧 끝납니다",
       "body": "{name}님, {plan} 무료 체험이 {days}일 후 종료됩니다.",
       "advice": "끝나기 전에 요금제를 선택하면 {plan} 기능, 한도와 만든 모든 것을 유지할 수 있습니다. 그렇지 않으면 무료 요금제로 전환됩니다.",
-      "cta": "요금제 선택"
+      "cta": "요금제 선택",
+      "adviceMoved": "종료 전에 플랜을 선택해 {plan} 기능을 유지하세요. 그렇지 않으면 {fallback} 플랜으로 전환됩니다.",
+      "adviceBlocked": "종료 전에 플랜을 선택하세요. 그렇지 않으면 OgaDesk를 계속 사용하기 위해 플랜을 선택해야 합니다. 데이터는 삭제되지 않습니다."
     },
     "trialEnded": {
       "subject": "{plan} 체험이 종료되었습니다",
       "heading": "{plan} 체험이 종료되었습니다",
       "body": "{name}님, {plan} 무료 체험이 끝나 이제 무료 요금제를 사용 중입니다.",
       "advice": "삭제되는 것은 없습니다. 요금제를 선택하면 {plan} 기능과 한도를 되찾을 수 있습니다.",
-      "cta": "요금제 선택"
+      "cta": "요금제 선택",
+      "bodyMoved": "{name}님, 무료 {plan} 체험이 끝나 이제 {fallback} 플랜을 사용 중입니다.",
+      "adviceMoved": "데이터는 삭제되지 않습니다. 플랜을 선택해 {plan}의 기능과 한도를 되찾으세요.",
+      "bodyBlocked": "{name}님, 무료 {plan} 체험이 끝났습니다.",
+      "adviceBlocked": "플랜을 선택할 때까지 워크스페이스가 일시 중지됩니다. 데이터는 삭제되지 않으며 구독하는 즉시 모두 복구됩니다."
     },
     "templateStatus": {
       "cta": "템플릿 열기",
@@ -5888,6 +5901,15 @@
         "body": "{name}님, \"{template}\" 템플릿이 WhatsApp에 전달되지 않았습니다.",
         "advice": "템플릿을 열고 다시 시도를 눌러 주세요."
       }
+    },
+    "trialStarted": {
+      "subject": "{days}일 {plan} 체험이 시작되었습니다",
+      "heading": "{plan} 체험을 시작합니다",
+      "body": "{name}님, {days}일 무료 {plan} 체험이 시작되었습니다. {plan}의 모든 기능을 카드 없이 사용하세요.",
+      "bodyDefault": "{name}님, 플랜을 선택하지 않으셔서 기본 {days}일 무료 {plan} 체험을 시작했습니다. {plan}의 모든 기능을 카드 없이 사용하세요.",
+      "advice": "종료가 가까워지면 매일 이메일로 알려드립니다. 언제든 플랜을 선택해 {plan}의 기능과 한도를 유지하세요.",
+      "adviceBlocked": "종료가 가까워지면 매일 이메일로 알려드립니다. 종료 후에는 OgaDesk를 계속 사용하려면 플랜을 선택해야 합니다. 데이터는 삭제되지 않습니다.",
+      "cta": "대시보드 열기"
     }
   },
   "Partner": {
@@ -6891,5 +6913,10 @@
       "Failed": "실패",
       "Abandoned": "포기"
     }
+  },
+  "TrialPaywall": {
+    "title": "무료 체험이 끝났습니다",
+    "body": "OgaDesk를 계속 사용하려면 플랜을 선택하세요. 삭제된 것은 없으며 구독하는 즉시 모두 복구됩니다.",
+    "cta": "플랜 선택"
   }
 }

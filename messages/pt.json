@@ -400,6 +400,12 @@
         "resolved": "Resolvidos pela IA",
         "rate": "Taxa de resolução",
         "hours": "Horas economizadas"
+      },
+      "trial": {
+        "chip": "Teste de {plan} · {days, plural, one {falta # dia} other {faltam # dias}}",
+        "chipDefault": "Teste de {plan} (predefinido) · {days, plural, one {falta # dia} other {faltam # dias}}",
+        "titleChosen": "O seu teste gratuito termina em {date}. Clique para escolher um plano.",
+        "titleDefault": "Nenhum plano foi escolhido, por isso foi aplicado o teste predefinido. Termina em {date}. Clique para escolher um plano."
       }
     }
   },
@@ -5788,7 +5794,8 @@
     "trialStarted": "Seu teste de {days} dias do plano {plan} começou.",
     "useCasesLabel": "Para que você vai usar?",
     "useCasesPlaceholder": "Escolha os usos",
-    "useCasesSelected": "{count} selecionados"
+    "useCasesSelected": "{count} selecionados",
+    "trialBannerDefault": "Nenhum plano foi escolhido, por isso está a começar o teste gratuito predefinido de {plan} de {days} dias. Sem cartão."
   },
   "Emails": {
     "footer": "Você recebe este e-mail de serviço porque tem uma conta no OgaDesk.",
@@ -5845,14 +5852,20 @@
       "heading": "Seu teste do {plan} está acabando",
       "body": "Olá {name}, seu teste grátis do {plan} termina em {days, plural, one {# dia} other {# dias}}.",
       "advice": "Escolha um plano antes do fim para manter os recursos e limites do {plan} e tudo o que você criou. Caso contrário, você passará para o plano Grátis.",
-      "cta": "Escolher um plano"
+      "cta": "Escolher um plano",
+      "adviceMoved": "Escolha um plano antes do fim para manter as funcionalidades de {plan}. Caso contrário, passará para o plano {fallback}.",
+      "adviceBlocked": "Escolha um plano antes do fim. Caso contrário, terá de escolher um para continuar a usar o OgaDesk. Nada é apagado."
     },
     "trialEnded": {
       "subject": "Seu teste do {plan} terminou",
       "heading": "Seu teste do {plan} terminou",
       "body": "Olá {name}, seu teste grátis do {plan} terminou, então você está agora no plano Grátis.",
       "advice": "Nada é apagado. Escolha um plano para recuperar os recursos e limites do {plan}.",
-      "cta": "Escolher um plano"
+      "cta": "Escolher um plano",
+      "bodyMoved": "Olá {name}, o seu teste gratuito de {plan} terminou, por isso está agora no plano {fallback}.",
+      "adviceMoved": "Nada é apagado. Escolha um plano para recuperar as funcionalidades e os limites de {plan}.",
+      "bodyBlocked": "Olá {name}, o seu teste gratuito de {plan} terminou.",
+      "adviceBlocked": "O seu espaço está em pausa até escolher um plano. Nada é apagado e tudo volta assim que subscrever."
     },
     "templateStatus": {
       "cta": "Abrir modelos",
@@ -5888,6 +5901,15 @@
         "body": "Olá {name}, o seu modelo \"{template}\" não chegou ao WhatsApp.",
         "advice": "Abra seus modelos e toque em Tentar novamente."
       }
+    },
+    "trialStarted": {
+      "subject": "O seu teste de {plan} de {days} dias começou",
+      "heading": "Bem-vindo ao seu teste de {plan}",
+      "body": "Olá {name}, o seu teste gratuito de {plan} de {days} dias começou. Tudo o que está no {plan} é seu, sem cartão.",
+      "bodyDefault": "Olá {name}, não escolheu um plano, por isso iniciámos o teste gratuito predefinido de {plan} de {days} dias. Tudo o que está no {plan} é seu, sem cartão.",
+      "advice": "Enviamos-lhe um email todos os dias à medida que se aproxima o fim. Escolha um plano quando quiser para manter as funcionalidades e os limites de {plan}.",
+      "adviceBlocked": "Enviamos-lhe um email todos os dias à medida que se aproxima o fim. Quando terminar, terá de escolher um plano para continuar a usar o OgaDesk. Nunca se apaga nada.",
+      "cta": "Abrir o seu painel"
     }
   },
   "Partner": {
@@ -6891,5 +6913,10 @@
       "Failed": "Falhou",
       "Abandoned": "Abandonado"
     }
+  },
+  "TrialPaywall": {
+    "title": "O seu teste gratuito terminou",
+    "body": "Escolha um plano para continuar a usar o OgaDesk. Nada foi apagado e tudo volta assim que subscrever.",
+    "cta": "Escolher um plano"
   }
 }

@@ -16,7 +16,7 @@ export interface ArchivePreviewItem {
 
 export async function GET(request: Request) {
   try {
-    const { accountId } = await getCurrentAccount()
+    const { accountId } = await getCurrentAccount({ allowPaywalled: true })
     const planId = new URL(request.url).searchParams.get('plan_id')?.trim()
     if (!planId || !/^[a-z0-9_-]{1,40}$/.test(planId)) {
       return NextResponse.json({ error: 'plan_id is required' }, { status: 400 })

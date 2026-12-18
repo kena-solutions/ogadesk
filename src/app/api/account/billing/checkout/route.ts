@@ -18,7 +18,7 @@ const isInterval = (v: unknown): v is Interval => typeof v === 'string' && (INTE
 
 export async function GET(request: Request) {
   try {
-    const ctx = await requireRole('admin')
+    const ctx = await requireRole('admin', { allowPaywalled: true })
     const url = new URL(request.url)
     const planId = url.searchParams.get('plan_id') ?? ''
     const interval = url.searchParams.get('interval') ?? 'monthly'
@@ -38,7 +38,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const ctx = await requireRole('admin')
+    const ctx = await requireRole('admin', { allowPaywalled: true })
     const limit = checkRateLimit(`billing:checkout:${ctx.userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
     const body = (await request.json().catch(() => null)) as { plan_id?: unknown; interval?: unknown; method?: unknown; coupon_code?: unknown } | null

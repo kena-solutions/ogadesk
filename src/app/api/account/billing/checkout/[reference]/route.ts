@@ -9,7 +9,7 @@ import { verifyCheckout } from '@/lib/payments/checkout'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ reference: string }> }) {
   try {
-    const ctx = await requireRole('admin')
+    const ctx = await requireRole('admin', { allowPaywalled: true })
     const { reference } = await params
     const db = supabaseAdmin()
     const { data: s } = await db.from('checkout_sessions').select('id, status, plan_id, billing_interval, method, amount, currency, instructions, account_id')

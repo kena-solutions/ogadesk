@@ -73,12 +73,26 @@ describe('renderEmail: free trial', () => {
     expect(r.text).toContain('Hi there')
     expect(r.text).toContain('Nothing is deleted')
   })
+  it('welcomes them to the trial, and says so when the default plan was applied', async () => {
+    const chosen = await renderEmail('trial_started', 'en', { name: 'Jane', planName: 'Pro', days: 14 })
+    expect(chosen.subject).toBe('Your 14-day Pro trial has started')
+    expect(chosen.text).not.toContain("didn't choose a plan")
+    const def = await renderEmail('trial_started', 'en', { name: 'Jane', planName: 'Pro', days: 14, isDefault: true })
+    expect(def.text).toContain("you didn't choose a plan")
+  })
+  it('wording follows what happens when the trial ends: another plan, or blocked until they pay', async () => {
+    const moved = await renderEmail('trial_ended', 'en', { name: 'Jane', planName: 'Pro', action: 'fallback', fallbackPlan: 'Starter' })
+    expect(moved.text).toContain("you're now on the Starter plan")
+    const blocked = await renderEmail('trial_ended', 'en', { name: 'Jane', planName: 'Pro', action: 'block' })
+    expect(blocked.text).toContain('paused until you choose a plan')
+    expect((await renderEmail('trial_ending', 'en', { name: 'Jane', planName: 'Pro', days: 2, action: 'block' })).text).toContain('Nothing is deleted')
+  })
   it('exists in every language with the real values filled in (no raw placeholders)', async () => {
     for (const l of LOCALES) {
-      for (const kind of ['trial_ending', 'trial_ended'] as const) {
-        const r = await renderEmail(kind, l, { name: 'Jane', planName: 'Pro', days: 3 })
+      for (const kind of ['trial_started', 'trial_ending', 'trial_ended'] as const) {
+        const r = await renderEmail(kind, l, { name: 'Jane', planName: 'Pro', days: 3, fallbackPlan: 'Starter', action: 'fallback', isDefault: true })
         for (const part of [r.subject, r.html, r.text]) {
-          expect(part, `${l} ${kind}`).not.toMatch(/\{(name|plan|days)\}|undefined|\{[a-z]+, plural/)
+          expect(part, `${l} ${kind}`).not.toMatch(/\{(name|plan|days|fallback)\}|undefined|\{[a-z]+, plural/)
         }
         expect(r.subject, `${l} ${kind}`).toContain('Pro')
       }

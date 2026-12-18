@@ -29,6 +29,7 @@ import {
 } from '@/lib/dashboard/overview'
 import { Skeleton } from './skeleton'
 import { useFormatDuration } from './use-format-duration'
+import { TrialChip } from './trial-chip'
 import { WhatsAppHealthChip } from './whatsapp-health-chip'
 
 const NEW_ITEMS = [
@@ -107,6 +108,7 @@ export function OverviewHeader({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <WhatsAppHealthChip />
+        <TrialChip />
         <Tabs value={String(range)} onValueChange={(v) => onRangeChange(Number(v) as OverviewRange)}>
           <TabsList aria-label={t('rangeLabel')}>
             {OVERVIEW_RANGES.map((r) => (

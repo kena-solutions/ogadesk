@@ -10,7 +10,7 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit
 
 export async function POST() {
   try {
-    const ctx = await requireRole('admin')
+    const ctx = await requireRole('admin', { allowPaywalled: true })
     const limit = checkRateLimit(`billing:cancel:${ctx.userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
     const out = await cancelRenewal(supabaseAdmin(), ctx.accountId)

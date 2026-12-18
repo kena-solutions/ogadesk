@@ -20,6 +20,7 @@ import { parseOnboardingInput, parseUseCasesOnly } from '@/lib/onboarding/option
 import { queueWelcomeEmail } from '@/lib/email/queue'
 import { PLAN_INTENT_COOKIE } from '@/lib/plan-intent'
 import { grantTrial, trialOfferFor } from '@/lib/billing/trial'
+import { announceTrialStarted } from '@/lib/billing/trial-notices'
 
 export async function GET() {
   try {
@@ -134,6 +135,8 @@ export async function POST(request: Request) {
       await queueWelcomeEmail(admin as never, ctx.userId, ctx.accountId).catch((e) =>
         console.error('[onboarding] welcome email failed:', e instanceof Error ? e.message : e),
       )
+      // The trial they just started: an email and an in-app notice, saying so when the default plan was applied.
+      if (trial) await announceTrialStarted(admin, ctx.accountId, trial)
     } else {
       await crmSyncUser(ctx.userId)
     }

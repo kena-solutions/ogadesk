@@ -8,6 +8,7 @@ import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
 import { SuspensionGate } from "@/components/layout/suspension-gate";
+import { TrialPaywallGate } from "@/components/layout/trial-paywall-gate";
 import { SupportSessionBanner } from "@/components/layout/support-session-banner";
 import { DashboardAnnouncements } from "@/components/announcements/dashboard-announcements";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
@@ -95,6 +96,8 @@ function SignedInShell({
       <PresenceHeartbeat />
       {/* Covers the app while the platform admin has this business suspended. */}
       <SuspensionGate />
+      {/* Covers the app after a finished free trial when the admin chose "block until they pay". */}
+      <TrialPaywallGate />
       {/* Desktop alerts for new customer messages (opt-in via Settings →
           Your profile). Headless, renders nothing. */}
       <BrowserNotificationsListener />

@@ -1,6 +1,7 @@
 // POST /api/billing/sweep - cron (x-cron-secret). Expires stale checkouts, moves subscriptions whose paid
 // period (+ grace days from the admin console) has ended to past_due (= free limits), puts finished free trials
-// back on Free, and sends the "trial ending" / "trial ended" emails and notifications.
+// to the admin's fallback plan (or locks them until they pay), and sends the daily "trial ending" /
+// "trial ended" emails and notifications.
 import { NextResponse } from 'next/server'
 
 import { cronAuthorized } from '@/lib/crm/secret'
@@ -14,11 +15,12 @@ async function run(request: Request) {
   const db = supabaseAdmin()
   const { data, error } = await db.rpc('payment_sweep')
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  const result = (data ?? {}) as { endedTrials?: { accountId: string; planId: string }[] }
-  // Reminder window = the admin's "renewal reminder days" (default 3).
-  const { data: settings } = await db.rpc('payment_checkout_settings', { p_account: null })
-  const reminderDays = Number((settings as { reminderDays?: number } | null)?.reminderDays ?? 3) || 3
-  const trials = await runTrialNotices(db, result.endedTrials ?? [], reminderDays).catch((e) => {
+  const result = (data ?? {}) as { endedTrials?: { accountId: string; planId: string; action?: 'fallback' | 'block'; movedTo?: string }[] }
+  // Countdown emails: once a day for the last N days, N set in the admin console (Free trial tab, default 3).
+  const { data: trialSettings } = await db.rpc('trial_checkout_settings')
+  const ts = trialSettings as { emailDays?: number; endAction?: 'fallback' | 'block' } | null
+  const emailDays = Number.isFinite(Number(ts?.emailDays)) ? Number(ts?.emailDays) : 3
+  const trials = await runTrialNotices(db, result.endedTrials ?? [], emailDays, Date.now(), ts?.endAction ?? 'fallback').catch((e) => {
     console.error('[sweep] trial notices failed:', e instanceof Error ? e.message : e)
     return null
   })

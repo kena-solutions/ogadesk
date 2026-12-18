@@ -22,7 +22,7 @@ const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }
   sw: () => import('../../../messages/sw.json'),
 }
 
-export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_ending' | 'trial_ended' | 'template_status'
+export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status'
 
 export interface RenderedEmail {
   subject: string
@@ -74,8 +74,14 @@ export interface QuotaVars {
 export interface TrialVars {
   name: string
   planName: string
-  /** Days left (trial_ending only). */
+  /** Days left (trial_started and trial_ending). */
   days?: number
+  /** trial_started: no plan was chosen, so the default trial applied. */
+  isDefault?: boolean
+  /** trial_ending / trial_ended: what happens when the trial ends. */
+  action?: 'fallback' | 'block'
+  /** The plan they move to when it ends (name), for the fallback action. */
+  fallbackPlan?: string
 }
 
 export type TemplateEmailKind = 'approved' | 'rejected' | 'paused' | 'disabled' | 'submit_failed' | 'submitted'
@@ -107,7 +113,7 @@ export async function renderEmail(
   vars: FormCodeVars,
 ): Promise<RenderedEmail>
 export async function renderEmail(
-  kind: 'trial_ending' | 'trial_ended',
+  kind: 'trial_started' | 'trial_ending' | 'trial_ended',
   locale: string | null | undefined,
   vars: TrialVars,
 ): Promise<RenderedEmail>
@@ -157,11 +163,22 @@ export async function renderEmail(
     return { subject: heading, html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
   }
 
+  if (kind === 'trial_started') {
+    const v = vars as TrialVars
+    const values = { name, plan: v.planName, days: v.days ?? 0 }
+    const paragraphs = [t(v.isDefault ? 'trialStarted.bodyDefault' : 'trialStarted.body', values), t(v.action === 'block' ? 'trialStarted.adviceBlocked' : 'trialStarted.advice', values)]
+    const cta = { label: t('trialStarted.cta'), url: `${SITE_URL}/dashboard` }
+    const heading = t('trialStarted.heading', values)
+    return { subject: t('trialStarted.subject', values), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
+  }
+
   if (kind === 'trial_ending' || kind === 'trial_ended') {
     const v = vars as TrialVars
     const key = kind === 'trial_ending' ? 'trialEnding' : 'trialEnded'
-    const values = { name, plan: v.planName, days: v.days ?? 0 }
-    const paragraphs = [t(`${key}.body`, values), t(`${key}.advice`, values)]
+    const values = { name, plan: v.planName, days: v.days ?? 0, fallback: v.fallbackPlan ?? '' }
+    // Wording follows what the admin chose for the end of a trial: block until they pay, or move to another plan.
+    const variant = v.action === 'block' ? 'Blocked' : v.fallbackPlan ? 'Moved' : ''
+    const paragraphs = [t(variant && kind === 'trial_ended' ? `${key}.body${variant}` : `${key}.body`, values), t(variant ? `${key}.advice${variant}` : `${key}.advice`, values)]
     const cta = { label: t(`${key}.cta`), url: `${SITE_URL}/settings?tab=billing` }
     const heading = t(`${key}.heading`, values)
     return { subject: t(`${key}.subject`, values), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }

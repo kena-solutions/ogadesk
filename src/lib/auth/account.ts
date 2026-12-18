@@ -33,6 +33,7 @@ import { hasMinRole, isAccountRole, type AccountRole } from "./roles";
 import { getT } from "@/lib/i18n/translate";
 import { planLimitResponse } from "@/lib/billing/plan-limit-response";
 import { AccountSuspendedError, assertAccountNotSuspended } from "./suspension";
+import { TrialExpiredError, assertAccountNotPaywalled } from "./paywall";
 
 const t = getT("LibErrors.auth");
 
@@ -52,11 +53,13 @@ export class UnauthorizedError extends Error {
 }
 
 export class ForbiddenError extends Error {
-  readonly status = 403 as const;
+  /** 403, or 402 when a finished free trial is waiting for payment (code "trial_expired"). */
+  readonly status: 403 | 402;
   /** Machine code for callers that need to tell reasons apart, e.g. "account_suspended". */
   readonly code?: string;
-  constructor(message = t("forbidden"), code?: string) {
+  constructor(message = t("forbidden"), code?: string, status: 403 | 402 = 403) {
     super(message);
+    this.status = status;
     this.code = code;
     this.name = "ForbiddenError";
   }
@@ -89,6 +92,11 @@ export function toErrorResponse(err: unknown): NextResponse {
 // Account context
 // ------------------------------------------------------------
 
+export interface AccountOptions {
+  /** Billing routes set this so a workspace locked after its free trial can still reach them and pay. */
+  allowPaywalled?: boolean;
+}
+
 export interface AccountContext {
   /** Supabase SSR client, RLS scoped to the calling user. */
   supabase: SupabaseClient;
@@ -114,7 +122,7 @@ export interface AccountContext {
  * Use `requireRole(min)` instead when the route also needs a
  * minimum-role check - it's a thin wrapper over this.
  */
-export async function getCurrentAccount(): Promise<AccountContext> {
+export async function getCurrentAccount(opts: AccountOptions = {}): Promise<AccountContext> {
   const supabase = await createClient();
 
   const {
@@ -182,6 +190,16 @@ export async function getCurrentAccount(): Promise<AccountContext> {
     throw e;
   }
 
+  // "Block until they pay" after a free trial: every call stops here except billing, which stays open so they can pay.
+  if (!opts.allowPaywalled) {
+    try {
+      await assertAccountNotPaywalled(supabase, data.account_id);
+    } catch (e) {
+      if (e instanceof TrialExpiredError) throw new ForbiddenError(e.message, e.code, 402);
+      throw e;
+    }
+  }
+
   return {
     supabase,
     userId: user.id,
@@ -198,8 +216,8 @@ export async function getCurrentAccount(): Promise<AccountContext> {
  * `getCurrentAccount`, plus `ForbiddenError("Insufficient role")`
  * when the caller is below `min`.
  */
-export async function requireRole(min: AccountRole): Promise<AccountContext> {
-  const ctx = await getCurrentAccount();
+export async function requireRole(min: AccountRole, opts: AccountOptions = {}): Promise<AccountContext> {
+  const ctx = await getCurrentAccount(opts);
   if (!hasMinRole(ctx.role, min)) {
     throw new ForbiddenError(
       t("requiresRole", { min: t(`roleNames.${min}`) }),

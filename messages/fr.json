@@ -400,6 +400,12 @@
         "resolved": "Résolus par l’IA",
         "rate": "Taux de résolution",
         "hours": "Heures économisées"
+      },
+      "trial": {
+        "chip": "Essai {plan} · {days, plural, one {# jour restant} other {# jours restants}}",
+        "chipDefault": "Essai {plan} (par défaut) · {days, plural, one {# jour restant} other {# jours restants}}",
+        "titleChosen": "Votre essai gratuit se termine le {date}. Cliquez pour choisir une formule.",
+        "titleDefault": "Aucune formule n'a été choisie, l'essai par défaut a donc été appliqué. Il se termine le {date}. Cliquez pour choisir une formule."
       }
     }
   },
@@ -5788,7 +5794,8 @@
     "trialStarted": "Votre essai de {days} jours du forfait {plan} a commencé.",
     "useCasesLabel": "Pour quoi allez-vous l’utiliser ?",
     "useCasesPlaceholder": "Choisir les usages",
-    "useCasesSelected": "{count} sélectionnés"
+    "useCasesSelected": "{count} sélectionnés",
+    "trialBannerDefault": "Aucune formule n'a été choisie, vous démarrez donc l'essai gratuit {plan} par défaut de {days} jours. Sans carte bancaire."
   },
   "Emails": {
     "footer": "Vous recevez cet e-mail de service parce que vous avez un compte OgaDesk.",
@@ -5845,14 +5852,20 @@
       "heading": "Votre essai {plan} touche à sa fin",
       "body": "Bonjour {name}, votre essai gratuit du forfait {plan} se termine dans {days, plural, one {# jour} other {# jours}}.",
       "advice": "Choisissez un forfait avant la fin pour conserver les fonctionnalités et limites de {plan} et tout ce que vous avez créé. Sinon, vous passerez au forfait Gratuit.",
-      "cta": "Choisir un forfait"
+      "cta": "Choisir un forfait",
+      "adviceMoved": "Choisissez une formule avant la fin pour garder les fonctionnalités de {plan}. Sinon, vous passerez à la formule {fallback}.",
+      "adviceBlocked": "Choisissez une formule avant la fin. Sinon, vous devrez en choisir une pour continuer à utiliser OgaDesk. Rien n'est supprimé."
     },
     "trialEnded": {
       "subject": "Votre essai {plan} est terminé",
       "heading": "Votre essai {plan} est terminé",
       "body": "Bonjour {name}, votre essai gratuit du forfait {plan} est terminé : vous êtes maintenant sur le forfait Gratuit.",
       "advice": "Rien n'est supprimé. Choisissez un forfait pour retrouver les fonctionnalités et limites de {plan}.",
-      "cta": "Choisir un forfait"
+      "cta": "Choisir un forfait",
+      "bodyMoved": "Bonjour {name}, votre essai gratuit {plan} est terminé, vous êtes donc maintenant sur la formule {fallback}.",
+      "adviceMoved": "Rien n'est supprimé. Choisissez une formule pour retrouver les fonctionnalités et limites de {plan}.",
+      "bodyBlocked": "Bonjour {name}, votre essai gratuit {plan} est terminé.",
+      "adviceBlocked": "Votre espace est en pause jusqu'au choix d'une formule. Rien n'est supprimé et tout revient dès que vous vous abonnez."
     },
     "templateStatus": {
       "cta": "Ouvrir les modèles",
@@ -5888,6 +5901,15 @@
         "body": "Bonjour {name}, votre modèle « {template} » n’est pas parvenu à WhatsApp.",
         "advice": "Ouvrez vos modèles et touchez Réessayer."
       }
+    },
+    "trialStarted": {
+      "subject": "Votre essai {plan} de {days} jours a commencé",
+      "heading": "Bienvenue dans votre essai {plan}",
+      "body": "Bonjour {name}, votre essai gratuit {plan} de {days} jours a commencé. Tout ce qui est inclus dans {plan} est à vous, sans carte bancaire.",
+      "bodyDefault": "Bonjour {name}, vous n'avez pas choisi de formule, nous avons donc démarré l'essai gratuit {plan} par défaut de {days} jours. Tout ce qui est inclus dans {plan} est à vous, sans carte bancaire.",
+      "advice": "Nous vous écrirons chaque jour à l'approche de la fin. Choisissez une formule à tout moment pour garder les fonctionnalités et limites de {plan}.",
+      "adviceBlocked": "Nous vous écrirons chaque jour à l'approche de la fin. À la fin, vous devrez choisir une formule pour continuer à utiliser OgaDesk. Rien n'est jamais supprimé.",
+      "cta": "Ouvrir votre tableau de bord"
     }
   },
   "Partner": {
@@ -6891,5 +6913,10 @@
       "Failed": "Échoué",
       "Abandoned": "Abandonné"
     }
+  },
+  "TrialPaywall": {
+    "title": "Votre essai gratuit est terminé",
+    "body": "Choisissez une formule pour continuer à utiliser OgaDesk. Rien n'a été supprimé et tout revient dès que vous vous abonnez.",
+    "cta": "Choisir une formule"
   }
 }

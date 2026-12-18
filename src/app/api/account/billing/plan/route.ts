@@ -13,7 +13,7 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit
 
 export async function POST(request: Request) {
   try {
-    const ctx = await requireRole('admin')
+    const ctx = await requireRole('admin', { allowPaywalled: true })
     if (process.env.BILLING_MANUAL_SWITCH === 'off') {
       return NextResponse.json({ error: 'Plan changes are handled by billing' }, { status: 403 })
     }

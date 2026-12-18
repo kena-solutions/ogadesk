@@ -400,6 +400,12 @@
         "resolved": "Resueltos por la IA",
         "rate": "Tasa de resolución",
         "hours": "Horas ahorradas"
+      },
+      "trial": {
+        "chip": "Prueba de {plan} · {days, plural, one {queda # día} other {quedan # días}}",
+        "chipDefault": "Prueba de {plan} (predeterminada) · {days, plural, one {queda # día} other {quedan # días}}",
+        "titleChosen": "Tu prueba gratuita termina el {date}. Haz clic para elegir un plan.",
+        "titleDefault": "No se eligió ningún plan, así que se aplicó la prueba predeterminada. Termina el {date}. Haz clic para elegir un plan."
       }
     }
   },
@@ -5788,7 +5794,8 @@
     "trialStarted": "Tu prueba de {days} días del plan {plan} ha empezado.",
     "useCasesLabel": "¿Para qué lo usarás?",
     "useCasesPlaceholder": "Elige los usos",
-    "useCasesSelected": "{count} seleccionados"
+    "useCasesSelected": "{count} seleccionados",
+    "trialBannerDefault": "No se eligió ningún plan, así que empiezas la prueba gratuita predeterminada de {plan} de {days} días. Sin tarjeta."
   },
   "Emails": {
     "footer": "Recibes este correo de servicio porque tienes una cuenta de OgaDesk.",
@@ -5845,14 +5852,20 @@
       "heading": "Tu prueba de {plan} está por terminar",
       "body": "Hola {name}, tu prueba gratis de {plan} termina en {days, plural, one {# día} other {# días}}.",
       "advice": "Elige un plan antes de que termine para conservar las funciones y límites de {plan} y todo lo que has creado. Si no, pasarás al plan Gratis.",
-      "cta": "Elegir un plan"
+      "cta": "Elegir un plan",
+      "adviceMoved": "Elige un plan antes de que termine para conservar las funciones de {plan}. Si no, pasarás al plan {fallback}.",
+      "adviceBlocked": "Elige un plan antes de que termine. Si no, tendrás que elegir uno para seguir usando OgaDesk. No se borra nada."
     },
     "trialEnded": {
       "subject": "Tu prueba de {plan} ha terminado",
       "heading": "Tu prueba de {plan} ha terminado",
       "body": "Hola {name}, tu prueba gratis de {plan} terminó, así que ahora estás en el plan Gratis.",
       "advice": "No se elimina nada. Elige un plan para recuperar las funciones y límites de {plan}.",
-      "cta": "Elegir un plan"
+      "cta": "Elegir un plan",
+      "bodyMoved": "Hola {name}, tu prueba gratuita de {plan} ha terminado, así que ahora estás en el plan {fallback}.",
+      "adviceMoved": "No se borra nada. Elige un plan para recuperar las funciones y límites de {plan}.",
+      "bodyBlocked": "Hola {name}, tu prueba gratuita de {plan} ha terminado.",
+      "adviceBlocked": "Tu espacio está en pausa hasta que elijas un plan. No se borra nada y todo vuelve en cuanto te suscribas."
     },
     "templateStatus": {
       "cta": "Abrir plantillas",
@@ -5888,6 +5901,15 @@
         "body": "Hola {name}, tu plantilla \"{template}\" no llegó a WhatsApp.",
         "advice": "Abre tus plantillas y pulsa Reintentar."
       }
+    },
+    "trialStarted": {
+      "subject": "Tu prueba de {plan} de {days} días ha comenzado",
+      "heading": "Te damos la bienvenida a tu prueba de {plan}",
+      "body": "Hola {name}, tu prueba gratuita de {plan} de {days} días ha comenzado. Todo lo de {plan} es tuyo, sin tarjeta.",
+      "bodyDefault": "Hola {name}, no elegiste un plan, así que empezamos tu prueba gratuita predeterminada de {plan} de {days} días. Todo lo de {plan} es tuyo, sin tarjeta.",
+      "advice": "Te escribiremos cada día cuando se acerque el final. Elige un plan cuando quieras para conservar las funciones y límites de {plan}.",
+      "adviceBlocked": "Te escribiremos cada día cuando se acerque el final. Al terminar tendrás que elegir un plan para seguir usando OgaDesk. Nunca se borra nada.",
+      "cta": "Abrir tu panel"
     }
   },
   "Partner": {
@@ -6891,5 +6913,10 @@
       "Failed": "Fallido",
       "Abandoned": "Abandonado"
     }
+  },
+  "TrialPaywall": {
+    "title": "Tu prueba gratuita ha terminado",
+    "body": "Elige un plan para seguir usando OgaDesk. No se ha borrado nada y todo vuelve en cuanto te suscribas.",
+    "cta": "Elegir un plan"
   }
 }

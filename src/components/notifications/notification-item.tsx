@@ -13,6 +13,7 @@ import type { Notification } from '@/types';
 const TYPE_ICON: Record<Notification['type'], typeof Bell> = {
   conversation_assigned: UserPlus,
   form_submission: ClipboardList,
+  trial_started: Hourglass,
   trial_ending: Hourglass,
   trial_ended: Hourglass,
   plan_archived: Archive,

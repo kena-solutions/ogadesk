@@ -1079,7 +1079,8 @@
     "trialStarted": "Jaribio lako la siku {days} la mpango wa {plan} limeanza.",
     "useCasesLabel": "Utaitumia kwa nini?",
     "useCasesPlaceholder": "Chagua matumizi",
-    "useCasesSelected": "{count} yamechaguliwa"
+    "useCasesSelected": "{count} yamechaguliwa",
+    "trialBannerDefault": "Hakuna mpango uliochaguliwa, kwa hiyo unaanza jaribio la bure la {plan} la siku {days} (chaguo-msingi). Bila kadi."
   },
   "Partner": {
     "title": "Mpango wa washirika",
@@ -1501,6 +1502,12 @@
         "resolved": "Zilizotatuliwa na AI",
         "rate": "Kiwango cha utatuzi",
         "hours": "Saa zilizookolewa"
+      },
+      "trial": {
+        "chip": "Jaribio la {plan} · siku {days} zimebaki",
+        "chipDefault": "Jaribio la {plan} (chaguo-msingi) · siku {days} zimebaki",
+        "titleChosen": "Jaribio lako la bure linaisha {date}. Bofya kuchagua mpango.",
+        "titleDefault": "Hakuna mpango uliochaguliwa, kwa hiyo jaribio la chaguo-msingi limetumika. Linaisha {date}. Bofya kuchagua mpango."
       }
     }
   },
@@ -5512,14 +5519,20 @@
       "heading": "Jaribio lako la {plan} linakaribia kuisha",
       "body": "Habari {name}, jaribio lako la bure la {plan} linaisha baada ya siku {days}.",
       "advice": "Chagua mpango kabla halijaisha ili uweke vipengele na viwango vya {plan} na kila ulichounda. Vinginevyo utahamia mpango wa Bure.",
-      "cta": "Chagua mpango"
+      "cta": "Chagua mpango",
+      "adviceMoved": "Chagua mpango kabla halijaisha ili kuendelea na vipengele vya {plan}. Vinginevyo utahamia mpango wa {fallback}.",
+      "adviceBlocked": "Chagua mpango kabla halijaisha. Vinginevyo utahitaji kuchagua mmoja ili uendelee kutumia OgaDesk. Hakuna kinachofutwa."
     },
     "trialEnded": {
       "subject": "Jaribio la {plan} limeisha",
       "heading": "Jaribio la {plan} limeisha",
       "body": "Habari {name}, jaribio lako la bure la {plan} limeisha, kwa hiyo sasa uko kwenye mpango wa Bure.",
       "advice": "Hakuna kinachofutwa. Chagua mpango ili kurudisha vipengele na viwango vya {plan}.",
-      "cta": "Chagua mpango"
+      "cta": "Chagua mpango",
+      "bodyMoved": "Habari {name}, jaribio lako la bure la {plan} limeisha, kwa hiyo sasa uko kwenye mpango wa {fallback}.",
+      "adviceMoved": "Hakuna kinachofutwa. Chagua mpango ili kurudisha vipengele na viwango vya {plan}.",
+      "bodyBlocked": "Habari {name}, jaribio lako la bure la {plan} limeisha.",
+      "adviceBlocked": "Nafasi yako ya kazi imesimamishwa hadi uchague mpango. Hakuna kinachofutwa, na kila kitu kinarudi mara unapojiunga."
     },
     "templateStatus": {
       "cta": "Fungua violezo",
@@ -5555,6 +5568,15 @@
         "body": "Habari {name}, kiolezo chako \"{template}\" hakikufika WhatsApp.",
         "advice": "Fungua violezo vyako na ubonyeze Jaribu tena."
       }
+    },
+    "trialStarted": {
+      "subject": "Jaribio lako la {plan} la siku {days} limeanza",
+      "heading": "Karibu kwenye jaribio lako la {plan}",
+      "body": "Habari {name}, jaribio lako la bure la {plan} la siku {days} limeanza. Kila kitu cha {plan} ni chako, bila kadi.",
+      "bodyDefault": "Habari {name}, hukuchagua mpango, kwa hiyo tumeanza jaribio la bure la {plan} la siku {days} (chaguo-msingi). Kila kitu cha {plan} ni chako, bila kadi.",
+      "advice": "Tutakutumia barua pepe kila siku inapokaribia kuisha. Chagua mpango wakati wowote ili kuendelea na vipengele na viwango vya {plan}.",
+      "adviceBlocked": "Tutakutumia barua pepe kila siku inapokaribia kuisha. Likiisha, utahitaji kuchagua mpango ili uendelee kutumia OgaDesk. Hakuna kinachofutwa.",
+      "cta": "Fungua dashibodi yako"
     }
   },
   "MediaPicker": {
@@ -6891,5 +6913,10 @@
       "Failed": "Imeshindwa",
       "Abandoned": "Imeachwa"
     }
+  },
+  "TrialPaywall": {
+    "title": "Jaribio lako la bure limeisha",
+    "body": "Chagua mpango ili uendelee kutumia OgaDesk. Hakuna kilichofutwa, na kila kitu kinarudi mara unapojiunga.",
+    "cta": "Chagua mpango"
   }
 }

@@ -38,12 +38,12 @@ describe('runTrialNotices: ending soon', () => {
     const r = await runTrialNotices(f.db, [], 3, NOW)
     expect(r).toEqual({ reminded: 1, ended: 0 })
     expect(f.rpcCalls[0]).toEqual({ fn: 'trials_ending', args: { p_days: 3 } })
-    expect(queueTrialEmail).toHaveBeenCalledWith(f.db, 'a1', 'trial_ending', 'Pro', endsAt, 3)
+    expect(queueTrialEmail).toHaveBeenCalledWith(f.db, 'a1', 'trial_ending', 'Pro', `${endsAt}:2026-12-10`, 3, { action: 'fallback' })
     expect(f.inserted).toEqual([
       expect.objectContaining({ account_id: 'a1', user_id: 'owner1', type: 'trial_ending', title: 'Your Pro trial ends in 3 days' }),
       expect.objectContaining({ user_id: 'admin1', type: 'trial_ending' }),
     ])
-    expect(crmTrack).toHaveBeenCalledWith('trial_ending', expect.objectContaining({ accountId: 'a1', properties: { plan: 'pro', days_left: 3 }, onceKey: `trial_ending:a1:${endsAt}` }))
+    expect(crmTrack).toHaveBeenCalledWith('trial_ending', expect.objectContaining({ accountId: 'a1', properties: { plan: 'pro', days_left: 3 }, onceKey: `trial_ending:a1:${endsAt}:2026-12-10` }))
     expect(f.rpcCalls.at(-1)).toEqual({ fn: 'trial_reminded', args: { p_account: 'a1' } })
   })
 
@@ -68,9 +68,20 @@ describe('runTrialNotices: ended', () => {
     const f = fakeDb()
     const r = await runTrialNotices(f.db, [{ accountId: 'a2', planId: 'starter' }], 3, NOW)
     expect(r).toEqual({ reminded: 0, ended: 1 })
-    expect(queueTrialEmail).toHaveBeenCalledWith(f.db, 'a2', 'trial_ended', 'Starter', '2026-12-10')
+    expect(queueTrialEmail).toHaveBeenCalledWith(f.db, 'a2', 'trial_ended', 'Starter', '2026-12-10', undefined, { action: 'fallback', fallbackPlan: undefined })
     expect(f.inserted[0]).toMatchObject({ account_id: 'a2', type: 'trial_ended', title: 'Your Starter trial has ended' })
-    expect(crmTrack).toHaveBeenCalledWith('trial_ended', expect.objectContaining({ accountId: 'a2', properties: { plan: 'starter' } }))
+    expect(crmTrack).toHaveBeenCalledWith('trial_ended', expect.objectContaining({ accountId: 'a2', properties: { plan: 'starter', action: 'fallback' } }))
+  })
+
+  it('says what happened for each end action: moved to a plan, or blocked until they pay', async () => {
+    const moved = fakeDb()
+    await runTrialNotices(moved.db, [{ accountId: 'a3', planId: 'pro', action: 'fallback', movedTo: 'starter' }], 3, NOW)
+    expect(queueTrialEmail).toHaveBeenLastCalledWith(moved.db, 'a3', 'trial_ended', 'Pro', '2026-12-10', undefined, { action: 'fallback', fallbackPlan: 'Starter' })
+    expect(moved.inserted[0]!.body).toContain('Starter plan')
+    const blocked = fakeDb()
+    await runTrialNotices(blocked.db, [{ accountId: 'a4', planId: 'pro', action: 'block', movedTo: 'free' }], 3, NOW, 'block')
+    expect(queueTrialEmail).toHaveBeenLastCalledWith(blocked.db, 'a4', 'trial_ended', 'Pro', '2026-12-10', undefined, { action: 'block', fallbackPlan: undefined })
+    expect(blocked.inserted[0]!.body).toContain('Choose a plan')
   })
   it('does nothing when there is nothing to do', async () => {
     const f = fakeDb()

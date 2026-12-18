@@ -12,7 +12,7 @@ import { supabaseAdmin } from '@/lib/flows/admin-client';
 
 export async function GET() {
   try {
-    const { supabase: db, accountId, role, userId } = await getCurrentAccount();
+    const { supabase: db, accountId, role, userId } = await getCurrentAccount({ allowPaywalled: true });
     const isAdmin = hasMinRole(role, 'admin');
 
     const [sub, ents, plansRes, history] = await Promise.all([

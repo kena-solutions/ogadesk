@@ -46,14 +46,14 @@ export function OnboardingDialog() {
   const [referred, setReferred] = useState(false)
   // First card: the workspace's default name (editable, optional) and the free trial they will start, if any.
   const [workspaceName, setWorkspaceName] = useState('')
-  const [trialOffer, setTrialOffer] = useState<{ planName: string; days: number } | null>(null)
+  const [trialOffer, setTrialOffer] = useState<{ planName: string; days: number; source?: 'chosen' | 'default' } | null>(null)
 
   useEffect(() => {
     if (!accountId || accountStatus !== 'ready' || !isOwner) return
     let cancelled = false
     void fetch('/api/onboarding')
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { needsOnboarding?: boolean; referred?: boolean; workspaceName?: string; trialOffer?: { planName: string; days: number } | null } | null) => {
+      .then((d: { needsOnboarding?: boolean; referred?: boolean; workspaceName?: string; trialOffer?: { planName: string; days: number; source?: 'chosen' | 'default' } | null } | null) => {
         if (cancelled) return
         if (d?.referred) setReferred(true)
         if (d?.workspaceName) setWorkspaceName(d.workspaceName)
@@ -112,7 +112,7 @@ export function OnboardingDialog() {
             </DialogHeader>
             {trialOffer && (
               <p className="rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm">
-                {t('trialBanner', { days: trialOffer.days, plan: trialOffer.planName })}
+                {t(trialOffer.source === 'default' ? 'trialBannerDefault' : 'trialBanner', { days: trialOffer.days, plan: trialOffer.planName })}
               </p>
             )}
             <div className="space-y-1.5">
