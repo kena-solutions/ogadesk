@@ -3,7 +3,8 @@ import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { sendTemplateMessage } from '@/lib/whatsapp/meta-api'
 import { resolveWhatsAppConfig, resolveWhatsAppCredentialsAsync, AmbiguousConnectionError, NoConnectionError } from '@/lib/whatsapp/resolve-config'
 import type { SendTimeParams } from '@/lib/whatsapp/template-send-builder'
-import { resolveTemplateRow } from '@/lib/whatsapp/template-body'
+import { resolveTemplateRow, templateBodyParams } from '@/lib/whatsapp/template-body'
+import { recordBroadcastMessage } from '@/lib/whatsapp/broadcast-message'
 import {
   sanitizePhoneForMeta,
   isValidE164,
@@ -50,6 +51,8 @@ interface BroadcastResult {
  */
 interface NewRecipient {
   phone: string
+  /** Set by the dashboard so the message is saved in this contact's chat. */
+  contact_id?: string
   /** Body variable values, one per {{N}}. Legacy field. */
   params?: string[]
   /**
@@ -67,9 +70,8 @@ export async function POST(request: Request) {
     // explicit that running broadcasts is a write operation and that
     // viewers are read-only.
     //
-    // This endpoint writes NOTHING to the database: it reads the config
-    // and template, then calls Meta directly. So unlike the rest of the
-    // app there was no RLS policy backstopping a missing role check -
+    // This endpoint calls Meta before it writes anything, so unlike the
+    // rest of the app no RLS policy backstops a missing role check -
     // resolving `account_id` straight off the profile (which only needs
     // 'viewer') was the ONLY gate, and it let a viewer blast a template
     // to arbitrary phone numbers from the account's WhatsApp number.
@@ -188,6 +190,19 @@ export async function POST(request: Request) {
       for (const row of blockedRows ?? []) blockedPhones.add(row.phone_normalized as string)
     }
 
+    // Only the account's own contacts, and only with the number being messaged,
+    // so a caller cannot write into an unrelated chat.
+    const contactPhones = new Map<string, string>()
+    const contactIds = [...new Set(recipients.map((r) => r.contact_id).filter((id): id is string => typeof id === 'string'))]
+    for (let i = 0; i < contactIds.length; i += 200) {
+      const { data: rows } = await supabase
+        .from('contacts')
+        .select('id, phone')
+        .eq('account_id', accountId)
+        .in('id', contactIds.slice(i, i + 200))
+      for (const row of rows ?? []) contactPhones.set(row.id as string, digitsOf(row.phone as string))
+    }
+
     for (const recipient of recipients) {
       if (blockedPhones.has(digitsOf(recipient.phone))) {
         results.push({
@@ -250,6 +265,20 @@ export async function POST(request: Request) {
           whatsapp_message_id: sentMessageId,
         })
         sentCount++
+        const contactId = recipient.contact_id
+        if (contactId && contactPhones.get(contactId) === digitsOf(recipient.phone)) {
+          await recordBroadcastMessage(supabase, {
+            accountId,
+            contactId,
+            userId,
+            configId: config.id,
+            templateName: template_name,
+            templateRow,
+            params: templateBodyParams(recipient.params, recipient.messageParams),
+            messageParams: recipient.messageParams,
+            waMessageId: sentMessageId,
+          })
+        }
       } else {
         console.error(
           `Failed to send broadcast to ${recipient.phone}:`,

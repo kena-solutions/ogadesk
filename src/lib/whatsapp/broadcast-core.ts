@@ -26,6 +26,7 @@ import {
   isRecipientNotAllowedError,
 } from '@/lib/whatsapp/phone-utils';
 import { resolveTemplateRow } from '@/lib/whatsapp/template-body';
+import { recordBroadcastMessage } from '@/lib/whatsapp/broadcast-message';
 import type { MessageTemplate } from '@/types';
 import { findOrCreateContact } from '@/lib/api/v1/contacts';
 import { assertAccountNotSuspended } from '@/lib/auth/suspension';
@@ -320,7 +321,7 @@ export async function deliverBroadcast(
   plan: BroadcastPlan
 ): Promise<void> {
   // A suspended business sends nothing, including broadcasts that were already scheduled.
-  const { data: owner } = await db.from('broadcasts').select('account_id').eq('id', plan.broadcastId).maybeSingle();
+  const { data: owner } = await db.from('broadcasts').select('account_id, user_id, whatsapp_config_id').eq('id', plan.broadcastId).maybeSingle();
   if (owner?.account_id) await assertAccountNotSuspended(db, owner.account_id as string);
   // Re-check right before sending: a contact may have been blocked since
   // the broadcast was created (or this is a resume of an older one).
@@ -328,6 +329,14 @@ export async function deliverBroadcast(
     db,
     plan.planned.map((r) => r.recipientRowId)
   );
+
+  // Who each recipient row is, to save what they were sent in their chat.
+  const contactByRow = new Map<string, string>();
+  const rowIds = plan.planned.map((r) => r.recipientRowId);
+  for (let i = 0; i < rowIds.length; i += 200) {
+    const { data } = await db.from('broadcast_recipients').select('id, contact_id').in('id', rowIds.slice(i, i + 200));
+    for (const row of data ?? []) contactByRow.set(row.id as string, row.contact_id as string);
+  }
 
   for (const recipient of plan.planned) {
     if (blockedRows.has(recipient.recipientRowId)) {
@@ -373,6 +382,19 @@ export async function deliverBroadcast(
           error_message: null,
         })
         .eq('id', recipient.recipientRowId);
+      const contactId = contactByRow.get(recipient.recipientRowId);
+      if (owner && contactId) {
+        await recordBroadcastMessage(db, {
+          accountId: owner.account_id as string,
+          contactId,
+          userId: owner.user_id as string,
+          configId: (owner.whatsapp_config_id as string | null) ?? null,
+          templateName: plan.templateName,
+          templateRow: plan.templateRow,
+          params: recipient.params,
+          waMessageId: sentMessageId,
+        });
+      }
     } else {
       await db
         .from('broadcast_recipients')
