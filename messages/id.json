@@ -5541,6 +5541,13 @@
       "bodyBlocked": "Halo {name}, uji coba gratis {plan} Anda telah berakhir.",
       "adviceBlocked": "Ruang kerja Anda dijeda sampai Anda memilih paket. Tidak ada yang dihapus, dan semuanya kembali begitu Anda berlangganan."
     },
+    "whatsappConnected": {
+      "cta": "Buka dasbor",
+      "subject": "WhatsApp Business berhasil terhubung",
+      "heading": "WhatsApp Business berhasil terhubung",
+      "body": "Halo {name}, {number} sekarang terhubung ke ruang kerja Anda.",
+      "advice": "Kirim pesan uji coba untuk memastikan semuanya berfungsi."
+    },
     "templateStatus": {
       "cta": "Buka templat",
       "number": "Nomor: {number}",

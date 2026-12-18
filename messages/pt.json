@@ -5959,6 +5959,13 @@
       "bodyBlocked": "Olá {name}, o seu teste gratuito de {plan} terminou.",
       "adviceBlocked": "O seu espaço está em pausa até escolher um plano. Nada é apagado e tudo volta assim que subscrever."
     },
+    "whatsappConnected": {
+      "cta": "Abrir o painel",
+      "subject": "WhatsApp Business conectado com sucesso",
+      "heading": "WhatsApp Business conectado com sucesso",
+      "body": "Olá {name}, {number} agora está conectado ao seu espaço de trabalho.",
+      "advice": "Envie uma mensagem de teste para verificar se está tudo funcionando."
+    },
     "templateStatus": {
       "cta": "Abrir modelos",
       "number": "Número: {number}",

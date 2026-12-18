@@ -60,12 +60,6 @@ export async function ensureOtpTemplate(
   return { created: true, status: body.template?.status ?? null }
 }
 
-/** True when the workspace said it will use the Developer API. */
-export async function wantsDeveloperSetup(db: SupabaseClient, accountId: string): Promise<boolean> {
-  const { data } = await db.from('accounts').select('use_cases').eq('id', accountId).maybeSingle()
-  return Array.isArray(data?.use_cases) && (data.use_cases as string[]).includes('developer')
-}
-
 /**
  * Which connected number the default authentication template is created for. A chosen number must belong to the
  * workspace and be connected ('invalid' otherwise). With no choice, prefer a number whose template did not fail, so a

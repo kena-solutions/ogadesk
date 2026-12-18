@@ -5541,6 +5541,13 @@
       "bodyBlocked": "مرحبًا {name}، انتهت تجربتك المجانية لباقة {plan}.",
       "adviceBlocked": "مساحة عملك متوقفة مؤقتًا حتى تختار باقة. لا يُحذف أي شيء وتعود كل الأمور فور اشتراكك."
     },
+    "whatsappConnected": {
+      "cta": "فتح لوحة التحكم",
+      "subject": "تم ربط WhatsApp Business بنجاح",
+      "heading": "تم ربط WhatsApp Business بنجاح",
+      "body": "مرحبًا {name}، تم ربط {number} بمساحة عملك.",
+      "advice": "أرسل رسالة تجريبية للتأكد من أن كل شيء يعمل."
+    },
     "templateStatus": {
       "cta": "فتح القوالب",
       "number": "الرقم: {number}",

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { metaValue } from '@/lib/platform-config';
 import { PlanLimitError, assertCanAddWhatsAppConnection } from '@/lib/billing/entitlements';
-import { onWhatsAppConnected } from '@/lib/onboarding/hooks';
+import { onWhatsAppConnected, onWhatsAppReconnected } from '@/lib/onboarding/hooks';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
 import {
   ForbiddenError,
@@ -254,10 +254,14 @@ export async function POST(request: Request) {
     }
 
     step = 'post-connect hooks';
-    if (!existing) await onWhatsAppConnected(accountId, inserted.id, {
-      mode: 'shared',
-      signup_type: isCoexistence ? 'existing_number' : 'new_number',
-    });
+    if (existing) {
+      onWhatsAppReconnected(accountId, inserted.id);
+    } else {
+      await onWhatsAppConnected(accountId, inserted.id, {
+        mode: 'shared',
+        signup_type: isCoexistence ? 'existing_number' : 'new_number',
+      });
+    }
 
     return NextResponse.json({
       success: true,

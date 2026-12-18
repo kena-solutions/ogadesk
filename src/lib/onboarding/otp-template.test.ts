@@ -7,7 +7,7 @@ vi.mock('@/lib/api/v1/contacts', () => ({ resolveAuditUserId: async () => 'owner
 const crmTrack = vi.fn()
 vi.mock('@/lib/crm', () => ({ crmTrack: (...a: unknown[]) => crmTrack(...a) }))
 
-const { ensureOtpTemplate, wantsDeveloperSetup } = await import('./otp-template')
+const { ensureOtpTemplate } = await import('./otp-template')
 
 beforeEach(() => {
   submit.mockReset().mockResolvedValue(Response.json({ success: true, template: { status: 'PENDING' } }))
@@ -46,15 +46,5 @@ describe('ensureOtpTemplate', () => {
     const db = new FakeDb({}, { message_templates: [] })
     expect(await ensureOtpTemplate(db.asClient(), 'a1', 'cfg1')).toEqual({ created: false, error: 'Meta rejected it' })
     expect(crmTrack).not.toHaveBeenCalled()
-  })
-})
-
-describe('wantsDeveloperSetup', () => {
-  it('is true only when the workspace picked the Developer API', async () => {
-    const db = new FakeDb({}, { accounts: [{ id: 'a1', use_cases: ['support', 'developer'] }, { id: 'a2', use_cases: ['sales'] }, { id: 'a3', use_cases: [] }] })
-    expect(await wantsDeveloperSetup(db.asClient(), 'a1')).toBe(true)
-    expect(await wantsDeveloperSetup(db.asClient(), 'a2')).toBe(false)
-    expect(await wantsDeveloperSetup(db.asClient(), 'a3')).toBe(false)
-    expect(await wantsDeveloperSetup(db.asClient(), 'missing')).toBe(false)
   })
 })

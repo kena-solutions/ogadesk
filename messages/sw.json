@@ -5541,6 +5541,13 @@
       "bodyBlocked": "Habari {name}, jaribio lako la bure la {plan} limeisha.",
       "adviceBlocked": "Nafasi yako ya kazi imesimamishwa hadi uchague mpango. Hakuna kinachofutwa, na kila kitu kinarudi mara unapojiunga."
     },
+    "whatsappConnected": {
+      "cta": "Fungua dashibodi",
+      "subject": "WhatsApp Business imeunganishwa",
+      "heading": "WhatsApp Business imeunganishwa",
+      "body": "Habari {name}, {number} sasa imeunganishwa kwenye eneo lako la kazi.",
+      "advice": "Tuma ujumbe wa majaribio ili kuhakikisha kila kitu kinafanya kazi."
+    },
     "templateStatus": {
       "cta": "Fungua violezo",
       "number": "Namba: {number}",

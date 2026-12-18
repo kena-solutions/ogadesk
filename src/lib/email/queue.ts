@@ -134,6 +134,40 @@ export async function queueTemplateStatusEmails(
   return queued
 }
 
+/**
+ * "Your WhatsApp Business number is connected" to each owner and admin of the workspace, in their own language.
+ * Sent after every successful connection, reconnects included: `connected_at` changes each time, so it keys the send.
+ */
+export async function queueWhatsAppConnectedEmails(db: SupabaseClient, accountId: string, configId: string): Promise<number> {
+  const from = await sender()
+  if (!(await isEmailEnabled()) || !from) return 0
+  const { data: config } = await db
+    .from('whatsapp_config')
+    .select('display_phone_number, verified_name, label, phone_number_id, connected_at')
+    .eq('id', configId)
+    .eq('account_id', accountId)
+    .maybeSingle()
+  if (!config) return 0
+  const title = config.verified_name || config.label
+  const phone = config.display_phone_number || config.phone_number_id
+  const number = title ? `${title} (${phone})` : String(phone)
+  const { data } = await db.from('account_members').select('user_id').eq('account_id', accountId).in('account_role', ['owner', 'admin'])
+  let queued = 0
+  for (const m of (data ?? []) as { user_id: string }[]) {
+    const who = await person(db, m.user_id)
+    if (!who) continue
+    const rendered = await renderEmail('whatsapp_connected', who.locale, { name: who.name, number })
+    const ok = await queue(
+      db,
+      { to: { email: who.email, name: who.name || undefined }, from, subject: rendered.subject, html: rendered.html, text: rendered.text, tags: ['whatsapp_connected'] },
+      `once:email_whatsapp_connected:${configId}:${config.connected_at}:${m.user_id}`,
+      { userId: m.user_id, accountId },
+    )
+    if (ok) queued += 1
+  }
+  return queued
+}
+
 /** "A promise your customer made is due" to the person who owns the chat. Once per promise. */
 export async function queuePromiseDueEmail(
   db: SupabaseClient,

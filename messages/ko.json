@@ -5959,6 +5959,13 @@
       "bodyBlocked": "{name}님, 무료 {plan} 체험이 끝났습니다.",
       "adviceBlocked": "플랜을 선택할 때까지 워크스페이스가 일시 중지됩니다. 데이터는 삭제되지 않으며 구독하는 즉시 모두 복구됩니다."
     },
+    "whatsappConnected": {
+      "cta": "대시보드 열기",
+      "subject": "WhatsApp Business가 연결되었습니다",
+      "heading": "WhatsApp Business가 연결되었습니다",
+      "body": "{name}님, {number} 번호가 워크스페이스에 연결되었습니다.",
+      "advice": "테스트 메시지를 보내 모든 것이 잘 작동하는지 확인하세요."
+    },
     "templateStatus": {
       "cta": "템플릿 열기",
       "number": "번호: {number}",

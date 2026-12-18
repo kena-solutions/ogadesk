@@ -5,7 +5,7 @@
 import { after } from 'next/server'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { crmSyncAccount, crmTrack } from '@/lib/crm'
-import { ensureOtpTemplate, wantsDeveloperSetup } from './otp-template'
+import { queueWhatsAppConnectedEmails } from '@/lib/email/queue'
 
 function later(label: string, fn: () => Promise<unknown>) {
   const run = () =>
@@ -25,11 +25,16 @@ export async function onWhatsAppConnected(
   properties: Record<string, string | number | boolean> = {},
 ) {
   await crmTrack('whatsapp_connected', { accountId, properties })
-  later('auto OTP template', async () => {
-    const db = supabaseAdmin()
-    // Developers get their authentication template without having to ask for it.
-    if (await wantsDeveloperSetup(db, accountId)) await ensureOtpTemplate(db, accountId, configId)
-  })
+  emailConnected(accountId, configId)
+}
+
+/** A number the workspace already had was connected again: same email, but it is not a new connection. */
+export function onWhatsAppReconnected(accountId: string, configId: string) {
+  emailConnected(accountId, configId)
+}
+
+function emailConnected(accountId: string, configId: string) {
+  later('connected email', () => queueWhatsAppConnectedEmails(supabaseAdmin(), accountId, configId))
 }
 
 export async function onWhatsAppDisconnected(accountId: string) {

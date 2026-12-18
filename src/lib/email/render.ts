@@ -23,7 +23,7 @@ const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }
   sw: () => import('../../../messages/sw.json'),
 }
 
-export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'lead_digest'
+export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'lead_digest' | 'whatsapp_connected'
 
 export interface RenderedEmail {
   subject: string
@@ -82,6 +82,12 @@ export interface TemplateStatusVars {
   reason?: string | null
 }
 
+export interface WhatsAppConnectedVars {
+  name: string
+  /** The connected number, as WhatsApp shows it; with its business name when known. */
+  number: string
+}
+
 export interface FormCodeVars {
   code: string
   formName: string
@@ -107,6 +113,11 @@ export interface LeadDigestVars {
   path: string
 }
 
+export async function renderEmail(
+  kind: 'whatsapp_connected',
+  locale: string | null | undefined,
+  vars: WhatsAppConnectedVars,
+): Promise<RenderedEmail>
 export async function renderEmail(
   kind: 'lead_digest',
   locale: string | null | undefined,
@@ -145,7 +156,7 @@ export async function renderEmail(
 export async function renderEmail(
   kind: EmailKind,
   locale: string | null | undefined,
-  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | LeadDigestVars,
+  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | LeadDigestVars | WhatsAppConnectedVars,
 ): Promise<RenderedEmail> {
   const t = await translator(locale)
 
@@ -178,6 +189,14 @@ export async function renderEmail(
 
   const footer = t('footer')
   const name = (vars as WelcomeVars | QuotaVars | TrialVars | TemplateStatusVars | PromiseDueVars).name || t('fallbackName')
+
+  if (kind === 'whatsapp_connected') {
+    const values = { name, number: (vars as WhatsAppConnectedVars).number }
+    const paragraphs = [t('whatsappConnected.body', values), t('whatsappConnected.advice')]
+    const cta = { label: t('whatsappConnected.cta'), url: `${SITE_URL}/dashboard` }
+    const heading = t('whatsappConnected.heading')
+    return { subject: t('whatsappConnected.subject'), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
+  }
 
   if (kind === 'promise_due') {
     const v = vars as PromiseDueVars

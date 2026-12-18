@@ -5959,6 +5959,13 @@
       "bodyBlocked": "Hi {name}, your free {plan} trial is over.",
       "adviceBlocked": "Your workspace is paused until you choose a plan. Nothing is deleted, and everything is back the moment you subscribe."
     },
+    "whatsappConnected": {
+      "cta": "Open dashboard",
+      "subject": "WhatsApp Business connected successfully",
+      "heading": "WhatsApp Business connected successfully",
+      "body": "Hi {name}, {number} is now connected to your workspace.",
+      "advice": "Send a test message to check that everything works."
+    },
     "templateStatus": {
       "cta": "Open templates",
       "number": "Number: {number}",
