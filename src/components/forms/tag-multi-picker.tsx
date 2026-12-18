@@ -6,10 +6,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plus, X } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { TagPickerList, useCreateTag } from '@/components/tags/tag-picker';
+import { DeleteTagDialog } from '@/components/contacts/delete-tag-dialog';
+import { clearTagUsageCache, fetchTagUsage } from '@/lib/contacts/tag-usage';
 import { useCan } from '@/hooks/use-can';
 import { createClient } from '@/lib/supabase/client';
 import type { Tag } from '@/types';
@@ -24,8 +27,11 @@ export function TagMultiPicker({
   disabled?: boolean;
 }) {
   const t = useTranslations('Forms.settings');
+  const tManage = useTranslations('Contacts.page');
   const canCreate = useCan('edit-settings');
   const [tags, setTags] = useState<Tag[] | null>(null);
+  const [toDelete, setToDelete] = useState<Tag | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const { create, creating } = useCreateTag(tags ?? [], (tag) => setTags((cur) => [...(cur ?? []), tag].sort((a, b) => a.name.localeCompare(b.name))));
 
   useEffect(() => {
@@ -41,6 +47,19 @@ export function TagMultiPicker({
       cancelled = true;
     };
   }, []);
+
+  async function confirmDelete() {
+    if (!toDelete) return;
+    setDeleting(true);
+    const { error } = await createClient().from('tags').delete().eq('id', toDelete.id);
+    setDeleting(false);
+    if (error) return void toast.error(tManage('tagManage.deleteFailed'));
+    clearTagUsageCache();
+    toast.success(tManage('tagManage.deleted', { name: toDelete.name }));
+    setTags((cur) => (cur ?? []).filter((tg) => tg.id !== toDelete.id));
+    onChange(value.filter((id) => id !== toDelete.id));
+    setToDelete(null);
+  }
 
   if (tags === null) return null;
   const byId = new Map(tags.map((tg) => [tg.id, tg]));
@@ -82,6 +101,8 @@ export function TagMultiPicker({
             canCreate={canCreate && !disabled}
             creating={creating}
             onToggle={(tag) => toggle(tag.id)}
+            onDelete={canCreate && !disabled ? setToDelete : undefined}
+            onWarmDelete={(tag) => void fetchTagUsage(tag.id).catch(() => undefined)}
             onCreate={async (name) => {
               const tag = await create(name);
               if (tag) onChange([...value, tag.id]);
@@ -89,6 +110,7 @@ export function TagMultiPicker({
           />
         </PopoverContent>
       </Popover>
+      {toDelete && <DeleteTagDialog tag={toDelete} busy={deleting} onCancel={() => setToDelete(null)} onConfirm={() => void confirmDelete()} />}
     </div>
   );
 }

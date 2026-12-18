@@ -6,12 +6,12 @@ import { formErrorResponse } from '@/lib/forms/route-helpers'
 import { FormError } from '@/lib/forms/server'
 import { applySubmissionAction, loadSubmission } from '@/lib/forms/submission-actions'
 
-/** spam | retry | release. Agents and above. */
+/** spam | retry | release | accept. Agents and above. */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string; sid: string }> }) {
   try {
     const ctx = await requireRole('agent')
     const { id, sid } = await params
-    const body = (await request.json().catch(() => null)) as { action?: string; blockNumber?: boolean } | null
+    const body = (await request.json().catch(() => null)) as { action?: string; blockNumber?: boolean; tagIds?: string[] } | null
     const { form, sub } = await loadSubmission(ctx.supabase, ctx.accountId, id, sid)
     const run = await applySubmissionAction({
       db: ctx.supabase,
@@ -22,6 +22,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       sub,
       action: body?.action,
       blockNumber: body?.blockNumber,
+      tagIds: Array.isArray(body?.tagIds) ? body.tagIds.filter((x): x is string => typeof x === 'string') : undefined,
     })
     if (run) after(run)
     return NextResponse.json({ ok: true })

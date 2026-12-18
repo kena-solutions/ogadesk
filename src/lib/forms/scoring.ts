@@ -43,3 +43,27 @@ export function scoreAnswers(
   if (!q.enabled) return { score, disqualified: false, qualified: true }
   return { score, disqualified, qualified: !disqualified && score >= q.threshold }
 }
+
+export interface WhyNotQualified {
+  score: number
+  needed: number
+  /** Answers marked as disqualifying: [field label, the answer]. */
+  disqualifying: [string, string][]
+}
+
+/** The reasons a stored lead did not qualify: points short of the threshold and any disqualifying answers. Pure. */
+export function whyNotQualified(
+  fields: FormField[],
+  answers: Record<string, { label?: string; value: unknown }>,
+  score: number,
+  threshold: number,
+): WhyNotQualified {
+  const disqualifying: [string, string][] = []
+  for (const f of fields) {
+    if (!f.disqualify || f.disqualify.length === 0) continue
+    for (const p of chosen(answers[f.id]?.value)) {
+      if (f.disqualify.some((d) => d.toLowerCase() === p.toLowerCase())) disqualifying.push([answers[f.id]?.label || f.label || f.id, p])
+    }
+  }
+  return { score, needed: threshold, disqualifying }
+}

@@ -13,6 +13,8 @@ import { useCan } from '@/hooks/use-can';
 import { createClient } from '@/lib/supabase/client';
 import type { FormField } from '@/lib/forms/types';
 import { DEFAULT_LINK_ID, matchLink, type ShareLink } from '@/lib/forms/share-links';
+import { whyNotQualified } from '@/lib/forms/scoring';
+import { TagMultiPicker } from './tag-multi-picker';
 
 interface Stats {
   visited: number;
@@ -54,7 +56,7 @@ function csvCell(v: unknown): string {
 }
 
 /** One screen: four numbers, one grouping dropdown, the submissions table. */
-export function Results({ formId, fields, links = [] }: { formId: string; fields: FormField[]; links?: ShareLink[] }) {
+export function Results({ formId, fields, links = [], qualification }: { formId: string; fields: FormField[]; links?: ShareLink[]; qualification?: { enabled: boolean; threshold: number } }) {
   const t = useTranslations('Forms.results');
   const canManage = useCan('manage-forms');
   const canDelete = useCan('delete-forms');
@@ -65,6 +67,7 @@ export function Results({ formId, fields, links = [] }: { formId: string; fields
   const [rows, setRows] = useState<Submission[] | null>(null);
   const [selected, setSelected] = useState<Submission | null>(null);
   const [busy, setBusy] = useState(false);
+  const [addTags, setAddTags] = useState<string[]>([]);
 
   const kindOf = useMemo(() => new Map(fields.map((f) => [f.id, f.kind])), [fields]);
 
@@ -101,13 +104,13 @@ export function Results({ formId, fields, links = [] }: { formId: string; fields
     return '';
   };
 
-  async function act(action: 'retry' | 'release' | 'spam', blockNumber = false) {
+  async function act(action: 'retry' | 'release' | 'spam' | 'accept', blockNumber = false) {
     if (!selected) return;
     setBusy(true);
     const res = await fetch(`/api/forms/${formId}/submissions/${selected.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action, blockNumber }),
+      body: JSON.stringify({ action, blockNumber, tagIds: action === 'accept' ? addTags : undefined }),
     });
     setBusy(false);
     if (!res.ok) return toast.error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? t('actionFailed'));
@@ -140,12 +143,12 @@ export function Results({ formId, fields, links = [] }: { formId: string; fields
   function exportCsv() {
     if (!rows) return;
     const labels = [...new Set(rows.flatMap((r) => Object.values(r.answers ?? {}).map((a) => a.label)))];
-    const header = ['date', 'name', 'phone', 'email', 'outcome', 'qualified', 'score', 'source', 'campaign', 'country', ...labels];
+    const header = ['date', 'name', 'phone', 'email', 'outcome', 'qualified', 'score', 'link', 'source', 'medium', 'campaign', 'country', ...labels];
     const lines = [header.map(csvCell).join(',')];
     for (const r of rows) {
       const byLabel = Object.fromEntries(Object.values(r.answers ?? {}).map((a) => [a.label, a.value]));
       lines.push(
-        [r.created_at, pick(r, 'name'), pick(r, 'phone'), pick(r, 'email'), r.outcome, r.qualified ?? '', r.score, r.utm?.source ?? '', r.utm?.campaign ?? '', r.country ?? '', ...labels.map((l) => byLabel[l])]
+        [r.created_at, pick(r, 'name'), pick(r, 'phone'), pick(r, 'email'), r.outcome, r.qualified ?? '', r.score, linkLabel(r), r.utm?.source ?? '', r.utm?.medium ?? '', r.utm?.campaign ?? '', r.country ?? '', ...labels.map((l) => byLabel[l])]
           .map(csvCell)
           .join(','),
       );
@@ -281,13 +284,15 @@ export function Results({ formId, fields, links = [] }: { formId: string; fields
               <th className="px-3 py-2">{t('colName')}</th>
               <th className="px-3 py-2">{t('colPhone')}</th>
               <th className="px-3 py-2">{t('colSource')}</th>
+              <th className="px-3 py-2">{t('colMedium')}</th>
+              <th className="px-3 py-2">{t('colCampaign')}</th>
               <th className="px-3 py-2">{t('colStatus')}</th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
+                <td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">
                   {t('empty')}
                 </td>
               </tr>
@@ -297,7 +302,9 @@ export function Results({ formId, fields, links = [] }: { formId: string; fields
                   <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</td>
                   <td className="px-3 py-2">{pick(r, 'name') || '-'}</td>
                   <td className="px-3 py-2 font-mono text-xs">{pick(r, 'phone')}</td>
-                  <td className="px-3 py-2 text-muted-foreground">{r.utm?.source || r.utm?.medium || r.utm?.campaign ? linkLabel(r) : '-'}</td>
+                  <td className="px-3 py-2 text-muted-foreground">{r.utm?.source || '-'}</td>
+                  <td className="px-3 py-2 text-muted-foreground">{r.utm?.medium || '-'}</td>
+                  <td className="px-3 py-2 text-muted-foreground">{r.utm?.campaign || '-'}</td>
                   <td className="px-3 py-2">
                     <Badge variant={r.outcome === 'accepted' ? 'default' : 'outline'}>{t(`outcome.${r.outcome}`)}</Badge>
                     {r.qualified === false ? <span className="ml-1 text-xs text-muted-foreground">{t('notQualified')}</span> : null}
@@ -344,6 +351,19 @@ export function Results({ formId, fields, links = [] }: { formId: string; fields
                   {selected.country ? ` · ${selected.country}` : ''}
                   {selected.is_repeat ? ` · ${t('repeat')}` : ''}
                 </div>
+                {selected.outcome === 'blocked' && selected.reject_reason === 'not_qualified' ? (
+                  <NotQualifiedCard
+                    why={whyNotQualified(fields, selected.answers ?? {}, selected.score, qualification?.threshold ?? 0)}
+                    tags={addTags}
+                    onTags={setAddTags}
+                    canManage={canManage}
+                    busy={busy}
+                    onAdd={() => void act('accept')}
+                  />
+                ) : null}
+                {(selected.processing?.steps?.welcome?.skipped ?? '') !== '' && selected.processing?.steps?.welcome?.skipped !== 'off' ? (
+                  <p className="text-xs text-muted-foreground">{t('welcomeSkipped', { reason: selected.processing?.steps?.welcome?.skipped ?? '' })}</p>
+                ) : null}
                 {failed.length > 0 && (
                   <div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3 text-sm">
                     <div className="font-medium text-amber-700">{t('failedSteps')}</div>
@@ -351,6 +371,11 @@ export function Results({ formId, fields, links = [] }: { formId: string; fields
                       {failed.map(([name, s]) => (
                         <li key={name}>
                           {name}: {s.error}
+                          {s.error?.includes('Reconnect WhatsApp') ? (
+                            <Link href="/settings?tab=whatsapp" className="ml-1 text-primary underline">
+                              {t('openIntegrations')}
+                            </Link>
+                          ) : null}
                         </li>
                       ))}
                     </ul>
@@ -417,5 +442,42 @@ function DailyBars({ daily }: { daily: Stats['daily'] }) {
         );
       })}
     </svg>
+  );
+}
+
+/** A lead the form turned away: why, and a button to add it to the contacts anyway (with tags picked on the spot). */
+function NotQualifiedCard({
+  why,
+  tags,
+  onTags,
+  canManage,
+  busy,
+  onAdd,
+}: {
+  why: ReturnType<typeof whyNotQualified>;
+  tags: string[];
+  onTags: (ids: string[]) => void;
+  canManage: boolean;
+  busy: boolean;
+  onAdd: () => void;
+}) {
+  const t = useTranslations('Forms.results');
+  return (
+    <div className="space-y-2 rounded-lg border border-border bg-muted/40 p-3 text-sm">
+      <div className="font-medium">{t('whyTitle')}</div>
+      <ul className="space-y-0.5 text-xs text-muted-foreground">
+        <li>{t('whyPoints', { score: why.score, needed: why.needed })}</li>
+        {why.disqualifying.map(([label, value]) => (
+          <li key={`${label}:${value}`}>{t('whyDisqualified', { label, value })}</li>
+        ))}
+      </ul>
+      <div className="space-y-1">
+        <span className="text-xs text-muted-foreground">{t('addTagsLabel')}</span>
+        <TagMultiPicker value={tags} onChange={onTags} disabled={!canManage || busy} />
+      </div>
+      <Button size="sm" disabled={!canManage || busy} onClick={onAdd}>
+        {t('addToContacts')}
+      </Button>
+    </div>
   );
 }

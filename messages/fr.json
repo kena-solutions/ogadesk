@@ -5339,7 +5339,9 @@
       "opIncludes": "inclut",
       "opNotIncludes": "n’inclut pas",
       "yes": "Oui",
-      "no": "Non"
+      "no": "Non",
+      "placeholder": "Texte d'exemple",
+      "placeholderShow": "Afficher"
     },
     "settings": {
       "title": "Réglages",
@@ -5486,14 +5488,25 @@
       },
       "qualifyPointsHint": "Définissez les points de chaque choix dans les champs du formulaire.",
       "notificationsSubtitle": "Qui est prévenu d'un nouveau lead, et comment.",
-      "emailDigest": "M'envoyer un récapitulatif des nouveaux leads",
-      "emailEvery": "Envoyer un e-mail tous les",
-      "emailEveryHint": "Un e-mail chaque fois qu'un lien apporte {count} leads de plus, avec la liste.",
-      "emailTo": "Envoyer à",
-      "emailToHint": "Laissez vide pour utiliser l'e-mail de l'espace de travail.",
+      "emailDigest": "M'envoyer un e-mail pour les nouveaux leads",
+      "emailEvery": "M'envoyer un e-mail tous les",
+      "emailEveryHint": "Un e-mail pour {count} nouveaux leads du même lien.",
+      "emailTo": "Adresse e-mail",
+      "emailToHint": "Effacez pour revenir à l'e-mail de l'espace.",
       "emailToPlaceholder": "E-mail de l'espace de travail (par défaut)",
       "emailToInvalid": "Saisissez une adresse e-mail valide.",
-      "placeholders": "Afficher un texte d'exemple dans les champs vides"
+      "placeholders": "Afficher un texte d'exemple dans les champs vides",
+      "emailToDefaultHint": "C'est l'e-mail de votre espace. Modifiez-le pour écrire ailleurs.",
+      "welcomeMapHint": "Choisissez ce qui va dans chaque variable du modèle.",
+      "welcomeMapPick": "Choisir un champ",
+      "welcomeMapText": "Saisir mon texte",
+      "welcomeMapTextPlaceholder": "Texte à envoyer",
+      "welcomeMapMissing": "Choisissez un champ pour chaque variable, sinon le message ne partira pas.",
+      "welcomeNeedsConsent": "Ajoutez une case de consentement : le message ne part qu'aux personnes qui acceptent.",
+      "whenNotSaveHint": "Ils sont enregistrés comme contacts avec les étiquettes ci-dessous.",
+      "whenNotBlockHint": "Aucun contact créé. Vous les voyez dans Résultats et pouvez les ajouter plus tard.",
+      "legacyTags": "Aussi étiquetés par nom : {names}.",
+      "legacyTagsClear": "Effacer"
     },
     "support": {
       "askName": "Demander leur nom",
@@ -5627,9 +5640,14 @@
         "label": {
           "source": "Source",
           "medium": "Support",
-          "campaign": "Campagne"
-        }
-      }
+          "campaign": "Campagne",
+          "term": "Terme",
+          "content": "Contenu"
+        },
+        "term": "Pick a term",
+        "content": "Pick a content value"
+      },
+      "embedTagged": "Ce code porte le suivi \"{name}\" : les leads de cet embed y apparaissent."
     },
     "results": {
       "lastDays": "{days} derniers jours",
@@ -5671,7 +5689,8 @@
       "done": {
         "retry": "Nouvel essai",
         "release": "Libération du lead",
-        "spam": "Marqué comme spam"
+        "spam": "Marqué comme spam",
+        "accept": "Ajout aux contacts"
       },
       "dailyTitle": "Leads par jour",
       "dailyTotal": "{count} au total",
@@ -5703,7 +5722,16 @@
       "unverifiedHint": "Un code n'a pas pu être envoyé : ce lead a été enregistré sans vérification.",
       "byLink": "Par lien",
       "linkDefault": "Par défaut (sans suivi)",
-      "linkOther": "Autre"
+      "linkOther": "Autre",
+      "colMedium": "Support",
+      "colCampaign": "Campagne",
+      "welcomeSkipped": "Message de bienvenue non envoyé : {reason}.",
+      "openIntegrations": "Ouvrir Intégrations",
+      "whyTitle": "Pourquoi ce lead n'est pas qualifié",
+      "whyPoints": "{score} points, {needed} requis.",
+      "whyDisqualified": "{label} : « {value} » disqualifie le lead.",
+      "addTagsLabel": "Étiquettes à ajouter",
+      "addToContacts": "Ajouter aux contacts"
     },
     "picker": {
       "search": "Rechercher",

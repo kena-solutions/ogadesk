@@ -400,6 +400,8 @@ interface FinishCtx {
   now: Date
   /** Retry only these steps (the contact step always runs). */
   only?: Set<string>
+  /** Extra tags to put on the contact (picked when a not-qualified lead is added by hand). */
+  extraTagIds?: string[]
 }
 
 type StepResult = { ok: boolean; error?: string; skipped?: string }
@@ -575,7 +577,15 @@ export async function runSideEffects(db: Db, c: FinishCtx): Promise<void> {
     ].filter((n): n is string => !!n && n.trim() !== '')
     if (names.length > 0) await addContactTags(db, accountId, userId, cid, names)
     // Existing tags the form always applies, plus any the visitor picked. A tag deleted since is skipped, not an error.
-    const wanted = [...new Set([...(settings.tagIds ?? []), ...v.tagIds])]
+    const wanted = [
+      ...new Set([
+        ...(settings.tagIds ?? []),
+        ...v.tagIds,
+        ...(c.qualified === true ? settings.tagIdsQualified ?? [] : []),
+        ...(c.qualified === false ? settings.tagIdsNotQualified ?? [] : []),
+        ...(c.extraTagIds ?? []),
+      ]),
+    ]
     if (wanted.length > 0) {
       const { data: live } = await db.from('tags').select('id').eq('account_id', accountId).in('id', wanted)
       const alive = new Set(((live ?? []) as { id: string }[]).map((r) => r.id))
@@ -739,16 +749,22 @@ export async function runSideEffects(db: Db, c: FinishCtx): Promise<void> {
       await assertPlanFeature(db, accountId, 'forms_advanced')
       await assertMessageQuota(db, accountId, 1)
       const vars = answerVars(v, c.qualified, form)
-      const params = (w.params ?? []).map((p) => renderWhatsappText(p, vars as Record<string, string>))
-      await sendMessageToConversation(db, accountId, {
-        conversationId,
-        messageType: 'template',
-        templateName: w.name,
-        templateLanguage: w.language,
-        templateParams: params,
-        senderId: null,
-        whatsappConfigId: settings.whatsappConfigId ?? null,
-      })
+      const params = (w.params ?? []).map((p) => (p.trim() ? renderWhatsappText(p, vars as Record<string, string>).trim() : ''))
+      // A variable mapped to a field the visitor left empty (or never mapped) would be refused by WhatsApp.
+      if (params.some((p) => p === '')) throw new Error('A welcome template variable has no value. Map every variable to a field the visitor fills in.')
+      try {
+        await sendMessageToConversation(db, accountId, {
+          conversationId,
+          messageType: 'template',
+          templateName: w.name,
+          templateLanguage: w.language,
+          templateParams: params,
+          senderId: null,
+          whatsappConfigId: settings.whatsappConfigId ?? null,
+        })
+      } catch (e) {
+        throw new Error(friendlyWhatsappError(e))
+      }
     })
 
     // Answers as automation variables: {{vars.name}}, {{vars.<custom field key>}}, {{vars.score}}...
@@ -792,6 +808,15 @@ async function persist(
     .eq('id', submissionId)
 }
 
+/** Meta refusing the access token is a connection problem to fix in Integrations, not a bad lead. */
+export function friendlyWhatsappError(e: unknown): string {
+  const m = e instanceof Error ? e.message : String(e)
+  if (/authori[sz]ation|access token|oauth|session has expired|invalid token|\(#?(190|10|200)\)/i.test(m)) {
+    return 'WhatsApp refused the connection (expired or missing permission). Reconnect WhatsApp in Integrations, then retry. ' + m
+  }
+  return m
+}
+
 /** Default auto tag: the form name as a tag-friendly slug ("Gym join" -> "gym-join"). */
 export function slugTag(name: string): string {
   return name
@@ -817,7 +842,7 @@ export async function reprocessSubmission(
     score?: number
     utm: Record<string, string>
     referrer: string | null
-    processing: { steps?: Record<string, StepResult> } | null
+    processing: { steps?: Record<string, StepResult>; extraTagIds?: string[] } | null
   },
   opts: { onlyFailed: boolean; now?: Date },
 ): Promise<void> {
@@ -850,6 +875,7 @@ export async function reprocessSubmission(
     pre: { existingContact: existing },
     now: opts.now ?? new Date(),
     only: opts.onlyFailed ? failed : undefined,
+    extraTagIds: submission.processing?.extraTagIds,
   })
 }
 

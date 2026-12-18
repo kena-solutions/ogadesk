@@ -18,6 +18,9 @@ describe('embed script', () => {
     expect(EMBED_SCRIPT).toMatch(/function open\(\)[\s\S]*ensureFrame\(\)/)
     expect(EMBED_SCRIPT).toContain("if (!PREVIEW && w.mode === 'live_chat') ensureFrame();")
   })
+  it('forwards the utm attributes of the embed code, host-page UTMs winning', () => {
+    for (const k of ['data-utm-', "!p.get('utm_' + k)"]) expect(EMBED_SCRIPT).toContain(k)
+  })
   it('has the attention features: animations, teaser bubble, synthesised sound, reduced motion', () => {
     for (const k of ['ogpulse', 'ogbounce', 'ogwiggle', 'ogring', 'preMessage', 'preMessageDelay', 'createOscillator', 'prefers-reduced-motion']) {
       expect(EMBED_SCRIPT).toContain(k)

@@ -30,8 +30,16 @@ export const EMBED_SCRIPT = `(function () {
     catch (e) { return rand(); }
   }
   function store(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (e) {} return null; }
-  function frameSrc(id, chat) {
+  // The embed code can carry its own tracking (data-utm-source / -medium / -campaign / -term / -content on the div or
+  // the script tag), so each place a form is embedded can be told apart. A UTM on the host page's own URL wins.
+  function frameSrc(id, chat, el) {
     var p = new URLSearchParams(location.search);
+    if (el && el.getAttribute) {
+      ['source', 'medium', 'campaign', 'term', 'content'].forEach(function (k) {
+        var v = el.getAttribute('data-utm-' + k);
+        if (v && !p.get('utm_' + k)) p.set('utm_' + k, v);
+      });
+    }
     p.set('ogvid', vid());
     if (document.referrer) p.set('ogref', document.referrer.slice(0, 500));
     p.set('ogpage', location.href.slice(0, 800));
@@ -61,7 +69,7 @@ export const EMBED_SCRIPT = `(function () {
     if (el.__og) return; el.__og = true;
     var id = el.getAttribute('data-ogadesk-form'); if (!id) return;
     var f = document.createElement('iframe');
-    f.src = frameSrc(id); f.setAttribute('aria-label', 'Form'); f.loading = 'lazy';
+    f.src = frameSrc(id, false, el); f.setAttribute('aria-label', 'Form'); f.loading = 'lazy';
     f.style.cssText = 'display:block;width:100%;max-width:100%;border:0;height:420px;color-scheme:normal';
     el.appendChild(f);
     onMessage(id, f, function (h) { f.style.height = h + 'px'; });
@@ -176,7 +184,7 @@ export const EMBED_SCRIPT = `(function () {
     }
     function ensureFrame() {
       if (frame) return;
-      frame = document.createElement('iframe'); frame.setAttribute('aria-label', (cfg && cfg.title) || 'Chat'); frame.src = frameSrc(id, !!(cfg && cfg.widget && cfg.widget.mode === 'live_chat'));
+      frame = document.createElement('iframe'); frame.setAttribute('aria-label', (cfg && cfg.title) || 'Chat'); frame.src = frameSrc(id, !!(cfg && cfg.widget && cfg.widget.mode === 'live_chat'), cur);
       frame.style.cssText = 'display:block;width:100%;border:0;height:300px;color-scheme:normal';
       frame.addEventListener('load', postConfig);
       panel.appendChild(frame);

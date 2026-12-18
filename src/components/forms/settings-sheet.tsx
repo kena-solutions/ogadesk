@@ -2,7 +2,7 @@
 
 import { ImagePicker } from '@/components/media/image-picker';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { toast } from 'sonner';
 
@@ -17,14 +17,17 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { CountrySelect } from '@/components/country-select';
 import { DEFAULT_COUNTRY, normalizeFormPhone, splitInternational } from '@/lib/forms/countries';
-import type { FormKind, FormSettings } from '@/lib/forms/types';
+import type { FormField, FormKind, FormSettings } from '@/lib/forms/types';
 import type { VerifyAvailability } from '@/lib/forms/verify';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/hooks/use-auth';
+import { createClient } from '@/lib/supabase/client';
 import type { FormEditorData } from './use-form-data';
 import { DesignPanel } from './design-panel';
 import { Row, selectCls } from './settings-row';
 import { TagMultiPicker } from './tag-multi-picker';
 import { CustomFieldPicker } from './custom-field-picker';
+import { WelcomeParams, paramChoices } from './welcome-params';
 
 interface Props {
   open: boolean;
@@ -45,6 +48,8 @@ interface Props {
   onVerifyTemplateCreated?: () => void;
   /** Support button in Live chat mode: only the settings the chat uses. */
   liveChat?: boolean;
+  /** The form's fields: a welcome template's variables are mapped to them. */
+  fields?: FormField[];
   patch: (p: Record<string, unknown>) => void;
 }
 
@@ -139,7 +144,7 @@ function ChatNumberPicker({
 }
 
 /** One side sheet, grouped into tabs: Submit, Qualify, Design (Support only), Limits, Share. */
-export function SettingsSheet({ open, onOpenChange, kind, formName = '', settings, data, canEdit, advanced, verifyAvailability = null, hasRequiredEmail = false, onVerifyTemplateCreated, liveChat = false, patch }: Props) {
+export function SettingsSheet({ open, onOpenChange, kind, formName = '', settings, data, canEdit, advanced, verifyAvailability = null, hasRequiredEmail = false, onVerifyTemplateCreated, liveChat = false, fields, patch }: Props) {
   const t = useTranslations('Forms.settings');
   const s = settings;
   const a = s.assignment;
@@ -318,7 +323,10 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                         value={s.welcomeTemplate ? `${s.welcomeTemplate.name}|${s.welcomeTemplate.language}` : ''}
                         onChange={(e) => {
                           const [name, language] = e.target.value.split('|');
-                          patch({ welcomeTemplate: e.target.value ? { name, language, params: s.welcomeTemplate?.params ?? [] } : undefined });
+                          const vars = data.templates.find((tp) => tp.name === name && tp.language === language)?.variables ?? [];
+                          // Start with the first variable on the visitor's name; the rest are picked below.
+                          const same = s.welcomeTemplate?.name === name && s.welcomeTemplate?.language === language;
+                          patch({ welcomeTemplate: e.target.value ? { name, language, params: same ? s.welcomeTemplate?.params ?? [] : vars.map((_, i) => (i === 0 ? '{{name}}' : '')) } : undefined });
                         }}
                       >
                         <option value="">{t('welcomeNone')}</option>
@@ -329,15 +337,16 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                         ))}
                       </select>
                       {s.welcomeTemplate && (
-                        <Input
-                          className="mt-2"
+                        <WelcomeParams
+                          variables={data.templates.find((tp) => tp.name === s.welcomeTemplate?.name && tp.language === s.welcomeTemplate?.language)?.variables ?? []}
+                          params={s.welcomeTemplate.params ?? []}
+                          choices={paramChoices(fields ?? [], data.customFields, (k) => k.charAt(0).toUpperCase() + k.slice(1))}
                           disabled={!canEdit}
-                          value={(s.welcomeTemplate.params ?? []).join(' | ')}
-                          placeholder={t('welcomeParams', { name: '{{name}}' })}
-                          onChange={(e) =>
-                            patch({ welcomeTemplate: { ...s.welcomeTemplate, params: e.target.value ? e.target.value.split('|').map((x) => x.trim()).slice(0, 10) : [] } })
-                          }
+                          onChange={(params) => patch({ welcomeTemplate: { ...s.welcomeTemplate, params } })}
                         />
+                      )}
+                      {s.welcomeTemplate && !(fields ?? []).some((f) => f.kind === 'consent') && (
+                        <p className="mt-2 text-xs text-amber-600">{t('welcomeNeedsConsent')}</p>
                       )}
                     </Row>
             </>
@@ -359,22 +368,44 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                   <Row label={t('threshold')}>
                     <Input type="number" min={0} disabled={!canEdit} value={s.qualification.threshold} onChange={(e) => patch({ qualification: { threshold: Math.max(0, Number(e.target.value) || 0) } })} />
                   </Row>
-                  <Row label={t('whenNot')}>
-                    <select className={selectCls} disabled={!canEdit} value={s.qualification.onUnqualified} onChange={(e) => patch({ qualification: { onUnqualified: e.target.value } })}>
-                      <option value="save">{t('whenNotSave')}</option>
-                      <option value="block">{t('whenNotBlock')}</option>
-                    </select>
-                  </Row>
-                  {s.qualification.onUnqualified === 'block' && (
-                    <Row label={t('blockMessage')}>
-                      <Textarea rows={2} disabled={!canEdit} value={s.qualification.blockMessage ?? ''} onChange={(e) => patch({ qualification: { blockMessage: e.target.value } })} />
-                    </Row>
-                  )}
                   <Row label={t('tagsQualified')}>
-                    <Input disabled={!canEdit} value={(s.tagsQualified ?? []).join(', ')} onChange={(e) => patch({ tagsQualified: splitTags(e.target.value) })} />
+                    <TagMultiPicker value={s.tagIdsQualified ?? []} disabled={!canEdit} onChange={(ids) => patch({ tagIdsQualified: ids })} />
+                    <LegacyTags names={s.tagsQualified} disabled={!canEdit} t={t} onClear={() => patch({ tagsQualified: [] })} />
                   </Row>
-                  <Row label={t('tagsNotQualified')}>
-                    <Input disabled={!canEdit} value={(s.tagsNotQualified ?? []).join(', ')} onChange={(e) => patch({ tagsNotQualified: splitTags(e.target.value) })} />
+                  <Row label={t('whenNot')}>
+                    <div className="space-y-2" role="radiogroup" aria-label={t('whenNot')}>
+                      {(['save', 'block'] as const).map((mode) => (
+                        <div key={mode} className={cn('space-y-2 rounded-lg border p-2.5', s.qualification.onUnqualified === mode ? 'border-primary/60 bg-primary/5' : 'border-border')}>
+                          <label className="flex cursor-pointer items-start gap-2 text-sm">
+                            <input
+                              type="radio"
+                              name="when-not-qualified"
+                              className="mt-1 accent-[var(--primary)]"
+                              disabled={!canEdit}
+                              checked={s.qualification.onUnqualified === mode}
+                              onChange={() => patch({ qualification: { onUnqualified: mode } })}
+                            />
+                            <span>
+                              <span className="font-medium">{t(mode === 'save' ? 'whenNotSave' : 'whenNotBlock')}</span>
+                              <span className="block text-xs text-muted-foreground">{t(mode === 'save' ? 'whenNotSaveHint' : 'whenNotBlockHint')}</span>
+                            </span>
+                          </label>
+                          {s.qualification.onUnqualified === mode && mode === 'save' && (
+                            <div className="space-y-1 pl-6">
+                              <span className="text-xs text-muted-foreground">{t('tagsNotQualified')}</span>
+                              <TagMultiPicker value={s.tagIdsNotQualified ?? []} disabled={!canEdit} onChange={(ids) => patch({ tagIdsNotQualified: ids })} />
+                              <LegacyTags names={s.tagsNotQualified} disabled={!canEdit} t={t} onClear={() => patch({ tagsNotQualified: [] })} />
+                            </div>
+                          )}
+                          {s.qualification.onUnqualified === mode && mode === 'block' && (
+                            <div className="space-y-1 pl-6">
+                              <span className="text-xs text-muted-foreground">{t('blockMessage')}</span>
+                              <Textarea rows={2} disabled={!canEdit} value={s.qualification.blockMessage ?? ''} onChange={(e) => patch({ qualification: { blockMessage: e.target.value } })} />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </Row>
                 </div>
               )}
@@ -532,11 +563,27 @@ type DigestSettings = { enabled?: boolean; to?: string; every?: number } | undef
 function EmailDigestCard({ t, canEdit, email, onChange }: { t: ReturnType<typeof useTranslations>; canEdit: boolean; email: DigestSettings; onChange: (e: { enabled: boolean; to?: string; every: number }) => void }) {
   const enabled = email?.enabled !== false;
   const every = email?.every ?? 10;
-  // Typed freely; only a valid address (or empty = workspace email) is saved, so a half-typed one never breaks the settings.
-  const [to, setTo] = useState(email?.to ?? '');
-  const bad = to.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to.trim());
+  // The workspace email (the owner's) is filled in so you can see where mail goes; edit it to send elsewhere.
+  const { accountId } = useAuth();
+  const [workspaceEmail, setWorkspaceEmail] = useState('');
+  useEffect(() => {
+    if (!accountId) return;
+    void createClient()
+      .from('profiles')
+      .select('email')
+      .eq('account_id', accountId)
+      .eq('account_role', 'owner')
+      .not('email', 'is', null)
+      .limit(1)
+      .then(({ data }) => setWorkspaceEmail(((data?.[0] as { email?: string } | undefined)?.email ?? '').trim()));
+  }, [accountId]);
+  // Typed freely; only a valid address is saved, so a half-typed one never breaks the settings.
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? email?.to ?? workspaceEmail;
+  const valid = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+  const bad = shown.trim() !== '' && !valid(shown);
   const emit = (next: { enabled?: boolean; to?: string; every?: number }) =>
-    onChange({ enabled: next.enabled ?? enabled, to: (next.to ?? email?.to) || undefined, every: next.every ?? every });
+    onChange({ enabled: next.enabled ?? enabled, to: 'to' in next ? next.to : email?.to, every: next.every ?? every });
 
   return (
     <div className="space-y-3 rounded-lg border border-border p-3">
@@ -549,18 +596,23 @@ function EmailDigestCard({ t, canEdit, email, onChange }: { t: ReturnType<typeof
           <Row label={t('emailEvery')} hint={t('emailEveryHint', { count: every })}>
             <Input type="number" min={1} max={100} disabled={!canEdit} value={every} onChange={(e) => emit({ every: Math.min(100, Math.max(1, Number(e.target.value) || 1)) })} />
           </Row>
-          <Row label={t('emailTo')} hint={bad ? undefined : t('emailToHint')}>
+          <Row label={t('emailTo')} hint={bad ? undefined : email?.to ? t('emailToHint') : t('emailToDefaultHint')}>
             <Input
               type="email"
               disabled={!canEdit}
-              value={to}
-              placeholder={t('emailToPlaceholder')}
+              value={shown}
               aria-invalid={bad}
               onChange={(e) => {
                 const v = e.target.value;
-                setTo(v);
-                if (v.trim() === '') onChange({ enabled, to: undefined, every });
-                else if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())) onChange({ enabled, to: v.trim(), every });
+                setDraft(v);
+                if (valid(v)) emit({ to: v.trim().toLowerCase() === workspaceEmail.toLowerCase() ? undefined : v.trim() });
+              }}
+              onBlur={() => {
+                // Emptied or left half-typed: go back to the workspace email.
+                if (shown.trim() === '' || bad) {
+                  setDraft(null);
+                  emit({ to: undefined });
+                }
               }}
             />
             {bad && <p className="text-xs text-destructive">{t('emailToInvalid')}</p>}
@@ -571,13 +623,19 @@ function EmailDigestCard({ t, canEdit, email, onChange }: { t: ReturnType<typeof
   );
 }
 
-function splitTags(v: string): string[] {
-  return v
-    .split(',')
-    .map((x) => x.trim())
-    .filter(Boolean)
-    .slice(0, 10);
+/** Tags an older form stored by name: still applied, shown here so they can be cleared. */
+function LegacyTags({ names, disabled, onClear, t }: { names?: string[]; disabled: boolean; onClear: () => void; t: ReturnType<typeof useTranslations> }) {
+  if (!names || names.length === 0) return null;
+  return (
+    <p className="text-xs text-muted-foreground">
+      {t('legacyTags', { names: names.join(', ') })}{' '}
+      <button type="button" disabled={disabled} className="text-primary underline" onClick={onClear}>
+        {t('legacyTagsClear')}
+      </button>
+    </p>
+  );
 }
+
 const toLocal = (iso?: string) => (iso ? new Date(iso).toISOString().slice(0, 16) : '');
 const fromLocal = (v: string) => (v ? new Date(v).toISOString() : undefined);
 

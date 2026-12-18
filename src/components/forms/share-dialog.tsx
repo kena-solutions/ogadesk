@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import type { FormKind, FormSettings } from '@/lib/forms/types';
-import { DEFAULT_LINK_ID, linkUrl, type ShareLink } from '@/lib/forms/share-links';
+import { DEFAULT_LINK_ID, linkAttrs, linkUrl, type ShareLink } from '@/lib/forms/share-links';
 import { UtmValuePicker, useUtmValues } from './utm-value-picker';
 
 function CopyBox({ value, multiline }: { value: string; multiline?: boolean }) {
@@ -227,8 +227,12 @@ export function ShareDialog({
                       ))}
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2">
-                      <Input disabled={!canEdit} placeholder="utm_term" value={selected.term ?? ''} maxLength={60} onChange={(e) => editLink(selected.id, { term: e.target.value || undefined })} />
-                      <Input disabled={!canEdit} placeholder="utm_content" value={selected.content ?? ''} maxLength={60} onChange={(e) => editLink(selected.id, { content: e.target.value || undefined })} />
+                      {(['term', 'content'] as const).map((k) => (
+                        <div key={k} className="space-y-1">
+                          <span className="text-xs text-muted-foreground">{t(`pick.label.${k}`)}</span>
+                          <UtmValuePicker kind={k} disabled={!canEdit} library={library} value={selected[k]} onChange={(v) => editLink(selected.id, { [k]: v })} />
+                        </div>
+                      ))}
                     </div>
                     {canEdit ? (
                       <Button type="button" size="xs" variant="ghost" className="gap-1 text-destructive" onClick={() => deleteLink(selected.id)}>
@@ -253,10 +257,11 @@ export function ShareDialog({
             ) : null}
 
             <Disclosure title={t('embed')}>
+              {selected ? <p className="text-xs text-primary">{t('embedTagged', { name: selected.name || t('unnamedLink') })}</p> : null}
               <p className="text-xs text-muted-foreground">{t('embedScript')}</p>
-              <CopyBox multiline value={`<div data-ogadesk-form="${publicId}"></div>\n<script src="${origin}/embed.js" async></script>`} />
+              <CopyBox multiline value={`<div data-ogadesk-form="${publicId}"${linkAttrs(selected)}></div>\n<script src="${origin}/embed.js" async></script>`} />
               <p className="text-xs text-muted-foreground">{t('embedIframe')}</p>
-              <CopyBox multiline value={`<iframe src="${origin}/embed/f/${publicId}" width="100%" height="520" style="border:0"></iframe>`} />
+              <CopyBox multiline value={`<iframe src="${linkUrl(`${origin}/embed/f/${publicId}`, selected)}" width="100%" height="520" style="border:0"></iframe>`} />
               <p className="text-xs text-muted-foreground">{t('embedHtml')}</p>
               <CopyBox multiline value={plainHtmlSnippet(origin, publicId)} />
             </Disclosure>

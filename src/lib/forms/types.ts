@@ -42,6 +42,8 @@ export const formFieldSchema = z
     label: shortText.default(''),
     help: shortText.optional(),
     placeholder: shortText.optional(),
+    /** Show no example text in this field, even when the form shows them. */
+    noPlaceholder: z.boolean().optional(),
     required: z.boolean().optional(),
     /** custom_field: the contact custom field this answers. */
     customFieldId: z.string().uuid().optional(),
@@ -142,6 +144,9 @@ export const formSettingsSchema = z
     tagIds: z.array(z.string().uuid()).max(20).optional(),
     tagsQualified: z.array(z.string().trim().max(60)).max(10).optional(),
     tagsNotQualified: z.array(z.string().trim().max(60)).max(10).optional(),
+    /** Existing tags (ids) for qualified / not qualified leads. Used with the name lists above (older forms). */
+    tagIdsQualified: z.array(z.string().uuid()).max(20).optional(),
+    tagIdsNotQualified: z.array(z.string().uuid()).max(20).optional(),
 
     assignment: z
       .object({

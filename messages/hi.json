@@ -6180,7 +6180,9 @@
       "opIncludes": "शामिल है",
       "opNotIncludes": "शामिल नहीं है",
       "yes": "हाँ",
-      "no": "नहीं"
+      "no": "नहीं",
+      "placeholder": "उदाहरण टेक्स्ट",
+      "placeholderShow": "दिखाएँ"
     },
     "settings": {
       "title": "सेटिंग्स",
@@ -6327,14 +6329,25 @@
       },
       "qualifyPointsHint": "हर विकल्प के अंक फ़ॉर्म फ़ील्ड में तय करें।",
       "notificationsSubtitle": "नए लीड की जानकारी किसे और कैसे मिलती है।",
-      "emailDigest": "नए लीड का सारांश मुझे ईमेल करें",
-      "emailEvery": "हर बार ईमेल भेजें",
-      "emailEveryHint": "जब भी कोई लिंक {count} और लीड लाए, सूची के साथ एक ईमेल।",
-      "emailTo": "इन्हें भेजें",
-      "emailToHint": "कार्यक्षेत्र का ईमेल इस्तेमाल करने के लिए खाली छोड़ें।",
+      "emailDigest": "नए लीड आने पर मुझे ईमेल करें",
+      "emailEvery": "हर इतने लीड के बाद ईमेल",
+      "emailEveryHint": "एक ही लिंक के हर {count} नए लीड पर एक ईमेल।",
+      "emailTo": "ईमेल पता",
+      "emailToHint": "वर्कस्पेस ईमेल पर लौटने के लिए मिटाएँ।",
       "emailToPlaceholder": "कार्यक्षेत्र का ईमेल (डिफ़ॉल्ट)",
       "emailToInvalid": "मान्य ईमेल पता दर्ज करें।",
-      "placeholders": "खाली फ़ील्ड में उदाहरण टेक्स्ट दिखाएँ"
+      "placeholders": "खाली फ़ील्ड में उदाहरण टेक्स्ट दिखाएँ",
+      "emailToDefaultHint": "यह आपका वर्कस्पेस ईमेल है। कहीं और भेजने के लिए बदलें।",
+      "welcomeMapHint": "इस टेम्पलेट के हर वेरिएबल में क्या जाएगा, चुनें।",
+      "welcomeMapPick": "फ़ील्ड चुनें",
+      "welcomeMapText": "अपना टेक्स्ट लिखें",
+      "welcomeMapTextPlaceholder": "भेजने का टेक्स्ट",
+      "welcomeMapMissing": "हर वेरिएबल के लिए फ़ील्ड चुनें, वरना संदेश नहीं जाएगा।",
+      "welcomeNeedsConsent": "Add a consent box to the form: welcome messages only go to people who agree.",
+      "whenNotSaveHint": "उन्हें नीचे के टैग के साथ संपर्क के रूप में सहेजा जाता है।",
+      "whenNotBlockHint": "कोई संपर्क नहीं बनता। परिणामों में देखें और बाद में जोड़ें।",
+      "legacyTags": "Also tagged by name: {names}.",
+      "legacyTagsClear": "Clear"
     },
     "support": {
       "askName": "उनका नाम पूछें",
@@ -6468,9 +6481,14 @@
         "label": {
           "source": "स्रोत",
           "medium": "माध्यम",
-          "campaign": "अभियान"
-        }
-      }
+          "campaign": "अभियान",
+          "term": "टर्म",
+          "content": "कंटेंट"
+        },
+        "term": "Pick a term",
+        "content": "Pick a content value"
+      },
+      "embedTagged": "This code is tagged with \"{name}\", so leads from this embed show under it."
     },
     "results": {
       "lastDays": "पिछले {days} दिन",
@@ -6512,7 +6530,8 @@
       "done": {
         "retry": "फिर से कोशिश हो रही है",
         "release": "लीड छोड़ी जा रही है",
-        "spam": "स्पैम चिह्नित"
+        "spam": "स्पैम चिह्नित",
+        "accept": "संपर्कों में जोड़ा जा रहा है"
       },
       "dailyTitle": "प्रति दिन लीड",
       "dailyTotal": "कुल {count}",
@@ -6544,7 +6563,16 @@
       "unverifiedHint": "कोड नहीं भेजा जा सका, इसलिए यह लीड बिना सत्यापन के सेव हुई।",
       "byLink": "लिंक के अनुसार",
       "linkDefault": "डिफ़ॉल्ट (बिना ट्रैकिंग)",
-      "linkOther": "अन्य"
+      "linkOther": "अन्य",
+      "colMedium": "मीडियम",
+      "colCampaign": "कैंपेन",
+      "welcomeSkipped": "Welcome message not sent: {reason}.",
+      "openIntegrations": "Open Integrations",
+      "whyTitle": "यह लीड योग्य क्यों नहीं हुआ",
+      "whyPoints": "{score} अंक मिले, {needed} चाहिए।",
+      "whyDisqualified": "{label}: \"{value}\" के कारण लीड बाहर।",
+      "addTagsLabel": "जोड़ने के टैग",
+      "addToContacts": "संपर्कों में जोड़ें"
     },
     "picker": {
       "search": "खोजें",

@@ -4,7 +4,7 @@
 // any form, in any combination. Each workspace sees only its own (RLS on utm_values).
 
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -13,7 +13,7 @@ import { createClient } from '@/lib/supabase/client';
 import { cleanUtmValue } from '@/lib/forms/share-links';
 import { CreatablePicker } from './creatable-picker';
 
-export type UtmKind = 'source' | 'medium' | 'campaign';
+export type UtmKind = 'source' | 'medium' | 'campaign' | 'term' | 'content';
 export interface UtmValueRow {
   id: string;
   kind: UtmKind;
@@ -81,14 +81,19 @@ export function UtmValuePicker({
   const can = useCan('edit-settings');
   const items = library.rows.filter((r) => r.kind === kind).map((r) => ({ id: r.id, label: r.value }));
   const current = items.find((i) => i.label === value)?.id;
+  // A value just created is not in `items` yet when the picker reports its id: remember its text so it is applied at once.
+  const created = useRef<string | undefined>(undefined);
 
   return (
     <CreatablePicker
       items={items}
       value={current}
       fallbackLabel={value && !current ? value : undefined}
-      onChange={(id) => onChange(id ? items.find((i) => i.id === id)?.label : undefined)}
-      onCreate={(name) => library.add(kind, name)}
+      onChange={(id) => onChange(id ? items.find((i) => i.id === id)?.label ?? created.current : undefined)}
+      onCreate={async (name) => {
+        created.current = cleanUtmValue(name);
+        return library.add(kind, name);
+      }}
       onDelete={library.remove}
       placeholder={t(`pick.${kind}`)}
       noneLabel={t('pick.none')}

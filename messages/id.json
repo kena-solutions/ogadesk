@@ -6180,7 +6180,9 @@
       "opIncludes": "termasuk",
       "opNotIncludes": "tidak termasuk",
       "yes": "Ya",
-      "no": "Tidak"
+      "no": "Tidak",
+      "placeholder": "Teks contoh",
+      "placeholderShow": "Tampilkan"
     },
     "settings": {
       "title": "Pengaturan",
@@ -6327,14 +6329,25 @@
       },
       "qualifyPointsHint": "Atur poin tiap pilihan di kolom formulir.",
       "notificationsSubtitle": "Siapa yang diberi tahu soal lead baru, dan bagaimana.",
-      "emailDigest": "Kirimi saya ringkasan lead baru",
-      "emailEvery": "Kirim email setiap",
-      "emailEveryHint": "Satu email setiap kali sebuah tautan membawa {count} lead lagi, beserta daftarnya.",
-      "emailTo": "Kirim ke",
-      "emailToHint": "Kosongkan untuk memakai email ruang kerja.",
+      "emailDigest": "Email saya saat ada lead baru",
+      "emailEvery": "Email saya setiap",
+      "emailEveryHint": "Satu email untuk setiap {count} lead baru dari tautan yang sama.",
+      "emailTo": "Alamat email",
+      "emailToHint": "Hapus untuk kembali ke email workspace.",
       "emailToPlaceholder": "Email ruang kerja (default)",
       "emailToInvalid": "Masukkan alamat email yang valid.",
-      "placeholders": "Tampilkan teks contoh di kolom kosong"
+      "placeholders": "Tampilkan teks contoh di kolom kosong",
+      "emailToDefaultHint": "Ini email workspace Anda. Ubah untuk mengirim ke tempat lain.",
+      "welcomeMapHint": "Pilih isi setiap variabel template ini.",
+      "welcomeMapPick": "Pilih kolom",
+      "welcomeMapText": "Ketik teks sendiri",
+      "welcomeMapTextPlaceholder": "Teks yang dikirim",
+      "welcomeMapMissing": "Pilih kolom untuk setiap variabel, atau pesan tidak bisa dikirim.",
+      "welcomeNeedsConsent": "Add a consent box to the form: welcome messages only go to people who agree.",
+      "whenNotSaveHint": "Disimpan sebagai kontak dengan tag di bawah.",
+      "whenNotBlockHint": "Kontak tidak dibuat. Lihat di Hasil dan tambahkan nanti.",
+      "legacyTags": "Also tagged by name: {names}.",
+      "legacyTagsClear": "Clear"
     },
     "support": {
       "askName": "Tanyakan nama",
@@ -6468,9 +6481,14 @@
         "label": {
           "source": "Sumber",
           "medium": "Media",
-          "campaign": "Kampanye"
-        }
-      }
+          "campaign": "Kampanye",
+          "term": "Term",
+          "content": "Konten"
+        },
+        "term": "Pick a term",
+        "content": "Pick a content value"
+      },
+      "embedTagged": "This code is tagged with \"{name}\", so leads from this embed show under it."
     },
     "results": {
       "lastDays": "{days} hari terakhir",
@@ -6512,7 +6530,8 @@
       "done": {
         "retry": "Mencoba lagi",
         "release": "Melepaskan prospek",
-        "spam": "Ditandai sebagai spam"
+        "spam": "Ditandai sebagai spam",
+        "accept": "Menambahkan ke kontak"
       },
       "dailyTitle": "Prospek per hari",
       "dailyTotal": "Total {count}",
@@ -6544,7 +6563,16 @@
       "unverifiedHint": "Kode tidak dapat dikirim, jadi prospek ini disimpan tanpa verifikasi.",
       "byLink": "Per tautan",
       "linkDefault": "Default (tanpa pelacakan)",
-      "linkOther": "Lainnya"
+      "linkOther": "Lainnya",
+      "colMedium": "Medium",
+      "colCampaign": "Kampanye",
+      "welcomeSkipped": "Welcome message not sent: {reason}.",
+      "openIntegrations": "Open Integrations",
+      "whyTitle": "Mengapa lead ini tidak memenuhi syarat",
+      "whyPoints": "Skor {score}, butuh {needed}.",
+      "whyDisqualified": "{label}: \"{value}\" menggugurkan lead.",
+      "addTagsLabel": "Tag yang ditambahkan",
+      "addToContacts": "Tambah ke kontak"
     },
     "picker": {
       "search": "Cari",

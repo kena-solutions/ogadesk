@@ -6180,7 +6180,9 @@
       "opIncludes": "يتضمن",
       "opNotIncludes": "لا يتضمن",
       "yes": "نعم",
-      "no": "لا"
+      "no": "لا",
+      "placeholder": "نص المثال",
+      "placeholderShow": "إظهار"
     },
     "settings": {
       "title": "الإعدادات",
@@ -6327,14 +6329,25 @@
       },
       "qualifyPointsHint": "حدّد نقاط كل خيار في حقول النموذج.",
       "notificationsSubtitle": "من يعرف بوجود عميل محتمل جديد وكيف.",
-      "emailDigest": "أرسل لي ملخصًا بالعملاء المحتملين الجدد",
-      "emailEvery": "أرسل بريدًا كل",
-      "emailEveryHint": "بريد واحد كلما جلب رابط {count} عملاء محتملين إضافيين، مع القائمة.",
-      "emailTo": "أرسل إلى",
-      "emailToHint": "اتركه فارغًا لاستخدام بريد مساحة العمل.",
+      "emailDigest": "أرسل لي بريدًا عند وصول عملاء جدد",
+      "emailEvery": "أرسل لي بريدًا بعد كل",
+      "emailEveryHint": "بريد واحد لكل {count} عملاء جدد من الرابط نفسه.",
+      "emailTo": "عنوان البريد",
+      "emailToHint": "امسحه للعودة إلى بريد مساحة العمل.",
       "emailToPlaceholder": "بريد مساحة العمل (افتراضي)",
       "emailToInvalid": "أدخل بريدًا إلكترونيًا صالحًا.",
-      "placeholders": "إظهار نص مثال في الحقول الفارغة"
+      "placeholders": "إظهار نص مثال في الحقول الفارغة",
+      "emailToDefaultHint": "هذا بريد مساحة العمل. غيّره للإرسال إلى عنوان آخر.",
+      "welcomeMapHint": "اختر ما يوضع في كل متغير من القالب.",
+      "welcomeMapPick": "اختر حقلًا",
+      "welcomeMapText": "كتابة نص خاص",
+      "welcomeMapTextPlaceholder": "النص المراد إرساله",
+      "welcomeMapMissing": "اختر حقلًا لكل متغير وإلا لن تُرسل الرسالة.",
+      "welcomeNeedsConsent": "Add a consent box to the form: welcome messages only go to people who agree.",
+      "whenNotSaveHint": "يُحفظون كجهات اتصال بالوسوم أدناه.",
+      "whenNotBlockHint": "لا تُنشأ جهة اتصال. تراهم في النتائج ويمكنك إضافتهم لاحقًا.",
+      "legacyTags": "Also tagged by name: {names}.",
+      "legacyTagsClear": "Clear"
     },
     "support": {
       "askName": "اطلب اسمه",
@@ -6468,9 +6481,14 @@
         "label": {
           "source": "المصدر",
           "medium": "الوسيط",
-          "campaign": "الحملة"
-        }
-      }
+          "campaign": "الحملة",
+          "term": "المصطلح",
+          "content": "المحتوى"
+        },
+        "term": "Pick a term",
+        "content": "Pick a content value"
+      },
+      "embedTagged": "This code is tagged with \"{name}\", so leads from this embed show under it."
     },
     "results": {
       "lastDays": "آخر {days} يومًا",
@@ -6512,7 +6530,8 @@
       "done": {
         "retry": "جارٍ إعادة المحاولة",
         "release": "جارٍ الإفراج عن العميل",
-        "spam": "تم التحديد كمزعج"
+        "spam": "تم التحديد كمزعج",
+        "accept": "جارٍ الإضافة إلى جهات الاتصال"
       },
       "dailyTitle": "العملاء المحتملون يوميًا",
       "dailyTotal": "{count} إجمالًا",
@@ -6544,7 +6563,16 @@
       "unverifiedHint": "تعذّر إرسال رمز، لذا حُفظ هذا العميل دون تحقق.",
       "byLink": "حسب الرابط",
       "linkDefault": "افتراضي (بدون تتبع)",
-      "linkOther": "أخرى"
+      "linkOther": "أخرى",
+      "colMedium": "الوسيط",
+      "colCampaign": "الحملة",
+      "welcomeSkipped": "Welcome message not sent: {reason}.",
+      "openIntegrations": "Open Integrations",
+      "whyTitle": "سبب عدم تأهل هذا العميل",
+      "whyPoints": "حصل على {score} نقطة والمطلوب {needed}.",
+      "whyDisqualified": "{label}: \"{value}\" يستبعد العميل.",
+      "addTagsLabel": "الوسوم المراد إضافتها",
+      "addToContacts": "إضافة إلى جهات الاتصال"
     },
     "picker": {
       "search": "بحث",

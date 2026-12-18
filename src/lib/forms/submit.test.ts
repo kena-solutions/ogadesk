@@ -40,7 +40,7 @@ vi.mock('@/lib/webhooks/deliver', () => ({ dispatchWebhookEvent: h.dispatchWebho
 vi.mock('./email-digest', () => ({ sendDigestIfDue: vi.fn(async () => 'not due') }))
 vi.mock('./definitions', () => ({ loadFormDefinitions: vi.fn(async () => h.defs) }))
 
-import { answerVars, buildWhatsappUrl, openState, purgeExpired, renderWhatsappText, runSideEffects, slugTag, submitForm } from './submit'
+import { answerVars, buildWhatsappUrl, friendlyWhatsappError, openState, purgeExpired, renderWhatsappText, runSideEffects, slugTag, submitForm } from './submit'
 import { parseFormSettings } from './types'
 import type { FormRow } from './types'
 
@@ -594,5 +594,16 @@ describe('verify-by-code gating', () => {
     })
     const m = makeDb(handlersOk)
     expect((await submitForm(m.db, verifyForm(), withProof(undefined), { source: 'public' })).result.status).toBe('ok')
+  })
+})
+
+describe('friendlyWhatsappError', () => {
+  it('points an authorization failure at Integrations and keeps the original text', () => {
+    const m = friendlyWhatsappError(new Error('Meta API error: Authorization Error'))
+    expect(m).toContain('Reconnect WhatsApp')
+    expect(m).toContain('Authorization Error')
+  })
+  it('leaves other errors alone', () => {
+    expect(friendlyWhatsappError(new Error('Meta API error: Invalid parameter'))).toBe('Meta API error: Invalid parameter')
   })
 })

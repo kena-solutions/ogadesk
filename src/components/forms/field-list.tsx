@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { UrlInput } from '@/components/ui/url-input';
 import { Label } from '@/components/ui/label';
+import { defaultPlaceholder } from '@/lib/forms/placeholders';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import {
@@ -43,10 +44,16 @@ interface Props {
   qualifyOn: boolean;
   canEdit: boolean;
   dispatch: (a: EditorAction) => void;
+  /** The form's language and default country, for the default example text. */
+  language?: string;
+  country?: string;
+  /** The form-wide "show example text" switch. */
+  showExamples?: boolean;
 }
 
 /** Field list: drag to reorder, one "+ Add field" menu, tiny inline editor per field. */
-export function FieldList({ fields, data, qualifyOn, canEdit, dispatch }: Props) {
+export function FieldList({ fields, data, qualifyOn, canEdit, dispatch, language, country, showExamples = true }: Props) {
+  const examples: Examples = { language, country, on: showExamples };
   const t = useTranslations('Forms.edit');
   const [open, setOpen] = useState<string | null>(null);
   const [customOpen, setCustomOpen] = useState(false);
@@ -79,6 +86,7 @@ export function FieldList({ fields, data, qualifyOn, canEdit, dispatch }: Props)
                 before={fields.slice(0, i)}
                 data={data}
                 qualifyOn={qualifyOn}
+                examples={examples}
                 canEdit={canEdit}
                 expanded={open === f.id}
                 onToggle={() => setOpen(open === f.id ? null : f.id)}
@@ -192,7 +200,9 @@ function FieldCard({
   expanded,
   onToggle,
   dispatch,
+  examples,
 }: {
+  examples: Examples;
   field: FormField;
   /** Fields above this one (what a "show only if" rule may look at). */
   before: FormField[];
@@ -242,6 +252,9 @@ function FieldCard({
               <Label className="text-xs text-muted-foreground">{t('label')}</Label>
               <Input value={field.label ?? ''} disabled={!canEdit} onChange={(e) => patch({ label: e.target.value })} className="h-8" />
             </div>
+          )}
+          {(['phone', 'name', 'email', 'company', 'message'].includes(field.kind) || def?.field_type === 'text' || def?.field_type === 'number') && (
+            <PlaceholderRow field={field} examples={examples} canEdit={canEdit} patch={patch} />
           )}
           {field.kind === 'heading' && (
             <Textarea value={field.text ?? ''} disabled={!canEdit} onChange={(e) => patch({ text: e.target.value })} rows={2} />
@@ -380,5 +393,42 @@ function FieldCard({
         </div>
       )}
     </li>
+  );
+}
+
+type Examples = { language?: string; country?: string; on: boolean };
+
+/** The field's example text: the default is filled in and editable; the switch hides it for this field only. */
+function PlaceholderRow({ field, examples, canEdit, patch }: { field: FormField; examples: Examples; canEdit: boolean; patch: (p: Partial<FormField>) => void }) {
+  const t = useTranslations('Forms.edit');
+  const country = !examples.country || examples.country === 'auto' ? 'NG' : examples.country;
+  const fallback = defaultPlaceholder(field.kind, examples.language, country) ?? '';
+  // While typing, the box keeps exactly what was typed (so it can be emptied and retyped).
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? field.placeholder ?? (examples.on ? fallback : '');
+  return (
+    <div className="space-y-1">
+      <div className="flex items-center justify-between gap-2">
+        <Label className="text-xs text-muted-foreground">{t('placeholder')}</Label>
+        <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Switch disabled={!canEdit} checked={!field.noPlaceholder} onCheckedChange={(on) => patch({ noPlaceholder: on ? undefined : true })} />
+          {t('placeholderShow')}
+        </label>
+      </div>
+      {!field.noPlaceholder && (
+        <Input
+          value={shown}
+          maxLength={200}
+          disabled={!canEdit}
+          className="h-8"
+          onChange={(e) => {
+            const v = e.target.value;
+            setDraft(v);
+            patch({ placeholder: v.trim() && v !== fallback ? v : undefined });
+          }}
+          onBlur={() => setDraft(null)}
+        />
+      )}
+    </div>
   );
 }

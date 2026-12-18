@@ -21,6 +21,7 @@ export function buildPreviewConfig(
       label: f.label ?? '',
       help: f.help,
       placeholder: f.placeholder,
+      noPlaceholder: f.noPlaceholder,
       required: f.kind === 'phone' || (settings.widget?.mode === 'live_chat' && (f.kind === 'name' || f.kind === 'email')) ? true : f.required,
       visibleWhen: f.visibleWhen,
     };

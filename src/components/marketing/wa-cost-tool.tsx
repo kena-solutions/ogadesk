@@ -1,5 +1,6 @@
 'use client'
 
+import { stripLeadingZeros } from '@/components/ui/input';
 import { useState } from 'react'
 import { monthlyCost } from '@/lib/marketing/wa-cost'
 import { MARKET_RATES } from '@/lib/marketing/whatsapp-rates'
@@ -19,6 +20,7 @@ export function WaCostTool() {
       {label}
       <input
         type="number"
+        onInput={(e) => (e.currentTarget.value = stripLeadingZeros(e.currentTarget.value))}
         min={0}
         inputMode="numeric"
         value={v[key]}

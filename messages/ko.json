@@ -5339,7 +5339,9 @@
       "opIncludes": "포함",
       "opNotIncludes": "포함하지 않음",
       "yes": "예",
-      "no": "아니요"
+      "no": "아니요",
+      "placeholder": "입력 예시",
+      "placeholderShow": "표시"
     },
     "settings": {
       "title": "설정",
@@ -5486,14 +5488,25 @@
       },
       "qualifyPointsHint": "점수는 양식 필드의 각 선택지에서 설정하세요.",
       "notificationsSubtitle": "새 리드를 누가 어떻게 알게 되는지 설정합니다.",
-      "emailDigest": "새 리드 요약을 이메일로 받기",
-      "emailEvery": "이메일 발송 간격:",
-      "emailEveryHint": "링크로 리드가 {count}건 더 들어올 때마다 목록과 함께 이메일 한 통을 보냅니다.",
-      "emailTo": "받는 사람",
-      "emailToHint": "비워 두면 워크스페이스 이메일을 사용합니다.",
+      "emailDigest": "새 리드가 오면 이메일 받기",
+      "emailEvery": "다음 건마다 이메일",
+      "emailEveryHint": "같은 링크에서 새 리드 {count}건마다 이메일 1통.",
+      "emailTo": "이메일 주소",
+      "emailToHint": "지우면 워크스페이스 이메일로 돌아갑니다.",
       "emailToPlaceholder": "워크스페이스 이메일 (기본)",
       "emailToInvalid": "올바른 이메일 주소를 입력하세요.",
-      "placeholders": "빈 입력란에 예시 문구 표시"
+      "placeholders": "빈 입력란에 예시 문구 표시",
+      "emailToDefaultHint": "워크스페이스 이메일입니다. 다른 곳으로 보내려면 바꾸세요.",
+      "welcomeMapHint": "템플릿의 각 변수에 들어갈 값을 고르세요.",
+      "welcomeMapPick": "필드 선택",
+      "welcomeMapText": "직접 입력",
+      "welcomeMapTextPlaceholder": "보낼 텍스트",
+      "welcomeMapMissing": "모든 변수에 필드를 고르지 않으면 메시지를 보낼 수 없습니다.",
+      "welcomeNeedsConsent": "Add a consent box to the form: welcome messages only go to people who agree.",
+      "whenNotSaveHint": "아래 태그와 함께 연락처로 저장됩니다.",
+      "whenNotBlockHint": "연락처가 만들어지지 않습니다. 결과에서 보고 나중에 추가할 수 있습니다.",
+      "legacyTags": "Also tagged by name: {names}.",
+      "legacyTagsClear": "Clear"
     },
     "support": {
       "askName": "이름 묻기",
@@ -5627,9 +5640,14 @@
         "label": {
           "source": "소스",
           "medium": "매체",
-          "campaign": "캠페인"
-        }
-      }
+          "campaign": "캠페인",
+          "term": "검색어",
+          "content": "콘텐츠"
+        },
+        "term": "Pick a term",
+        "content": "Pick a content value"
+      },
+      "embedTagged": "This code is tagged with \"{name}\", so leads from this embed show under it."
     },
     "results": {
       "lastDays": "최근 {days}일",
@@ -5671,7 +5689,8 @@
       "done": {
         "retry": "다시 시도 중",
         "release": "리드를 처리 중",
-        "spam": "스팸으로 표시했습니다"
+        "spam": "스팸으로 표시했습니다",
+        "accept": "연락처에 추가 중"
       },
       "dailyTitle": "일별 리드",
       "dailyTotal": "총 {count}건",
@@ -5703,7 +5722,16 @@
       "unverifiedHint": "코드를 보낼 수 없어 이 리드는 인증 없이 저장되었습니다.",
       "byLink": "링크별",
       "linkDefault": "기본 (추적 없음)",
-      "linkOther": "기타"
+      "linkOther": "기타",
+      "colMedium": "매체",
+      "colCampaign": "캠페인",
+      "welcomeSkipped": "Welcome message not sent: {reason}.",
+      "openIntegrations": "Open Integrations",
+      "whyTitle": "이 리드가 자격을 얻지 못한 이유",
+      "whyPoints": "{score}점, {needed}점 필요.",
+      "whyDisqualified": "{label}: \"{value}\" 때문에 제외됨.",
+      "addTagsLabel": "추가할 태그",
+      "addToContacts": "연락처에 추가"
     },
     "picker": {
       "search": "검색",

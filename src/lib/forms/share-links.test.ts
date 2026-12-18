@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { linkUrl, matchLink, type ShareLink } from './share-links'
+import { linkAttrs, linkUrl, matchLink, type ShareLink } from './share-links'
 
 const links: ShareLink[] = [
   { id: 'a', name: 'IG bio', source: 'instagram', medium: 'bio', campaign: 'launch' },
@@ -22,5 +22,9 @@ describe('share links', () => {
     expect(matchLink({}, links).id).toBe('default')
     expect(matchLink(undefined, links).id).toBe('default')
     expect(matchLink({ source: 'tiktok' }, links).id).toBe('other')
+  })
+  it('builds embed attributes from a link', () => {
+    expect(linkAttrs(links[0])).toBe(' data-utm-source="instagram" data-utm-medium="bio" data-utm-campaign="launch"')
+    expect(linkAttrs(null)).toBe('')
   })
 })

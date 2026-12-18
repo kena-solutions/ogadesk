@@ -5339,7 +5339,9 @@
       "opIncludes": "includes",
       "opNotIncludes": "does not include",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "placeholder": "Example text in the box",
+      "placeholderShow": "Show"
     },
     "settings": {
       "title": "Settings",
@@ -5486,14 +5488,25 @@
       },
       "qualifyPointsHint": "Set the points for each choice in the form fields.",
       "notificationsSubtitle": "Who hears about a new lead, and how.",
-      "emailDigest": "Email me a digest of new leads",
-      "emailEvery": "Send an email every",
-      "emailEveryHint": "One email each time a link brings in {count} more leads, listing them.",
-      "emailTo": "Send it to",
-      "emailToHint": "Leave empty to use the workspace email.",
+      "emailDigest": "Email me when new leads come in",
+      "emailEvery": "Email me after every",
+      "emailEveryHint": "One email for every {count} new leads from the same link.",
+      "emailTo": "Email address",
+      "emailToHint": "Clear it to go back to the workspace email.",
       "emailToPlaceholder": "Workspace email (default)",
       "emailToInvalid": "Enter a valid email address.",
-      "placeholders": "Show example text in empty fields"
+      "placeholders": "Show example text in empty fields",
+      "emailToDefaultHint": "This is your workspace email. Change it to send somewhere else.",
+      "welcomeMapHint": "Pick what goes in each variable of this template.",
+      "welcomeMapPick": "Choose a field",
+      "welcomeMapText": "Type my own text",
+      "welcomeMapTextPlaceholder": "Text to send",
+      "welcomeMapMissing": "Pick a field for every variable, or the welcome message cannot be sent.",
+      "welcomeNeedsConsent": "Add a consent box to the form: welcome messages only go to people who agree.",
+      "whenNotSaveHint": "They are saved as contacts with the tags below.",
+      "whenNotBlockHint": "No contact is made. You can see them in Results and add them later.",
+      "legacyTags": "Also tagged by name: {names}.",
+      "legacyTagsClear": "Clear"
     },
     "support": {
       "askName": "Ask for their name",
@@ -5627,9 +5640,14 @@
         "label": {
           "source": "Source",
           "medium": "Medium",
-          "campaign": "Campaign"
-        }
-      }
+          "campaign": "Campaign",
+          "term": "Term",
+          "content": "Content"
+        },
+        "term": "Pick a term",
+        "content": "Pick a content value"
+      },
+      "embedTagged": "This code is tagged with \"{name}\", so leads from this embed show under it."
     },
     "results": {
       "lastDays": "Last {days} days",
@@ -5671,7 +5689,8 @@
       "done": {
         "retry": "Retrying",
         "release": "Releasing the lead",
-        "spam": "Marked as spam"
+        "spam": "Marked as spam",
+        "accept": "Adding to contacts"
       },
       "dailyTitle": "Leads per day",
       "dailyTotal": "{count} in total",
@@ -5703,7 +5722,16 @@
       "unverifiedHint": "A code could not be sent, so this lead was saved without verification.",
       "byLink": "By link",
       "linkDefault": "Default (no tracking)",
-      "linkOther": "Other"
+      "linkOther": "Other",
+      "colMedium": "Medium",
+      "colCampaign": "Campaign",
+      "welcomeSkipped": "Welcome message not sent: {reason}.",
+      "openIntegrations": "Open Integrations",
+      "whyTitle": "Why this lead did not qualify",
+      "whyPoints": "Scored {score} points, needs {needed}.",
+      "whyDisqualified": "{label}: \"{value}\" rules the lead out.",
+      "addTagsLabel": "Tags to add",
+      "addToContacts": "Add to contacts"
     },
     "picker": {
       "search": "Search",

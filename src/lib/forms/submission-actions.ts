@@ -11,6 +11,7 @@ import type { FormRow } from '@/lib/forms/types'
 export type StoredSubmission = Parameters<typeof reprocessSubmission>[2] & {
   contact_id: string | null
   outcome: string
+  reject_reason?: string | null
 }
 
 export async function loadSubmission(db: SupabaseClient, accountId: string, formId: string, sid: string) {
@@ -38,11 +39,13 @@ export interface SubmissionAction {
   sub: StoredSubmission
   action: unknown
   blockNumber?: boolean
+  /** accept: tags to put on the contact being added. */
+  tagIds?: string[]
   /** Refuse to release a held lead when the plan has no room left (the public API does this). */
   enforceQuota?: boolean
 }
 
-/** spam | retry | release. Returns the follow-up to run after the response, if there is one. */
+/** spam | retry | release | accept. Returns the follow-up to run after the response, if there is one. */
 export async function applySubmissionAction(a: SubmissionAction): Promise<(() => Promise<void>) | null> {
   const { db, admin, accountId, form, sub } = a
   if (a.action === 'spam') {
@@ -51,6 +54,22 @@ export async function applySubmissionAction(a: SubmissionAction): Promise<(() =>
       await setContactBlocked(admin, { accountId, contactId: sub.contact_id, blocked: true, reason: 'manual', userId: a.userId })
     }
     return null
+  }
+
+  // A lead the form turned away for not qualifying: add it to the contacts by hand, with the tags picked.
+  if (a.action === 'accept') {
+    if (sub.outcome !== 'blocked' || sub.reject_reason !== 'not_qualified') throw new FormError('Only leads that did not qualify can be added this way', 400)
+    if ((await monthlyRoom(admin, accountId)) === 0) throw new FormError('Your plan has no room for more leads this month', 402)
+    const tagIds = [...new Set((a.tagIds ?? []).filter((x) => /^[0-9a-f-]{36}$/i.test(x)))].slice(0, 20)
+    const processing = { ...((sub.processing ?? {}) as Record<string, unknown>), extraTagIds: tagIds }
+    await admin.from('form_submissions').update({ outcome: 'accepted', reject_reason: null, processing }).eq('id', sub.id).eq('account_id', accountId)
+    return async () => {
+      try {
+        await reprocessSubmission(admin, form, { ...sub, processing: processing as typeof sub.processing }, { onlyFailed: false })
+      } catch (err) {
+        console.error('[forms] add-to-contacts failed:', err)
+      }
+    }
   }
 
   if (a.action === 'retry' || a.action === 'release') {

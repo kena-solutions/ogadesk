@@ -179,7 +179,7 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
       </Tabs>
 
       {tab === "results" ? (
-        <Results formId={meta.id} fields={state.fields} links={state.settings.shareLinks ?? []} />
+        <Results formId={meta.id} fields={state.fields} links={state.settings.shareLinks ?? []} qualification={state.settings.qualification} />
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div>
@@ -191,7 +191,7 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
               </div>
             ) : null}
             {!isSupport && tab !== "design" && (
-              <FieldList fields={state.fields} data={data} qualifyOn={state.settings.qualification.enabled} canEdit={canEdit} dispatch={dispatch} />
+              <FieldList fields={state.fields} data={data} qualifyOn={state.settings.qualification.enabled} canEdit={canEdit} dispatch={dispatch} language={state.settings.language} country={state.settings.defaultCountry} showExamples={state.settings.placeholders !== false} />
             )}
           </div>
           <div>
@@ -236,6 +236,7 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
         hasRequiredEmail={state.fields.some((f) => f.kind === "email" && f.required === true)}
         onVerifyTemplateCreated={() => setUsageTick((n) => n + 1)}
         liveChat={meta.kind === 'support' && state.settings.widget?.mode === 'live_chat'}
+        fields={state.fields}
         patch={(p) => dispatch({ type: "settings", patch: p })}
       />
     </div>

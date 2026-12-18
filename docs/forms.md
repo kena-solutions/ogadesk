@@ -78,6 +78,14 @@ Public widget endpoints (no API key; the visitor token comes from `start`): `POS
 
 Turn on "Qualify leads with points" in Settings. Give choice options points (and mark options that disqualify) in the field editor. Leads at or above the threshold are qualified. Below it, either save the lead with the "not qualified" tags, or refuse the entry with a message.
 
+A lead turned away this way is listed in Results with the reason (points short, disqualifying answers) and an **Add to contacts** button, where you can pick tags.
+
+**Tracking on embeds.** Pick a link in Share and the embed code carries its values as `data-utm-source`, `data-utm-medium`, `data-utm-campaign`, `data-utm-term` and `data-utm-content`. A UTM on the host page's own URL wins.
+
+**Welcome message.** Each variable of the chosen template is mapped to a form field or fixed text. It is sent only to leads who ticked a consent box.
+
+**Example text.** Each field has editable example text in the editor, which can be hidden per field.
+
 ## Automations, webhooks, MCP
 
 - Automation trigger **Form Submitted** (any form, or one). Answers are variables: `{{vars.name}}`, `{{vars.email}}`, `{{vars.message}}`, `{{vars.<custom field key>}}`, `{{vars.score}}`.

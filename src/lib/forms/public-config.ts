@@ -19,6 +19,7 @@ export interface PublicField {
   label: string
   help?: string
   placeholder?: string
+  noPlaceholder?: boolean
   required?: boolean
   /** custom field / table column input type (text, number, enum, ...) */
   type?: string
@@ -127,6 +128,7 @@ export async function buildPublicConfig(db: SupabaseClient, form: FormRow): Prom
       label: f.label ?? '',
       help: f.help,
       placeholder: f.placeholder,
+      noPlaceholder: f.noPlaceholder,
       required: f.kind === 'phone' || (settings.widget?.mode === 'live_chat' && (f.kind === 'name' || f.kind === 'email')) ? true : f.required,
       visibleWhen: f.visibleWhen,
     }

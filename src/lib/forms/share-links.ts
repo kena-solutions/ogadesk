@@ -58,3 +58,8 @@ export function matchLink(utm: Record<string, string> | null | undefined, links:
 export function cleanUtmValue(raw: string): string {
   return raw.trim().toLowerCase().replace(/\s+/g, '-').slice(0, 60)
 }
+
+/** The embed snippets for a link: its UTMs as data-utm-* attributes (div / script) or query params (iframe). */
+export function linkAttrs(link: Partial<Record<UtmField, string>> | null | undefined): string {
+  return link ? linkParams(link).map(([k, v]) => ` data-${k.replace('_', '-')}="${v.replace(/"/g, '&quot;')}"`).join('') : ''
+}

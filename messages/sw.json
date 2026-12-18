@@ -6180,7 +6180,9 @@
       "opIncludes": "inajumuisha",
       "opNotIncludes": "haijumuishi",
       "yes": "Ndiyo",
-      "no": "Hapana"
+      "no": "Hapana",
+      "placeholder": "Maandishi ya mfano",
+      "placeholderShow": "Onyesha"
     },
     "settings": {
       "title": "Mipangilio",
@@ -6327,14 +6329,25 @@
       },
       "qualifyPointsHint": "Weka pointi za kila chaguo kwenye sehemu za fomu.",
       "notificationsSubtitle": "Nani anajulishwa kuhusu lead mpya, na kwa njia gani.",
-      "emailDigest": "Nitumie muhtasari wa lead mpya kwa barua pepe",
-      "emailEvery": "Tuma barua pepe kila",
-      "emailEveryHint": "Barua pepe moja kila kiungo kinapoleta lead {count} zaidi, pamoja na orodha.",
-      "emailTo": "Tuma kwa",
-      "emailToHint": "Acha wazi kutumia barua pepe ya nafasi ya kazi.",
+      "emailDigest": "Nitumie barua pepe wateja wapya wakifika",
+      "emailEvery": "Nitumie barua pepe kila",
+      "emailEveryHint": "Barua pepe moja kwa kila wateja {count} wapya kutoka kiungo kimoja.",
+      "emailTo": "Barua pepe",
+      "emailToHint": "Futa ili kurudi kwenye barua pepe ya nafasi.",
       "emailToPlaceholder": "Barua pepe ya nafasi ya kazi (chaguo-msingi)",
       "emailToInvalid": "Weka anwani sahihi ya barua pepe.",
-      "placeholders": "Onyesha maandishi ya mfano kwenye sehemu tupu"
+      "placeholders": "Onyesha maandishi ya mfano kwenye sehemu tupu",
+      "emailToDefaultHint": "Hii ni barua pepe ya nafasi yako. Ibadilishe kutuma kwingine.",
+      "welcomeMapHint": "Chagua kitakachoingia kwenye kila kigezo cha kiolezo hiki.",
+      "welcomeMapPick": "Chagua sehemu",
+      "welcomeMapText": "Andika maandishi yangu",
+      "welcomeMapTextPlaceholder": "Maandishi ya kutuma",
+      "welcomeMapMissing": "Chagua sehemu kwa kila kigezo, la sivyo ujumbe hautatumwa.",
+      "welcomeNeedsConsent": "Add a consent box to the form: welcome messages only go to people who agree.",
+      "whenNotSaveHint": "Wanahifadhiwa kama mawasiliano na lebo zilizo chini.",
+      "whenNotBlockHint": "Hakuna mawasiliano yanayoundwa. Waone kwenye Matokeo na uwaongeze baadaye.",
+      "legacyTags": "Also tagged by name: {names}.",
+      "legacyTagsClear": "Clear"
     },
     "support": {
       "askName": "Uliza jina lao",
@@ -6468,9 +6481,14 @@
         "label": {
           "source": "Chanzo",
           "medium": "Njia",
-          "campaign": "Kampeni"
-        }
-      }
+          "campaign": "Kampeni",
+          "term": "Neno",
+          "content": "Maudhui"
+        },
+        "term": "Pick a term",
+        "content": "Pick a content value"
+      },
+      "embedTagged": "This code is tagged with \"{name}\", so leads from this embed show under it."
     },
     "results": {
       "lastDays": "Siku {days} zilizopita",
@@ -6512,7 +6530,8 @@
       "done": {
         "retry": "Inajaribu tena",
         "release": "Inamwachilia mteja",
-        "spam": "Amewekwa kama taka"
+        "spam": "Amewekwa kama taka",
+        "accept": "Inaongezwa kwenye mawasiliano"
       },
       "dailyTitle": "Wateja watarajiwa kwa siku",
       "dailyTotal": "Jumla {count}",
@@ -6544,7 +6563,16 @@
       "unverifiedHint": "Msimbo haukuweza kutumwa, kwa hivyo mteja huyu amehifadhiwa bila uthibitisho.",
       "byLink": "Kwa kiungo",
       "linkDefault": "Chaguo-msingi (bila ufuatiliaji)",
-      "linkOther": "Nyingine"
+      "linkOther": "Nyingine",
+      "colMedium": "Njia",
+      "colCampaign": "Kampeni",
+      "welcomeSkipped": "Welcome message not sent: {reason}.",
+      "openIntegrations": "Open Integrations",
+      "whyTitle": "Kwa nini mteja huyu hakukidhi vigezo",
+      "whyPoints": "Alipata pointi {score}, anahitaji {needed}.",
+      "whyDisqualified": "{label}: \"{value}\" inamwondoa mteja.",
+      "addTagsLabel": "Lebo za kuongeza",
+      "addToContacts": "Ongeza kwenye mawasiliano"
     },
     "picker": {
       "search": "Tafuta",
