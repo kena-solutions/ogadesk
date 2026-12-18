@@ -3,9 +3,8 @@ name: Deploy
 # Deploys to Cloudflare Workers after CI passes on a push to main (a merged PR
 # is a push to main too). Run it by hand from the Actions tab to redeploy.
 #
-# Database migrations are NOT applied here. Apply them first
-# (`npx supabase db push`), otherwise new code can reach production before the
-# tables it needs exist.
+# Pending database migrations are applied to production before the new code
+# ships; if one fails, nothing is deployed.
 #
 # Required repository secrets:
 #   CLOUDFLARE_API_TOKEN               Workers Scripts:Edit, Workers R2 Storage:Edit
@@ -14,6 +13,8 @@ name: Deploy
 #   NEXT_PUBLIC_SUPABASE_URL           public values baked into the browser bundle
 #   NEXT_PUBLIC_SUPABASE_ANON_KEY      at build time (same as the local .env.local)
 #   NEXT_PUBLIC_APP_URL
+#   SUPABASE_ACCESS_TOKEN              supabase.com > Account > Access Tokens
+#   SUPABASE_DB_PASSWORD               the project's database password
 # Runtime secrets (service role key, ENCRYPTION_KEY, Brevo, ...) live on the
 # Worker itself and are untouched by a deploy.
 
@@ -53,8 +54,11 @@ jobs:
       META_APP_SECRET: 'ci-dummy-meta-secret'
     steps:
       - name: Check deploy secrets are set
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         run: |
-          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_APP_URL; do
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_APP_URL SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD; do
             if [ -z "${!v}" ]; then echo "::error::Repository secret $v is not set"; exit 1; fi
           done
 
@@ -70,6 +74,23 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Install the Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          # Same pin as migrations.yml.
+          version: 2.113.0
+
+      # The Supabase secrets are scoped to this step so that npm packages and
+      # the build never see them. The project ref is the URL's subdomain.
+      - name: Apply database migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          ref="${NEXT_PUBLIC_SUPABASE_URL#https://}"
+          supabase link --project-ref "${ref%%.*}"
+          supabase db push --linked --yes
 
       - name: Build and deploy
         run: npm run cf:deploy
