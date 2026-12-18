@@ -13,7 +13,7 @@ export interface CalcPlan {
 }
 
 /** "What could you earn": clients x plan price x commission, per month and over the recurring window. */
-export function EarningsCalculator({ plans, percent, months }: { plans: CalcPlan[]; percent: number; months: number }) {
+export function EarningsCalculator({ plans, percent, months }: { plans: CalcPlan[]; percent: number; months: number | null }) {
   const t = useTranslations('Partner.public')
   const money = useMoney()
   const [clients, setClients] = useState(10)
@@ -22,16 +22,16 @@ export function EarningsCalculator({ plans, percent, months }: { plans: CalcPlan
   if (!plan) return null
 
   const monthly = Math.round(clients * plan.price * (percent / 100))
-  const total = monthly * Math.max(1, months)
+  const total = monthly * Math.max(1, months ?? 1)
 
   return (
     <div className="rounded-2xl border bg-card p-6 shadow-sm">
       <p className="text-sm font-medium text-muted-foreground">{t('calcTitle')}</p>
       <p className="mt-2 text-4xl font-bold tracking-tight text-primary sm:text-5xl">
         {money(monthly, plan.currency)}
-        <span className="ml-2 text-base font-normal text-muted-foreground">{t('calcPerMonth')}</span>
+        {months !== 0 && <span className="ml-2 text-base font-normal text-muted-foreground">{t('calcPerMonth')}</span>}
       </p>
-      <p className="mt-1 text-sm text-muted-foreground">{t('calcTotal', { amount: money(total, plan.currency), months })}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{months === null ? t('calcForever') : months === 0 ? t('calcOnce') : t('calcTotal', { amount: money(total, plan.currency), months })}</p>
 
       <div className="mt-6">
         <div className="mb-2 flex items-center justify-between text-sm">

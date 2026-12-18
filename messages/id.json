@@ -1171,6 +1171,8 @@
       "calcTitle": "Berapa yang bisa Anda peroleh",
       "calcPerMonth": "/ bulan",
       "calcTotal": "{amount} selama {months} bulan dari klien yang sama",
+      "calcForever": "Setiap bulan, selama mereka terus membayar",
+      "calcOnce": "Satu kali, dari pembayaran pertama setiap klien",
       "calcClients": "Klien yang Anda referensikan",
       "calcPlan": "Paket",
       "calcNote": "Perkiraan dengan komisi {percent}% dari harga paket bulanan. Bukan janji pembayaran.",
@@ -1178,6 +1180,8 @@
     },
     "shareTitle": "Bagikan tautan Anda untuk merekomendasikan OgaDesk",
     "commissionLine": "Komisi Anda {percent}% per penjualan selama {months} bulan",
+    "commissionLineForever": "Komisi Anda {percent}% per penjualan, selamanya",
+    "commissionLineOnce": "Komisi Anda {percent}% hanya dari pembayaran pertama",
     "active": "Aktif",
     "crm": {
       "toggle": "Tambahkan referral ke CRM saya",

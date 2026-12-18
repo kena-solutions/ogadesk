@@ -5980,6 +5980,8 @@
       "calcTitle": "O que você pode ganhar",
       "calcPerMonth": "/ mês",
       "calcTotal": "{amount} em {months} meses com os mesmos clientes",
+      "calcForever": "Todos os meses, enquanto continuarem a pagar",
+      "calcOnce": "Uma única vez, no primeiro pagamento de cada cliente",
       "calcClients": "Clientes que você indica",
       "calcPlan": "Plano",
       "calcNote": "Estimativa com {percent}% de comissão sobre os preços mensais. Não é promessa de pagamento.",
@@ -5987,6 +5989,8 @@
     },
     "shareTitle": "Partilhe o seu link para indicar o OgaDesk",
     "commissionLine": "A sua comissão é de {percent}% por venda durante {months} meses",
+    "commissionLineForever": "A sua comissão é de {percent}% por venda, para sempre",
+    "commissionLineOnce": "A sua comissão é de {percent}% apenas sobre o primeiro pagamento",
     "active": "Ativo",
     "crm": {
       "toggle": "Adicionar indicados ao meu CRM",

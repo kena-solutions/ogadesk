@@ -1171,6 +1171,8 @@
       "calcTitle": "Unachoweza kupata",
       "calcPerMonth": "/ mwezi",
       "calcTotal": "{amount} kwa miezi {months} kutoka kwa wateja hao hao",
+      "calcForever": "Kila mwezi, mradi wanaendelea kulipa",
+      "calcOnce": "Mara moja, kwa malipo ya kwanza ya kila mteja",
       "calcClients": "Wateja unaowapendekeza",
       "calcPlan": "Mpango",
       "calcNote": "Makadirio kwa kamisheni ya {percent}% ya bei za mipango ya kila mwezi. Si ahadi ya malipo.",
@@ -1178,6 +1180,8 @@
     },
     "shareTitle": "Shiriki kiungo chako kupendekeza watu kwa OgaDesk",
     "commissionLine": "Kamisheni yako ni {percent}% kwa kila mauzo kwa miezi {months}",
+    "commissionLineForever": "Kamisheni yako ni {percent}% kwa kila mauzo, milele",
+    "commissionLineOnce": "Kamisheni yako ni {percent}% kwa malipo ya kwanza pekee",
     "active": "Hai",
     "crm": {
       "toggle": "Ongeza rufaa kwenye CRM yangu",

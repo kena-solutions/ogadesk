@@ -20,10 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('metaTitle', { brand: BRAND_NAME }), description: t('metaDescription', { brand: BRAND_NAME }), robots: { index: true, follow: true } }
 }
 
-async function programTerms(): Promise<{ percent: number; months: number }> {
+async function programTerms(): Promise<{ percent: number; months: number | null }> {
   try {
     const { data } = await supabaseAdmin().from('partner_settings').select('commission_percent, recurring_months').eq('id', 1).maybeSingle()
-    return { percent: Number(data?.commission_percent ?? 20), months: Number(data?.recurring_months ?? 12) }
+    return { percent: Number(data?.commission_percent ?? 20), months: data ? (data.recurring_months as number | null) : 12 }
   } catch {
     return { percent: 20, months: 12 }
   }

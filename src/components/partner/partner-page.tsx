@@ -143,7 +143,11 @@ export function PartnerPage() {
 
         <div className="flex flex-col gap-2 rounded-lg bg-muted/60 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p>
-            {t('commissionLine', { percent: data.settings.commissionPercent, months: data.settings.recurringMonths })}{' '}
+            {data.settings.recurringMonths === null
+              ? t('commissionLineForever', { percent: data.settings.commissionPercent })
+              : data.settings.recurringMonths === 0
+                ? t('commissionLineOnce', { percent: data.settings.commissionPercent })
+                : t('commissionLine', { percent: data.settings.commissionPercent, months: data.settings.recurringMonths })}{' '}
             <Badge variant="secondary" className="ml-1 align-middle">{t('active')}</Badge>
           </p>
           <div className="flex items-center gap-3">

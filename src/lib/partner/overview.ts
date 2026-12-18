@@ -11,7 +11,7 @@ export interface PartnerOverview {
   displayName: string | null
   showOnLeaderboard: boolean
   payoutDetails: Record<string, unknown>
-  settings: { enabled: boolean; commissionPercent: number; recurringMonths: number; minPayout: number; currency: string }
+  settings: { enabled: boolean; commissionPercent: number; recurringMonths: number | null; minPayout: number; currency: string }
   stats: { clicks: number; signups: number; customers: number; byPlan: Record<string, number> }
   crmConfig: CrmConfig
   referrals: Array<{
@@ -78,7 +78,7 @@ export async function buildPartnerOverview(db: Db, userId: string): Promise<Part
     byMonth[m] = (byMonth[m] ?? 0) + 1
   }
 
-  const s = settingsRes.data as { enabled: boolean; commission_percent: number | string; recurring_months: number; min_payout: number | string; currency: string } | null
+  const s = settingsRes.data as { enabled: boolean; commission_percent: number | string; recurring_months: number | null; min_payout: number | string; currency: string } | null
   const board = ((boardRes.data ?? []) as Array<{ user_id: string; display_name: string; referrals: number | string }>).map((b, i) => ({
     rank: i + 1,
     name: b.display_name,
@@ -96,7 +96,7 @@ export async function buildPartnerOverview(db: Db, userId: string): Promise<Part
     settings: {
       enabled: s?.enabled ?? true,
       commissionPercent: Number(s?.commission_percent ?? 20),
-      recurringMonths: s?.recurring_months ?? 12,
+      recurringMonths: s ? s.recurring_months : 12,
       minPayout: Number(s?.min_payout ?? 50),
       currency: s?.currency ?? 'USD',
     },

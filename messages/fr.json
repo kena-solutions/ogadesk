@@ -5980,6 +5980,8 @@
       "calcTitle": "Ce que vous pourriez gagner",
       "calcPerMonth": "/ mois",
       "calcTotal": "{amount} sur {months} mois avec les mêmes clients",
+      "calcForever": "Chaque mois, tant qu’ils continuent de payer",
+      "calcOnce": "Une seule fois, sur le premier paiement de chaque client",
       "calcClients": "Clients parrainés",
       "calcPlan": "Offre",
       "calcNote": "Estimation à {percent} % de commission sur les prix mensuels. Ce n'est pas une promesse de paiement.",
@@ -5987,6 +5989,8 @@
     },
     "shareTitle": "Partagez votre lien pour parrainer des personnes sur OgaDesk",
     "commissionLine": "Votre commission est de {percent} % par vente pendant {months} mois",
+    "commissionLineForever": "Votre commission est de {percent} % par vente, à vie",
+    "commissionLineOnce": "Votre commission est de {percent} % sur le premier paiement uniquement",
     "active": "Actif",
     "crm": {
       "toggle": "Ajouter mes filleuls à mon CRM",

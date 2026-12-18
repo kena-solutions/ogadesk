@@ -1171,6 +1171,8 @@
       "calcTitle": "ما الذي يمكنك أن تربحه",
       "calcPerMonth": "/ شهريًا",
       "calcTotal": "{amount} خلال {months} أشهر من العملاء أنفسهم",
+      "calcForever": "كل شهر، طالما استمروا في الدفع",
+      "calcOnce": "مرة واحدة، على أول دفعة لكل عميل",
       "calcClients": "العملاء الذين تُحيلهم",
       "calcPlan": "الباقة",
       "calcNote": "تقدير بعمولة {percent}% على أسعار الباقات الشهرية. وليس وعدًا بالدفع.",
@@ -1178,6 +1180,8 @@
     },
     "shareTitle": "شارك رابطك لإحالة الناس إلى OgaDesk",
     "commissionLine": "عمولتك {percent}% عن كل عملية بيع لمدة {months} أشهر",
+    "commissionLineForever": "عمولتك {percent}% عن كل عملية بيع، مدى الحياة",
+    "commissionLineOnce": "عمولتك {percent}% على الدفعة الأولى فقط",
     "active": "نشط",
     "crm": {
       "toggle": "أضف المُحالين إلى CRM الخاص بي",

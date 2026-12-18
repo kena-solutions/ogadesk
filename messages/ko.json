@@ -5980,6 +5980,8 @@
       "calcTitle": "예상 수익",
       "calcPerMonth": "/ 월",
       "calcTotal": "같은 고객으로 {months}개월 동안 {amount}",
+      "calcForever": "고객이 결제를 계속하는 한 매달",
+      "calcOnce": "고객별 첫 결제에 대해 한 번",
       "calcClients": "추천 고객 수",
       "calcPlan": "요금제",
       "calcNote": "월 요금의 {percent}% 수수료 기준 추정치입니다. 지급 약속이 아닙니다.",
@@ -5987,6 +5989,8 @@
     },
     "shareTitle": "링크를 공유해 OgaDesk를 추천하세요",
     "commissionLine": "수수료는 판매당 {percent}%이며 {months}개월간 적용됩니다",
+    "commissionLineForever": "수수료는 판매당 {percent}%이며 기간 제한 없이 적용됩니다",
+    "commissionLineOnce": "수수료는 첫 결제의 {percent}%입니다",
     "active": "활성",
     "crm": {
       "toggle": "추천 고객을 내 CRM에 추가",

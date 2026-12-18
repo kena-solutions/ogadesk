@@ -5980,6 +5980,8 @@
       "calcTitle": "What you could earn",
       "calcPerMonth": "/ month",
       "calcTotal": "{amount} over {months} months from the same clients",
+      "calcForever": "Every month, for as long as they keep paying",
+      "calcOnce": "One time, on each client’s first payment",
       "calcClients": "Clients you refer",
       "calcPlan": "Plan",
       "calcNote": "Estimate at {percent}% commission on monthly plan prices. Not a payout promise.",
@@ -5987,6 +5989,8 @@
     },
     "shareTitle": "Share your link to refer people to OgaDesk",
     "commissionLine": "Your commission is {percent}% per sale for {months} months",
+    "commissionLineForever": "Your commission is {percent}% per sale, forever",
+    "commissionLineOnce": "Your commission is {percent}% of the first payment only",
     "active": "Active",
     "crm": {
       "toggle": "Add referrals to my CRM",
