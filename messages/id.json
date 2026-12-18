@@ -5154,7 +5154,7 @@
         "hybrid": "Tag yang jelas ditambahkan otomatis. Sisanya kami sarankan.",
         "auto": "Tag yang cocok ditambahkan otomatis."
       },
-      "allowNew": "Sarankan juga tag baru",
+      "allowNew": "Izinkan AI membuat tag (bernama “AI: …”)",
       "free": "Memakai kredit AI.",
       "saved": "Tersimpan",
       "saveFailed": "Gagal menyimpan. Coba lagi.",
@@ -5591,6 +5591,14 @@
       "body": "Halo {name}, {contact} berjanji: \"{what}\" (jatuh tempo {when}).",
       "advice": "Hubungi pelanggan dan tandai janji sebagai terpenuhi setelah selesai.",
       "cta": "Buka obrolan"
+    },
+    "leadDigest": {
+      "subject": "{count} lead dari {link} di {form}",
+      "heading": "Anda punya {count} lead",
+      "body": "Halo {name}, {link} sudah membawa {count} lead ke {form}. {latest} terbaru:",
+      "cta": "Lihat semua lead",
+      "plainLink": "tautan biasa",
+      "footer": "Anda menerima email ini karena email lead aktif untuk formulir ini. Ubah di Pengaturan formulir, bagian Notifikasi."
     }
   },
   "MediaPicker": {

@@ -3499,7 +3499,7 @@
         "hybrid": "Obvious ones added, the rest suggested.",
         "auto": "Matching tags added automatically."
       },
-      "allowNew": "Also suggest new tags",
+      "allowNew": "Let AI create tags (named \"AI: …\")",
       "free": "Uses AI credits.",
       "saved": "Saved",
       "saveFailed": "Could not save. Try again.",
@@ -6009,6 +6009,14 @@
       "body": "Hi {name}, {contact} promised: \"{what}\" (due {when}).",
       "advice": "Check in with them, and mark it as kept once it's done.",
       "cta": "Open the chat"
+    },
+    "leadDigest": {
+      "subject": "{count} leads from {link} on {form}",
+      "heading": "You have {count} leads",
+      "body": "Hi {name}, {link} has now brought {count} leads to {form}. The latest {latest}:",
+      "cta": "See all leads",
+      "plainLink": "the plain link",
+      "footer": "You're receiving this because lead emails are on for this form. Change it in the form's Settings, under Notifications."
     }
   },
   "Partner": {

@@ -5154,7 +5154,7 @@
         "hybrid": "Lebo zilizo wazi huongezwa kiotomatiki. Tunapendekeza zilizobaki.",
         "auto": "Lebo zinazofaa huongezwa kiotomatiki."
       },
-      "allowNew": "Pendekeza pia lebo mpya",
+      "allowNew": "Ruhusu AI iunde lebo (zenye jina “AI: …”)",
       "free": "Inatumia mikopo ya AI.",
       "saved": "Imehifadhiwa",
       "saveFailed": "Imeshindwa kuhifadhi. Jaribu tena.",
@@ -5591,6 +5591,14 @@
       "body": "Habari {name}, {contact} aliahidi: \"{what}\" (inatakiwa {when}).",
       "advice": "Wasiliana na mteja na uweke alama ahadi imetimizwa ikikamilika.",
       "cta": "Fungua mazungumzo"
+    },
+    "leadDigest": {
+      "subject": "Wateja {count} kutoka {link} kwenye {form}",
+      "heading": "Una wateja {count}",
+      "body": "Habari {name}, {link} imeleta wateja {count} kwenye {form}. {latest} wa karibuni:",
+      "cta": "Ona wateja wote",
+      "plainLink": "kiungo cha kawaida",
+      "footer": "Unapokea hii kwa sababu barua za wateja zimewashwa kwa fomu hii. Badilisha kwenye Mipangilio ya fomu, sehemu ya Arifa."
     }
   },
   "MediaPicker": {

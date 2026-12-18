@@ -3499,7 +3499,7 @@
         "hybrid": "확실한 태그는 자동으로 추가하고, 나머지는 제안합니다.",
         "auto": "맞는 태그를 자동으로 추가합니다."
       },
-      "allowNew": "새 태그도 제안",
+      "allowNew": "AI가 태그를 만들도록 허용 (“AI: …” 이름)",
       "free": "AI 크레딧을 사용합니다.",
       "saved": "저장됨",
       "saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
@@ -6009,6 +6009,14 @@
       "body": "{name} 님, {contact} 님이 \"{what}\"을(를) 약속했습니다 (기한 {when}).",
       "advice": "고객에게 연락하고 완료되면 이행됨으로 표시하세요.",
       "cta": "채팅 열기"
+    },
+    "leadDigest": {
+      "subject": "{form}: {link}에서 리드 {count}건",
+      "heading": "리드 {count}건이 들어왔습니다",
+      "body": "{name}님, {link}에서 {form}에 리드 {count}건이 들어왔습니다. 최근 {latest}건:",
+      "cta": "모든 리드 보기",
+      "plainLink": "기본 링크",
+      "footer": "이 양식의 리드 이메일이 켜져 있어 보내드립니다. 양식 설정의 알림에서 바꿀 수 있습니다."
     }
   },
   "Partner": {

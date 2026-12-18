@@ -40,13 +40,19 @@ describe('resolveSuggestions', () => {
   it('only proposes a new tag when allowed, never twice, and never over the allow-list', () => {
     const raw = [{ tag: 'Wholesale', confidence: 0.9, reason: '' }]
     expect(resolveSuggestions(raw, base)).toEqual([])
-    expect(resolveSuggestions(raw, { ...base, allowNew: true })).toEqual([{ tagId: null, newName: 'Wholesale', confidence: 0.9, reason: '' }])
+    expect(resolveSuggestions(raw, { ...base, allowNew: true })).toEqual([{ tagId: null, newName: 'AI: Wholesale', confidence: 0.9, reason: '' }])
     expect(resolveSuggestions(raw, { ...base, allowNew: true, skipNames: new Set(['wholesale']) })).toEqual([])
     expect(resolveSuggestions(raw, { ...base, allowNew: true, allowedTagIds: ['t1'] })).toEqual([])
   })
-  it('returns at most three', () => {
-    const many = ['a', 'b', 'c', 'd'].map((n) => ({ tag: n, confidence: 0.9, reason: '' }))
-    expect(resolveSuggestions(many, { ...base, allowNew: true })).toHaveLength(3)
+  it('returns at most three, and only one new one', () => {
+    const many = ['Pricing', 'Refund', 'VIP', 'd'].map((n) => ({ tag: n, confidence: 0.9, reason: '' }))
+    expect(resolveSuggestions(many, base)).toHaveLength(3)
+    const news = ['a', 'b'].map((n) => ({ tag: n, confidence: 0.9, reason: '' }))
+    expect(resolveSuggestions(news, { ...base, allowNew: true })).toHaveLength(1)
+  })
+  it('reuses an AI tag made earlier instead of proposing it again', () => {
+    const out = resolveSuggestions([{ tag: 'Delivery', confidence: 0.9, reason: '' }], { ...base, allowNew: true, tags: [{ id: 'a1', name: 'AI: Delivery' }] })
+    expect(out.map((r) => r.tagId)).toEqual(['a1'])
   })
 })
 
@@ -62,14 +68,19 @@ describe('decide', () => {
     expect(d.apply).toEqual([])
     expect(d.suggest).toHaveLength(3)
   })
-  it('auto applies the sure ones, drops the unsure ones, and never auto-creates a tag', () => {
+  it('auto applies the sure ones, new tags included, and drops the unsure ones', () => {
     const d = decide('auto', 0.8, items)
-    expect(d.apply.map((r) => r.tagId)).toEqual(['t1'])
-    expect(d.suggest.map((r) => r.newName)).toEqual(['New'])
+    expect(d.apply.map((r) => r.tagId)).toEqual(['t1', null])
+    expect(d.suggest).toEqual([])
+  })
+  it('auto offers the best one when nothing is sure', () => {
+    const d = decide('auto', 0.99, items.slice(0, 2))
+    expect(d.apply).toEqual([])
+    expect(d.suggest.map((r) => r.tagId)).toEqual(['t1'])
   })
   it('hybrid applies the sure ones and suggests the rest', () => {
     const d = decide('hybrid', 0.8, items)
-    expect(d.apply.map((r) => r.tagId)).toEqual(['t1'])
-    expect(d.suggest.map((r) => r.tagId)).toEqual(['t2', null])
+    expect(d.apply.map((r) => r.tagId)).toEqual(['t1', null])
+    expect(d.suggest.map((r) => r.tagId)).toEqual(['t2'])
   })
 })

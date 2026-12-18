@@ -4,7 +4,8 @@
 // Uses the workspace's AI credits like any other platform AI call (or its own key, if it has one), so it stays cheap:
 //   - a daily cap per workspace, a short transcript, a short JSON-only answer
 //   - no plan AI or no credits left: nothing is scanned and nothing is shown; the chat is looked at again after the next customer message
-//   - the model may only pick from the workspace's own tags; a new name is only ever a suggestion for a person to approve
+//   - every look names at least one tag: from the workspace's list, or (when allowed) a new one marked "AI: "
+//   - in hybrid / auto a sure new tag is created; an unsure one is only a suggestion for a person to approve
 //   - a tag someone dismissed is never suggested again for that chat (a unique row per chat and tag)
 //   - one look per new customer message (conversation_tag_scans); nothing here ever throws
 // ============================================================
@@ -33,14 +34,18 @@ const TRANSCRIPT_MESSAGES = 15;
 const MAX_TAGS_LISTED = 60;
 const MAX_SUGGESTIONS = 3;
 const MAX_NEW_NAME = 40;
+/** Marks tags the AI invented, so people can tell them from their own. */
+export const AI_TAG_PREFIX = 'AI: ';
+const AI_TAG_COLOR = '#06b6d4';
+const bare = (name: string) => name.trim().toLowerCase().replace(/^ai:\s*/, '');
 
 export const AUTO_TAG_RULE = `You read a short chat between a business and a customer. Do three things and reply with one JSON object and nothing else:
 {"tags":[{"tag":"Pricing","confidence":0.9,"reason":"Asked how much the premium plan costs"}],"summary":"...","promises":[{"what":"Pay the deposit","due":"2026-12-21","confidence":0.9}]}
-1. "tags": choose ONLY from the tag list you are given, using the exact tag name. Pick a tag only when the customer's own words clearly support it. At most three. "confidence" is 0 to 1; "reason" is under 12 words. Use [] when nothing clearly fits or no list is given.
+1. "tags": ALWAYS give at least one, at most three. Use the exact names from the tag list you are given. When none clearly fits, still give the closest one with a low confidence. "confidence" is 0 to 1 and must be honest: 0.8 or more only when the customer's own words clearly support it. "reason" is under 12 words. Use [] only when no list is given and you may not propose a new tag.
 2. "summary": 1 to 3 plain sentences on who the customer is, what they want and where things stand. No greetings, no guesses.
 3. "promises": only when the CUSTOMER clearly commits to do something on a specific day or time (pay, send documents, come in, call back). "what" is under 12 words. "due" is YYYY-MM-DD, or YYYY-MM-DDTHH:mm when a time is said, in the business's time zone, worked out from today's date. Skip vague promises with no date ("soon", "later") and anything the business promised. Use [] when there are none.`;
 
-export const AUTO_TAG_NEW_RULE = `In "tags" you may also propose ONE new short tag (1-3 words) that is not in the list, when the chat clearly shows something the list cannot express.`;
+export const AUTO_TAG_NEW_RULE = `In "tags" you may also propose ONE new short tag (1-3 words, in the customer's topic, e.g. "Delivery", "Bulk order") that is not in the list. Do this whenever no tag in the list fits well or the list is empty. A tag in the list is always better than a new one with the same meaning.`;
 
 export interface RawSuggestion {
   tag: string;
@@ -103,16 +108,18 @@ export function resolveSuggestions(
     allowNew: boolean;
   }
 ): Resolved[] {
-  const byName = new Map(
-    opts.tags.map((t) => [t.name.trim().toLowerCase(), t])
-  );
+  // "Delivery" from the model means the "AI: Delivery" tag made earlier, unless the workspace has its own.
+  const byName = new Map(opts.tags.map((t) => [bare(t.name), t]));
+  for (const t of opts.tags) byName.set(t.name.trim().toLowerCase(), t);
+  const skipped = new Set([...opts.skipNames].map(bare));
+  let hasNew = false;
   const seen = new Set<string>();
   const out: Resolved[] = [];
   for (const r of [...raw].sort((a, b) => b.confidence - a.confidence)) {
-    const key = r.tag.toLowerCase();
-    if (seen.has(key)) continue;
+    const key = bare(r.tag);
+    if (!key || seen.has(key)) continue;
     seen.add(key);
-    const tag = byName.get(key);
+    const tag = byName.get(r.tag.toLowerCase()) ?? byName.get(key);
     if (tag) {
       if (opts.skipTagIds.has(tag.id)) continue;
       if (opts.allowedTagIds?.length && !opts.allowedTagIds.includes(tag.id))
@@ -126,12 +133,14 @@ export function resolveSuggestions(
     } else if (
       opts.allowNew &&
       !opts.allowedTagIds?.length &&
-      r.tag.length <= MAX_NEW_NAME &&
-      !opts.skipNames.has(key)
+      !hasNew &&
+      key.length <= MAX_NEW_NAME &&
+      !skipped.has(key)
     ) {
+      hasNew = true;
       out.push({
         tagId: null,
-        newName: r.tag,
+        newName: AI_TAG_PREFIX + r.tag.replace(/^ai:\s*/i, ''),
         confidence: r.confidence,
         reason: r.reason,
       });
@@ -148,14 +157,18 @@ export function decide(
   items: Resolved[]
 ): { apply: Resolved[]; suggest: Resolved[] } {
   if (mode === 'off') return { apply: [], suggest: [] };
-  const sure = (r: Resolved) =>
-    r.tagId !== null && r.confidence >= minConfidence;
+  const sure = (r: Resolved) => r.confidence >= minConfidence;
   if (mode === 'suggest') return { apply: [], suggest: items };
-  if (mode === 'auto')
+  if (mode === 'auto') {
+    const apply = items.filter(sure);
+    // Never come back empty-handed: with nothing sure, offer the best one.
     return {
-      apply: items.filter(sure),
-      suggest: items.filter((r) => r.newName !== null),
+      apply,
+      suggest: apply.length
+        ? items.filter((r) => !sure(r) && r.newName !== null)
+        : items.slice(0, 1),
     };
+  }
   return { apply: items.filter(sure), suggest: items.filter((r) => !sure(r)) };
 }
 
@@ -200,16 +213,18 @@ const result = (
   extra: Partial<Pick<ScanResult, 'reason' | 'summary' | 'promises'>> = {}
 ): ScanResult => ({ status, applied, suggested, ...extra });
 
-/** The workspace's "Customer promise" tag, created the first time one is needed. */
-async function ensurePromiseTag(
+/** The workspace's tag with this name, created the first time it is needed. */
+async function ensureTag(
   db: SupabaseClient,
-  accountId: string
+  accountId: string,
+  name: string,
+  color: string
 ): Promise<string | null> {
   const { data: found } = await db
     .from('tags')
     .select('id')
     .eq('account_id', accountId)
-    .ilike('name', PROMISE_TAG_NAME)
+    .ilike('name', name.replace(/[\\%_]/g, '\\$&'))
     .limit(1)
     .maybeSingle();
   if (found) return (found as { id: string }).id;
@@ -226,8 +241,8 @@ async function ensurePromiseTag(
     .insert({
       account_id: accountId,
       user_id: owner,
-      name: PROMISE_TAG_NAME,
-      color: PROMISE_TAG_COLOR,
+      name,
+      color,
     })
     .select('id')
     .single();
@@ -259,7 +274,12 @@ async function savePromises(
       console.error('[auto-tag] promise save failed:', error.message);
   }
   if (saved > 0) {
-    const tagId = await ensurePromiseTag(db, args.accountId).catch(() => null);
+    const tagId = await ensureTag(
+      db,
+      args.accountId,
+      PROMISE_TAG_NAME,
+      PROMISE_TAG_COLOR
+    ).catch(() => null);
     if (tagId)
       await addContactTagAndDispatch({
         db,
@@ -383,7 +403,6 @@ export async function runAutoTag(
         .map((d) => d.proposed_name?.toLowerCase())
         .filter((x): x is string => !!x)
     );
-    const candidates = tags.filter((t) => !skipTagIds.has(t.id));
     if (transcript.length === 0) {
       await markScanned();
       return result('skipped', 0, 0, { reason: 'nothing_to_read' });
@@ -403,6 +422,13 @@ export async function runAutoTag(
           ?.tag_ids ?? null;
     }
 
+    // Only offer what could be used: not on the contact, not already suggested, inside the agent's allow-list.
+    const candidates = tags.filter(
+      (t) =>
+        !skipTagIds.has(t.id) &&
+        (!allowedTagIds?.length || allowedTagIds.includes(t.id))
+    );
+
     // Use the workspace's own AI key when it has one; otherwise the platform's AI, which uses plan credits.
     const loaded = await loadAiConfig(db, c.account_id).catch(() => null);
     const config = loaded?.source === 'own' ? loaded : platformConfig();
@@ -421,7 +447,7 @@ export async function runAutoTag(
     try {
       ({ text } = await runGeneration(db, {
         config,
-        systemPrompt: allowNew
+        systemPrompt: allowNew && !allowedTagIds?.length
           ? `${AUTO_TAG_RULE}\n${AUTO_TAG_NEW_RULE}`
           : AUTO_TAG_RULE,
         messages: [
@@ -480,14 +506,19 @@ export async function runAutoTag(
         : (console.error('[auto-tag] save failed:', error.message), false);
     };
     for (const r of plan.apply) {
-      if (!r.tagId) continue;
+      const tagId =
+        r.tagId ??
+        (await ensureTag(db, c.account_id, r.newName!, AI_TAG_COLOR));
+      if (!tagId) continue;
       const res = await addContactTagAndDispatch({
         db,
         accountId: c.account_id,
         contactId: c.contact_id,
-        tagId: r.tagId,
+        tagId,
       });
-      if (res.added && (await save(r, 'auto_applied'))) applied++;
+      // A suggestion row holds a tag or a proposed name, never both: once created it is a tag.
+      if (res.added && (await save({ ...r, tagId, newName: null }, 'auto_applied')))
+        applied++;
     }
     for (const r of plan.suggest) if (await save(r, 'pending')) suggested++;
 

@@ -6,6 +6,14 @@
 - `origin` is read-only: fetch from it and pull in specific features when the user asks (cherry-pick or merge selectively), then push the result to `fork`.
 - If the target remote is ever ambiguous, ask before pushing.
 
+## Deploying and migrations
+
+Do not deploy or migrate by hand. A push to `main` on `fork` runs CI, and when CI passes the Deploy workflow (`.github/workflows/deploy.yml`) applies pending migrations from `supabase/migrations/` to production and then deploys the Worker. If a migration fails, nothing is deployed.
+
+- A push to `main` therefore changes production, database included. Make migrations safe to run while the old code is still serving.
+- No `supabase db push` or `npm run cf:deploy` is needed. To redeploy, run the Deploy workflow from the Actions tab.
+- The workflow reads GitHub Actions secrets (listed at the top of `deploy.yml`); runtime secrets live on the Worker.
+
 ## Use-case-driven UI
 
 What the platform shows is driven by the workspace's picked use cases (developer / support / sales / marketing). **Before planning or implementing any customer-visible feature (nav item, dashboard widget or KPI, inbox/contact/bulk button, settings card), decide which use cases it serves, register an id in `src/lib/features/use-cases.ts` and gate every entry point with `isFeatureEnabled`.** Name the tag in the plan and PR. Details, the current mapping and a checklist: `.claude/skills/use-case-gating/SKILL.md`.

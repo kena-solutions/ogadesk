@@ -3499,7 +3499,7 @@
         "hybrid": "Las etiquetas evidentes se añaden solas. Sugerimos el resto.",
         "auto": "Las etiquetas que encajan se añaden automáticamente."
       },
-      "allowNew": "Sugerir también etiquetas nuevas",
+      "allowNew": "Permitir que la IA cree etiquetas (llamadas «AI: …»)",
       "free": "Usa créditos de IA.",
       "saved": "Guardado",
       "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
@@ -6009,6 +6009,14 @@
       "body": "Hola {name}, {contact} prometió: «{what}» (para {when}).",
       "advice": "Contacta al cliente y marca la promesa como cumplida cuando esté lista.",
       "cta": "Abrir el chat"
+    },
+    "leadDigest": {
+      "subject": "{count} leads de {link} en {form}",
+      "heading": "Tienes {count} leads",
+      "body": "Hola {name}, {link} ya ha traído {count} leads a {form}. Los {latest} más recientes:",
+      "cta": "Ver todos los leads",
+      "plainLink": "el enlace sin seguimiento",
+      "footer": "Recibes este correo porque los avisos de leads están activos en este formulario. Cámbialo en Ajustes, Notificaciones."
     }
   },
   "Partner": {

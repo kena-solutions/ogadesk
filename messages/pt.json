@@ -3499,7 +3499,7 @@
         "hybrid": "As etiquetas óbvias são adicionadas automaticamente. Sugerimos as restantes.",
         "auto": "As etiquetas que combinam são adicionadas automaticamente."
       },
-      "allowNew": "Sugerir também etiquetas novas",
+      "allowNew": "Permitir que a IA crie tags (chamadas “AI: …”)",
       "free": "Usa créditos de IA.",
       "saved": "Guardado",
       "saveFailed": "Não foi possível guardar. Tente novamente.",
@@ -6009,6 +6009,14 @@
       "body": "Olá {name}, {contact} prometeu: \"{what}\" (para {when}).",
       "advice": "Fale com o cliente e marque a promessa como cumprida quando estiver feita.",
       "cta": "Abrir a conversa"
+    },
+    "leadDigest": {
+      "subject": "{count} leads de {link} em {form}",
+      "heading": "Você tem {count} leads",
+      "body": "Olá {name}, {link} já trouxe {count} leads para {form}. Os {latest} mais recentes:",
+      "cta": "Ver todos os leads",
+      "plainLink": "o link sem rastreio",
+      "footer": "Você recebe este e-mail porque os avisos de leads estão ativos neste formulário. Altere em Configurações, Notificações."
     }
   },
   "Partner": {
