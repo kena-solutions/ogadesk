@@ -33,6 +33,7 @@ import {
 import {
   SECTION_META,
   SETTINGS_SECTIONS,
+  sectionShown,
 } from '@/components/settings/settings-sections';
 
 /** Header button and the keyboard shortcut both go through this event. */
@@ -149,7 +150,7 @@ export function CommandPalette() {
     }
     for (const s of SETTINGS_SECTIONS) {
       if (s === 'overview') continue;
-      if (s === 'whatsapp' && !isFeatureEnabled('settings.whatsapp', useCases, channels)) continue;
+      if (!sectionShown(s, channels)) continue;
       const meta = SECTION_META[s];
       out.push({
         id: `settings:${s}`,

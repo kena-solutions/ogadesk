@@ -3945,7 +3945,8 @@
       "language": "Lugha",
       "tables": "Majedwali maalum",
       "timezone": "Saa za eneo",
-      "webhooks": "Webhook"
+      "webhooks": "Webhook",
+      "email": "Barua pepe"
     },
     "groups": {
       "account": "Akaunti",
@@ -5188,6 +5189,36 @@
       "error": "Imeshindikana kuhifadhi vituo vyako",
       "connected": "Tenganisha {channel} kwanza, kisha ukiondoe.",
       "unavailable": "{channel} haipatikani kwenye mpango wako."
+    },
+    "emailDomain": {
+      "title": "Kikoa chako cha kutuma",
+      "hint": "Tuma barua pepe kutoka kikoa chako. Tunakupa rekodi za DNS; ziongeze pale unaposimamia kikoa chako.",
+      "domain": "Kikoa",
+      "add": "Ongeza kikoa",
+      "adminOnly": "Msimamizi pekee ndiye anaweza kuongeza kikoa.",
+      "records": "Ongeza rekodi hizi kwa mtoa huduma wako wa DNS, kisha bonyeza Kagua. Mabadiliko yanaweza kuchukua saa kadhaa.",
+      "verify": "Kagua rekodi",
+      "remove": "Ondoa",
+      "confirmRemove": "Uondoe {domain}? Utahitaji kuweka rekodi za DNS tena ukikirudisha.",
+      "verified": "Kimethibitishwa. Kikoa kiko tayari.",
+      "stillPending": "Bado hakijathibitishwa. Mabadiliko ya DNS yanaweza kuchukua saa kadhaa.",
+      "copy": "Nakili",
+      "copied": "Imenakiliwa",
+      "copyFailed": "Imeshindikana kunakili",
+      "status": {
+        "ready": "Tayari",
+        "pending": "Inasubiri DNS",
+        "suspended": "Imesitishwa"
+      },
+      "errors": {
+        "invalid": "Weka kikoa kama mail.example.com.",
+        "reserved": "Kikoa hicho hakiwezi kutumika.",
+        "taken": "Kikoa hicho tayari kinatumika.",
+        "exists": "Tayari una kikoa. Kiondoe kwanza.",
+        "not_configured": "Usanidi wa barua pepe bado haupatikani.",
+        "unavailable": "Barua pepe si sehemu ya eneo lako la kazi.",
+        "provider": "Hitilafu kwa mtoa huduma wa barua pepe. Jaribu tena."
+      }
     }
   },
   "Validation": {

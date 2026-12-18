@@ -2530,7 +2530,8 @@
       "language": "Language",
       "tables": "Custom tables",
       "timezone": "Time zone",
-      "webhooks": "Webhooks"
+      "webhooks": "Webhooks",
+      "email": "Email"
     },
     "groups": {
       "account": "Account",
@@ -3524,6 +3525,36 @@
       "error": "Could not save your channels",
       "connected": "Disconnect {channel} first, then remove it.",
       "unavailable": "{channel} isn't available on your plan."
+    },
+    "emailDomain": {
+      "title": "Your sending domain",
+      "hint": "Send email from your own domain. We give you the DNS records; you add them where your domain is managed.",
+      "domain": "Domain",
+      "add": "Add domain",
+      "adminOnly": "Only an admin can add a domain.",
+      "records": "Add these records at your DNS provider, then press Check records. Changes can take a few hours to show up.",
+      "verify": "Check records",
+      "remove": "Remove",
+      "confirmRemove": "Remove {domain}? You will need to set the DNS records up again if you add it back.",
+      "verified": "Verified. This domain is ready.",
+      "stillPending": "Not verified yet. DNS changes can take a few hours.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Could not copy",
+      "status": {
+        "ready": "Ready",
+        "pending": "Waiting for DNS",
+        "suspended": "Paused"
+      },
+      "errors": {
+        "invalid": "Enter a domain like mail.example.com.",
+        "reserved": "That domain can't be used.",
+        "taken": "That domain is already in use.",
+        "exists": "You already have a domain. Remove it first.",
+        "not_configured": "Email setup isn't available yet.",
+        "unavailable": "Email isn't part of your workspace.",
+        "provider": "Something went wrong with the email provider. Try again."
+      }
     }
   },
   "SignupPage": {

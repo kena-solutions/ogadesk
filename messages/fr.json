@@ -2530,7 +2530,8 @@
       "language": "Langue",
       "tables": "Tables personnalisées",
       "timezone": "Fuseau horaire",
-      "webhooks": "Webhooks"
+      "webhooks": "Webhooks",
+      "email": "E-mail"
     },
     "groups": {
       "account": "Compte",
@@ -3524,6 +3525,36 @@
       "error": "Impossible d'enregistrer vos canaux",
       "connected": "Déconnectez d'abord {channel}, puis retirez-le.",
       "unavailable": "{channel} n'est pas disponible avec votre forfait."
+    },
+    "emailDomain": {
+      "title": "Votre domaine d'envoi",
+      "hint": "Envoyez des e-mails depuis votre propre domaine. Nous vous donnons les enregistrements DNS ; ajoutez-les là où votre domaine est géré.",
+      "domain": "Domaine",
+      "add": "Ajouter le domaine",
+      "adminOnly": "Seul un administrateur peut ajouter un domaine.",
+      "records": "Ajoutez ces enregistrements chez votre fournisseur DNS, puis cliquez sur Vérifier. La propagation peut prendre quelques heures.",
+      "verify": "Vérifier",
+      "remove": "Retirer",
+      "confirmRemove": "Retirer {domain} ? Il faudra reconfigurer les enregistrements DNS si vous l'ajoutez de nouveau.",
+      "verified": "Vérifié. Ce domaine est prêt.",
+      "stillPending": "Pas encore vérifié. Les changements DNS peuvent prendre quelques heures.",
+      "copy": "Copier",
+      "copied": "Copié",
+      "copyFailed": "Impossible de copier",
+      "status": {
+        "ready": "Prêt",
+        "pending": "En attente du DNS",
+        "suspended": "Suspendu"
+      },
+      "errors": {
+        "invalid": "Saisissez un domaine comme mail.example.com.",
+        "reserved": "Ce domaine ne peut pas être utilisé.",
+        "taken": "Ce domaine est déjà utilisé.",
+        "exists": "Vous avez déjà un domaine. Retirez-le d'abord.",
+        "not_configured": "La configuration e-mail n'est pas encore disponible.",
+        "unavailable": "L'e-mail ne fait pas partie de votre espace de travail.",
+        "provider": "Un problème est survenu chez le fournisseur d'e-mail. Réessayez."
+      }
     }
   },
   "SignupPage": {

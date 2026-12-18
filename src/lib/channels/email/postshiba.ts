@@ -1,0 +1,109 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+import { metaValue } from '@/lib/platform-config'
+
+// ============================================================
+// PostShiba: tenants and sending domains. Routes and field names follow
+// PostShiba's published CLI (@postshiba/cli 0.2.0) and API reference.
+// The key and team id are saved in the admin console.
+// ============================================================
+
+const BASE_URL = 'https://app.postshiba.com'
+const TIMEOUT_MS = 15_000
+
+export class PostShibaError extends Error {
+  constructor(
+    message: string,
+    /** HTTP status; 0 = no answer. */
+    readonly status: number,
+    readonly code: string | null = null,
+  ) {
+    super(message)
+    this.name = 'PostShibaError'
+  }
+}
+
+export interface PostShibaDomain {
+  id: string
+  name: string
+  dkim_status?: string
+  return_path_status?: string
+  dmarc_status?: string
+  sending_allowed?: boolean
+  suspended?: boolean
+  suspended_reason?: string | null
+  operator_held?: boolean
+  last_verification_error?: string | null
+  dkim_manual?: boolean
+  dkim_txt?: string
+  dkim_cname_host?: string
+  dkim_cname_target?: string
+  return_path_host?: string
+  return_path_target?: string
+  dmarc_host?: string
+  dmarc_record?: string
+}
+
+export interface DnsRecord {
+  type: 'CNAME' | 'TXT'
+  name: string
+  value: string
+}
+
+/** The records the customer adds at their DNS provider. */
+export function dnsRecords(d: PostShibaDomain): DnsRecord[] {
+  const rows: DnsRecord[] = []
+  // Manual DKIM publishes the key itself; a name cannot hold both a TXT and a CNAME.
+  if (d.dkim_manual && d.dkim_cname_host && d.dkim_txt) rows.push({ type: 'TXT', name: d.dkim_cname_host, value: d.dkim_txt })
+  else if (d.dkim_cname_host && d.dkim_cname_target) rows.push({ type: 'CNAME', name: d.dkim_cname_host, value: d.dkim_cname_target })
+  if (d.return_path_host && d.return_path_target) rows.push({ type: 'CNAME', name: d.return_path_host, value: d.return_path_target })
+  if (d.dmarc_host && d.dmarc_record) rows.push({ type: 'TXT', name: d.dmarc_host, value: d.dmarc_record })
+  return rows
+}
+
+export interface PostShibaClient {
+  createTenant(name: string, slug: string): Promise<string>
+  findTenant(slug: string): Promise<string | null>
+  createDomain(name: string, tenantId: string): Promise<PostShibaDomain>
+  verifyDomain(id: string): Promise<PostShibaDomain>
+  getDomain(id: string): Promise<PostShibaDomain>
+  deleteDomain(id: string): Promise<void>
+}
+
+export function postshibaClient(apiKey: string, teamId: string, fetchImpl: typeof fetch = fetch): PostShibaClient {
+  async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+    let res: Response
+    try {
+      res = await fetchImpl(`${BASE_URL}${path}`, {
+        method,
+        headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      })
+    } catch (err) {
+      throw new PostShibaError(err instanceof Error ? err.message : 'network error', 0)
+    }
+    const json = (await res.json().catch(() => null)) as { error?: string; message?: string } | null
+    if (!res.ok) throw new PostShibaError(json?.message ?? json?.error ?? `HTTP ${res.status}`, res.status, json?.error ?? null)
+    return json as T
+  }
+  const team = `/api/v1/teams/${encodeURIComponent(teamId)}`
+  const domain = (id: string) => `/api/v1/sending_domains/${encodeURIComponent(id)}`
+
+  return {
+    createTenant: async (name, slug) => (await call<{ id: string }>('POST', `${team}/tenants`, { tenant: { name, slug } })).id,
+    findTenant: async (slug) => (await call<{ id: string; slug: string }[]>('GET', `${team}/tenants`)).find((t) => t.slug === slug)?.id ?? null,
+    createDomain: (name, tenantId) => call('POST', `${team}/sending_domains`, { sending_domain: { name, tenant_id: tenantId } }),
+    verifyDomain: (id) => call('POST', `${domain(id)}/verify`),
+    getDomain: (id) => call('GET', domain(id)),
+    deleteDomain: async (id) => {
+      await call('DELETE', domain(id))
+    },
+  }
+}
+
+/** The platform's client, or null until the admin has saved the key and team id. */
+export async function platformPostShiba(db: SupabaseClient): Promise<PostShibaClient | null> {
+  const [key, team] = await Promise.all([metaValue('POSTSHIBA_API_KEY', db), metaValue('POSTSHIBA_TEAM_ID', db)])
+  return key && team ? postshibaClient(key, team) : null
+}

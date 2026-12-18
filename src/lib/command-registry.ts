@@ -80,6 +80,7 @@ export const SETTINGS_KEYWORDS: Partial<Record<SettingsSection, string>> = {
   language: 'locale translation',
   timezone: 'time zone clock',
   whatsapp: 'number connect business api cloud meta phone',
+  email: 'domain dns dkim spf sending address mail',
   'quick-replies': 'canned responses shortcuts snippets',
   inbox: 'conversations assignment business hours',
   fields: 'tags custom fields labels',

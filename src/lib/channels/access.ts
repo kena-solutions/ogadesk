@@ -36,16 +36,17 @@ async function planChannels(db: SupabaseClient, accountId: string): Promise<Chan
   return CHANNEL_IDS.filter((c) => features[`channel_${c}`] ?? DEFAULT_ON_FEATURES.includes(`channel_${c}`))
 }
 
-/** Channels with something live on them, which must stay visible. Email has no connection yet. */
+/** Channels with something set up on them, which must stay visible. */
 export async function connectedChannels(db: SupabaseClient, accountId: string): Promise<ChannelId[]> {
-  const [{ count }, { data: forms }] = await Promise.all([
+  const [{ count }, { data: forms }, { data: domain }] = await Promise.all([
     db.from('whatsapp_config').select('id', { count: 'exact', head: true }).eq('account_id', accountId),
     db.from('forms').select('settings').eq('account_id', accountId).eq('kind', 'support').eq('status', 'active').is('archived_at', null),
+    db.from('email_sending_domains').select('id').eq('account_id', accountId).maybeSingle(),
   ])
   const liveChat = ((forms ?? []) as { settings: { widget?: { mode?: string } } | null }[]).some(
     (f) => f.settings?.widget?.mode === 'live_chat',
   )
-  return [...((count ?? 0) > 0 ? (['whatsapp'] as const) : []), ...(liveChat ? (['web_chat'] as const) : [])]
+  return [...((count ?? 0) > 0 ? (['whatsapp'] as const) : []), ...(liveChat ? (['web_chat'] as const) : []), ...(domain ? (['email'] as const) : [])]
 }
 
 export interface ChannelState {
@@ -65,7 +66,10 @@ export async function channelState(db: SupabaseClient, accountId: string): Promi
   ])
   const picked = ((data as { channels?: ChannelId[] | null } | null)?.channels ?? []) as ChannelId[]
   const pickable = pickableChannels({ available: availableChannels(), offered, inPlan })
-  return { picked, pickable, connected, visible: visibleChannels({ picked, pickable, connected }) }
+  // Early access: a channel still marked "coming soon" shows for a workspace we ticked it for in the admin console
+  // (customers cannot pick it themselves), as long as it is switched on and in their plan.
+  const early = picked.filter((c) => !availableChannels().includes(c) && offered.includes(c) && inPlan.includes(c))
+  return { picked, pickable, connected, visible: visibleChannels({ picked, pickable: [...pickable, ...early], connected }) }
 }
 
 export class ChannelUnavailableError extends Error {

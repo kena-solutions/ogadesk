@@ -36,6 +36,7 @@ const exempt = new Map<string, string>([
   ["metrics_snapshots", "admin schema"],
   ["support_sessions", "admin schema"],
   ["plan_archive_log", "service-only"],
+  ["email_tenants", "service-only (PostShiba tenant ids)"],
   ["google_contact_links", "service-only (Google Contacts sync bookkeeping)"],
 ]);
 

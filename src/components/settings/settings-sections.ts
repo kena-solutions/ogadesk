@@ -6,6 +6,7 @@ import {
   Inbox,
   KeyRound,
   LayoutGrid,
+  Mail,
   Palette,
   PlugZap,
   Shield,
@@ -35,6 +36,7 @@ export const SETTINGS_SECTIONS = [
   'language',
   'timezone',
   'whatsapp',
+  'email',
   'quick-replies',
   'inbox',
   'fields',
@@ -66,6 +68,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   language: { id: 'language', label: 'Language', icon: Globe, group: 'account' },
   timezone: { id: 'timezone', label: 'Time zone', icon: Clock, group: 'account' },
   whatsapp: { id: 'whatsapp', label: 'WhatsApp', icon: PlugZap, group: 'workspace' },
+  email: { id: 'email', label: 'Email', icon: Mail, group: 'workspace' },
   'quick-replies': { id: 'quick-replies', label: 'Quick replies', icon: Zap, group: 'workspace' },
   inbox: { id: 'inbox', label: 'Inbox', icon: Inbox, group: 'workspace' },
   fields: { id: 'fields', label: 'Fields & tags', icon: Tags, group: 'workspace' },
@@ -98,4 +101,14 @@ export function resolveSection(raw: string | null): SettingsSection {
   if (raw === 'mcp') return 'api';
   if (isSection(raw)) return raw;
   return DEFAULT_SECTION;
+}
+
+/**
+ * Channel settings only show to workspaces on that channel. Email also stays hidden while channels are
+ * still loading, so it never flashes up for people who don't use it.
+ */
+export function sectionShown(section: SettingsSection, channels: readonly string[] | null): boolean {
+  if (section === 'whatsapp') return !channels || channels.includes('whatsapp');
+  if (section === 'email') return !!channels?.includes('email');
+  return true;
 }

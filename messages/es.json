@@ -2530,7 +2530,8 @@
       "language": "Idioma",
       "tables": "Tablas personalizadas",
       "timezone": "Zona horaria",
-      "webhooks": "Webhooks"
+      "webhooks": "Webhooks",
+      "email": "Correo"
     },
     "groups": {
       "account": "Cuenta",
@@ -3524,6 +3525,36 @@
       "error": "No se pudieron guardar tus canales",
       "connected": "Desconecta primero {channel} y después quítalo.",
       "unavailable": "{channel} no está disponible en tu plan."
+    },
+    "emailDomain": {
+      "title": "Tu dominio de envío",
+      "hint": "Envía correos desde tu propio dominio. Te damos los registros DNS; añádelos donde gestionas el dominio.",
+      "domain": "Dominio",
+      "add": "Añadir dominio",
+      "adminOnly": "Solo un administrador puede añadir un dominio.",
+      "records": "Añade estos registros en tu proveedor DNS y pulsa Comprobar. Los cambios pueden tardar unas horas.",
+      "verify": "Comprobar",
+      "remove": "Quitar",
+      "confirmRemove": "¿Quitar {domain}? Tendrás que configurar los registros DNS otra vez si lo vuelves a añadir.",
+      "verified": "Verificado. El dominio está listo.",
+      "stillPending": "Aún sin verificar. Los cambios DNS pueden tardar unas horas.",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar",
+      "status": {
+        "ready": "Listo",
+        "pending": "Esperando DNS",
+        "suspended": "Pausado"
+      },
+      "errors": {
+        "invalid": "Escribe un dominio como mail.example.com.",
+        "reserved": "Ese dominio no se puede usar.",
+        "taken": "Ese dominio ya está en uso.",
+        "exists": "Ya tienes un dominio. Quítalo primero.",
+        "not_configured": "La configuración de correo aún no está disponible.",
+        "unavailable": "El correo no forma parte de tu espacio de trabajo.",
+        "provider": "Algo falló con el proveedor de correo. Inténtalo de nuevo."
+      }
     }
   },
   "SignupPage": {

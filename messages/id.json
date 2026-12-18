@@ -3945,7 +3945,8 @@
       "language": "Bahasa",
       "tables": "Tabel khusus",
       "timezone": "Zona waktu",
-      "webhooks": "Webhook"
+      "webhooks": "Webhook",
+      "email": "Email"
     },
     "groups": {
       "account": "Akun",
@@ -5188,6 +5189,36 @@
       "error": "Kanal tidak dapat disimpan",
       "connected": "Putuskan {channel} dahulu, lalu hapus.",
       "unavailable": "{channel} tidak tersedia di paket Anda."
+    },
+    "emailDomain": {
+      "title": "Domain pengirim Anda",
+      "hint": "Kirim email dari domain sendiri. Kami berikan data DNS; tambahkan di tempat domain Anda dikelola.",
+      "domain": "Domain",
+      "add": "Tambah domain",
+      "adminOnly": "Hanya admin yang dapat menambah domain.",
+      "records": "Tambahkan data ini di penyedia DNS Anda, lalu tekan Periksa. Perubahan bisa butuh beberapa jam.",
+      "verify": "Periksa",
+      "remove": "Hapus",
+      "confirmRemove": "Hapus {domain}? Data DNS harus disiapkan lagi jika ditambahkan kembali.",
+      "verified": "Terverifikasi. Domain siap dipakai.",
+      "stillPending": "Belum terverifikasi. Perubahan DNS bisa butuh beberapa jam.",
+      "copy": "Salin",
+      "copied": "Disalin",
+      "copyFailed": "Tidak dapat menyalin",
+      "status": {
+        "ready": "Siap",
+        "pending": "Menunggu DNS",
+        "suspended": "Dijeda"
+      },
+      "errors": {
+        "invalid": "Masukkan domain seperti mail.example.com.",
+        "reserved": "Domain itu tidak bisa dipakai.",
+        "taken": "Domain itu sudah dipakai.",
+        "exists": "Anda sudah punya domain. Hapus dahulu.",
+        "not_configured": "Penyiapan email belum tersedia.",
+        "unavailable": "Email bukan bagian dari ruang kerja Anda.",
+        "provider": "Terjadi masalah pada penyedia email. Coba lagi."
+      }
     }
   },
   "Validation": {

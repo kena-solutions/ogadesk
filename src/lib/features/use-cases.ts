@@ -63,6 +63,7 @@ export const featureUseCases = {
 
   // Channel-specific surfaces; featureChannels below narrows them to workspaces on that channel
   'settings.whatsapp': ALL,
+  'settings.email': ALL, // developers send transactional email too
   'setup.whatsapp': ALL,
   'widget.whatsappHealth': ALL,
   'action.automationTemplateStep': NON_DEV, // "Send template" in the automation builder
@@ -88,6 +89,7 @@ export const featureChannels: Partial<Record<FeatureId, readonly ChannelId[]>> =
   'action.createBroadcast': ['whatsapp'],
   'action.automationTemplateStep': ['whatsapp'],
   'settings.whatsapp': ['whatsapp'],
+  'settings.email': ['email'],
   'setup.whatsapp': ['whatsapp'],
   'widget.whatsappHealth': ['whatsapp'],
   'form.whatsapp': ['whatsapp'],
