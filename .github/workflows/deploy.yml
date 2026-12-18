@@ -13,10 +13,13 @@ name: Deploy
 #   NEXT_PUBLIC_SUPABASE_URL           public values baked into the browser bundle
 #   NEXT_PUBLIC_SUPABASE_ANON_KEY      at build time (same as the local .env.local)
 #   NEXT_PUBLIC_APP_URL
+#   NEXT_PUBLIC_VAPID_PUBLIC_KEY       browser notifications (public half of VAPID_PRIVATE_KEY)
 #   SUPABASE_DB_URL                    Supabase > Connect > Session pooler string,
 #                                      password filled in (percent-encoded)
 # Runtime secrets (service role key, ENCRYPTION_KEY, Brevo, ...) live on the
-# Worker itself and are untouched by a deploy.
+# Worker itself and are untouched by a deploy. The build here has no .env.local,
+# so a value that only exists in that file never reaches production; the
+# "Check Worker secrets" step stops the deploy if a required one is missing.
 
 on:
   workflow_run:
@@ -47,6 +50,7 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY: ${{ secrets.NEXT_PUBLIC_VAPID_PUBLIC_KEY }}
       # Read at module load while the build collects page data; the real values
       # are Worker secrets used at runtime, so placeholders are fine here (same
       # as ci.yml).
@@ -57,7 +61,7 @@ jobs:
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
-          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_APP_URL SUPABASE_DB_URL; do
+          for v in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY NEXT_PUBLIC_APP_URL NEXT_PUBLIC_VAPID_PUBLIC_KEY SUPABASE_DB_URL; do
             if [ -z "${!v}" ]; then echo "::error::Repository secret $v is not set"; exit 1; fi
           done
 
@@ -73,6 +77,21 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      # Before the migrations, so a missing secret changes nothing. Names only:
+      # Cloudflare never returns a secret's value. Add a name here when the app
+      # starts needing a new Worker secret.
+      - name: Check Worker secrets
+        run: |
+          secrets_json="$(npx wrangler secret list --name ogadesk --format json)"
+          SECRETS_JSON="$secrets_json" node -e '
+            const present = new Set(JSON.parse(process.env.SECRETS_JSON).map((s) => s.name))
+            const missing = process.argv.slice(1).filter((name) => !present.has(name))
+            if (missing.length) {
+              console.log(`::error::Worker secrets missing: ${missing.join(", ")}. Add each with: npx wrangler secret put <NAME> --name ogadesk`)
+              process.exit(1)
+            }
+          ' ENCRYPTION_KEY SUPABASE_SERVICE_ROLE_KEY PLATFORM_SECRETS_KEY AUTOMATION_CRON_SECRET VAPID_PRIVATE_KEY PUSH_DISPATCH_SECRET
 
       - name: Install the Supabase CLI
         uses: supabase/setup-cli@v3
