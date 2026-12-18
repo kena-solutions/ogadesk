@@ -5341,7 +5341,10 @@
       "yes": "Sí",
       "no": "No",
       "placeholder": "Texto de ejemplo",
-      "placeholderShow": "Mostrar"
+      "placeholderShow": "Mostrar",
+      "showAs": "Mostrar opciones como",
+      "showAsChips": "Botones",
+      "showAsDropdown": "Lista desplegable"
     },
     "settings": {
       "title": "Ajustes",

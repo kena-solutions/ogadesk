@@ -5341,7 +5341,10 @@
       "yes": "Yes",
       "no": "No",
       "placeholder": "Example text in the box",
-      "placeholderShow": "Show"
+      "placeholderShow": "Show",
+      "showAs": "Show choices as",
+      "showAsChips": "Chips",
+      "showAsDropdown": "Dropdown"
     },
     "settings": {
       "title": "Settings",

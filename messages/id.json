@@ -6182,7 +6182,10 @@
       "yes": "Ya",
       "no": "Tidak",
       "placeholder": "Teks contoh",
-      "placeholderShow": "Tampilkan"
+      "placeholderShow": "Tampilkan",
+      "showAs": "Tampilkan pilihan sebagai",
+      "showAsChips": "Chip",
+      "showAsDropdown": "Dropdown"
     },
     "settings": {
       "title": "Pengaturan",

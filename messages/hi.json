@@ -6182,7 +6182,10 @@
       "yes": "हाँ",
       "no": "नहीं",
       "placeholder": "उदाहरण टेक्स्ट",
-      "placeholderShow": "दिखाएँ"
+      "placeholderShow": "दिखाएँ",
+      "showAs": "विकल्प ऐसे दिखाएँ",
+      "showAsChips": "चिप्स",
+      "showAsDropdown": "ड्रॉपडाउन"
     },
     "settings": {
       "title": "सेटिंग्स",

@@ -6182,7 +6182,10 @@
       "yes": "Ndiyo",
       "no": "Hapana",
       "placeholder": "Maandishi ya mfano",
-      "placeholderShow": "Onyesha"
+      "placeholderShow": "Onyesha",
+      "showAs": "Onyesha machaguo kama",
+      "showAsChips": "Vitufe",
+      "showAsDropdown": "Orodha ya kushuka"
     },
     "settings": {
       "title": "Mipangilio",

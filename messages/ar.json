@@ -6182,7 +6182,10 @@
       "yes": "نعم",
       "no": "لا",
       "placeholder": "نص المثال",
-      "placeholderShow": "إظهار"
+      "placeholderShow": "إظهار",
+      "showAs": "عرض الخيارات على شكل",
+      "showAsChips": "أزرار",
+      "showAsDropdown": "قائمة منسدلة"
     },
     "settings": {
       "title": "الإعدادات",

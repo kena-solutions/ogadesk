@@ -5341,7 +5341,10 @@
       "yes": "예",
       "no": "아니요",
       "placeholder": "입력 예시",
-      "placeholderShow": "표시"
+      "placeholderShow": "표시",
+      "showAs": "선택 항목 표시 방식",
+      "showAsChips": "버튼",
+      "showAsDropdown": "드롭다운"
     },
     "settings": {
       "title": "설정",

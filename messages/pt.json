@@ -5341,7 +5341,10 @@
       "yes": "Sim",
       "no": "Não",
       "placeholder": "Texto de exemplo",
-      "placeholderShow": "Mostrar"
+      "placeholderShow": "Mostrar",
+      "showAs": "Mostrar opções como",
+      "showAsChips": "Botões",
+      "showAsDropdown": "Lista suspensa"
     },
     "settings": {
       "title": "Configurações",

@@ -5341,7 +5341,10 @@
       "yes": "Oui",
       "no": "Non",
       "placeholder": "Texte d'exemple",
-      "placeholderShow": "Afficher"
+      "placeholderShow": "Afficher",
+      "showAs": "Afficher les choix en",
+      "showAsChips": "Pastilles",
+      "showAsDropdown": "Liste déroulante"
     },
     "settings": {
       "title": "Réglages",

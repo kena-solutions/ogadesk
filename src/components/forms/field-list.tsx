@@ -329,6 +329,30 @@ function FieldCard({
             </div>
           )}
           {choices.length > 0 && (
+            <div className="space-y-1">
+              <Label className="text-xs text-muted-foreground">{t('showAs')}</Label>
+              <div className="flex gap-1.5" role="radiogroup" aria-label={t('showAs')}>
+                {(['chips', 'select'] as const).map((d) => {
+                  // Unset follows the public form's default: chips for short or multiple-choice lists, else a dropdown.
+                  const current = field.display ? (field.display === 'select' ? 'select' : 'chips') : def?.field_type === 'multi_enum' || selected.length <= 4 ? 'chips' : 'select';
+                  return (
+                    <button
+                      key={d}
+                      type="button"
+                      role="radio"
+                      aria-checked={current === d}
+                      disabled={!canEdit}
+                      onClick={() => patch({ display: d })}
+                      className={cn('rounded-full border px-3 py-1 text-xs', current === d ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:bg-muted')}
+                    >
+                      {t(d === 'chips' ? 'showAsChips' : 'showAsDropdown')}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {choices.length > 0 && (
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">{t('choices')}</Label>
               {choices.map((o) => {

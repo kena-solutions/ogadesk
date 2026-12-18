@@ -7,6 +7,7 @@ import { renderSVG } from 'uqr';
 
 import { composeFormPhone, resolveDefaultCountry } from '@/lib/forms/countries';
 import { resolvePlaceholder } from '@/lib/forms/placeholders';
+import { cn } from '@/lib/utils';
 import { PhoneInput } from './phone-input';
 import { validateEmail, validateMessage, validateName, validatePhone } from '@/lib/forms/client-validate';
 import { themeVars } from '@/lib/forms/theme';
@@ -706,7 +707,7 @@ function FieldInput({
   if ((f.type === 'enum' || f.type === 'multi_enum') && f.options && f.options.length > 0) {
     const multi = f.type === 'multi_enum';
     const picked = multi ? (Array.isArray(value) ? (value as string[]) : []) : [];
-    const display = f.display ?? (f.options.length <= 4 ? 'radio' : 'select');
+    const display = f.display ?? (multi || f.options.length <= 4 ? 'radio' : 'select');
     return (
       <div>
         <Label htmlFor={id} required={f.required}>
@@ -721,6 +722,22 @@ function FieldInput({
               </option>
             ))}
           </select>
+        ) : display === 'select' ? (
+          // Multiple choice as a dropdown: opens to a list of checkboxes.
+          <details className="group relative">
+            <summary id={id} className={cn(inputFull, 'flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden')}>
+              <span className={cn('truncate', picked.length === 0 && 'text-[color:var(--og-muted)]')}>{picked.length > 0 ? picked.join(', ') : t.select}</span>
+              <span aria-hidden className="shrink-0 text-[color:var(--og-muted)] group-open:rotate-180">▾</span>
+            </summary>
+            <div role="group" className="mt-1 max-h-56 overflow-y-auto rounded-lg border border-[color:var(--og-border)] bg-[var(--og-input)] py-1">
+              {f.options.map((o) => (
+                <label key={o} className="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm">
+                  <input type="checkbox" className="size-4" style={{ accentColor: accent }} checked={picked.includes(o)} onChange={(e) => onChange(e.target.checked ? [...picked, o] : picked.filter((x) => x !== o))} />
+                  {o}
+                </label>
+              ))}
+            </div>
+          </details>
         ) : (
           <div className="flex flex-wrap gap-2" role={multi ? 'group' : 'radiogroup'}>
             {f.options.map((o) => {
