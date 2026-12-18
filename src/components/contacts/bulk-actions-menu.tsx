@@ -24,7 +24,7 @@ export function BulkActionsMenu({
   onAction: (action: BulkAction) => void;
 }) {
   const t = useTranslations('Contacts.page.bulk');
-  const { useCases } = useAuth();
+  const { useCases, channels } = useAuth();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -44,7 +44,7 @@ export function BulkActionsMenu({
           {t('removeTag')}
         </DropdownMenuItem>
         <DropdownMenuSeparator className="bg-border" />
-        {isFeatureEnabled('action.sendTemplate', useCases) && (
+        {isFeatureEnabled('action.sendTemplate', useCases, channels) && (
           <DropdownMenuItem onClick={() => onAction('send-template')}>
             <Send className="size-4" />
             {t('sendTemplate')}

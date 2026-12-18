@@ -25,9 +25,9 @@ export function KpiRow({
   const t = useTranslations('Dashboard.overview.kpi')
   const format = useFormatter()
   const formatDuration = useFormatDuration()
-  const { useCases } = useAuth()
+  const { useCases, channels } = useAuth()
   const showDeals = isFeatureEnabled('kpi.dealsWon', useCases)
-  const showBroadcasts = isFeatureEnabled('kpi.broadcasts', useCases)
+  const showBroadcasts = isFeatureEnabled('kpi.broadcasts', useCases, channels)
   const cols = 3 + (showDeals ? 1 : 0) + (showBroadcasts ? 1 : 0)
   const gridCols = cols === 5 ? 'xl:grid-cols-5' : cols === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'
 

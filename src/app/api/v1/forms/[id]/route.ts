@@ -7,7 +7,7 @@ import { requireApiKey } from '@/lib/auth/api-context';
 import { assertFeature } from '@/lib/billing/entitlements';
 import { serializeForm } from '@/lib/forms/api';
 import { FORM_COLUMNS } from '@/lib/forms/public-config';
-import { buildFormUpdate, FormError, usesAdvancedFeatures, type FormPatch } from '@/lib/forms/server';
+import { assertLiveChatAllowed, buildFormUpdate, FormError, usesAdvancedFeatures, type FormPatch } from '@/lib/forms/server';
 import type { FormRow } from '@/lib/forms/types';
 
 type Ctx = Awaited<ReturnType<typeof requireApiKey>>;
@@ -38,7 +38,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (!current) return fail('not_found', 'Form not found', 404);
     const body = (await request.json().catch(() => null)) as FormPatch | null;
     if (!body || typeof body !== 'object') return fail('bad_request', 'Request body must be a JSON object', 400);
-    const update = buildFormUpdate(current, body);
+    const update = buildFormUpdate(current, body)
+    if (update.settings) await assertLiveChatAllowed(ctx.accountId, update.settings, current.settings);
     if (update.settings && usesAdvancedFeatures(update.settings as never)) {
       await assertFeature(ctx.supabase, ctx.accountId, 'forms_advanced');
     }

@@ -64,6 +64,7 @@ import {
   blankListPayload,
 } from "@/components/interactive/interactive-builder"
 import { useAuth } from "@/hooks/use-auth"
+import { useFeatureGate } from "@/hooks/use-feature-gate"
 import { connectionName, useWhatsAppConnections } from "@/hooks/use-whatsapp-connections"
 import { fetchAgents, type AgentDto } from "@/lib/ai/agents-client"
 import { interactivePayloadPreviewText } from "@/lib/whatsapp/interactive"
@@ -1368,6 +1369,7 @@ function BranchColumn({
 }
 
 function AddButton({ onPick }: { onPick: (t: AutomationStepType) => void }) {
+  const featureOn = useFeatureGate()
   const t = useTranslations("Automations.builder")
   return (
     <div className="relative flex flex-col items-center">
@@ -1383,7 +1385,7 @@ function AddButton({ onPick }: { onPick: (t: AutomationStepType) => void }) {
           align="start"
           className="max-h-80 min-w-56 overflow-y-auto border-border bg-popover"
         >
-          {ADDABLE_STEPS.map((tp) => {
+          {ADDABLE_STEPS.filter((tp) => tp !== "send_template" || featureOn("action.automationTemplateStep")).map((tp) => {
             const Icon = STEP_META[tp].icon
             return (
               <DropdownMenuItem key={tp} onClick={() => onPick(tp)}>

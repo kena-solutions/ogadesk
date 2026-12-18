@@ -17,6 +17,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { api, type Integration } from '@/components/settings/integrations-panel'
 import { useAuth } from '@/hooks/use-auth'
+import { isChannelId } from '@/lib/channels/registry'
 import { isFeatureEnabled } from '@/lib/features/use-cases'
 import { cn } from '@/lib/utils'
 import { CATALOG, CATEGORIES, catalogItem, countsByCategory, type CatalogCategory, type CatalogItem } from '@/lib/integrations/catalog'
@@ -266,9 +267,17 @@ export function CatalogPage() {
     window.history.replaceState(null, '', u.toString())
   }, [tg])
 
-  const { useCases, profileLoading } = useAuth()
+  const { useCases, channels, profileLoading } = useAuth()
   // `live` is the platform admin's switch per integration (console → Integrations); missing = shown.
-  const visible = useMemo(() => CATALOG.filter((i) => live[i.id] !== false && isFeatureEnabled(i.feature, useCases)), [useCases, live])
+  // A channel tile shows when the workspace sees that channel (which covers the admin's switch and the plan).
+  const visible = useMemo(
+    () =>
+      CATALOG.filter((i) => {
+        if (isChannelId(i.id)) return channels ? channels.includes(i.id) : i.id !== 'email'
+        return live[i.id] !== false && isFeatureEnabled(i.feature, useCases)
+      }),
+    [useCases, channels, live],
+  )
   const counts = useMemo(() => countsByCategory(visible), [visible])
   // A category with nothing in it is not shown; if the picked one empties out (admin switched things off), fall back.
   const tabs = CATEGORIES.filter((c) => c === 'all' || counts[c] > 0)
@@ -305,7 +314,7 @@ export function CatalogPage() {
             <PlusCircle className="size-8" />
             {t('addAccount')}
           </button>
-          {(live.whatsapp === false ? [] : whatsapp).map((w) => (
+          {whatsapp.map((w) => (
             <ChannelAccountCard
               key={w.id}
               item={whatsappItem}
@@ -315,7 +324,8 @@ export function CatalogPage() {
               onRemove={canEditSettings ? () => setRemovingNumber({ id: w.id, name: w.label || w.verified_name || w.display_phone_number || 'WhatsApp', phone: w.display_phone_number }) : undefined}
             />
           ))}
-          {live.web_chat === false ? null : summary.liveChats.length === 0 ? (
+          {summary.liveChats.length === 0 ? (
+            !visible.some((i) => i.id === 'web_chat') ? null :
             <ChannelAccountCard item={webChatItem} title={t('webChatCard.title')} subtitle={t('webChatCard.setUp')} manageHref="/forms?new=1&kind=support" manageLabel={t('webChatCard.manage')} />
           ) : (
             summary.liveChats.map((c) => (

@@ -2984,7 +2984,8 @@
         "custom_records_max": "Linhas de tabelas personalizadas",
         "forms_max": "Formulários e botões de suporte",
         "form_submissions_per_month": "Leads de formulários / mês",
-        "workspaces": "Espaços de trabalho próprios"
+        "workspaces": "Espaços de trabalho próprios",
+        "emails_per_month": "E-mails / mês"
       },
       "features": {
         "broadcasts": "Campanhas de transmissão",
@@ -3001,7 +3002,10 @@
         "custom_fields": "Campos personalizados, segmentos e tabelas",
         "forms": "Formulários de leads e botão de suporte",
         "forms_advanced": "Pontuação de formulários, rodízio e mensagem de boas-vindas",
-        "ai_tools": "Ferramentas de IA e integrações (MCP, HTTP, Agenda, Paystack)"
+        "ai_tools": "Ferramentas de IA e integrações (MCP, HTTP, Agenda, Paystack)",
+        "channel_whatsapp": "Canal WhatsApp",
+        "channel_web_chat": "Canal de chat do site",
+        "channel_email": "Canal de e-mail"
       },
       "upgradeTo": "Faça upgrade para {plan} para usar {feature}",
       "pickTitle": "Escolha um plano",
@@ -3510,6 +3514,16 @@
       "noCredits": "Seus créditos de IA acabaram. Adicione créditos ou conecte sua própria chave de IA.",
       "turnedOff": "A marcação automática está desativada. Escolha um modo abaixo.",
       "billing": "Abrir cobrança"
+    },
+    "channels": {
+      "title": "Seus canais",
+      "hint": "Escolha os canais que sua empresa usa. O OgaDesk mostra só o que você precisa.",
+      "ownerOnly": "Apenas o dono do espaço de trabalho pode alterar isto.",
+      "save": "Salvar",
+      "saved": "Canais atualizados",
+      "error": "Não foi possível salvar seus canais",
+      "connected": "Desconecte {channel} primeiro e depois remova-o.",
+      "unavailable": "{channel} não está disponível no seu plano."
     }
   },
   "SignupPage": {
@@ -4907,7 +4921,8 @@
       "billingPeriod": "Período de cobrança",
       "startTrial": "Comece {days} dias de teste grátis",
       "trialNote": "{days} dias de teste grátis, sem cartão",
-      "savePromo": "{promo}: {percent}% de desconto"
+      "savePromo": "{promo}: {percent}% de desconto",
+      "comingSoon": "(em breve)"
     },
     "footer": {
       "login": "Entrar",
@@ -5890,7 +5905,10 @@
     "useCasesLabel": "Para que você vai usar?",
     "useCasesPlaceholder": "Escolha os usos",
     "useCasesSelected": "{count} selecionados",
-    "trialBannerDefault": "Nenhum plano foi escolhido, por isso está a começar o teste gratuito predefinido de {plan} de {days} dias. Sem cartão."
+    "trialBannerDefault": "Nenhum plano foi escolhido, por isso está a começar o teste gratuito predefinido de {plan} de {days} dias. Sem cartão.",
+    "channelsLabel": "Canais",
+    "channelsPlaceholder": "Escolha seus canais",
+    "channelsSelected": "{count} canais selecionados"
   },
   "Emails": {
     "footer": "Você recebe este e-mail de serviço porque tem uma conta no OgaDesk.",
@@ -6199,7 +6217,8 @@
       "web_chat": "Adicione chat ao vivo ao seu site",
       "facebook_page": "Conecte uma nova página do Facebook",
       "instagram": "Conecte uma conta comercial do Instagram",
-      "telegram": "Conecte um bot para conversar e automatizar no Telegram"
+      "telegram": "Conecte um bot para conversar e automatizar no Telegram",
+      "email": "Fale com clientes por e-mail"
     },
     "whatsappConnected": "WhatsApp · {phone}",
     "channelMenu": {
@@ -6600,6 +6619,9 @@
           "2": "Escolha enviar todos os contatos ou só os com tag, e se quer trazer os contatos do Google.",
           "3": "Pronto. As alterações sincronizam a cada poucos minutos, ou clique em Sincronizar agora."
         }
+      },
+      "email": {
+        "description": "Envie e receba e-mails dos seus clientes na mesma caixa de entrada."
       }
     },
     "notLiveNote": "Esta integração está desativada no momento.",
@@ -6804,7 +6826,8 @@
     "web_chat": "Chat do site",
     "websiteVisitor": "Visitante do site",
     "visitorTyping": "{name} está digitando…",
-    "visitorOnline": "Online agora"
+    "visitorOnline": "Online agora",
+    "email": "E-mail"
   },
   "PhoneField": {
     "searchCountry": "Pesquisar país ou código",

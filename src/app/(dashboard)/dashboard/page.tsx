@@ -65,7 +65,7 @@ function DashboardPageInner() {
   const searchParams = useSearchParams()
   const range = parseOverviewRange(searchParams.get('range'))
   const tl = useTranslations('Dashboard.overview.layout')
-  const { defaultCurrency, profile, user, useCases } = useAuth()
+  const { defaultCurrency, profile, user, useCases, channels } = useAuth()
   const { layout, move, hide, show, reset } = useDashboardLayout(user?.id)
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -165,7 +165,7 @@ function DashboardPageInner() {
   // (developer-only) keep their dashboard, with the checklist above it until its steps are done.
   const showLayout = !(data && needsSetup(data.setup) && isFeatureEnabled('setup.generic', useCases))
   const developerOnlySetup = data && !isFeatureEnabled('setup.generic', useCases)
-  const enabled = (id: WidgetId) => isFeatureEnabled(WIDGET_FEATURE[id], useCases)
+  const enabled = (id: WidgetId) => isFeatureEnabled(WIDGET_FEATURE[id], useCases, channels)
   const visible = visibleWidgets(layout).filter(enabled)
   const widgets: Record<WidgetId, () => ReactNode> = {
     attention: () => <AttentionRow data={data} now={now} onlineCount={onlineCount} />,

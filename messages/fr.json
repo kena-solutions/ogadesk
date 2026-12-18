@@ -2984,7 +2984,8 @@
         "custom_records_max": "Lignes de tables personnalisées",
         "forms_max": "Formulaires et boutons de support",
         "form_submissions_per_month": "Leads de formulaires / mois",
-        "workspaces": "Espaces de travail possédés"
+        "workspaces": "Espaces de travail possédés",
+        "emails_per_month": "E-mails / mois"
       },
       "features": {
         "broadcasts": "Campagnes de diffusion",
@@ -3001,7 +3002,10 @@
         "custom_fields": "Champs personnalisés, segments et tables",
         "forms": "Formulaires de leads et bouton de support",
         "forms_advanced": "Score des formulaires, répartition et message de bienvenue",
-        "ai_tools": "Outils IA et intégrations (MCP, HTTP, Agenda, Paystack)"
+        "ai_tools": "Outils IA et intégrations (MCP, HTTP, Agenda, Paystack)",
+        "channel_whatsapp": "Canal WhatsApp",
+        "channel_web_chat": "Canal chat du site web",
+        "channel_email": "Canal e-mail"
       },
       "upgradeTo": "Passez à {plan} pour utiliser {feature}",
       "pickTitle": "Choisissez une formule",
@@ -3510,6 +3514,16 @@
       "noCredits": "Vous n'avez plus de crédits IA. Ajoutez des crédits ou connectez votre propre clé IA.",
       "turnedOff": "Le tagging automatique est désactivé. Choisissez un mode ci-dessous.",
       "billing": "Ouvrir la facturation"
+    },
+    "channels": {
+      "title": "Vos canaux",
+      "hint": "Choisissez les canaux utilisés par votre entreprise. OgaDesk n'affiche que ce dont vous avez besoin.",
+      "ownerOnly": "Seul le propriétaire de l'espace de travail peut modifier ce choix.",
+      "save": "Enregistrer",
+      "saved": "Canaux mis à jour",
+      "error": "Impossible d'enregistrer vos canaux",
+      "connected": "Déconnectez d'abord {channel}, puis retirez-le.",
+      "unavailable": "{channel} n'est pas disponible avec votre forfait."
     }
   },
   "SignupPage": {
@@ -4881,7 +4895,8 @@
       "billingPeriod": "Période de facturation",
       "startTrial": "Commencer {days} jours d'essai gratuit",
       "trialNote": "{days} jours d'essai gratuit, sans carte",
-      "savePromo": "{promo} : {percent} % de réduction"
+      "savePromo": "{promo} : {percent} % de réduction",
+      "comingSoon": "(bientôt)"
     },
     "footer": {
       "login": "Se connecter",
@@ -5890,7 +5905,10 @@
     "useCasesLabel": "Pour quoi allez-vous l’utiliser ?",
     "useCasesPlaceholder": "Choisir les usages",
     "useCasesSelected": "{count} sélectionnés",
-    "trialBannerDefault": "Aucune formule n'a été choisie, vous démarrez donc l'essai gratuit {plan} par défaut de {days} jours. Sans carte bancaire."
+    "trialBannerDefault": "Aucune formule n'a été choisie, vous démarrez donc l'essai gratuit {plan} par défaut de {days} jours. Sans carte bancaire.",
+    "channelsLabel": "Canaux",
+    "channelsPlaceholder": "Choisissez vos canaux",
+    "channelsSelected": "{count} canaux sélectionnés"
   },
   "Emails": {
     "footer": "Vous recevez cet e-mail de service parce que vous avez un compte OgaDesk.",
@@ -6199,7 +6217,8 @@
       "web_chat": "Ajoutez le chat en direct à votre site",
       "facebook_page": "Connectez une nouvelle page Facebook",
       "instagram": "Connectez un compte Instagram professionnel",
-      "telegram": "Connectez un bot pour discuter et automatiser sur Telegram"
+      "telegram": "Connectez un bot pour discuter et automatiser sur Telegram",
+      "email": "Échangez avec vos clients par e-mail"
     },
     "whatsappConnected": "WhatsApp · {phone}",
     "channelMenu": {
@@ -6600,6 +6619,9 @@
           "2": "Choisissez d'envoyer tous les contacts ou seulement ceux avec étiquette, et d'importer ou non les contacts Google.",
           "3": "C'est tout. Les changements se synchronisent toutes les quelques minutes, ou cliquez sur Synchroniser."
         }
+      },
+      "email": {
+        "description": "Envoyez et recevez des e-mails avec vos clients depuis la même boîte de réception."
       }
     },
     "notLiveNote": "Cette intégration est désactivée pour le moment.",
@@ -6804,7 +6826,8 @@
     "web_chat": "Chat du site",
     "websiteVisitor": "Visiteur du site",
     "visitorTyping": "{name} est en train d'écrire…",
-    "visitorOnline": "En ligne"
+    "visitorOnline": "En ligne",
+    "email": "E-mail"
   },
   "PhoneField": {
     "searchCountry": "Rechercher un pays ou un indicatif",

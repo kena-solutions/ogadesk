@@ -1,3 +1,4 @@
+import type { ChannelId } from '@/lib/channels/registry'
 import type { UseCase } from '@/lib/onboarding/options'
 
 /**
@@ -60,14 +61,48 @@ export const featureUseCases = {
   'card.googleContacts': ['support', 'sales', 'marketing'], // Google Contacts sync on the Integrations page
   'card.conversions': ['marketing', 'sales'], // Meta / TikTok conversion feeds on the Integrations page
 
+  // Channel-specific surfaces; featureChannels below narrows them to workspaces on that channel
+  'settings.whatsapp': ALL,
+  'setup.whatsapp': ALL,
+  'widget.whatsappHealth': ALL,
+  'action.automationTemplateStep': NON_DEV, // "Send template" in the automation builder
+  'form.whatsapp': ALL, // WhatsApp verification and welcome message on forms
+  'form.liveChat': ALL, // website chat mode and starter template
+
   // Settings / onboarding
   'setup.developer': ['developer'], // API key and API docs steps in the setup checklist
 } as const satisfies Record<string, readonly UseCase[]>
 
 export type FeatureId = keyof typeof featureUseCases
 
-export function isFeatureEnabled(feature: FeatureId | undefined, useCases: readonly string[] | null | undefined): boolean {
+/**
+ * Channels a feature needs (any one of them), on top of its use cases. A feature
+ * not listed here works on any channel. See src/lib/channels/registry.ts.
+ */
+export const featureChannels: Partial<Record<FeatureId, readonly ChannelId[]>> = {
+  'nav.templates': ['whatsapp'],
+  'nav.broadcasts': ['whatsapp'],
+  'widget.campaigns': ['whatsapp'],
+  'kpi.broadcasts': ['whatsapp'],
+  'action.sendTemplate': ['whatsapp'],
+  'action.createBroadcast': ['whatsapp'],
+  'action.automationTemplateStep': ['whatsapp'],
+  'settings.whatsapp': ['whatsapp'],
+  'setup.whatsapp': ['whatsapp'],
+  'widget.whatsappHealth': ['whatsapp'],
+  'form.whatsapp': ['whatsapp'],
+  'form.liveChat': ['web_chat'],
+}
+
+/** `channels` = what the workspace sees; null or omitted (still loading) does not hide anything. */
+export function isFeatureEnabled(
+  feature: FeatureId | undefined,
+  useCases: readonly string[] | null | undefined,
+  channels?: readonly string[] | null,
+): boolean {
   if (!feature) return true
+  const needs = featureChannels[feature]
+  if (needs && channels && !needs.some((c) => channels.includes(c))) return false
   if (!useCases || useCases.length === 0) return true
   const wanted = featureUseCases[feature] as readonly string[] | undefined
   if (!wanted) return true

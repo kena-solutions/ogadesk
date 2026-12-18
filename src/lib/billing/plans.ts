@@ -1,3 +1,5 @@
+import { catalogItem } from '../integrations/catalog'
+
 /**
  * Catalogue of limit / feature keys (labels for the landing page and
  * settings UI). The VALUES live in the `plans` table - edit
@@ -7,6 +9,7 @@
  */
 export const LIMIT_DEFS = {
   whatsapp_connections: 'WhatsApp numbers',
+  emails_per_month: 'Emails / month',
   seats: 'Team members',
   workspaces: 'Workspaces you own',
   contacts: 'Contacts',
@@ -33,6 +36,9 @@ export const LIMIT_DEFS = {
 } as const
 
 export const FEATURE_DEFS = {
+  channel_whatsapp: 'WhatsApp channel',
+  channel_web_chat: 'Website chat channel',
+  channel_email: 'Email channel',
   broadcasts: 'Broadcast campaigns',
   automations: 'Automations',
   flows: 'Chatbot flow builder',
@@ -56,7 +62,12 @@ export const FEATURE_DEFS = {
  * "locked" - for these it means "included" so existing accounts keep
  * working until the plan is explicitly set to false.
  */
-export const DEFAULT_ON_FEATURES: readonly FeatureKey[] = ['custom_fields', 'forms']
+export const DEFAULT_ON_FEATURES: readonly FeatureKey[] = ['custom_fields', 'forms', 'channel_whatsapp', 'channel_web_chat']
+
+/** Listed in the catalogue but not sold yet: left off plan feature lists until the channel ships. */
+export const UNRELEASED_FEATURES: readonly string[] = catalogItem('email')?.status === 'available' ? [] : ['channel_email']
+/** Limits whose feature has not shipped: shown marked "coming soon". */
+export const UPCOMING_LIMITS: readonly string[] = catalogItem('email')?.status === 'available' ? [] : ['emails_per_month']
 
 export type LimitKey = keyof typeof LIMIT_DEFS
 export type FeatureKey = keyof typeof FEATURE_DEFS

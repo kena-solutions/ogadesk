@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
+import { useFeatureGate } from "@/hooks/use-feature-gate";
 import { LogOut, Menu, Settings as SettingsIcon, User } from "lucide-react";
 import {
   Avatar,
@@ -55,6 +56,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
   const t = useTranslations("Header");
   const pathname = usePathname();
   const { profile, signOut } = useAuth();
+  const featureOn = useFeatureGate();
   const titleKey = getPageTitleKey(pathname);
 
   const initial =
@@ -132,7 +134,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
           <DropdownMenuItem
             render={
               <Link
-                href="/settings?tab=whatsapp"
+                href={featureOn("settings.whatsapp") ? "/settings?tab=whatsapp" : "/settings"}
                 className="text-popover-foreground focus:bg-accent focus:text-accent-foreground"
               />
             }

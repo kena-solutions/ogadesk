@@ -246,7 +246,8 @@
       "billingPeriod": "Kipindi cha malipo",
       "startTrial": "Anza jaribio la bure la siku {days}",
       "trialNote": "Jaribio la bure la siku {days}, hakuna kadi",
-      "savePromo": "{promo}: punguzo la {percent}%"
+      "savePromo": "{promo}: punguzo la {percent}%",
+      "comingSoon": "(inakuja)"
     },
     "footer": {
       "login": "Ingia",
@@ -344,7 +345,8 @@
     "web_chat": "Gumzo la tovuti",
     "websiteVisitor": "Mgeni wa tovuti",
     "visitorTyping": "{name} anaandika…",
-    "visitorOnline": "Yupo mtandaoni sasa"
+    "visitorOnline": "Yupo mtandaoni sasa",
+    "email": "Barua pepe"
   },
   "Integrations": {
     "title": "Miunganisho",
@@ -395,7 +397,8 @@
       "web_chat": "Ongeza gumzo la moja kwa moja kwenye tovuti yako",
       "facebook_page": "Unganisha ukurasa mpya wa Facebook",
       "instagram": "Unganisha akaunti ya biashara ya Instagram",
-      "telegram": "Unganisha bot ili kuzungumza na kuendesha kazi kiotomatiki kwenye Telegram"
+      "telegram": "Unganisha bot ili kuzungumza na kuendesha kazi kiotomatiki kwenye Telegram",
+      "email": "Ongea na wateja kwa barua pepe"
     },
     "whatsappConnected": "WhatsApp · {phone}",
     "channelMenu": {
@@ -796,6 +799,9 @@
           "2": "Chagua kutuma anwani zote au zenye lebo tu, na kama utaleta anwani za Google.",
           "3": "Ndiyo hiyo. Mabadiliko husawazishwa kila dakika chache, au bonyeza Sawazisha sasa."
         }
+      },
+      "email": {
+        "description": "Tuma na pokea barua pepe na wateja wako kwenye kikasha kile kile."
       }
     },
     "notLiveNote": "Muunganisho huu umezimwa kwa sasa.",
@@ -1083,7 +1089,10 @@
     "useCasesLabel": "Utaitumia kwa nini?",
     "useCasesPlaceholder": "Chagua matumizi",
     "useCasesSelected": "{count} yamechaguliwa",
-    "trialBannerDefault": "Hakuna mpango uliochaguliwa, kwa hiyo unaanza jaribio la bure la {plan} la siku {days} (chaguo-msingi). Bila kadi."
+    "trialBannerDefault": "Hakuna mpango uliochaguliwa, kwa hiyo unaanza jaribio la bure la {plan} la siku {days} (chaguo-msingi). Bila kadi.",
+    "channelsLabel": "Vituo",
+    "channelsPlaceholder": "Chagua vituo vyako",
+    "channelsSelected": "Vituo {count} vimechaguliwa"
   },
   "Partner": {
     "title": "Mpango wa washirika",
@@ -4679,7 +4688,8 @@
         "custom_records_max": "Mistari ya majedwali maalum",
         "forms_max": "Fomu na vitufe vya msaada",
         "form_submissions_per_month": "Wateja watarajiwa wa fomu / mwezi",
-        "workspaces": "Maeneo ya kazi unayomiliki"
+        "workspaces": "Maeneo ya kazi unayomiliki",
+        "emails_per_month": "Barua pepe / mwezi"
       },
       "features": {
         "broadcasts": "Kampeni za matangazo",
@@ -4696,7 +4706,10 @@
         "custom_fields": "Sehemu maalum, makundi na majedwali",
         "forms": "Fomu za wateja watarajiwa na kitufe cha msaada",
         "forms_advanced": "Alama za fomu, ugawaji kwa zamu na ujumbe wa kukaribisha",
-        "ai_tools": "Zana za AI na miunganisho (MCP, HTTP, Kalenda, Paystack)"
+        "ai_tools": "Zana za AI na miunganisho (MCP, HTTP, Kalenda, Paystack)",
+        "channel_whatsapp": "Kituo cha WhatsApp",
+        "channel_web_chat": "Kituo cha gumzo la tovuti",
+        "channel_email": "Kituo cha barua pepe"
       },
       "upgradeTo": "Pandisha hadi {plan} ili utumie {feature}",
       "pickTitle": "Chagua mpango",
@@ -5165,6 +5178,16 @@
       "noCredits": "Mikopo yako ya AI imeisha. Ongeza mikopo au unganisha ufunguo wako wa AI.",
       "turnedOff": "Uwekaji lebo otomatiki umezimwa. Chagua hali hapa chini.",
       "billing": "Fungua malipo"
+    },
+    "channels": {
+      "title": "Vituo vyako",
+      "hint": "Chagua vituo ambavyo biashara yako hutumia. OgaDesk itaonyesha unachohitaji tu.",
+      "ownerOnly": "Mmiliki wa eneo la kazi pekee ndiye anaweza kubadilisha.",
+      "save": "Hifadhi",
+      "saved": "Vituo vimesasishwa",
+      "error": "Imeshindikana kuhifadhi vituo vyako",
+      "connected": "Tenganisha {channel} kwanza, kisha ukiondoe.",
+      "unavailable": "{channel} haipatikani kwenye mpango wako."
     }
   },
   "Validation": {

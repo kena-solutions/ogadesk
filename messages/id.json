@@ -246,7 +246,8 @@
       "billingPeriod": "Periode penagihan",
       "startTrial": "Mulai uji coba gratis {days} hari",
       "trialNote": "Uji coba gratis {days} hari, tanpa kartu",
-      "savePromo": "{promo}: diskon {percent}%"
+      "savePromo": "{promo}: diskon {percent}%",
+      "comingSoon": "(segera hadir)"
     },
     "footer": {
       "login": "Masuk",
@@ -344,7 +345,8 @@
     "web_chat": "Obrolan situs web",
     "websiteVisitor": "Pengunjung situs web",
     "visitorTyping": "{name} sedang mengetik…",
-    "visitorOnline": "Sedang online"
+    "visitorOnline": "Sedang online",
+    "email": "Email"
   },
   "Integrations": {
     "title": "Integrasi",
@@ -395,7 +397,8 @@
       "web_chat": "Tambahkan live chat ke situs web Anda",
       "facebook_page": "Hubungkan halaman Facebook baru",
       "instagram": "Hubungkan akun Instagram bisnis",
-      "telegram": "Hubungkan bot untuk chat dan otomatisasi di Telegram"
+      "telegram": "Hubungkan bot untuk chat dan otomatisasi di Telegram",
+      "email": "Bicara dengan pelanggan lewat email"
     },
     "whatsappConnected": "WhatsApp · {phone}",
     "channelMenu": {
@@ -796,6 +799,9 @@
           "2": "Pilih kirim semua kontak atau hanya yang bertag, dan apakah kontak Google dibawa masuk.",
           "3": "Selesai. Perubahan disinkronkan setiap beberapa menit, atau tekan Sinkronkan sekarang."
         }
+      },
+      "email": {
+        "description": "Kirim dan terima email dengan pelanggan dari kotak masuk yang sama."
       }
     },
     "notLiveNote": "Integrasi ini sedang dinonaktifkan.",
@@ -1083,7 +1089,10 @@
     "useCasesLabel": "Untuk apa Anda akan memakainya?",
     "useCasesPlaceholder": "Pilih kegunaan",
     "useCasesSelected": "{count} dipilih",
-    "trialBannerDefault": "Tidak ada paket yang dipilih, jadi Anda memulai uji coba gratis {plan} {days} hari secara default. Tanpa kartu."
+    "trialBannerDefault": "Tidak ada paket yang dipilih, jadi Anda memulai uji coba gratis {plan} {days} hari secara default. Tanpa kartu.",
+    "channelsLabel": "Kanal",
+    "channelsPlaceholder": "Pilih kanal Anda",
+    "channelsSelected": "{count} kanal dipilih"
   },
   "Partner": {
     "title": "Program mitra",
@@ -4679,7 +4688,8 @@
         "custom_records_max": "Baris tabel khusus",
         "forms_max": "Formulir dan tombol dukungan",
         "form_submissions_per_month": "Prospek formulir / bulan",
-        "workspaces": "Ruang kerja milik Anda"
+        "workspaces": "Ruang kerja milik Anda",
+        "emails_per_month": "Email / bulan"
       },
       "features": {
         "broadcasts": "Kampanye siaran",
@@ -4696,7 +4706,10 @@
         "custom_fields": "Kolom khusus, segmen, dan tabel",
         "forms": "Formulir prospek dan tombol dukungan",
         "forms_advanced": "Skor formulir, pembagian bergiliran, dan pesan sambutan",
-        "ai_tools": "Alat AI dan integrasi (MCP, HTTP, Kalender, Paystack)"
+        "ai_tools": "Alat AI dan integrasi (MCP, HTTP, Kalender, Paystack)",
+        "channel_whatsapp": "Kanal WhatsApp",
+        "channel_web_chat": "Kanal chat situs web",
+        "channel_email": "Kanal email"
       },
       "upgradeTo": "Tingkatkan ke {plan} untuk memakai {feature}",
       "pickTitle": "Pilih paket",
@@ -5165,6 +5178,16 @@
       "noCredits": "Kredit AI Anda habis. Tambah kredit atau hubungkan kunci AI Anda sendiri.",
       "turnedOff": "Penandaan otomatis mati. Pilih mode di bawah.",
       "billing": "Buka penagihan"
+    },
+    "channels": {
+      "title": "Kanal Anda",
+      "hint": "Pilih kanal yang dipakai bisnis Anda. OgaDesk hanya menampilkan yang Anda perlukan.",
+      "ownerOnly": "Hanya pemilik ruang kerja yang dapat mengubahnya.",
+      "save": "Simpan",
+      "saved": "Kanal diperbarui",
+      "error": "Kanal tidak dapat disimpan",
+      "connected": "Putuskan {channel} dahulu, lalu hapus.",
+      "unavailable": "{channel} tidak tersedia di paket Anda."
     }
   },
   "Validation": {

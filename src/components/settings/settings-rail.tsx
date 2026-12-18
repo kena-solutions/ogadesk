@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { cn } from '@/lib/utils';
 import {
   RAIL_GROUPS,
@@ -32,6 +33,7 @@ export function SettingsRail({
   hints?: Partial<Record<SettingsSection, ReactNode>>;
 }) {
   const t = useTranslations('Settings');
+  const featureOn = useFeatureGate();
   const activeRef = useRef<HTMLButtonElement>(null);
 
   // When horizontal (mobile), keep the active chip in view. On desktop
@@ -57,7 +59,7 @@ export function SettingsRail({
     >
       {RAIL_GROUPS.map(({ label, group }) => {
         const items = SETTINGS_SECTIONS.filter(
-          (s) => SECTION_META[s].group === group,
+          (s) => SECTION_META[s].group === group && (s !== 'whatsapp' || featureOn('settings.whatsapp')),
         );
         return (
           <div

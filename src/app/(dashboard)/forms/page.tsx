@@ -25,6 +25,7 @@ import { EmptyState } from "@/components/dashboard/empty-state";
 import { useAuth } from "@/hooks/use-auth";
 import { useCan } from "@/hooks/use-can";
 import { useUrlAction } from "@/hooks/use-url-action";
+import { useFeatureGate } from "@/hooks/use-feature-gate";
 import { createClient } from "@/lib/supabase/client";
 import { TEMPLATE_SLUGS } from "@/lib/forms/template-slugs";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -469,6 +470,7 @@ export default function FormsPage() {
 function NewFormDialog({ open, initialKind, onOpenChange, onCreated }: { open: boolean; initialKind: "lead" | "support" | null; onOpenChange: (o: boolean) => void; onCreated: (id: string) => void }) {
   const t = useTranslations("Forms.new");
   const ts = useTranslations("Forms.templates");
+  const featureOn = useFeatureGate();
   const [kind, setKind] = useState<"lead" | "support" | null>(null);
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -494,7 +496,9 @@ function NewFormDialog({ open, initialKind, onOpenChange, onCreated }: { open: b
     onCreated(json.form.id);
   }
 
-  const templates = TEMPLATE_SLUGS.filter((s) => (kind === "support" ? s.startsWith("support") : !s.startsWith("support")));
+  const templates = TEMPLATE_SLUGS.filter((s) => (kind === "support" ? s.startsWith("support") : !s.startsWith("support")))
+    // The two support buttons each open one channel.
+    .filter((s) => (s === "support_chat" ? featureOn("form.liveChat") : s === "support" ? featureOn("form.whatsapp") : true));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

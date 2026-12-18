@@ -129,6 +129,8 @@ interface AuthContextValue {
   accountTimezone: string;
   /** Use cases the workspace picked. Empty while loading or unset: show everything. */
   useCases: string[];
+  /** Channels the workspace sees; null while loading. */
+  channels: string[] | null;
   /** True if `accountRole === 'owner'`. */
   isOwner: boolean;
   /** True if `accountRole === 'admin'` (does NOT include owner - use canManageMembers for "admin or above"). */
@@ -434,8 +436,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.location.href = "/login";
   }, []);
 
+  // Which channels the workspace sees (opt-in, plan and platform rules are applied server-side).
+  // null until known, so nothing flickers away while loading.
+  const [channelsFor, setChannelsFor] = useState<{ accountId: string; visible: string[] } | null>(null);
+  const [channelsVersion, setChannelsVersion] = useState(0);
+  const channelsAccountId = profile?.account_id ?? null;
+  useEffect(() => {
+    if (!channelsAccountId) return;
+    let cancelled = false;
+    void fetch("/api/account/channels", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { visible?: string[] } | null) => {
+        if (!cancelled && d?.visible) setChannelsFor({ accountId: channelsAccountId, visible: d.visible });
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [channelsAccountId, channelsVersion]);
+  const channels = channelsFor && channelsFor.accountId === channelsAccountId ? channelsFor.visible : null;
+
   const refreshProfile = useCallback(async () => {
     if (!user?.id) return;
+    setChannelsVersion((v) => v + 1);
     await fetchProfile(user.id);
   }, [user?.id, fetchProfile]);
 
@@ -483,6 +506,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         defaultCurrency: account?.default_currency ?? DEFAULT_CURRENCY,
         accountTimezone: account?.timezone ?? "UTC",
         useCases: account?.use_cases ?? EMPTY_USE_CASES,
+        channels,
         accountStatus,
         accountStatusDetail: statusDetail,
         ...derived,
@@ -517,6 +541,7 @@ export function useAuth(): AuthContextValue {
       defaultCurrency: DEFAULT_CURRENCY,
       accountTimezone: "UTC",
       useCases: EMPTY_USE_CASES,
+      channels: null,
       // Outside the provider there is nothing to resolve yet - 'loading'
       // keeps the access alert from firing on, say, the login page.
       accountStatus: "loading",

@@ -11,6 +11,7 @@
 import { cookies, headers } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { getCurrentAccount, toErrorResponse } from '@/lib/auth/account'
+import { channelState, defaultChannels, saveChannels } from '@/lib/channels/access'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { crmSyncUser, crmTrack } from '@/lib/crm'
 import { isLocale, LOCALE_COOKIE } from '@/i18n/locales'
@@ -43,7 +44,14 @@ export async function GET() {
     // What the first card shows: the workspace's current name (editable) and the free trial they will start, if any.
     const needs = ctx.role === 'owner' && !data?.onboarded_at
     const trialOffer = needs ? await trialOfferFor(supabaseAdmin(), ctx.userId, jar.get(PLAN_INTENT_COOKIE)?.value).catch(() => null) : null
+    // Which channels the first card offers, and which are ticked. Never blocks the questions.
+    const channelOptions = needs
+      ? await Promise.all([channelState(supabaseAdmin(), ctx.accountId), defaultChannels(supabaseAdmin())])
+          .then(([state, defaults]) => ({ available: state.pickable, defaults: defaults.filter((c) => state.pickable.includes(c)) }))
+          .catch(() => null)
+      : null
     return NextResponse.json({
+      channelOptions,
       referred,
       workspaceName: (data?.name as string | null) ?? '',
       trialOffer,
@@ -82,6 +90,11 @@ export async function POST(request: Request) {
     const { data: referralRow } = await admin.from('referrals').select('code').eq('referred_user_id', ctx.userId).maybeSingle()
     const referredByPartner = Boolean(referralRow) || Boolean(referral && !account?.referral_code)
     const heardFrom = input.heardFrom ?? (referredByPartner ? 'partner' : null)
+
+    if (input.channels) {
+      const saved = await saveChannels(admin, ctx.accountId, input.channels)
+      if (!saved.ok) return NextResponse.json({ error: saved.reason, channel: saved.channel }, { status: 400 })
+    }
 
     const { error: accErr } = await admin
       .from('accounts')

@@ -5,7 +5,7 @@
 // sender in src/lib/channels/dispatch.ts.
 // ============================================================
 
-export const CHANNEL_IDS = ['whatsapp', 'web_chat'] as const
+export const CHANNEL_IDS = ['whatsapp', 'web_chat', 'email'] as const
 export type ChannelId = (typeof CHANNEL_IDS)[number]
 export const DEFAULT_CHANNEL: ChannelId = 'whatsapp'
 
@@ -58,6 +58,56 @@ export const CHANNELS: Record<ChannelId, ChannelDef> = {
       mediaKinds: ['image'],
     },
   },
+  // Listed so workspaces can opt in; sending arrives with the email releases.
+  email: {
+    id: 'email',
+    labelKey: 'email',
+    capabilities: {
+      templates: false,
+      interactive: false,
+      voiceNotes: false,
+      reactions: false,
+      replyWindowHours: null,
+      mediaKinds: ['image', 'document'],
+    },
+  },
+}
+
+// ------------------------------------------------------------
+// Opt-in: which channels a workspace can pick, and which it sees
+// ------------------------------------------------------------
+
+/** What a workspace that has not picked yet gets. Email is never implied. */
+export const DEFAULT_WORKSPACE_CHANNELS: readonly ChannelId[] = ['whatsapp', 'web_chat']
+
+/** A channel can be picked when it has shipped, the platform offers it and the plan includes it. */
+export function pickableChannels(input: {
+  available: readonly ChannelId[]
+  offered: readonly ChannelId[]
+  inPlan: readonly ChannelId[]
+}): ChannelId[] {
+  return CHANNEL_IDS.filter((c) => input.available.includes(c) && input.offered.includes(c) && input.inPlan.includes(c))
+}
+
+/**
+ * A workspace sees what it picked (while still pickable) plus whatever it has
+ * connected, so switching a channel off never hides one that is receiving messages.
+ */
+export function visibleChannels(input: {
+  picked: readonly string[]
+  pickable: readonly ChannelId[]
+  connected: readonly ChannelId[]
+}): ChannelId[] {
+  const picked: readonly string[] = input.picked.length > 0 ? input.picked : DEFAULT_WORKSPACE_CHANNELS
+  return CHANNEL_IDS.filter((c) => input.connected.includes(c) || (picked.includes(c) && input.pickable.includes(c)))
+}
+
+/** Parse a list of channel ids from a request body: at least one, all known. */
+export function parseChannels(raw: unknown): { ok: true; channels: ChannelId[] } | { ok: false; error: string } {
+  if (!Array.isArray(raw) || raw.length === 0) return { ok: false, error: "'channels' must be a non-empty array" }
+  const unknown = raw.find((v) => !isChannelId(v))
+  if (unknown !== undefined) return { ok: false, error: `Unknown channel '${String(unknown)}'` }
+  return { ok: true, channels: CHANNEL_IDS.filter((c) => raw.includes(c)) }
 }
 
 export function isChannelId(value: unknown): value is ChannelId {

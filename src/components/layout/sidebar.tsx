@@ -114,7 +114,7 @@ import { useTranslations } from "next-intl";
 export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps) {
   const t = useTranslations("Sidebar");
   const pathname = usePathname();
-  const { profileLoading, accountRole, useCases } = useAuth();
+  const { profileLoading, accountRole, useCases, channels } = useAuth();
 
   // Sub-links open on hover only after the pointer rests on the row for a moment, so sweeping the mouse down the
   // sidebar doesn't pop menus open by accident. Leaving closes at once; keyboard focus opens at once (CSS).
@@ -206,8 +206,8 @@ export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps
         {/* Main navigation */}
         <nav className="flex-1 overflow-y-auto px-3 py-4">
           <ul className="flex flex-col gap-1">
-            {navItems.filter((item) => !item.parent && isFeatureEnabled(item.feature, useCases)).map((item) => {
-              const children = navItems.filter((c) => c.parent === item.href && isFeatureEnabled(c.feature, useCases));
+            {navItems.filter((item) => !item.parent && isFeatureEnabled(item.feature, useCases, channels)).map((item) => {
+              const children = navItems.filter((c) => c.parent === item.href && isFeatureEnabled(c.feature, useCases, channels));
               const hasSub = item.href === "/pipelines" || children.length > 0;
               const isActive =
                 pathname === item.href ||

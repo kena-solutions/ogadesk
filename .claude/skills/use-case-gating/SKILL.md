@@ -62,10 +62,15 @@ Always-on (untagged): Dashboard, Contacts, Partner program, Settings, Message vo
 
 A developer-only workspace therefore gets no Inbox or Flows, no unread count in the tab title, and a dashboard with Failed messages, Message volume and, until it is finished, the setup checklist (WhatsApp, API key, API docs). Palette quick actions (`QuickAction.feature` in `src/lib/command-registry.ts`) are gated the same way.
 
+## Channels
+
+Workspaces also opt into channels (`accounts.channels`: whatsapp, web_chat, email). A feature that only makes sense on some channels gets an entry in `featureChannels` in `src/lib/features/use-cases.ts`, on top of its use cases. In components use `useFeatureGate()` (`src/hooks/use-feature-gate.ts`), which checks both; `isFeatureEnabled` takes the channels as a third argument. The rules for what a workspace can pick and sees are in `src/lib/channels/registry.ts` and `access.ts`; new connections are checked with `assertCanConnectChannel`.
+
 ## Checklist when adding a feature
 
 1. Which of developer / support / sales / marketing needs it? Pick the narrowest honest set.
 2. Add the id to `featureUseCases` (and update the table above).
 3. Gate every entry point (nav, palette, widget, button), not just one.
+4. Does it need a channel? Add it to `featureChannels` and check a workspace without that channel.
 4. Test with each use case alone and with none picked (everything should show).
 5. Pipelines: every workspace gets both a Sales and a Support pipeline regardless of use cases (migrations 114 and 142). Don't depend on the use case to create data.

@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import type { FeatureKey, LimitKey, PlanRow } from '@/lib/billing/plans';
-import { FEATURE_DEFS } from '@/lib/billing/plans';
+import { FEATURE_DEFS, UNRELEASED_FEATURES } from '@/lib/billing/plans';
 import { SettingsPanelHead } from './settings-panel-head';
 import { UpgradeDialog } from '@/components/billing/upgrade-dialog';
 import { useMoney } from '@/hooks/use-money';
@@ -212,7 +212,7 @@ function CurrentPlan({ data, t, money, date, onChanged, onChoose }: { data: Bill
 }
 
 function Usage({ data, t, onUpgrade }: { data: Billing; t: T; onUpgrade: (k: LimitKey) => void }) {
-  const features = Object.keys(FEATURE_DEFS) as FeatureKey[];
+  const features = (Object.keys(FEATURE_DEFS) as FeatureKey[]).filter((f) => !UNRELEASED_FEATURES.includes(f));
   return (
     <Card>
       <CardHeader>

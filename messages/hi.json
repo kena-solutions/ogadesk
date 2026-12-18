@@ -246,7 +246,8 @@
       "billingPeriod": "बिलिंग अवधि",
       "startTrial": "{days} दिन का मुफ़्त ट्रायल शुरू करें",
       "trialNote": "{days} दिन का मुफ़्त ट्रायल, कार्ड की ज़रूरत नहीं",
-      "savePromo": "{promo}: {percent}% छूट"
+      "savePromo": "{promo}: {percent}% छूट",
+      "comingSoon": "(जल्द आ रहा है)"
     },
     "footer": {
       "login": "लॉग इन",
@@ -344,7 +345,8 @@
     "web_chat": "वेबसाइट चैट",
     "websiteVisitor": "वेबसाइट विज़िटर",
     "visitorTyping": "{name} टाइप कर रहे हैं…",
-    "visitorOnline": "अभी ऑनलाइन"
+    "visitorOnline": "अभी ऑनलाइन",
+    "email": "ईमेल"
   },
   "Integrations": {
     "title": "इंटीग्रेशन",
@@ -395,7 +397,8 @@
       "web_chat": "अपनी वेबसाइट में लाइव चैट जोड़ें",
       "facebook_page": "नया Facebook पेज जोड़ें",
       "instagram": "बिज़नेस Instagram अकाउंट जोड़ें",
-      "telegram": "Telegram पर चैट और ऑटोमेशन के लिए बॉट जोड़ें"
+      "telegram": "Telegram पर चैट और ऑटोमेशन के लिए बॉट जोड़ें",
+      "email": "ग्राहकों से ईमेल पर बात करें"
     },
     "whatsappConnected": "WhatsApp · {phone}",
     "channelMenu": {
@@ -796,6 +799,9 @@
           "2": "चुनें कि सभी संपर्क भेजने हैं या सिर्फ़ टैग वाले, और Google के संपर्क लाने हैं या नहीं।",
           "3": "बस इतना ही। बदलाव कुछ मिनटों में सिंक होते हैं, या अभी सिंक करें दबाएं।"
         }
+      },
+      "email": {
+        "description": "एक ही इनबॉक्स से अपने ग्राहकों को ईमेल भेजें और पाएँ।"
       }
     },
     "notLiveNote": "यह इंटीग्रेशन फ़िलहाल बंद है।",
@@ -1083,7 +1089,10 @@
     "useCasesLabel": "आप इसका उपयोग किसलिए करेंगे?",
     "useCasesPlaceholder": "उपयोग चुनें",
     "useCasesSelected": "{count} चुने गए",
-    "trialBannerDefault": "कोई प्लान नहीं चुना गया, इसलिए आप डिफ़ॉल्ट {days} दिन का मुफ़्त {plan} ट्रायल शुरू कर रहे हैं। कार्ड की ज़रूरत नहीं।"
+    "trialBannerDefault": "कोई प्लान नहीं चुना गया, इसलिए आप डिफ़ॉल्ट {days} दिन का मुफ़्त {plan} ट्रायल शुरू कर रहे हैं। कार्ड की ज़रूरत नहीं।",
+    "channelsLabel": "चैनल",
+    "channelsPlaceholder": "अपने चैनल चुनें",
+    "channelsSelected": "{count} चैनल चुने गए"
   },
   "Partner": {
     "title": "पार्टनर प्रोग्राम",
@@ -4679,7 +4688,8 @@
         "custom_records_max": "कस्टम टेबल पंक्तियाँ",
         "forms_max": "फ़ॉर्म और सहायता बटन",
         "form_submissions_per_month": "फ़ॉर्म लीड / माह",
-        "workspaces": "आपके अपने वर्कस्पेस"
+        "workspaces": "आपके अपने वर्कस्पेस",
+        "emails_per_month": "ईमेल / माह"
       },
       "features": {
         "broadcasts": "ब्रॉडकास्ट कैंपेन",
@@ -4696,7 +4706,10 @@
         "custom_fields": "कस्टम फ़ील्ड, सेगमेंट और टेबल",
         "forms": "लीड फ़ॉर्म और सहायता बटन",
         "forms_advanced": "फ़ॉर्म स्कोरिंग, बारी-बारी वितरण और स्वागत संदेश",
-        "ai_tools": "AI टूल और इंटीग्रेशन (MCP, HTTP, कैलेंडर, Paystack)"
+        "ai_tools": "AI टूल और इंटीग्रेशन (MCP, HTTP, कैलेंडर, Paystack)",
+        "channel_whatsapp": "WhatsApp चैनल",
+        "channel_web_chat": "वेबसाइट चैट चैनल",
+        "channel_email": "ईमेल चैनल"
       },
       "upgradeTo": "{feature} इस्तेमाल करने के लिए {plan} पर अपग्रेड करें",
       "pickTitle": "प्लान चुनें",
@@ -5165,6 +5178,16 @@
       "noCredits": "आपके AI क्रेडिट खत्म हो गए हैं। क्रेडिट जोड़ें या अपनी AI कुंजी कनेक्ट करें।",
       "turnedOff": "ऑटो-टैगिंग बंद है। नीचे से एक मोड चुनें।",
       "billing": "बिलिंग खोलें"
+    },
+    "channels": {
+      "title": "आपके चैनल",
+      "hint": "वे चैनल चुनें जो आपका व्यवसाय इस्तेमाल करता है। OgaDesk सिर्फ़ ज़रूरी चीज़ें दिखाता है।",
+      "ownerOnly": "इसे केवल वर्कस्पेस का मालिक बदल सकता है।",
+      "save": "सहेजें",
+      "saved": "चैनल अपडेट हो गए",
+      "error": "आपके चैनल सहेजे नहीं जा सके",
+      "connected": "पहले {channel} डिस्कनेक्ट करें, फिर उसे हटाएँ।",
+      "unavailable": "{channel} आपके प्लान में उपलब्ध नहीं है।"
     }
   },
   "Validation": {

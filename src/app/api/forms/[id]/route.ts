@@ -4,7 +4,7 @@ import { requireRole } from '@/lib/auth/account'
 import { FORM_COLUMNS } from '@/lib/forms/public-config'
 import { formErrorResponse } from '@/lib/forms/route-helpers'
 import { assertFeature } from '@/lib/billing/entitlements'
-import { buildFormUpdate, FormError, usesAdvancedFeatures, type FormPatch } from '@/lib/forms/server'
+import { assertLiveChatAllowed, buildFormUpdate, FormError, usesAdvancedFeatures, type FormPatch } from '@/lib/forms/server'
 import type { FormRow } from '@/lib/forms/types'
 
 async function loadOwned(ctx: Awaited<ReturnType<typeof requireRole>>, id: string): Promise<FormRow> {
@@ -22,6 +22,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const body = (await request.json().catch(() => null)) as FormPatch | null
     if (!body) throw new FormError('Invalid JSON', 400)
     const update = buildFormUpdate(current, body)
+    if (update.settings) await assertLiveChatAllowed(ctx.accountId, update.settings, current.settings)
     if (update.settings && usesAdvancedFeatures(update.settings as never)) {
       await assertFeature(ctx.supabase, ctx.accountId, 'forms_advanced')
     }

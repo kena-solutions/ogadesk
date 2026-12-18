@@ -65,9 +65,9 @@ function useDeveloperSetup(accountId: string | null, wanted: boolean) {
 
 export function SetupChecklist({ setup }: { setup: OverviewSetup }) {
   const t = useTranslations('Dashboard.overview.setup')
-  const { accountId, useCases } = useAuth()
+  const { accountId, useCases, channels } = useAuth()
   const { ready, developer, openDocs } = useDeveloperSetup(accountId, wantsDeveloperSteps(useCases ?? []))
-  const steps = setupSteps(setup, useCases ?? [], developer)
+  const steps = setupSteps(setup, useCases ?? [], developer, channels)
   // Developer-only workspaces have no inbox: the card sits above their dashboard and leaves once finished.
   const generic = isFeatureEnabled('setup.generic', useCases)
   if (!ready || (!generic && steps.every((s) => s.done))) return null

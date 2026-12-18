@@ -1,4 +1,4 @@
-import { Globe } from 'lucide-react'
+import { Globe, Mail } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { channelOf, type ChannelId } from '@/lib/channels/registry'
 
@@ -14,6 +14,7 @@ function WhatsAppGlyph({ style }: { style?: React.CSSProperties }) {
 const STYLE: Record<ChannelId, { bg: string; Icon: (p: { style?: React.CSSProperties }) => React.ReactElement; glyph: number }> = {
   whatsapp: { bg: 'bg-[#25D366]', Icon: WhatsAppGlyph, glyph: 0.78 },
   web_chat: { bg: 'bg-sky-500', Icon: ({ style }) => <Globe aria-hidden style={style} strokeWidth={2.5} />, glyph: 0.6 },
+  email: { bg: 'bg-blue-600', Icon: ({ style }) => <Mail aria-hidden style={style} strokeWidth={2.5} />, glyph: 0.6 },
 }
 
 /**

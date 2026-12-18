@@ -2984,7 +2984,8 @@
         "custom_records_max": "Custom table rows",
         "forms_max": "Forms and support buttons",
         "form_submissions_per_month": "Form leads / month",
-        "workspaces": "Workspaces you own"
+        "workspaces": "Workspaces you own",
+        "emails_per_month": "Emails / month"
       },
       "features": {
         "broadcasts": "Broadcast campaigns",
@@ -3001,7 +3002,10 @@
         "custom_fields": "Custom fields, segments and tables",
         "forms": "Lead forms and support button",
         "forms_advanced": "Form scoring, round-robin and welcome message",
-        "ai_tools": "AI tools and integrations (MCP, HTTP, Calendar, Paystack)"
+        "ai_tools": "AI tools and integrations (MCP, HTTP, Calendar, Paystack)",
+        "channel_whatsapp": "WhatsApp channel",
+        "channel_web_chat": "Website chat channel",
+        "channel_email": "Email channel"
       },
       "upgradeTo": "Upgrade to {plan} to use {feature}",
       "pickTitle": "Choose a plan",
@@ -3510,6 +3514,16 @@
       "noCredits": "You're out of AI credits. Add credits or connect your own AI key.",
       "turnedOff": "Auto-tagging is off. Pick a mode below to use it.",
       "billing": "Open billing"
+    },
+    "channels": {
+      "title": "Your channels",
+      "hint": "Pick the channels your business uses. OgaDesk shows only what you need.",
+      "ownerOnly": "Only the workspace owner can change this.",
+      "save": "Save",
+      "saved": "Channels updated",
+      "error": "Could not save your channels",
+      "connected": "Disconnect {channel} first, then remove it.",
+      "unavailable": "{channel} isn't available on your plan."
     }
   },
   "SignupPage": {
@@ -4907,7 +4921,8 @@
       "billingPeriod": "Billing period",
       "startTrial": "Start {days}-day free trial",
       "trialNote": "{days}-day free trial, no card needed",
-      "savePromo": "{promo}: {percent}% off"
+      "savePromo": "{promo}: {percent}% off",
+      "comingSoon": "(coming soon)"
     },
     "footer": {
       "login": "Log in",
@@ -5890,7 +5905,10 @@
     "useCasesLabel": "What will you use it for?",
     "useCasesPlaceholder": "Select use cases",
     "useCasesSelected": "{count} selected",
-    "trialBannerDefault": "No plan was chosen, so you're starting the default {days}-day {plan} free trial. No card needed."
+    "trialBannerDefault": "No plan was chosen, so you're starting the default {days}-day {plan} free trial. No card needed.",
+    "channelsLabel": "Channels",
+    "channelsPlaceholder": "Choose your channels",
+    "channelsSelected": "{count} channels selected"
   },
   "Emails": {
     "footer": "You're receiving this service email because you have an OgaDesk account.",
@@ -6199,7 +6217,8 @@
       "web_chat": "Add live chat to your website",
       "facebook_page": "Connect a new Facebook page",
       "instagram": "Connect a business Instagram account",
-      "telegram": "Connect a bot to chat and automate on Telegram"
+      "telegram": "Connect a bot to chat and automate on Telegram",
+      "email": "Talk to customers by email"
     },
     "whatsappConnected": "WhatsApp · {phone}",
     "channelMenu": {
@@ -6600,6 +6619,9 @@
           "2": "Choose whether to send all contacts or only tagged ones, and whether to bring Google contacts in.",
           "3": "That is it. Changes sync every few minutes, or press Sync now."
         }
+      },
+      "email": {
+        "description": "Send and receive email with your customers from the same inbox."
       }
     },
     "notLiveNote": "This integration is switched off for now.",
@@ -6804,7 +6826,8 @@
     "web_chat": "Website chat",
     "websiteVisitor": "Website visitor",
     "visitorTyping": "{name} is typing…",
-    "visitorOnline": "Online now"
+    "visitorOnline": "Online now",
+    "email": "Email"
   },
   "PhoneField": {
     "searchCountry": "Search country or code",

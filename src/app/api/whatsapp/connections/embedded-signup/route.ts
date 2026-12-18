@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { metaValue } from '@/lib/platform-config';
+import { assertCanConnectChannel, ChannelUnavailableError } from '@/lib/channels/access';
 import { PlanLimitError, assertCanAddWhatsAppConnection } from '@/lib/billing/entitlements';
 import { onWhatsAppConnected, onWhatsAppReconnected } from '@/lib/onboarding/hooks';
 import { createClient as createAdminClient } from '@supabase/supabase-js';
@@ -116,7 +117,10 @@ export async function POST(request: Request) {
       .eq('account_id', accountId)
       .maybeSingle();
     // Plan gate - before any Meta side effects.
-    if (!existing) await assertCanAddWhatsAppConnection(supabase, accountId);
+    if (!existing) {
+      await assertCanConnectChannel(supabaseAdmin(), accountId, 'whatsapp');
+      await assertCanAddWhatsAppConnection(supabase, accountId);
+    }
 
     step = 'load platform settings';
     const appId = await metaValue('META_APP_ID');
@@ -272,6 +276,9 @@ export async function POST(request: Request) {
       token_expires_in_days: tokenExpiresInSeconds ? Math.max(1, Math.round(tokenExpiresInSeconds / 86400)) : null,
     });
   } catch (error) {
+    if (error instanceof ChannelUnavailableError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
     if (error instanceof PlanLimitError) {
       return NextResponse.json(
         { error: error.message, code: 'plan_limit', limit_key: error.limitKey, limit: error.limit, plan: error.planName },

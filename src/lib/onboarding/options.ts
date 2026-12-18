@@ -19,6 +19,7 @@ export const HEARD_FROM = [
 ] as const
 export type HeardFrom = (typeof HEARD_FROM)[number]
 
+import { parseChannels, type ChannelId } from '@/lib/channels/registry'
 import { parseInternationalPhone } from '@/lib/whatsapp/phone-utils'
 
 export const DETAIL_MAX = 200
@@ -26,6 +27,8 @@ export const WORKSPACE_NAME_MAX = 80
 
 export interface OnboardingInput {
   useCases: UseCase[]
+  /** Channels the workspace opts into. Absent from older clients. */
+  channels?: ChannelId[]
   heardFrom: HeardFrom | null
   heardFromDetail: string | null
   marketingOptIn: boolean
@@ -84,9 +87,16 @@ export function parseOnboardingInput(body: unknown): ParseResult {
     workspaceName = n || null
   }
 
+  let channels: ChannelId[] | undefined
+  if (b.channels !== undefined && b.channels !== null) {
+    const parsed = parseChannels(b.channels)
+    if (!parsed.ok) return parsed
+    channels = parsed.channels
+  }
+
   return {
     ok: true,
-    value: { useCases, heardFrom, heardFromDetail, marketingOptIn: b.marketing_opt_in === true, phone, workspaceName },
+    value: { ...(channels ? { channels } : {}), useCases, heardFrom, heardFromDetail, marketingOptIn: b.marketing_opt_in === true, phone, workspaceName },
   }
 }
 

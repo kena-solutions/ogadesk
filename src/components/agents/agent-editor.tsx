@@ -126,6 +126,7 @@ export function AgentEditor({
   onSaved: (agent: AgentDto) => void;
   onDeleted: (id: string) => void;
 }) {
+  const { channels: visibleChannels } = useAuth();
   const t = useTranslations('Agents.editor');
   const [tab, setTab] = useState<SubTab>(agent ? initialTab : 'setup');
   const [form, setForm] = useState<Form>(() => toForm(agent, agent ? null : preset));
@@ -369,7 +370,7 @@ export function AgentEditor({
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-wrap gap-4">
-                {CHANNELS.map((c) => (
+                {CHANNELS.filter((c) => !visibleChannels || visibleChannels.includes(c)).map((c) => (
                   <label key={c} className="flex items-center gap-2 text-sm text-foreground">
                     <Checkbox checked={form.channels.includes(c)} onCheckedChange={(v) => toggleChannel(c, v === true)} disabled={disabled} />
                     {t(`channel.${c}`)}

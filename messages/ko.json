@@ -2984,7 +2984,8 @@
         "custom_records_max": "사용자 지정 테이블 행",
         "forms_max": "양식 및 지원 버튼",
         "form_submissions_per_month": "양식 리드 / 월",
-        "workspaces": "소유한 워크스페이스"
+        "workspaces": "소유한 워크스페이스",
+        "emails_per_month": "월간 이메일"
       },
       "features": {
         "broadcasts": "브로드캐스트 캠페인",
@@ -3001,7 +3002,10 @@
         "custom_fields": "사용자 지정 필드, 세그먼트 및 테이블",
         "forms": "리드 양식 및 지원 버튼",
         "forms_advanced": "양식 점수, 라운드 로빈, 환영 메시지",
-        "ai_tools": "AI 도구 및 통합(MCP, HTTP, 캘린더, Paystack)"
+        "ai_tools": "AI 도구 및 통합(MCP, HTTP, 캘린더, Paystack)",
+        "channel_whatsapp": "WhatsApp 채널",
+        "channel_web_chat": "웹사이트 채팅 채널",
+        "channel_email": "이메일 채널"
       },
       "upgradeTo": "{feature}을(를) 사용하려면 {plan}(으)로 업그레이드",
       "pickTitle": "요금제 선택",
@@ -3510,6 +3514,16 @@
       "noCredits": "AI 크레딧이 모두 소진되었습니다. 크레딧을 추가하거나 자체 AI 키를 연결하세요.",
       "turnedOff": "자동 태그가 꺼져 있습니다. 아래에서 모드를 선택하세요.",
       "billing": "결제 열기"
+    },
+    "channels": {
+      "title": "내 채널",
+      "hint": "비즈니스에서 사용하는 채널을 선택하세요. OgaDesk는 필요한 것만 보여줍니다.",
+      "ownerOnly": "워크스페이스 소유자만 변경할 수 있습니다.",
+      "save": "저장",
+      "saved": "채널이 업데이트되었습니다",
+      "error": "채널을 저장하지 못했습니다",
+      "connected": "먼저 {channel} 연결을 해제한 후 제거하세요.",
+      "unavailable": "현재 요금제에서는 {channel}을(를) 사용할 수 없습니다."
     }
   },
   "SignupPage": {
@@ -4907,7 +4921,8 @@
       "billingPeriod": "결제 주기",
       "startTrial": "{days}일 무료 체험 시작",
       "trialNote": "{days}일 무료 체험, 카드 불필요",
-      "savePromo": "{promo}: {percent}% 할인"
+      "savePromo": "{promo}: {percent}% 할인",
+      "comingSoon": "(출시 예정)"
     },
     "footer": {
       "login": "로그인",
@@ -5890,7 +5905,10 @@
     "useCasesLabel": "어떤 용도로 사용하시나요?",
     "useCasesPlaceholder": "용도 선택",
     "useCasesSelected": "{count}개 선택됨",
-    "trialBannerDefault": "선택한 플랜이 없어 기본 {days}일 무료 {plan} 체험을 시작합니다. 카드는 필요 없습니다."
+    "trialBannerDefault": "선택한 플랜이 없어 기본 {days}일 무료 {plan} 체험을 시작합니다. 카드는 필요 없습니다.",
+    "channelsLabel": "채널",
+    "channelsPlaceholder": "채널 선택",
+    "channelsSelected": "채널 {count}개 선택됨"
   },
   "Emails": {
     "footer": "OgaDesk 계정이 있어 이 서비스 이메일을 받으셨습니다.",
@@ -6199,7 +6217,8 @@
       "web_chat": "웹사이트에 라이브 채팅 추가",
       "facebook_page": "새 Facebook 페이지 연결",
       "instagram": "비즈니스 Instagram 계정 연결",
-      "telegram": "봇을 연결해 Telegram에서 대화하고 자동화하세요"
+      "telegram": "봇을 연결해 Telegram에서 대화하고 자동화하세요",
+      "email": "이메일로 고객과 대화"
     },
     "whatsappConnected": "WhatsApp · {phone}",
     "channelMenu": {
@@ -6600,6 +6619,9 @@
           "2": "모든 연락처를 보낼지 태그된 연락처만 보낼지, Google 연락처를 가져올지 선택하세요.",
           "3": "끝입니다. 변경 사항은 몇 분마다 동기화되며 지금 동기화를 눌러도 됩니다."
         }
+      },
+      "email": {
+        "description": "같은 받은편지함에서 고객과 이메일을 주고받으세요."
       }
     },
     "notLiveNote": "이 통합은 현재 꺼져 있습니다.",
@@ -6804,7 +6826,8 @@
     "web_chat": "웹사이트 채팅",
     "websiteVisitor": "웹사이트 방문자",
     "visitorTyping": "{name}님이 입력 중…",
-    "visitorOnline": "지금 접속 중"
+    "visitorOnline": "지금 접속 중",
+    "email": "이메일"
   },
   "PhoneField": {
     "searchCountry": "국가 또는 코드 검색",

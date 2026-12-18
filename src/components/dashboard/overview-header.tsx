@@ -31,6 +31,7 @@ import { Skeleton } from './skeleton'
 import { useFormatDuration } from './use-format-duration'
 import { TrialChip } from './trial-chip'
 import { WhatsAppHealthChip } from './whatsapp-health-chip'
+import { useFeatureGate } from '@/hooks/use-feature-gate'
 
 const NEW_ITEMS = [
   { key: 'newContact', href: '/contacts?new=1', icon: UserPlus },
@@ -69,6 +70,7 @@ export function OverviewHeader({
   onToggleWidget?: (id: WidgetId, visible: boolean) => void
   onResetLayout?: () => void
 }) {
+  const featureOn = useFeatureGate()
   const t = useTranslations('Dashboard.overview.header')
   const tl = useTranslations('Dashboard.overview.layout')
   const router = useRouter()
@@ -107,7 +109,7 @@ export function OverviewHeader({
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <WhatsAppHealthChip />
+        {featureOn('widget.whatsappHealth') && <WhatsAppHealthChip />}
         <TrialChip />
         <Tabs value={String(range)} onValueChange={(v) => onRangeChange(Number(v) as OverviewRange)}>
           <TabsList aria-label={t('rangeLabel')}>

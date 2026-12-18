@@ -18,7 +18,7 @@ import { PlanPrice, PricingPeriod } from '@/components/pricing-controls'
 import { SiteFooter } from '@/components/site-footer'
 import { availablePeriods, bestPromo, bestSavings, perMonth, periodTotal, type Period } from '@/lib/billing/period-price'
 import { getDisplayCurrency, toDisplay, type DisplayCurrency } from '@/lib/currency/server'
-import { FEATURE_DEFS, type FeatureKey, type LimitKey, type PlanRow } from '@/lib/billing/plans'
+import { FEATURE_DEFS, UNRELEASED_FEATURES, UPCOMING_LIMITS, type FeatureKey, type LimitKey, type PlanRow } from '@/lib/billing/plans'
 
 export async function generateMetadata({
   params,
@@ -55,6 +55,7 @@ const HEADLINE_LIMITS: LimitKey[] = [
   'seats',
   'contacts',
   'messages_per_month',
+  'emails_per_month',
   'broadcast_recipients_per_month',
   'ai_replies_per_month',
 ]
@@ -145,7 +146,10 @@ function PlanCard({
       <ul className="mt-6 space-y-2 text-sm">
         {HEADLINE_LIMITS.map((k) => (
           <li key={k} className="flex justify-between gap-2">
-            <span className="text-muted-foreground">{tb(`limits.${k}`)}</span>
+            <span className="text-muted-foreground">
+              {tb(`limits.${k}`)}
+              {UPCOMING_LIMITS.includes(k) && ` ${t('pricing.comingSoon')}`}
+            </span>
             <span className="font-medium">
               {limitText(plan.limits[k], locale, t('pricing.unlimited'))}
             </span>
@@ -153,7 +157,7 @@ function PlanCard({
         ))}
       </ul>
       <ul className="mt-5 space-y-2 border-t pt-5 text-sm">
-        {(Object.keys(FEATURE_DEFS) as FeatureKey[]).map((f) => {
+        {(Object.keys(FEATURE_DEFS) as FeatureKey[]).filter((f) => !UNRELEASED_FEATURES.includes(f)).map((f) => {
           const on = plan.features[f] === true
           return (
             <li key={f} className={cn('flex items-start gap-2', !on && 'text-muted-foreground/60')}>

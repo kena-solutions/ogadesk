@@ -294,9 +294,11 @@ export function setupSteps(
   setup: OverviewSetup,
   useCases: readonly string[] = [],
   developer: DeveloperSetup = { hasApiKey: false, docsOpened: false },
+  channels: readonly string[] | null = null,
 ): SetupStep[] {
   const generic = isFeatureEnabled('setup.generic', useCases)
-  const steps: SetupStep[] = [{ id: 'whatsapp', done: setup.whatsappConnected, href: '/settings?tab=whatsapp' }]
+  const whatsapp = isFeatureEnabled('setup.whatsapp', useCases, channels)
+  const steps: SetupStep[] = whatsapp ? [{ id: 'whatsapp', done: setup.whatsappConnected, href: '/settings?tab=whatsapp' }] : []
   if (wantsDeveloperSteps(useCases)) {
     steps.push(
       { id: 'apiKey', done: developer.hasApiKey, href: '/settings?tab=api' },
@@ -306,7 +308,7 @@ export function setupSteps(
   if (generic) {
     steps.push(
       { id: 'contacts', done: setup.hasContacts, href: '/contacts' },
-      { id: 'template', done: setup.hasApprovedTemplate, href: '/message-templates' },
+      ...(whatsapp ? [{ id: 'template' as const, done: setup.hasApprovedTemplate, href: '/message-templates' }] : []),
       { id: 'teammate', done: setup.memberCount > 1, href: '/settings?tab=members' },
     )
   }

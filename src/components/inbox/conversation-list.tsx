@@ -8,7 +8,8 @@ import {
   matchesContactFilters,
   normalizeConversations,
 } from "@/lib/inbox/conversations";
-import { CHANNEL_IDS, channelOf, type ChannelId } from "@/lib/channels/registry";
+import { CHANNEL_IDS, DEFAULT_WORKSPACE_CHANNELS, channelOf, type ChannelId } from "@/lib/channels/registry";
+import { useAuth } from "@/hooks/use-auth";
 import { ChannelBadge } from "@/components/inbox/channel-badge";
 import { StatusFilterMenu } from "@/components/integrations/status-filter-menu";
 import { useIntegrationStatus } from "@/hooks/use-integration-status";
@@ -99,6 +100,8 @@ export function ConversationList({
   // in-memory caches (no request per render) and the choice is remembered on this device.
   const { connections: waNumbers } = useWhatsAppConnections();
   const { widgets: liveWidgets } = useLiveChatWidgets();
+  const { channels } = useAuth();
+  const shownChannels = CHANNEL_IDS.filter((c) => (channels ?? DEFAULT_WORKSPACE_CHANNELS).includes(c));
   const [selectedChannels, setSelectedChannels] = useState<ChannelId[]>([]);
   const [selectedSources, setSelectedSources] = useState<string[]>([]);
   useEffect(() => {
@@ -130,6 +133,7 @@ export function ConversationList({
         : [],
       // Live chat lists its widgets even when there is one: the source (and whether it is on) is useful to see.
       web_chat: liveWidgets.map((w) => ({ id: w.id, name: w.name, hint: w.status === "active" ? t("widgetActive") : t("widgetPaused") })),
+      email: [],
     }),
     [waNumbers, liveWidgets, t]
   );
@@ -509,7 +513,7 @@ export function ConversationList({
               align="start"
               className="w-52 border-border bg-popover"
             >
-              {CHANNEL_IDS.map((id) => {
+              {shownChannels.map((id) => {
                 const sources = channelSources[id];
                 const channelLabel = (
                   <span className="flex min-w-0 items-center gap-2">

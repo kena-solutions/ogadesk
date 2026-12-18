@@ -12,6 +12,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { PhoneField } from '@/components/phone-field'
+import { ChannelBadge } from '@/components/inbox/channel-badge'
+import type { ChannelId } from '@/lib/channels/registry'
 import { DETAIL_MAX, HEARD_FROM, USE_CASES, WORKSPACE_NAME_MAX, type HeardFrom, type UseCase } from '@/lib/onboarding/options'
 import { cn } from '@/lib/utils'
 
@@ -37,6 +39,9 @@ export function OnboardingDialog() {
   const [needed, setNeeded] = useState(false)
   const [step, setStep] = useState<1 | 2>(1)
   const [useCases, setUseCases] = useState<UseCase[]>([])
+  const tc = useTranslations('Channels')
+  const [channelChoices, setChannelChoices] = useState<ChannelId[]>([])
+  const [channels, setChannels] = useState<ChannelId[]>([])
   const [heardFrom, setHeardFrom] = useState<HeardFrom | null>(null)
   const [detail, setDetail] = useState('')
   const [optIn, setOptIn] = useState(true)
@@ -53,11 +58,15 @@ export function OnboardingDialog() {
     let cancelled = false
     void fetch('/api/onboarding')
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { needsOnboarding?: boolean; referred?: boolean; workspaceName?: string; trialOffer?: { planName: string; days: number; source?: 'chosen' | 'default' } | null } | null) => {
+      .then((d: { needsOnboarding?: boolean; referred?: boolean; workspaceName?: string; trialOffer?: { planName: string; days: number; source?: 'chosen' | 'default' } | null; channelOptions?: { available: ChannelId[]; defaults: ChannelId[] } | null } | null) => {
         if (cancelled) return
         if (d?.referred) setReferred(true)
         if (d?.workspaceName) setWorkspaceName(d.workspaceName)
         if (d?.trialOffer) setTrialOffer(d.trialOffer)
+        if (d?.channelOptions) {
+          setChannelChoices(d.channelOptions.available)
+          setChannels(d.channelOptions.defaults)
+        }
         if (d?.needsOnboarding) setNeeded(true)
       })
       .catch(() => undefined)
@@ -74,6 +83,7 @@ export function OnboardingDialog() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           use_cases: useCases,
+          ...(channels.length > 0 ? { channels } : {}),
           heard_from: referred ? 'partner' : skipSource ? null : heardFrom,
           heard_from_detail: skipSource ? null : detail || null,
           marketing_opt_in: optIn,
@@ -158,6 +168,35 @@ export function OnboardingDialog() {
                 </PopoverContent>
               </Popover>
             </div>
+            {channelChoices.length > 1 && (
+              <div className="space-y-1.5">
+                <span id="onboarding-channels-label" className="text-sm font-medium">{t('channelsLabel')}</span>
+                <Popover>
+                  <PopoverTrigger
+                    aria-labelledby="onboarding-channels-label"
+                    className="flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-border bg-muted px-3 text-left text-sm transition-colors hover:bg-muted/70 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                  >
+                    <span className={cn('truncate', channels.length === 0 && 'text-muted-foreground')}>
+                      {channels.length === 0
+                        ? t('channelsPlaceholder')
+                        : channels.length <= 2
+                          ? channels.map((c) => tc(c)).join(', ')
+                          : t('channelsSelected', { count: channels.length })}
+                    </span>
+                    <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  </PopoverTrigger>
+                  <PopoverContent align="start" className="w-(--anchor-width) min-w-64 gap-0 p-1">
+                    {channelChoices.map((c) => (
+                      <label key={c} className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 hover:bg-muted">
+                        <Checkbox checked={channels.includes(c)} onCheckedChange={() => setChannels((cur) => (cur.includes(c) ? cur.filter((x) => x !== c) : [...cur, c]))} />
+                        <ChannelBadge channel={c} label={tc(c)} size={16} className="ring-0" />
+                        <span className="text-sm font-medium">{tc(c)}</span>
+                      </label>
+                    ))}
+                  </PopoverContent>
+                </Popover>
+              </div>
+            )}
             <div className="space-y-1.5">
               <label htmlFor="onboarding-phone" className="text-sm font-medium">{t('phoneLabel')}</label>
               <PhoneField id="onboarding-phone" value={phone} onChange={setPhone} placeholder="8012345678" />
@@ -170,7 +209,7 @@ export function OnboardingDialog() {
               </span>
             </label>
             <div className="flex justify-end">
-              <Button disabled={useCases.length === 0 || !PHONE_RE.test(phone.replace(/[\s().-]/g, '')) || saving} onClick={() => (referred ? void submit(true) : setStep(2))}>
+              <Button disabled={useCases.length === 0 || (channelChoices.length > 1 && channels.length === 0) || !PHONE_RE.test(phone.replace(/[\s().-]/g, '')) || saving} onClick={() => (referred ? void submit(true) : setStep(2))}>
                 {referred ? (saving ? t('saving') : t('finish')) : t('next')}
               </Button>
             </div>

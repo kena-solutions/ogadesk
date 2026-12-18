@@ -1,5 +1,6 @@
 'use client';
 
+import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { welcomeTemplateOptions } from '@/lib/forms/welcome-templates';
 import { ImagePicker } from '@/components/media/image-picker';
 import { useTranslations } from 'next-intl';
@@ -146,6 +147,7 @@ function ChatNumberPicker({
 
 /** One side sheet, grouped into tabs: Submit, Qualify, Design (Support only), Limits, Share. */
 export function SettingsSheet({ open, onOpenChange, kind, formName = '', settings, data, canEdit, advanced, verifyAvailability = null, hasRequiredEmail = false, onVerifyTemplateCreated, liveChat = false, fields, patch }: Props) {
+  const featureOn = useFeatureGate();
   const t = useTranslations('Forms.settings');
   const s = settings;
   const a = s.assignment;
@@ -317,7 +319,7 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                         )}
                       </select>
                     </Row>
-                    <Row label={t('welcome')} hint={t('welcomeHint')}>
+                    {(featureOn('form.whatsapp') || s.welcomeTemplate) && (<Row label={t('welcome')} hint={t('welcomeHint')}>
                       <select
                         className={selectCls}
                         disabled={!canEdit}
@@ -354,7 +356,7 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                       {s.welcomeTemplate && !(fields ?? []).some((f) => f.kind === 'consent') && (
                         <p className="mt-2 text-xs text-amber-600">{t('welcomeNeedsConsent')}</p>
                       )}
-                    </Row>
+                    </Row>)}
             </>
           )}
           </TabsContent>
@@ -667,6 +669,7 @@ function VerifyRow({
   onChange: (m: VerifyMode) => void;
   onTemplateCreated?: () => void;
 }) {
+  const featureOn = useFeatureGate();
   const [busy, setBusy] = useState(false);
   const waOk = avail?.whatsapp.ok === true;
   const emailOk = avail?.email.ok === true && hasRequiredEmail;
@@ -676,11 +679,13 @@ function VerifyRow({
     { value: 'email', ok: emailOk },
     { value: 'both', ok: waOk && emailOk },
   ];
+  // Without the WhatsApp channel its options go away (a saved one stays visible so it can be changed).
+  const shownOpts = opts.filter((o) => featureOn('form.whatsapp') || o.value === mode || (o.value !== 'whatsapp' && o.value !== 'both'));
   const reasons: string[] = [];
-  if (avail && !waOk) reasons.push(t(`verifyReason.wa_${avail.whatsapp.reason ?? 'no_connection'}`));
+  if (featureOn('form.whatsapp') && avail && !waOk) reasons.push(t(`verifyReason.wa_${avail.whatsapp.reason ?? 'no_connection'}`));
   if (avail && avail.email.ok && !hasRequiredEmail) reasons.push(t('verifyReason.email_field'));
   if (avail && !avail.email.ok) reasons.push(t('verifyReason.email_off'));
-  const canCreateTemplate = avail?.whatsapp.reason === 'no_template' || avail?.whatsapp.reason === 'template_rejected';
+  const canCreateTemplate = featureOn('form.whatsapp') && (avail?.whatsapp.reason === 'no_template' || avail?.whatsapp.reason === 'template_rejected');
 
   async function createTemplate() {
     setBusy(true);
@@ -700,7 +705,7 @@ function VerifyRow({
         value={mode}
         onChange={(e) => onChange(e.target.value as VerifyMode)}
       >
-        {opts.map((o) => (
+        {shownOpts.map((o) => (
           <option key={o.value} value={o.value} disabled={!o.ok && o.value !== mode}>
             {t(`verifyOption.${o.value}`)}
           </option>

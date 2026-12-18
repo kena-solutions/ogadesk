@@ -1,5 +1,6 @@
 'use client';
 
+import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -39,6 +40,7 @@ export function SupportEditor({
   onPlaySound?: () => void;
 }) {
   const t = useTranslations('Forms.support');
+  const featureOn = useFeatureGate();
   const [tab, setTab] = useState('setup');
   // Defaults come from the schema so the editor and the saved form agree.
   const w = settings.widget ?? formSettingsSchema.shape.widget.unwrap().parse({});
@@ -92,8 +94,8 @@ export function SupportEditor({
       <div className="space-y-1.5">
         <Label className="text-xs text-muted-foreground">{t('mode')}</Label>
         <select className={selectCls} disabled={!canEdit} value={w.mode} onChange={(e) => setMode(e.target.value as 'whatsapp' | 'live_chat')}>
-          <option value="whatsapp">{t('modeWhatsapp')}</option>
-          <option value="live_chat">{t('modeLiveChat')}</option>
+          {(featureOn('form.whatsapp') || !liveChat) && <option value="whatsapp">{t('modeWhatsapp')}</option>}
+          {(featureOn('form.liveChat') || liveChat) && <option value="live_chat">{t('modeLiveChat')}</option>}
         </select>
         <p className="text-xs text-muted-foreground">{liveChat ? t('modeLiveChatHint') : t('modeWhatsappHint')}</p>
       </div>

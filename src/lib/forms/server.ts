@@ -4,6 +4,8 @@ import { assertFeature, assertWithinLimit } from '@/lib/billing/entitlements'
 import { FORM_COLUMNS } from './public-config'
 import { getFormTemplate } from './templates'
 import { formFieldsSchema, formSettingsSchema, parseFormSettings, type FormRow } from './types'
+import { assertCanConnectChannel, ChannelUnavailableError } from '@/lib/channels/access'
+import { supabaseAdmin } from '@/lib/flows/admin-client'
 
 export class FormError extends Error {
   constructor(
@@ -33,6 +35,18 @@ export async function assertCanCreateForm(db: SupabaseClient, accountId: string)
   await assertWithinLimit(db, accountId, 'forms_max', count ?? 0)
 }
 
+/** Turning a form into a live chat opens the website chat channel, so the platform switch and the plan apply. */
+export async function assertLiveChatAllowed(accountId: string, nextSettings: unknown, currentSettings?: unknown): Promise<void> {
+  const isLiveChat = (s: unknown) => (s as { widget?: { mode?: string } } | null | undefined)?.widget?.mode === 'live_chat'
+  if (!isLiveChat(nextSettings) || isLiveChat(currentSettings)) return
+  try {
+    await assertCanConnectChannel(supabaseAdmin(), accountId, 'web_chat')
+  } catch (err) {
+    if (err instanceof ChannelUnavailableError) throw new FormError(err.message, err.status)
+    throw err
+  }
+}
+
 export async function createFormFromTemplate(
   db: SupabaseClient,
   accountId: string,
@@ -42,6 +56,7 @@ export async function createFormFromTemplate(
   const tpl = getFormTemplate(input.template)
   if (!tpl) throw new FormError('Unknown template', 400)
   await assertCanCreateForm(db, accountId)
+  await assertLiveChatAllowed(accountId, tpl.settings)
   const name = (input.name ?? '').trim() || tpl.name
   const { data, error } = await db
     .from('forms')

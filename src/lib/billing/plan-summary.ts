@@ -5,7 +5,7 @@ import { CANONICAL_ORIGIN } from '@/lib/canonical-host'
 
 import { getEntitlements } from './entitlements'
 import { recommendPlan } from './plan-helpers'
-import { FEATURE_DEFS, LIMIT_DEFS, type FeatureKey, type LimitKey, type PlanRow } from './plans'
+import { FEATURE_DEFS, LIMIT_DEFS, UNRELEASED_FEATURES, type FeatureKey, type LimitKey, type PlanRow } from './plans'
 import { buildUsageReport } from './usage-report'
 
 export const UPGRADE_URL = `${CANONICAL_ORIGIN}/settings?tab=billing`
@@ -51,7 +51,7 @@ export async function planSummary(db: SupabaseClient, accountId: string, userId:
       at_limit: u.limit !== null && u.used >= u.limit,
       ...(u.held ? { held: u.held } : {}),
     })),
-    features: (Object.keys(FEATURE_DEFS) as FeatureKey[]).map((k) => ({ key: k, label: FEATURE_DEFS[k], included: ents.features[k] === true })),
+    features: (Object.keys(FEATURE_DEFS) as FeatureKey[]).filter((k) => !UNRELEASED_FEATURES.includes(k)).map((k) => ({ key: k, label: FEATURE_DEFS[k], included: ents.features[k] === true })),
     archived_by_plan: planArchived,
     upgrade_url: UPGRADE_URL,
   }

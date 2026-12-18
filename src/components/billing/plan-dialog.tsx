@@ -15,7 +15,7 @@ import { useMoney } from '@/hooks/use-money';
 import { formatPlanPrice } from '@/lib/billing/format';
 import { availablePeriods, bestPromo, perMonth, periodTotal, savingsPercent, type Period } from '@/lib/billing/period-price';
 import { planHasFeature, recommendPlan } from '@/lib/billing/plan-helpers';
-import { FEATURE_DEFS, type FeatureKey, type LimitKey, type PlanRow } from '@/lib/billing/plans';
+import { FEATURE_DEFS, UNRELEASED_FEATURES, type FeatureKey, type LimitKey, type PlanRow } from '@/lib/billing/plans';
 import { cn } from '@/lib/utils';
 
 type Method = 'checkout_link' | 'subscription' | 'bank_transfer';
@@ -242,7 +242,7 @@ function PickerStep({
                 </ul>
                 {more ? (
                   <ul className="mt-3 space-y-1.5 border-t pt-3 text-sm">
-                    {(Object.keys(FEATURE_DEFS) as FeatureKey[]).map((f) => {
+                    {(Object.keys(FEATURE_DEFS) as FeatureKey[]).filter((f) => !UNRELEASED_FEATURES.includes(f)).map((f) => {
                       const on = planHasFeature(p, f);
                       return (
                         <li key={f} className={cn('flex items-start gap-2', on ? '' : 'text-muted-foreground/60')}>

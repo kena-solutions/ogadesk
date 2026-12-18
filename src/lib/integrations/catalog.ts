@@ -46,6 +46,7 @@ export const CATALOG: CatalogItem[] = [
   // Channels
   { id: 'whatsapp', name: 'WhatsApp', category: 'channels', brand: 'whatsapp', status: 'available', href: '/settings?tab=whatsapp' },
   { id: 'web_chat', name: 'Website Chat', category: 'channels', fallback: 'chat', color: '7c3aed', status: 'available', href: '/forms' },
+  { id: 'email', name: 'Email', category: 'channels', fallback: 'send', color: '2563eb', status: 'coming_soon' },
   { id: 'facebook_page', name: 'Facebook Page', category: 'channels', brand: 'facebook', status: 'coming_soon' },
   { id: 'instagram', name: 'Instagram', category: 'channels', brand: 'instagram', status: 'coming_soon' },
   { id: 'telegram', name: 'Telegram', category: 'channels', brand: 'telegram', status: 'coming_soon' },

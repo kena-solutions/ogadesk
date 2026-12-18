@@ -3,6 +3,7 @@
 // Appears above the agents list when some agents are ticked: turn them on or off, delete them, or change the
 // settings they share (channels, when to reply, reply limit, who gets handoffs) in one go.
 
+import { useAuth } from '@/hooks/use-auth';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -165,6 +166,7 @@ function SharedSettingsDialog({
   onClose: () => void;
   onApply: (patch: Record<string, unknown>) => void;
 }) {
+  const { channels: visibleChannels } = useAuth();
   const t = useTranslations('Agents.bulk');
   const te = useTranslations('Agents.editor');
   const [channels, setChannels] = useState<AgentChannel[] | null>(null);
@@ -194,7 +196,7 @@ function SharedSettingsDialog({
           <div className="space-y-1.5">
             <Label>{t('channels')}</Label>
             <div className="flex flex-wrap gap-4">
-              {CHANNELS.map((c) => (
+              {CHANNELS.filter((c) => !visibleChannels || visibleChannels.includes(c)).map((c) => (
                 <label key={c} className="flex items-center gap-2 text-sm text-foreground">
                   <Checkbox
                     checked={(channels ?? []).includes(c)}

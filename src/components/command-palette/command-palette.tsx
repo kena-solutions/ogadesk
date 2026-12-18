@@ -72,7 +72,7 @@ export function CommandPalette() {
   const tNav = useTranslations('Sidebar');
   const tSettings = useTranslations('Settings');
   const router = useRouter();
-  const { accountId, user, useCases } = useAuth();
+  const { accountId, user, useCases, channels } = useAuth();
   // The workspaces this person belongs to (their own memberships), loaded when the palette opens.
   const [workspaces, setWorkspaces] = useState<{ id: string; name: string; role: string }[]>([]);
   const canSend = useCan('send-messages');
@@ -131,7 +131,7 @@ export function CommandPalette() {
     const out: Entry[] = [];
     for (const a of QUICK_ACTIONS) {
       if (a.can && !can[a.can]) continue;
-      if (!isFeatureEnabled(a.feature, useCases)) continue;
+      if (!isFeatureEnabled(a.feature, useCases, channels)) continue;
       out.push({
         id: `action:${a.id}`,
         group: 'actions',
@@ -141,7 +141,7 @@ export function CommandPalette() {
         href: a.href,
       });
     }
-    for (const n of [...navItems, ...bottomNavItems].filter((i) => isFeatureEnabled(i.feature, useCases))) {
+    for (const n of [...navItems, ...bottomNavItems].filter((i) => isFeatureEnabled(i.feature, useCases, channels))) {
       out.push({ id: `page:${n.href}`, group: 'pages', label: tNav(n.labelKey), icon: n.icon, href: n.href });
     }
     for (const p of EXTRA_PAGES) {
@@ -149,6 +149,7 @@ export function CommandPalette() {
     }
     for (const s of SETTINGS_SECTIONS) {
       if (s === 'overview') continue;
+      if (s === 'whatsapp' && !isFeatureEnabled('settings.whatsapp', useCases, channels)) continue;
       const meta = SECTION_META[s];
       out.push({
         id: `settings:${s}`,
@@ -191,7 +192,7 @@ export function CommandPalette() {
       run: () => window.dispatchEvent(new Event(NEW_WORKSPACE_EVENT)),
     });
     return out;
-  }, [t, tNav, tSettings, can, workspaces, accountId, useCases]);
+  }, [t, tNav, tSettings, can, workspaces, accountId, useCases, channels]);
 
   useEffect(() => {
     if (!open || !user?.id) return;

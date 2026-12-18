@@ -20,6 +20,7 @@ import { SettingsPanelHead } from './settings-panel-head';
 import { BrowserNotificationsCard } from './browser-notifications-card';
 import { MessageSoundCard } from './message-sound-card';
 import { UseCaseCard } from './use-case-card';
+import { ChannelCard } from './channel-card';
 import { MarketingCard } from './marketing-card';
 import { MediaDialog } from '@/components/media/media-dialog';
 import { PhoneField } from '@/components/phone-field';
@@ -350,6 +351,7 @@ export function ProfileForm() {
       <MarketingCard className="mt-6" />
 
       <UseCaseCard className="mt-6" />
+      <ChannelCard className="mt-6" />
     </section>
   );
 }
