@@ -41,7 +41,14 @@ export async function SiteFooter() {
                         <AssistantAvatar className="size-4" />{assistantName}
                       </Link>
                     ) : (
-                      <Link href={l.href} className="text-muted-foreground hover:text-foreground">{t(l.key)}</Link>
+                      <Link
+                        href={l.href}
+                        // Off-site links (the status page) open in a new tab.
+                        {...(l.href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        className="text-muted-foreground hover:text-foreground"
+                      >
+                        {t(l.key)}
+                      </Link>
                     )}
                   </li>
                 ))}

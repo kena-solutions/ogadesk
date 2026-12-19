@@ -27,6 +27,7 @@ export function footerColumns(to: (path: string) => string, lang: string = 'en')
       { key: 'changelog', href: to('/changelog') },
       { key: 'compare', href: fr ? '/fr/compare' : '/compare' },
       { key: 'caseStudy', href: '/case-studies/ogadesk-crm' },
+      { key: 'status', href: 'https://stats.uptimerobot.com/srN8TLp9NE' },
     ] },
     { title: 'company', links: [
       { key: 'partner', href: '/partners' },
