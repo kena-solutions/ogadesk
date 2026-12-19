@@ -6076,6 +6076,12 @@
       "cta": "Ver todos los leads",
       "plainLink": "el enlace sin seguimiento",
       "footer": "Recibes este correo porque los avisos de leads están activos en este formulario. Cámbialo en Ajustes, Notificaciones."
+    },
+    "adsConnected": {
+      "subject": "Tus anuncios de Facebook están conectados",
+      "heading": "Tus anuncios de Facebook están conectados",
+      "body": "Hola {name}, {count, plural, one {esta página ya está conectada a su cuenta publicitaria} other {estas # páginas ya están conectadas a sus cuentas publicitarias}}. Mostraremos el gasto junto a tus chats.",
+      "cta": "Ver el gasto"
     }
   },
   "Partner": {
@@ -6376,7 +6382,26 @@
         "expired": "El inicio de sesión caducó. Inténtalo de nuevo.",
         "not_configured": "El inicio de sesión aún no está configurado en esta plataforma.",
         "no_accounts": "No se compartió ninguna cuenta de anuncios. Elige al menos una al iniciar sesión.",
-        "error": "No se pudo conectar. Inténtalo de nuevo."
+        "error": "No se pudo conectar. Inténtalo de nuevo.",
+        "declined": "No se dio permiso para leer tus anuncios. Vuelve a conectar y acéptalo.",
+        "not_available": "Meta Ads es para espacios de trabajo de ventas o marketing."
+      },
+      "meta": {
+        "missing": "Facebook no concedió estos permisos: {permissions}. Vuelve a conectar y acéptalos todos.",
+        "connectAgain": "Volver a conectar",
+        "noPages": "No se compartió ninguna página de Facebook. Vuelve a conectar y marca las páginas para las que haces anuncios.",
+        "expires": "Tu inicio de sesión de Facebook vence el {date}. Vuelve a conectar para seguir sincronizando el gasto.",
+        "none": "Aún no hay páginas conectadas.",
+        "addPage": "Añadir una página",
+        "editPages": "Añadir o cambiar páginas",
+        "remove": "Quitar {page}",
+        "permissions": "Permisos concedidos",
+        "chooseTitle": "Elige tus páginas",
+        "chooseHelp": "Marca cada página que quieras conectar y elige la cuenta publicitaria que usa.",
+        "accountFor": "Cuenta publicitaria de {page}",
+        "pickAccount": "Elige una cuenta publicitaria",
+        "cancel": "Cancelar",
+        "save": "Guardar"
       }
     },
     "inbox": {
@@ -6561,11 +6586,11 @@
         "description": "Activa Zaps con eventos de OgaDesk y conecta miles de apps."
       },
       "meta_ads": {
-        "description": "Conecta tu cuenta de anuncios para ver el gasto y el costo por conversación junto a los chats que llegan de tus anuncios.",
+        "description": "Conecta tus páginas de Facebook y cuentas publicitarias para ver el gasto y el coste por conversación junto a los chats que llegan de tus anuncios.",
         "steps": {
-          "1": "Haz clic en Conectar Meta Ads, inicia sesión con el perfil de Facebook que administra la cuenta de anuncios y marca las cuentas de anuncios que quieras compartir.",
-          "2": "Si compartiste varias cuentas de anuncios, elige aquella cuyo gasto reportará este espacio de trabajo.",
-          "3": "El gasto aparece en esta página, junto a las conversaciones que llegan de tus anuncios. La primera sincronización se ejecuta en una hora."
+          "1": "Pulsa Conectar Meta Ads, inicia sesión con el perfil de Facebook que gestiona tus anuncios y comparte las páginas y cuentas publicitarias que quieras.",
+          "2": "Marca cada página y elige la cuenta publicitaria que usa.",
+          "3": "El gasto aparece en esta página, junto a las conversaciones que vienen de tus anuncios. Se actualiza cada hora."
         }
       },
       "meta_conversion_leads": {
@@ -6784,7 +6809,8 @@
       "confirm": "Desconectar",
       "confirmDelete": "Desconectar y eliminar",
       "done": "{name} desconectado.",
-      "failed": "No se pudo desconectar. No se cambió nada."
+      "failed": "No se pudo desconectar. No se cambió nada.",
+      "bodyMetaAds": "Tus páginas, cuentas publicitarias y el gasto que obtuvimos se eliminan de OgaDesk. Tu conexión de WhatsApp no se ve afectada."
     }
   },
   "CommandPalette": {

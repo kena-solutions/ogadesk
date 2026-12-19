@@ -60,6 +60,7 @@ export const featureUseCases = {
   'card.autoTagging': NON_DEV, // the Auto-tagging card in Settings → Fields & tags
   'card.googleContacts': ['support', 'sales', 'marketing'], // Google Contacts sync on the Integrations page
   'card.conversions': ['marketing', 'sales'], // Meta / TikTok conversion feeds on the Integrations page
+  'card.metaAds': ['marketing', 'sales'], // Meta Ads connection (Pages and ad accounts) on the Integrations page
 
   // Channel-specific surfaces; featureChannels below narrows them to workspaces on that channel
   'settings.whatsapp': ALL,

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { metaValue, splitList } from '@/lib/platform-config'
 import { parseSignedRequest } from '@/lib/meta/signed-request'
 import { publicBaseUrl, recordDeletionRequest } from '@/lib/meta/deletion-requests'
+import { supabaseAdmin } from '@/lib/ai/admin-client'
+import { deleteMetaAdsData } from '@/lib/ads/revoke'
 
 /**
  * Meta "Data Deletion Request Callback URL".
@@ -27,6 +29,7 @@ export async function POST(request: Request) {
   if (!payload) return NextResponse.json({ error: 'Invalid signed_request' }, { status: 400 })
 
   try {
+    if (typeof payload.user_id === 'string') await deleteMetaAdsData(supabaseAdmin(), payload.user_id)
     const code = await recordDeletionRequest({
       source: 'meta_callback',
       metaUserId: typeof payload.user_id === 'string' ? payload.user_id : undefined,

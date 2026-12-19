@@ -9,6 +9,7 @@ import { Loader2, RefreshCw } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { api, type Integration } from '@/components/settings/integrations-panel'
+import { MetaPages } from './meta-pages'
 import type { CampaignLine, CurrencyTotal } from '@/lib/ads/report'
 
 export interface AdsReport {
@@ -53,8 +54,11 @@ export function AdsConnection({ network, name, row, platformOk, report, onChange
     }
   }
 
+  const signIn = () => {
+    window.location.href = `/api/integrations/ads/${network}/start`
+  }
   const connectButton = (label: string) => (
-    <Button disabled={!platformOk} onClick={() => (window.location.href = `/api/integrations/ads/${network}/start`)}>
+    <Button disabled={!platformOk} onClick={signIn}>
       {label}
     </Button>
   )
@@ -74,6 +78,7 @@ export function AdsConnection({ network, name, row, platformOk, report, onChange
             </div>
           ) : null}
 
+          {network === 'meta' ? <MetaPages row={row} onReconnect={signIn} onChange={onChange} /> : <>
           <div className="space-y-1.5">
             <label htmlFor="ads-account" className="text-sm font-medium">
               {t('reportAccount')}
@@ -105,6 +110,7 @@ export function AdsConnection({ network, name, row, platformOk, report, onChange
               {t('syncNow')}
             </Button>
           </div>
+          </>}
         </div>
       )}
 

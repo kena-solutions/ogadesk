@@ -23,7 +23,7 @@ const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }
   sw: () => import('../../../messages/sw.json'),
 }
 
-export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'lead_digest' | 'whatsapp_connected'
+export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected'
 
 export interface RenderedEmail {
   subject: string
@@ -103,6 +103,12 @@ export interface PromiseDueVars {
   chatPath: string
 }
 
+export interface AdsConnectedVars {
+  name: string
+  /** "Page → ad account", one per newly connected pair. */
+  pairs: string[]
+}
+
 export interface LeadDigestVars {
   name: string
   form: string
@@ -117,6 +123,11 @@ export async function renderEmail(
   kind: 'whatsapp_connected',
   locale: string | null | undefined,
   vars: WhatsAppConnectedVars,
+): Promise<RenderedEmail>
+export async function renderEmail(
+  kind: 'ads_connected',
+  locale: string | null | undefined,
+  vars: AdsConnectedVars,
 ): Promise<RenderedEmail>
 export async function renderEmail(
   kind: 'lead_digest',
@@ -156,7 +167,7 @@ export async function renderEmail(
 export async function renderEmail(
   kind: EmailKind,
   locale: string | null | undefined,
-  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | LeadDigestVars | WhatsAppConnectedVars,
+  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | LeadDigestVars | WhatsAppConnectedVars | AdsConnectedVars,
 ): Promise<RenderedEmail> {
   const t = await translator(locale)
 
@@ -196,6 +207,18 @@ export async function renderEmail(
     const cta = { label: t('whatsappConnected.cta'), url: `${SITE_URL}/dashboard` }
     const heading = t('whatsappConnected.heading')
     return { subject: t('whatsappConnected.subject'), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
+  }
+
+  if (kind === 'ads_connected') {
+    const { pairs } = vars as AdsConnectedVars
+    const heading = t('adsConnected.heading')
+    const paragraphs = [t('adsConnected.body', { name, count: pairs.length })]
+    const cta = { label: t('adsConnected.cta'), url: `${SITE_URL}/integrations/meta_ads` }
+    return {
+      subject: t('adsConnected.subject'),
+      html: layout({ heading, paragraphs, list: pairs, cta, footer }),
+      text: plain(heading, [...paragraphs, ...pairs.map((p) => `- ${p}`)], cta, footer),
+    }
   }
 
   if (kind === 'promise_due') {

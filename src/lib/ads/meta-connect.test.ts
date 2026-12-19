@@ -1,0 +1,67 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+
+import { isFeatureEnabled } from '@/lib/features/use-cases'
+import { encrypt } from '@/lib/whatsapp/encryption'
+import { META_SCOPES, listMetaPages, listMetaPermissions, metaAuthUrl } from './connect'
+import { buildLinkRows, LinkError } from './links'
+
+const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
+
+beforeAll(() => {
+  process.env.ENCRYPTION_KEY ??= 'a'.repeat(64)
+})
+
+describe('Meta sign-in', () => {
+  it('asks for the permissions when there is no configuration id', () => {
+    const u = new URL(metaAuthUrl('123', 'https://x.test/cb', 'st'))
+    expect(u.searchParams.get('scope')).toBe(META_SCOPES.join(','))
+    expect(u.searchParams.get('config_id')).toBeNull()
+  })
+  it('sends the configuration id instead of the permissions', () => {
+    const u = new URL(metaAuthUrl('123', 'https://x.test/cb', 'st', '1902'))
+    expect(u.searchParams.get('config_id')).toBe('1902')
+    expect(u.searchParams.get('override_default_response_type')).toBe('true')
+    expect(u.searchParams.get('scope')).toBeNull()
+  })
+  it('lists every page of Pages', async () => {
+    const f = vi
+      .fn()
+      .mockResolvedValueOnce(json({ data: [{ id: '1', name: 'One', access_token: 'p1' }], paging: { next: 'n', cursors: { after: 'c' } } }))
+      .mockResolvedValueOnce(json({ data: [{ id: '2', name: 'Two' }] }))
+    expect(await listMetaPages('t', f as never)).toEqual([
+      { id: '1', name: 'One', accessToken: 'p1' },
+      { id: '2', name: 'Two', accessToken: null },
+    ])
+    expect(String(f.mock.calls[1][0])).toContain('after=c')
+  })
+  it('keeps only granted permissions', async () => {
+    const f = vi.fn().mockResolvedValue(json({ data: [{ permission: 'ads_read', status: 'granted' }, { permission: 'pages_show_list', status: 'declined' }] }))
+    expect(await listMetaPermissions('t', f as never)).toEqual(['ads_read'])
+  })
+})
+
+describe('Page → ad account pairs', () => {
+  const conn = () => ({
+    id: 'i',
+    account_id: 'a',
+    config: { accounts: [{ id: 'act_1', name: 'Naira', currency: 'NGN' }], pages: [{ id: 'p1', name: 'Store' }, { id: 'p2', name: 'Shop' }] },
+    secrets: encrypt(JSON.stringify({ access_token: 't', page_tokens: { p1: 'tok1' } })),
+  })
+  it('builds rows with sealed Page tokens, letting Pages share an ad account', () => {
+    const rows = buildLinkRows(conn(), [{ page_id: 'p1', ad_account_id: 'act_1' }, { page_id: 'p2', ad_account_id: 'act_1' }])
+    expect(rows[0]).toMatchObject({ account_id: 'a', integration_id: 'i', page_name: 'Store', ad_account_name: 'Naira', currency: 'NGN' })
+    expect(rows[0].page_token).not.toContain('tok1')
+    expect(rows[1].page_token).toBeNull()
+  })
+  it('refuses a Page or account that was not shared, and the same Page twice', () => {
+    expect(() => buildLinkRows(conn(), [{ page_id: 'p9', ad_account_id: 'act_1' }])).toThrow(LinkError)
+    expect(() => buildLinkRows(conn(), [{ page_id: 'p1', ad_account_id: 'act_9' }])).toThrow(LinkError)
+    expect(() => buildLinkRows(conn(), [{ page_id: 'p1', ad_account_id: 'act_1' }, { page_id: 'p1', ad_account_id: 'act_1' }])).toThrow(LinkError)
+  })
+})
+
+it('Meta Ads is for sales and marketing workspaces', () => {
+  expect(isFeatureEnabled('card.metaAds', ['marketing'])).toBe(true)
+  expect(isFeatureEnabled('card.metaAds', ['sales'])).toBe(true)
+  expect(isFeatureEnabled('card.metaAds', ['support'])).toBe(false)
+})

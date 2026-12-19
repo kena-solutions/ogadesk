@@ -10,6 +10,8 @@ import { resolveCredentials } from '@/lib/integrations/credentials'
 import { publicOrigin } from '@/lib/seo'
 import { signState } from '@/lib/integrations/google-oauth'
 import { metaAuthUrl, tiktokAuthUrl } from '@/lib/ads/connect'
+import { isFeatureEnabled } from '@/lib/features/use-cases'
+import { metaValue } from '@/lib/platform-config'
 
 export const adsRedirectPath = (network: string) => `/api/integrations/ads/${network}/callback`
 export const adsPage = (network: string) => (network === 'meta' ? 'meta_ads' : 'tiktok_ads')
@@ -23,12 +25,20 @@ export async function GET(request: Request, { params }: { params: Promise<{ netw
     const ctx = await requireRole('admin')
     const db = supabaseAdmin()
     if (!(await integrationIsLive(adsPage(network), db))) return back('not_configured')
-    const appId = (await resolveCredentials(db, ctx.accountId, adsPage(network))).values?.app_id
+    if (network === 'meta') {
+      const { data: account } = await db.from('accounts').select('use_cases').eq('id', ctx.accountId).maybeSingle()
+      if (!isFeatureEnabled('card.metaAds', account?.use_cases as string[] | null)) return back('not_available')
+    }
+    const creds = await resolveCredentials(db, ctx.accountId, adsPage(network))
+    const appId = creds.values?.app_id
     const secret = process.env.ENCRYPTION_KEY
     if (!appId || !secret) return back('not_configured')
     const state = await signState({ aid: ctx.accountId, uid: ctx.userId }, secret)
     const redirect = `${origin}${adsRedirectPath(network)}`
-    return NextResponse.redirect(network === 'meta' ? metaAuthUrl(appId, redirect, state) : tiktokAuthUrl(appId, redirect, state))
+    if (network === 'tiktok') return NextResponse.redirect(tiktokAuthUrl(appId, redirect, state))
+    // The configuration id belongs to the platform's Meta app, not to a workspace's own.
+    const configId = creds.source === 'platform' ? await metaValue('META_ADS_CONFIG_ID', db) : null
+    return NextResponse.redirect(metaAuthUrl(appId, redirect, state, configId))
   } catch (err) {
     console.error('[ads start]', err instanceof Error ? err.message : err)
     return back('error')

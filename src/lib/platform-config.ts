@@ -20,6 +20,8 @@ export const META_KEYS = [
   'META_WHATSAPP_COEXISTENCE_FEATURE_TYPE',
   'META_GRAPH_API_VERSION',
   'META_WHATSAPP_WEBHOOK_VERIFY_TOKEN',
+  // Facebook Login for Business configuration used to connect Meta Ads (not the WhatsApp ones).
+  'META_ADS_CONFIG_ID',
   // Google Calendar integration (Settings → Integrations → Connect with Google).
   'GOOGLE_OAUTH_CLIENT_ID',
   'GOOGLE_OAUTH_CLIENT_SECRET',

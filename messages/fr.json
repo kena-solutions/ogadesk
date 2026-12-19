@@ -6076,6 +6076,12 @@
       "cta": "Voir tous les leads",
       "plainLink": "le lien sans suivi",
       "footer": "Vous recevez cet e-mail car les alertes de leads sont activées pour ce formulaire. Modifiez-le dans Paramètres, Notifications."
+    },
+    "adsConnected": {
+      "subject": "Vos publicités Facebook sont connectées",
+      "heading": "Vos publicités Facebook sont connectées",
+      "body": "Bonjour {name}, {count, plural, one {cette Page est maintenant reliée à son compte publicitaire} other {ces # Pages sont maintenant reliées à leurs comptes publicitaires}}. Les dépenses s'afficheront à côté de vos discussions.",
+      "cta": "Voir les dépenses"
     }
   },
   "Partner": {
@@ -6376,7 +6382,26 @@
         "expired": "La connexion a expiré. Veuillez réessayer.",
         "not_configured": "La connexion n'est pas encore configurée sur cette plateforme.",
         "no_accounts": "Aucun compte publicitaire n'a été partagé. Choisissez-en au moins un lors de la connexion.",
-        "error": "Connexion impossible. Veuillez réessayer."
+        "error": "Connexion impossible. Veuillez réessayer.",
+        "declined": "L'autorisation de lire vos publicités n'a pas été donnée. Reconnectez-vous et acceptez-la.",
+        "not_available": "Meta Ads est réservé aux espaces de travail configurés pour la vente ou le marketing."
+      },
+      "meta": {
+        "missing": "Facebook n'a pas accordé ces autorisations : {permissions}. Reconnectez-vous et acceptez-les toutes.",
+        "connectAgain": "Se reconnecter",
+        "noPages": "Aucune Page Facebook n'a été partagée avec nous. Reconnectez-vous et cochez les Pages pour lesquelles vous faites de la publicité.",
+        "expires": "Votre connexion Facebook expire le {date}. Reconnectez-vous pour continuer à synchroniser les dépenses.",
+        "none": "Aucune Page connectée pour le moment.",
+        "addPage": "Ajouter une Page",
+        "editPages": "Ajouter ou modifier des Pages",
+        "remove": "Retirer {page}",
+        "permissions": "Autorisations accordées",
+        "chooseTitle": "Choisissez vos Pages",
+        "chooseHelp": "Cochez chaque Page à connecter, puis choisissez le compte publicitaire qu'elle utilise.",
+        "accountFor": "Compte publicitaire pour {page}",
+        "pickAccount": "Choisir un compte publicitaire",
+        "cancel": "Annuler",
+        "save": "Enregistrer"
       }
     },
     "inbox": {
@@ -6561,11 +6586,11 @@
         "description": "Déclenchez des Zaps à partir des événements OgaDesk et connectez des milliers d'applications."
       },
       "meta_ads": {
-        "description": "Connectez votre compte publicitaire pour voir les dépenses et le coût par conversation à côté des conversations issues de vos publicités.",
+        "description": "Connectez vos Pages Facebook et comptes publicitaires pour voir les dépenses et le coût par conversation à côté des discussions venues de vos publicités.",
         "steps": {
-          "1": "Cliquez sur Connecter Meta Ads, connectez-vous avec le profil Facebook qui gère le compte publicitaire et cochez les comptes publicitaires à partager.",
-          "2": "Si plusieurs comptes publicitaires ont été partagés, choisissez celui dont cet espace de travail suit les dépenses.",
-          "3": "Les dépenses apparaissent sur cette page, à côté des conversations issues de vos publicités. La première synchronisation a lieu dans l'heure."
+          "1": "Cliquez sur Connecter Meta Ads, connectez-vous avec le profil Facebook qui gère vos publicités et partagez les Pages et comptes publicitaires voulus.",
+          "2": "Cochez chaque Page et choisissez le compte publicitaire qu'elle utilise.",
+          "3": "Les dépenses s'affichent sur cette page, à côté des conversations issues de vos publicités. Elles sont actualisées toutes les heures."
         }
       },
       "meta_conversion_leads": {
@@ -6784,7 +6809,8 @@
       "confirm": "Déconnecter",
       "confirmDelete": "Déconnecter et supprimer",
       "done": "{name} déconnecté.",
-      "failed": "Impossible de déconnecter. Rien n'a été modifié."
+      "failed": "Impossible de déconnecter. Rien n'a été modifié.",
+      "bodyMetaAds": "Vos Pages, comptes publicitaires et les dépenses récupérées sont supprimés d'OgaDesk. Votre connexion WhatsApp n'est pas concernée."
     }
   },
   "CommandPalette": {

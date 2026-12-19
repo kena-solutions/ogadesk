@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { metaValue, splitList } from '@/lib/platform-config'
 import { parseSignedRequest } from '@/lib/meta/signed-request'
 import { recordDeletionRequest } from '@/lib/meta/deletion-requests'
+import { supabaseAdmin } from '@/lib/ai/admin-client'
+import { flagMetaAdsDeauthorized } from '@/lib/ads/revoke'
 
 /**
  * Meta "Deauthorize Callback URL" - called when someone removes the app
@@ -9,8 +11,8 @@ import { recordDeletionRequest } from '@/lib/meta/deletion-requests'
  *
  *   https://<your-domain>/api/meta/deauthorize
  *
- * We hold no Facebook profile data to remove; WhatsApp connections are
- * managed by the workspace owner in Settings → WhatsApp.
+ * Meta Ads connections made by that person are marked "reconnect needed".
+ * WhatsApp connections are managed by the workspace owner in Settings → WhatsApp.
  */
 export async function POST(request: Request) {
   let signedRequest: string | null = null
@@ -32,6 +34,11 @@ export async function POST(request: Request) {
     })
   } catch (err) {
     console.error('[meta/deauthorize] failed to log:', err)
+  }
+  try {
+    if (typeof payload.user_id === 'string') await flagMetaAdsDeauthorized(supabaseAdmin(), payload.user_id)
+  } catch (err) {
+    console.error('[meta/deauthorize] failed to flag ads connections:', err)
   }
   return NextResponse.json({ ok: true })
 }

@@ -75,7 +75,7 @@ export const CATALOG: CatalogItem[] = [
   { id: 'zapier', name: 'Zapier', category: 'sales_crm', brand: 'zapier', status: 'coming_soon' },
 
   // Advertising (ads data first, then conversions)
-  { id: 'meta_ads', name: 'Meta Ads', category: 'advertising', brand: 'meta', status: 'available', kind: 'meta_ads' },
+  { id: 'meta_ads', name: 'Meta Ads', category: 'advertising', brand: 'meta', status: 'available', kind: 'meta_ads', feature: 'card.metaAds' },
   { id: 'meta_conversion_leads', name: 'Meta Conversion Leads', category: 'advertising', brand: 'facebook', status: 'available', kind: 'meta_conversions', feature: 'card.conversions' },
   { id: 'tiktok_ads', name: 'TikTok Ads', category: 'advertising', brand: 'tiktok', status: 'available', kind: 'tiktok_ads' },
   { id: 'tiktok_conversions', name: 'TikTok Conversions', category: 'advertising', brand: 'tiktok', status: 'available', kind: 'tiktok_conversions', feature: 'card.conversions' },

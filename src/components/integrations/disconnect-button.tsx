@@ -91,7 +91,7 @@ export function DisconnectButton({ name, row, onDone }: { name: string; row: Int
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t('title', { name })}</DialogTitle>
-            <DialogDescription>{isContacts ? t('bodyContacts') : t('body')}</DialogDescription>
+            <DialogDescription>{isContacts ? t('bodyContacts') : row.kind === ('meta_ads' as Integration['kind']) ? t('bodyMetaAds') : t('body')}</DialogDescription>
           </DialogHeader>
           {isContacts ? (
             <div className="space-y-3">

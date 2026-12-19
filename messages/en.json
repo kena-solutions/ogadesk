@@ -6076,6 +6076,12 @@
       "cta": "See all leads",
       "plainLink": "the plain link",
       "footer": "You're receiving this because lead emails are on for this form. Change it in the form's Settings, under Notifications."
+    },
+    "adsConnected": {
+      "subject": "Your Facebook ads are connected",
+      "heading": "Your Facebook ads are connected",
+      "body": "Hi {name}, {count, plural, one {this Page is now connected to its ad account} other {these # Pages are now connected to their ad accounts}}. We will show the spend beside your chats.",
+      "cta": "View ad spend"
     }
   },
   "Partner": {
@@ -6376,7 +6382,26 @@
         "expired": "The sign-in expired. Please try again.",
         "not_configured": "Sign-in is not set up on this platform yet.",
         "no_accounts": "No ad accounts were shared. Pick at least one when signing in.",
-        "error": "Could not connect. Please try again."
+        "error": "Could not connect. Please try again.",
+        "declined": "Permission to read your ads was not given. Connect again and allow it.",
+        "not_available": "Meta Ads is for workspaces set up for sales or marketing."
+      },
+      "meta": {
+        "missing": "Facebook did not give these permissions: {permissions}. Connect again and allow them all.",
+        "connectAgain": "Connect again",
+        "noPages": "No Facebook Page was shared with us. Reconnect and tick the Pages you run ads for.",
+        "expires": "Your Facebook sign-in ends on {date}. Reconnect to keep spend syncing.",
+        "none": "No Pages connected yet.",
+        "addPage": "Add a Page",
+        "editPages": "Add or change Pages",
+        "remove": "Remove {page}",
+        "permissions": "Permissions granted",
+        "chooseTitle": "Choose your Pages",
+        "chooseHelp": "Tick each Page you want to connect, then pick the ad account it uses.",
+        "accountFor": "Ad account for {page}",
+        "pickAccount": "Choose an ad account",
+        "cancel": "Cancel",
+        "save": "Save"
       }
     },
     "inbox": {
@@ -6561,11 +6586,11 @@
         "description": "Trigger Zaps from OgaDesk events and connect thousands of apps."
       },
       "meta_ads": {
-        "description": "Connect your ad account to see spend and cost per conversation beside your ad-referred chats.",
+        "description": "Connect your Facebook Pages and ad accounts to see spend and cost per conversation beside your ad-referred chats.",
         "steps": {
-          "1": "Click Connect Meta Ads, sign in with the Facebook profile that manages the ad account, and tick the ad accounts to share.",
-          "2": "If several ad accounts were shared, choose the one whose spend this workspace reports on.",
-          "3": "Spend appears on this page, beside your ad-referred conversations. The first sync runs within the hour."
+          "1": "Click Connect Meta Ads, sign in with the Facebook profile that manages your ads, and share the Pages and ad accounts you want.",
+          "2": "Tick each Page and choose the ad account it uses.",
+          "3": "Spend appears on this page, beside your ad-referred conversations. It updates every hour."
         }
       },
       "meta_conversion_leads": {
@@ -6784,7 +6809,8 @@
       "confirm": "Disconnect",
       "confirmDelete": "Disconnect and delete",
       "done": "{name} disconnected.",
-      "failed": "Could not disconnect. Nothing was changed."
+      "failed": "Could not disconnect. Nothing was changed.",
+      "bodyMetaAds": "Your Pages, ad accounts and the ad spend we pulled are deleted from OgaDesk. Your WhatsApp connection is not affected."
     }
   },
   "CommandPalette": {

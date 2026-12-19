@@ -525,7 +525,26 @@
         "expired": "Login kedaluwarsa. Silakan coba lagi.",
         "not_configured": "Login belum diatur di platform ini.",
         "no_accounts": "Tidak ada akun iklan yang dibagikan. Pilih setidaknya satu saat masuk.",
-        "error": "Tidak dapat terhubung. Silakan coba lagi."
+        "error": "Tidak dapat terhubung. Silakan coba lagi.",
+        "declined": "Izin membaca iklan Anda tidak diberikan. Hubungkan lagi dan izinkan.",
+        "not_available": "Meta Ads tersedia untuk ruang kerja penjualan atau pemasaran."
+      },
+      "meta": {
+        "missing": "Facebook tidak memberikan izin ini: {permissions}. Hubungkan lagi dan izinkan semuanya.",
+        "connectAgain": "Hubungkan lagi",
+        "noPages": "Tidak ada Halaman Facebook yang dibagikan. Hubungkan ulang dan centang Halaman yang Anda iklankan.",
+        "expires": "Login Facebook Anda berakhir pada {date}. Hubungkan ulang agar biaya tetap tersinkron.",
+        "none": "Belum ada Halaman yang terhubung.",
+        "addPage": "Tambah Halaman",
+        "editPages": "Tambah atau ubah Halaman",
+        "remove": "Hapus {page}",
+        "permissions": "Izin yang diberikan",
+        "chooseTitle": "Pilih Halaman Anda",
+        "chooseHelp": "Centang setiap Halaman yang ingin dihubungkan, lalu pilih akun iklannya.",
+        "accountFor": "Akun iklan untuk {page}",
+        "pickAccount": "Pilih akun iklan",
+        "cancel": "Batal",
+        "save": "Simpan"
       }
     },
     "inbox": {
@@ -710,11 +729,11 @@
         "description": "Picu Zap dari event OgaDesk dan hubungkan ribuan aplikasi."
       },
       "meta_ads": {
-        "description": "Hubungkan akun iklan Anda untuk melihat biaya dan biaya per percakapan di samping chat dari iklan.",
+        "description": "Hubungkan Halaman Facebook dan akun iklan Anda untuk melihat biaya dan biaya per percakapan di samping obrolan dari iklan.",
         "steps": {
-          "1": "Klik Hubungkan Meta Ads, masuk dengan profil Facebook yang mengelola akun iklan, lalu centang akun iklan yang ingin dibagikan.",
-          "2": "Jika beberapa akun iklan dibagikan, pilih yang biayanya dilaporkan workspace ini.",
-          "3": "Biaya muncul di halaman ini, di samping percakapan dari iklan. Sinkronisasi pertama berjalan dalam satu jam."
+          "1": "Klik Hubungkan Meta Ads, masuk dengan profil Facebook yang mengelola iklan Anda, lalu bagikan Halaman dan akun iklan yang diinginkan.",
+          "2": "Centang setiap Halaman dan pilih akun iklannya.",
+          "3": "Biaya muncul di halaman ini, di samping percakapan dari iklan Anda. Diperbarui setiap jam."
         }
       },
       "meta_conversion_leads": {
@@ -933,7 +952,8 @@
       "confirm": "Putuskan",
       "confirmDelete": "Putuskan dan hapus",
       "done": "{name} diputuskan.",
-      "failed": "Tidak dapat memutuskan. Tidak ada yang berubah."
+      "failed": "Tidak dapat memutuskan. Tidak ada yang berubah.",
+      "bodyMetaAds": "Halaman, akun iklan, dan data biaya iklan yang kami ambil akan dihapus dari OgaDesk. Koneksi WhatsApp Anda tidak terpengaruh."
     }
   },
   "CommandPalette": {
@@ -5663,6 +5683,12 @@
       "cta": "Lihat semua lead",
       "plainLink": "tautan biasa",
       "footer": "Anda menerima email ini karena email lead aktif untuk formulir ini. Ubah di Pengaturan formulir, bagian Notifikasi."
+    },
+    "adsConnected": {
+      "subject": "Iklan Facebook Anda sudah terhubung",
+      "heading": "Iklan Facebook Anda sudah terhubung",
+      "body": "Halo {name}, {count, plural, other {# Halaman kini terhubung ke akun iklannya}}. Kami akan menampilkan biayanya di samping obrolan Anda.",
+      "cta": "Lihat biaya iklan"
     }
   },
   "MediaPicker": {

@@ -168,6 +168,44 @@ export async function queueWhatsAppConnectedEmails(db: SupabaseClient, accountId
   return queued
 }
 
+/**
+ * "Your Facebook ads are connected", naming the newly paired Pages and ad accounts, to the workspace owner and to the
+ * admin who connected them when that is someone else. Never throws: the connection must not fail over an email.
+ */
+export async function queueAdsConnectedEmails(
+  db: SupabaseClient,
+  accountId: string,
+  integrationId: string,
+  actorUserId: string,
+  added: { page_id: string; page_name: string; ad_account_id: string; ad_account_name: string }[],
+): Promise<number> {
+  try {
+    const from = await sender()
+    if (!added.length || !(await isEmailEnabled()) || !from) return 0
+    const owner = await ownerUserId(db, accountId)
+    const pairs = added.map((l) => `${l.page_name} → ${l.ad_account_name}`)
+    const what = added.map((l) => `${l.page_id}-${l.ad_account_id}`).sort().join(',')
+    const bucket = Math.floor(Date.now() / (30 * 60_000))
+    let queued = 0
+    for (const userId of new Set([owner, actorUserId])) {
+      const who = userId ? await person(db, userId) : null
+      if (!userId || !who) continue
+      const rendered = await renderEmail('ads_connected', who.locale, { name: who.name, pairs })
+      const ok = await queue(
+        db,
+        { to: { email: who.email, name: who.name || undefined }, from, subject: rendered.subject, html: rendered.html, text: rendered.text, tags: ['ads_connected'] },
+        `once:email_ads_connected:${integrationId}:${what}:${userId}:${bucket}`,
+        { userId, accountId },
+      )
+      if (ok) queued += 1
+    }
+    return queued
+  } catch (e) {
+    console.error('[ads connected email]', e instanceof Error ? e.message : e)
+    return 0
+  }
+}
+
 /** "A promise your customer made is due" to the person who owns the chat. Once per promise. */
 export async function queuePromiseDueEmail(
   db: SupabaseClient,

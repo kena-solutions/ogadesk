@@ -12,6 +12,8 @@ export interface AdSpendRow {
   currency: string | null
   impressions: number
   clicks: number
+  /** Meta only: the ad account the row came from. */
+  ad_account_id?: string | null
 }
 
 export interface FetchWindow {

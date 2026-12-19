@@ -2,7 +2,7 @@ import { META_GRAPH_VERSION } from './meta'
 import { AdsApiError, str, type Fetcher } from './types'
 
 // Sign-in + ad-account discovery for Meta Ads and TikTok Ads. Tokens are stored sealed by the caller.
-//   Meta:   Facebook Login (scope ads_read) -> code -> short-lived token -> long-lived (~60 days) token
+//   Meta:   Facebook Login for Business (META_SCOPES, or a configuration id) -> code -> short-lived token -> long-lived (~60 days) token
 //   TikTok: TikTok for Business auth -> auth_code -> access token (long-lived) + the advertisers it was granted on
 
 export interface AdAccount {
@@ -11,16 +11,22 @@ export interface AdAccount {
   currency: string | null
 }
 
-export const META_SCOPES = ['ads_read']
+export const META_SCOPES = ['ads_read', 'business_management', 'pages_show_list', 'pages_read_engagement']
 const TIKTOK_API = 'https://business-api.tiktok.com/open_api/v1.3'
 
-export function metaAuthUrl(appId: string, redirectUri: string, state: string): string {
+/** With a Login for Business configuration id, Meta takes the permissions from the configuration instead of `scope`. */
+export function metaAuthUrl(appId: string, redirectUri: string, state: string, configId?: string | null): string {
   const u = new URL(`https://www.facebook.com/${META_GRAPH_VERSION}/dialog/oauth`)
   u.searchParams.set('client_id', appId)
   u.searchParams.set('redirect_uri', redirectUri)
   u.searchParams.set('state', state)
-  u.searchParams.set('scope', META_SCOPES.join(','))
   u.searchParams.set('response_type', 'code')
+  if (configId) {
+    u.searchParams.set('config_id', configId)
+    u.searchParams.set('override_default_response_type', 'true')
+  } else {
+    u.searchParams.set('scope', META_SCOPES.join(','))
+  }
   return u.toString()
 }
 
@@ -45,13 +51,52 @@ export async function exchangeMetaCode(
   return { accessToken: token, expiresAt: Number.isFinite(seconds) && seconds > 0 ? new Date(Date.now() + seconds * 1000).toISOString() : null }
 }
 
+const MAX_LIST_PAGES = 10
+
+/** Every row of a Graph list, following `paging.next`. */
+async function graphList(path: string, params: Record<string, string>, f: Fetcher): Promise<Record<string, unknown>[]> {
+  const out: Record<string, unknown>[] = []
+  let after: string | null = null
+  for (let page = 0; page < MAX_LIST_PAGES; page++) {
+    const j = await graph(path, { ...params, limit: '100', ...(after ? { after } : {}) }, f)
+    if (Array.isArray(j.data)) out.push(...(j.data as Record<string, unknown>[]))
+    const paging = j.paging as { next?: string; cursors?: { after?: string } } | undefined
+    after = paging?.next ? (paging.cursors?.after ?? null) : null
+    if (!after) break
+  }
+  return out
+}
+
 export async function listMetaAccounts(accessToken: string, f: Fetcher = fetch): Promise<AdAccount[]> {
-  const j = await graph('me/adaccounts', { fields: 'id,name,currency', limit: '100', access_token: accessToken }, f)
-  const rows = Array.isArray(j.data) ? (j.data as Record<string, unknown>[]) : []
+  const rows = await graphList('me/adaccounts', { fields: 'id,name,currency', access_token: accessToken }, f)
   return rows.flatMap((r) => {
     const id = str(r.id)
     return id ? [{ id, name: str(r.name) ?? id, currency: str(r.currency) }] : []
   })
+}
+
+export interface MetaPage {
+  id: string
+  name: string
+  accessToken: string | null
+}
+
+export async function listMetaPages(accessToken: string, f: Fetcher = fetch): Promise<MetaPage[]> {
+  const rows = await graphList('me/accounts', { fields: 'id,name,access_token', access_token: accessToken }, f)
+  return rows.flatMap((r) => {
+    const id = str(r.id)
+    return id ? [{ id, name: str(r.name) ?? id, accessToken: str(r.access_token) }] : []
+  })
+}
+
+export async function listMetaPermissions(accessToken: string, f: Fetcher = fetch): Promise<string[]> {
+  const rows = await graphList('me/permissions', { access_token: accessToken }, f)
+  return rows.flatMap((r) => (r.status === 'granted' && str(r.permission) ? [str(r.permission) as string] : []))
+}
+
+/** The app-scoped id of the person who signed in; Meta's deauthorize and data-deletion callbacks send it. */
+export async function metaUserId(accessToken: string, f: Fetcher = fetch): Promise<string | null> {
+  return str((await graph('me', { fields: 'id', access_token: accessToken }, f)).id)
 }
 
 export function tiktokAuthUrl(appId: string, redirectUri: string, state: string): string {

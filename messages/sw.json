@@ -525,7 +525,26 @@
         "expired": "Kuingia kumeisha muda. Tafadhali jaribu tena.",
         "not_configured": "Kuingia bado hakujawekwa kwenye jukwaa hili.",
         "no_accounts": "Hakuna akaunti ya matangazo iliyoshirikiwa. Chagua angalau moja unapoingia.",
-        "error": "Imeshindwa kuunganisha. Tafadhali jaribu tena."
+        "error": "Imeshindwa kuunganisha. Tafadhali jaribu tena.",
+        "declined": "Ruhusa ya kusoma matangazo yako haikutolewa. Unganisha tena na uiruhusu.",
+        "not_available": "Meta Ads ni kwa nafasi za kazi za mauzo au masoko."
+      },
+      "meta": {
+        "missing": "Facebook haikutoa ruhusa hizi: {permissions}. Unganisha tena na uruhusu zote.",
+        "connectAgain": "Unganisha tena",
+        "noPages": "Hakuna Ukurasa wa Facebook ulioshirikiwa. Unganisha tena na uweke alama kwenye Kurasa unazotangazia.",
+        "expires": "Kuingia kwako Facebook kunaisha {date}. Unganisha tena ili matumizi yaendelee kusawazishwa.",
+        "none": "Bado hakuna Ukurasa uliounganishwa.",
+        "addPage": "Ongeza Ukurasa",
+        "editPages": "Ongeza au badilisha Kurasa",
+        "remove": "Ondoa {page}",
+        "permissions": "Ruhusa zilizotolewa",
+        "chooseTitle": "Chagua Kurasa zako",
+        "chooseHelp": "Weka alama kwenye kila Ukurasa unaotaka kuunganisha, kisha chagua akaunti yake ya matangazo.",
+        "accountFor": "Akaunti ya matangazo ya {page}",
+        "pickAccount": "Chagua akaunti ya matangazo",
+        "cancel": "Ghairi",
+        "save": "Hifadhi"
       }
     },
     "inbox": {
@@ -710,11 +729,11 @@
         "description": "Anzisha Zaps kutoka matukio ya OgaDesk na uunganishe maelfu ya programu."
       },
       "meta_ads": {
-        "description": "Unganisha akaunti yako ya matangazo ili kuona matumizi na gharama kwa mazungumzo kando ya mazungumzo yanayotokana na matangazo.",
+        "description": "Unganisha Kurasa zako za Facebook na akaunti za matangazo ili uone matumizi na gharama kwa kila mazungumzo kando ya gumzo kutoka kwa matangazo.",
         "steps": {
-          "1": "Bofya Unganisha Meta Ads, ingia na wasifu wa Facebook unaosimamia akaunti ya matangazo, na uweke alama akaunti za matangazo za kushiriki.",
-          "2": "Ikiwa akaunti kadhaa za matangazo zilishirikiwa, chagua ile ambayo eneo hili la kazi litaripoti matumizi yake.",
-          "3": "Matumizi yanaonekana kwenye ukurasa huu, kando ya mazungumzo yanayotokana na matangazo. Usawazishaji wa kwanza hufanyika ndani ya saa moja."
+          "1": "Bofya Unganisha Meta Ads, ingia kwa wasifu wa Facebook unaosimamia matangazo yako, na ushiriki Kurasa na akaunti unazotaka.",
+          "2": "Weka alama kwenye kila Ukurasa na uchague akaunti yake ya matangazo.",
+          "3": "Matumizi yanaonekana kwenye ukurasa huu, kando ya mazungumzo kutoka kwa matangazo yako. Yanasasishwa kila saa."
         }
       },
       "meta_conversion_leads": {
@@ -933,7 +952,8 @@
       "confirm": "Kata muunganisho",
       "confirmDelete": "Kata muunganisho na ufute",
       "done": "{name} imekatwa.",
-      "failed": "Imeshindwa kukata muunganisho. Hakuna kilichobadilishwa."
+      "failed": "Imeshindwa kukata muunganisho. Hakuna kilichobadilishwa.",
+      "bodyMetaAds": "Kurasa zako, akaunti za matangazo na matumizi tuliyochukua yatafutwa kwenye OgaDesk. Muunganisho wako wa WhatsApp hautaathirika."
     }
   },
   "CommandPalette": {
@@ -5663,6 +5683,12 @@
       "cta": "Ona wateja wote",
       "plainLink": "kiungo cha kawaida",
       "footer": "Unapokea hii kwa sababu barua za wateja zimewashwa kwa fomu hii. Badilisha kwenye Mipangilio ya fomu, sehemu ya Arifa."
+    },
+    "adsConnected": {
+      "subject": "Matangazo yako ya Facebook yameunganishwa",
+      "heading": "Matangazo yako ya Facebook yameunganishwa",
+      "body": "Habari {name}, {count, plural, one {Ukurasa huu sasa umeunganishwa na akaunti yake ya matangazo} other {Kurasa hizi # sasa zimeunganishwa na akaunti zake za matangazo}}. Tutaonyesha matumizi kando ya gumzo zako.",
+      "cta": "Tazama matumizi"
     }
   },
   "MediaPicker": {

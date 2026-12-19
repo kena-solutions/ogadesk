@@ -2,7 +2,7 @@ import { AdsApiError, num, str, type AdSpendRow, type FetchWindow, type Fetcher 
 
 // Meta Marketing API: daily insights per ad for one ad account (act_<id>). Pages through `paging.next`.
 // Token needs ads_read. Spend is returned in the account currency's main unit as a string.
-export const META_GRAPH_VERSION = 'v21.0'
+export const META_GRAPH_VERSION = 'v25.0'
 const MAX_PAGES = 40
 
 export async function fetchMetaSpend(accessToken: string, adAccountId: string, win: FetchWindow, f: Fetcher = fetch): Promise<AdSpendRow[]> {
