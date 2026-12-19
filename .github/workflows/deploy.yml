@@ -67,6 +67,8 @@ jobs:
 
       - uses: actions/checkout@v7
         with:
+          # Full history: the changelog page is built from `git log`.
+          fetch-depth: 0
           # The commit CI just validated, not whatever main is by now.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
