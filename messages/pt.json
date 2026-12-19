@@ -3571,7 +3571,9 @@
       "tabs": {
         "senders": "Remetentes",
         "domains": "Domínios",
-        "mailboxes": "Caixas de entrada"
+        "mailboxes": "Caixas de entrada",
+        "smtp": "SMTP",
+        "templates": "Modelos"
       },
       "sender": {
         "add": "Adicionar remetente",
@@ -3604,6 +3606,45 @@
         "copy": "Copiar",
         "copied": "Copiado",
         "confirmRemove": "Remover {address}? Novos e-mails deixarão de chegar."
+      },
+      "credits": {
+        "today": "Hoje: {count}",
+        "month": "Este mês: {count}",
+        "balance": "E-mails extra restantes: {count}",
+        "buy": "Comprar mais e-mails",
+        "emails": "{count} e-mails",
+        "note": "Só são usados depois do limite do seu plano. Não expiram.",
+        "returned": "Pagamento recebido: {count} e-mails extra adicionados."
+      },
+      "smtp": {
+        "create": "Criar acesso SMTP",
+        "host": "Servidor",
+        "port": "Porta (STARTTLS)",
+        "username": "Utilizador",
+        "password": "Palavra-passe",
+        "once": "Copie a palavra-passe agora. Não voltará a ser mostrada.",
+        "paidOnly": "O acesso SMTP vem com os planos pagos.",
+        "offPlan": "Desativado: o seu plano já não inclui SMTP.",
+        "offLimit": "Desativado: atingiu o limite de e-mails. Volta no próximo período ou ao comprar mais.",
+        "confirmRemove": "Remover este acesso? As aplicações que o usam deixam de enviar."
+      },
+      "templates": {
+        "add": "Novo modelo",
+        "none": "Ainda não há modelos.",
+        "edit": "Editar",
+        "remove": "Remover",
+        "name": "Nome do modelo",
+        "subject": "Assunto",
+        "body": "Mensagem",
+        "hint": "Use {example} para detalhes que mudam por pessoa.",
+        "save": "Guardar",
+        "checking": "A verificar…",
+        "confirmRemove": "Remover o modelo {name}?",
+        "status": {
+          "ready": "Pronto",
+          "review": "Em análise",
+          "blocked": "Bloqueado"
+        }
       }
     }
   },

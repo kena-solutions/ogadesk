@@ -5257,7 +5257,9 @@
       "tabs": {
         "senders": "Pengirim",
         "domains": "Domain",
-        "mailboxes": "Kotak surat"
+        "mailboxes": "Kotak surat",
+        "smtp": "SMTP",
+        "templates": "Template"
       },
       "sender": {
         "add": "Tambah pengirim",
@@ -5290,6 +5292,45 @@
         "copy": "Salin",
         "copied": "Disalin",
         "confirmRemove": "Hapus {address}? Surat baru tidak akan masuk lagi."
+      },
+      "credits": {
+        "today": "Hari ini: {count}",
+        "month": "Bulan ini: {count}",
+        "balance": "Sisa email tambahan: {count}",
+        "buy": "Beli email tambahan",
+        "emails": "{count} email",
+        "note": "Dipakai hanya setelah batas paket tercapai. Tidak kedaluwarsa.",
+        "returned": "Pembayaran diterima: {count} email tambahan ditambahkan."
+      },
+      "smtp": {
+        "create": "Buat login SMTP",
+        "host": "Server",
+        "port": "Port (STARTTLS)",
+        "username": "Nama pengguna",
+        "password": "Kata sandi",
+        "once": "Salin kata sandi sekarang. Tidak akan ditampilkan lagi.",
+        "paidOnly": "Login SMTP tersedia di paket berbayar.",
+        "offPlan": "Dimatikan: paket Anda tidak lagi menyertakan SMTP.",
+        "offLimit": "Dimatikan: batas email tercapai. Aktif lagi di periode berikutnya atau setelah membeli email.",
+        "confirmRemove": "Hapus login ini? Aplikasi yang memakainya akan berhenti mengirim."
+      },
+      "templates": {
+        "add": "Template baru",
+        "none": "Belum ada template.",
+        "edit": "Ubah",
+        "remove": "Hapus",
+        "name": "Nama template",
+        "subject": "Subjek",
+        "body": "Pesan",
+        "hint": "Gunakan {example} untuk detail yang berbeda tiap orang.",
+        "save": "Simpan",
+        "checking": "Memeriksa…",
+        "confirmRemove": "Hapus template {name}?",
+        "status": {
+          "ready": "Siap",
+          "review": "Sedang ditinjau",
+          "blocked": "Diblokir"
+        }
       }
     }
   },

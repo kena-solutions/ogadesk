@@ -17,6 +17,8 @@ export class PostShibaError extends Error {
     /** HTTP status; 0 = no answer. */
     readonly status: number,
     readonly code: string | null = null,
+    /** From Retry-After, when the provider asked for a pause. */
+    readonly retryAfterSec: number | null = null,
   ) {
     super(message)
     this.name = 'PostShibaError'
@@ -77,13 +79,20 @@ export interface OutboundEmail {
   reply_to?: string
   headers?: Record<string, string>
   tenant: string
+  /** Echoed back on every delivery report about this email. */
+  unique_args?: Record<string, string>
 }
 
 export interface PostShibaClient {
   createInbox(input: { local_part: string; host: string; webhook_url: string }): Promise<PostShibaInbox>
   verifyInbox(id: string): Promise<PostShibaInbox>
   deleteInbox(id: string): Promise<void>
-  sendEmail(email: OutboundEmail): Promise<{ queued?: boolean; suppressed?: string[] }>
+  /** With a cluster and a key, PostShiba answers a repeat of the same request without sending again (24 hours). */
+  sendEmail(email: OutboundEmail, once?: { clusterId: string; key: string }): Promise<{ queued?: boolean; suppressed?: string[]; message_id?: string }>
+  createSmtpCredential(clusterId: string, tenantId: string): Promise<{ id: string; username: string; password?: string }>
+  disableSmtpCredential(clusterId: string, id: string): Promise<void>
+  enableSmtpCredential(clusterId: string, id: string): Promise<void>
+  createEventEndpoint(url: string, eventTypes: readonly string[]): Promise<{ id: string; secret?: string }>
   createTenant(name: string, slug: string): Promise<string>
   findTenant(slug: string): Promise<string | null>
   createDomain(name: string, tenantId: string): Promise<PostShibaDomain>
@@ -94,12 +103,12 @@ export interface PostShibaClient {
 }
 
 export function postshibaClient(apiKey: string, teamId: string, fetchImpl: typeof fetch = fetch): PostShibaClient {
-  async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  async function call<T>(method: string, path: string, body?: unknown, extra: Record<string, string> = {}): Promise<T> {
     let res: Response
     try {
       res = await fetchImpl(`${BASE_URL}${path}`, {
         method,
-        headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}), ...extra },
         body: body ? JSON.stringify(body) : undefined,
         signal: AbortSignal.timeout(TIMEOUT_MS),
       })
@@ -107,7 +116,10 @@ export function postshibaClient(apiKey: string, teamId: string, fetchImpl: typeo
       throw new PostShibaError(err instanceof Error ? err.message : 'network error', 0)
     }
     const json = (await res.json().catch(() => null)) as { error?: string; message?: string } | null
-    if (!res.ok) throw new PostShibaError(json?.message ?? json?.error ?? `HTTP ${res.status}`, res.status, json?.error ?? null)
+    if (!res.ok) {
+      const wait = Number(res.headers?.get('retry-after'))
+      throw new PostShibaError(json?.message ?? json?.error ?? `HTTP ${res.status}`, res.status, json?.error ?? null, wait > 0 ? wait : null)
+    }
     return json as T
   }
   const team = `/api/v1/teams/${encodeURIComponent(teamId)}`
@@ -124,7 +136,17 @@ export function postshibaClient(apiKey: string, teamId: string, fetchImpl: typeo
     deleteInbox: async (id) => {
       await call('DELETE', inbox(id))
     },
-    sendEmail: (email) => call('POST', '/api/v1/emails', email),
+    sendEmail: (email, once) => once
+      ? call('POST', `${team}/clusters/${encodeURIComponent(once.clusterId)}/sends`, email, { 'Idempotency-Key': once.key })
+      : call('POST', '/api/v1/emails', email),
+    createSmtpCredential: (clusterId, tenantId) => call('POST', `${team}/clusters/${encodeURIComponent(clusterId)}/smtp_credentials`, { smtp_credential: { tenant_id: tenantId } }),
+    disableSmtpCredential: async (clusterId, id) => {
+      await call('DELETE', `${team}/clusters/${encodeURIComponent(clusterId)}/smtp_credentials/${encodeURIComponent(id)}`)
+    },
+    enableSmtpCredential: async (clusterId, id) => {
+      await call('POST', `${team}/clusters/${encodeURIComponent(clusterId)}/smtp_credentials/${encodeURIComponent(id)}/enable`)
+    },
+    createEventEndpoint: (url, event_types) => call('POST', `${team}/webhook_endpoints`, { webhook_endpoint: { url, event_types } }),
     createTenant: async (name, slug) => (await call<{ id: string }>('POST', `${team}/tenants`, { tenant: { name, slug } })).id,
     findTenant: async (slug) => (await call<{ id: string; slug: string }[]>('GET', `${team}/tenants`)).find((t) => t.slug === slug)?.id ?? null,
     createDomain: (name, tenantId) => call('POST', `${team}/sending_domains`, { sending_domain: { name, tenant_id: tenantId } }),

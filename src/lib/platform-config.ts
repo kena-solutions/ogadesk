@@ -31,6 +31,8 @@ export const META_KEYS = [
   // Email channel (PostShiba): sending domains now, sending later.
   'POSTSHIBA_API_KEY',
   'POSTSHIBA_TEAM_ID',
+  'POSTSHIBA_CLUSTER_ID',
+  'POSTSHIBA_SMTP_ENABLED',
 ] as const
 export type MetaKey = (typeof META_KEYS)[number]
 

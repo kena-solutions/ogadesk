@@ -10,13 +10,14 @@ import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { formatPlanPrice } from '@/lib/billing/format';
 
-type Status = { status: string; planId: string; amount: number | null; currency: string | null };
+type Status = { status: string; planId: string | null; emailCredits: number | null; amount: number | null; currency: string | null };
 const DONE = ['succeeded', 'failed', 'expired', 'canceled'];
 
 // The payment provider sends the customer back here (/settings/billing/return/<reference>). We ask the server, which verifies
 // with the provider and activates the plan when paid; we poll a few times while it's pending.
 function Return() {
   const t = useTranslations('Settings.billing.pay');
+  const tCredits = useTranslations('Settings.emailDomain.credits');
   const locale = useLocale();
   const ref = useParams<{ ref: string }>().ref ?? '';
   const [s, setS] = useState<Status | null>(null);
@@ -50,11 +51,12 @@ function Return() {
           {done ? <CheckCircle2 className="text-primary mx-auto size-10" /> : failed || missing ? <XCircle className="mx-auto size-10 text-red-500" /> : <Loader2 className="text-muted-foreground mx-auto size-10 animate-spin" />}
           <p className="text-sm">
             {!ref || missing ? t('returnFailed')
+              : done && s.emailCredits ? tCredits('returned', { count: s.emailCredits.toLocaleString(locale) })
               : done ? t('returnSucceeded', { amount: s.amount != null && s.currency ? formatPlanPrice(Number(s.amount), s.currency, locale) : '' })
               : failed ? t('returnFailed')
               : s ? t('returnPending') : t('returnChecking')}
           </p>
-          <Link href="/settings?tab=billing" className={buttonVariants({ variant: done ? 'default' : 'outline' })}>{t('returnBack')}</Link>
+          <Link href={s?.emailCredits ? '/settings?tab=email' : '/settings?tab=billing'} className={buttonVariants({ variant: done ? 'default' : 'outline' })}>{t('returnBack')}</Link>
         </CardContent>
       </Card>
     </div>

@@ -7,8 +7,8 @@ name: Deploy
 # ships; if one fails, nothing is deployed.
 #
 # Required repository secrets:
-#   CLOUDFLARE_API_TOKEN               Workers Scripts:Edit, Workers R2 Storage:Edit
-#                                      (the OpenNext cache bucket), Account Settings:Read
+#   CLOUDFLARE_API_TOKEN               Workers Scripts:Edit, Workers R2 Storage:Edit,
+#                                      (the OpenNext cache bucket), Queues:Edit, Account Settings:Read
 #   CLOUDFLARE_ACCOUNT_ID
 #   NEXT_PUBLIC_SUPABASE_URL           public values baked into the browser bundle
 #   NEXT_PUBLIC_SUPABASE_ANON_KEY      at build time (same as the local .env.local)

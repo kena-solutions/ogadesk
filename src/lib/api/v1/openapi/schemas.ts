@@ -162,7 +162,7 @@ export const schemas: Record<string, OpenApiObject> = {
         properties: {
           message_id: { ...uuid, description: 'Our id for the message.' },
           whatsapp_message_id: { type: 'string', description: 'WhatsApp message id (`wamid…`).' },
-          status: { type: 'string', enum: ['sent'], description: 'WhatsApp accepted the message. Later statuses arrive by webhook or `GET /messages/{id}`.' },
+          status: { type: 'string', enum: ['sent', 'queued'], description: '`queued` = WhatsApp is limiting the number and it goes out shortly. `sent` = accepted. Later statuses arrive by webhook or `GET /messages/{id}`.' },
           conversation_id: uuid,
           contact_id: uuid,
           contact_created: { type: 'boolean', description: 'True if this call created the contact.' },

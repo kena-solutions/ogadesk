@@ -80,6 +80,26 @@
 			"*/5 * * * *"
 		]
 	},
+	// Messages waiting for a busy provider (email and WhatsApp). The record is the outbound_messages
+	// table; a message on the queue is only its id. Create once:
+	//   npx wrangler queues create ogadesk-outbound
+	//   npx wrangler queues create ogadesk-outbound-dlq
+	"queues": {
+		"producers": [
+			{ "binding": "OUTBOUND_QUEUE", "queue": "ogadesk-outbound" }
+		],
+		"consumers": [
+			{
+				"queue": "ogadesk-outbound",
+				"max_batch_size": 10,
+				"max_batch_timeout": 2,
+				// Two batches at once, one send at a time in each: well under PostShiba's 300 a minute.
+				"max_concurrency": 2,
+				"max_retries": 100,
+				"dead_letter_queue": "ogadesk-outbound-dlq"
+			}
+		]
+	},
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"

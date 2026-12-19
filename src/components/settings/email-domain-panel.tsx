@@ -11,13 +11,17 @@ import { Input } from '@/components/ui/input';
 import { useEmailApi } from '@/components/settings/email-api';
 import { EmailDomainRecords } from '@/components/settings/email-domain-records';
 import { EmailMailboxes } from '@/components/settings/email-mailboxes';
+import { EmailTemplates } from '@/components/settings/email-templates';
+import { EmailUsage } from '@/components/settings/email-usage';
+import { EmailSmtp } from '@/components/settings/email-smtp';
 import { EmailSenders } from '@/components/settings/email-senders';
 import type { EmailDomain } from '@/lib/channels/email/domains';
 import type { EmailMailbox } from '@/lib/channels/email/mailboxes';
+import type { SmtpState } from '@/lib/channels/email/smtp';
 import type { EmailSender } from '@/lib/channels/email/senders';
 import { cn } from '@/lib/utils';
 
-type Tab = 'senders' | 'mailboxes' | 'domains';
+type Tab = 'senders' | 'mailboxes' | 'templates' | 'smtp' | 'domains';
 type Data = { domains: EmailDomain[]; senders: EmailSender[]; mailboxes: EmailMailbox[] };
 
 /** Settings > Email (and the popup in Integrations): the addresses you send from and receive at, and your domains. */
@@ -26,6 +30,7 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
   const { canEditSettings } = useAuth();
   const api = useEmailApi();
   const [data, setData] = useState<Data | null>(null);
+  const [smtp, setSmtp] = useState<SmtpState | null>(null);
   const [picked, setPicked] = useState<Tab | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -47,6 +52,19 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
     };
   }, []);
 
+  // Admins only, and only once the platform has SMTP logins switched on (or one already exists).
+  useEffect(() => {
+    if (!canEditSettings) return;
+    let cancelled = false;
+    void fetch('/api/account/email-domain/smtp', { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<SmtpState>) : null))
+      .catch(() => null)
+      .then((s) => !cancelled && setSmtp(s));
+    return () => {
+      cancelled = true;
+    };
+  }, [canEditSettings]);
+
   const changed = useCallback((next: EmailDomain) => {
     setData((d) => (d ? { ...d, domains: d.domains.map((x) => (x.id === next.id ? next : x)) } : d));
   }, []);
@@ -54,6 +72,8 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
   if (!data) return <Loader2 className="text-muted-foreground size-5 animate-spin" />;
 
   const ready = data.domains.filter((d) => d.sending_allowed);
+  const showSmtp = !!smtp && (smtp.reason !== 'off' || !!smtp.credential);
+  const tabs: Tab[] = ['senders', 'mailboxes', 'templates', ...(showSmtp ? (['smtp'] as const) : []), 'domains'];
   const tab: Tab = picked ?? (ready.length > 0 ? 'senders' : 'domains');
   async function addDomain(e: React.FormEvent) {
     e.preventDefault();
@@ -86,14 +106,18 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
   const body = (
     <div className="space-y-3">
       <div role="tablist" className="bg-muted/60 flex w-fit gap-1 rounded-lg p-1">
-        {(['senders', 'mailboxes', 'domains'] as const).map((id) => (
+        {tabs.map((id) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setPicked(id)} className={cn('rounded-md px-3 py-1 text-sm font-medium', tab === id ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground')}>
             {t(`tabs.${id}`)}
           </button>
         ))}
       </div>
 
-      {tab !== 'domains' ? (
+      {tab === 'templates' ? (
+        <EmailTemplates canEdit={canEditSettings} />
+      ) : tab === 'smtp' && smtp ? (
+        <EmailSmtp state={smtp} onChange={setSmtp} />
+      ) : tab !== 'domains' ? (
         ready.length === 0 ? (
           <button type="button" className="text-primary text-sm hover:underline" onClick={() => setPicked('domains')}>
             {t('sender.needDomain')}
@@ -147,6 +171,7 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
           ) : null}
         </>
       )}
+      {ready.length > 0 ? <EmailUsage /> : null}
     </div>
   );
 

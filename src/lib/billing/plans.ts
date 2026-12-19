@@ -65,7 +65,7 @@ export const FEATURE_DEFS = {
 export const DEFAULT_ON_FEATURES: readonly FeatureKey[] = ['custom_fields', 'forms', 'channel_whatsapp', 'channel_web_chat', 'channel_email']
 
 /** Workspaces can set up a sending domain, but nothing is sent yet. Flip when email sending ships. */
-const EMAIL_SENDING_LIVE: boolean = false
+const EMAIL_SENDING_LIVE: boolean = true
 /** Listed in the catalogue but not sold yet: left off plan feature lists until it works. */
 export const UNRELEASED_FEATURES: readonly string[] = EMAIL_SENDING_LIVE ? [] : ['channel_email']
 /** Limits whose feature has not shipped: shown marked "coming soon". */

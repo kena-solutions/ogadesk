@@ -22,6 +22,7 @@
 import { isBlocked } from '@/lib/contacts/block-guard';
 import { AccountSuspendedError, assertAccountNotSuspended } from '@/lib/auth/suspension';
 import { channelOf } from '@/lib/channels/registry';
+import { enqueueOutbound, hasQueuedAhead, isMetaRateLimit, reserveOutbound, updateOutbound } from '@/lib/outbound/queue';
 import { ChannelSendError, sendEmailMessage, sendWebChatMessage } from '@/lib/channels/dispatch';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -32,6 +33,7 @@ import {
   sendInteractiveButtons,
   sendInteractiveList,
   type MediaKind,
+  MetaApiError,
 } from '@/lib/whatsapp/meta-api';
 import {
   validateInteractivePayload,
@@ -117,6 +119,10 @@ export interface SendMessageParams {
    * on). Off for API integrations, broadcasts and system sends.
    */
   pauseAi?: boolean;
+  /** The caller's own key: a repeat with the same one returns the first message instead of sending again. */
+  idempotencyKey?: string;
+  /** Set by the queue: deliver this stored, pending message instead of creating one. */
+  queuedMessageId?: string;
 }
 
 export interface SendMessageResult {
@@ -124,6 +130,10 @@ export interface SendMessageResult {
   messageId: string;
   /** Meta's `wamid` for the delivered message ('' on channels without one). */
   whatsappMessageId: string;
+  /** The provider is busy: the message is stored as pending and the queue sends it. */
+  queued?: boolean;
+  /** This Idempotency-Key was already used; nothing new was sent. */
+  duplicate?: boolean;
 }
 
 /**
@@ -223,6 +233,30 @@ export async function sendMessageToConversation(
   accountId: string,
   params: SendMessageParams
 ): Promise<SendMessageResult> {
+  const slot: { id?: string } = {};
+  try {
+    return await sendThroughChannel(db, accountId, params, slot);
+  } catch (err) {
+    if (slot.id) {
+      const admin = supabaseAdmin();
+      // Sent but not saved: keep the key, so a repeat cannot send it again. Otherwise nothing left: free it.
+      if (err instanceof SendMessageError && err.code === 'db_error') {
+        await updateOutbound(admin, slot.id, { status: 'uncertain', locked_until: null, last_error: err.message });
+      } else {
+        await admin.from('outbound_messages').delete().eq('id', slot.id).is('message_id', null);
+      }
+    }
+    throw err;
+  }
+}
+
+async function sendThroughChannel(
+  db: SupabaseClient,
+  accountId: string,
+  params: SendMessageParams,
+  /** Filled once the caller's key is taken. */
+  slot: { id?: string }
+): Promise<SendMessageResult> {
   try {
     await assertAccountNotSuspended(db, accountId);
   } catch (e) {
@@ -292,10 +326,27 @@ export async function sendMessageToConversation(
   // This path talks to Meta. Other channels have their own sender
   // (src/lib/channels/dispatch.ts); never fall through to the contact's phone.
   const channel = channelOf(conversation);
+  // One ledger row per key, taken before anything leaves.
+  let reservationId: string | undefined;
+  if (params.idempotencyKey && (channel === 'email' || channel === 'whatsapp')) {
+    const reserved = await reserveOutbound(supabaseAdmin(), { accountId, channel, conversationId, key: params.idempotencyKey });
+    if ('existing' in reserved) {
+      const { existing } = reserved;
+      if (existing.conversation_id !== conversationId) {
+        throw new SendMessageError('idempotency_conflict', 'This Idempotency-Key was used for another message.', 409);
+      }
+      if (!existing.message_id) {
+        throw new SendMessageError('in_progress', 'A request with this Idempotency-Key is still running.', 409);
+      }
+      return { messageId: existing.message_id, whatsappMessageId: '', duplicate: true, queued: existing.status !== 'sent' };
+    }
+    reservationId = slot.id = reserved.id;
+  }
+
   if (channel === 'email') {
     try {
-      const sent = await sendEmailMessage(db, accountId, conversationId, { messageType, contentText, senderId });
-      return { messageId: sent.messageId, whatsappMessageId: '' };
+      const sent = await sendEmailMessage(db, accountId, conversationId, { messageType, contentText, senderId }, reservationId);
+      return { messageId: sent.messageId, whatsappMessageId: '', ...(sent.queued ? { queued: true } : {}) };
     } catch (err) {
       if (err instanceof ChannelSendError) {
         throw new SendMessageError(err.code, err.message, err.status);
@@ -528,7 +579,11 @@ export async function sendMessageToConversation(
   // back to the contact so the next send goes straight through.
   let waMessageId = '';
   let workingPhone = sendTarget;
-  try {
+  // True when WhatsApp said to slow down (or an earlier message of this chat is still waiting).
+  // A one-time code is never held back: it expires, and it must not be stored.
+  const canQueue = !otp && !params.queuedMessageId;
+  let deferred = canQueue && (await hasQueuedAhead(supabaseAdmin(), conversationId));
+  if (!deferred) try {
     // Variants only make sense for a phone number - a BSUID is opaque
     // and has exactly one correct form, so it gets a single attempt.
     const variants = hasValidPhone
@@ -558,8 +613,15 @@ export async function sendMessageToConversation(
   } catch (err) {
     const message =
       err instanceof Error ? err.message : 'Unknown Meta API error';
-    console.error('[send-message] Meta send failed for all variants:', message);
-    throw new SendMessageError('meta_error', `Meta API error: ${message}`, 502);
+    if (isMetaRateLimit(err) && canQueue) {
+      deferred = true;
+    } else {
+      console.error('[send-message] Meta send failed for all variants:', message);
+      if (isMetaRateLimit(err)) throw new SendMessageError('rate_limited', message, 429);
+      // Meta never answered, so it may have gone out: the queue must not repeat it.
+      if (params.queuedMessageId && !(err instanceof MetaApiError)) throw new SendMessageError('send_unknown', message, 502);
+      throw new SendMessageError('meta_error', `Meta API error: ${message}`, 502);
+    }
   }
 
   if (!otp && hasValidPhone && workingPhone !== sanitizedPhone) {
@@ -598,9 +660,7 @@ export async function sendMessageToConversation(
           )
         : (contentText ?? null);
 
-  const { data: messageRecord, error: msgError } = await db
-    .from('messages')
-    .insert({
+  const stored = {
       conversation_id: conversationId,
       sender_type: 'agent',
       sender_id: senderId ?? null,
@@ -613,10 +673,15 @@ export async function sendMessageToConversation(
       template_name: templateName || null,
       interactive_payload:
         messageType === 'interactive' ? interactivePayload : null,
-      message_id: waMessageId,
-      status: 'sent',
+      message_id: waMessageId || null,
+      status: deferred ? 'sending' : 'sent',
       reply_to_message_id: replyToMessageId || null,
-    })
+  };
+  const { data: messageRecord, error: msgError } = await (
+    params.queuedMessageId
+      ? db.from('messages').update({ message_id: waMessageId, status: 'sent' }).eq('id', params.queuedMessageId)
+      : db.from('messages').insert(stored)
+  )
     .select()
     .single();
 
@@ -629,7 +694,27 @@ export async function sendMessageToConversation(
     );
   }
 
-  await applyPendingMessageStatuses(supabaseAdmin(), accountId, waMessageId);
+  if (deferred) {
+    let outboundId = reservationId;
+    if (!outboundId) {
+      const reserved = await reserveOutbound(supabaseAdmin(), { accountId, channel: 'whatsapp', conversationId, key: `msg:${messageRecord.id}` });
+      outboundId = 'id' in reserved ? reserved.id : undefined;
+    }
+    if (outboundId) {
+      await updateOutbound(supabaseAdmin(), outboundId, {
+        status: 'queued',
+        locked_until: null,
+        attempts: 0,
+        message_id: messageRecord.id,
+        next_attempt_at: new Date(Date.now() + 60_000).toISOString(),
+        payload: { safeRetry: false, params: { ...params, idempotencyKey: undefined, pauseAi: false } },
+      });
+      await enqueueOutbound(outboundId, 60_000);
+    }
+  } else {
+    if (reservationId) await updateOutbound(supabaseAdmin(), reservationId, { status: 'sent', locked_until: null, message_id: messageRecord.id, sent_at: new Date().toISOString() });
+    await applyPendingMessageStatuses(supabaseAdmin(), accountId, waMessageId);
+  }
 
   const lastMessageText =
     messageType === 'interactive'
@@ -647,11 +732,13 @@ export async function sendMessageToConversation(
 
   if (pauseAi) await pauseAiForHumanReply(supabaseAdmin(), conversationId);
 
+  const result: SendMessageResult = { messageId: messageRecord.id, whatsappMessageId: waMessageId, ...(deferred ? { queued: true } : {}) };
+
   // Pause any active Flow run for this contact - the agent stepping in
   // is the strongest "yield, human is here" signal. Best-effort. An OTP is
   // automated, not a human stepping in, so it leaves flows alone.
   try {
-    if (otp) return { messageId: messageRecord.id, whatsappMessageId: waMessageId };
+    if (otp) return result;
     const { error: pauseErr } = await supabaseAdmin()
       .from('flow_runs')
       .update({
@@ -672,5 +759,5 @@ export async function sendMessageToConversation(
     );
   }
 
-  return { messageId: messageRecord.id, whatsappMessageId: waMessageId };
+  return result;
 }

@@ -5257,7 +5257,9 @@
       "tabs": {
         "senders": "Watumaji",
         "domains": "Vikoa",
-        "mailboxes": "Visanduku vya barua"
+        "mailboxes": "Visanduku vya barua",
+        "smtp": "SMTP",
+        "templates": "Violezo"
       },
       "sender": {
         "add": "Ongeza mtumaji",
@@ -5290,6 +5292,45 @@
         "copy": "Nakili",
         "copied": "Imenakiliwa",
         "confirmRemove": "Ondoa {address}? Barua mpya hazitafika tena."
+      },
+      "credits": {
+        "today": "Leo: {count}",
+        "month": "Mwezi huu: {count}",
+        "balance": "Barua za ziada zilizobaki: {count}",
+        "buy": "Nunua barua zaidi",
+        "emails": "Barua {count}",
+        "note": "Hutumika tu baada ya kikomo cha mpango wako. Haziishi muda.",
+        "returned": "Malipo yamepokelewa: barua {count} za ziada zimeongezwa."
+      },
+      "smtp": {
+        "create": "Unda kuingia kwa SMTP",
+        "host": "Seva",
+        "port": "Mlango (STARTTLS)",
+        "username": "Jina la mtumiaji",
+        "password": "Nenosiri",
+        "once": "Nakili nenosiri sasa. Halitaonyeshwa tena.",
+        "paidOnly": "Kuingia kwa SMTP kunapatikana kwenye mipango ya kulipia.",
+        "offPlan": "Imezimwa: mpango wako haujumuishi tena SMTP.",
+        "offLimit": "Imezimwa: umefikia kikomo cha barua pepe. Itarudi kipindi kijacho au ukinunua zaidi.",
+        "confirmRemove": "Ondoa kuingia huku? Programu zinazotumia zitaacha kutuma."
+      },
+      "templates": {
+        "add": "Kiolezo kipya",
+        "none": "Hakuna violezo bado.",
+        "edit": "Hariri",
+        "remove": "Ondoa",
+        "name": "Jina la kiolezo",
+        "subject": "Mada",
+        "body": "Ujumbe",
+        "hint": "Tumia {example} kwa maelezo yanayobadilika kwa kila mtu.",
+        "save": "Hifadhi",
+        "checking": "Inakagua…",
+        "confirmRemove": "Ondoa kiolezo {name}?",
+        "status": {
+          "ready": "Tayari",
+          "review": "Kinakaguliwa",
+          "blocked": "Kimezuiwa"
+        }
       }
     }
   },

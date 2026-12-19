@@ -115,6 +115,19 @@ async function readMetaError(response: Response, fallback: string): Promise<Meta
   })
 }
 
+/** Waits before repeating a send Meta refused for going too fast. A refused send did not go out. */
+const RATE_RETRY_MS = [1_000, 3_000]
+
+async function fetchSend(url: string, init: RequestInit): Promise<Response> {
+  for (let i = 0; ; i++) {
+    const response = await fetch(url, init)
+    if (response.ok || i >= RATE_RETRY_MS.length || typeof response.clone !== 'function') return response
+    const code = ((await response.clone().json().catch(() => null)) as MetaErrorResponse | null)?.error?.code
+    if (response.status !== 429 && ![4, 80007, 130429, 131056].includes(code ?? 0)) return response
+    await new Promise((resolve) => setTimeout(resolve, RATE_RETRY_MS[i]))
+  }
+}
+
 async function throwMetaError(response: Response, fallback: string): Promise<never> {
   throw await readMetaError(response, fallback)
 }
@@ -466,7 +479,7 @@ export async function sendTextMessage(
   if (contextMessageId) {
     body.context = { message_id: contextMessageId }
   }
-  const response = await fetch(url, {
+  const response = await fetchSend(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -531,7 +544,7 @@ export async function sendMediaMessage(
   }
   if (contextMessageId) body.context = { message_id: contextMessageId }
 
-  const response = await fetch(url, {
+  const response = await fetchSend(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -648,7 +661,7 @@ export async function sendTemplateMessage(
     body.context = { message_id: contextMessageId }
   }
 
-  const response = await fetch(url, {
+  const response = await fetchSend(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -1085,7 +1098,7 @@ export async function sendInteractiveButtons(
   if (contextMessageId) body.context = { message_id: contextMessageId }
 
   const url = `${META_API_BASE}/${phoneNumberId}/messages`
-  const response = await fetch(url, {
+  const response = await fetchSend(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -1216,7 +1229,7 @@ export async function sendInteractiveList(
   if (contextMessageId) body.context = { message_id: contextMessageId }
 
   const url = `${META_API_BASE}/${phoneNumberId}/messages`
-  const response = await fetch(url, {
+  const response = await fetchSend(url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

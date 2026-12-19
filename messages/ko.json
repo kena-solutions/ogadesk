@@ -3571,7 +3571,9 @@
       "tabs": {
         "senders": "발신자",
         "domains": "도메인",
-        "mailboxes": "메일함"
+        "mailboxes": "메일함",
+        "smtp": "SMTP",
+        "templates": "템플릿"
       },
       "sender": {
         "add": "발신자 추가",
@@ -3604,6 +3606,45 @@
         "copy": "복사",
         "copied": "복사됨",
         "confirmRemove": "{address}을(를) 삭제할까요? 새 메일이 더 이상 도착하지 않습니다."
+      },
+      "credits": {
+        "today": "오늘: {count}",
+        "month": "이번 달: {count}",
+        "balance": "남은 추가 이메일: {count}",
+        "buy": "이메일 추가 구매",
+        "emails": "이메일 {count}통",
+        "note": "요금제 한도를 넘은 뒤에만 사용되며 만료되지 않습니다.",
+        "returned": "결제 완료: 추가 이메일 {count}통이 적립되었습니다."
+      },
+      "smtp": {
+        "create": "SMTP 로그인 만들기",
+        "host": "서버",
+        "port": "포트 (STARTTLS)",
+        "username": "사용자 이름",
+        "password": "비밀번호",
+        "once": "지금 비밀번호를 복사하세요. 다시 표시되지 않습니다.",
+        "paidOnly": "SMTP 로그인은 유료 요금제에서 제공됩니다.",
+        "offPlan": "사용 중지: 현재 요금제에 SMTP가 없습니다.",
+        "offLimit": "사용 중지: 이메일 한도에 도달했습니다. 다음 기간이나 추가 구매 시 다시 켜집니다.",
+        "confirmRemove": "이 로그인을 삭제할까요? 사용하는 앱은 더 이상 발송하지 못합니다."
+      },
+      "templates": {
+        "add": "새 템플릿",
+        "none": "아직 템플릿이 없습니다.",
+        "edit": "수정",
+        "remove": "삭제",
+        "name": "템플릿 이름",
+        "subject": "제목",
+        "body": "내용",
+        "hint": "사람마다 달라지는 정보는 {example}처럼 쓰세요.",
+        "save": "저장",
+        "checking": "검사 중…",
+        "confirmRemove": "{name} 템플릿을 삭제할까요?",
+        "status": {
+          "ready": "사용 가능",
+          "review": "검토 중",
+          "blocked": "차단됨"
+        }
       }
     }
   },

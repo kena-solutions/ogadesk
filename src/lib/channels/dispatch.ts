@@ -1,8 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { getEntitlements } from '@/lib/billing/entitlements'
+import { sendMarker } from '@/lib/channels/email/marker'
 import { platformPostShiba } from '@/lib/channels/email/postshiba'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
+import { enqueueOutbound, hasQueuedAhead, reserveOutbound, sendQueuedEmail, settleOutbound, updateOutbound, type EmailPayload, type OutboundRow, type Outcome } from '@/lib/outbound/queue'
+import { metaValue } from '@/lib/platform-config'
 
 import { channelCapabilities, type ChannelId } from '@/lib/channels/registry'
 import { CHAT_MESSAGE_COLUMNS, loadSenderNames, toChatMessageView, type ChatMessageRow } from '@/lib/chat/message-view'
@@ -127,14 +130,17 @@ async function announceAgentJoined(db: SupabaseClient, accountId: string, conver
 
 /**
  * Reply to an email thread from the mailbox it came in on: check the plan's caps, send through
- * PostShiba with the right threading headers, then store it.
+ * PostShiba with the right threading headers, then store it. When PostShiba says to slow down the
+ * reply stays pending and the queue sends it (src/lib/outbound).
  */
 export async function sendEmailMessage(
   db: SupabaseClient,
   accountId: string,
   conversationId: string,
   params: ChannelSendParams,
-): Promise<{ messageId: string; externalId: string }> {
+  /** The queue row already taken for the caller's Idempotency-Key. */
+  reservationId?: string,
+): Promise<{ messageId: string; externalId: string; queued?: boolean }> {
   const text = params.contentText?.trim()
   if (params.messageType !== 'text' || !text) throw new ChannelSendError('channel_not_supported', 'Email replies are text only for now.', 400)
 
@@ -175,7 +181,7 @@ export async function sendEmailMessage(
   const cap = (k: 'emails_per_day' | 'emails_per_month') => (typeof limits[k] === 'number' ? (limits[k] as number) : null)
   const { data: claim, error: claimError } = await admin.rpc('claim_email_send', { p_account: accountId, p_daily: cap('emails_per_day'), p_monthly: cap('emails_per_month') })
   if (claimError) throw new ChannelSendError('db_error', `Could not check the email limit: ${claimError.message}`, 500)
-  if (claim !== 'ok') {
+  if (claim !== 'ok' && claim !== 'credit') {
     throw new ChannelSendError('limit_reached', `You've reached your ${claim === 'day' ? 'daily' : 'monthly'} email limit on the ${planName} plan.`, 402)
   }
 
@@ -189,8 +195,13 @@ export async function sendEmailMessage(
   const headers: Record<string, string> = { 'Message-ID': messageId }
   if (previous) Object.assign(headers, { 'In-Reply-To': previous.email_message_id, References: previous.email_message_id })
 
-  try {
-    const sent = await client.sendEmail({
+  // The row's id travels with the email, so delivery reports find their way back to it.
+  const rowId = crypto.randomUUID()
+  // Not sent: the allowance (or the bought credit) goes back.
+  const release = () => admin.rpc('release_email_send', { p_account: accountId, p_claim: claim })
+  const clusterId = (await metaValue('POSTSHIBA_CLUSTER_ID', admin)) || null
+  const payload: EmailPayload = {
+    body: JSON.stringify({
       from: name ? `"${name}" <${fromAddress}>` : fromAddress,
       to: [to],
       subject,
@@ -198,17 +209,26 @@ export async function sendEmailMessage(
       ...(fromAddress === mailbox.address ? {} : { reply_to: mailbox.address }),
       headers,
       tenant,
-    })
-    if (sent.queued === false) throw new ChannelSendError('bad_request', 'This address has bounced or complained before, so it was not sent.', 409)
-  } catch (err) {
-    if (err instanceof ChannelSendError) throw err
-    console.error('[email] send failed:', err instanceof Error ? err.message : err)
-    throw new ChannelSendError('send_failed', 'The email could not be sent. Try again.', 502)
+      unique_args: { ogadesk_message: rowId, ogadesk_sig: sendMarker(rowId) },
+    }),
+    clusterId,
+    safeRetry: Boolean(clusterId),
+    claim: claim as string,
   }
 
+  let outboundId = reservationId
+  if (!outboundId) {
+    const reserved = await reserveOutbound(admin, { accountId, channel: 'email', conversationId, key: `msg:${rowId}` })
+    if ('existing' in reserved) throw new ChannelSendError('db_error', 'Could not queue the message.', 500)
+    outboundId = reserved.id
+  }
+  await updateOutbound(admin, outboundId, { payload })
+
+  const messageRowId = `email:out:${crypto.randomUUID()}`
   const { data, error } = await db
     .from('messages')
     .insert({
+      id: rowId,
       conversation_id: conversationId,
       sender_type: params.bot ? 'bot' : 'agent',
       sender_id: params.senderId ?? null,
@@ -216,16 +236,41 @@ export async function sendEmailMessage(
       content_text: text,
       email_subject: subject,
       email_message_id: messageId,
-      message_id: `email:out:${crypto.randomUUID()}`,
-      status: 'sent',
+      message_id: messageRowId,
+      status: 'sending',
     })
     .select('id, message_id')
     .single()
-  if (error || !data) throw new ChannelSendError('db_error', `Sent, but failed to save the message: ${error?.message ?? 'unknown'}`, 500)
+  if (error || !data) {
+    await release()
+    await updateOutbound(admin, outboundId, { status: 'failed', last_error: error?.message ?? 'unknown', payload: {} })
+    throw new ChannelSendError('db_error', `Failed to save the message: ${error?.message ?? 'unknown'}`, 500)
+  }
+  await updateOutbound(admin, outboundId, { message_id: rowId })
+
+  const entry: OutboundRow = {
+    id: outboundId, account_id: accountId, channel: 'email', conversation_id: conversationId, message_id: rowId,
+    payload: { ...payload }, status: 'sending', attempts: 1, throttled: 0, expires_at: new Date(Date.now() + 23 * 3_600_000).toISOString(),
+  }
+  const outcome: Outcome = (await hasQueuedAhead(admin, conversationId, outboundId))
+    ? { state: 'queued', waitMs: 0, throttled: false, error: 'Waiting behind an earlier message' }
+    : await sendQueuedEmail(client, outboundId, payload)
+
+  if (outcome.state === 'failed') {
+    // Refused outright: no bubble, the sender sees the error and can fix it.
+    await admin.from('messages').delete().eq('id', rowId)
+    await settleOutbound(admin, { ...entry, message_id: null }, outcome)
+    console.error('[email] send failed:', outcome.error)
+    if (/bounced or complained/.test(outcome.error)) throw new ChannelSendError('bad_request', outcome.error, 409)
+    throw new ChannelSendError('send_failed', 'The email could not be sent. Try again.', 502)
+  }
+  const state = await settleOutbound(admin, entry, outcome)
+  if (state === 'queued' && outcome.state === 'queued') await enqueueOutbound(outboundId, outcome.waitMs)
+
   await db
     .from('conversations')
     .update({ last_message_text: text.slice(0, 200), last_message_at: new Date().toISOString(), updated_at: new Date().toISOString() })
     .eq('id', conversationId)
   const row = data as { id: string; message_id: string }
-  return { messageId: row.id, externalId: row.message_id }
+  return { messageId: row.id, externalId: row.message_id, ...(state === 'sent' ? {} : { queued: true }) }
 }

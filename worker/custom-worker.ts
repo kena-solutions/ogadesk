@@ -13,6 +13,7 @@ import handler from '../.open-next/worker.js'
 import * as Sentry from '@sentry/nextjs/cloudflare'
 import { runScheduled, type CronEnv } from '../src/lib/cron/run'
 import { sentryOptions } from '../src/lib/monitoring/config'
+import { consumeOutbound, type OutboundBatch } from '../src/lib/outbound/consumer'
 import { isChatSocketRequest, routeChatSocket, type ChatSocketEnv } from '../src/lib/chat/socket-route'
 
 interface SentryEnv {
@@ -31,6 +32,10 @@ const worker = {
   },
   async scheduled(_event: unknown, env: CronEnv, ctx: { waitUntil(p: Promise<unknown>): void }) {
     ctx.waitUntil(runScheduled(env))
+  },
+  // The send queue (wrangler.jsonc `queues`).
+  async queue(batch: OutboundBatch, env: CronEnv) {
+    await consumeOutbound(batch, env)
   },
 }
 

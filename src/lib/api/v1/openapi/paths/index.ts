@@ -212,10 +212,13 @@ export const paths: PathItems = {
       tags: ['Messages'],
       operationId: 'sendMessage',
       summary: 'Send a message',
+      parameters: [
+        { in: 'header', name: 'Idempotency-Key', required: false, schema: { type: 'string', maxLength: 200 }, description: 'Makes retries safe: a repeat with the same key returns the first message instead of sending again. Use one key per message.' },
+      ],
       description:
         'Sends a WhatsApp message to a phone number. The contact and conversation are created automatically if they do not exist.\n\n' +
         'Outside the 24-hour customer-service window only an approved **template** can be sent. With several WhatsApp numbers, say which one sends with `from`. Requires the `messages:send` scope.\n\n' +
-        'Delivery is asynchronous: a `201` means WhatsApp accepted the message. Track `sent`, `delivered`, `read` and `failed` with the `message.status_updated` webhook or by listing the conversation messages.',
+        'Delivery is asynchronous: a `201` means WhatsApp accepted the message. Track `sent`, `delivered`, `read` and `failed` with the `message.status_updated` webhook or by listing the conversation messages. When WhatsApp is limiting the number, `data.status` is `queued` and it is sent shortly after.',
       requestBody: {
         required: true,
         content: {

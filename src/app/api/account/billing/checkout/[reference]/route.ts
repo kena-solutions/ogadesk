@@ -12,7 +12,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ ref
     const ctx = await requireRole('admin', { allowPaywalled: true })
     const { reference } = await params
     const db = supabaseAdmin()
-    const { data: s } = await db.from('checkout_sessions').select('id, status, plan_id, billing_interval, method, amount, currency, instructions, account_id')
+    const { data: s } = await db.from('checkout_sessions').select('id, status, plan_id, billing_interval, method, amount, currency, instructions, account_id, email_credits')
       .eq('reference', reference).eq('account_id', ctx.accountId).maybeSingle()
     if (!s) return NextResponse.json({ error: 'Not found' }, { status: 404 })
     let status = s.status as string
@@ -24,7 +24,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ ref
       }
     }
     return NextResponse.json({
-      reference, status, planId: s.plan_id, interval: s.billing_interval, method: s.method, amount: s.amount, currency: s.currency,
+      reference, status, planId: s.plan_id, emailCredits: s.email_credits, interval: s.billing_interval, method: s.method, amount: s.amount, currency: s.currency,
       instructions: s.method === 'bank_transfer' ? s.instructions : null,
     })
   } catch (err) {

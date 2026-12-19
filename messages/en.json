@@ -3571,7 +3571,9 @@
       "tabs": {
         "senders": "Senders",
         "domains": "Domains",
-        "mailboxes": "Mailboxes"
+        "mailboxes": "Mailboxes",
+        "smtp": "SMTP",
+        "templates": "Templates"
       },
       "sender": {
         "add": "Add sender",
@@ -3604,6 +3606,45 @@
         "copy": "Copy",
         "copied": "Copied",
         "confirmRemove": "Remove {address}? New mail to it will stop arriving."
+      },
+      "credits": {
+        "today": "Today: {count}",
+        "month": "This month: {count}",
+        "balance": "Extra emails left: {count}",
+        "buy": "Buy more emails",
+        "emails": "{count} emails",
+        "note": "Used only after your plan limit is reached. They do not expire.",
+        "returned": "Payment received: {count} extra emails added."
+      },
+      "smtp": {
+        "create": "Create SMTP login",
+        "host": "Server",
+        "port": "Port (STARTTLS)",
+        "username": "Username",
+        "password": "Password",
+        "once": "Copy the password now. It is not shown again.",
+        "paidOnly": "SMTP logins come with paid plans.",
+        "offPlan": "Switched off: your plan no longer includes SMTP.",
+        "offLimit": "Switched off: you reached your email limit. It comes back with the next period or when you buy more emails.",
+        "confirmRemove": "Remove this login? Apps using it will stop sending."
+      },
+      "templates": {
+        "add": "New template",
+        "none": "No templates yet.",
+        "edit": "Edit",
+        "remove": "Remove",
+        "name": "Template name",
+        "subject": "Subject",
+        "body": "Message",
+        "hint": "Use {example} for details that change per person.",
+        "save": "Save",
+        "checking": "Checking…",
+        "confirmRemove": "Remove the template {name}?",
+        "status": {
+          "ready": "Ready",
+          "review": "Under review",
+          "blocked": "Blocked"
+        }
       }
     }
   },

@@ -3571,7 +3571,9 @@
       "tabs": {
         "senders": "Remitentes",
         "domains": "Dominios",
-        "mailboxes": "Buzones"
+        "mailboxes": "Buzones",
+        "smtp": "SMTP",
+        "templates": "Plantillas"
       },
       "sender": {
         "add": "Añadir remitente",
@@ -3604,6 +3606,45 @@
         "copy": "Copiar",
         "copied": "Copiado",
         "confirmRemove": "¿Quitar {address}? Dejarán de llegar correos nuevos."
+      },
+      "credits": {
+        "today": "Hoy: {count}",
+        "month": "Este mes: {count}",
+        "balance": "Correos extra restantes: {count}",
+        "buy": "Comprar más correos",
+        "emails": "{count} correos",
+        "note": "Solo se usan al llegar al límite de tu plan. No caducan.",
+        "returned": "Pago recibido: se añadieron {count} correos extra."
+      },
+      "smtp": {
+        "create": "Crear acceso SMTP",
+        "host": "Servidor",
+        "port": "Puerto (STARTTLS)",
+        "username": "Usuario",
+        "password": "Contraseña",
+        "once": "Copia la contraseña ahora. No se vuelve a mostrar.",
+        "paidOnly": "El acceso SMTP viene con los planes de pago.",
+        "offPlan": "Desactivado: tu plan ya no incluye SMTP.",
+        "offLimit": "Desactivado: llegaste al límite de correos. Vuelve con el siguiente periodo o al comprar más.",
+        "confirmRemove": "¿Quitar este acceso? Las apps que lo usan dejarán de enviar."
+      },
+      "templates": {
+        "add": "Nueva plantilla",
+        "none": "Aún no hay plantillas.",
+        "edit": "Editar",
+        "remove": "Quitar",
+        "name": "Nombre de la plantilla",
+        "subject": "Asunto",
+        "body": "Mensaje",
+        "hint": "Usa {example} para los datos que cambian por persona.",
+        "save": "Guardar",
+        "checking": "Comprobando…",
+        "confirmRemove": "¿Quitar la plantilla {name}?",
+        "status": {
+          "ready": "Lista",
+          "review": "En revisión",
+          "blocked": "Bloqueada"
+        }
       }
     }
   },

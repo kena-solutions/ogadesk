@@ -61,6 +61,8 @@ export const CRON_JOBS: readonly CronJob[] = [
   { name: 'email-domains', path: '/api/channels/email/domains/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Billing: expire stale checkouts, move ended paid periods (+ grace) to past_due.
   { name: 'billing-sweep', path: '/api/billing/sweep', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
+  // Safety net for the send queue: put back anything due that never reached it.
+  { name: 'outbound-queue', path: '/api/outbound/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
 ]
 
 export type CronOutcome = { job: string; result: number | 'skipped' | 'error' }

@@ -44,9 +44,11 @@ export function applyRealtimeInsert(prev: Message[], row: Message): Message[] {
 
 export function confirmedSendUpdate(response: unknown): Partial<Message> {
   const messageId = (response as { message_id?: unknown } | null)?.message_id;
+  // Queued: it is saved and will go out shortly, so the bubble keeps its pending clock.
+  const status = (response as { queued?: unknown } | null)?.queued === true ? "sending" : "sent";
   return typeof messageId === "string" && messageId
-    ? { status: "sent", id: messageId }
-    : { status: "sent" };
+    ? { status, id: messageId }
+    : { status };
 }
 
 export function applyMessageUpdate(

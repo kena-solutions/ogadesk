@@ -27,7 +27,7 @@ const COLUMNS = 'id, domain, dkim_status, return_path_status, dmarc_status, send
 
 export class EmailDomainError extends Error {
   constructor(
-    readonly code: 'invalid' | 'reserved' | 'taken' | 'limit' | 'not_ready' | 'sender_taken' | 'has_mail' | 'not_found' | 'provider',
+    readonly code: 'invalid' | 'reserved' | 'taken' | 'limit' | 'not_ready' | 'sender_taken' | 'has_mail' | 'unavailable' | 'not_found' | 'provider',
     readonly status: number,
   ) {
     super(code)
@@ -209,6 +209,20 @@ async function removeEmptyTenant(db: SupabaseClient, client: PostShibaClient, ac
   const { data } = await db.from('email_tenants').select('postshiba_tenant_id').eq('account_id', accountId).maybeSingle()
   const tenant = (data as { postshiba_tenant_id?: string } | null)?.postshiba_tenant_id
   if (!tenant) return
+  // Its SMTP login goes first, so none outlives the tenant.
+  const { data: smtp } = await db.from('email_smtp_credentials').select('postshiba_id, cluster_id').eq('account_id', accountId).maybeSingle()
+  const login = smtp as { postshiba_id: string | null; cluster_id: string } | null
+  if (login?.postshiba_id) {
+    try {
+      await client.disableSmtpCredential(login.cluster_id, login.postshiba_id)
+    } catch (err) {
+      if (!(err instanceof PostShibaError && err.status === 404)) {
+        console.error('[email-domain] smtp delete failed:', err instanceof Error ? err.message : err)
+        return
+      }
+    }
+    await db.from('email_smtp_credentials').delete().eq('account_id', accountId)
+  }
   try {
     await client.deleteTenant(tenant)
   } catch (err) {

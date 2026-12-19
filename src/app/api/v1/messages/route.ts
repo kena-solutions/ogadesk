@@ -10,6 +10,9 @@
 // Auth: API key with the `messages:send` scope. Account context (and
 // the service-role client) come from `requireApiKey`.
 //
+// Send an `Idempotency-Key` header to make retries safe: the same key returns the first message
+// instead of sending again. `status` is 'queued' when the provider is busy and it will go out shortly.
+//
 // Body:
 //   {
 //     "to": "+14155550123",                 // required, E.164
@@ -49,6 +52,14 @@ import { isUuid } from '@/lib/api/v1/pagination';
 import { resolveConnectionRef } from '@/lib/whatsapp/connection-ref';
 import { assertMessageQuota } from '@/lib/billing/usage';
 import { scheduleQuotaCheck } from '@/lib/billing/quota-alerts';
+
+/** The `Idempotency-Key` header, kept apart from the keys the app makes itself. */
+function apiIdempotencyKey(request: Request): string | undefined {
+  const key = request.headers.get('idempotency-key')?.trim();
+  if (!key) return undefined;
+  if (key.length > 200) throw new SendMessageError('bad_request', 'Idempotency-Key is limited to 200 characters', 400);
+  return `api:${key}`;
+}
 
 export async function POST(request: Request) {
   try {
@@ -111,7 +122,12 @@ export async function POST(request: Request) {
     const result = await sendMessageToConversation(
       ctx.supabase,
       ctx.accountId,
-      { ...message, conversationId: resolved.conversationId, whatsappConfigId }
+      {
+        ...message,
+        conversationId: resolved.conversationId,
+        whatsappConfigId,
+        idempotencyKey: apiIdempotencyKey(request),
+      }
     );
 
     if (type === 'template') scheduleQuotaCheck(ctx.accountId);
@@ -120,7 +136,7 @@ export async function POST(request: Request) {
       {
         message_id: result.messageId,
         whatsapp_message_id: result.whatsappMessageId,
-        status: 'sent',
+        status: result.queued ? 'queued' : 'sent',
         conversation_id: resolved.conversationId,
         contact_id: resolved.contactId,
         contact_created: resolved.contactCreated,
