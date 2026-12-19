@@ -3532,7 +3532,7 @@
       "domain": "Domaine",
       "add": "Ajouter le domaine",
       "adminOnly": "Seul un administrateur peut ajouter un domaine.",
-      "records": "Ajoutez ces enregistrements chez votre fournisseur DNS, puis cliquez sur Vérifier. La propagation peut prendre quelques heures.",
+      "records": "Chez le fournisseur qui gère votre domaine, cliquez sur « Ajouter un enregistrement » et recopiez les trois champs ci-dessous. Faites-le pour chaque enregistrement.",
       "verify": "Vérifier",
       "remove": "Retirer",
       "confirmRemove": "Retirer {domain} ? Il faudra reconfigurer les enregistrements DNS si vous l'ajoutez de nouveau.",
@@ -3554,6 +3554,22 @@
         "not_configured": "La configuration e-mail n'est pas encore disponible.",
         "unavailable": "L'e-mail ne fait pas partie de votre espace de travail.",
         "provider": "Un problème est survenu chez le fournisseur d'e-mail. Réessayez."
+      },
+      "openHost": "Ouvrir {host}",
+      "download": "Télécharger les enregistrements (.txt)",
+      "importHint": "Vous pouvez importer ce fichier chez Cloudflare, Route 53, GoDaddy et d'autres, ou copier chaque enregistrement. Sur Cloudflare, laissez le proxy désactivé (DNS only).",
+      "autoCheck": "Vérification automatique. Vous pouvez fermer ; nous vous enverrons un e-mail dès que c'est connecté.",
+      "recordNumber": "Enregistrement {number} sur {total}",
+      "purpose": {
+        "signature": "Prouve que vos e-mails viennent bien de vous.",
+        "bounces": "Permet de signaler les e-mails non remis.",
+        "policy": "Indique aux messageries comment traiter les faux e-mails à votre nom."
+      },
+      "field": {
+        "type": "Type",
+        "name": "Nom (ou Hôte)",
+        "fullName": "Si votre fournisseur demande le nom complet, utilisez {name}",
+        "value": "Valeur (ou Pointe vers / Cible)"
       }
     }
   },
@@ -6082,6 +6098,13 @@
       "heading": "Vos publicités Facebook sont connectées",
       "body": "Bonjour {name}, {count, plural, one {cette Page est maintenant reliée à son compte publicitaire} other {ces # Pages sont maintenant reliées à leurs comptes publicitaires}}. Les dépenses s'afficheront à côté de vos discussions.",
       "cta": "Voir les dépenses"
+    },
+    "emailDomainReady": {
+      "subject": "{domain} est connecté",
+      "heading": "Votre domaine e-mail est connecté",
+      "body": "Bonjour {name}, {domain} a réussi les vérifications DNS et est prêt.",
+      "next": "L'envoi et la réception d'e-mails dans OgaDesk arrivent ensuite. Nous vous préviendrons.",
+      "cta": "Voir le domaine"
     }
   },
   "Partner": {

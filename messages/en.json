@@ -3532,7 +3532,7 @@
       "domain": "Domain",
       "add": "Add domain",
       "adminOnly": "Only an admin can add a domain.",
-      "records": "Add these records at your DNS provider, then press Check records. Changes can take a few hours to show up.",
+      "records": "At the company where you manage your domain, press “Add record” and copy in the three boxes below. Do this for each record.",
       "verify": "Check records",
       "remove": "Remove",
       "confirmRemove": "Remove {domain}? You will need to set the DNS records up again if you add it back.",
@@ -3554,6 +3554,22 @@
         "not_configured": "Email setup isn't available yet.",
         "unavailable": "Email isn't part of your workspace.",
         "provider": "Something went wrong with the email provider. Try again."
+      },
+      "openHost": "Open {host}",
+      "download": "Download records (.txt)",
+      "importHint": "You can import this file at Cloudflare, Route 53, GoDaddy and others. Or copy each record. In Cloudflare, keep the proxy off (DNS only).",
+      "autoCheck": "Checking automatically. You can close this; we'll email you when it connects.",
+      "recordNumber": "Record {number} of {total}",
+      "purpose": {
+        "signature": "Proves your email really comes from you.",
+        "bounces": "Lets bounced emails be reported back.",
+        "policy": "Tells inboxes how to treat fake emails using your name."
+      },
+      "field": {
+        "type": "Type",
+        "name": "Name (or Host)",
+        "fullName": "If your provider asks for the full name, use {name}",
+        "value": "Value (or Points to / Target)"
       }
     }
   },
@@ -6082,6 +6098,13 @@
       "heading": "Your Facebook ads are connected",
       "body": "Hi {name}, {count, plural, one {this Page is now connected to its ad account} other {these # Pages are now connected to their ad accounts}}. We will show the spend beside your chats.",
       "cta": "View ad spend"
+    },
+    "emailDomainReady": {
+      "subject": "{domain} is connected",
+      "heading": "Your email domain is connected",
+      "body": "Hi {name}, {domain} passed the DNS checks and is ready.",
+      "next": "Sending and receiving email in OgaDesk are coming next. We'll let you know.",
+      "cta": "View domain"
     }
   },
   "Partner": {

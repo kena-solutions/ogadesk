@@ -3532,7 +3532,7 @@
       "domain": "Dominio",
       "add": "Añadir dominio",
       "adminOnly": "Solo un administrador puede añadir un dominio.",
-      "records": "Añade estos registros en tu proveedor DNS y pulsa Comprobar. Los cambios pueden tardar unas horas.",
+      "records": "En la empresa donde gestionas tu dominio, pulsa «Añadir registro» y copia los tres campos de abajo. Hazlo con cada registro.",
       "verify": "Comprobar",
       "remove": "Quitar",
       "confirmRemove": "¿Quitar {domain}? Tendrás que configurar los registros DNS otra vez si lo vuelves a añadir.",
@@ -3554,6 +3554,22 @@
         "not_configured": "La configuración de correo aún no está disponible.",
         "unavailable": "El correo no forma parte de tu espacio de trabajo.",
         "provider": "Algo falló con el proveedor de correo. Inténtalo de nuevo."
+      },
+      "openHost": "Abrir {host}",
+      "download": "Descargar registros (.txt)",
+      "importHint": "Puedes importar este archivo en Cloudflare, Route 53, GoDaddy y otros, o copiar cada registro. En Cloudflare, deja el proxy desactivado (DNS only).",
+      "autoCheck": "Comprobando automáticamente. Puedes cerrar; te avisaremos por correo cuando se conecte.",
+      "recordNumber": "Registro {number} de {total}",
+      "purpose": {
+        "signature": "Demuestra que tus correos son realmente tuyos.",
+        "bounces": "Permite avisar de los correos devueltos.",
+        "policy": "Indica a los buzones qué hacer con correos falsos a tu nombre."
+      },
+      "field": {
+        "type": "Tipo",
+        "name": "Nombre (o Host)",
+        "fullName": "Si tu proveedor pide el nombre completo, usa {name}",
+        "value": "Valor (o Apunta a / Destino)"
       }
     }
   },
@@ -6082,6 +6098,13 @@
       "heading": "Tus anuncios de Facebook están conectados",
       "body": "Hola {name}, {count, plural, one {esta página ya está conectada a su cuenta publicitaria} other {estas # páginas ya están conectadas a sus cuentas publicitarias}}. Mostraremos el gasto junto a tus chats.",
       "cta": "Ver el gasto"
+    },
+    "emailDomainReady": {
+      "subject": "{domain} está conectado",
+      "heading": "Tu dominio de correo está conectado",
+      "body": "Hola {name}, {domain} superó las comprobaciones DNS y está listo.",
+      "next": "El envío y la recepción de correos en OgaDesk llegan después. Te avisaremos.",
+      "cta": "Ver dominio"
     }
   },
   "Partner": {

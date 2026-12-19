@@ -3532,7 +3532,7 @@
       "domain": "도메인",
       "add": "도메인 추가",
       "adminOnly": "관리자만 도메인을 추가할 수 있습니다.",
-      "records": "DNS 제공업체에 아래 레코드를 추가한 뒤 확인을 누르세요. 반영까지 몇 시간이 걸릴 수 있습니다.",
+      "records": "도메인을 관리하는 업체에서 '레코드 추가'를 누르고 아래 세 칸을 그대로 입력하세요. 레코드마다 반복하세요.",
       "verify": "레코드 확인",
       "remove": "삭제",
       "confirmRemove": "{domain}을(를) 삭제할까요? 다시 추가하면 DNS를 다시 설정해야 합니다.",
@@ -3554,6 +3554,22 @@
         "not_configured": "아직 이메일 설정을 사용할 수 없습니다.",
         "unavailable": "이 워크스페이스에는 이메일이 없습니다.",
         "provider": "이메일 제공업체에 문제가 발생했습니다. 다시 시도하세요."
+      },
+      "openHost": "{host} 열기",
+      "download": "레코드 다운로드 (.txt)",
+      "importHint": "Cloudflare, Route 53, GoDaddy 등에서 이 파일을 가져오거나 각 레코드를 복사하세요. Cloudflare에서는 프록시를 끄세요(DNS only).",
+      "autoCheck": "자동으로 확인 중입니다. 닫아도 됩니다. 연결되면 이메일로 알려 드립니다.",
+      "recordNumber": "레코드 {number}/{total}",
+      "purpose": {
+        "signature": "이메일이 정말 회원님이 보낸 것임을 증명합니다.",
+        "bounces": "반송된 이메일을 알려 줍니다.",
+        "policy": "회원님을 사칭한 가짜 메일의 처리 방법을 알려 줍니다."
+      },
+      "field": {
+        "type": "유형",
+        "name": "이름(호스트)",
+        "fullName": "전체 이름을 요구하면 {name}을(를) 입력하세요",
+        "value": "값(대상)"
       }
     }
   },
@@ -6082,6 +6098,13 @@
       "heading": "Facebook 광고가 연결되었습니다",
       "body": "{name}님, {count, plural, other {페이지 #개가 광고 계정에 연결되었습니다}}. 채팅 옆에 지출을 표시해 드립니다.",
       "cta": "광고 지출 보기"
+    },
+    "emailDomainReady": {
+      "subject": "{domain} 연결됨",
+      "heading": "이메일 도메인이 연결되었습니다",
+      "body": "{name}님, {domain}이(가) DNS 확인을 통과했습니다.",
+      "next": "OgaDesk의 이메일 보내기와 받기는 다음에 제공됩니다. 준비되면 알려 드리겠습니다.",
+      "cta": "도메인 보기"
     }
   },
   "Partner": {

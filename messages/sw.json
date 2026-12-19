@@ -5216,7 +5216,7 @@
       "domain": "Kikoa",
       "add": "Ongeza kikoa",
       "adminOnly": "Msimamizi pekee ndiye anaweza kuongeza kikoa.",
-      "records": "Ongeza rekodi hizi kwa mtoa huduma wako wa DNS, kisha bonyeza Kagua. Mabadiliko yanaweza kuchukua saa kadhaa.",
+      "records": "Kwa kampuni unayosimamia kikoa chako, bonyeza “Ongeza rekodi” kisha nakili visanduku vitatu hapa chini. Fanya hivyo kwa kila rekodi.",
       "verify": "Kagua rekodi",
       "remove": "Ondoa",
       "confirmRemove": "Uondoe {domain}? Utahitaji kuweka rekodi za DNS tena ukikirudisha.",
@@ -5238,6 +5238,22 @@
         "not_configured": "Usanidi wa barua pepe bado haupatikani.",
         "unavailable": "Barua pepe si sehemu ya eneo lako la kazi.",
         "provider": "Hitilafu kwa mtoa huduma wa barua pepe. Jaribu tena."
+      },
+      "openHost": "Fungua {host}",
+      "download": "Pakua rekodi (.txt)",
+      "importHint": "Unaweza kuingiza faili hili kwenye Cloudflare, Route 53, GoDaddy na wengine, au nakili kila rekodi. Kwenye Cloudflare, zima proxy (DNS only).",
+      "autoCheck": "Inakagua kiotomatiki. Unaweza kufunga; tutakutumia barua pepe itakapounganishwa.",
+      "recordNumber": "Rekodi {number} kati ya {total}",
+      "purpose": {
+        "signature": "Inathibitisha barua pepe inatoka kwako kweli.",
+        "bounces": "Inawezesha barua zilizorudishwa kuripotiwa.",
+        "policy": "Inaambia vikasha jinsi ya kushughulikia barua ghushi zenye jina lako."
+      },
+      "field": {
+        "type": "Aina",
+        "name": "Jina (au Host)",
+        "fullName": "Mtoa huduma akiomba jina kamili, tumia {name}",
+        "value": "Thamani (au Points to / Target)"
       }
     }
   },
@@ -5689,6 +5705,13 @@
       "heading": "Matangazo yako ya Facebook yameunganishwa",
       "body": "Habari {name}, {count, plural, one {Ukurasa huu sasa umeunganishwa na akaunti yake ya matangazo} other {Kurasa hizi # sasa zimeunganishwa na akaunti zake za matangazo}}. Tutaonyesha matumizi kando ya gumzo zako.",
       "cta": "Tazama matumizi"
+    },
+    "emailDomainReady": {
+      "subject": "{domain} kimeunganishwa",
+      "heading": "Kikoa chako cha barua pepe kimeunganishwa",
+      "body": "Habari {name}, {domain} kimepita ukaguzi wa DNS na kiko tayari.",
+      "next": "Kutuma na kupokea barua pepe kwenye OgaDesk kunakuja baadaye. Tutakujulisha.",
+      "cta": "Tazama kikoa"
     }
   },
   "MediaPicker": {

@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { queueEmailDomainReadyEmails } from '@/lib/email/queue'
+
 import { dnsRecords, PostShibaError, type DnsRecord, type PostShibaClient, type PostShibaDomain } from './postshiba'
 
 // A workspace's sending domain: one each for now. Every function takes the
@@ -137,7 +139,37 @@ export async function verifyEmailDomain(db: SupabaseClient, client: PostShibaCli
     })
     .eq('account_id', accountId)
   if (error) throw new Error(`Could not save the email domain: ${error.message}`)
-  return (await getEmailDomain(db, accountId))!
+  const domain = (await getEmailDomain(db, accountId))!
+  // Just connected: tell the workspace (once per domain; a failed email never fails the check).
+  if (domain.sending_allowed && !row.verified_at) {
+    await queueEmailDomainReadyEmails(db, accountId, domain.domain).catch((e) => console.error('[email-domain] notice failed:', e))
+  }
+  return domain
+}
+
+/** Domains added in the last two weeks and still waiting on DNS, least recently checked first. */
+export async function checkPendingDomains(db: SupabaseClient, client: PostShibaClient, limit = 20): Promise<number> {
+  const { data, error } = await db
+    .from('email_sending_domains')
+    .select('account_id')
+    .eq('sending_allowed', false)
+    .not('postshiba_domain_id', 'is', null)
+    .gt('created_at', new Date(Date.now() - 14 * 24 * 60 * 60_000).toISOString())
+    .order('updated_at', { ascending: true })
+    .limit(limit)
+  if (error) throw new Error(`Could not list pending domains: ${error.message}`)
+  let checked = 0
+  for (const { account_id } of (data ?? []) as { account_id: string }[]) {
+    try {
+      await verifyEmailDomain(db, client, account_id)
+      checked += 1
+    } catch (e) {
+      console.error('[email-domain] check failed for', account_id, e instanceof Error ? e.message : e)
+      // Move it to the back of the queue so one broken domain cannot hold up the rest.
+      await db.from('email_sending_domains').update({ updated_at: new Date().toISOString() }).eq('account_id', account_id)
+    }
+  }
+  return checked
 }
 
 export async function removeEmailDomain(db: SupabaseClient, client: PostShibaClient, accountId: string): Promise<void> {

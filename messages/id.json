@@ -5216,7 +5216,7 @@
       "domain": "Domain",
       "add": "Tambah domain",
       "adminOnly": "Hanya admin yang dapat menambah domain.",
-      "records": "Tambahkan data ini di penyedia DNS Anda, lalu tekan Periksa. Perubahan bisa butuh beberapa jam.",
+      "records": "Di penyedia tempat domain Anda dikelola, tekan “Tambah data” lalu salin tiga kolom di bawah. Lakukan untuk tiap data.",
       "verify": "Periksa",
       "remove": "Hapus",
       "confirmRemove": "Hapus {domain}? Data DNS harus disiapkan lagi jika ditambahkan kembali.",
@@ -5238,6 +5238,22 @@
         "not_configured": "Penyiapan email belum tersedia.",
         "unavailable": "Email bukan bagian dari ruang kerja Anda.",
         "provider": "Terjadi masalah pada penyedia email. Coba lagi."
+      },
+      "openHost": "Buka {host}",
+      "download": "Unduh data (.txt)",
+      "importHint": "Anda bisa mengimpor file ini di Cloudflare, Route 53, GoDaddy, dan lainnya, atau salin tiap data. Di Cloudflare, matikan proxy (DNS only).",
+      "autoCheck": "Memeriksa otomatis. Anda boleh menutup ini; kami kirim email saat tersambung.",
+      "recordNumber": "Data {number} dari {total}",
+      "purpose": {
+        "signature": "Membuktikan email benar-benar dari Anda.",
+        "bounces": "Agar email yang terpental bisa dilaporkan.",
+        "policy": "Memberi tahu kotak masuk cara menangani email palsu atas nama Anda."
+      },
+      "field": {
+        "type": "Jenis",
+        "name": "Nama (atau Host)",
+        "fullName": "Jika penyedia meminta nama lengkap, pakai {name}",
+        "value": "Nilai (atau Mengarah ke / Target)"
       }
     }
   },
@@ -5689,6 +5705,13 @@
       "heading": "Iklan Facebook Anda sudah terhubung",
       "body": "Halo {name}, {count, plural, other {# Halaman kini terhubung ke akun iklannya}}. Kami akan menampilkan biayanya di samping obrolan Anda.",
       "cta": "Lihat biaya iklan"
+    },
+    "emailDomainReady": {
+      "subject": "{domain} sudah tersambung",
+      "heading": "Domain email Anda sudah tersambung",
+      "body": "Hai {name}, {domain} lolos pemeriksaan DNS dan siap.",
+      "next": "Mengirim dan menerima email di OgaDesk segera menyusul. Kami akan mengabari.",
+      "cta": "Lihat domain"
     }
   },
   "MediaPicker": {
