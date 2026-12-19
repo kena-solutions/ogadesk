@@ -1,5 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { getEntitlements } from '@/lib/billing/entitlements'
+import { platformPostShiba } from '@/lib/channels/email/postshiba'
+import { supabaseAdmin } from '@/lib/flows/admin-client'
+
 import { channelCapabilities, type ChannelId } from '@/lib/channels/registry'
 import { CHAT_MESSAGE_COLUMNS, loadSenderNames, toChatMessageView, type ChatMessageRow } from '@/lib/chat/message-view'
 import { pushToRoom } from '@/lib/chat/room'
@@ -14,7 +18,7 @@ import type { InteractiveMessagePayload } from '@/lib/whatsapp/interactive'
 
 export class ChannelSendError extends Error {
   constructor(
-    readonly code: 'bad_request' | 'channel_not_supported' | 'db_error',
+    readonly code: 'bad_request' | 'channel_not_supported' | 'db_error' | 'limit_reached' | 'send_failed',
     message: string,
     readonly status: number,
   ) {
@@ -119,4 +123,109 @@ async function announceAgentJoined(db: SupabaseClient, accountId: string, conver
   } catch (err) {
     console.error('[web-chat] join event failed:', err instanceof Error ? err.message : err)
   }
+}
+
+/**
+ * Reply to an email thread from the mailbox it came in on: check the plan's caps, send through
+ * PostShiba with the right threading headers, then store it.
+ */
+export async function sendEmailMessage(
+  db: SupabaseClient,
+  accountId: string,
+  conversationId: string,
+  params: ChannelSendParams,
+): Promise<{ messageId: string; externalId: string }> {
+  const text = params.contentText?.trim()
+  if (params.messageType !== 'text' || !text) throw new ChannelSendError('channel_not_supported', 'Email replies are text only for now.', 400)
+
+  const { data: conv } = await db
+    .from('conversations')
+    .select('email_mailbox_id, contact:contacts(email)')
+    .eq('id', conversationId)
+    .eq('account_id', accountId)
+    .maybeSingle()
+  const thread = conv as unknown as { email_mailbox_id: string | null; contact: { email: string | null } | null } | null
+  const to = thread?.contact?.email?.trim()
+  if (!to) throw new ChannelSendError('bad_request', 'This contact has no email address.', 400)
+  if (!thread?.email_mailbox_id) throw new ChannelSendError('bad_request', 'The mailbox for this thread was removed.', 409)
+
+  // The account is established by the lookup above (the caller's own client). The mail tables and the
+  // send counter are service-only.
+  const admin = supabaseAdmin()
+  const { data: box } = await admin
+    .from('email_mailboxes')
+    .select('local_part, host, address, domain:email_sending_domains(domain, sending_allowed)')
+    .eq('id', thread.email_mailbox_id)
+    .eq('account_id', accountId)
+    .maybeSingle()
+  const mailbox = box as unknown as { local_part: string; host: string; address: string; domain: { domain: string; sending_allowed: boolean } | null } | null
+  if (!mailbox?.domain?.sending_allowed) throw new ChannelSendError('bad_request', 'Your email domain is not connected.', 409)
+
+  const [client, { data: tenantRow }, { data: senderRow }, { data: account }, { data: last }] = await Promise.all([
+    platformPostShiba(admin),
+    admin.from('email_tenants').select('postshiba_tenant_id').eq('account_id', accountId).maybeSingle(),
+    admin.from('email_senders').select('name, domain:email_sending_domains!inner(domain)').eq('account_id', accountId).eq('local_part', mailbox.local_part).eq('domain.domain', mailbox.domain.domain).maybeSingle(),
+    db.from('accounts').select('name').eq('id', accountId).maybeSingle(),
+    db.from('messages').select('email_subject, email_message_id').eq('conversation_id', conversationId).eq('sender_type', 'customer').not('email_message_id', 'is', null).order('created_at', { ascending: false }).limit(1),
+  ])
+  const tenant = (tenantRow as { postshiba_tenant_id?: string } | null)?.postshiba_tenant_id
+  if (!client || !tenant) throw new ChannelSendError('bad_request', 'Email is not set up yet.', 503)
+
+  const { limits, planName } = await getEntitlements(admin, accountId)
+  const cap = (k: 'emails_per_day' | 'emails_per_month') => (typeof limits[k] === 'number' ? (limits[k] as number) : null)
+  const { data: claim, error: claimError } = await admin.rpc('claim_email_send', { p_account: accountId, p_daily: cap('emails_per_day'), p_monthly: cap('emails_per_month') })
+  if (claimError) throw new ChannelSendError('db_error', `Could not check the email limit: ${claimError.message}`, 500)
+  if (claim !== 'ok') {
+    throw new ChannelSendError('limit_reached', `You've reached your ${claim === 'day' ? 'daily' : 'monthly'} email limit on the ${planName} plan.`, 402)
+  }
+
+  const previous = (last as { email_subject: string | null; email_message_id: string }[] | null)?.[0]
+  const about = previous?.email_subject ?? ''
+  const subject = !about ? 'Your message' : /^re:/i.test(about) ? about : `Re: ${about}`
+  const name = ((senderRow as { name?: string } | null)?.name ?? (account as { name?: string } | null)?.name ?? '').replace(/[\p{Cc}<>"]/gu, '').trim()
+  // A mailbox on a subdomain cannot send as itself: send from the connected domain and point replies back.
+  const fromAddress = mailbox.host === mailbox.domain.domain ? mailbox.address : `${mailbox.local_part}@${mailbox.domain.domain}`
+  const messageId = `<${crypto.randomUUID()}@${mailbox.domain.domain}>`
+  const headers: Record<string, string> = { 'Message-ID': messageId }
+  if (previous) Object.assign(headers, { 'In-Reply-To': previous.email_message_id, References: previous.email_message_id })
+
+  try {
+    const sent = await client.sendEmail({
+      from: name ? `"${name}" <${fromAddress}>` : fromAddress,
+      to: [to],
+      subject,
+      text,
+      ...(fromAddress === mailbox.address ? {} : { reply_to: mailbox.address }),
+      headers,
+      tenant,
+    })
+    if (sent.queued === false) throw new ChannelSendError('bad_request', 'This address has bounced or complained before, so it was not sent.', 409)
+  } catch (err) {
+    if (err instanceof ChannelSendError) throw err
+    console.error('[email] send failed:', err instanceof Error ? err.message : err)
+    throw new ChannelSendError('send_failed', 'The email could not be sent. Try again.', 502)
+  }
+
+  const { data, error } = await db
+    .from('messages')
+    .insert({
+      conversation_id: conversationId,
+      sender_type: params.bot ? 'bot' : 'agent',
+      sender_id: params.senderId ?? null,
+      content_type: 'text',
+      content_text: text,
+      email_subject: subject,
+      email_message_id: messageId,
+      message_id: `email:out:${crypto.randomUUID()}`,
+      status: 'sent',
+    })
+    .select('id, message_id')
+    .single()
+  if (error || !data) throw new ChannelSendError('db_error', `Sent, but failed to save the message: ${error?.message ?? 'unknown'}`, 500)
+  await db
+    .from('conversations')
+    .update({ last_message_text: text.slice(0, 200), last_message_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .eq('id', conversationId)
+  const row = data as { id: string; message_id: string }
+  return { messageId: row.id, externalId: row.message_id }
 }

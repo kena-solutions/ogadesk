@@ -21,6 +21,7 @@ import {
   Phone,
   Copy,
   type LucideIcon,
+  TriangleAlert,
 } from "lucide-react";
 import { format } from "date-fns";
 import { ReplyQuote } from "./reply-quote";
@@ -413,6 +414,13 @@ export function MessageBubble({
             preview={reply.preview}
             onPrimary={isAgent}
           />
+        )}
+        {message.email_subject && <p className="mb-1 text-xs font-semibold break-words opacity-80">{message.email_subject}</p>}
+        {message.email_unverified && (
+          <p className="mb-1 flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+            <TriangleAlert aria-hidden className="size-3 shrink-0" />
+            {t("emailUnverified")}
+          </p>
         )}
         <MessageContent
           message={message}

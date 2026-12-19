@@ -560,7 +560,8 @@
       "expandVideo": "Ampliar video",
       "imageAlt": "Imagen compartida",
       "aiBadgeTitleAgent": "Enviado por el agente de IA \"{name}\"",
-      "aiBadgeSources": "Fuentes: {sources}"
+      "aiBadgeSources": "Fuentes: {sources}",
+      "emailUnverified": "Remitente sin verificar"
     },
     "mediaViewer": {
       "counter": "{index} de {total}",
@@ -2986,6 +2987,7 @@
         "forms_max": "Formularios y botones de soporte",
         "form_submissions_per_month": "Leads de formularios / mes",
         "workspaces": "Espacios de trabajo propios",
+        "emails_per_day": "Correos / día",
         "emails_per_month": "Correos / mes"
       },
       "features": {
@@ -3554,7 +3556,8 @@
         "provider": "Algo falló con el proveedor de correo. Inténtalo de nuevo.",
         "sender_taken": "Esa dirección ya existe.",
         "not_ready": "Ese dominio aún no está conectado.",
-        "limit": "Has llegado al límite de dominios."
+        "limit": "Has llegado al límite de dominios.",
+        "has_mail": "Este dominio ya recibe correo en otro sitio. Usa un subdominio, como support."
       },
       "openHost": "Abrir {host}",
       "download": "Descargar",
@@ -3567,7 +3570,8 @@
       "proxyOff": "En Cloudflare, desactiva el proxy.",
       "tabs": {
         "senders": "Remitentes",
-        "domains": "Dominios"
+        "domains": "Dominios",
+        "mailboxes": "Buzones"
       },
       "sender": {
         "add": "Añadir remitente",
@@ -3584,6 +3588,22 @@
         "verified": "Verificado",
         "preview": "Vista previa",
         "options": "Opciones"
+      },
+      "mailbox": {
+        "none": "Crea una dirección como issues@ y sus correos llegan a tu bandeja.",
+        "address": "Nombre del buzón",
+        "subdomain": "Subdominio (opcional)",
+        "add": "Añadir buzón",
+        "addRecord": "Añade este registro donde gestionas tu dominio y luego comprueba.",
+        "type": "Tipo",
+        "name": "Nombre",
+        "value": "Valor",
+        "priority": "Prioridad",
+        "check": "Comprobar",
+        "notYet": "Aún no se encuentra. Los cambios de DNS pueden tardar.",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "confirmRemove": "¿Quitar {address}? Dejarán de llegar correos nuevos."
       }
     }
   },

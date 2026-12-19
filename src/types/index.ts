@@ -213,7 +213,7 @@ export interface Conversation {
   user_id: string;
   contact_id: string;
   /** Channel the thread lives on (migration 086). Rows that predate it are 'whatsapp'. */
-  channel?: 'whatsapp' | 'web_chat';
+  channel?: 'whatsapp' | 'web_chat' | 'email';
   /** Which of the workspace's WhatsApp numbers this thread is on (null before multi-number support, or after the number was removed). */
   whatsapp_config_id?: string | null;
   /** The widget (forms row) a website chat came from. */
@@ -348,6 +348,9 @@ export interface Message {
   error_code?: number | null;
   error_title?: string | null;
   error_details?: string | null;
+  /** Email only: the subject line, and whether neither SPF nor DKIM vouched for the sender. */
+  email_subject?: string | null;
+  email_unverified?: boolean | null;
 }
 
 export type ReactionActor = 'customer' | 'agent';

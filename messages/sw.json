@@ -1696,7 +1696,8 @@
       "expandVideo": "Kuza video",
       "imageAlt": "Picha iliyoshirikiwa",
       "aiBadgeTitleAgent": "Imetumwa na wakala wa AI \"{name}\"",
-      "aiBadgeSources": "Vyanzo: {sources}"
+      "aiBadgeSources": "Vyanzo: {sources}",
+      "emailUnverified": "Mtumaji hajathibitishwa"
     },
     "mediaViewer": {
       "counter": "{index} kati ya {total}",
@@ -4712,6 +4713,7 @@
         "forms_max": "Fomu na vitufe vya msaada",
         "form_submissions_per_month": "Wateja watarajiwa wa fomu / mwezi",
         "workspaces": "Maeneo ya kazi unayomiliki",
+        "emails_per_day": "Barua pepe / siku",
         "emails_per_month": "Barua pepe / mwezi"
       },
       "features": {
@@ -5240,7 +5242,8 @@
         "provider": "Hitilafu kwa mtoa huduma wa barua pepe. Jaribu tena.",
         "sender_taken": "Anwani hiyo tayari ipo.",
         "not_ready": "Kikoa hicho bado hakijaunganishwa.",
-        "limit": "Umefikia kikomo cha vikoa."
+        "limit": "Umefikia kikomo cha vikoa.",
+        "has_mail": "Kikoa hiki tayari kinapokea barua pepe kwingine. Tumia kikoa kidogo, kama support."
       },
       "openHost": "Fungua {host}",
       "download": "Pakua",
@@ -5253,7 +5256,8 @@
       "proxyOff": "Kwenye Cloudflare, zima proxy.",
       "tabs": {
         "senders": "Watumaji",
-        "domains": "Vikoa"
+        "domains": "Vikoa",
+        "mailboxes": "Visanduku vya barua"
       },
       "sender": {
         "add": "Ongeza mtumaji",
@@ -5270,6 +5274,22 @@
         "verified": "Imethibitishwa",
         "preview": "Onyesho",
         "options": "Chaguo"
+      },
+      "mailbox": {
+        "none": "Unda anwani kama issues@ na barua zake zitafika kwenye kikasha chako.",
+        "address": "Jina la kisanduku",
+        "subdomain": "Kikoa kidogo (si lazima)",
+        "add": "Ongeza kisanduku",
+        "addRecord": "Ongeza rekodi hii unaposimamia kikoa chako, kisha kagua.",
+        "type": "Aina",
+        "name": "Jina",
+        "value": "Thamani",
+        "priority": "Kipaumbele",
+        "check": "Kagua",
+        "notYet": "Bado haijapatikana. Mabadiliko ya DNS huchukua muda.",
+        "copy": "Nakili",
+        "copied": "Imenakiliwa",
+        "confirmRemove": "Ondoa {address}? Barua mpya hazitafika tena."
       }
     }
   },

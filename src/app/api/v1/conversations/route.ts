@@ -2,7 +2,7 @@
 // GET /api/v1/conversations - list conversations (scope: conversations:read)
 //
 // Keyset-paginated (newest first). Filters: `?status=` (open/pending/
-// closed), `?contact_id=` and `?channel=` (whatsapp/web_chat). Each conversation embeds its contact +
+// closed), `?contact_id=` and `?channel=` (whatsapp/web_chat/email). Each conversation embeds its contact +
 // tags via the shared CONVERSATION_SELECT.
 // ============================================================
 
@@ -34,7 +34,7 @@ export async function GET(request: Request) {
     }
     const channel = url.searchParams.get('channel');
     if (channel && !isChannelId(channel)) {
-      return fail('bad_request', "'channel' must be 'whatsapp' or 'web_chat'", 400);
+      return fail('bad_request', "'channel' must be 'whatsapp', 'web_chat' or 'email'", 400);
     }
 
     let query = ctx.supabase

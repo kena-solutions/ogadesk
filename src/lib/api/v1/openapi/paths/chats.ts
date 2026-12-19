@@ -6,13 +6,13 @@ const conversation = ref('Conversation')
 const id = idParam('id', 'Conversation id.')
 const status = { type: 'string', enum: ['open', 'pending', 'closed'] }
 const assignee = { type: ['string', 'null'], format: 'uuid', description: 'A team member’s user id (see `GET /team`), or `null` to unassign.' }
-const channel = { type: 'string', enum: ['whatsapp', 'web_chat'] }
+const channel = { type: 'string', enum: ['whatsapp', 'web_chat', 'email'] }
 
 export const chatPaths: PathItems = {
   '/conversations': {
     get: op({
       tag, id: 'listConversations', scope: 'conversations:read', summary: 'List conversations', page: true, data: conversation,
-      description: 'WhatsApp chats and website live chats (`channel: web_chat`), newest first.',
+      description: 'WhatsApp chats, website live chats (`channel: web_chat`) and email threads (`channel: email`), newest first.',
       params: [query('status', 'Filter by status.', status), query('contact_id', 'Only this contact’s conversations.', uuid), query('channel', '`web_chat` for live chats.', channel)],
     }),
   },

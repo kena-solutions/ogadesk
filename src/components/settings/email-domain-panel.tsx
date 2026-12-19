@@ -10,19 +10,22 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useEmailApi } from '@/components/settings/email-api';
 import { EmailDomainRecords } from '@/components/settings/email-domain-records';
+import { EmailMailboxes } from '@/components/settings/email-mailboxes';
 import { EmailSenders } from '@/components/settings/email-senders';
 import type { EmailDomain } from '@/lib/channels/email/domains';
+import type { EmailMailbox } from '@/lib/channels/email/mailboxes';
 import type { EmailSender } from '@/lib/channels/email/senders';
 import { cn } from '@/lib/utils';
 
-type Tab = 'senders' | 'domains';
+type Tab = 'senders' | 'mailboxes' | 'domains';
+type Data = { domains: EmailDomain[]; senders: EmailSender[]; mailboxes: EmailMailbox[] };
 
-/** Settings > Email (and the popup in Integrations): the addresses you send from, and your domains. */
+/** Settings > Email (and the popup in Integrations): the addresses you send from and receive at, and your domains. */
 export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
   const t = useTranslations('Settings.emailDomain');
   const { canEditSettings } = useAuth();
   const api = useEmailApi();
-  const [data, setData] = useState<{ domains: EmailDomain[]; senders: EmailSender[] } | null>(null);
+  const [data, setData] = useState<Data | null>(null);
   const [picked, setPicked] = useState<Tab | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,10 +36,10 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
     void fetch('/api/account/email-domain', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .catch(() => null)
-      .then((d: { domains?: EmailDomain[]; senders?: EmailSender[] } | null) => {
+      .then((d: Partial<Data> | null) => {
         if (cancelled) return;
         const domains = d?.domains ?? [];
-        setData({ domains, senders: d?.senders ?? [] });
+        setData({ domains, senders: d?.senders ?? [], mailboxes: d?.mailboxes ?? [] });
         setOpen(domains.find((x) => !x.sending_allowed)?.id ?? null);
       });
     return () => {
@@ -66,7 +69,11 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
   async function removeDomain(d: EmailDomain) {
     if (!window.confirm(t('confirmRemove', { domain: d.domain }))) return;
     if (!(await api(`/api/account/email-domain?id=${d.id}`, 'DELETE'))) return;
-    setData((cur) => (cur ? { domains: cur.domains.filter((x) => x.id !== d.id), senders: cur.senders.filter((s) => s.domain_id !== d.id) } : cur));
+    setData((cur) =>
+      cur
+        ? { domains: cur.domains.filter((x) => x.id !== d.id), senders: cur.senders.filter((s) => s.domain_id !== d.id), mailboxes: cur.mailboxes.filter((m) => m.domain_id !== d.id) }
+        : cur,
+    );
   }
 
   const remove = (label: string, onClick: () => void) =>
@@ -79,18 +86,20 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
   const body = (
     <div className="space-y-3">
       <div role="tablist" className="bg-muted/60 flex w-fit gap-1 rounded-lg p-1">
-        {(['senders', 'domains'] as const).map((id) => (
+        {(['senders', 'mailboxes', 'domains'] as const).map((id) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setPicked(id)} className={cn('rounded-md px-3 py-1 text-sm font-medium', tab === id ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground')}>
             {t(`tabs.${id}`)}
           </button>
         ))}
       </div>
 
-      {tab === 'senders' ? (
+      {tab !== 'domains' ? (
         ready.length === 0 ? (
           <button type="button" className="text-primary text-sm hover:underline" onClick={() => setPicked('domains')}>
             {t('sender.needDomain')}
           </button>
+        ) : tab === 'mailboxes' ? (
+          <EmailMailboxes domains={data.domains} mailboxes={data.mailboxes} canEdit={canEditSettings} onChange={(mailboxes) => setData((d) => (d ? { ...d, mailboxes } : d))} />
         ) : (
           <EmailSenders domains={data.domains} senders={data.senders} canEdit={canEditSettings} onChange={(senders) => setData((d) => (d ? { ...d, senders } : d))} />
         )

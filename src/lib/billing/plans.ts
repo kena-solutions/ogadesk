@@ -8,6 +8,7 @@
  */
 export const LIMIT_DEFS = {
   whatsapp_connections: 'WhatsApp numbers',
+  emails_per_day: 'Emails / day',
   emails_per_month: 'Emails / month',
   seats: 'Team members',
   workspaces: 'Workspaces you own',
@@ -61,14 +62,14 @@ export const FEATURE_DEFS = {
  * "locked" - for these it means "included" so existing accounts keep
  * working until the plan is explicitly set to false.
  */
-export const DEFAULT_ON_FEATURES: readonly FeatureKey[] = ['custom_fields', 'forms', 'channel_whatsapp', 'channel_web_chat']
+export const DEFAULT_ON_FEATURES: readonly FeatureKey[] = ['custom_fields', 'forms', 'channel_whatsapp', 'channel_web_chat', 'channel_email']
 
 /** Workspaces can set up a sending domain, but nothing is sent yet. Flip when email sending ships. */
 const EMAIL_SENDING_LIVE: boolean = false
 /** Listed in the catalogue but not sold yet: left off plan feature lists until it works. */
 export const UNRELEASED_FEATURES: readonly string[] = EMAIL_SENDING_LIVE ? [] : ['channel_email']
 /** Limits whose feature has not shipped: shown marked "coming soon". */
-export const UPCOMING_LIMITS: readonly string[] = EMAIL_SENDING_LIVE ? [] : ['emails_per_month']
+export const UPCOMING_LIMITS: readonly string[] = EMAIL_SENDING_LIVE ? [] : ['emails_per_day', 'emails_per_month']
 
 export type LimitKey = keyof typeof LIMIT_DEFS
 export type FeatureKey = keyof typeof FEATURE_DEFS

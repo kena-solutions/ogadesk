@@ -27,7 +27,7 @@ const COLUMNS = 'id, domain, dkim_status, return_path_status, dmarc_status, send
 
 export class EmailDomainError extends Error {
   constructor(
-    readonly code: 'invalid' | 'reserved' | 'taken' | 'limit' | 'not_ready' | 'sender_taken' | 'not_found' | 'provider',
+    readonly code: 'invalid' | 'reserved' | 'taken' | 'limit' | 'not_ready' | 'sender_taken' | 'has_mail' | 'not_found' | 'provider',
     readonly status: number,
   ) {
     super(code)
@@ -98,9 +98,10 @@ async function ensureTenant(db: SupabaseClient, client: PostShibaClient, account
     id = await client.createTenant(slug, slug)
   } catch (err) {
     // A slug already in use means an earlier try made it but we never saved it.
-    const found = err instanceof PostShibaError && err.status === 422 ? await client.findTenant(slug) : null
-    if (!found) throw err
-    id = found
+    if (!(err instanceof PostShibaError && err.status === 422)) throw err
+    const found = await client.findTenant(slug)
+    // Still refused and not in the list: the slug of a removed tenant may stay reserved, so take a new one.
+    id = found ?? (await client.createTenant(`${slug}-${Date.now().toString(36)}`, `${slug}-${Date.now().toString(36)}`))
   }
   const { error } = await db.from('email_tenants').upsert({ account_id: accountId, postshiba_tenant_id: id })
   if (error) throw new Error(`Could not save the email tenant: ${error.message}`)
@@ -201,9 +202,41 @@ export async function checkPendingDomains(db: SupabaseClient, client: PostShibaC
   return checked
 }
 
+/** Drop the workspace's PostShiba tenant once it has no domains. A failure only leaves an empty tenant, which the next domain reuses. */
+async function removeEmptyTenant(db: SupabaseClient, client: PostShibaClient, accountId: string): Promise<void> {
+  const { count, error } = await db.from('email_sending_domains').select('id', { count: 'exact', head: true }).eq('account_id', accountId)
+  if (error || (count ?? 0) > 0) return
+  const { data } = await db.from('email_tenants').select('postshiba_tenant_id').eq('account_id', accountId).maybeSingle()
+  const tenant = (data as { postshiba_tenant_id?: string } | null)?.postshiba_tenant_id
+  if (!tenant) return
+  try {
+    await client.deleteTenant(tenant)
+  } catch (err) {
+    if (!(err instanceof PostShibaError && err.status === 404)) {
+      console.error('[email-domain] tenant delete failed:', err instanceof Error ? err.message : err)
+      return
+    }
+  }
+  await db.from('email_tenants').delete().eq('account_id', accountId)
+}
+
 /** Also removes the domain's senders (database cascade). */
 export async function removeEmailDomain(db: SupabaseClient, client: PostShibaClient, accountId: string, id: string): Promise<void> {
   const row = await providerId(db, accountId, id)
+  // Its mailboxes first: the database cascade would forget them while PostShiba kept receiving.
+  const { data: mailboxes } = await db.from('email_mailboxes').select('postshiba_inbox_id').eq('account_id', accountId).eq('domain_id', id)
+  for (const m of (mailboxes ?? []) as { postshiba_inbox_id: string | null }[]) {
+    if (!m.postshiba_inbox_id) continue
+    try {
+      await client.deleteInbox(m.postshiba_inbox_id)
+    } catch (err) {
+      if (!(err instanceof PostShibaError)) throw err
+      if (err.status !== 404) {
+        console.error('[email-domain] mailbox delete failed:', err.status, err.message)
+        throw new EmailDomainError('provider', 502)
+      }
+    }
+  }
   try {
     await client.deleteDomain(row.providerId)
   } catch (err) {
@@ -216,4 +249,5 @@ export async function removeEmailDomain(db: SupabaseClient, client: PostShibaCli
   }
   const { error } = await db.from('email_sending_domains').delete().eq('id', id).eq('account_id', accountId)
   if (error) throw new Error(`Could not remove the email domain: ${error.message}`)
+  await removeEmptyTenant(db, client, accountId)
 }

@@ -22,7 +22,7 @@
 import { isBlocked } from '@/lib/contacts/block-guard';
 import { AccountSuspendedError, assertAccountNotSuspended } from '@/lib/auth/suspension';
 import { channelOf } from '@/lib/channels/registry';
-import { ChannelSendError, sendWebChatMessage } from '@/lib/channels/dispatch';
+import { ChannelSendError, sendEmailMessage, sendWebChatMessage } from '@/lib/channels/dispatch';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import {
@@ -292,6 +292,17 @@ export async function sendMessageToConversation(
   // This path talks to Meta. Other channels have their own sender
   // (src/lib/channels/dispatch.ts); never fall through to the contact's phone.
   const channel = channelOf(conversation);
+  if (channel === 'email') {
+    try {
+      const sent = await sendEmailMessage(db, accountId, conversationId, { messageType, contentText, senderId });
+      return { messageId: sent.messageId, whatsappMessageId: '' };
+    } catch (err) {
+      if (err instanceof ChannelSendError) {
+        throw new SendMessageError(err.code, err.message, err.status);
+      }
+      throw err;
+    }
+  }
   if (channel === 'web_chat') {
     try {
       const sent = await sendWebChatMessage(db, accountId, conversationId, {

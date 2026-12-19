@@ -45,9 +45,10 @@ describe('saveChannels', () => {
     expect(update).not.toHaveBeenCalled()
   })
 
-  it('offers email only to a plan that includes it', async () => {
+  it('offers email to every plan unless it is turned off', async () => {
+    h.features = { channel_email: false }
     expect(await saveChannels(db, 'a1', ['email'])).toEqual({ ok: false, reason: 'unavailable', channel: 'email' })
-    h.features = { channel_email: true }
+    h.features = {}
     expect((await saveChannels(db, 'a1', ['email'])).ok).toBe(true)
   })
 

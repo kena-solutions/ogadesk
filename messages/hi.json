@@ -1696,7 +1696,8 @@
       "expandVideo": "वीडियो बड़ा करें",
       "imageAlt": "साझा की गई इमेज",
       "aiBadgeTitleAgent": "AI एजेंट \"{name}\" द्वारा भेजा गया",
-      "aiBadgeSources": "स्रोत: {sources}"
+      "aiBadgeSources": "स्रोत: {sources}",
+      "emailUnverified": "प्रेषक सत्यापित नहीं"
     },
     "mediaViewer": {
       "counter": "{total} में से {index}",
@@ -4712,6 +4713,7 @@
         "forms_max": "फ़ॉर्म और सहायता बटन",
         "form_submissions_per_month": "फ़ॉर्म लीड / माह",
         "workspaces": "आपके अपने वर्कस्पेस",
+        "emails_per_day": "ईमेल / दिन",
         "emails_per_month": "ईमेल / माह"
       },
       "features": {
@@ -5240,7 +5242,8 @@
         "provider": "ईमेल प्रदाता के साथ कुछ गड़बड़ हुई। फिर कोशिश करें।",
         "sender_taken": "यह पता पहले से है।",
         "not_ready": "यह डोमेन अभी जुड़ा नहीं है।",
-        "limit": "डोमेन सीमा पूरी हो गई है।"
+        "limit": "डोमेन सीमा पूरी हो गई है।",
+        "has_mail": "इस डोमेन की मेल पहले से कहीं और जाती है। support जैसा सबडोमेन इस्तेमाल करें।"
       },
       "openHost": "{host} खोलें",
       "download": "डाउनलोड",
@@ -5253,7 +5256,8 @@
       "proxyOff": "Cloudflare में प्रॉक्सी बंद करें।",
       "tabs": {
         "senders": "प्रेषक",
-        "domains": "डोमेन"
+        "domains": "डोमेन",
+        "mailboxes": "मेलबॉक्स"
       },
       "sender": {
         "add": "प्रेषक जोड़ें",
@@ -5270,6 +5274,22 @@
         "verified": "सत्यापित",
         "preview": "पूर्वावलोकन",
         "options": "विकल्प"
+      },
+      "mailbox": {
+        "none": "issues@ जैसा पता बनाएँ, उसकी मेल आपके इनबॉक्स में आएगी।",
+        "address": "मेलबॉक्स नाम",
+        "subdomain": "सबडोमेन (वैकल्पिक)",
+        "add": "मेलबॉक्स जोड़ें",
+        "addRecord": "जहाँ आप डोमेन संभालते हैं वहाँ यह रिकॉर्ड जोड़ें, फिर जाँचें।",
+        "type": "प्रकार",
+        "name": "नाम",
+        "value": "मान",
+        "priority": "प्राथमिकता",
+        "check": "जाँचें",
+        "notYet": "अभी नहीं मिला। DNS बदलाव में समय लग सकता है।",
+        "copy": "कॉपी",
+        "copied": "कॉपी हो गया",
+        "confirmRemove": "{address} हटाएँ? नई मेल आना बंद हो जाएगी।"
       }
     }
   },

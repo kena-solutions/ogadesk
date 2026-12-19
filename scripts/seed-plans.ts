@@ -21,7 +21,8 @@ const PLANS = [
     sort_order: 0,
     is_featured: false,
     limits: {
-      emails_per_month: 0,
+      emails_per_day: 50,
+      emails_per_month: 500,
       whatsapp_connections: 1,
       seats: 2,
       workspaces: 1,
@@ -47,7 +48,7 @@ const PLANS = [
       form_submissions_per_month: 100,
     },
     features: {
-      channel_whatsapp: true, channel_web_chat: true, channel_email: false,
+      channel_whatsapp: true, channel_web_chat: true, channel_email: true,
       broadcasts: false, automations: true, flows: true, ai_assistant: false,
       public_api: true, mcp: false, outbound_webhooks: true, csv_import: true,
       coexistence: false, custom_connection: false, priority_support: false,
@@ -64,7 +65,8 @@ const PLANS = [
     sort_order: 1,
     is_featured: false,
     limits: {
-      emails_per_month: 100,
+      emails_per_day: 500,
+      emails_per_month: 5000,
       whatsapp_connections: 2,
       seats: 5,
       workspaces: 3,
@@ -107,7 +109,8 @@ const PLANS = [
     sort_order: 2,
     is_featured: true,
     limits: {
-      emails_per_month: 1000,
+      emails_per_day: 2000,
+      emails_per_month: 20000,
       whatsapp_connections: 10,
       seats: 25,
       workspaces: 10,

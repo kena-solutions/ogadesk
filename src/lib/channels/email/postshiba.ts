@@ -61,13 +61,36 @@ export function dnsRecords(d: PostShibaDomain): DnsRecord[] {
   return rows
 }
 
+export interface PostShibaInbox {
+  id: string
+  address?: string
+  webhook_secret?: string
+  mx_status?: string
+  mx_target?: string
+}
+
+export interface OutboundEmail {
+  from: string
+  to: string[]
+  subject: string
+  text: string
+  reply_to?: string
+  headers?: Record<string, string>
+  tenant: string
+}
+
 export interface PostShibaClient {
+  createInbox(input: { local_part: string; host: string; webhook_url: string }): Promise<PostShibaInbox>
+  verifyInbox(id: string): Promise<PostShibaInbox>
+  deleteInbox(id: string): Promise<void>
+  sendEmail(email: OutboundEmail): Promise<{ queued?: boolean; suppressed?: string[] }>
   createTenant(name: string, slug: string): Promise<string>
   findTenant(slug: string): Promise<string | null>
   createDomain(name: string, tenantId: string): Promise<PostShibaDomain>
   verifyDomain(id: string): Promise<PostShibaDomain>
   getDomain(id: string): Promise<PostShibaDomain>
   deleteDomain(id: string): Promise<void>
+  deleteTenant(id: string): Promise<void>
 }
 
 export function postshibaClient(apiKey: string, teamId: string, fetchImpl: typeof fetch = fetch): PostShibaClient {
@@ -90,7 +113,18 @@ export function postshibaClient(apiKey: string, teamId: string, fetchImpl: typeo
   const team = `/api/v1/teams/${encodeURIComponent(teamId)}`
   const domain = (id: string) => `/api/v1/sending_domains/${encodeURIComponent(id)}`
 
+  const inbox = (id: string) => `/api/v1/inboxes/${encodeURIComponent(id)}`
+
   return {
+    createInbox: (input) => call('POST', `${team}/inboxes`, { inbox: { ...input, name: input.local_part, webhook_format: 'json' } }),
+    verifyInbox: async (id) => {
+      await call('POST', `${inbox(id)}/verify`)
+      return call('GET', inbox(id))
+    },
+    deleteInbox: async (id) => {
+      await call('DELETE', inbox(id))
+    },
+    sendEmail: (email) => call('POST', '/api/v1/emails', email),
     createTenant: async (name, slug) => (await call<{ id: string }>('POST', `${team}/tenants`, { tenant: { name, slug } })).id,
     findTenant: async (slug) => (await call<{ id: string; slug: string }[]>('GET', `${team}/tenants`)).find((t) => t.slug === slug)?.id ?? null,
     createDomain: (name, tenantId) => call('POST', `${team}/sending_domains`, { sending_domain: { name, tenant_id: tenantId } }),
@@ -98,6 +132,9 @@ export function postshibaClient(apiKey: string, teamId: string, fetchImpl: typeo
     getDomain: (id) => call('GET', domain(id)),
     deleteDomain: async (id) => {
       await call('DELETE', domain(id))
+    },
+    deleteTenant: async (id) => {
+      await call('DELETE', `/api/v1/tenants/${encodeURIComponent(id)}`)
     },
   }
 }

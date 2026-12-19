@@ -4,7 +4,7 @@ import { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
-const ERRORS = ['invalid', 'reserved', 'taken', 'limit', 'not_ready', 'sender_taken', 'not_configured', 'unavailable', 'provider'] as const;
+const ERRORS = ['invalid', 'reserved', 'taken', 'limit', 'not_ready', 'sender_taken', 'has_mail', 'not_configured', 'unavailable', 'provider'] as const;
 
 /** Calls the email endpoints; shows the error and returns null when one fails. */
 export function useEmailApi() {

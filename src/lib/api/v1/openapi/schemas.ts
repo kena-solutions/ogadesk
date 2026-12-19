@@ -537,7 +537,7 @@ export const schemas: Record<string, OpenApiObject> = {
     properties: {
       id: uuid,
       contact_id: uuid,
-      channel: { type: 'string', enum: ['whatsapp', 'web_chat'] },
+      channel: { type: 'string', enum: ['whatsapp', 'web_chat', 'email'] },
       status: { type: 'string', enum: ['open', 'pending', 'closed'] },
       assigned_agent_id: { type: ['string', 'null'] },
       last_message_text: { type: ['string', 'null'] },

@@ -1696,7 +1696,8 @@
       "expandVideo": "تكبير الفيديو",
       "imageAlt": "صورة مشتركة",
       "aiBadgeTitleAgent": "أُرسلت بواسطة وكيل الذكاء الاصطناعي \"{name}\"",
-      "aiBadgeSources": "المصادر: {sources}"
+      "aiBadgeSources": "المصادر: {sources}",
+      "emailUnverified": "مرسل غير موثّق"
     },
     "mediaViewer": {
       "counter": "{index} من {total}",
@@ -4712,6 +4713,7 @@
         "forms_max": "النماذج وأزرار الدعم",
         "form_submissions_per_month": "عملاء النماذج / شهريًا",
         "workspaces": "مساحات العمل التي تملكها",
+        "emails_per_day": "رسائل البريد / يوم",
         "emails_per_month": "رسائل البريد / شهر"
       },
       "features": {
@@ -5240,7 +5242,8 @@
         "provider": "حدث خطأ لدى مزود البريد. حاول مرة أخرى.",
         "sender_taken": "هذا العنوان موجود بالفعل.",
         "not_ready": "هذا النطاق غير متصل بعد.",
-        "limit": "وصلت إلى حد النطاقات."
+        "limit": "وصلت إلى حد النطاقات.",
+        "has_mail": "هذا النطاق يستقبل البريد في مكان آخر. استخدم نطاقًا فرعيًا مثل support."
       },
       "openHost": "فتح {host}",
       "download": "تنزيل",
@@ -5253,7 +5256,8 @@
       "proxyOff": "في Cloudflare أوقف الوكيل.",
       "tabs": {
         "senders": "المرسلون",
-        "domains": "النطاقات"
+        "domains": "النطاقات",
+        "mailboxes": "صناديق البريد"
       },
       "sender": {
         "add": "إضافة مرسل",
@@ -5270,6 +5274,22 @@
         "verified": "موثّق",
         "preview": "معاينة",
         "options": "خيارات"
+      },
+      "mailbox": {
+        "none": "أنشئ عنوانًا مثل issues@ لتصل رسائله إلى صندوق الوارد.",
+        "address": "اسم الصندوق",
+        "subdomain": "نطاق فرعي (اختياري)",
+        "add": "إضافة صندوق",
+        "addRecord": "أضف هذا السجل حيث تدير نطاقك ثم تحقق.",
+        "type": "النوع",
+        "name": "الاسم",
+        "value": "القيمة",
+        "priority": "الأولوية",
+        "check": "تحقق",
+        "notYet": "لم يُعثر عليه بعد. قد تستغرق تغييرات DNS بعض الوقت.",
+        "copy": "نسخ",
+        "copied": "تم النسخ",
+        "confirmRemove": "إزالة {address}؟ لن تصل رسائل جديدة إليه."
       }
     }
   },

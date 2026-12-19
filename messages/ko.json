@@ -560,7 +560,8 @@
       "expandVideo": "동영상 확대",
       "imageAlt": "공유된 이미지",
       "aiBadgeTitleAgent": "AI 에이전트 \"{name}\"이(가) 보냄",
-      "aiBadgeSources": "출처: {sources}"
+      "aiBadgeSources": "출처: {sources}",
+      "emailUnverified": "확인되지 않은 발신자"
     },
     "mediaViewer": {
       "counter": "{total}개 중 {index}번째",
@@ -2986,6 +2987,7 @@
         "forms_max": "양식 및 지원 버튼",
         "form_submissions_per_month": "양식 리드 / 월",
         "workspaces": "소유한 워크스페이스",
+        "emails_per_day": "일일 이메일",
         "emails_per_month": "월간 이메일"
       },
       "features": {
@@ -3554,7 +3556,8 @@
         "provider": "이메일 제공업체에 문제가 발생했습니다. 다시 시도하세요.",
         "sender_taken": "이미 있는 주소입니다.",
         "not_ready": "아직 연결되지 않은 도메인입니다.",
-        "limit": "도메인 한도에 도달했습니다."
+        "limit": "도메인 한도에 도달했습니다.",
+        "has_mail": "이 도메인은 이미 다른 곳에서 메일을 받습니다. support 같은 하위 도메인을 사용하세요."
       },
       "openHost": "{host} 열기",
       "download": "다운로드",
@@ -3567,7 +3570,8 @@
       "proxyOff": "Cloudflare에서는 프록시를 끄세요.",
       "tabs": {
         "senders": "발신자",
-        "domains": "도메인"
+        "domains": "도메인",
+        "mailboxes": "메일함"
       },
       "sender": {
         "add": "발신자 추가",
@@ -3584,6 +3588,22 @@
         "verified": "인증됨",
         "preview": "미리보기",
         "options": "옵션"
+      },
+      "mailbox": {
+        "none": "issues@ 같은 주소를 만들면 메일이 받은편지함에 도착합니다.",
+        "address": "메일함 이름",
+        "subdomain": "하위 도메인 (선택)",
+        "add": "메일함 추가",
+        "addRecord": "도메인을 관리하는 곳에 이 레코드를 추가한 뒤 확인하세요.",
+        "type": "유형",
+        "name": "이름",
+        "value": "값",
+        "priority": "우선순위",
+        "check": "확인",
+        "notYet": "아직 찾을 수 없습니다. DNS 변경은 시간이 걸릴 수 있습니다.",
+        "copy": "복사",
+        "copied": "복사됨",
+        "confirmRemove": "{address}을(를) 삭제할까요? 새 메일이 더 이상 도착하지 않습니다."
       }
     }
   },

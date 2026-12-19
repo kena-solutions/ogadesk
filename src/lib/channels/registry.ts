@@ -58,7 +58,7 @@ export const CHANNELS: Record<ChannelId, ChannelDef> = {
       mediaKinds: ['image'],
     },
   },
-  // Listed so workspaces can opt in; sending arrives with the email releases.
+  // Mail to a workspace's mailbox lands here; teammates reply in text.
   email: {
     id: 'email',
     labelKey: 'email',
@@ -68,7 +68,8 @@ export const CHANNELS: Record<ChannelId, ChannelDef> = {
       voiceNotes: false,
       reactions: false,
       replyWindowHours: null,
-      mediaKinds: ['image', 'document'],
+      // Replies are text only for now; attachments are received.
+      mediaKinds: [],
     },
   },
 }

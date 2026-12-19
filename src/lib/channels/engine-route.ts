@@ -11,10 +11,16 @@ import type { InteractiveMessagePayload } from '@/lib/whatsapp/interactive'
 // so, hands the message to the web-chat dispatcher instead.
 // ============================================================
 
-/** True when the conversation is a website live chat (scoped to the account). */
+/**
+ * True when the conversation is a website live chat (scoped to the account).
+ * Throws for an email thread: the engines do not send on email yet, and falling through would
+ * WhatsApp the contact from their email thread.
+ */
 export async function isWebChatConversation(db: SupabaseClient, accountId: string, conversationId: string): Promise<boolean> {
   const { data } = await db.from('conversations').select('channel').eq('id', conversationId).eq('account_id', accountId).maybeSingle()
-  return (data as { channel?: string | null } | null)?.channel === 'web_chat'
+  const channel = (data as { channel?: string | null } | null)?.channel
+  if (channel === 'email') throw new Error('Automated replies are not available on email conversations yet.')
+  return channel === 'web_chat'
 }
 
 export type EngineWebChatMessage =

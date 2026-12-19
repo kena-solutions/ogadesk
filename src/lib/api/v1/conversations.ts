@@ -13,7 +13,7 @@ import type { Conversation, Message } from '@/types';
 export interface ApiConversation {
   id: string;
   contact_id: string;
-  /** Where the conversation happens: 'whatsapp' or 'web_chat' (website live chat). */
+  /** Where the conversation happens: 'whatsapp', 'web_chat' (website live chat) or 'email'. */
   channel: string;
   status: string;
   assigned_agent_id: string | null;

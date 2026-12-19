@@ -560,7 +560,8 @@
       "expandVideo": "Expand video",
       "imageAlt": "Shared image",
       "aiBadgeTitleAgent": "Sent by the AI agent \"{name}\"",
-      "aiBadgeSources": "Sources: {sources}"
+      "aiBadgeSources": "Sources: {sources}",
+      "emailUnverified": "Sender not verified"
     },
     "mediaViewer": {
       "counter": "{index} of {total}",
@@ -2986,6 +2987,7 @@
         "forms_max": "Forms and support buttons",
         "form_submissions_per_month": "Form leads / month",
         "workspaces": "Workspaces you own",
+        "emails_per_day": "Emails / day",
         "emails_per_month": "Emails / month"
       },
       "features": {
@@ -3554,7 +3556,8 @@
         "provider": "Something went wrong with the email provider. Try again.",
         "sender_taken": "That address already exists.",
         "not_ready": "That domain isn't connected yet.",
-        "limit": "You've reached the domain limit."
+        "limit": "You've reached the domain limit.",
+        "has_mail": "This domain already receives email elsewhere. Use a subdomain, such as support."
       },
       "openHost": "Open {host}",
       "download": "Download",
@@ -3567,7 +3570,8 @@
       "proxyOff": "In Cloudflare, turn proxy off.",
       "tabs": {
         "senders": "Senders",
-        "domains": "Domains"
+        "domains": "Domains",
+        "mailboxes": "Mailboxes"
       },
       "sender": {
         "add": "Add sender",
@@ -3584,6 +3588,22 @@
         "verified": "Verified",
         "preview": "Preview",
         "options": "Options"
+      },
+      "mailbox": {
+        "none": "Create an address such as issues@ and its mail lands in your Inbox.",
+        "address": "Mailbox name",
+        "subdomain": "Subdomain (optional)",
+        "add": "Add mailbox",
+        "addRecord": "Add this record where you manage your domain, then check.",
+        "type": "Type",
+        "name": "Name",
+        "value": "Value",
+        "priority": "Priority",
+        "check": "Check",
+        "notYet": "Not found yet. DNS changes can take a while.",
+        "copy": "Copy",
+        "copied": "Copied",
+        "confirmRemove": "Remove {address}? New mail to it will stop arriving."
       }
     }
   },
