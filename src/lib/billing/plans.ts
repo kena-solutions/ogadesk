@@ -1,4 +1,3 @@
-import { catalogItem } from '../integrations/catalog'
 
 /**
  * Catalogue of limit / feature keys (labels for the landing page and
@@ -64,10 +63,12 @@ export const FEATURE_DEFS = {
  */
 export const DEFAULT_ON_FEATURES: readonly FeatureKey[] = ['custom_fields', 'forms', 'channel_whatsapp', 'channel_web_chat']
 
-/** Listed in the catalogue but not sold yet: left off plan feature lists until the channel ships. */
-export const UNRELEASED_FEATURES: readonly string[] = catalogItem('email')?.status === 'available' ? [] : ['channel_email']
+/** Workspaces can set up a sending domain, but nothing is sent yet. Flip when email sending ships. */
+const EMAIL_SENDING_LIVE: boolean = false
+/** Listed in the catalogue but not sold yet: left off plan feature lists until it works. */
+export const UNRELEASED_FEATURES: readonly string[] = EMAIL_SENDING_LIVE ? [] : ['channel_email']
 /** Limits whose feature has not shipped: shown marked "coming soon". */
-export const UPCOMING_LIMITS: readonly string[] = catalogItem('email')?.status === 'available' ? [] : ['emails_per_month']
+export const UPCOMING_LIMITS: readonly string[] = EMAIL_SENDING_LIVE ? [] : ['emails_per_month']
 
 export type LimitKey = keyof typeof LIMIT_DEFS
 export type FeatureKey = keyof typeof FEATURE_DEFS

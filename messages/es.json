@@ -3528,7 +3528,7 @@
     },
     "emailDomain": {
       "title": "Tu dominio de envío",
-      "hint": "Envía correos desde tu propio dominio. Te damos los registros DNS; añádelos donde gestionas el dominio.",
+      "hint": "Envía correos desde tu propio dominio. Te damos los registros DNS; añádelos donde gestionas el dominio. El envío y la recepción de correos llegan después.",
       "domain": "Dominio",
       "add": "Añadir dominio",
       "adminOnly": "Solo un administrador puede añadir un dominio.",

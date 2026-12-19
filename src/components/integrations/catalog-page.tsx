@@ -11,6 +11,7 @@ import { Loader2, MoreVertical, PlusCircle, Settings2, Trash2 } from 'lucide-rea
 
 import { Button } from '@/components/ui/button'
 import { ConnectWhatsAppDialog } from '@/components/settings/whatsapp-embedded-signup'
+import { EmailDomainPanel } from '@/components/settings/email-domain-panel'
 import { DisconnectWhatsAppDialog, type DisconnectTarget } from '@/components/settings/disconnect-whatsapp-dialog'
 import { invalidateWhatsAppConnections } from '@/hooks/use-whatsapp-connections'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -37,6 +38,7 @@ export interface Summary {
   webhooks: number
   calendar?: boolean
   payments?: boolean
+  emailDomain?: { domain: string; ready: boolean } | null
 }
 export const EMPTY_SUMMARY: Summary = { liveChats: [], apiKeys: 0, webhooks: 0 }
 
@@ -47,6 +49,7 @@ export function itemState(item: CatalogItem, integrations: Integration[], whatsa
   if (item.status === 'coming_soon') return 'coming_soon'
   if (item.id === 'whatsapp') return whatsapp.length > 0 ? 'connected' : 'not_connected'
   if (item.id === 'web_chat') return summary.liveChats.some((c) => c.status === 'active' && c.mode === 'live_chat') ? 'connected' : 'not_connected'
+  if (item.id === 'email') return summary.emailDomain ? 'connected' : 'not_connected'
   if (item.id === 'webhooks') return summary.webhooks > 0 ? 'connected' : 'not_connected'
   if (item.id === 'api_keys') return summary.apiKeys > 0 ? 'connected' : 'not_connected'
   if (!item.kind) return 'none'
@@ -204,7 +207,9 @@ export function CatalogPage() {
   const [loading, setLoading] = useState(() => !lastData)
   const [picker, setPicker] = useState(false)
   const [connectWhatsApp, setConnectWhatsApp] = useState(false)
+  const [connectEmail, setConnectEmail] = useState(false)
   const { canEditSettings } = useAuth()
+  const te = useTranslations('Settings.emailDomain')
   const [removingNumber, setRemovingNumber] = useState<DisconnectTarget | null>(null)
   const [deletingChat, setDeletingChat] = useState<{ id: string; name: string } | null>(null)
   const [deleteBusy, setDeleteBusy] = useState(false)
@@ -289,6 +294,7 @@ export function CatalogPage() {
   const items = tab === 'all' ? visible : visible.filter((i) => i.category === tab)
   const whatsappItem = catalogItem('whatsapp')!
   const webChatItem = catalogItem('web_chat')!
+  const emailItem = catalogItem('email')!
 
   return (
     <section className="space-y-6">
@@ -324,6 +330,14 @@ export function CatalogPage() {
               onRemove={canEditSettings ? () => setRemovingNumber({ id: w.id, name: w.label || w.verified_name || w.display_phone_number || 'WhatsApp', phone: w.display_phone_number }) : undefined}
             />
           ))}
+          {summary.emailDomain && visible.some((i) => i.id === 'email') ? (
+            <ChannelAccountCard
+              item={emailItem}
+              title={summary.emailDomain.domain}
+              subtitle={`${emailItem.name} · ${te(summary.emailDomain.ready ? 'status.ready' : 'status.pending')}`}
+              manageHref="/settings?tab=email"
+            />
+          ) : null}
           {summary.liveChats.length === 0 ? (
             !visible.some((i) => i.id === 'web_chat') ? null :
             <ChannelAccountCard item={webChatItem} title={t('webChatCard.title')} subtitle={t('webChatCard.setUp')} manageHref="/forms?new=1&kind=support" manageLabel={t('webChatCard.manage')} />
@@ -383,6 +397,17 @@ export function CatalogPage() {
                     >
                       {row}
                     </button>
+                  ) : item.id === 'email' ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPicker(false)
+                        setConnectEmail(true)
+                      }}
+                      className="hover:bg-muted flex w-full items-center gap-3 rounded-lg p-3 text-left"
+                    >
+                      {row}
+                    </button>
                   ) : (
                     <Link href={item.id === 'web_chat' ? '/forms?new=1&kind=support' : (item.href ?? `/integrations/${item.id}`)} className="hover:bg-muted flex items-center gap-3 rounded-lg p-3">
                       {row}
@@ -420,6 +445,22 @@ export function CatalogPage() {
               {t('removeChat.confirm')}
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={connectEmail}
+        onOpenChange={(open) => {
+          setConnectEmail(open)
+          if (!open) void load()
+        }}
+      >
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>{emailItem.name}</DialogTitle>
+            <DialogDescription>{t('channelHelp.email')}</DialogDescription>
+          </DialogHeader>
+          <EmailDomainPanel />
         </DialogContent>
       </Dialog>
 

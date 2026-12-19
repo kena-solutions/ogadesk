@@ -66,10 +66,7 @@ export async function channelState(db: SupabaseClient, accountId: string): Promi
   ])
   const picked = ((data as { channels?: ChannelId[] | null } | null)?.channels ?? []) as ChannelId[]
   const pickable = pickableChannels({ available: availableChannels(), offered, inPlan })
-  // Early access: a channel still marked "coming soon" shows for a workspace we ticked it for in the admin console
-  // (customers cannot pick it themselves), as long as it is switched on and in their plan.
-  const early = picked.filter((c) => !availableChannels().includes(c) && offered.includes(c) && inPlan.includes(c))
-  return { picked, pickable, connected, visible: visibleChannels({ picked, pickable: [...pickable, ...early], connected }) }
+  return { picked, pickable, connected, visible: visibleChannels({ picked, pickable, connected }) }
 }
 
 export class ChannelUnavailableError extends Error {

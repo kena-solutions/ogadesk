@@ -5212,7 +5212,7 @@
     },
     "emailDomain": {
       "title": "Domain pengirim Anda",
-      "hint": "Kirim email dari domain sendiri. Kami berikan data DNS; tambahkan di tempat domain Anda dikelola.",
+      "hint": "Kirim email dari domain sendiri. Kami berikan data DNS; tambahkan di tempat domain Anda dikelola. Mengirim dan menerima email segera menyusul.",
       "domain": "Domain",
       "add": "Tambah domain",
       "adminOnly": "Hanya admin yang dapat menambah domain.",

@@ -3528,7 +3528,7 @@
     },
     "emailDomain": {
       "title": "Votre domaine d'envoi",
-      "hint": "Envoyez des e-mails depuis votre propre domaine. Nous vous donnons les enregistrements DNS ; ajoutez-les là où votre domaine est géré.",
+      "hint": "Envoyez des e-mails depuis votre propre domaine. Nous vous donnons les enregistrements DNS ; ajoutez-les là où votre domaine est géré. L'envoi et la réception d'e-mails arrivent ensuite.",
       "domain": "Domaine",
       "add": "Ajouter le domaine",
       "adminOnly": "Seul un administrateur peut ajouter un domaine.",

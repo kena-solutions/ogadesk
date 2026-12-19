@@ -5,7 +5,7 @@ const h = vi.hoisted(() => ({ flags: {} as Record<string, string>, features: {} 
 vi.mock('@/lib/platform-config', () => ({ metaValue: async (k: string) => h.flags[k] }))
 vi.mock('@/lib/billing/entitlements', () => ({ getEntitlements: async () => ({ planName: 'Free', limits: {}, features: h.features }) }))
 
-import { assertCanConnectChannel, channelState, defaultChannels, saveChannels } from './access'
+import { assertCanConnectChannel, defaultChannels, saveChannels } from './access'
 
 let picked: string[]
 let numbers: number
@@ -45,25 +45,15 @@ describe('saveChannels', () => {
     expect(update).not.toHaveBeenCalled()
   })
 
-  it('refuses a channel that has not shipped or is not in the plan', async () => {
-    h.features = { channel_email: true }
+  it('offers email only to a plan that includes it', async () => {
     expect(await saveChannels(db, 'a1', ['email'])).toEqual({ ok: false, reason: 'unavailable', channel: 'email' })
+    h.features = { channel_email: true }
+    expect((await saveChannels(db, 'a1', ['email'])).ok).toBe(true)
   })
 
   it('lets a workspace keep what it already has after the platform switches it off', async () => {
     h.flags = { INTEGRATION_ENABLED_WHATSAPP: 'false' }
     expect((await saveChannels(db, 'a1', ['whatsapp', 'web_chat'])).ok).toBe(true)
-  })
-})
-
-describe('early access to a channel that has not launched', () => {
-  it('shows it only to a workspace ticked for it, with the plan', async () => {
-    h.features = { channel_email: true }
-    expect((await channelState(db, 'a1')).visible).not.toContain('email')
-    picked = ['email']
-    expect((await channelState(db, 'a1')).visible).toEqual(['email'])
-    h.features = {}
-    expect((await channelState(db, 'a1')).visible).toEqual([])
   })
 })
 

@@ -3528,7 +3528,7 @@
     },
     "emailDomain": {
       "title": "Your sending domain",
-      "hint": "Send email from your own domain. We give you the DNS records; you add them where your domain is managed.",
+      "hint": "Send email from your own domain. We give you the DNS records; you add them where your domain is managed. Sending and receiving email are coming next.",
       "domain": "Domain",
       "add": "Add domain",
       "adminOnly": "Only an admin can add a domain.",

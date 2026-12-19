@@ -5212,7 +5212,7 @@
     },
     "emailDomain": {
       "title": "Kikoa chako cha kutuma",
-      "hint": "Tuma barua pepe kutoka kikoa chako. Tunakupa rekodi za DNS; ziongeze pale unaposimamia kikoa chako.",
+      "hint": "Tuma barua pepe kutoka kikoa chako. Tunakupa rekodi za DNS; ziongeze pale unaposimamia kikoa chako. Kutuma na kupokea barua pepe kunakuja baadaye.",
       "domain": "Kikoa",
       "add": "Ongeza kikoa",
       "adminOnly": "Msimamizi pekee ndiye anaweza kuongeza kikoa.",
