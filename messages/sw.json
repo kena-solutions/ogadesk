@@ -408,7 +408,9 @@
       "usage": "Matumizi katika API",
       "manageChat": "Simamia gumzo la moja kwa moja",
       "manageForm": "Simamia fomu",
-      "remove": "Ondoa"
+      "remove": "Ondoa",
+      "manageEmail": "Dhibiti barua pepe",
+      "removeEmail": "Ondoa barua pepe"
     },
     "removeChat": {
       "title": "Futa {name}?",
@@ -5211,15 +5213,14 @@
       "unavailable": "{channel} haipatikani kwenye mpango wako."
     },
     "emailDomain": {
-      "title": "Kikoa chako cha kutuma",
-      "hint": "Tuma barua pepe kutoka kikoa chako. Tunakupa rekodi za DNS; ziongeze pale unaposimamia kikoa chako. Kutuma na kupokea barua pepe kunakuja baadaye.",
+      "hint": "Tuma kutoka kikoa chako.",
       "domain": "Kikoa",
       "add": "Ongeza kikoa",
       "adminOnly": "Msimamizi pekee ndiye anaweza kuongeza kikoa.",
-      "records": "Kwa kampuni unayosimamia kikoa chako, bonyeza “Ongeza rekodi” kisha nakili visanduku vitatu hapa chini. Fanya hivyo kwa kila rekodi.",
+      "records": "Ziongeze pale unaposimamia kikoa.",
       "verify": "Kagua rekodi",
       "remove": "Ondoa",
-      "confirmRemove": "Uondoe {domain}? Utahitaji kuweka rekodi za DNS tena ukikirudisha.",
+      "confirmRemove": "Ondoa {domain} na watumaji wake?",
       "verified": "Kimethibitishwa. Kikoa kiko tayari.",
       "stillPending": "Bado hakijathibitishwa. Mabadiliko ya DNS yanaweza kuchukua saa kadhaa.",
       "copy": "Nakili",
@@ -5234,26 +5235,41 @@
         "invalid": "Weka kikoa kama mail.example.com.",
         "reserved": "Kikoa hicho hakiwezi kutumika.",
         "taken": "Kikoa hicho tayari kinatumika.",
-        "exists": "Tayari una kikoa. Kiondoe kwanza.",
         "not_configured": "Usanidi wa barua pepe bado haupatikani.",
         "unavailable": "Barua pepe si sehemu ya eneo lako la kazi.",
-        "provider": "Hitilafu kwa mtoa huduma wa barua pepe. Jaribu tena."
+        "provider": "Hitilafu kwa mtoa huduma wa barua pepe. Jaribu tena.",
+        "sender_taken": "Anwani hiyo tayari ipo.",
+        "not_ready": "Kikoa hicho bado hakijaunganishwa.",
+        "limit": "Umefikia kikomo cha vikoa."
       },
       "openHost": "Fungua {host}",
-      "download": "Pakua rekodi (.txt)",
-      "importHint": "Unaweza kuingiza faili hili kwenye Cloudflare, Route 53, GoDaddy na wengine, au nakili kila rekodi. Kwenye Cloudflare, zima proxy (DNS only).",
-      "autoCheck": "Inakagua kiotomatiki. Unaweza kufunga; tutakutumia barua pepe itakapounganishwa.",
-      "recordNumber": "Rekodi {number} kati ya {total}",
-      "purpose": {
-        "signature": "Inathibitisha barua pepe inatoka kwako kweli.",
-        "bounces": "Inawezesha barua zilizorudishwa kuripotiwa.",
-        "policy": "Inaambia vikasha jinsi ya kushughulikia barua ghushi zenye jina lako."
-      },
+      "download": "Pakua",
+      "autoCheck": "Inakagua kiotomatiki",
       "field": {
         "type": "Aina",
-        "name": "Jina (au Host)",
-        "fullName": "Mtoa huduma akiomba jina kamili, tumia {name}",
-        "value": "Thamani (au Points to / Target)"
+        "name": "Jina",
+        "value": "Thamani"
+      },
+      "proxyOff": "Kwenye Cloudflare, zima proxy.",
+      "tabs": {
+        "senders": "Watumaji",
+        "domains": "Vikoa"
+      },
+      "sender": {
+        "add": "Ongeza mtumaji",
+        "none": "Hakuna watumaji bado.",
+        "needDomain": "Unganisha kikoa kwanza.",
+        "confirmRemove": "Ondoa {address}?",
+        "edit": "Hariri mtumaji",
+        "fromName": "Jina la mtumaji",
+        "fromEmail": "Barua pepe ya mtumaji",
+        "save": "Hifadhi",
+        "dkim": "Sahihi ya DKIM",
+        "dmarc": "DMARC",
+        "notSet": "Haijawekwa",
+        "verified": "Imethibitishwa",
+        "preview": "Onyesho",
+        "options": "Chaguo"
       }
     }
   },
@@ -6984,6 +7000,7 @@
     }
   },
   "Footer": {
+    "status": "Hali ya huduma",
     "description": "Kikasha cha WhatsApp cha pamoja, ujumbe kwa wengi, otomatiki na majibu ya AI kwa biashara zinazokua.",
     "product": "Bidhaa",
     "resources": "Rasilimali",

@@ -1,22 +1,25 @@
 // ============================================================
-// /api/account/email-domain - the workspace's sending domain.
+// /api/account/email-domain - the workspace's sending domains.
 //
-//   GET             → { domain }        (any member)
-//   POST { domain } → add it            (admin+)
-//   DELETE          → remove it         (admin+)
+//   GET             → { domains, senders }   (any member)
+//   POST { domain } → add one                (admin+)
+//   DELETE ?id=     → remove one             (admin+)
 // ============================================================
 
 import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, toErrorResponse } from '@/lib/auth/account'
-import { addEmailDomain, getEmailDomain, removeEmailDomain } from '@/lib/channels/email/domains'
+import { addEmailDomain, listEmailDomains, removeEmailDomain, rowId } from '@/lib/channels/email/domains'
 import { withEmailProvider } from '@/lib/channels/email/route-helpers'
+import { listEmailSenders } from '@/lib/channels/email/senders'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 
 export async function GET() {
   try {
-    const ctx = await getCurrentAccount()
-    return NextResponse.json({ domain: await getEmailDomain(supabaseAdmin(), ctx.accountId) })
+    const { accountId } = await getCurrentAccount()
+    const db = supabaseAdmin()
+    const [domains, senders] = await Promise.all([listEmailDomains(db, accountId), listEmailSenders(db, accountId)])
+    return NextResponse.json({ domains, senders })
   } catch (err) {
     return toErrorResponse(err)
   }
@@ -24,12 +27,13 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as { domain?: unknown } | null
-  return withEmailProvider('admin', ({ accountId, client }) => addEmailDomain(supabaseAdmin(), client, accountId, body?.domain))
+  return withEmailProvider('admin', async ({ accountId, client }) => ({ domain: await addEmailDomain(supabaseAdmin(), client, accountId, body?.domain) }))
 }
 
-export async function DELETE() {
+export async function DELETE(request: Request) {
+  const id = new URL(request.url).searchParams.get('id')
   return withEmailProvider('admin', async ({ accountId, client }) => {
-    await removeEmailDomain(supabaseAdmin(), client, accountId)
-    return null
+    await removeEmailDomain(supabaseAdmin(), client, accountId, rowId(id))
+    return { ok: true }
   })
 }

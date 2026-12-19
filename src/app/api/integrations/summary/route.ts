@@ -16,7 +16,7 @@ export async function GET() {
       ctx.supabase.from('api_keys').select('id', { count: 'exact', head: true }).eq('account_id', ctx.accountId).is('revoked_at', null),
       ctx.supabase.from('webhook_endpoints').select('id', { count: 'exact', head: true }).eq('account_id', ctx.accountId).is('plan_archived_at', null),
       ctx.supabase.from('integrations').select('kind').eq('account_id', ctx.accountId).eq('status', 'connected').in('kind', ['google_calendar', 'paystack']),
-      ctx.supabase.from('email_sending_domains').select('domain, sending_allowed').eq('account_id', ctx.accountId).not('postshiba_domain_id', 'is', null).maybeSingle(),
+      ctx.supabase.from('email_sending_domains').select('id, domain, sending_allowed, suspended, suspended_reason, last_verification_error').eq('account_id', ctx.accountId).not('postshiba_domain_id', 'is', null).order('created_at', { ascending: true }),
     ])
     // Every support form (live chat or WhatsApp button), newest first; `mode` tells them apart.
     const liveChats = (forms.data ?? []).map((f) => ({
@@ -27,7 +27,13 @@ export async function GET() {
     }))
     const kinds = new Set((connected.data ?? []).map((r) => r.kind as string))
     // calendar / payments: a connected Google Calendar / Paystack turns on the Appointment / Payment inbox and contact filters.
-    return NextResponse.json({ liveChats, apiKeys: keys.count ?? 0, webhooks: hooks.count ?? 0, calendar: kinds.has('google_calendar'), payments: kinds.has('paystack'), emailDomain: email.data ? { domain: email.data.domain as string, ready: email.data.sending_allowed === true } : null })
+    return NextResponse.json({ liveChats, apiKeys: keys.count ?? 0, webhooks: hooks.count ?? 0, calendar: kinds.has('google_calendar'), payments: kinds.has('paystack'), emailDomains: (email.data ?? []).map((d) => ({
+      id: d.id as string,
+      domain: d.domain as string,
+      ready: d.sending_allowed === true,
+      suspended: d.suspended === true,
+      problem: ((d.suspended ? d.suspended_reason : d.sending_allowed ? null : d.last_verification_error) as string | null) ?? null,
+    })) })
   } catch (err) {
     return integrationError(err, 'GET /api/integrations/summary')
   }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { cleanDomain } from './domains'
+import { cleanSender } from './senders'
 import { dnsRecords, postshibaClient, PostShibaError } from './postshiba'
 
 describe('cleanDomain', () => {
@@ -44,5 +45,16 @@ describe('postshibaClient', () => {
   it('reports the status of a refusal', async () => {
     const client = postshibaClient('k', 'team', (async () => new Response('{"error":"taken"}', { status: 422 })) as typeof fetch)
     await expect(client.createDomain('x.com', 't')).rejects.toMatchObject(new PostShibaError('taken', 422, 'taken'))
+  })
+})
+
+describe('cleanSender', () => {
+  it('takes a name and the part before the @', () => {
+    expect(cleanSender(' Hello@x.com ', ' Ada ')).toEqual({ local_part: 'hello', name: 'Ada' })
+  })
+
+  it('refuses addresses and names that could break a From header', () => {
+    for (const local of ['', 'a b', 'a..b', '.a']) expect(() => cleanSender(local, 'Ada')).toThrow('invalid')
+    for (const name of ['', 'Ada <x@y.com>', 'Ada\r\nBcc: x', 'a'.repeat(81)]) expect(() => cleanSender('hello', name)).toThrow('invalid')
   })
 })

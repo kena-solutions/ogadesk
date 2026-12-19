@@ -3527,15 +3527,14 @@
       "unavailable": "{channel} isn't available on your plan."
     },
     "emailDomain": {
-      "title": "Your sending domain",
-      "hint": "Send email from your own domain. We give you the DNS records; you add them where your domain is managed. Sending and receiving email are coming next.",
+      "hint": "Send from your own domain.",
       "domain": "Domain",
       "add": "Add domain",
       "adminOnly": "Only an admin can add a domain.",
-      "records": "At the company where you manage your domain, press “Add record” and copy in the three boxes below. Do this for each record.",
+      "records": "Add these where your domain is managed.",
       "verify": "Check records",
       "remove": "Remove",
-      "confirmRemove": "Remove {domain}? You will need to set the DNS records up again if you add it back.",
+      "confirmRemove": "Remove {domain} and its senders?",
       "verified": "Verified. This domain is ready.",
       "stillPending": "Not verified yet. DNS changes can take a few hours.",
       "copy": "Copy",
@@ -3550,26 +3549,41 @@
         "invalid": "Enter a domain like mail.example.com.",
         "reserved": "That domain can't be used.",
         "taken": "That domain is already in use.",
-        "exists": "You already have a domain. Remove it first.",
         "not_configured": "Email setup isn't available yet.",
         "unavailable": "Email isn't part of your workspace.",
-        "provider": "Something went wrong with the email provider. Try again."
+        "provider": "Something went wrong with the email provider. Try again.",
+        "sender_taken": "That address already exists.",
+        "not_ready": "That domain isn't connected yet.",
+        "limit": "You've reached the domain limit."
       },
       "openHost": "Open {host}",
-      "download": "Download records (.txt)",
-      "importHint": "You can import this file at Cloudflare, Route 53, GoDaddy and others. Or copy each record. In Cloudflare, keep the proxy off (DNS only).",
-      "autoCheck": "Checking automatically. You can close this; we'll email you when it connects.",
-      "recordNumber": "Record {number} of {total}",
-      "purpose": {
-        "signature": "Proves your email really comes from you.",
-        "bounces": "Lets bounced emails be reported back.",
-        "policy": "Tells inboxes how to treat fake emails using your name."
-      },
+      "download": "Download",
+      "autoCheck": "Checking automatically",
       "field": {
         "type": "Type",
-        "name": "Name (or Host)",
-        "fullName": "If your provider asks for the full name, use {name}",
-        "value": "Value (or Points to / Target)"
+        "name": "Name",
+        "value": "Value"
+      },
+      "proxyOff": "In Cloudflare, turn proxy off.",
+      "tabs": {
+        "senders": "Senders",
+        "domains": "Domains"
+      },
+      "sender": {
+        "add": "Add sender",
+        "none": "No senders yet.",
+        "needDomain": "Connect a domain first.",
+        "confirmRemove": "Remove {address}?",
+        "edit": "Edit sender",
+        "fromName": "From name",
+        "fromEmail": "From email",
+        "save": "Save",
+        "dkim": "DKIM signature",
+        "dmarc": "DMARC",
+        "notSet": "Not set",
+        "verified": "Verified",
+        "preview": "Preview",
+        "options": "Options"
       }
     }
   },
@@ -6288,7 +6302,9 @@
       "usage": "Usage in API",
       "manageChat": "Manage live chat",
       "manageForm": "Manage form",
-      "remove": "Remove"
+      "remove": "Remove",
+      "manageEmail": "Manage email",
+      "removeEmail": "Remove email"
     },
     "removeChat": {
       "title": "Delete {name}?",
@@ -6984,6 +7000,7 @@
     "website": "Website"
   },
   "Footer": {
+    "status": "Status",
     "description": "A shared WhatsApp inbox, broadcasts, automations and AI replies for growing businesses.",
     "product": "Product",
     "resources": "Resources",

@@ -38,15 +38,15 @@ async function planChannels(db: SupabaseClient, accountId: string): Promise<Chan
 
 /** Channels with something set up on them, which must stay visible. */
 export async function connectedChannels(db: SupabaseClient, accountId: string): Promise<ChannelId[]> {
-  const [{ count }, { data: forms }, { data: domain }] = await Promise.all([
+  const [{ count }, { data: forms }, { count: domains }] = await Promise.all([
     db.from('whatsapp_config').select('id', { count: 'exact', head: true }).eq('account_id', accountId),
     db.from('forms').select('settings').eq('account_id', accountId).eq('kind', 'support').eq('status', 'active').is('archived_at', null),
-    db.from('email_sending_domains').select('id').eq('account_id', accountId).maybeSingle(),
+    db.from('email_sending_domains').select('id', { count: 'exact', head: true }).eq('account_id', accountId),
   ])
   const liveChat = ((forms ?? []) as { settings: { widget?: { mode?: string } } | null }[]).some(
     (f) => f.settings?.widget?.mode === 'live_chat',
   )
-  return [...((count ?? 0) > 0 ? (['whatsapp'] as const) : []), ...(liveChat ? (['web_chat'] as const) : []), ...(domain ? (['email'] as const) : [])]
+  return [...((count ?? 0) > 0 ? (['whatsapp'] as const) : []), ...(liveChat ? (['web_chat'] as const) : []), ...((domains ?? 0) > 0 ? (['email'] as const) : [])]
 }
 
 export interface ChannelState {

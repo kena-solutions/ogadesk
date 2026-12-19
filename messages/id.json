@@ -408,7 +408,9 @@
       "usage": "Penggunaan di API",
       "manageChat": "Kelola live chat",
       "manageForm": "Kelola formulir",
-      "remove": "Hapus"
+      "remove": "Hapus",
+      "manageEmail": "Kelola email",
+      "removeEmail": "Hapus email"
     },
     "removeChat": {
       "title": "Hapus {name}?",
@@ -5211,15 +5213,14 @@
       "unavailable": "{channel} tidak tersedia di paket Anda."
     },
     "emailDomain": {
-      "title": "Domain pengirim Anda",
-      "hint": "Kirim email dari domain sendiri. Kami berikan data DNS; tambahkan di tempat domain Anda dikelola. Mengirim dan menerima email segera menyusul.",
+      "hint": "Kirim dari domain sendiri.",
       "domain": "Domain",
       "add": "Tambah domain",
       "adminOnly": "Hanya admin yang dapat menambah domain.",
-      "records": "Di penyedia tempat domain Anda dikelola, tekan “Tambah data” lalu salin tiga kolom di bawah. Lakukan untuk tiap data.",
+      "records": "Tambahkan di tempat domain Anda dikelola.",
       "verify": "Periksa",
       "remove": "Hapus",
-      "confirmRemove": "Hapus {domain}? Data DNS harus disiapkan lagi jika ditambahkan kembali.",
+      "confirmRemove": "Hapus {domain} dan pengirimnya?",
       "verified": "Terverifikasi. Domain siap dipakai.",
       "stillPending": "Belum terverifikasi. Perubahan DNS bisa butuh beberapa jam.",
       "copy": "Salin",
@@ -5234,26 +5235,41 @@
         "invalid": "Masukkan domain seperti mail.example.com.",
         "reserved": "Domain itu tidak bisa dipakai.",
         "taken": "Domain itu sudah dipakai.",
-        "exists": "Anda sudah punya domain. Hapus dahulu.",
         "not_configured": "Penyiapan email belum tersedia.",
         "unavailable": "Email bukan bagian dari ruang kerja Anda.",
-        "provider": "Terjadi masalah pada penyedia email. Coba lagi."
+        "provider": "Terjadi masalah pada penyedia email. Coba lagi.",
+        "sender_taken": "Alamat itu sudah ada.",
+        "not_ready": "Domain itu belum tersambung.",
+        "limit": "Batas domain tercapai."
       },
       "openHost": "Buka {host}",
-      "download": "Unduh data (.txt)",
-      "importHint": "Anda bisa mengimpor file ini di Cloudflare, Route 53, GoDaddy, dan lainnya, atau salin tiap data. Di Cloudflare, matikan proxy (DNS only).",
-      "autoCheck": "Memeriksa otomatis. Anda boleh menutup ini; kami kirim email saat tersambung.",
-      "recordNumber": "Data {number} dari {total}",
-      "purpose": {
-        "signature": "Membuktikan email benar-benar dari Anda.",
-        "bounces": "Agar email yang terpental bisa dilaporkan.",
-        "policy": "Memberi tahu kotak masuk cara menangani email palsu atas nama Anda."
-      },
+      "download": "Unduh",
+      "autoCheck": "Memeriksa otomatis",
       "field": {
         "type": "Jenis",
-        "name": "Nama (atau Host)",
-        "fullName": "Jika penyedia meminta nama lengkap, pakai {name}",
-        "value": "Nilai (atau Mengarah ke / Target)"
+        "name": "Nama",
+        "value": "Nilai"
+      },
+      "proxyOff": "Di Cloudflare, matikan proxy.",
+      "tabs": {
+        "senders": "Pengirim",
+        "domains": "Domain"
+      },
+      "sender": {
+        "add": "Tambah pengirim",
+        "none": "Belum ada pengirim.",
+        "needDomain": "Sambungkan domain dulu.",
+        "confirmRemove": "Hapus {address}?",
+        "edit": "Ubah pengirim",
+        "fromName": "Nama pengirim",
+        "fromEmail": "Email pengirim",
+        "save": "Simpan",
+        "dkim": "Tanda tangan DKIM",
+        "dmarc": "DMARC",
+        "notSet": "Belum diatur",
+        "verified": "Terverifikasi",
+        "preview": "Pratinjau",
+        "options": "Opsi"
       }
     }
   },
@@ -6984,6 +7000,7 @@
     }
   },
   "Footer": {
+    "status": "Status layanan",
     "description": "Kotak masuk WhatsApp bersama, siaran, otomatisasi, dan balasan AI untuk bisnis yang berkembang.",
     "product": "Produk",
     "resources": "Sumber daya",

@@ -3527,15 +3527,14 @@
       "unavailable": "{channel} não está disponível no seu plano."
     },
     "emailDomain": {
-      "title": "Seu domínio de envio",
-      "hint": "Envie e-mails do seu próprio domínio. Nós damos os registros DNS; adicione-os onde o domínio é gerenciado. O envio e o recebimento de e-mails vêm em seguida.",
+      "hint": "Envie do seu domínio.",
       "domain": "Domínio",
       "add": "Adicionar domínio",
       "adminOnly": "Apenas um administrador pode adicionar um domínio.",
-      "records": "Na empresa onde você gerencia seu domínio, clique em “Adicionar registro” e copie os três campos abaixo. Faça isso para cada registro.",
+      "records": "Adicione onde o domínio é gerenciado.",
       "verify": "Verificar",
       "remove": "Remover",
-      "confirmRemove": "Remover {domain}? Você terá que configurar o DNS novamente se adicioná-lo de volta.",
+      "confirmRemove": "Remover {domain} e seus remetentes?",
       "verified": "Verificado. O domínio está pronto.",
       "stillPending": "Ainda não verificado. Mudanças de DNS podem levar algumas horas.",
       "copy": "Copiar",
@@ -3550,26 +3549,41 @@
         "invalid": "Digite um domínio como mail.example.com.",
         "reserved": "Esse domínio não pode ser usado.",
         "taken": "Esse domínio já está em uso.",
-        "exists": "Você já tem um domínio. Remova-o primeiro.",
         "not_configured": "A configuração de e-mail ainda não está disponível.",
         "unavailable": "O e-mail não faz parte do seu espaço de trabalho.",
-        "provider": "Algo deu errado com o provedor de e-mail. Tente de novo."
+        "provider": "Algo deu errado com o provedor de e-mail. Tente de novo.",
+        "sender_taken": "Esse endereço já existe.",
+        "not_ready": "Esse domínio ainda não está conectado.",
+        "limit": "Você atingiu o limite de domínios."
       },
       "openHost": "Abrir {host}",
-      "download": "Baixar registros (.txt)",
-      "importHint": "Você pode importar este arquivo no Cloudflare, Route 53, GoDaddy e outros, ou copiar cada registro. No Cloudflare, deixe o proxy desligado (DNS only).",
-      "autoCheck": "Verificando automaticamente. Pode fechar; enviaremos um e-mail quando conectar.",
-      "recordNumber": "Registro {number} de {total}",
-      "purpose": {
-        "signature": "Prova que seus e-mails são mesmo seus.",
-        "bounces": "Permite avisar sobre e-mails devolvidos.",
-        "policy": "Diz às caixas de entrada como tratar e-mails falsos em seu nome."
-      },
+      "download": "Baixar",
+      "autoCheck": "Verificando automaticamente",
       "field": {
         "type": "Tipo",
-        "name": "Nome (ou Host)",
-        "fullName": "Se o provedor pedir o nome completo, use {name}",
-        "value": "Valor (ou Aponta para / Destino)"
+        "name": "Nome",
+        "value": "Valor"
+      },
+      "proxyOff": "No Cloudflare, desligue o proxy.",
+      "tabs": {
+        "senders": "Remetentes",
+        "domains": "Domínios"
+      },
+      "sender": {
+        "add": "Adicionar remetente",
+        "none": "Nenhum remetente ainda.",
+        "needDomain": "Conecte um domínio primeiro.",
+        "confirmRemove": "Remover {address}?",
+        "edit": "Editar remetente",
+        "fromName": "Nome do remetente",
+        "fromEmail": "E-mail do remetente",
+        "save": "Salvar",
+        "dkim": "Assinatura DKIM",
+        "dmarc": "DMARC",
+        "notSet": "Não configurado",
+        "verified": "Verificado",
+        "preview": "Prévia",
+        "options": "Opções"
       }
     }
   },
@@ -6288,7 +6302,9 @@
       "usage": "Uso na API",
       "manageChat": "Gerenciar chat ao vivo",
       "manageForm": "Gerenciar formulário",
-      "remove": "Remover"
+      "remove": "Remover",
+      "manageEmail": "Gerenciar e-mail",
+      "removeEmail": "Remover e-mail"
     },
     "removeChat": {
       "title": "Excluir {name}?",
@@ -6984,6 +7000,7 @@
     "website": "Site"
   },
   "Footer": {
+    "status": "Status do serviço",
     "description": "Uma caixa de entrada de WhatsApp partilhada, transmissões, automações e respostas com IA para negócios em crescimento.",
     "product": "Produto",
     "resources": "Recursos",

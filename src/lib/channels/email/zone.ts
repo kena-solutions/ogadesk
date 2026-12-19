@@ -15,12 +15,6 @@ export function shortName(name: string, zone: string): string {
   return full === zone ? '@' : full.slice(0, -(zone.length + 1))
 }
 
-/** What a record is for, so it can be explained in plain words. */
-export function recordPurpose(name: string): 'signature' | 'policy' | 'bounces' {
-  if (name.includes('_domainkey')) return 'signature'
-  return name.startsWith('_dmarc') ? 'policy' : 'bounces'
-}
-
 /** PostShiba's name for a record as a fully qualified name (no trailing dot). */
 export function fullName(name: string, zone: string): string {
   const n = name.replace(/\.$/, '').toLowerCase()

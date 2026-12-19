@@ -3527,15 +3527,14 @@
       "unavailable": "{channel} no está disponible en tu plan."
     },
     "emailDomain": {
-      "title": "Tu dominio de envío",
-      "hint": "Envía correos desde tu propio dominio. Te damos los registros DNS; añádelos donde gestionas el dominio. El envío y la recepción de correos llegan después.",
+      "hint": "Envía desde tu dominio.",
       "domain": "Dominio",
       "add": "Añadir dominio",
       "adminOnly": "Solo un administrador puede añadir un dominio.",
-      "records": "En la empresa donde gestionas tu dominio, pulsa «Añadir registro» y copia los tres campos de abajo. Hazlo con cada registro.",
+      "records": "Añádelos donde gestionas tu dominio.",
       "verify": "Comprobar",
       "remove": "Quitar",
-      "confirmRemove": "¿Quitar {domain}? Tendrás que configurar los registros DNS otra vez si lo vuelves a añadir.",
+      "confirmRemove": "¿Quitar {domain} y sus remitentes?",
       "verified": "Verificado. El dominio está listo.",
       "stillPending": "Aún sin verificar. Los cambios DNS pueden tardar unas horas.",
       "copy": "Copiar",
@@ -3550,26 +3549,41 @@
         "invalid": "Escribe un dominio como mail.example.com.",
         "reserved": "Ese dominio no se puede usar.",
         "taken": "Ese dominio ya está en uso.",
-        "exists": "Ya tienes un dominio. Quítalo primero.",
         "not_configured": "La configuración de correo aún no está disponible.",
         "unavailable": "El correo no forma parte de tu espacio de trabajo.",
-        "provider": "Algo falló con el proveedor de correo. Inténtalo de nuevo."
+        "provider": "Algo falló con el proveedor de correo. Inténtalo de nuevo.",
+        "sender_taken": "Esa dirección ya existe.",
+        "not_ready": "Ese dominio aún no está conectado.",
+        "limit": "Has llegado al límite de dominios."
       },
       "openHost": "Abrir {host}",
-      "download": "Descargar registros (.txt)",
-      "importHint": "Puedes importar este archivo en Cloudflare, Route 53, GoDaddy y otros, o copiar cada registro. En Cloudflare, deja el proxy desactivado (DNS only).",
-      "autoCheck": "Comprobando automáticamente. Puedes cerrar; te avisaremos por correo cuando se conecte.",
-      "recordNumber": "Registro {number} de {total}",
-      "purpose": {
-        "signature": "Demuestra que tus correos son realmente tuyos.",
-        "bounces": "Permite avisar de los correos devueltos.",
-        "policy": "Indica a los buzones qué hacer con correos falsos a tu nombre."
-      },
+      "download": "Descargar",
+      "autoCheck": "Comprobando automáticamente",
       "field": {
         "type": "Tipo",
-        "name": "Nombre (o Host)",
-        "fullName": "Si tu proveedor pide el nombre completo, usa {name}",
-        "value": "Valor (o Apunta a / Destino)"
+        "name": "Nombre",
+        "value": "Valor"
+      },
+      "proxyOff": "En Cloudflare, desactiva el proxy.",
+      "tabs": {
+        "senders": "Remitentes",
+        "domains": "Dominios"
+      },
+      "sender": {
+        "add": "Añadir remitente",
+        "none": "Aún no hay remitentes.",
+        "needDomain": "Conecta primero un dominio.",
+        "confirmRemove": "¿Quitar {address}?",
+        "edit": "Editar remitente",
+        "fromName": "Nombre del remitente",
+        "fromEmail": "Correo del remitente",
+        "save": "Guardar",
+        "dkim": "Firma DKIM",
+        "dmarc": "DMARC",
+        "notSet": "Sin configurar",
+        "verified": "Verificado",
+        "preview": "Vista previa",
+        "options": "Opciones"
       }
     }
   },
@@ -6288,7 +6302,9 @@
       "usage": "Uso en la API",
       "manageChat": "Gestionar chat en vivo",
       "manageForm": "Gestionar formulario",
-      "remove": "Eliminar"
+      "remove": "Eliminar",
+      "manageEmail": "Gestionar correo",
+      "removeEmail": "Quitar correo"
     },
     "removeChat": {
       "title": "¿Eliminar {name}?",
@@ -6984,6 +7000,7 @@
     "website": "Sitio web"
   },
   "Footer": {
+    "status": "Estado del servicio",
     "description": "Una bandeja de WhatsApp compartida, difusiones, automatizaciones y respuestas con IA para negocios en crecimiento.",
     "product": "Producto",
     "resources": "Recursos",

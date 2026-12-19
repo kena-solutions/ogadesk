@@ -3,11 +3,11 @@
 // The Integrations catalog (/integrations): category tabs with counts, one card per integration with its logo
 // and connection state, and for Channels an "Add account" tile plus the connected channel accounts.
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { Loader2, MoreVertical, PlusCircle, Settings2, Trash2 } from 'lucide-react'
+import { Loader2, MoreVertical, PlusCircle, RefreshCw, Settings2, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { ConnectWhatsAppDialog } from '@/components/settings/whatsapp-embedded-signup'
@@ -38,7 +38,7 @@ export interface Summary {
   webhooks: number
   calendar?: boolean
   payments?: boolean
-  emailDomain?: { domain: string; ready: boolean } | null
+  emailDomains?: { id: string; domain: string; ready: boolean; suspended?: boolean; problem?: string | null }[]
 }
 export const EMPTY_SUMMARY: Summary = { liveChats: [], apiKeys: 0, webhooks: 0 }
 
@@ -49,7 +49,7 @@ export function itemState(item: CatalogItem, integrations: Integration[], whatsa
   if (item.status === 'coming_soon') return 'coming_soon'
   if (item.id === 'whatsapp') return whatsapp.length > 0 ? 'connected' : 'not_connected'
   if (item.id === 'web_chat') return summary.liveChats.some((c) => c.status === 'active' && c.mode === 'live_chat') ? 'connected' : 'not_connected'
-  if (item.id === 'email') return summary.emailDomain ? 'connected' : 'not_connected'
+  if (item.id === 'email') return summary.emailDomains?.length ? 'connected' : 'not_connected'
   if (item.id === 'webhooks') return summary.webhooks > 0 ? 'connected' : 'not_connected'
   if (item.id === 'api_keys') return summary.apiKeys > 0 ? 'connected' : 'not_connected'
   if (!item.kind) return 'none'
@@ -107,24 +107,34 @@ function CatalogCard({ item, state }: { item: CatalogItem; state: ItemState }) {
   )
 }
 
-function ChannelAccountCard({ item, title, subtitle, manageHref, manageLabel, onRemove }: { item: CatalogItem; title: string; subtitle: string; manageHref: string; manageLabel?: string; onRemove?: () => void }) {
+function ChannelAccountCard({ item, title, subtitle, problem, manageHref, manageLabel, onOpen, actions, onRemove, removeLabel }: { item: CatalogItem; title: string; subtitle: string; problem?: string | null; manageHref: string; manageLabel?: string; /** Open a popup instead of going to manageHref. */ onOpen?: () => void; actions?: { label: string; icon: ReactNode; onClick: () => void }[]; onRemove?: () => void; removeLabel?: string }) {
   const t = useTranslations('Integrations')
   return (
     <div className="bg-card hover:border-primary/40 relative flex flex-col items-center gap-2 rounded-2xl border p-5 pt-8 text-center shadow-xs transition">
-      <Link href={manageHref} aria-label={title} className="absolute inset-0 rounded-2xl" />
+      {onOpen ? (
+        <button type="button" onClick={onOpen} aria-label={title} className="absolute inset-0 cursor-pointer rounded-2xl" />
+      ) : (
+        <Link href={manageHref} aria-label={title} className="absolute inset-0 rounded-2xl" />
+      )}
       <DropdownMenu>
         <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" className="absolute top-2 right-2 z-10" aria-label={title} />}>
           <MoreVertical className="size-4" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem render={<Link href={manageHref} />}>
+        <DropdownMenuContent align="end" className="min-w-44">
+          <DropdownMenuItem {...(onOpen ? { onClick: onOpen } : { render: <Link href={manageHref} /> })}>
             <Settings2 className="size-4" />
             {manageLabel ?? t('channelMenu.manage')}
           </DropdownMenuItem>
+          {actions?.map((a) => (
+            <DropdownMenuItem key={a.label} onClick={a.onClick}>
+              {a.icon}
+              {a.label}
+            </DropdownMenuItem>
+          ))}
           {onRemove ? (
             <DropdownMenuItem onClick={onRemove} className="text-destructive focus:text-destructive">
               <Trash2 className="size-4" />
-              {t('channelMenu.remove')}
+              {removeLabel ?? t('channelMenu.remove')}
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuContent>
@@ -132,6 +142,7 @@ function ChannelAccountCard({ item, title, subtitle, manageHref, manageLabel, on
       <LogoTile item={item} size="lg" />
       <h3 className="text-base font-semibold">{title}</h3>
       <p className="text-muted-foreground text-sm">{subtitle}</p>
+      {problem ? <p className="text-destructive line-clamp-3 text-xs">{problem}</p> : null}
     </div>
   )
 }
@@ -272,6 +283,27 @@ export function CatalogPage() {
     window.history.replaceState(null, '', u.toString())
   }, [tg])
 
+  async function emailAction(path: string, init: RequestInit) {
+    const res = await fetch(path, init).catch(() => null)
+    const body = (await res?.json().catch(() => null)) as { domain?: { sending_allowed: boolean }; error?: string } | null
+    if (!res?.ok || !body) {
+      const code = (['not_configured', 'unavailable'] as const).find((c) => c === body?.error) ?? 'provider'
+      toast.error(te(`errors.${code}`))
+      return null
+    }
+    await load()
+    return body
+  }
+
+  async function checkEmail(id: string) {
+    const body = await emailAction('/api/account/email-domain/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) })
+    if (body?.domain) toast[body.domain.sending_allowed ? 'success' : 'message'](te(body.domain.sending_allowed ? 'verified' : 'stillPending'))
+  }
+
+  async function removeEmail(id: string, domain: string) {
+    if (window.confirm(te('confirmRemove', { domain }))) await emailAction(`/api/account/email-domain?id=${id}`, { method: 'DELETE' })
+  }
+
   const { useCases, channels, profileLoading } = useAuth()
   // `live` is the platform admin's switch per integration (console → Integrations); missing = shown.
   // A channel tile shows when the workspace sees that channel (which covers the admin's switch and the plan).
@@ -330,14 +362,21 @@ export function CatalogPage() {
               onRemove={canEditSettings ? () => setRemovingNumber({ id: w.id, name: w.label || w.verified_name || w.display_phone_number || 'WhatsApp', phone: w.display_phone_number }) : undefined}
             />
           ))}
-          {summary.emailDomain && visible.some((i) => i.id === 'email') ? (
+          {(visible.some((i) => i.id === 'email') ? (summary.emailDomains ?? []) : []).map((d) => (
             <ChannelAccountCard
+              key={d.id}
               item={emailItem}
-              title={summary.emailDomain.domain}
-              subtitle={`${emailItem.name} · ${te(summary.emailDomain.ready ? 'status.ready' : 'status.pending')}`}
+              title={d.domain}
+              subtitle={`${emailItem.name} · ${te(d.suspended ? 'status.suspended' : d.ready ? 'status.ready' : 'status.pending')}`}
+              problem={d.problem}
               manageHref="/settings?tab=email"
+              manageLabel={t('channelMenu.manageEmail')}
+              onOpen={() => setConnectEmail(true)}
+              actions={canEditSettings && !d.ready ? [{ label: te('verify'), icon: <RefreshCw className="size-4" />, onClick: () => void checkEmail(d.id) }] : undefined}
+              removeLabel={t('channelMenu.removeEmail')}
+              onRemove={canEditSettings ? () => void removeEmail(d.id, d.domain) : undefined}
             />
-          ) : null}
+          ))}
           {summary.liveChats.length === 0 ? (
             !visible.some((i) => i.id === 'web_chat') ? null :
             <ChannelAccountCard item={webChatItem} title={t('webChatCard.title')} subtitle={t('webChatCard.setUp')} manageHref="/forms?new=1&kind=support" manageLabel={t('webChatCard.manage')} />
@@ -458,9 +497,8 @@ export function CatalogPage() {
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>{emailItem.name}</DialogTitle>
-            <DialogDescription>{t('channelHelp.email')}</DialogDescription>
           </DialogHeader>
-          <EmailDomainPanel />
+          <EmailDomainPanel bare />
         </DialogContent>
       </Dialog>
 

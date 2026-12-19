@@ -4,10 +4,14 @@ import { queueEmailDomainReadyEmails } from '@/lib/email/queue'
 
 import { dnsRecords, PostShibaError, type DnsRecord, type PostShibaClient, type PostShibaDomain } from './postshiba'
 
-// A workspace's sending domain: one each for now. Every function takes the
-// service-role client and an account id the caller has already authorised.
+// A workspace's sending domains. Every function takes the service-role client
+// and an account id the caller has already authorised.
+
+/** Each one is a real domain at the provider, so a workspace cannot pile them up. */
+export const MAX_DOMAINS = 5
 
 export interface EmailDomain {
+  id: string
   domain: string
   dkim_status: string
   return_path_status: string
@@ -19,11 +23,11 @@ export interface EmailDomain {
   dns_records: DnsRecord[]
 }
 
-const COLUMNS = 'domain, dkim_status, return_path_status, dmarc_status, sending_allowed, suspended, suspended_reason, last_verification_error, dns_records'
+const COLUMNS = 'id, domain, dkim_status, return_path_status, dmarc_status, sending_allowed, suspended, suspended_reason, last_verification_error, dns_records'
 
 export class EmailDomainError extends Error {
   constructor(
-    readonly code: 'invalid' | 'reserved' | 'taken' | 'exists' | 'not_found' | 'provider',
+    readonly code: 'invalid' | 'reserved' | 'taken' | 'limit' | 'not_ready' | 'sender_taken' | 'not_found' | 'provider',
     readonly status: number,
   ) {
     super(code)
@@ -57,10 +61,30 @@ function fields(d: PostShibaDomain) {
   }
 }
 
-export async function getEmailDomain(db: SupabaseClient, accountId: string): Promise<EmailDomain | null> {
-  const { data, error } = await db.from('email_sending_domains').select(COLUMNS).eq('account_id', accountId).not('postshiba_domain_id', 'is', null).maybeSingle()
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** An id from a request: anything that is not one of ours is simply not found. */
+export function rowId(input: unknown): string {
+  if (typeof input !== 'string' || !UUID.test(input)) throw new EmailDomainError('not_found', 404)
+  return input
+}
+
+export async function listEmailDomains(db: SupabaseClient, accountId: string): Promise<EmailDomain[]> {
+  const { data, error } = await db
+    .from('email_sending_domains')
+    .select(COLUMNS)
+    .eq('account_id', accountId)
+    .not('postshiba_domain_id', 'is', null)
+    .order('created_at', { ascending: true })
+  if (error) throw new Error(`Could not read the email domains: ${error.message}`)
+  return (data ?? []) as EmailDomain[]
+}
+
+export async function getEmailDomain(db: SupabaseClient, accountId: string, id: string): Promise<EmailDomain> {
+  const { data, error } = await db.from('email_sending_domains').select(COLUMNS).eq('account_id', accountId).eq('id', id).maybeSingle()
   if (error) throw new Error(`Could not read the email domain: ${error.message}`)
-  return (data as EmailDomain | null) ?? null
+  if (!data) throw new EmailDomainError('not_found', 404)
+  return data as EmailDomain
 }
 
 /** The workspace's PostShiba tenant, made on first use. Safe to repeat: the slug is fixed per workspace. */
@@ -85,45 +109,49 @@ async function ensureTenant(db: SupabaseClient, client: PostShibaClient, account
 
 export async function addEmailDomain(db: SupabaseClient, client: PostShibaClient, accountId: string, input: unknown): Promise<EmailDomain> {
   const domain = cleanDomain(input)
-  // A claim row first: its unique indexes stop a double click or a second workspace before anything is made.
+  // Claims left by a request that died half way.
   await db.from('email_sending_domains').delete().eq('account_id', accountId).is('postshiba_domain_id', null).lt('created_at', new Date(Date.now() - 5 * 60_000).toISOString())
-  const { error: claim } = await db.from('email_sending_domains').insert({ account_id: accountId, domain })
+  const { count } = await db.from('email_sending_domains').select('id', { count: 'exact', head: true }).eq('account_id', accountId)
+  if ((count ?? 0) >= MAX_DOMAINS) throw new EmailDomainError('limit', 409)
+  // A claim row first: the unique domain stops a double click or a second workspace before anything is made.
+  const { data: claimed, error: claim } = await db.from('email_sending_domains').insert({ account_id: accountId, domain }).select('id').single()
   if (claim) {
     if (claim.code !== '23505') throw new Error(`Could not save the email domain: ${claim.message}`)
-    throw new EmailDomainError(/account_id/.test(claim.message) ? 'exists' : 'taken', 409)
+    throw new EmailDomainError('taken', 409)
   }
+  const id = (claimed as { id: string }).id
   try {
     const made = await client.createDomain(domain, await ensureTenant(db, client, accountId))
     const { error } = await db
       .from('email_sending_domains')
       .update({ ...fields(made), postshiba_domain_id: made.id, dns_records: dnsRecords(made) })
-      .eq('account_id', accountId)
+      .eq('id', id)
     if (error) throw new Error(`Could not save the email domain: ${error.message}`)
   } catch (err) {
-    await db.from('email_sending_domains').delete().eq('account_id', accountId).is('postshiba_domain_id', null)
+    await db.from('email_sending_domains').delete().eq('id', id).is('postshiba_domain_id', null)
     if (err instanceof PostShibaError) {
       console.error('[email-domain] create failed:', err.status, err.message)
       throw new EmailDomainError(err.status === 422 ? 'taken' : 'provider', err.status === 422 ? 409 : 502)
     }
     throw err
   }
-  return (await getEmailDomain(db, accountId))!
+  return getEmailDomain(db, accountId, id)
 }
 
-async function providerId(db: SupabaseClient, accountId: string): Promise<{ id: string; verified_at: string | null }> {
-  const { data } = await db.from('email_sending_domains').select('postshiba_domain_id, verified_at').eq('account_id', accountId).maybeSingle()
+async function providerId(db: SupabaseClient, accountId: string, id: string): Promise<{ providerId: string; verified_at: string | null }> {
+  const { data } = await db.from('email_sending_domains').select('postshiba_domain_id, verified_at').eq('account_id', accountId).eq('id', id).maybeSingle()
   const row = data as { postshiba_domain_id: string | null; verified_at: string | null } | null
   if (!row?.postshiba_domain_id) throw new EmailDomainError('not_found', 404)
-  return { id: row.postshiba_domain_id, verified_at: row.verified_at }
+  return { providerId: row.postshiba_domain_id, verified_at: row.verified_at }
 }
 
 /** Ask PostShiba to check the DNS again and store what it says. */
-export async function verifyEmailDomain(db: SupabaseClient, client: PostShibaClient, accountId: string): Promise<EmailDomain> {
-  const row = await providerId(db, accountId)
+export async function verifyEmailDomain(db: SupabaseClient, client: PostShibaClient, accountId: string, id: string): Promise<EmailDomain> {
+  const row = await providerId(db, accountId, id)
   let latest: PostShibaDomain
   try {
-    await client.verifyDomain(row.id)
-    latest = await client.getDomain(row.id)
+    await client.verifyDomain(row.providerId)
+    latest = await client.getDomain(row.providerId)
   } catch (err) {
     if (!(err instanceof PostShibaError)) throw err
     console.error('[email-domain] verify failed:', err.status, err.message)
@@ -137,9 +165,10 @@ export async function verifyEmailDomain(db: SupabaseClient, client: PostShibaCli
       ...(records.length > 0 ? { dns_records: records } : {}),
       verified_at: latest.sending_allowed ? (row.verified_at ?? new Date().toISOString()) : null,
     })
+    .eq('id', id)
     .eq('account_id', accountId)
   if (error) throw new Error(`Could not save the email domain: ${error.message}`)
-  const domain = (await getEmailDomain(db, accountId))!
+  const domain = await getEmailDomain(db, accountId, id)
   // Just connected: tell the workspace (once per domain; a failed email never fails the check).
   if (domain.sending_allowed && !row.verified_at) {
     await queueEmailDomainReadyEmails(db, accountId, domain.domain).catch((e) => console.error('[email-domain] notice failed:', e))
@@ -151,7 +180,7 @@ export async function verifyEmailDomain(db: SupabaseClient, client: PostShibaCli
 export async function checkPendingDomains(db: SupabaseClient, client: PostShibaClient, limit = 20): Promise<number> {
   const { data, error } = await db
     .from('email_sending_domains')
-    .select('account_id')
+    .select('id, account_id')
     .eq('sending_allowed', false)
     .not('postshiba_domain_id', 'is', null)
     .gt('created_at', new Date(Date.now() - 14 * 24 * 60 * 60_000).toISOString())
@@ -159,23 +188,24 @@ export async function checkPendingDomains(db: SupabaseClient, client: PostShibaC
     .limit(limit)
   if (error) throw new Error(`Could not list pending domains: ${error.message}`)
   let checked = 0
-  for (const { account_id } of (data ?? []) as { account_id: string }[]) {
+  for (const { id, account_id } of (data ?? []) as { id: string; account_id: string }[]) {
     try {
-      await verifyEmailDomain(db, client, account_id)
+      await verifyEmailDomain(db, client, account_id, id)
       checked += 1
     } catch (e) {
-      console.error('[email-domain] check failed for', account_id, e instanceof Error ? e.message : e)
+      console.error('[email-domain] check failed for', id, e instanceof Error ? e.message : e)
       // Move it to the back of the queue so one broken domain cannot hold up the rest.
-      await db.from('email_sending_domains').update({ updated_at: new Date().toISOString() }).eq('account_id', account_id)
+      await db.from('email_sending_domains').update({ updated_at: new Date().toISOString() }).eq('id', id)
     }
   }
   return checked
 }
 
-export async function removeEmailDomain(db: SupabaseClient, client: PostShibaClient, accountId: string): Promise<void> {
-  const row = await providerId(db, accountId)
+/** Also removes the domain's senders (database cascade). */
+export async function removeEmailDomain(db: SupabaseClient, client: PostShibaClient, accountId: string, id: string): Promise<void> {
+  const row = await providerId(db, accountId, id)
   try {
-    await client.deleteDomain(row.id)
+    await client.deleteDomain(row.providerId)
   } catch (err) {
     // Already gone on their side: still drop ours.
     if (!(err instanceof PostShibaError)) throw err
@@ -184,6 +214,6 @@ export async function removeEmailDomain(db: SupabaseClient, client: PostShibaCli
       throw new EmailDomainError('provider', 502)
     }
   }
-  const { error } = await db.from('email_sending_domains').delete().eq('account_id', accountId)
+  const { error } = await db.from('email_sending_domains').delete().eq('id', id).eq('account_id', accountId)
   if (error) throw new Error(`Could not remove the email domain: ${error.message}`)
 }

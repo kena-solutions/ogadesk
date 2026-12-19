@@ -3527,15 +3527,14 @@
       "unavailable": "{channel} n'est pas disponible avec votre forfait."
     },
     "emailDomain": {
-      "title": "Votre domaine d'envoi",
-      "hint": "Envoyez des e-mails depuis votre propre domaine. Nous vous donnons les enregistrements DNS ; ajoutez-les là où votre domaine est géré. L'envoi et la réception d'e-mails arrivent ensuite.",
+      "hint": "Envoyez depuis votre domaine.",
       "domain": "Domaine",
       "add": "Ajouter le domaine",
       "adminOnly": "Seul un administrateur peut ajouter un domaine.",
-      "records": "Chez le fournisseur qui gère votre domaine, cliquez sur « Ajouter un enregistrement » et recopiez les trois champs ci-dessous. Faites-le pour chaque enregistrement.",
+      "records": "Ajoutez-les chez le gestionnaire de votre domaine.",
       "verify": "Vérifier",
       "remove": "Retirer",
-      "confirmRemove": "Retirer {domain} ? Il faudra reconfigurer les enregistrements DNS si vous l'ajoutez de nouveau.",
+      "confirmRemove": "Retirer {domain} et ses expéditeurs ?",
       "verified": "Vérifié. Ce domaine est prêt.",
       "stillPending": "Pas encore vérifié. Les changements DNS peuvent prendre quelques heures.",
       "copy": "Copier",
@@ -3550,26 +3549,41 @@
         "invalid": "Saisissez un domaine comme mail.example.com.",
         "reserved": "Ce domaine ne peut pas être utilisé.",
         "taken": "Ce domaine est déjà utilisé.",
-        "exists": "Vous avez déjà un domaine. Retirez-le d'abord.",
         "not_configured": "La configuration e-mail n'est pas encore disponible.",
         "unavailable": "L'e-mail ne fait pas partie de votre espace de travail.",
-        "provider": "Un problème est survenu chez le fournisseur d'e-mail. Réessayez."
+        "provider": "Un problème est survenu chez le fournisseur d'e-mail. Réessayez.",
+        "sender_taken": "Cette adresse existe déjà.",
+        "not_ready": "Ce domaine n'est pas encore connecté.",
+        "limit": "Limite de domaines atteinte."
       },
       "openHost": "Ouvrir {host}",
-      "download": "Télécharger les enregistrements (.txt)",
-      "importHint": "Vous pouvez importer ce fichier chez Cloudflare, Route 53, GoDaddy et d'autres, ou copier chaque enregistrement. Sur Cloudflare, laissez le proxy désactivé (DNS only).",
-      "autoCheck": "Vérification automatique. Vous pouvez fermer ; nous vous enverrons un e-mail dès que c'est connecté.",
-      "recordNumber": "Enregistrement {number} sur {total}",
-      "purpose": {
-        "signature": "Prouve que vos e-mails viennent bien de vous.",
-        "bounces": "Permet de signaler les e-mails non remis.",
-        "policy": "Indique aux messageries comment traiter les faux e-mails à votre nom."
-      },
+      "download": "Télécharger",
+      "autoCheck": "Vérification automatique",
       "field": {
         "type": "Type",
-        "name": "Nom (ou Hôte)",
-        "fullName": "Si votre fournisseur demande le nom complet, utilisez {name}",
-        "value": "Valeur (ou Pointe vers / Cible)"
+        "name": "Nom",
+        "value": "Valeur"
+      },
+      "proxyOff": "Sur Cloudflare, désactivez le proxy.",
+      "tabs": {
+        "senders": "Expéditeurs",
+        "domains": "Domaines"
+      },
+      "sender": {
+        "add": "Ajouter un expéditeur",
+        "none": "Aucun expéditeur.",
+        "needDomain": "Connectez d'abord un domaine.",
+        "confirmRemove": "Retirer {address} ?",
+        "edit": "Modifier l'expéditeur",
+        "fromName": "Nom de l'expéditeur",
+        "fromEmail": "E-mail de l'expéditeur",
+        "save": "Enregistrer",
+        "dkim": "Signature DKIM",
+        "dmarc": "DMARC",
+        "notSet": "Non configuré",
+        "verified": "Vérifié",
+        "preview": "Aperçu",
+        "options": "Options"
       }
     }
   },
@@ -6288,7 +6302,9 @@
       "usage": "Utilisation dans l'API",
       "manageChat": "Gérer le chat en direct",
       "manageForm": "Gérer le formulaire",
-      "remove": "Supprimer"
+      "remove": "Supprimer",
+      "manageEmail": "Gérer l'e-mail",
+      "removeEmail": "Retirer l'e-mail"
     },
     "removeChat": {
       "title": "Supprimer {name} ?",
@@ -6984,6 +7000,7 @@
     "website": "Site"
   },
   "Footer": {
+    "status": "État du service",
     "description": "Une boîte WhatsApp partagée, des diffusions, des automatisations et des réponses IA pour les entreprises en croissance.",
     "product": "Produit",
     "resources": "Ressources",
