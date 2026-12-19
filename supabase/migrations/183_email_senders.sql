@@ -1,5 +1,5 @@
 -- ============================================================
--- 182_email_senders.sql — several sending domains per workspace, and the addresses sent from them
+-- 183_email_senders.sql — several sending domains per workspace, and the addresses sent from them
 --
 --   * email_sending_domains: a workspace may now have more than one (the app caps it).
 --   * email_senders: "Name <local@domain>" addresses on a workspace's domain.
