@@ -88,6 +88,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ netw
     return back(saved.reconnected ? 'reconnected' : 'connected')
   } catch (err) {
     console.error('[ads callback]', network, step, err instanceof Error ? err.message : err)
+    if (err instanceof Error && err.message.startsWith('plan_limit:')) return back('plan_limit')
     return back(step === 'start' ? 'error' : `${step}_failed`)
   }
 }

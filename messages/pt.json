@@ -6654,6 +6654,7 @@
         "expired": "O login expirou. Tente novamente.",
         "sign_in_failed": "A rede de anúncios recusou o login. Tente novamente.",
         "accounts_failed": "Login feito, mas não foi possível ler suas contas de anúncios. Tente novamente.",
+        "plan_limit": "O limite de integrações do seu plano foi atingido. Remova uma ou faça upgrade e tente novamente.",
         "save_failed": "Login feito, mas não foi possível salvar a conexão. Tente novamente.",
         "not_configured": "O login ainda não foi configurado nesta plataforma.",
         "no_accounts": "Nenhuma conta de anúncios foi compartilhada. Escolha pelo menos uma ao entrar.",

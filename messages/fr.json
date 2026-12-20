@@ -6654,6 +6654,7 @@
         "expired": "La connexion a expiré. Veuillez réessayer.",
         "sign_in_failed": "La régie publicitaire a refusé la connexion. Veuillez réessayer.",
         "accounts_failed": "Connexion établie, mais impossible de lire vos comptes publicitaires. Veuillez réessayer.",
+        "plan_limit": "La limite d'intégrations de votre offre est atteinte. Supprimez-en une ou changez d'offre, puis réessayez.",
         "save_failed": "Connexion établie, mais impossible de l'enregistrer. Veuillez réessayer.",
         "not_configured": "La connexion n'est pas encore configurée sur cette plateforme.",
         "no_accounts": "Aucun compte publicitaire n'a été partagé. Choisissez-en au moins un lors de la connexion.",

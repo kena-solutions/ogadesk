@@ -539,6 +539,7 @@
         "expired": "Kuingia kumeisha muda. Tafadhali jaribu tena.",
         "sign_in_failed": "Mtandao wa matangazo umekataa kuingia kwako. Tafadhali jaribu tena.",
         "accounts_failed": "Umeingia, lakini akaunti zako za matangazo hazikuweza kusomwa. Tafadhali jaribu tena.",
+        "plan_limit": "Kikomo cha miunganisho cha mpango wako kimefikiwa. Ondoa mmoja au boresha mpango, kisha jaribu tena.",
         "save_failed": "Umeingia, lakini muunganisho haukuweza kuhifadhiwa. Tafadhali jaribu tena.",
         "not_configured": "Kuingia bado hakujawekwa kwenye jukwaa hili.",
         "no_accounts": "Hakuna akaunti ya matangazo iliyoshirikiwa. Chagua angalau moja unapoingia.",

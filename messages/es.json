@@ -6654,6 +6654,7 @@
         "expired": "El inicio de sesión caducó. Inténtalo de nuevo.",
         "sign_in_failed": "La red publicitaria rechazó el inicio de sesión. Inténtalo de nuevo.",
         "accounts_failed": "Iniciaste sesión, pero no se pudieron leer tus cuentas publicitarias. Inténtalo de nuevo.",
+        "plan_limit": "Alcanzaste el límite de integraciones de tu plan. Elimina una o mejora tu plan e inténtalo de nuevo.",
         "save_failed": "Iniciaste sesión, pero no se pudo guardar la conexión. Inténtalo de nuevo.",
         "not_configured": "El inicio de sesión aún no está configurado en esta plataforma.",
         "no_accounts": "No se compartió ninguna cuenta de anuncios. Elige al menos una al iniciar sesión.",
