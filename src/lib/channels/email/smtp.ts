@@ -20,8 +20,6 @@ export interface SmtpState {
   host: string
   port: number
   credential: { username: string; enabled: boolean; off_reason: string | null } | null
-  /** Shown while SMTP is off, so an admin can give it to the platform to switch it on for this workspace. */
-  workspaceId?: string
 }
 
 interface Row {
@@ -70,7 +68,6 @@ export async function getSmtp(db: SupabaseClient, accountId: string): Promise<Sm
     host: SMTP_HOST,
     port: SMTP_PORT,
     credential: row ? { username: row.username, enabled: row.enabled, off_reason: row.off_reason } : null,
-    ...(!on ? { workspaceId: accountId } : {}),
   }
 }
 

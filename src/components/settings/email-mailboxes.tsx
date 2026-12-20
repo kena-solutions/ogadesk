@@ -43,7 +43,6 @@ export function EmailMailboxes({ domains, mailboxes, canEdit, onChange }: { doma
   const [subdomain, setSubdomain] = useState('');
   const [domainId, setDomainId] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
-  const [help, setHelp] = useState(false);
   const domain = ready.find((d) => d.id === domainId) ?? ready[0]!;
   const sub = subdomain.trim().toLowerCase();
   const address = `${localPart.trim().toLowerCase().replace(/@.*$/, '') || 'issues'}@${sub ? `${sub}.` : ''}${domain.domain}`;
@@ -116,11 +115,16 @@ export function EmailMailboxes({ domains, mailboxes, canEdit, onChange }: { doma
           </form>
           <p className="text-muted-foreground flex items-center gap-1 text-xs">
             <span>{t.rich('mailbox.preview', { address, b: (chunks) => <strong className="text-foreground">{chunks}</strong> })}</span>
-            <button type="button" aria-label={t('mailbox.helpLabel')} aria-expanded={help} onClick={() => setHelp((v) => !v)} className="hover:text-foreground rounded p-0.5">
-              <Info className="size-3.5" />
-            </button>
+            {/* Shows on hover, and on keyboard focus or a tap, so it works without a mouse. */}
+            <span className="group relative inline-flex">
+              <button type="button" aria-label={t('mailbox.helpLabel')} aria-describedby="mailbox-help" className="hover:text-foreground rounded p-0.5">
+                <Info className="size-3.5" />
+              </button>
+              <span id="mailbox-help" role="tooltip" className="bg-popover text-popover-foreground pointer-events-none absolute bottom-full left-0 z-10 mb-1 hidden w-72 rounded-md border p-2 text-xs shadow-md group-focus-within:block group-hover:block">
+                {t('mailbox.help')}
+              </span>
+            </span>
           </p>
-          {help ? <p className="bg-muted/50 text-muted-foreground rounded-md p-2 text-xs">{t('mailbox.help')}</p> : null}
         </div>
       ) : null}
     </div>
