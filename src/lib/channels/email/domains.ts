@@ -2,12 +2,14 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { queueEmailDomainReadyEmails } from '@/lib/email/queue'
 
+import { emailLimit, reached } from './limits'
+import { baseDomain, recordsPublished } from './zone'
 import { dnsRecords, PostShibaError, type DnsRecord, type PostShibaClient, type PostShibaDomain } from './postshiba'
 
 // A workspace's sending domains. Every function takes the service-role client
 // and an account id the caller has already authorised.
 
-/** Each one is a real domain at the provider, so a workspace cannot pile them up. */
+/** Each one is a real domain at the provider, so a workspace cannot pile them up. The plan sets the number; this is the cap until it does. */
 export const MAX_DOMAINS = 5
 
 export interface EmailDomain {
@@ -113,7 +115,7 @@ export async function addEmailDomain(db: SupabaseClient, client: PostShibaClient
   // Claims left by a request that died half way.
   await db.from('email_sending_domains').delete().eq('account_id', accountId).is('postshiba_domain_id', null).lt('created_at', new Date(Date.now() - 5 * 60_000).toISOString())
   const { count } = await db.from('email_sending_domains').select('id', { count: 'exact', head: true }).eq('account_id', accountId)
-  if ((count ?? 0) >= MAX_DOMAINS) throw new EmailDomainError('limit', 409)
+  if (reached(count ?? 0, await emailLimit(db, accountId, 'email_domains', MAX_DOMAINS))) throw new EmailDomainError('limit', 409)
   // A claim row first: the unique domain stops a double click or a second workspace before anything is made.
   const { data: claimed, error: claim } = await db.from('email_sending_domains').insert({ account_id: accountId, domain }).select('id').single()
   if (claim) {
@@ -147,8 +149,15 @@ async function providerId(db: SupabaseClient, accountId: string, id: string): Pr
 }
 
 /** Ask PostShiba to check the DNS again and store what it says. */
-export async function verifyEmailDomain(db: SupabaseClient, client: PostShibaClient, accountId: string, id: string): Promise<EmailDomain> {
+export async function verifyEmailDomain(db: SupabaseClient, client: PostShibaClient, accountId: string, id: string, auto = false): Promise<EmailDomain> {
   const row = await providerId(db, accountId, id)
+  if (auto) {
+    // Checks nobody asked for wait until the records are in DNS, and never come twice in a minute.
+    const current = await getEmailDomain(db, accountId, id)
+    const { data: seen } = await db.from('email_sending_domains').select('updated_at').eq('id', id).maybeSingle()
+    const recent = Date.now() - new Date((seen as { updated_at?: string } | null)?.updated_at ?? 0).getTime() < 60_000
+    if (current.sending_allowed || recent || !(await recordsPublished(current.dns_records, baseDomain(current.domain)))) return current
+  }
   let latest: PostShibaDomain
   try {
     await client.verifyDomain(row.providerId)
@@ -191,8 +200,10 @@ export async function checkPendingDomains(db: SupabaseClient, client: PostShibaC
   let checked = 0
   for (const { id, account_id } of (data ?? []) as { id: string; account_id: string }[]) {
     try {
-      await verifyEmailDomain(db, client, account_id, id)
+      await verifyEmailDomain(db, client, account_id, id, true)
       checked += 1
+      // Take turns: the ones looked at longest ago come first next time.
+      await db.from('email_sending_domains').update({ updated_at: new Date().toISOString() }).eq('id', id)
     } catch (e) {
       console.error('[email-domain] check failed for', id, e instanceof Error ? e.message : e)
       // Move it to the back of the queue so one broken domain cannot hold up the rest.

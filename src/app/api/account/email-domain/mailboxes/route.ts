@@ -19,8 +19,8 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const body = (await request.json().catch(() => null)) as { id?: unknown } | null
-  return withEmailProvider('admin', async ({ accountId, client }) => ({ mailbox: await verifyEmailMailbox(supabaseAdmin(), client, accountId, rowId(body?.id)) }))
+  const body = (await request.json().catch(() => null)) as { id?: unknown; auto?: unknown } | null
+  return withEmailProvider('admin', async ({ accountId, client }) => ({ mailbox: await verifyEmailMailbox(supabaseAdmin(), client, accountId, rowId(body?.id), body?.auto === true) }))
 }
 
 export async function DELETE(request: Request) {

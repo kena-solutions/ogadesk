@@ -4,6 +4,7 @@
 import { NextResponse } from 'next/server'
 
 import { checkPendingDomains } from '@/lib/channels/email/domains'
+import { checkPendingMailboxes } from '@/lib/channels/email/mailboxes'
 import { ensureEventEndpoint } from '@/lib/channels/email/events'
 import { platformPostShiba } from '@/lib/channels/email/postshiba'
 import { syncSmtp } from '@/lib/channels/email/smtp'
@@ -20,5 +21,6 @@ export async function POST(request: Request) {
   // Delivery reports need one endpoint at PostShiba; a failure here must not stop the DNS checks.
   await ensureEventEndpoint(db, client).catch((err) => console.error('[email] event endpoint failed:', err instanceof Error ? err.message : err))
   await syncSmtp(db, client).catch((err) => console.error('[email] smtp sync failed:', err instanceof Error ? err.message : err))
-  return NextResponse.json({ checked: await checkPendingDomains(db, client) })
+  const mailboxes = await checkPendingMailboxes(db, client).catch((err) => (console.error('[email] mailbox check failed:', err instanceof Error ? err.message : err), 0))
+  return NextResponse.json({ checked: await checkPendingDomains(db, client), mailboxes })
 }

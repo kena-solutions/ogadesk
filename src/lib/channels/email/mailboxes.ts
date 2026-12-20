@@ -1,10 +1,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { queueEmailMailboxReadyEmails } from '@/lib/email/queue'
 import { SITE_URL } from '@/lib/seo'
 import { encrypt } from '@/lib/whatsapp/encryption'
 
 import { EmailDomainError, getEmailDomain } from './domains'
-import { PostShibaError, type PostShibaClient, type PostShibaInbox } from './postshiba'
+import { emailLimit, reached } from './limits'
+import { PostShibaError, type DnsRecord, type PostShibaClient, type PostShibaInbox } from './postshiba'
 
 // Addresses that receive mail into the inbox. Service-role client, account id already authorised.
 
@@ -15,12 +17,20 @@ export interface EmailMailbox {
   host: string
   mx_target: string | null
   mx_status: string
+  /** The one MX record to add, shaped like a domain's records so both use the same table. */
+  dns_records: DnsRecord[]
 }
+
+type Row = Omit<EmailMailbox, 'dns_records'>
+
+const shape = (row: Row): EmailMailbox => ({ ...row, dns_records: [{ type: 'MX', name: row.host, value: row.mx_target ?? DEFAULT_MX, priority: 10 }] })
 
 /** Never includes the webhook secret. */
 const COLUMNS = 'id, domain_id, address, host, mx_target, mx_status'
+const isLive = (status: string) => status === 'verified' || status === 'not_required'
 const LOCAL_PART = /^[a-z0-9]([a-z0-9._+-]{0,62}[a-z0-9])?$/
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
+/** The plan sets the number; this is the cap until it does. */
 export const MAX_MAILBOXES = 10
 const DEFAULT_MX = 'inbound.postshiba.com'
 
@@ -48,17 +58,34 @@ export async function hasOtherMail(host: string, fetchImpl: typeof fetch = fetch
   }
 }
 
+/** True when the host's MX already points at PostShiba, i.e. the customer has added the record. */
+export async function mxIsOurs(host: string, fetchImpl: typeof fetch = fetch): Promise<boolean> {
+  try {
+    const res = await fetchImpl(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=MX`, {
+      headers: { Accept: 'application/dns-json' },
+      signal: AbortSignal.timeout(5_000),
+    })
+    const json = (await res.json()) as { Answer?: { type: number; data: string }[] }
+    return (json.Answer ?? []).some((a) => a.type === 15 && /postshiba\.com\.?$/i.test(a.data))
+  } catch {
+    // A failed lookup must not keep a mailbox from being checked.
+    return true
+  }
+}
+
 export async function listEmailMailboxes(db: SupabaseClient, accountId: string): Promise<EmailMailbox[]> {
   const { data, error } = await db.from('email_mailboxes').select(COLUMNS).eq('account_id', accountId).not('postshiba_inbox_id', 'is', null).order('created_at', { ascending: true })
   if (error) throw new Error(`Could not read the mailboxes: ${error.message}`)
-  return (data ?? []) as EmailMailbox[]
+  return ((data ?? []) as Row[]).map(shape)
 }
 
-async function getMailbox(db: SupabaseClient, accountId: string, id: string): Promise<EmailMailbox & { postshiba_inbox_id: string }> {
-  const { data } = await db.from('email_mailboxes').select(`${COLUMNS}, postshiba_inbox_id`).eq('account_id', accountId).eq('id', id).maybeSingle()
-  const row = data as (EmailMailbox & { postshiba_inbox_id: string | null }) | null
+type Stored = Row & { postshiba_inbox_id: string; verified_at: string | null; updated_at: string }
+
+async function getMailbox(db: SupabaseClient, accountId: string, id: string): Promise<Stored> {
+  const { data } = await db.from('email_mailboxes').select(`${COLUMNS}, postshiba_inbox_id, verified_at, updated_at`).eq('account_id', accountId).eq('id', id).maybeSingle()
+  const row = data as (Omit<Stored, 'postshiba_inbox_id'> & { postshiba_inbox_id: string | null }) | null
   if (!row?.postshiba_inbox_id) throw new EmailDomainError('not_found', 404)
-  return row as EmailMailbox & { postshiba_inbox_id: string }
+  return row as Stored
 }
 
 export async function addEmailMailbox(
@@ -75,7 +102,7 @@ export async function addEmailMailbox(
   const { local_part, host } = cleanMailbox(input.localPart, input.subdomain, domain.domain)
   if (await lookup(host)) throw new EmailDomainError('has_mail', 409)
   const { count } = await db.from('email_mailboxes').select('id', { count: 'exact', head: true }).eq('account_id', accountId)
-  if ((count ?? 0) >= MAX_MAILBOXES) throw new EmailDomainError('limit', 409)
+  if (reached(count ?? 0, await emailLimit(db, accountId, 'email_mailboxes', MAX_MAILBOXES))) throw new EmailDomainError('limit', 409)
 
   const id = crypto.randomUUID()
   const address = `${local_part}@${host}`
@@ -100,22 +127,63 @@ export async function addEmailMailbox(
     console.error('[email-mailbox] create failed:', err.status, err.message)
     throw new EmailDomainError(err.status === 422 ? 'has_mail' : 'provider', err.status === 422 ? 409 : 502)
   }
-  return getMailbox(db, accountId, id).then(({ postshiba_inbox_id: _, ...m }) => m)
+  return getMailbox(db, accountId, id).then(toMailbox)
 }
 
-export async function verifyEmailMailbox(db: SupabaseClient, client: PostShibaClient, accountId: string, id: string): Promise<EmailMailbox> {
-  const { postshiba_inbox_id, ...mailbox } = await getMailbox(db, accountId, id)
+const toMailbox = ({ postshiba_inbox_id: _inbox, verified_at: _verified, updated_at: _updated, ...row }: Stored): EmailMailbox => shape(row)
+
+/**
+ * Ask PostShiba whether the MX record is in place. `auto` (the page and the cron) first looks in DNS
+ * itself and waits for the record, because PostShiba allows few checks an hour.
+ */
+export async function verifyEmailMailbox(db: SupabaseClient, client: PostShibaClient, accountId: string, id: string, auto = false): Promise<EmailMailbox> {
+  const stored = await getMailbox(db, accountId, id)
+  if (auto) {
+    const recent = Date.now() - new Date(stored.updated_at).getTime() < 60_000
+    if (isLive(stored.mx_status) || recent || !(await mxIsOurs(stored.host))) return toMailbox(stored)
+  }
   let latest: PostShibaInbox
   try {
-    latest = await client.verifyInbox(postshiba_inbox_id)
+    latest = await client.verifyInbox(stored.postshiba_inbox_id)
   } catch (err) {
     if (!(err instanceof PostShibaError)) throw err
     console.error('[email-mailbox] verify failed:', err.status, err.message)
     throw new EmailDomainError('provider', 502)
   }
-  const mx_status = latest.mx_status ?? mailbox.mx_status
-  await db.from('email_mailboxes').update({ mx_status }).eq('id', id).eq('account_id', accountId)
-  return { ...mailbox, mx_status }
+  const mx_status = latest.mx_status ?? stored.mx_status
+  const justConnected = isLive(mx_status) && !stored.verified_at
+  await db
+    .from('email_mailboxes')
+    .update({ mx_status, updated_at: new Date().toISOString(), ...(justConnected ? { verified_at: new Date().toISOString() } : {}) })
+    .eq('id', id)
+    .eq('account_id', accountId)
+  // Tell the workspace once; a failed email never fails the check.
+  if (justConnected) await queueEmailMailboxReadyEmails(db, accountId, stored.address).catch((e) => console.error('[email-mailbox] notice failed:', e))
+  return toMailbox({ ...stored, mx_status })
+}
+
+/** Mailboxes added in the last two weeks and still waiting on their MX record, least recently looked at first. */
+export async function checkPendingMailboxes(db: SupabaseClient, client: PostShibaClient, limit = 30): Promise<number> {
+  const { data, error } = await db
+    .from('email_mailboxes')
+    .select('id, account_id')
+    .is('verified_at', null)
+    .not('postshiba_inbox_id', 'is', null)
+    .gt('created_at', new Date(Date.now() - 14 * 24 * 60 * 60_000).toISOString())
+    .order('updated_at', { ascending: true })
+    .limit(limit)
+  if (error) throw new Error(`Could not list pending mailboxes: ${error.message}`)
+  let checked = 0
+  for (const { id, account_id } of (data ?? []) as { id: string; account_id: string }[]) {
+    try {
+      await verifyEmailMailbox(db, client, account_id, id, true)
+      checked += 1
+    } catch (e) {
+      console.error('[email-mailbox] check failed for', id, e instanceof Error ? e.message : e)
+    }
+    await db.from('email_mailboxes').update({ updated_at: new Date().toISOString() }).eq('id', id)
+  }
+  return checked
 }
 
 export async function removeEmailMailbox(db: SupabaseClient, client: PostShibaClient, accountId: string, id: string): Promise<void> {

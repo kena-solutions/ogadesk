@@ -10,6 +10,8 @@ export const LIMIT_DEFS = {
   whatsapp_connections: 'WhatsApp numbers',
   emails_per_day: 'Emails / day',
   emails_per_month: 'Emails / month',
+  email_domains: 'Email domains',
+  email_mailboxes: 'Email mailboxes',
   seats: 'Team members',
   workspaces: 'Workspaces you own',
   contacts: 'Contacts',

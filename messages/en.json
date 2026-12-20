@@ -3130,7 +3130,9 @@
         "form_submissions_per_month": "Form leads / month",
         "workspaces": "Workspaces you own",
         "emails_per_day": "Emails / day",
-        "emails_per_month": "Emails / month"
+        "emails_per_month": "Emails / month",
+        "email_domains": "Email domains",
+        "email_mailboxes": "Mailboxes"
       },
       "features": {
         "broadcasts": "Broadcast campaigns",
@@ -3709,7 +3711,8 @@
       "field": {
         "type": "Type",
         "name": "Name",
-        "value": "Value"
+        "value": "Value",
+        "priority": "Priority"
       },
       "proxyOff": "In Cloudflare, turn proxy off.",
       "tabs": {
@@ -3749,7 +3752,11 @@
         "notYet": "Not found yet. DNS changes can take a while.",
         "copy": "Copy",
         "copied": "Copied",
-        "confirmRemove": "Remove {address}? New mail to it will stop arriving."
+        "confirmRemove": "Remove {address}? New mail to it will stop arriving.",
+        "preview": "Customers email <b>{address}</b>",
+        "help": "First box: the name before the @. Subdomain: fill it in only if this domain already receives email elsewhere (Google Workspace, Outlook), for example support.",
+        "helpLabel": "How this works",
+        "verified": "Connected. Mail to this address now arrives in your Inbox."
       },
       "credits": {
         "today": "Today: {count}",
@@ -3770,7 +3777,9 @@
         "paidOnly": "SMTP logins come with paid plans.",
         "offPlan": "Switched off: your plan no longer includes SMTP.",
         "offLimit": "Switched off: you reached your email limit. It comes back with the next period or when you buy more emails.",
-        "confirmRemove": "Remove this login? Apps using it will stop sending."
+        "confirmRemove": "Remove this login? Apps using it will stop sending.",
+        "notYet": "Not available yet.",
+        "workspaceId": "Workspace ID"
       },
       "templates": {
         "add": "New template",
@@ -6336,6 +6345,13 @@
       "body": "Hi {name}, {domain} passed the DNS checks and is ready.",
       "next": "Sending and receiving email in OgaDesk are coming next. We'll let you know.",
       "cta": "View domain"
+    },
+    "emailMailboxReady": {
+      "subject": "{address} is connected",
+      "heading": "Your mailbox is connected",
+      "body": "Hi {name}, mail sent to {address} now arrives in your OgaDesk Inbox.",
+      "next": "Reply from there and your customer gets your answer by email.",
+      "cta": "Open Inbox"
     }
   },
   "Partner": {

@@ -3130,7 +3130,9 @@
         "form_submissions_per_month": "양식 리드 / 월",
         "workspaces": "소유한 워크스페이스",
         "emails_per_day": "일일 이메일",
-        "emails_per_month": "월간 이메일"
+        "emails_per_month": "월간 이메일",
+        "email_domains": "이메일 도메인",
+        "email_mailboxes": "메일함"
       },
       "features": {
         "broadcasts": "브로드캐스트 캠페인",
@@ -3709,7 +3711,8 @@
       "field": {
         "type": "유형",
         "name": "이름",
-        "value": "값"
+        "value": "값",
+        "priority": "우선순위"
       },
       "proxyOff": "Cloudflare에서는 프록시를 끄세요.",
       "tabs": {
@@ -3749,7 +3752,11 @@
         "notYet": "아직 찾을 수 없습니다. DNS 변경은 시간이 걸릴 수 있습니다.",
         "copy": "복사",
         "copied": "복사됨",
-        "confirmRemove": "{address}을(를) 삭제할까요? 새 메일이 더 이상 도착하지 않습니다."
+        "confirmRemove": "{address}을(를) 삭제할까요? 새 메일이 더 이상 도착하지 않습니다.",
+        "preview": "고객은 <b>{address}</b>(으)로 메일을 보냅니다",
+        "help": "첫 칸: @ 앞의 이름. 서브도메인: 이 도메인이 이미 다른 곳(Google Workspace, Outlook)에서 메일을 받는 경우에만 입력하세요. 예: support.",
+        "helpLabel": "사용 방법",
+        "verified": "연결되었습니다. 이 주소로 보낸 메일이 이제 받은편지함에 도착합니다."
       },
       "credits": {
         "today": "오늘: {count}",
@@ -3770,7 +3777,9 @@
         "paidOnly": "SMTP 로그인은 유료 요금제에서 제공됩니다.",
         "offPlan": "사용 중지: 현재 요금제에 SMTP가 없습니다.",
         "offLimit": "사용 중지: 이메일 한도에 도달했습니다. 다음 기간이나 추가 구매 시 다시 켜집니다.",
-        "confirmRemove": "이 로그인을 삭제할까요? 사용하는 앱은 더 이상 발송하지 못합니다."
+        "confirmRemove": "이 로그인을 삭제할까요? 사용하는 앱은 더 이상 발송하지 못합니다.",
+        "notYet": "아직 사용할 수 없습니다.",
+        "workspaceId": "워크스페이스 ID"
       },
       "templates": {
         "add": "새 템플릿",
@@ -6336,6 +6345,13 @@
       "body": "{name}님, {domain}이(가) DNS 확인을 통과했습니다.",
       "next": "OgaDesk의 이메일 보내기와 받기는 다음에 제공됩니다. 준비되면 알려 드리겠습니다.",
       "cta": "도메인 보기"
+    },
+    "emailMailboxReady": {
+      "subject": "{address} 연결 완료",
+      "heading": "메일함이 연결되었습니다",
+      "body": "{name}님, {address}(으)로 보낸 메일이 이제 OgaDesk 받은편지함에 도착합니다.",
+      "next": "그곳에서 답장하면 고객이 이메일로 답변을 받습니다.",
+      "cta": "받은편지함 열기"
     }
   },
   "Partner": {

@@ -57,6 +57,8 @@ const HEADLINE_LIMITS: LimitKey[] = [
   'messages_per_month',
   'emails_per_day',
   'emails_per_month',
+  'email_domains',
+  'email_mailboxes',
   'broadcast_recipients_per_month',
   'ai_replies_per_month',
 ]

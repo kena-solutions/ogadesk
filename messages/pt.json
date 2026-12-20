@@ -3130,7 +3130,9 @@
         "form_submissions_per_month": "Leads de formulários / mês",
         "workspaces": "Espaços de trabalho próprios",
         "emails_per_day": "E-mails / dia",
-        "emails_per_month": "E-mails / mês"
+        "emails_per_month": "E-mails / mês",
+        "email_domains": "Domínios de e-mail",
+        "email_mailboxes": "Caixas de entrada"
       },
       "features": {
         "broadcasts": "Campanhas de transmissão",
@@ -3709,7 +3711,8 @@
       "field": {
         "type": "Tipo",
         "name": "Nome",
-        "value": "Valor"
+        "value": "Valor",
+        "priority": "Prioridade"
       },
       "proxyOff": "No Cloudflare, desligue o proxy.",
       "tabs": {
@@ -3749,7 +3752,11 @@
         "notYet": "Ainda não encontrado. As alterações de DNS podem demorar.",
         "copy": "Copiar",
         "copied": "Copiado",
-        "confirmRemove": "Remover {address}? Novos e-mails deixarão de chegar."
+        "confirmRemove": "Remover {address}? Novos e-mails deixarão de chegar.",
+        "preview": "Seus clientes escrevem para <b>{address}</b>",
+        "help": "Primeiro campo: o nome antes do @. Subdomínio: preencha só se este domínio já recebe e-mail em outro lugar (Google Workspace, Outlook), por exemplo support.",
+        "helpLabel": "Como funciona",
+        "verified": "Conectado. Os e-mails enviados para este endereço já chegam à sua caixa de entrada."
       },
       "credits": {
         "today": "Hoje: {count}",
@@ -3770,7 +3777,9 @@
         "paidOnly": "O acesso SMTP vem com os planos pagos.",
         "offPlan": "Desativado: o seu plano já não inclui SMTP.",
         "offLimit": "Desativado: atingiu o limite de e-mails. Volta no próximo período ou ao comprar mais.",
-        "confirmRemove": "Remover este acesso? As aplicações que o usam deixam de enviar."
+        "confirmRemove": "Remover este acesso? As aplicações que o usam deixam de enviar.",
+        "notYet": "Ainda não disponível.",
+        "workspaceId": "ID do espaço de trabalho"
       },
       "templates": {
         "add": "Novo modelo",
@@ -6336,6 +6345,13 @@
       "body": "Olá {name}, {domain} passou nas verificações de DNS e está pronto.",
       "next": "O envio e o recebimento de e-mails no OgaDesk vêm em seguida. Avisaremos você.",
       "cta": "Ver domínio"
+    },
+    "emailMailboxReady": {
+      "subject": "{address} está conectado",
+      "heading": "Sua caixa de e-mail está conectada",
+      "body": "Olá {name}, os e-mails enviados para {address} já chegam à sua caixa de entrada do OgaDesk.",
+      "next": "Responda por lá e seu cliente recebe a resposta por e-mail.",
+      "cta": "Abrir a caixa de entrada"
     }
   },
   "Partner": {

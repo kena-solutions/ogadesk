@@ -47,9 +47,11 @@ export interface PostShibaDomain {
 }
 
 export interface DnsRecord {
-  type: 'CNAME' | 'TXT'
+  type: 'CNAME' | 'TXT' | 'MX'
   name: string
   value: string
+  /** MX only. */
+  priority?: number
 }
 
 /** The records the customer adds at their DNS provider. */

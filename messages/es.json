@@ -3130,7 +3130,9 @@
         "form_submissions_per_month": "Leads de formularios / mes",
         "workspaces": "Espacios de trabajo propios",
         "emails_per_day": "Correos / día",
-        "emails_per_month": "Correos / mes"
+        "emails_per_month": "Correos / mes",
+        "email_domains": "Dominios de correo",
+        "email_mailboxes": "Buzones"
       },
       "features": {
         "broadcasts": "Campañas de difusión",
@@ -3709,7 +3711,8 @@
       "field": {
         "type": "Tipo",
         "name": "Nombre",
-        "value": "Valor"
+        "value": "Valor",
+        "priority": "Prioridad"
       },
       "proxyOff": "En Cloudflare, desactiva el proxy.",
       "tabs": {
@@ -3749,7 +3752,11 @@
         "notYet": "Aún no se encuentra. Los cambios de DNS pueden tardar.",
         "copy": "Copiar",
         "copied": "Copiado",
-        "confirmRemove": "¿Quitar {address}? Dejarán de llegar correos nuevos."
+        "confirmRemove": "¿Quitar {address}? Dejarán de llegar correos nuevos.",
+        "preview": "Tus clientes escriben a <b>{address}</b>",
+        "help": "Primer campo: el nombre antes de la @. Subdominio: complétalo solo si este dominio ya recibe correo en otro lugar (Google Workspace, Outlook), por ejemplo support.",
+        "helpLabel": "Cómo funciona",
+        "verified": "Conectado. El correo enviado a esta dirección ya llega a tu bandeja de entrada."
       },
       "credits": {
         "today": "Hoy: {count}",
@@ -3770,7 +3777,9 @@
         "paidOnly": "El acceso SMTP viene con los planes de pago.",
         "offPlan": "Desactivado: tu plan ya no incluye SMTP.",
         "offLimit": "Desactivado: llegaste al límite de correos. Vuelve con el siguiente periodo o al comprar más.",
-        "confirmRemove": "¿Quitar este acceso? Las apps que lo usan dejarán de enviar."
+        "confirmRemove": "¿Quitar este acceso? Las apps que lo usan dejarán de enviar.",
+        "notYet": "Aún no disponible.",
+        "workspaceId": "ID del espacio de trabajo"
       },
       "templates": {
         "add": "Nueva plantilla",
@@ -6336,6 +6345,13 @@
       "body": "Hola {name}, {domain} superó las comprobaciones DNS y está listo.",
       "next": "El envío y la recepción de correos en OgaDesk llegan después. Te avisaremos.",
       "cta": "Ver dominio"
+    },
+    "emailMailboxReady": {
+      "subject": "{address} está conectada",
+      "heading": "Tu buzón está conectado",
+      "body": "Hola {name}, el correo enviado a {address} ya llega a tu bandeja de OgaDesk.",
+      "next": "Responde desde allí y tu cliente recibirá la respuesta por correo.",
+      "cta": "Abrir la bandeja"
     }
   },
   "Partner": {

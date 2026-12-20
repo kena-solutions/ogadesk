@@ -20,6 +20,8 @@ export interface SmtpState {
   host: string
   port: number
   credential: { username: string; enabled: boolean; off_reason: string | null } | null
+  /** Shown while SMTP is off, so an admin can give it to the platform to switch it on for this workspace. */
+  workspaceId?: string
 }
 
 interface Row {
@@ -32,9 +34,15 @@ interface Row {
 }
 const COLUMNS = 'account_id, postshiba_id, cluster_id, username, enabled, off_reason'
 
-async function cluster(db: SupabaseClient): Promise<string | null> {
+/** The admin setting: `on` for everyone, or a comma separated list of workspace ids that may use it. */
+export function smtpAllowed(setting: string | null | undefined, accountId: string): boolean {
+  const value = (setting ?? '').trim().toLowerCase()
+  return value === 'on' || value.split(',').some((id) => id.trim() === accountId.toLowerCase())
+}
+
+async function cluster(db: SupabaseClient, accountId: string): Promise<string | null> {
   const [on, id] = await Promise.all([metaValue('POSTSHIBA_SMTP_ENABLED', db), metaValue('POSTSHIBA_CLUSTER_ID', db)])
-  return on === 'on' && id ? id : null
+  return id && smtpAllowed(on, accountId) ? id : null
 }
 
 /** A paid, current subscription: not Free, trialing, lapsed or suspended. */
@@ -56,18 +64,19 @@ async function getRow(db: SupabaseClient, accountId: string): Promise<Row | null
 }
 
 export async function getSmtp(db: SupabaseClient, accountId: string): Promise<SmtpState> {
-  const [on, row, paid, domains] = await Promise.all([cluster(db), getRow(db, accountId), isPaid(db, accountId), listEmailDomains(db, accountId)])
+  const [on, row, paid, domains] = await Promise.all([cluster(db, accountId), getRow(db, accountId), isPaid(db, accountId), listEmailDomains(db, accountId)])
   return {
     reason: !on ? 'off' : !paid ? 'plan' : !domains.some((d) => d.sending_allowed) ? 'domain' : null,
     host: SMTP_HOST,
     port: SMTP_PORT,
     credential: row ? { username: row.username, enabled: row.enabled, off_reason: row.off_reason } : null,
+    ...(!on ? { workspaceId: accountId } : {}),
   }
 }
 
 /** Returns the password once; only the username is kept. */
 export async function createSmtp(db: SupabaseClient, client: PostShibaClient, accountId: string): Promise<{ username: string; password: string }> {
-  const clusterId = await cluster(db)
+  const clusterId = await cluster(db, accountId)
   if (!clusterId || !(await isPaid(db, accountId))) throw new EmailDomainError('unavailable', 403)
   const { data: tenant } = await db.from('email_tenants').select('postshiba_tenant_id').eq('account_id', accountId).maybeSingle()
   const tenantId = (tenant as { postshiba_tenant_id?: string } | null)?.postshiba_tenant_id
@@ -140,7 +149,7 @@ export async function syncSmtp(db: SupabaseClient, client: PostShibaClient): Pro
   for (const row of (data ?? []) as Row[]) {
     try {
       let off: 'limit' | 'plan' | null = null
-      if (!(await isPaid(db, row.account_id))) off = 'plan'
+      if (!(await isPaid(db, row.account_id)) || !(await cluster(db, row.account_id))) off = 'plan'
       else {
         const [{ daily, monthly }, used] = await Promise.all([planLimits(db, row.account_id), emailUsage(db, row.account_id)])
         const full = (daily !== null && used.today >= daily) || (monthly !== null && used.month >= monthly)

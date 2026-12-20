@@ -52,7 +52,7 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
     };
   }, []);
 
-  // Admins only, and only once the platform has SMTP logins switched on (or one already exists).
+  // Admins only. The tab is always there for them; while SMTP is off for this workspace it says so.
   useEffect(() => {
     if (!canEditSettings) return;
     let cancelled = false;
@@ -72,7 +72,7 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
   if (!data) return <Loader2 className="text-muted-foreground size-5 animate-spin" />;
 
   const ready = data.domains.filter((d) => d.sending_allowed);
-  const showSmtp = !!smtp && (smtp.reason !== 'off' || !!smtp.credential);
+  const showSmtp = !!smtp;
   const tabs: Tab[] = ['senders', 'mailboxes', 'templates', ...(showSmtp ? (['smtp'] as const) : []), 'domains'];
   const tab: Tab = picked ?? (ready.length > 0 ? 'senders' : 'domains');
   async function addDomain(e: React.FormEvent) {
@@ -123,7 +123,7 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
             {t('sender.needDomain')}
           </button>
         ) : tab === 'mailboxes' ? (
-          <EmailMailboxes domains={data.domains} mailboxes={data.mailboxes} canEdit={canEditSettings} onChange={(mailboxes) => setData((d) => (d ? { ...d, mailboxes } : d))} />
+          <EmailMailboxes domains={data.domains} mailboxes={data.mailboxes} canEdit={canEditSettings} onChange={(update) => setData((d) => (d ? { ...d, mailboxes: update(d.mailboxes) } : d))} />
         ) : (
           <EmailSenders domains={data.domains} senders={data.senders} canEdit={canEditSettings} onChange={(senders) => setData((d) => (d ? { ...d, senders } : d))} />
         )

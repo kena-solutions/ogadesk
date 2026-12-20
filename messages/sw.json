@@ -4871,7 +4871,9 @@
         "form_submissions_per_month": "Wateja watarajiwa wa fomu / mwezi",
         "workspaces": "Maeneo ya kazi unayomiliki",
         "emails_per_day": "Barua pepe / siku",
-        "emails_per_month": "Barua pepe / mwezi"
+        "emails_per_month": "Barua pepe / mwezi",
+        "email_domains": "Vikoa vya barua pepe",
+        "email_mailboxes": "Visanduku vya barua"
       },
       "features": {
         "broadcasts": "Kampeni za matangazo",
@@ -5410,7 +5412,8 @@
       "field": {
         "type": "Aina",
         "name": "Jina",
-        "value": "Thamani"
+        "value": "Thamani",
+        "priority": "Kipaumbele"
       },
       "proxyOff": "Kwenye Cloudflare, zima proxy.",
       "tabs": {
@@ -5450,7 +5453,11 @@
         "notYet": "Bado haijapatikana. Mabadiliko ya DNS huchukua muda.",
         "copy": "Nakili",
         "copied": "Imenakiliwa",
-        "confirmRemove": "Ondoa {address}? Barua mpya hazitafika tena."
+        "confirmRemove": "Ondoa {address}? Barua mpya hazitafika tena.",
+        "preview": "Wateja wanatuma barua pepe kwa <b>{address}</b>",
+        "help": "Kisanduku cha kwanza: jina kabla ya @. Kikoa kidogo: jaza tu ikiwa kikoa hiki tayari kinapokea barua pepe mahali pengine (Google Workspace, Outlook), kwa mfano support.",
+        "helpLabel": "Inavyofanya kazi",
+        "verified": "Imeunganishwa. Barua pepe kwa anwani hii sasa zinafika kwenye Kikasha chako."
       },
       "credits": {
         "today": "Leo: {count}",
@@ -5471,7 +5478,9 @@
         "paidOnly": "Kuingia kwa SMTP kunapatikana kwenye mipango ya kulipia.",
         "offPlan": "Imezimwa: mpango wako haujumuishi tena SMTP.",
         "offLimit": "Imezimwa: umefikia kikomo cha barua pepe. Itarudi kipindi kijacho au ukinunua zaidi.",
-        "confirmRemove": "Ondoa kuingia huku? Programu zinazotumia zitaacha kutuma."
+        "confirmRemove": "Ondoa kuingia huku? Programu zinazotumia zitaacha kutuma.",
+        "notYet": "Bado haipatikani.",
+        "workspaceId": "Kitambulisho cha eneo la kazi"
       },
       "templates": {
         "add": "Kiolezo kipya",
@@ -5948,6 +5957,13 @@
       "body": "Habari {name}, {domain} kimepita ukaguzi wa DNS na kiko tayari.",
       "next": "Kutuma na kupokea barua pepe kwenye OgaDesk kunakuja baadaye. Tutakujulisha.",
       "cta": "Tazama kikoa"
+    },
+    "emailMailboxReady": {
+      "subject": "{address} imeunganishwa",
+      "heading": "Kisanduku chako cha barua kimeunganishwa",
+      "body": "Habari {name}, barua pepe zilizotumwa kwa {address} sasa zinafika kwenye Kikasha chako cha OgaDesk.",
+      "next": "Jibu kutoka hapo na mteja wako atapata jibu kwa barua pepe.",
+      "cta": "Fungua Kikasha"
     }
   },
   "MediaPicker": {

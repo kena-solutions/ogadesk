@@ -46,6 +46,14 @@ export function EmailSmtp({ state, onChange }: { state: SmtpState; onChange: (st
 
   const login = state.credential;
   if (!login) {
+    if (state.reason === 'off') {
+      return (
+        <div className="space-y-1">
+          <p className="text-muted-foreground text-sm">{t('smtp.notYet')}</p>
+          {state.workspaceId ? <dl className="rounded-lg border">{row(t('smtp.workspaceId'), state.workspaceId)}</dl> : null}
+        </div>
+      );
+    }
     return state.reason ? (
       <p className="text-muted-foreground text-sm">{state.reason === 'plan' ? t('smtp.paidOnly') : t('sender.needDomain')}</p>
     ) : (

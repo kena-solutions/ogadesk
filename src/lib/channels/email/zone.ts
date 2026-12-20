@@ -33,6 +33,7 @@ export function zoneFile(records: DnsRecord[], zone: string): string {
   const lines = records.map((r) => {
     const name = `${fullName(r.name, zone)}.`
     if (r.type === 'TXT') return `${name} 3600 IN TXT ${txt(r.value)}`
+    if (r.type === 'MX') return `${name} 3600 IN MX ${r.priority ?? 10} ${r.value.replace(/\.$/, '')}.`
     // The tag stops Cloudflare proxying the record on import; other hosts read it as a comment.
     return `${name} 3600 IN CNAME ${r.value.replace(/\.$/, '')}. ; cf_tags=cf-proxied:false`
   })
@@ -86,4 +87,28 @@ export async function lookupZone(domain: string, fetchImpl: typeof fetch = fetch
     }
   }
   return { zone: baseDomain(domain), host: null }
+}
+
+const DNS_TYPE = { CNAME: 5, TXT: 16, MX: 15 } as const
+
+/**
+ * Has the customer added any of these records yet? Asked over DNS-over-HTTPS, so the provider is only
+ * asked to verify once there is something to find (it allows few checks an hour). A failed lookup says
+ * yes: it must never keep a domain from being checked.
+ */
+export async function recordsPublished(records: DnsRecord[], zone: string, fetchImpl: typeof fetch = fetch): Promise<boolean> {
+  if (records.length === 0) return true
+  try {
+    for (const r of records) {
+      const res = await fetchImpl(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(fullName(r.name, zone))}&type=${r.type}`, {
+        headers: { Accept: 'application/dns-json' },
+        signal: AbortSignal.timeout(5_000),
+      })
+      const json = (await res.json()) as { Answer?: { type: number }[] }
+      if ((json.Answer ?? []).some((a) => a.type === DNS_TYPE[r.type])) return true
+    }
+    return false
+  } catch {
+    return true
+  }
 }

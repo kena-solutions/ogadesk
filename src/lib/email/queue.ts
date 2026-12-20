@@ -232,6 +232,27 @@ export async function queuePromiseDueEmail(
   )
 }
 
+/** "Your mailbox is connected", to the workspace owner and admins. */
+export async function queueEmailMailboxReadyEmails(db: SupabaseClient, accountId: string, address: string): Promise<number> {
+  const from = await sender()
+  if (!(await isEmailEnabled()) || !from) return 0
+  const { data } = await db.from('account_members').select('user_id').eq('account_id', accountId).in('account_role', ['owner', 'admin'])
+  let queued = 0
+  for (const m of (data ?? []) as { user_id: string }[]) {
+    const who = await person(db, m.user_id)
+    if (!who) continue
+    const rendered = await renderEmail('email_mailbox_ready', who.locale, { name: who.name, address })
+    const ok = await queue(
+      db,
+      { to: { email: who.email, name: who.name || undefined }, from, subject: rendered.subject, html: rendered.html, text: rendered.text, tags: ['email_mailbox_ready'] },
+      `once:email_mailbox_ready:${accountId}:${address}:${m.user_id}`,
+      { userId: m.user_id, accountId },
+    )
+    if (ok) queued += 1
+  }
+  return queued
+}
+
 /** "Your email domain is connected", to the workspace owner and admins. */
 export async function queueEmailDomainReadyEmails(db: SupabaseClient, accountId: string, domain: string): Promise<number> {
   const from = await sender()

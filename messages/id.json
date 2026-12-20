@@ -4871,7 +4871,9 @@
         "form_submissions_per_month": "Prospek formulir / bulan",
         "workspaces": "Ruang kerja milik Anda",
         "emails_per_day": "Email / hari",
-        "emails_per_month": "Email / bulan"
+        "emails_per_month": "Email / bulan",
+        "email_domains": "Domain email",
+        "email_mailboxes": "Kotak surat"
       },
       "features": {
         "broadcasts": "Kampanye siaran",
@@ -5410,7 +5412,8 @@
       "field": {
         "type": "Jenis",
         "name": "Nama",
-        "value": "Nilai"
+        "value": "Nilai",
+        "priority": "Prioritas"
       },
       "proxyOff": "Di Cloudflare, matikan proxy.",
       "tabs": {
@@ -5450,7 +5453,11 @@
         "notYet": "Belum ditemukan. Perubahan DNS bisa butuh waktu.",
         "copy": "Salin",
         "copied": "Disalin",
-        "confirmRemove": "Hapus {address}? Surat baru tidak akan masuk lagi."
+        "confirmRemove": "Hapus {address}? Surat baru tidak akan masuk lagi.",
+        "preview": "Pelanggan mengirim email ke <b>{address}</b>",
+        "help": "Kotak pertama: nama sebelum @. Subdomain: isi hanya jika domain ini sudah menerima email di tempat lain (Google Workspace, Outlook), misalnya support.",
+        "helpLabel": "Cara kerjanya",
+        "verified": "Terhubung. Email ke alamat ini kini masuk ke Kotak Masuk Anda."
       },
       "credits": {
         "today": "Hari ini: {count}",
@@ -5471,7 +5478,9 @@
         "paidOnly": "Login SMTP tersedia di paket berbayar.",
         "offPlan": "Dimatikan: paket Anda tidak lagi menyertakan SMTP.",
         "offLimit": "Dimatikan: batas email tercapai. Aktif lagi di periode berikutnya atau setelah membeli email.",
-        "confirmRemove": "Hapus login ini? Aplikasi yang memakainya akan berhenti mengirim."
+        "confirmRemove": "Hapus login ini? Aplikasi yang memakainya akan berhenti mengirim.",
+        "notYet": "Belum tersedia.",
+        "workspaceId": "ID ruang kerja"
       },
       "templates": {
         "add": "Template baru",
@@ -5948,6 +5957,13 @@
       "body": "Hai {name}, {domain} lolos pemeriksaan DNS dan siap.",
       "next": "Mengirim dan menerima email di OgaDesk segera menyusul. Kami akan mengabari.",
       "cta": "Lihat domain"
+    },
+    "emailMailboxReady": {
+      "subject": "{address} terhubung",
+      "heading": "Kotak surat Anda terhubung",
+      "body": "Halo {name}, email yang dikirim ke {address} kini masuk ke Kotak Masuk OgaDesk Anda.",
+      "next": "Balas dari sana dan pelanggan menerima jawaban Anda lewat email.",
+      "cta": "Buka Kotak Masuk"
     }
   },
   "MediaPicker": {

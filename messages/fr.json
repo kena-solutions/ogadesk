@@ -3130,7 +3130,9 @@
         "form_submissions_per_month": "Leads de formulaires / mois",
         "workspaces": "Espaces de travail possédés",
         "emails_per_day": "E-mails / jour",
-        "emails_per_month": "E-mails / mois"
+        "emails_per_month": "E-mails / mois",
+        "email_domains": "Domaines e-mail",
+        "email_mailboxes": "Boîtes de réception"
       },
       "features": {
         "broadcasts": "Campagnes de diffusion",
@@ -3709,7 +3711,8 @@
       "field": {
         "type": "Type",
         "name": "Nom",
-        "value": "Valeur"
+        "value": "Valeur",
+        "priority": "Priorité"
       },
       "proxyOff": "Sur Cloudflare, désactivez le proxy.",
       "tabs": {
@@ -3749,7 +3752,11 @@
         "notYet": "Pas encore trouvé. Les changements DNS peuvent prendre du temps.",
         "copy": "Copier",
         "copied": "Copié",
-        "confirmRemove": "Supprimer {address} ? Les nouveaux e-mails n’arriveront plus."
+        "confirmRemove": "Supprimer {address} ? Les nouveaux e-mails n’arriveront plus.",
+        "preview": "Vos clients écrivent à <b>{address}</b>",
+        "help": "Premier champ : le nom avant le @. Sous-domaine : à remplir seulement si ce domaine reçoit déjà des e-mails ailleurs (Google Workspace, Outlook), par exemple support.",
+        "helpLabel": "Comment ça marche",
+        "verified": "Connectée. Les e-mails envoyés à cette adresse arrivent désormais dans votre boîte de réception."
       },
       "credits": {
         "today": "Aujourd’hui : {count}",
@@ -3770,7 +3777,9 @@
         "paidOnly": "Les accès SMTP sont inclus dans les offres payantes.",
         "offPlan": "Désactivé : votre offre n’inclut plus SMTP.",
         "offLimit": "Désactivé : limite d’e-mails atteinte. Réactivé à la prochaine période ou après achat d’e-mails.",
-        "confirmRemove": "Supprimer cet accès ? Les applications qui l’utilisent n’enverront plus."
+        "confirmRemove": "Supprimer cet accès ? Les applications qui l’utilisent n’enverront plus.",
+        "notYet": "Pas encore disponible.",
+        "workspaceId": "ID de l’espace de travail"
       },
       "templates": {
         "add": "Nouveau modèle",
@@ -6336,6 +6345,13 @@
       "body": "Bonjour {name}, {domain} a réussi les vérifications DNS et est prêt.",
       "next": "L'envoi et la réception d'e-mails dans OgaDesk arrivent ensuite. Nous vous préviendrons.",
       "cta": "Voir le domaine"
+    },
+    "emailMailboxReady": {
+      "subject": "{address} est connectée",
+      "heading": "Votre boîte mail est connectée",
+      "body": "Bonjour {name}, les e-mails envoyés à {address} arrivent désormais dans votre boîte de réception OgaDesk.",
+      "next": "Répondez depuis là et votre client reçoit votre réponse par e-mail.",
+      "cta": "Ouvrir la boîte de réception"
     }
   },
   "Partner": {
