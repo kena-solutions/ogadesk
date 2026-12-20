@@ -22,6 +22,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ netw
   const origin = publicOrigin(request)
   if (network !== 'meta' && network !== 'tiktok') return NextResponse.json({ error: 'Unknown network' }, { status: 404 })
   const back = (reason: string) => NextResponse.redirect(`${origin}/integrations/${pageOf(network)}?ads=${reason}`)
+  // Where we are, so a failure says which part broke instead of one catch-all message.
+  let step: 'start' | 'sign_in' | 'accounts' | 'save' = 'start'
   try {
     const url = new URL(request.url)
     if (url.searchParams.get('error') || url.searchParams.get('error_reason')) return back('denied')
@@ -43,10 +45,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ netw
     let expiresAt: string | null = null
     let accounts: AdAccount[]
     let meta: { pages: MetaPage[]; permissions: string[]; userId: string | null } | undefined
+    step = 'sign_in'
     if (network === 'meta') {
       const t = await exchangeMetaCode({ code, appId, appSecret, redirectUri: `${origin}/api/integrations/ads/meta/callback` })
       accessToken = t.accessToken
       expiresAt = t.expiresAt
+      step = 'accounts'
       const permissions = await listMetaPermissions(accessToken)
       if (!permissions.includes('ads_read')) return back('declined')
       accounts = await listMetaAccounts(accessToken)
@@ -56,26 +60,34 @@ export async function GET(request: Request, { params }: { params: Promise<{ netw
     } else {
       const t = await exchangeTiktokCode({ authCode: code, appId, appSecret })
       accessToken = t.accessToken
+      step = 'accounts'
       accounts = await listTiktokAccounts(accessToken, t.advertiserIds)
     }
     if (accounts.length === 0) return back('no_accounts')
 
+    step = 'save'
     const saved = await saveAdsConnection(db, { accountId: ctx.accountId, userId: ctx.userId, network, accessToken, expiresAt, accounts, meta })
-    const { data: row } = await db.from('integrations').select('id, account_id, kind, config, secrets, last_ok_at').eq('id', saved.id).single()
-    if (row && network === 'meta') {
-      let linked = saved.reconnected ? await refreshLinks(db, row as never) : 0
-      // Nothing to choose: one Page and one ad account pair themselves.
-      if (!linked && meta?.pages.length === 1 && accounts.length === 1) {
-        const { added } = await saveLinks(db, row as never, [{ page_id: meta.pages[0].id, ad_account_id: accounts[0].id }])
-        await queueAdsConnectedEmails(db, ctx.accountId, saved.id, ctx.userId, added)
-        linked = added.length
-      }
-      const legacy = (row.config as { ad_account_id?: string | null }).ad_account_id
-      if (linked || legacy) await syncAdsIntegration(db, row as never)
-    } else if (row && (row.config as { ad_account_id?: string }).ad_account_id) await syncAdsIntegration(db, row as never)
+    // The connection is saved from here on. A first sync that fails must not read as "could not connect"; the card
+    // shows the sync's own error and the hourly run tries again.
+    try {
+      const { data: row } = await db.from('integrations').select('id, account_id, kind, config, secrets, last_ok_at').eq('id', saved.id).single()
+      if (row && network === 'meta') {
+        let linked = saved.reconnected ? await refreshLinks(db, row as never) : 0
+        // Nothing to choose: one Page and one ad account pair themselves.
+        if (!linked && meta?.pages.length === 1 && accounts.length === 1) {
+          const { added } = await saveLinks(db, row as never, [{ page_id: meta.pages[0].id, ad_account_id: accounts[0].id }])
+          await queueAdsConnectedEmails(db, ctx.accountId, saved.id, ctx.userId, added)
+          linked = added.length
+        }
+        const legacy = (row.config as { ad_account_id?: string | null }).ad_account_id
+        if (linked || legacy) await syncAdsIntegration(db, row as never)
+      } else if (row && (row.config as { ad_account_id?: string }).ad_account_id) await syncAdsIntegration(db, row as never)
+    } catch (err) {
+      console.error('[ads callback] after save', network, err instanceof Error ? err.message : err)
+    }
     return back(saved.reconnected ? 'reconnected' : 'connected')
   } catch (err) {
-    console.error('[ads callback]', err instanceof Error ? err.message : err)
-    return back('error')
+    console.error('[ads callback]', network, step, err instanceof Error ? err.message : err)
+    return back(step === 'start' ? 'error' : `${step}_failed`)
   }
 }

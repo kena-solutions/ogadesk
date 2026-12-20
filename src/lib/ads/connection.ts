@@ -42,7 +42,8 @@ export async function saveAdsConnection(
     ...(args.meta ? { pages: args.meta.pages.map(({ id, name }) => ({ id, name })), permissions: args.meta.permissions, meta_user_id: args.meta.userId } : {}),
   }
   if (existing) {
-    await db.from('integrations').update({ ...sealed, config, status: 'connected', last_error: null }).eq('id', existing.id)
+    const { error } = await db.from('integrations').update({ ...sealed, config, status: 'connected', last_error: null }).eq('id', existing.id)
+    if (error) throw new Error(error.message)
     return { id: existing.id as string, reconnected: true }
   }
   const { data: row, error } = await db
