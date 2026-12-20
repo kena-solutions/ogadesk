@@ -3,6 +3,7 @@
 -- insert-time plan limit counted them, so a workspace with its integrations full could not connect TikTok or Meta Ads
 -- ("plan_limit:integrations_max"). Only the "counted" expression for integrations changes (it now also excludes
 -- meta_ads, tiktok_ads, meta_conversions and tiktok_conversions); the rest of the function is as it was in 167.
+CREATE OR REPLACE FUNCTION public._plan_archive_resources()
  RETURNS SETOF plan_archive_resource
  LANGUAGE sql
  IMMUTABLE
