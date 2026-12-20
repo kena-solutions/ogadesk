@@ -76,8 +76,10 @@
 	},
 	"triggers": {
 		// Every 5 minutes: CRM outbox flush, automations and flows crons.
+		// Every minute: scheduled and repeating broadcasts only (src/lib/cron/run.ts).
 		"crons": [
-			"*/5 * * * *"
+			"*/5 * * * *",
+			"* * * * *"
 		]
 	},
 	// Messages waiting for a busy provider (email and WhatsApp). The record is the outbound_messages

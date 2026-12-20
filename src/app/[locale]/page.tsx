@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { Check, X } from 'lucide-react'
+import { CalendarClock, Check, Repeat, Send, X } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { buttonVariants } from '@/components/ui/button'
@@ -282,6 +282,20 @@ export default async function LandingPage({
               <p className="mt-2 text-sm text-muted-foreground">{t(`features.${f}Body`)}</p>
             </div>
           ))}
+        </section>
+
+        <section id="scheduling" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+          <h2 className="text-center text-3xl font-bold">{t('scheduling.title')}</h2>
+          <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">{t('scheduling.subtitle')}</p>
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            {([['now', Send], ['later', CalendarClock], ['repeat', Repeat]] as const).map(([key, Icon]) => (
+              <div key={key} className="rounded-2xl border bg-card p-6">
+                <Icon className="size-5 text-primary" aria-hidden />
+                <h3 className="mt-3 font-semibold">{t(`scheduling.${key}Title`)}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{t(`scheduling.${key}Body`)}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section id="pricing" className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">

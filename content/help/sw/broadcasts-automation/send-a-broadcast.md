@@ -9,11 +9,21 @@ Matangazo hukuruhusu kutuma ujumbe mmoja kwa anwani nyingi.
 1. Fungua **Matangazo** na uunde jipya.
 2. Chagua kiolezo kilichoidhinishwa na ujaze vigeu vyake.
 3. Chagua hadhira: lebo, kundi, au orodha ya anwani.
-4. Tuma sasa au panga ratiba.
+4. Tuma sasa, panga, au weka yajirudie.
+
+## Tuma baadaye
+Chagua **Baadaye** kisha siku na saa (saa za eneo la kazi lako). Kabla hayajatumwa unaweza kuhariri, kutuma sasa au kufuta katika kichupo cha **Zilizopangwa**. Walengwa huchaguliwa wakati wa kutuma, na unakumbushwa saa moja kabla.
+
+## Rudia
+Chagua **Rudia**: kila siku, siku fulani za wiki, tarehe ya mwezi, au tarehe ya kila mtu (siku ya kuzaliwa au ya kusasisha, siku hiyo au siku chache kabla). Weka mwisho au yaache yaendelee. Katika kichupo cha **Zinazorudia** unaweza kusitisha, kuruka inayofuata, kuhariri au kufuta.
+
+## Kabla ya kutuma
+- **Nitumie jaribio** hutuma ujumbe kwa nambari moja.
+- Katika **Chaguo zaidi** unaweza kuruka waliopokea matangazo hivi karibuni.
 
 ## Sheria za kujua
 - WhatsApp huruhusu jumbe zinazoanzishwa na biashara kupitia violezo vilivyoidhinishwa tu.
 - Wateja waliojiondoa huachwa kiotomatiki.
-- Mpango wako huweka idadi ya wapokeaji wa matangazo unaoweza kuwafikia kila mwezi.
+- Mpango wako huamua idadi ya matangazo na wapokeaji kila mwezi. Yaliyopangwa na yanayorudia yanahesabiwa pia.
 
 Baada ya kutuma, ukurasa wa tangazo huonyesha idadi iliyowasilishwa, iliyosomwa, na iliyoshindwa.

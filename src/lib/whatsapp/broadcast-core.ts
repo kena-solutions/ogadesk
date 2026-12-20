@@ -19,6 +19,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { sendTemplateMessage } from '@/lib/whatsapp/meta-api';
+import { isMetaRateLimit } from '@/lib/outbound/queue';
 import { AmbiguousConnectionError, resolveSendCredentials } from '@/lib/whatsapp/resolve-config';
 import {
   parseInternationalPhone,
@@ -75,6 +76,17 @@ export interface BroadcastPlan {
   planned: PlannedRecipient[];
   /** Phones rejected up front (invalid E.164) - counted as failed. */
   rejected: number;
+  /** Image / video / document header for templates that have one. */
+  headerMediaUrl?: string | null;
+}
+
+export interface DeliverOptions {
+  /** Stop starting new sends after this time (ms); the rest stay 'pending'. */
+  deadline?: number;
+  /** Sends in flight at once (default 1). */
+  concurrency?: number;
+  /** When Meta says "slow down", leave the recipient 'pending' and end the pass. */
+  keepRateLimited?: boolean;
 }
 
 export interface CreatedBroadcastPlan extends BroadcastPlan {
@@ -270,6 +282,9 @@ export async function createBroadcast(
     }
   );
   if (createErr || !createdRows || createdRows.length === 0) {
+    if (createErr?.message?.includes('plan_limit:')) {
+      throw new BroadcastError('plan_limit', createErr.message, 402);
+    }
     console.error('[broadcast-core] create broadcast error:', createErr);
     throw new BroadcastError('internal', 'Failed to create broadcast', 500);
   }
@@ -318,7 +333,8 @@ export async function createBroadcast(
  */
 export async function deliverBroadcast(
   db: SupabaseClient,
-  plan: BroadcastPlan
+  plan: BroadcastPlan,
+  options: DeliverOptions = {}
 ): Promise<void> {
   // A suspended business sends nothing, including broadcasts that were already scheduled.
   const { data: owner } = await db.from('broadcasts').select('account_id, user_id, whatsapp_config_id').eq('id', plan.broadcastId).maybeSingle();
@@ -338,13 +354,16 @@ export async function deliverBroadcast(
     for (const row of data ?? []) contactByRow.set(row.id as string, row.contact_id as string);
   }
 
-  for (const recipient of plan.planned) {
+  const messageParams = plan.headerMediaUrl ? { headerMediaUrl: plan.headerMediaUrl } : undefined;
+  let rateLimited = false;
+
+  const sendOne = async (recipient: PlannedRecipient): Promise<void> => {
     if (blockedRows.has(recipient.recipientRowId)) {
       await db
         .from('broadcast_recipients')
         .update({ status: 'failed', error_message: blockedRows.get(recipient.recipientRowId) ?? 'Contact is blocked' })
         .eq('id', recipient.recipientRowId);
-      continue;
+      return;
     }
     const variants = phoneVariants(recipient.phone);
     let sentMessageId: string | null = null;
@@ -360,6 +379,7 @@ export async function deliverBroadcast(
           language: plan.templateLanguage,
           template: plan.templateRow ?? undefined,
           params: recipient.params,
+          messageParams,
         });
         sentMessageId = result.messageId;
         lastError = null;
@@ -367,6 +387,10 @@ export async function deliverBroadcast(
       } catch (error) {
         const message = error instanceof Error ? error.message : 'Unknown error';
         lastError = message;
+        if (options.keepRateLimited && isMetaRateLimit(error)) {
+          rateLimited = true;
+          return;
+        }
         // Only a "recipient not allowed" error is worth another variant.
         if (!isRecipientNotAllowedError(message)) break;
       }
@@ -392,6 +416,7 @@ export async function deliverBroadcast(
           templateName: plan.templateName,
           templateRow: plan.templateRow,
           params: recipient.params,
+          messageParams,
           waMessageId: sentMessageId,
         });
       }
@@ -404,6 +429,12 @@ export async function deliverBroadcast(
         })
         .eq('id', recipient.recipientRowId);
     }
+  };
+
+  const width = Math.max(1, options.concurrency ?? 1);
+  for (let i = 0; i < plan.planned.length; i += width) {
+    if (rateLimited || (options.deadline && Date.now() >= options.deadline)) break;
+    await Promise.all(plan.planned.slice(i, i + width).map(sendOne));
   }
 
   await finalizeBroadcastStatus(db, plan.broadcastId);

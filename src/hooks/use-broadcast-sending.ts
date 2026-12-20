@@ -12,6 +12,11 @@ import {
   serializeAudience,
   type AudienceConfig,
 } from '@/lib/broadcast-audience';
+import {
+  fetchCustomValueIndex,
+  resolveVariables,
+  type VariableMapping,
+} from '@/lib/broadcasts/params';
 import { normalizeKey } from '@/lib/contacts/dedupe';
 import {
   acquireWizardDeliveryLease,
@@ -27,18 +32,7 @@ export type {
   CustomFieldFilter,
   CustomFieldOperator,
 } from '@/lib/broadcast-audience';
-
-/**
- * Variable mapping - each template placeholder (by key, usually "1",
- * "2", …) is resolved at send time. `field` maps to a built-in contact
- * field (name/phone/email/company); `custom_field` maps to a
- * contact_custom_values.value row keyed by the custom_fields.id stored
- * in `value`.
- */
-export type VariableMapping =
-  | { type: 'static'; value: string }
-  | { type: 'field'; value: string }
-  | { type: 'custom_field'; value: string };
+export { resolveVariables, type VariableMapping };
 
 interface BroadcastPayload {
   name: string;
@@ -54,6 +48,8 @@ interface BroadcastPayload {
   headerMediaUrl?: string;
   /** The number to send from; null when the workspace has one. */
   whatsappConfigId?: string | null;
+  /** Leave out people sent a broadcast in the last N days. */
+  skipRecentDays?: number | null;
 }
 
 export type BroadcastSendInterruption = 'lease_lost' | 'lease_error';
@@ -64,9 +60,12 @@ export interface BroadcastSendOutcome {
   /** Contacts left out because they are blocked (suppression list). */
   blockedSkipped?: number;
   unreachableSkipped?: number;
+  recentSkipped?: number;
 }
 
 interface UseBroadcastSendingReturn {
+  /** The contacts an audience stands for right now (a CSV list is saved as contacts). */
+  resolveAudience: (audience: AudienceConfig) => Promise<Contact[]>;
   createAndSendBroadcast: (payload: BroadcastPayload) => Promise<BroadcastSendOutcome>;
   isProcessing: boolean;
   progress: number;
@@ -115,76 +114,6 @@ interface BroadcastApiResult {
   error?: string;
 }
 
-/** contactId → (customFieldId → value). */
-type CustomValueIndex = Map<string, Map<string, string>>;
-
-/**
- * Per-contact resolution of custom-field placeholders. Static and
- * built-in-field mappings resolve synchronously; custom fields read
- * from a pre-built index to avoid N+1 queries during the send loop.
- */
-export function resolveVariables(
-  variables: Record<string, VariableMapping>,
-  contact: Contact,
-  customValues?: Map<string, string>,
-): string[] {
-  // Keys are typically "1","2",... - numeric-aware sort keeps
-  // {{1}} before {{10}}.
-  const keys = Object.keys(variables).sort((a, b) => {
-    const an = Number(a);
-    const bn = Number(b);
-    if (Number.isFinite(an) && Number.isFinite(bn)) return an - bn;
-    return a.localeCompare(b);
-  });
-
-  return keys.map((key) => {
-    const v = variables[key];
-    if (v.type === 'static') return v.value;
-
-    if (v.type === 'field') {
-      const fieldMap: Record<string, string | undefined> = {
-        name: contact.name,
-        phone: contact.phone,
-        email: contact.email,
-        company: contact.company,
-      };
-      return fieldMap[v.value] ?? '';
-    }
-
-    // custom_field
-    return customValues?.get(v.value) ?? '';
-  });
-}
-
-/**
- * Bulk-fetch contact_custom_values for a set of contacts. Returns an
- * index keyed by contact_id → field_id → value.
- */
-async function fetchCustomValueIndex(
-  supabase: ReturnType<typeof createClient>,
-  contactIds: string[],
-): Promise<CustomValueIndex> {
-  const index: CustomValueIndex = new Map();
-  const rows = await fetchAllInChunks<
-    { contact_id: string; custom_field_id: string; value: string | null },
-    string
-  >(contactIds, (slice, from, to) =>
-    supabase
-      .from('contact_custom_values')
-      .select('contact_id, custom_field_id, value')
-      .in('contact_id', slice)
-      .order('id')
-      .range(from, to),
-  );
-
-  for (const row of rows) {
-    const bucket = index.get(row.contact_id) ?? new Map<string, string>();
-    bucket.set(row.custom_field_id, row.value ?? '');
-    index.set(row.contact_id, bucket);
-  }
-  return index;
-}
-
 export function useBroadcastSending(): UseBroadcastSendingReturn {
   const t = getT('Broadcasts.sending');
   const { accountId } = useAuth();
@@ -193,7 +122,8 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
 
   async function resolveAudience(
     audience: AudienceConfig,
-    stats?: { blockedSkipped: number; unreachableSkipped?: number },
+    stats?: { blockedSkipped: number; unreachableSkipped?: number; recentSkipped?: number },
+    skipRecentDays?: number | null,
   ): Promise<Contact[]> {
     const supabase = createClient();
     // Account switch (Settings > WhatsApp): leave numbers Meta reported undeliverable out.
@@ -204,7 +134,7 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       supabase,
       audience,
       (rows) => upsertCsvContacts(supabase, rows),
-      { stats, skipUnreachable: acct?.broadcast_skip_unreachable === true },
+      { stats, skipUnreachable: acct?.broadcast_skip_unreachable === true, skipRecentDays },
     );
   }
 
@@ -338,8 +268,8 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
 
       // ── Step 1: Resolve audience contacts ─────────────────────────
       setProgress(5);
-      const audienceStats = { blockedSkipped: 0, unreachableSkipped: 0 };
-      const contacts = await resolveAudience(payload.audience, audienceStats);
+      const audienceStats = { blockedSkipped: 0, unreachableSkipped: 0, recentSkipped: 0 };
+      const contacts = await resolveAudience(payload.audience, audienceStats, payload.skipRecentDays);
 
       if (contacts.length === 0) {
         throw new Error(t('noContactsForAudience'));
@@ -357,6 +287,8 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
           template_language: payload.template.language ?? 'en_US',
           template_variables: payload.variables,
           whatsapp_config_id: payload.whatsappConfigId ?? null,
+          header_media_url: payload.headerMediaUrl?.trim() || null,
+          skip_recent_days: payload.skipRecentDays ?? null,
           audience_filter: serializeAudience(payload.audience),
           status: 'sending',
           total_recipients: contacts.length,
@@ -622,11 +554,12 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
         interruption,
         blockedSkipped: audienceStats.blockedSkipped,
         unreachableSkipped: audienceStats.unreachableSkipped,
+        recentSkipped: audienceStats.recentSkipped,
       };
     } finally {
       setIsProcessing(false);
     }
   }
 
-  return { createAndSendBroadcast, isProcessing, progress };
+  return { createAndSendBroadcast, resolveAudience, isProcessing, progress };
 }

@@ -144,7 +144,7 @@ export async function planBroadcastResume(
 ): Promise<ResumePlan> {
   const { data: broadcast, error: bcError } = await db
     .from('broadcasts')
-    .select('id, template_name, template_language, whatsapp_config_id')
+    .select('id, template_name, template_language, whatsapp_config_id, header_media_url')
     .eq('id', broadcastId)
     .eq('account_id', accountId)
     .maybeSingle();
@@ -284,6 +284,7 @@ export async function planBroadcastResume(
         : [],
     })),
     rejected: 0,
+    headerMediaUrl: (broadcast.header_media_url as string | null) ?? null,
   };
 
   return { plan, remaining, unsendable: unsendable.length };

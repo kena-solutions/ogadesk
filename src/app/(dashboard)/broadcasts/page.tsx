@@ -18,6 +18,12 @@ import { useCan } from '@/hooks/use-can';
 import { GatedButton } from '@/components/ui/gated-button';
 import { getBroadcastStatus } from '@/lib/broadcast-status';
 import { useTranslations } from 'next-intl';
+import { RepeatList } from '@/components/broadcasts/repeat-list';
+import { ScheduleActions } from '@/components/broadcasts/row-actions';
+import { useSendTime } from '@/components/broadcasts/rule-sentence';
+import { SegmentedControl } from '@/components/ui/segmented-control';
+import { useAuth } from '@/hooks/use-auth';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
 
 /**
  * Poll cadence while any broadcast is sending. Kept modest so we don't
@@ -66,6 +72,29 @@ export default function BroadcastsPage() {
   const [broadcasts, setBroadcasts] = useState<Broadcast[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const ts = useTranslations('Broadcasts.schedule');
+  const [loadedAt, setLoadedAt] = useState(0);
+  const gate = useFeatureGate();
+  const { accountTimezone } = useAuth();
+  const sendTime = useSendTime(accountTimezone);
+  const [tab, setTab] = useState<'all' | 'scheduled' | 'repeating'>('all');
+
+  // Notifications and the wizard link straight to a tab.
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('tab');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (wanted === 'scheduled' || wanted === 'repeating') setTab(wanted);
+  }, []);
+
+  const tabs = [
+    { value: 'all' as const, label: ts('tabAll') },
+    ...(gate('action.scheduleBroadcast') ? [{ value: 'scheduled' as const, label: ts('tabScheduled') }] : []),
+    ...(gate('action.recurringBroadcast') ? [{ value: 'repeating' as const, label: ts('tabRepeating') }] : []),
+  ];
+  const shown =
+    tab === 'scheduled'
+      ? broadcasts.filter((b) => b.status === 'scheduled').sort((a, b) => String(a.scheduled_at).localeCompare(String(b.scheduled_at)))
+      : broadcasts;
 
   // Used to kick off polling only while something is actively sending.
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -80,6 +109,7 @@ export default function BroadcastsPage() {
 
       if (fetchError) throw fetchError;
       setBroadcasts(data ?? []);
+      setLoadedAt(Date.now());
     } catch (err) {
       setError(err instanceof Error ? err.message : t('errorLoad'));
     } finally {
@@ -92,8 +122,11 @@ export default function BroadcastsPage() {
   }, []);
 
   const anySending = useMemo(
-    () => broadcasts.some((b) => b.status === 'sending'),
-    [broadcasts],
+    () =>
+      broadcasts.some(
+        (b) => b.status === 'sending' || (b.status === 'scheduled' && !!b.scheduled_at && Date.parse(b.scheduled_at) < loadedAt + 60_000),
+      ),
+    [broadcasts, loadedAt],
   );
 
   useEffect(() => {
@@ -198,7 +231,17 @@ export default function BroadcastsPage() {
         </GatedButton>
       </div>
 
-      {broadcasts.length === 0 ? (
+      {tabs.length > 1 && (
+        <SegmentedControl aria-label={t('table.status')} value={tab} onChange={setTab} options={tabs} className="max-w-sm" />
+      )}
+
+      {tab === 'repeating' ? (
+        <RepeatList />
+      ) : tab === 'scheduled' && shown.length === 0 ? (
+        <div className="flex h-40 items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">
+          {ts('emptyScheduled')}
+        </div>
+      ) : broadcasts.length === 0 ? (
         <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-border bg-card">
           <Radio className="mb-3 h-10 w-10 text-muted-foreground" />
           <p className="text-sm font-medium text-foreground">{t('noBroadcastsYet')}</p>
@@ -229,10 +272,11 @@ export default function BroadcastsPage() {
                 <TableHead className="hidden text-muted-foreground lg:table-cell">{t('table.read')}</TableHead>
                 <TableHead className="text-muted-foreground">{t('table.status')}</TableHead>
                 <TableHead className="hidden text-muted-foreground sm:table-cell">{t('table.date')}</TableHead>
+                {tab === 'scheduled' && <TableHead className="w-10" />}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {broadcasts.map((broadcast) => {
+              {shown.map((broadcast) => {
                 const status = getBroadcastStatus(broadcast.status);
                 return (
                   <TableRow
@@ -277,8 +321,15 @@ export default function BroadcastsPage() {
                       </span>
                     </TableCell>
                     <TableCell className="hidden text-muted-foreground sm:table-cell">
-                      {new Date(broadcast.created_at).toLocaleDateString()}
+                      {broadcast.status === 'scheduled' && broadcast.scheduled_at
+                        ? sendTime(broadcast.scheduled_at)
+                        : new Date(broadcast.created_at).toLocaleDateString()}
                     </TableCell>
+                    {tab === 'scheduled' && (
+                      <TableCell className="w-10">
+                        {canCreate && <ScheduleActions kind="later" id={broadcast.id} name={broadcast.name} onDone={fetchBroadcasts} />}
+                      </TableCell>
+                    )}
                   </TableRow>
                 );
               })}

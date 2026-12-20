@@ -44,6 +44,7 @@ const exempt = new Map<string, string>([
   ["email_mailboxes", "service-only (holds the webhook secret)"],
   ["email_usage", "service-only (send counter)"],
   ["email_tenants", "service-only (PostShiba tenant ids)"],
+  ["broadcast_usage", "service-only (monthly send ledger for plan limits)"],
   ["google_contact_links", "service-only (Google Contacts sync bookkeeping)"],
 ]);
 

@@ -40,6 +40,8 @@ export const FEATURE_DEFS = {
   channel_web_chat: 'Website chat channel',
   channel_email: 'Email channel',
   broadcasts: 'Broadcast campaigns',
+  broadcast_scheduling: 'Schedule broadcasts for later',
+  broadcast_recurring: 'Repeating broadcasts',
   automations: 'Automations',
   flows: 'Chatbot flow builder',
   ai_assistant: 'AI reply assistant',
@@ -62,7 +64,7 @@ export const FEATURE_DEFS = {
  * "locked" - for these it means "included" so existing accounts keep
  * working until the plan is explicitly set to false.
  */
-export const DEFAULT_ON_FEATURES: readonly FeatureKey[] = ['custom_fields', 'forms', 'channel_whatsapp', 'channel_web_chat', 'channel_email']
+export const DEFAULT_ON_FEATURES: readonly FeatureKey[] = ['custom_fields', 'forms', 'channel_whatsapp', 'channel_web_chat', 'channel_email', 'broadcast_scheduling', 'broadcast_recurring']
 
 /** Workspaces can set up a sending domain, but nothing is sent yet. Flip when email sending ships. */
 const EMAIL_SENDING_LIVE: boolean = true

@@ -30,8 +30,8 @@ const worker = {
     if (isChatSocketRequest(request)) return routeChatSocket(request, env)
     return (handler as { fetch: (...args: unknown[]) => unknown }).fetch(request, env, ctx)
   },
-  async scheduled(_event: unknown, env: CronEnv, ctx: { waitUntil(p: Promise<unknown>): void }) {
-    ctx.waitUntil(runScheduled(env))
+  async scheduled(event: { cron?: string }, env: CronEnv, ctx: { waitUntil(p: Promise<unknown>): void }) {
+    ctx.waitUntil(runScheduled(env, event.cron))
   },
   // The send queue (wrangler.jsonc `queues`).
   async queue(batch: OutboundBatch, env: CronEnv) {

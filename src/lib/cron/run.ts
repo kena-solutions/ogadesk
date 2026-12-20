@@ -22,7 +22,12 @@ export interface CronJob {
   method: 'GET' | 'POST'
   /** Which secret authorises the call (sent as `x-cron-secret`). */
   secret: 'AUTOMATION_CRON_SECRET'
+  /** Runs on the every-minute trigger instead of the five-minute one. */
+  everyMinute?: boolean
 }
+
+/** The every-minute trigger in wrangler.jsonc. */
+export const MINUTE_CRON = '* * * * *'
 
 /** The host the self-call is addressed to; the binding routes it to this Worker. */
 export const CRON_ORIGIN = 'https://ogadesk.com'
@@ -63,14 +68,17 @@ export const CRON_JOBS: readonly CronJob[] = [
   { name: 'billing-sweep', path: '/api/billing/sweep', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Safety net for the send queue: put back anything due that never reached it.
   { name: 'outbound-queue', path: '/api/outbound/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
+  // Scheduled and repeating broadcasts: every minute, so they leave at the time picked.
+  { name: 'broadcasts', path: '/api/broadcasts/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET', everyMinute: true },
 ]
 
 export type CronOutcome = { job: string; result: number | 'skipped' | 'error' }
 
 /** Run every job independently: one failing never stops the others. */
-export async function runScheduled(env: CronEnv): Promise<CronOutcome[]> {
+export async function runScheduled(env: CronEnv, cron?: string): Promise<CronOutcome[]> {
+  const jobs = cron ? CRON_JOBS.filter((j) => !!j.everyMinute === (cron === MINUTE_CRON)) : CRON_JOBS
   return Promise.all(
-    CRON_JOBS.map(async (job): Promise<CronOutcome> => {
+    jobs.map(async (job): Promise<CronOutcome> => {
       const secret = env[job.secret]
       if (!secret) {
         console.warn(`[cron] ${job.name} skipped: ${job.secret} is not set`)

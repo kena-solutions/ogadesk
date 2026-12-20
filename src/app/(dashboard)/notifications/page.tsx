@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { useNotifications } from "@/hooks/use-notifications";
 import { NotificationItem } from "@/components/notifications/notification-item";
-import { isBillingNotification, isTemplateNotification } from "@/lib/notifications/notification-text";
+import { isBillingNotification, isBroadcastNotification, isTemplateNotification } from "@/lib/notifications/notification-text";
 
 export default function NotificationsPage() {
   const t = useTranslations("Notifications");
@@ -21,6 +21,8 @@ export default function NotificationsPage() {
       if (!n.read_at) markRead(n.id);
       if (isBillingNotification(n.type)) {
         router.push('/settings?tab=billing');
+      } else if (isBroadcastNotification(n.type)) {
+        router.push('/broadcasts');
       } else if (isTemplateNotification(n.type)) {
         router.push('/message-templates');
       } else if (n.conversation_id) {

@@ -48,6 +48,8 @@ export const featureUseCases = {
   'action.sendTemplate': ['marketing', 'sales'],
   'action.createFlow': NON_DEV,
   'action.createBroadcast': ['marketing', 'sales'],
+  'action.scheduleBroadcast': ['marketing', 'sales'], // "Later" in the broadcast wizard, the Scheduled tab
+  'action.recurringBroadcast': ['marketing', 'sales'], // "Repeat" in the broadcast wizard, the Repeating tab
   'action.aiTools': NON_DEV, // AI agents tagging, ticketing and creating deals in chats
   'action.aiFollowups': NON_DEV, // AI agents nudging quiet customers
   'action.integrationActions': ['support', 'sales'], // Book now / Send payment link in the contact panel
@@ -88,6 +90,8 @@ export const featureChannels: Partial<Record<FeatureId, readonly ChannelId[]>> =
   'kpi.broadcasts': ['whatsapp'],
   'action.sendTemplate': ['whatsapp'],
   'action.createBroadcast': ['whatsapp'],
+  'action.scheduleBroadcast': ['whatsapp'],
+  'action.recurringBroadcast': ['whatsapp'],
   'action.automationTemplateStep': ['whatsapp'],
   'settings.whatsapp': ['whatsapp'],
   'settings.email': ['email'],

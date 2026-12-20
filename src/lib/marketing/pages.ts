@@ -121,14 +121,16 @@ export const MARKETING_PAGES: MarketingPage[] = [
       { title: 'Approved message templates', body: 'Create templates and send them to Meta for approval inside OgaDesk. Use them for broadcasts and for starting conversations.' },
       { title: 'Choose who gets it', body: 'Send to all contacts, a tag, a saved segment or an uploaded CSV, and leave out tags you want to skip.' },
       { title: 'Personalise every message', body: 'Fill template variables with the customer name or any custom field.' },
-      { title: 'Schedule and track', body: 'Send now or later, then see delivered, read, replied and failed counts, and export the list.' },
+      { title: 'Schedule to the minute', body: 'Send now or pick a day and time. Edit or cancel until it goes out, and get a reminder an hour before.' },
+      { title: 'Repeating broadcasts', body: 'Daily, weekly or monthly, or on each contact’s birthday or renewal date. Pause or skip a run whenever you like.' },
+      { title: 'Track results', body: 'See delivered, read, replied and failed counts, and export the list.' },
       { title: 'Opt-outs handled', body: 'Customers who ask to stop can be blocked automatically, so they are skipped from then on.' },
       { title: 'Retry what failed', body: 'If a send stops part-way, resume it from the server and retry only the failed recipients.' },
     ],
     steps: [
       { title: 'Create a template', body: 'Write the message and submit it to Meta. Approval usually takes minutes to a day.' },
       { title: 'Pick your audience', body: 'Choose a tag or segment, or upload a CSV.' },
-      { title: 'Send and watch results', body: 'Send or schedule, then follow delivery and replies on one page.' },
+      { title: 'Send and watch results', body: 'Send now, schedule or repeat, then follow delivery and replies on one page.' },
     ],
     faq: [
       { question: 'Can I message anyone on WhatsApp?', answer: 'Business-started messages must use a template approved by WhatsApp, and you should only message people who agreed to hear from you.' },

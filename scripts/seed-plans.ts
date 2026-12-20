@@ -49,7 +49,7 @@ const PLANS = [
     },
     features: {
       channel_whatsapp: true, channel_web_chat: true, channel_email: true,
-      broadcasts: false, automations: true, flows: true, ai_assistant: false,
+      broadcasts: false, broadcast_scheduling: true, broadcast_recurring: true, automations: true, flows: true, ai_assistant: false,
       public_api: true, mcp: false, outbound_webhooks: true, csv_import: true,
       coexistence: false, custom_connection: false, priority_support: false,
       custom_fields: true, forms: true, forms_advanced: false, ai_tools: false,
@@ -93,7 +93,7 @@ const PLANS = [
     },
     features: {
       channel_whatsapp: true, channel_web_chat: true, channel_email: true,
-      broadcasts: true, automations: true, flows: true, ai_assistant: true,
+      broadcasts: true, broadcast_scheduling: true, broadcast_recurring: true, automations: true, flows: true, ai_assistant: true,
       public_api: true, mcp: true, outbound_webhooks: true, csv_import: true,
       coexistence: true, custom_connection: false, priority_support: false,
       custom_fields: true, forms: true, forms_advanced: true, ai_tools: true,
@@ -137,7 +137,7 @@ const PLANS = [
     },
     features: {
       channel_whatsapp: true, channel_web_chat: true, channel_email: true,
-      broadcasts: true, automations: true, flows: true, ai_assistant: true,
+      broadcasts: true, broadcast_scheduling: true, broadcast_recurring: true, automations: true, flows: true, ai_assistant: true,
       public_api: true, mcp: true, outbound_webhooks: true, csv_import: true,
       coexistence: true, custom_connection: true, priority_support: true,
       custom_fields: true, forms: true, forms_advanced: true, ai_tools: true,

@@ -263,7 +263,9 @@ export type NotificationType =
   | 'template_rejected'
   | 'template_submit_failed'
   | 'template_status'
-  | 'customer_promise_due';
+  | 'customer_promise_due'
+  | 'broadcast_upcoming'
+  | 'broadcast_skipped';
 
 export interface Notification {
   id: string;
@@ -530,6 +532,11 @@ export interface Broadcast {
   audience_filter?: Record<string, unknown>;
   scheduled_at?: string;
   status: BroadcastStatus;
+  /** Sent by the scheduler rather than a browser tab (migration 191). */
+  server_delivery?: boolean;
+  schedule_id?: string | null;
+  /** Why a scheduled send did not happen. */
+  error_message?: string | null;
   total_recipients: number;
   sent_count: number;
   delivered_count: number;

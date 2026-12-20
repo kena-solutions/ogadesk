@@ -169,23 +169,51 @@ export function fetchContactsByFilter(
   });
 }
 
+/** Service-role callers must pass `accountId` (the service role bypasses RLS). */
 export function fetchContactsByIds(
   db: SupabaseClient,
   ids: readonly string[],
+  accountId?: string,
 ): Promise<Contact[]> {
   return withContext('contacts', () =>
-    fetchAllInChunks<Contact, string>(ids, (slice, from, to) =>
-      db.from('contacts').select('*').in('id', slice).order('id').range(from, to),
-    ),
+    fetchAllInChunks<Contact, string>(ids, (slice, from, to) => {
+      let q = db.from('contacts').select('*').in('id', slice);
+      if (accountId) q = q.eq('account_id', accountId);
+      return q.order('id').range(from, to);
+    }),
   );
 }
 
-export function fetchAllContacts(db: SupabaseClient): Promise<Contact[]> {
+export function fetchAllContacts(db: SupabaseClient, accountId?: string): Promise<Contact[]> {
   return withContext('contacts', () =>
-    fetchAllPages<Contact>((from, to) =>
-      db.from('contacts').select('*').order('id').range(from, to),
+    fetchAllPages<Contact>((from, to) => {
+      let q = db.from('contacts').select('*');
+      if (accountId) q = q.eq('account_id', accountId);
+      return q.order('id').range(from, to);
+    }),
+  );
+}
+
+/** Of `ids`, the contacts sent a broadcast in the last `days` days. */
+export async function fetchRecentlyMessagedIds(
+  db: SupabaseClient,
+  ids: readonly string[],
+  days: number,
+  now: Date = new Date(),
+): Promise<Set<string>> {
+  const since = new Date(now.getTime() - days * 86_400_000).toISOString();
+  const rows = await withContext('recent broadcasts', () =>
+    fetchAllInChunks<{ contact_id: string }, string>(ids, (slice, from, to) =>
+      db
+        .from('broadcast_recipients')
+        .select('contact_id')
+        .in('contact_id', slice)
+        .gte('sent_at', since)
+        .order('id')
+        .range(from, to),
     ),
   );
+  return new Set(rows.map((r) => r.contact_id));
 }
 
 async function fetchExcludedIds(
@@ -221,7 +249,13 @@ export async function resolveAudienceContacts(
   db: SupabaseClient,
   audience: AudienceConfig,
   resolveCsv: (rows: CsvAudienceRow[]) => Promise<Contact[]>,
-  opts: { accountId?: string; skipUnreachable?: boolean; stats?: { blockedSkipped: number; unreachableSkipped?: number } } = {},
+  opts: {
+    accountId?: string;
+    skipUnreachable?: boolean;
+    /** Leave out people sent a broadcast in the last N days. */
+    skipRecentDays?: number | null;
+    stats?: { blockedSkipped: number; unreachableSkipped?: number; recentSkipped?: number };
+  } = {},
 ): Promise<Contact[]> {
   const contacts = await resolveUnfiltered(db, audience, resolveCsv, opts);
   // Blocked contacts never receive a broadcast, whatever the audience; nor do contacts a lower plan archived.
@@ -230,7 +264,12 @@ export async function resolveAudienceContacts(
   // Optional (account switch): numbers Meta reported undeliverable are left out too.
   const sendable = opts.skipUnreachable ? unblocked.filter((c) => c.wa_status !== 'unreachable') : unblocked;
   if (opts.stats) opts.stats.unreachableSkipped = unblocked.length - sendable.length;
-  return sendable;
+  if (!opts.skipRecentDays || sendable.length === 0) return sendable;
+  // Contact ids are already this account's, so their recipient rows are too.
+  const recent = await fetchRecentlyMessagedIds(db, sendable.map((c) => c.id), opts.skipRecentDays);
+  const rested = sendable.filter((c) => !recent.has(c.id));
+  if (opts.stats) opts.stats.recentSkipped = sendable.length - rested.length;
+  return rested;
 }
 
 async function resolveUnfiltered(
@@ -245,7 +284,7 @@ async function resolveUnfiltered(
   if (audience.type === 'contacts') {
     const ids = audience.contactIds ?? [];
     if (ids.length === 0) return [];
-    return (await fetchContactsByIds(db, ids)).filter(keep);
+    return (await fetchContactsByIds(db, ids, opts.accountId)).filter(keep);
   }
 
   if (audience.type === 'segment') {
@@ -255,7 +294,7 @@ async function resolveUnfiltered(
   }
 
   if (audience.type === 'all') {
-    return (await fetchAllContacts(db)).filter(keep);
+    return (await fetchAllContacts(db, opts.accountId)).filter(keep);
   }
   if (audience.type === 'csv') {
     if (!audience.csvContacts) return [];
@@ -266,7 +305,7 @@ async function resolveUnfiltered(
   if (!ids) return [];
   const wanted = [...ids].filter((id) => !excluded.has(id));
   if (wanted.length === 0) return [];
-  return fetchContactsByIds(db, wanted);
+  return fetchContactsByIds(db, wanted, opts.accountId);
 }
 
 export async function countAudience(

@@ -43,6 +43,8 @@ import {
 } from '@/lib/broadcast-status';
 import { isBroadcastDeliveryInFlight } from '@/lib/whatsapp/broadcast-delivery-lease';
 import { useTranslations } from 'next-intl';
+import { ScheduledCard } from '@/components/broadcasts/scheduled-card';
+import { handlePlanLimit, parsePlanLimit } from '@/lib/billing/plan-limit';
 
 interface StatCardProps {
   label: string;
@@ -152,6 +154,7 @@ export default function BroadcastDetailPage() {
   const router = useRouter();
   const t = useTranslations('Broadcasts.detail');
   const tStatus = useTranslations('Broadcasts.status');
+  const ts = useTranslations('Broadcasts.schedule');
   const broadcastId = params.id as string;
 
   const [broadcast, setBroadcast] = useState<Broadcast | null>(null);
@@ -255,6 +258,7 @@ export default function BroadcastDetailPage() {
       const payload = await res.json().catch(() => ({}));
 
       if (!res.ok) {
+        if (handlePlanLimit(payload)) return;
         toast.error(
           t('toastResumeFailed', {
             error: payload?.error || `HTTP ${res.status}`,
@@ -331,7 +335,17 @@ export default function BroadcastDetailPage() {
   // A campaign whose tab went away sits in 'sending' with recipients
   // still pending and nothing left to move them. Name that state rather
   // than leaving a permanently pulsing "sending" badge.
-  const isStalled = broadcast.status === 'sending' && pendingCount > 0;
+  // The server carries on with its own sends every minute, so a pause between passes is not a stall.
+  const isStalled = broadcast.status === 'sending' && pendingCount > 0 && !broadcast.server_delivery;
+  const isScheduled = broadcast.status === 'scheduled' && !!broadcast.scheduled_at;
+  const reasons: Record<string, string> = { missed: 'reasonMissed', no_contacts: 'reasonNoContacts', feature_off: 'reasonFeature' };
+  const failReason = !broadcast.error_message
+    ? null
+    : parsePlanLimit(broadcast.error_message)
+      ? ts('reasonLimit')
+      : reasons[broadcast.error_message]
+        ? ts(reasons[broadcast.error_message])
+        : broadcast.error_message;
 
   const funnelSteps: FunnelStep[] = [
     { label: t('stats.sent'), value: broadcast.sent_count, color: 'bg-primary' },
@@ -376,7 +390,7 @@ export default function BroadcastDetailPage() {
             "Delete Pipeline" flow. Mid-send broadcasts can't be deleted
             because orphaning in-flight Meta messages would leave the
             funnel inconsistent. */}
-        {confirmDelete ? (
+        {isScheduled ? null : confirmDelete ? (
           <div className="flex items-center gap-2 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-sm">
             <span className="text-red-700 dark:text-red-300">{t('deletePrompt')}</span>
             <Button
@@ -418,7 +432,22 @@ export default function BroadcastDetailPage() {
 
       {/* Resume / retry (issue #472). Only rendered when there is
           actually something outstanding. */}
-      {!deliveryInFlight && (pendingCount > 0 || retryableCount > 0) && (
+      {broadcast.schedule_id && (
+        <p className="text-sm text-muted-foreground">
+          {ts('partOfRepeat')}{' '}
+          <button type="button" onClick={() => router.push('/broadcasts?tab=repeating')} className="font-medium text-primary underline">
+            {ts('view')}
+          </button>
+        </p>
+      )}
+
+      {broadcast.status === 'failed' && failReason && (
+        <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">{failReason}</p>
+      )}
+
+      {isScheduled && <ScheduledCard id={broadcast.id} name={broadcast.name} scheduledAt={broadcast.scheduled_at!} onDone={() => router.push('/broadcasts?tab=scheduled')} />}
+
+      {!isScheduled && !deliveryInFlight && !(broadcast.server_delivery && broadcast.status === 'sending') && (pendingCount > 0 || retryableCount > 0) && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
           <div className="text-sm">
             <p className="font-medium text-foreground">
@@ -465,6 +494,8 @@ export default function BroadcastDetailPage() {
         </div>
       )}
 
+      {!isScheduled && (
+        <>
       {/* Stats - 6 cards: Total / Sent / Delivered / Read / Replied / Failed */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <StatCard
@@ -642,6 +673,8 @@ export default function BroadcastDetailPage() {
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

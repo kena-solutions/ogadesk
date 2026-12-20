@@ -15,8 +15,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { ArrowLeft, Send, Loader2, Users, Save } from 'lucide-react';
+import { ArrowLeft, Send, Loader2, Users, Save, CalendarClock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { WhenPicker } from '@/components/broadcasts/when-picker';
+import { whenProblem, type WhenState } from '@/lib/broadcasts/when';
 
 interface Step4Props {
   name: string;
@@ -28,6 +30,16 @@ interface Step4Props {
   onBack: () => void;
   isProcessing: boolean;
   progress: number;
+  when: WhenState;
+  onWhenChange: (when: WhenState) => void;
+  modes: WhenState['mode'][];
+  timeZone: string;
+  skipRecentDays: number | null;
+  onSkipRecentDaysChange: (days: number | null) => void;
+  /** Changing one that is already scheduled or repeating. */
+  editing: boolean;
+  /** The "Send me a test" button. */
+  testSend?: React.ReactNode;
 }
 
 export function Step4ScheduleSend({
@@ -40,8 +52,19 @@ export function Step4ScheduleSend({
   onBack,
   isProcessing,
   progress,
+  when,
+  onWhenChange,
+  modes,
+  timeZone,
+  skipRecentDays,
+  onSkipRecentDaysChange,
+  editing,
+  testSend,
 }: Step4Props) {
   const t = useTranslations('Broadcasts.wizard');
+  const ts = useTranslations('Broadcasts.schedule');
+  const later = when.mode !== 'now';
+  const blocked = !name.trim() || isProcessing || whenProblem(when, timeZone) !== null;
   const [showConfirm, setShowConfirm] = useState(false);
   const [estimatedReach, setEstimatedReach] = useState<number>(0);
   const [loadingReach, setLoadingReach] = useState(true);
@@ -126,8 +149,30 @@ export function Step4ScheduleSend({
         </div>
       </div>
 
+      <WhenPicker value={when} onChange={onWhenChange} modes={modes} timeZone={timeZone} />
+
+      <details className="group text-sm" open={skipRecentDays !== null}>
+        <summary className="cursor-pointer text-muted-foreground hover:text-foreground">{ts('more')}</summary>
+        <label className="mt-2 flex flex-wrap items-center gap-2 text-muted-foreground">
+          {ts('skipRecent')}
+          <Input
+            type="number"
+            min={1}
+            max={365}
+            value={skipRecentDays ?? ''}
+            placeholder="0"
+            onChange={(e) => {
+              const n = Math.floor(Number(e.target.value));
+              onSkipRecentDaysChange(n >= 1 ? Math.min(n, 365) : null);
+            }}
+            className="w-20 bg-muted"
+          />
+          {ts('days')}
+        </label>
+      </details>
+
       {/* Processing overlay */}
-      {isProcessing && (
+      {isProcessing && !later && (
         <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -156,8 +201,9 @@ export function Step4ScheduleSend({
           {t('back')}
         </Button>
 
-        <div className="flex items-center gap-2">
-          {onSaveDraft && (
+        <div className="flex flex-wrap items-center gap-2">
+          {testSend}
+          {onSaveDraft && !editing && !later && (
             <Button
               variant="outline"
               onClick={onSaveDraft}
@@ -169,11 +215,17 @@ export function Step4ScheduleSend({
             </Button>
           )}
 
+          {later ? (
+            <Button onClick={onSend} disabled={blocked} className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50">
+              {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CalendarClock className="h-4 w-4" />}
+              {editing ? ts('save') : when.mode === 'repeat' ? ts('startRepeat') : ts('schedule')}
+            </Button>
+          ) : (
           <Dialog open={showConfirm} onOpenChange={setShowConfirm}>
           <DialogTrigger
             render={
               <Button
-                disabled={!name.trim() || isProcessing}
+                disabled={blocked}
                 className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               />
             }
@@ -215,6 +267,7 @@ export function Step4ScheduleSend({
             </DialogFooter>
           </DialogContent>
         </Dialog>
+          )}
         </div>
       </div>
     </div>

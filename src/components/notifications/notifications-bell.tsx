@@ -11,7 +11,7 @@ import { useUnreadNotifications } from '@/hooks/use-unread-notifications';
 import { useNotifications } from '@/hooks/use-notifications';
 import type { Notification } from '@/types';
 import { NotificationItem } from './notification-item';
-import { isBillingNotification, isTemplateNotification } from '@/lib/notifications/notification-text';
+import { isBillingNotification, isBroadcastNotification, isTemplateNotification } from '@/lib/notifications/notification-text';
 
 const RECENT = 10;
 
@@ -33,6 +33,7 @@ export function NotificationsBell() {
     if (!n.read_at) void markRead(n.id);
     setOpen(false);
     if (isBillingNotification(n.type)) router.push('/settings?tab=billing');
+    else if (isBroadcastNotification(n.type)) router.push('/broadcasts');
     else if (isTemplateNotification(n.type)) router.push('/message-templates');
     else if (n.conversation_id) router.push(`/inbox?c=${n.conversation_id}`);
     else if (n.contact_id) router.push(`/contacts?open=${n.contact_id}`);

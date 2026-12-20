@@ -12,7 +12,13 @@ import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audien
 import { Step3Personalize } from '@/components/broadcasts/step3-personalize';
 import { Step4ScheduleSend } from '@/components/broadcasts/step4-schedule-send';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
-import { serializeAudience, type AudienceConfig } from '@/lib/broadcast-audience';
+import { parseStoredAudience, serializeAudience, type AudienceConfig } from '@/lib/broadcast-audience';
+import { TestSend } from '@/components/broadcasts/test-send';
+import { scheduleRequest, useScheduleError } from '@/components/broadcasts/schedule-api';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { handlePlanLimit } from '@/lib/billing/plan-limit';
+import type { VariableMapping } from '@/lib/broadcasts/params';
+import { defaultWhen, whenFromSchedule, whenFromScheduled, whenPayload, type WhenState } from '@/lib/broadcasts/when';
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -26,8 +32,20 @@ const steps = [
 export default function NewBroadcastPage() {
   const router = useRouter();
   const t = useTranslations('Broadcasts.new');
-  const { accountId } = useAuth();
-  const { createAndSendBroadcast, isProcessing, progress } = useBroadcastSending();
+  const ts = useTranslations('Broadcasts.schedule');
+  const { accountId, accountTimezone } = useAuth();
+  const gate = useFeatureGate();
+  const scheduleError = useScheduleError();
+  const { createAndSendBroadcast, resolveAudience, isProcessing, progress } = useBroadcastSending();
+  /** What ?edit=<id> points at. */
+  const [editing, setEditing] = useState<{ id: string; kind: 'later' | 'repeat' } | null>(null);
+  const [whenState, setWhen] = useState<WhenState | null>(null);
+  const [skipRecentDays, setSkipRecentDays] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const when = whenState ?? defaultWhen(accountTimezone);
+  const modes: WhenState['mode'][] = editing
+    ? [editing.kind]
+    : ['now', ...(gate('action.scheduleBroadcast') ? (['later'] as const) : []), ...(gate('action.recurringBroadcast') ? (['repeat'] as const) : [])];
 
   const [currentStep, setCurrentStep] = useState(0);
   const [template, setTemplate] = useState<MessageTemplate | null>(null);
@@ -55,18 +73,84 @@ export default function NewBroadcastPage() {
     }
   }, []);
 
+  // Edit reopens the wizard on its last step with everything filled in.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('edit');
+    if (!id || !accountId) return;
+    const kind = params.get('kind') === 'repeat' ? 'repeat' : 'later';
+    void (async () => {
+      const db = createClient();
+      const { data: row } = await db.from(kind === 'repeat' ? 'broadcast_schedules' : 'broadcasts').select('*').eq('id', id).maybeSingle();
+      if (!row || (kind === 'later' && row.status !== 'scheduled')) {
+        toast.error(ts(row ? 'errLocked' : 'errNotFound'));
+        router.replace('/broadcasts');
+        return;
+      }
+      let query = db.from('message_templates').select('*').eq('name', row.template_name).eq('language', row.template_language);
+      if (row.whatsapp_config_id) query = query.or(`whatsapp_config_id.is.null,whatsapp_config_id.eq.${row.whatsapp_config_id}`);
+      const { data: tpl } = await query.limit(1).maybeSingle();
+      setEditing({ id, kind });
+      setName(row.name);
+      setTemplate((tpl as MessageTemplate | null) ?? null);
+      setAudience({ ...parseStoredAudience(row.audience_filter), contactIds: row.audience_contact_ids ?? undefined });
+      setVariables((row.template_variables as Record<string, VariableMapping>) ?? {});
+      setHeaderMediaUrl(row.header_media_url ?? '');
+      setWhatsappConfigId(row.whatsapp_config_id ?? null);
+      setSkipRecentDays(row.skip_recent_days ?? null);
+      setWhen(kind === 'repeat' ? whenFromSchedule(row, accountTimezone) : whenFromScheduled(row.scheduled_at, accountTimezone));
+      if (tpl) setCurrentStep(3);
+      else toast.error(ts('errTemplate'));
+    })();
+  }, [accountId, accountTimezone, router, ts]);
+
+  async function handleSchedule() {
+    if (!template) return;
+    setSaving(true);
+    try {
+      // A CSV list only lives in this tab: save it as contacts and schedule those.
+      const chosen: AudienceConfig =
+        audience.type === 'csv'
+          ? { type: 'contacts', contactIds: (await resolveAudience(audience)).map((c) => c.id), excludeTagIds: audience.excludeTagIds }
+          : audience;
+      const body = {
+        name,
+        templateName: template.name,
+        templateLanguage: template.language ?? 'en_US',
+        variables,
+        headerMediaUrl,
+        whatsappConfigId,
+        audience: chosen,
+        skipRecentDays,
+        when: whenPayload(when),
+      };
+      const repeating = when.mode === 'repeat';
+      if (editing) await scheduleRequest(`/api/broadcasts/${editing.kind === 'repeat' ? 'repeats' : 'scheduled'}/${editing.id}`, 'PATCH', body);
+      else await scheduleRequest('/api/broadcasts/scheduled', 'POST', body);
+      toast.success(ts(editing ? 'toastSaved' : repeating ? 'toastRepeating' : 'toastScheduled'));
+      router.push(`/broadcasts?tab=${repeating ? 'repeating' : 'scheduled'}`);
+    } catch (err) {
+      scheduleError(err);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function handleSend() {
     if (!template) return;
+    if (when.mode !== 'now') return handleSchedule();
 
     try {
-      const { broadcastId, interruption, blockedSkipped, unreachableSkipped } = await createAndSendBroadcast({
+      const { broadcastId, interruption, blockedSkipped, unreachableSkipped, recentSkipped } = await createAndSendBroadcast({
         name,
         template,
         audience,
         variables,
         headerMediaUrl,
         whatsappConfigId,
+        skipRecentDays,
       });
+      if (recentSkipped) toast.info(ts('toastRecentSkipped', { count: recentSkipped }));
       if (blockedSkipped) toast.info(t('toastBlockedSkipped', { count: blockedSkipped }));
       if (unreachableSkipped) toast.info(t('toastUnreachableSkipped', { count: unreachableSkipped }));
       if (interruption === 'lease_lost') toast.warning(t('toastSendTakenOver'));
@@ -77,7 +161,7 @@ export default function NewBroadcastPage() {
       // just no-op, leaving the user confused. Surface the reason.
       const message = err instanceof Error ? err.message : t('broadcastFailed');
       console.error('Broadcast failed:', err);
-      toast.error(message);
+      if (!handlePlanLimit(err)) toast.error(message);
     }
   }
 
@@ -139,7 +223,7 @@ export default function NewBroadcastPage() {
     <div className="mx-auto max-w-3xl space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-foreground">{t('title')}</h1>
+        <h1 className="text-2xl font-bold text-foreground">{editing ? ts('editTitle') : t('title')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {t('subtitle')}
         </p>
@@ -233,8 +317,24 @@ export default function NewBroadcastPage() {
               onSend={handleSend}
               onSaveDraft={handleSaveDraft}
               onBack={() => setCurrentStep(2)}
-              isProcessing={isProcessing}
+              isProcessing={isProcessing || saving}
               progress={progress}
+              when={{ ...when, mode: editing?.kind ?? when.mode }}
+              onWhenChange={setWhen}
+              modes={modes}
+              timeZone={accountTimezone}
+              skipRecentDays={skipRecentDays}
+              onSkipRecentDaysChange={setSkipRecentDays}
+              editing={editing !== null}
+              testSend={
+                <TestSend
+                  template={template}
+                  audience={audience}
+                  variables={variables}
+                  headerMediaUrl={headerMediaUrl}
+                  whatsappConfigId={whatsappConfigId}
+                />
+              }
             />
           )}
         </div>
