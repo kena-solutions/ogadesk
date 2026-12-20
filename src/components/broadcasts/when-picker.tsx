@@ -18,6 +18,17 @@ const SELECT = 'h-9 rounded-md border border-border bg-muted px-2 text-sm text-f
 
 const QUICK = ['quickHour', 'quickTomorrow', 'quickMonday'] as const;
 
+/** Worked out on click, so "in 1 hour" counts from then. */
+function quickPick(key: (typeof QUICK)[number], timeZone: string): { date: string; time: string } {
+  if (key === 'quickHour') {
+    const [date, time] = wallTime(new Date(Date.now() + 60 * 60_000), timeZone).split('T');
+    return { date, time };
+  }
+  const today = wallTime(new Date(), timeZone).slice(0, 10);
+  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+  return { date: addDays(today, key === 'quickTomorrow' ? 1 : (8 - weekday) % 7 || 7), time: '09:00' };
+}
+
 interface Props {
   value: WhenState;
   onChange: (value: WhenState) => void;
@@ -50,16 +61,6 @@ export function WhenPicker({ value: w, onChange, timeZone, modes }: Props) {
   const today = wallTime(new Date(), timeZone).slice(0, 10);
   const problem = whenProblem(w, timeZone);
 
-  // Worked out on click, so "in 1 hour" counts from then.
-  function quickPick(key: (typeof QUICK)[number]) {
-    if (key === 'quickHour') {
-      const [date, time] = wallTime(new Date(Date.now() + 60 * 60_000), timeZone).split('T');
-      return set({ date, time });
-    }
-    const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
-    set({ date: addDays(today, key === 'quickTomorrow' ? 1 : (8 - weekday) % 7 || 7), time: '09:00' });
-  }
-
   const next = w.mode === 'repeat' && !problem ? upcomingRuns(ruleFromWhen(w, timeZone), new Date()) : [];
 
   return (
@@ -85,7 +86,7 @@ export function WhenPicker({ value: w, onChange, timeZone, modes }: Props) {
           </div>
           <div className="flex flex-wrap gap-1.5">
             {QUICK.map((key) => (
-              <Button key={key} type="button" variant="outline" size="sm" onClick={() => quickPick(key)} className="h-7 text-xs text-muted-foreground">
+              <Button key={key} type="button" variant="outline" size="sm" onClick={() => set(quickPick(key, timeZone))} className="h-7 text-xs text-muted-foreground">
                 {t(key)}
               </Button>
             ))}
