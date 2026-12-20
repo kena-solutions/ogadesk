@@ -2703,10 +2703,57 @@
         "fieldMap": {
           "name": "الاسم",
           "phone": "الهاتف",
-          "email": "البريد الإلكتروني"
+          "email": "البريد الإلكتروني",
+          "first_name": "الاسم الأول",
+          "last_name": "اسم العائلة",
+          "company": "الشركة"
         },
         "sampleName": "محمد أحمد",
-        "sampleCompany": "شركة النور"
+        "sampleCompany": "شركة النور",
+        "typeDateTime": "التاريخ والوقت",
+        "typeBusiness": "النشاط التجاري",
+        "typeRotate": "نص متناوب",
+        "value": "القيمة",
+        "selectValue": "اختر…",
+        "showAs": "طريقة العرض",
+        "format": {
+          "date": "التاريخ",
+          "days_until": "الأيام المتبقية",
+          "years_since": "السنوات المنقضية",
+          "stored": "كما حُفظ"
+        },
+        "fallback": "إذا كان فارغًا، استخدم",
+        "fallbackHint": "مثال: عزيزي العميل",
+        "dateTime": {
+          "greeting": "التحية",
+          "day": "يوم الأسبوع",
+          "month": "الشهر",
+          "date": "تاريخ اليوم",
+          "year": "السنة",
+          "date_in": "التاريخ بعد N يومًا",
+          "days_until": "الأيام المتبقية حتى",
+          "end_of_month": "نهاية الشهر",
+          "weekend": "نهاية هذا الأسبوع"
+        },
+        "business": {
+          "name": "اسم النشاط التجاري",
+          "teammate": "الزميل المكلّف"
+        },
+        "rotate": {
+          "turns": "بالتناوب",
+          "weekday": "حسب يوم الأسبوع",
+          "tag": "حسب الوسم"
+        },
+        "daysAhead": "عدد الأيام من تاريخ الإرسال",
+        "targetDate": "التاريخ",
+        "tag": "الوسم",
+        "selectTag": "اختر وسمًا…",
+        "withTag": "مع الوسم",
+        "withoutTag": "بدون الوسم",
+        "wording": "الصيغة {number}",
+        "addWording": "إضافة صيغة",
+        "removeWording": "حذف الصيغة",
+        "calculatedAtSend": "تُحسب عند إرسال الرسالة."
       },
       "scheduleSend": {
         "title": "المراجعة والإرسال",

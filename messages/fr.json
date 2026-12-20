@@ -1555,10 +1555,57 @@
         "fieldMap": {
           "name": "Nom",
           "phone": "Téléphone",
-          "email": "E-mail"
+          "email": "E-mail",
+          "first_name": "Prénom",
+          "last_name": "Nom de famille",
+          "company": "Entreprise"
         },
         "sampleName": "Jean Dupont",
-        "sampleCompany": "Acme SARL"
+        "sampleCompany": "Acme SARL",
+        "typeDateTime": "Date et heure",
+        "typeBusiness": "Entreprise",
+        "typeRotate": "Texte alterné",
+        "value": "Valeur",
+        "selectValue": "Sélectionner…",
+        "showAs": "Afficher comme",
+        "format": {
+          "date": "La date",
+          "days_until": "Jours restants",
+          "years_since": "Années écoulées",
+          "stored": "Telle qu’enregistrée"
+        },
+        "fallback": "Si vide, utiliser",
+        "fallbackHint": "ex. cher client",
+        "dateTime": {
+          "greeting": "Salutation",
+          "day": "Jour de la semaine",
+          "month": "Mois",
+          "date": "Date du jour",
+          "year": "Année",
+          "date_in": "Date dans N jours",
+          "days_until": "Jours restants avant",
+          "end_of_month": "Fin du mois",
+          "weekend": "Ce week-end"
+        },
+        "business": {
+          "name": "Nom de l’entreprise",
+          "teammate": "Collègue assigné"
+        },
+        "rotate": {
+          "turns": "Chacun son tour",
+          "weekday": "Selon le jour",
+          "tag": "Selon l’étiquette"
+        },
+        "daysAhead": "Jours après l’envoi",
+        "targetDate": "Date",
+        "tag": "Étiquette",
+        "selectTag": "Choisir une étiquette…",
+        "withTag": "Avec l’étiquette",
+        "withoutTag": "Sans l’étiquette",
+        "wording": "Formulation {number}",
+        "addWording": "Ajouter une formulation",
+        "removeWording": "Supprimer la formulation",
+        "calculatedAtSend": "Calculé au moment de l’envoi."
       },
       "scheduleSend": {
         "title": "Vérifier et envoyer",

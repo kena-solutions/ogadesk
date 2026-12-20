@@ -1555,10 +1555,57 @@
         "fieldMap": {
           "name": "Nombre",
           "phone": "Teléfono",
-          "email": "Correo"
+          "email": "Correo",
+          "first_name": "Nombre",
+          "last_name": "Apellido",
+          "company": "Empresa"
         },
         "sampleName": "Juan Pérez",
-        "sampleCompany": "Empresa Ejemplo S.A."
+        "sampleCompany": "Empresa Ejemplo S.A.",
+        "typeDateTime": "Fecha y hora",
+        "typeBusiness": "Negocio",
+        "typeRotate": "Texto rotativo",
+        "value": "Valor",
+        "selectValue": "Seleccionar…",
+        "showAs": "Mostrar como",
+        "format": {
+          "date": "La fecha",
+          "days_until": "Días que faltan",
+          "years_since": "Años transcurridos",
+          "stored": "Tal como está guardado"
+        },
+        "fallback": "Si está vacío, usar",
+        "fallbackHint": "p. ej. estimado cliente",
+        "dateTime": {
+          "greeting": "Saludo",
+          "day": "Día de la semana",
+          "month": "Mes",
+          "date": "Fecha de hoy",
+          "year": "Año",
+          "date_in": "Fecha dentro de N días",
+          "days_until": "Días que faltan para",
+          "end_of_month": "Fin de mes",
+          "weekend": "Este fin de semana"
+        },
+        "business": {
+          "name": "Nombre del negocio",
+          "teammate": "Compañero asignado"
+        },
+        "rotate": {
+          "turns": "Por turnos",
+          "weekday": "Según el día",
+          "tag": "Según la etiqueta"
+        },
+        "daysAhead": "Días desde el envío",
+        "targetDate": "Fecha",
+        "tag": "Etiqueta",
+        "selectTag": "Elegir etiqueta…",
+        "withTag": "Con la etiqueta",
+        "withoutTag": "Sin la etiqueta",
+        "wording": "Redacción {number}",
+        "addWording": "Añadir redacción",
+        "removeWording": "Quitar redacción",
+        "calculatedAtSend": "Se calcula en el momento del envío."
       },
       "scheduleSend": {
         "title": "Revisar y enviar",

@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
 import type { AudienceConfig } from '@/lib/broadcast-audience';
-import { fetchCustomValueIndex, resolveVariables, type VariableMapping } from '@/lib/broadcasts/params';
+import { loadResolveData, resolveVariables, type VariableMapping } from '@/lib/broadcasts/params';
 import { createClient } from '@/lib/supabase/client';
 import type { Contact, MessageTemplate } from '@/types';
 
@@ -44,13 +44,18 @@ export function TestSend({ template, audience, variables, headerMediaUrl, whatsa
     setSending(true);
     try {
       const contact = await sampleContact();
-      const custom = contact.id ? await fetchCustomValueIndex(createClient(), [contact.id]) : new Map();
+      const resolveData = await loadResolveData(createClient(), {
+        accountId: accountId!,
+        contactIds: contact.id ? [contact.id] : [],
+        language: template.language ?? 'en_US',
+        variables,
+      });
       const media = headerMediaUrl.trim();
       const res = await fetch('/api/whatsapp/broadcast', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          recipients: [{ phone: phone.trim(), params: resolveVariables(variables, contact, custom.get(contact.id)), ...(media ? { messageParams: { headerMediaUrl: media } } : {}) }],
+          recipients: [{ phone: phone.trim(), params: resolveVariables(variables, contact, resolveData), ...(media ? { messageParams: { headerMediaUrl: media } } : {}) }],
           template_name: template.name,
           template_language: template.language ?? 'en_US',
           whatsapp_config_id: whatsappConfigId ?? undefined,

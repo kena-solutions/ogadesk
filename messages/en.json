@@ -1555,10 +1555,57 @@
         "fieldMap": {
           "name": "Name",
           "phone": "Phone",
-          "email": "Email"
+          "email": "Email",
+          "first_name": "First name",
+          "last_name": "Last name",
+          "company": "Company"
         },
         "sampleName": "John Doe",
-        "sampleCompany": "Acme Corp"
+        "sampleCompany": "Acme Corp",
+        "typeDateTime": "Date & time",
+        "typeBusiness": "Business",
+        "typeRotate": "Rotating text",
+        "value": "Value",
+        "selectValue": "Select…",
+        "showAs": "Show as",
+        "format": {
+          "date": "The date",
+          "days_until": "Days until",
+          "years_since": "Years since",
+          "stored": "As saved"
+        },
+        "fallback": "If empty, use",
+        "fallbackHint": "e.g. there",
+        "dateTime": {
+          "greeting": "Greeting",
+          "day": "Day of the week",
+          "month": "Month",
+          "date": "Today’s date",
+          "year": "Year",
+          "date_in": "Date in N days",
+          "days_until": "Days left until",
+          "end_of_month": "End of month",
+          "weekend": "This weekend"
+        },
+        "business": {
+          "name": "Business name",
+          "teammate": "Assigned teammate"
+        },
+        "rotate": {
+          "turns": "Take turns",
+          "weekday": "By weekday",
+          "tag": "By tag"
+        },
+        "daysAhead": "Days from the send date",
+        "targetDate": "Date",
+        "tag": "Tag",
+        "selectTag": "Select tag…",
+        "withTag": "With tag",
+        "withoutTag": "Without tag",
+        "wording": "Wording {number}",
+        "addWording": "Add wording",
+        "removeWording": "Remove wording",
+        "calculatedAtSend": "Calculated when the message is sent."
       },
       "scheduleSend": {
         "title": "Review & Send",

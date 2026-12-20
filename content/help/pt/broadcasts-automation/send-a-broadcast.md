@@ -11,6 +11,14 @@ As transmissões permitem enviar uma mensagem para muitos contatos.
 3. Escolha o público: uma etiqueta, um segmento ou uma lista de contatos.
 4. Envie agora, agende ou faça repetir.
 
+## Valores que se preenchem sozinhos
+Ao personalizar um modelo, **Tipo** também oferece:
+- **Data e hora**: saudação conforme o horário, dia, mês, data, ano, uma data futura, dias que faltam, fim do mês, este fim de semana.
+- **Negócio**: o nome do seu negócio ou o colega responsável pelo contato.
+- **Texto rotativo**: textos em rodízio, uma linha por dia ou um texto diferente conforme uma etiqueta.
+
+Os campos do contato incluem primeiro nome, sobrenome e empresa; um campo de data pode mostrar a data, os dias que faltam ou os anos decorridos. **Se vazio, usar** é o que vai quando não há dado. Os valores são calculados no envio, no fuso do seu espaço e no idioma do modelo.
+
 ## Enviar depois
 Escolha **Mais tarde** e o dia e a hora (fuso do seu espaço). Até o envio você pode editar, enviar agora ou excluir na aba **Agendadas**. O público é definido na hora do envio e você recebe um lembrete uma hora antes.
 

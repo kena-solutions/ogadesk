@@ -17,10 +17,18 @@
 // ============================================================
 
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Contact } from '@/types';
 
 import { BroadcastError, type BroadcastPlan } from '@/lib/whatsapp/broadcast-core';
 import { DELIVERY_LOCK_STALE_MS } from '@/lib/whatsapp/broadcast-delivery-lease';
 import { chunk } from '@/lib/supabase/paged-query';
+import {
+  isTimeBased,
+  loadResolveData,
+  resolveVariable,
+  variableKeys,
+  type VariableMapping,
+} from '@/lib/broadcasts/params';
 import { AmbiguousConnectionError, resolveSendCredentials } from '@/lib/whatsapp/resolve-config';
 import { resolveTemplateRow } from '@/lib/whatsapp/template-body';
 import { sanitizePhoneForMeta, isValidE164 } from '@/lib/whatsapp/phone-utils';
@@ -115,6 +123,7 @@ export interface ResumePlan {
 
 interface RecipientRow {
   id: string;
+  contact_id: string;
   template_params: unknown;
   contact: { phone?: string | null } | { phone?: string | null }[] | null;
 }
@@ -132,7 +141,9 @@ function contactPhone(row: RecipientRow): string | null {
  * Params come off the recipient rows (frozen at plan time by migration
  * 038) rather than being re-resolved from contact data, so a resume
  * sends what the original pass would have sent even if the contact has
- * been edited since.
+ * been edited since. The exception is a value that depends on the clock
+ * (a greeting, a countdown): that is worked out again, so a send carried
+ * on later does not say "Good morning" at night.
  *
  * Throws {@link BroadcastError}; the route maps it.
  */
@@ -144,7 +155,7 @@ export async function planBroadcastResume(
 ): Promise<ResumePlan> {
   const { data: broadcast, error: bcError } = await db
     .from('broadcasts')
-    .select('id, template_name, template_language, whatsapp_config_id, header_media_url')
+    .select('id, template_name, template_language, whatsapp_config_id, header_media_url, template_variables')
     .eq('id', broadcastId)
     .eq('account_id', accountId)
     .maybeSingle();
@@ -171,7 +182,7 @@ export async function planBroadcastResume(
       error: recError,
     } = await db
       .from('broadcast_recipients')
-      .select('id, template_params, contact:contacts(phone)', { count: 'exact' })
+      .select('id, contact_id, template_params, contact:contacts(phone)', { count: 'exact' })
       .eq('broadcast_id', broadcastId)
       .in('status', statuses)
       // Oldest first, so repeated capped passes chew through the backlog
@@ -269,6 +280,14 @@ export async function planBroadcastResume(
     );
   }
 
+  const freshParams = await timeBasedParams(
+    db,
+    accountId,
+    (broadcast.template_variables as Record<string, VariableMapping> | null) ?? {},
+    broadcast.template_language,
+    slice
+  );
+
   const plan: BroadcastPlan = {
     broadcastId,
     templateName: broadcast.template_name,
@@ -279,15 +298,49 @@ export async function planBroadcastResume(
     planned: slice.map((row) => ({
       recipientRowId: row.id,
       phone: sanitizePhoneForMeta(contactPhone(row) ?? ''),
-      params: Array.isArray(row.template_params)
-        ? row.template_params.filter((p): p is string => typeof p === 'string')
-        : [],
+      params: freshParams(
+        row,
+        Array.isArray(row.template_params)
+          ? row.template_params.filter((p): p is string => typeof p === 'string')
+          : []
+      ),
     })),
     rejected: 0,
     headerMediaUrl: (broadcast.header_media_url as string | null) ?? null,
   };
 
   return { plan, remaining, unsendable: unsendable.length };
+}
+
+/** Replaces the stored values that depend on the clock with today's. */
+async function timeBasedParams(
+  db: SupabaseClient,
+  accountId: string,
+  variables: Record<string, VariableMapping>,
+  language: string,
+  rows: RecipientRow[]
+): Promise<(row: RecipientRow, stored: string[]) => string[]> {
+  const stale = variableKeys(variables)
+    .map((key, index) => ({ index, mapping: variables[key] }))
+    .filter(({ mapping }) => isTimeBased(mapping));
+  if (stale.length === 0) return (_row, stored) => stored;
+
+  const data = await loadResolveData(db, {
+    accountId,
+    contactIds: rows.map((r) => r.contact_id),
+    language,
+    variables: Object.fromEntries(stale.map((s) => [s.index, s.mapping])),
+  });
+  return (row, stored) => {
+    const params = [...stored];
+    for (const { index, mapping } of stale) {
+      if (index >= params.length) continue;
+      // Only the id matters to the values that change with the clock.
+      const value = resolveVariable(mapping, { id: row.contact_id } as Contact, data);
+      if (value) params[index] = value;
+    }
+    return params;
+  };
 }
 
 /**

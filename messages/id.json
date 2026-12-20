@@ -2703,10 +2703,57 @@
         "fieldMap": {
           "name": "Nama",
           "phone": "Telepon",
-          "email": "Email"
+          "email": "Email",
+          "first_name": "Nama depan",
+          "last_name": "Nama belakang",
+          "company": "Perusahaan"
         },
         "sampleName": "Budi Santoso",
-        "sampleCompany": "PT Maju Jaya"
+        "sampleCompany": "PT Maju Jaya",
+        "typeDateTime": "Tanggal & waktu",
+        "typeBusiness": "Bisnis",
+        "typeRotate": "Teks bergilir",
+        "value": "Nilai",
+        "selectValue": "Pilih…",
+        "showAs": "Tampilkan sebagai",
+        "format": {
+          "date": "Tanggalnya",
+          "days_until": "Hari tersisa",
+          "years_since": "Tahun sejak",
+          "stored": "Seperti tersimpan"
+        },
+        "fallback": "Jika kosong, pakai",
+        "fallbackHint": "mis. Kak",
+        "dateTime": {
+          "greeting": "Salam",
+          "day": "Nama hari",
+          "month": "Bulan",
+          "date": "Tanggal hari ini",
+          "year": "Tahun",
+          "date_in": "Tanggal N hari lagi",
+          "days_until": "Sisa hari menuju",
+          "end_of_month": "Akhir bulan",
+          "weekend": "Akhir pekan ini"
+        },
+        "business": {
+          "name": "Nama bisnis",
+          "teammate": "Rekan yang ditugaskan"
+        },
+        "rotate": {
+          "turns": "Bergiliran",
+          "weekday": "Menurut hari",
+          "tag": "Menurut tag"
+        },
+        "daysAhead": "Hari sejak tanggal kirim",
+        "targetDate": "Tanggal",
+        "tag": "Tag",
+        "selectTag": "Pilih tag…",
+        "withTag": "Punya tag",
+        "withoutTag": "Tanpa tag",
+        "wording": "Kalimat {number}",
+        "addWording": "Tambah kalimat",
+        "removeWording": "Hapus kalimat",
+        "calculatedAtSend": "Dihitung saat pesan dikirim."
       },
       "scheduleSend": {
         "title": "Tinjau dan kirim",

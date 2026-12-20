@@ -12,7 +12,7 @@ import { assertAccountNotSuspended, AccountSuspendedError } from '@/lib/auth/sus
 import { assertFeature, FeatureLockedError } from '@/lib/billing/entitlements'
 import { parseStoredAudience, resolveAudienceContacts, type AudienceConfig } from '@/lib/broadcast-audience'
 import { zonedDayKey } from '@/lib/ai/usage-days'
-import { fetchCustomValueIndex, resolveVariables, type VariableMapping } from '@/lib/broadcasts/params'
+import { loadResolveData, resolveVariables, type VariableMapping } from '@/lib/broadcasts/params'
 import { addDays, monthDaysFor, nextRun, type Frequency, type RepeatRule } from '@/lib/broadcasts/schedule'
 import { chunk, fetchAllPages } from '@/lib/supabase/paged-query'
 import { BroadcastError, deliverBroadcast, finalizeBroadcastStatus } from '@/lib/whatsapp/broadcast-core'
@@ -66,6 +66,7 @@ export interface ScheduledBroadcastRow {
   status: string
   scheduled_at: string | null
   schedule_id: string | null
+  template_language: string
   template_variables: Record<string, VariableMapping> | null
   audience_filter: unknown
   audience_contact_ids: string[] | null
@@ -267,14 +268,21 @@ async function start(db: SupabaseClient, row: ScheduledBroadcastRow, now: Date):
   }
 
   const variables = row.template_variables ?? {}
-  const custom = await fetchCustomValueIndex(db, contacts.map((c) => c.id))
+  const data = await loadResolveData(db, {
+    accountId: row.account_id,
+    contactIds: contacts.map((c) => c.id),
+    language: row.template_language,
+    variables,
+    now,
+    run: schedule?.run_count,
+  })
   // Left over from a tick that stopped half way; nothing has been sent while the status is 'scheduled'.
   await db.from('broadcast_recipients').delete().eq('broadcast_id', row.id)
   const recipients = contacts.map((c) => ({
     broadcast_id: row.id,
     contact_id: c.id,
     status: 'pending',
-    template_params: resolveVariables(variables, c, custom.get(c.id)),
+    template_params: resolveVariables(variables, c, data),
   }))
   for (const batch of chunk(recipients, 200)) {
     const { error } = await db.from('broadcast_recipients').insert(batch)

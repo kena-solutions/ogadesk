@@ -50,6 +50,7 @@ export const featureUseCases = {
   'action.createBroadcast': ['marketing', 'sales'],
   'action.scheduleBroadcast': ['marketing', 'sales'], // "Later" in the broadcast wizard, the Scheduled tab
   'action.recurringBroadcast': ['marketing', 'sales'], // "Repeat" in the broadcast wizard, the Repeating tab
+  'action.smartVariables': ['marketing', 'sales'], // Date & time, business and rotating values, first name and "If empty, use" in the broadcast wizard
   'action.aiTools': NON_DEV, // AI agents tagging, ticketing and creating deals in chats
   'action.aiFollowups': NON_DEV, // AI agents nudging quiet customers
   'action.integrationActions': ['support', 'sales'], // Book now / Send payment link in the contact panel
@@ -92,6 +93,7 @@ export const featureChannels: Partial<Record<FeatureId, readonly ChannelId[]>> =
   'action.createBroadcast': ['whatsapp'],
   'action.scheduleBroadcast': ['whatsapp'],
   'action.recurringBroadcast': ['whatsapp'],
+  'action.smartVariables': ['whatsapp'],
   'action.automationTemplateStep': ['whatsapp'],
   'settings.whatsapp': ['whatsapp'],
   'settings.email': ['email'],

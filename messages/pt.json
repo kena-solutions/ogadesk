@@ -1555,10 +1555,57 @@
         "fieldMap": {
           "name": "Nome",
           "phone": "Telefone",
-          "email": "E-mail"
+          "email": "E-mail",
+          "first_name": "Primeiro nome",
+          "last_name": "Sobrenome",
+          "company": "Empresa"
         },
         "sampleName": "João Silva",
-        "sampleCompany": "Empresa Exemplo Ltda."
+        "sampleCompany": "Empresa Exemplo Ltda.",
+        "typeDateTime": "Data e hora",
+        "typeBusiness": "Negócio",
+        "typeRotate": "Texto rotativo",
+        "value": "Valor",
+        "selectValue": "Selecionar…",
+        "showAs": "Mostrar como",
+        "format": {
+          "date": "A data",
+          "days_until": "Dias que faltam",
+          "years_since": "Anos decorridos",
+          "stored": "Como foi salvo"
+        },
+        "fallback": "Se vazio, usar",
+        "fallbackHint": "ex.: cliente",
+        "dateTime": {
+          "greeting": "Saudação",
+          "day": "Dia da semana",
+          "month": "Mês",
+          "date": "Data de hoje",
+          "year": "Ano",
+          "date_in": "Data daqui a N dias",
+          "days_until": "Dias que faltam até",
+          "end_of_month": "Fim do mês",
+          "weekend": "Este fim de semana"
+        },
+        "business": {
+          "name": "Nome do negócio",
+          "teammate": "Colega responsável"
+        },
+        "rotate": {
+          "turns": "Em rodízio",
+          "weekday": "Por dia da semana",
+          "tag": "Por etiqueta"
+        },
+        "daysAhead": "Dias após o envio",
+        "targetDate": "Data",
+        "tag": "Etiqueta",
+        "selectTag": "Escolher etiqueta…",
+        "withTag": "Com a etiqueta",
+        "withoutTag": "Sem a etiqueta",
+        "wording": "Texto {number}",
+        "addWording": "Adicionar texto",
+        "removeWording": "Remover texto",
+        "calculatedAtSend": "Calculado no momento do envio."
       },
       "scheduleSend": {
         "title": "Revisar e enviar",

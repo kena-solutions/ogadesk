@@ -11,6 +11,14 @@ Broadcasts let you send one message to many contacts.
 3. Choose your audience: a tag, a segment or a list of contacts.
 4. Send it now, schedule it or set it to repeat.
 
+## Values that fill themselves in
+When you personalize a template, **Type** also offers:
+- **Date & time**: a greeting (morning, afternoon or evening), day, month, date, year, a date some days ahead, days left until a date, end of month, this weekend.
+- **Business**: your business name, or the teammate assigned to the contact.
+- **Rotating text**: take turns between wordings, a line per weekday, or different text for a tag.
+
+Contact fields include first name, last name and company, and date fields can show the date, days until it or years since it. **If empty, use** is what goes out when a contact has nothing saved. Values are worked out when the message is sent, in your workspace time zone and the template's language.
+
 ## Send later
 Choose **Later** and pick the day and time (your workspace time zone). Until it goes out you can edit it, send it now or delete it from the **Scheduled** tab. The audience is picked when it sends, and you get a reminder an hour before.
 

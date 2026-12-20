@@ -13,7 +13,7 @@ import {
   type AudienceConfig,
 } from '@/lib/broadcast-audience';
 import {
-  fetchCustomValueIndex,
+  loadResolveData,
   resolveVariables,
   type VariableMapping,
 } from '@/lib/broadcasts/params';
@@ -318,18 +318,16 @@ export function useBroadcastSending(): UseBroadcastSendingReturn {
       // column. Resolving once here also means the resume sends exactly
       // what this pass would have.
       setProgress(20);
-      const customValueIndex = await fetchCustomValueIndex(
-        supabase,
-        contacts.map((c) => c.id),
-      );
+      const resolveData = await loadResolveData(supabase, {
+        accountId,
+        contactIds: contacts.map((c) => c.id),
+        language: payload.template.language ?? 'en_US',
+        variables: payload.variables,
+      });
       const paramsByContact = new Map(
         contacts.map((contact) => [
           contact.id,
-          resolveVariables(
-            payload.variables,
-            contact,
-            customValueIndex.get(contact.id),
-          ),
+          resolveVariables(payload.variables, contact, resolveData),
         ]),
       );
       const recipientRows = contacts.map((contact) => ({

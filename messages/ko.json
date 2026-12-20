@@ -1555,10 +1555,57 @@
         "fieldMap": {
           "name": "이름",
           "phone": "전화번호",
-          "email": "이메일"
+          "email": "이메일",
+          "first_name": "이름",
+          "last_name": "성",
+          "company": "회사"
         },
         "sampleName": "홍길동",
-        "sampleCompany": "예시 주식회사"
+        "sampleCompany": "예시 주식회사",
+        "typeDateTime": "날짜 및 시간",
+        "typeBusiness": "비즈니스",
+        "typeRotate": "번갈아 쓰는 문구",
+        "value": "값",
+        "selectValue": "선택…",
+        "showAs": "표시 방식",
+        "format": {
+          "date": "날짜",
+          "days_until": "남은 일수",
+          "years_since": "경과 연수",
+          "stored": "저장된 그대로"
+        },
+        "fallback": "비어 있으면 사용",
+        "fallbackHint": "예: 고객",
+        "dateTime": {
+          "greeting": "인사말",
+          "day": "요일",
+          "month": "월",
+          "date": "오늘 날짜",
+          "year": "연도",
+          "date_in": "N일 후 날짜",
+          "days_until": "남은 일수",
+          "end_of_month": "이번 달 말일",
+          "weekend": "이번 주말"
+        },
+        "business": {
+          "name": "비즈니스 이름",
+          "teammate": "담당 팀원"
+        },
+        "rotate": {
+          "turns": "번갈아 가며",
+          "weekday": "요일별",
+          "tag": "태그별"
+        },
+        "daysAhead": "발송일로부터의 일수",
+        "targetDate": "날짜",
+        "tag": "태그",
+        "selectTag": "태그 선택…",
+        "withTag": "태그 있음",
+        "withoutTag": "태그 없음",
+        "wording": "문구 {number}",
+        "addWording": "문구 추가",
+        "removeWording": "문구 삭제",
+        "calculatedAtSend": "메시지를 보낼 때 계산됩니다."
       },
       "scheduleSend": {
         "title": "검토 및 전송",

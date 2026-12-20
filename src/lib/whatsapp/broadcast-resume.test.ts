@@ -261,6 +261,23 @@ describe('planBroadcastResume', () => {
     expect(unsendable).toBe(0);
   });
 
+  it('works out clock-based values again and keeps the rest', async () => {
+    const { plan } = await planBroadcastResume(
+      planDb({
+        broadcast: {
+          ...BROADCAST,
+          template_variables: { '1': { type: 'static', value: 'A123' }, '2': { type: 'datetime', value: 'year' } },
+        },
+        config: CONFIG,
+        recipients: [recipient('r1', '+15551234567', ['frozen', '1999'])],
+      }),
+      'acct-1',
+      'bc-1',
+      'pending',
+    );
+    expect(plan.planned[0].params).toEqual(['frozen', String(new Date().getUTCFullYear())]);
+  });
+
   it('scopes to failed rows when retrying, and to both for "all"', async () => {
     const failedWrites: PlanWrites = {};
     await planBroadcastResume(

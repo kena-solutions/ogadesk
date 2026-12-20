@@ -2703,10 +2703,57 @@
         "fieldMap": {
           "name": "Jina",
           "phone": "Simu",
-          "email": "Barua pepe"
+          "email": "Barua pepe",
+          "first_name": "Jina la kwanza",
+          "last_name": "Jina la mwisho",
+          "company": "Kampuni"
         },
         "sampleName": "Juma Mwangi",
-        "sampleCompany": "Mwangi Traders"
+        "sampleCompany": "Mwangi Traders",
+        "typeDateTime": "Tarehe na saa",
+        "typeBusiness": "Biashara",
+        "typeRotate": "Maandishi yanayobadilika",
+        "value": "Thamani",
+        "selectValue": "Chagua…",
+        "showAs": "Onyesha kama",
+        "format": {
+          "date": "Tarehe",
+          "days_until": "Siku zilizobaki",
+          "years_since": "Miaka tangu",
+          "stored": "Kama ilivyohifadhiwa"
+        },
+        "fallback": "Ikiwa tupu, tumia",
+        "fallbackHint": "mf. mteja",
+        "dateTime": {
+          "greeting": "Salamu",
+          "day": "Siku ya wiki",
+          "month": "Mwezi",
+          "date": "Tarehe ya leo",
+          "year": "Mwaka",
+          "date_in": "Tarehe baada ya siku N",
+          "days_until": "Siku zilizobaki hadi",
+          "end_of_month": "Mwisho wa mwezi",
+          "weekend": "Wikendi hii"
+        },
+        "business": {
+          "name": "Jina la biashara",
+          "teammate": "Mwenzako aliyepewa"
+        },
+        "rotate": {
+          "turns": "Kwa zamu",
+          "weekday": "Kwa siku ya wiki",
+          "tag": "Kwa lebo"
+        },
+        "daysAhead": "Siku tangu tarehe ya kutuma",
+        "targetDate": "Tarehe",
+        "tag": "Lebo",
+        "selectTag": "Chagua lebo…",
+        "withTag": "Wenye lebo",
+        "withoutTag": "Wasio na lebo",
+        "wording": "Maneno {number}",
+        "addWording": "Ongeza maneno",
+        "removeWording": "Ondoa maneno",
+        "calculatedAtSend": "Hukokotolewa ujumbe unapotumwa."
       },
       "scheduleSend": {
         "title": "Kagua na tuma",

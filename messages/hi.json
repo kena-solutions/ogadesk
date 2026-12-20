@@ -2703,10 +2703,57 @@
         "fieldMap": {
           "name": "नाम",
           "phone": "फ़ोन",
-          "email": "ईमेल"
+          "email": "ईमेल",
+          "first_name": "पहला नाम",
+          "last_name": "उपनाम",
+          "company": "कंपनी"
         },
         "sampleName": "राहुल शर्मा",
-        "sampleCompany": "शर्मा ट्रेडर्स"
+        "sampleCompany": "शर्मा ट्रेडर्स",
+        "typeDateTime": "तारीख और समय",
+        "typeBusiness": "व्यवसाय",
+        "typeRotate": "बदलता टेक्स्ट",
+        "value": "मान",
+        "selectValue": "चुनें…",
+        "showAs": "इस रूप में दिखाएँ",
+        "format": {
+          "date": "तारीख",
+          "days_until": "बचे दिन",
+          "years_since": "बीते वर्ष",
+          "stored": "जैसा सहेजा है"
+        },
+        "fallback": "खाली होने पर यह लिखें",
+        "fallbackHint": "जैसे: ग्राहक",
+        "dateTime": {
+          "greeting": "अभिवादन",
+          "day": "सप्ताह का दिन",
+          "month": "महीना",
+          "date": "आज की तारीख",
+          "year": "वर्ष",
+          "date_in": "N दिन बाद की तारीख",
+          "days_until": "बचे हुए दिन",
+          "end_of_month": "महीने का आखिरी दिन",
+          "weekend": "यह सप्ताहांत"
+        },
+        "business": {
+          "name": "व्यवसाय का नाम",
+          "teammate": "सौंपा गया सहकर्मी"
+        },
+        "rotate": {
+          "turns": "बारी-बारी से",
+          "weekday": "सप्ताह के दिन अनुसार",
+          "tag": "टैग अनुसार"
+        },
+        "daysAhead": "भेजने की तारीख से दिन",
+        "targetDate": "तारीख",
+        "tag": "टैग",
+        "selectTag": "टैग चुनें…",
+        "withTag": "टैग वाले",
+        "withoutTag": "बिना टैग वाले",
+        "wording": "वाक्य {number}",
+        "addWording": "वाक्य जोड़ें",
+        "removeWording": "वाक्य हटाएँ",
+        "calculatedAtSend": "संदेश भेजते समय गणना होती है।"
       },
       "scheduleSend": {
         "title": "समीक्षा करें और भेजें",
