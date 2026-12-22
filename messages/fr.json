@@ -6566,6 +6566,14 @@
       "addAnother": "Ajouter un autre",
       "openSettings": "Ouvrir les paramètres"
     },
+    "limit": {
+      "tag": "Intégrations",
+      "tagHelp": "Intégrations connectées sur votre offre {plan}. Les numéros WhatsApp, l'e-mail et les chats en direct sont comptés à part.",
+      "upgrade": "Passer à l'offre supérieure",
+      "contactSupport": "Contacter le support",
+      "notice": "Votre offre {plan} autorise {limit} intégrations connectées et vous les utilisez toutes. Déconnectez-en une dont vous n'avez pas besoin, ou changez d'offre pour en connecter davantage.",
+      "disconnectOther": "Déconnecter une autre intégration"
+    },
     "googleNotConfigured": "La connexion Google n'est pas encore configurée sur cette plateforme. Un administrateur de la plateforme doit ajouter l'ID client et le secret OAuth de Google (Console → Paramètres de la plateforme → Intégrations) pour que les espaces de travail puissent connecter Google Agenda.",
     "connection": {
       "title": "État de la connexion",

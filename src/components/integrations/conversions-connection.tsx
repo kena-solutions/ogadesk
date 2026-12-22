@@ -13,7 +13,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
 import { Switch } from '@/components/ui/switch'
-import { api, type Integration } from '@/components/settings/integrations-panel'
+import { api, type Integration, type Usage } from '@/components/settings/integrations-panel'
+import { isFull, LimitNotice } from './limit-gate'
 
 interface Cfg {
   dataset_id?: string
@@ -21,7 +22,7 @@ interface Cfg {
   events?: { lead?: boolean; won?: boolean }
 }
 
-export function ConversionsConnection({ network, name, row, onChange }: { network: 'meta' | 'tiktok'; name: string; row: Integration | undefined; onChange: () => void }) {
+export function ConversionsConnection({ network, name, row, usage, onChange }: { network: 'meta' | 'tiktok'; name: string; row: Integration | undefined; usage?: Usage; onChange: () => void }) {
   const t = useTranslations('Integrations.conversions')
   const cfg = (row?.config ?? {}) as Cfg
   const [dataset, setDataset] = useState(cfg.dataset_id ?? '')
@@ -65,6 +66,7 @@ export function ConversionsConnection({ network, name, row, onChange }: { networ
     <div className="space-y-4">
       <p className="text-muted-foreground text-sm">{t(`how.${network}`)}</p>
 
+      {!row ? <LimitNotice usage={usage} /> : null}
       {row && (row.status === 'needs_reauth' || row.status === 'error') ? <p className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm dark:border-red-900 dark:bg-red-950/30">{row.last_error || t('needsReauth')}</p> : null}
 
       <div className="space-y-1.5">
@@ -82,7 +84,7 @@ export function ConversionsConnection({ network, name, row, onChange }: { networ
         <Input id="conv-test" value={testCode} onChange={(e) => setTestCode(e.target.value)} autoComplete="off" />
         <p className="text-muted-foreground text-xs">{t('testCodeHelp')}</p>
       </div>
-      <Button disabled={busy !== null || !dataset.trim() || (!row && !token.trim())} onClick={() => void save()}>
+      <Button disabled={busy !== null || !dataset.trim() || (!row && (!token.trim() || isFull(usage)))} onClick={() => void save()}>
         {busy === 'save' ? <Loader2 className="size-4 animate-spin" /> : null}
         {row ? t('save') : t('connect', { name })}
       </Button>

@@ -10,7 +10,8 @@ import { Loader2, RefreshCw } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import { api, type Integration } from '@/components/settings/integrations-panel'
+import { api, type Integration, type Usage } from '@/components/settings/integrations-panel'
+import { isFull, LimitNotice } from './limit-gate'
 import { useAuth } from '@/hooks/use-auth'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
@@ -49,7 +50,7 @@ function Row({ title, hint, checked, onChange, disabled }: { title: string; hint
   )
 }
 
-export function GoogleContactsConnection({ row, platformOk, onChange }: { row: Integration | undefined; platformOk: boolean; onChange: () => void }) {
+export function GoogleContactsConnection({ row, platformOk, usage, onChange }: { row: Integration | undefined; platformOk: boolean; usage?: Usage; onChange: () => void }) {
   const t = useTranslations('Integrations.googleContacts')
   const locale = useLocale()
   const { accountId } = useAuth()
@@ -79,7 +80,8 @@ export function GoogleContactsConnection({ row, platformOk, onChange }: { row: I
       <div className="space-y-4">
         {!platformOk ? <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">{t('notConfigured')}</p> : null}
         <p className="text-muted-foreground text-sm">{t('intro')}</p>
-        <Button disabled={!platformOk} onClick={() => (window.location.href = CONNECT_URL)}>
+        <LimitNotice usage={usage} />
+        <Button disabled={!platformOk || isFull(usage)} onClick={() => (window.location.href = CONNECT_URL)}>
           {t('connect')}
         </Button>
       </div>

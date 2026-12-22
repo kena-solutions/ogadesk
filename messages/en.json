@@ -6566,6 +6566,14 @@
       "addAnother": "Add another",
       "openSettings": "Open settings"
     },
+    "limit": {
+      "tag": "Integrations",
+      "tagHelp": "Connected integrations on your {plan} plan. WhatsApp numbers, email and live chats are counted separately.",
+      "upgrade": "Upgrade",
+      "contactSupport": "Contact support",
+      "notice": "Your {plan} plan allows {limit} connected integrations and you're using all of them. Disconnect one you don't need, or upgrade to connect more.",
+      "disconnectOther": "Disconnect another integration"
+    },
     "googleNotConfigured": "Google sign-in is not set up on this platform yet. A platform admin must add the Google OAuth client ID and secret (Console → Platform settings → Integrations) before workspaces can connect Google Calendar.",
     "connection": {
       "title": "Connection status",

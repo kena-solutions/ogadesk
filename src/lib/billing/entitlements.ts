@@ -27,6 +27,7 @@ export class FeatureLockedError extends Error {
 }
 
 type Effective = {
+  planId: string
   planName: string
   limits: Record<string, number | null | undefined>
   features: Record<string, boolean | undefined>
@@ -52,6 +53,7 @@ export async function getEntitlements(
     .maybeSingle<Pick<PlanRow, 'limits' | 'features'> & { name: string }>()
 
   return {
+    planId,
     planName: plan?.name ?? 'Free',
     limits: { ...(plan?.limits ?? {}), ...(sub?.limit_overrides ?? {}) },
     features: { ...(plan?.features ?? {}), ...(sub?.feature_overrides ?? {}) },

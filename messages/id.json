@@ -451,6 +451,14 @@
       "addAnother": "Tambah lagi",
       "openSettings": "Buka pengaturan"
     },
+    "limit": {
+      "tag": "Integrasi",
+      "tagHelp": "Integrasi yang terhubung di paket {plan} Anda. Nomor WhatsApp, email, dan live chat dihitung terpisah.",
+      "upgrade": "Upgrade",
+      "contactSupport": "Hubungi dukungan",
+      "notice": "Paket {plan} Anda mengizinkan {limit} integrasi terhubung dan semuanya sudah terpakai. Putuskan satu yang tidak dibutuhkan, atau upgrade untuk menghubungkan lebih banyak.",
+      "disconnectOther": "Putuskan integrasi lain"
+    },
     "googleNotConfigured": "Login Google belum diatur di platform ini. Admin platform harus menambahkan Client ID dan secret Google OAuth (Konsol → Pengaturan platform → Integrasi) sebelum workspace dapat menghubungkan Google Calendar.",
     "connection": {
       "title": "Status koneksi",

@@ -4,7 +4,7 @@ import { CRM_LISTS } from './attributes'
 
 vi.mock('@/lib/billing/usage', () => ({ countBillableMessages: vi.fn(async () => 250) }))
 vi.mock('@/lib/billing/entitlements', () => ({
-  getEntitlements: vi.fn(async () => ({ planName: 'Free', limits: { messages_per_month: 1000 }, features: {} })),
+  getEntitlements: vi.fn(async () => ({ planId: 'free', planName: 'Free', limits: { messages_per_month: 1000 }, features: {} })),
 }))
 
 const { buildContactSnapshot } = await import('./snapshot')
@@ -89,7 +89,7 @@ describe('buildContactSnapshot', () => {
 
   it('handles unlimited plans and an account that has not onboarded', async () => {
     const { getEntitlements } = await import('@/lib/billing/entitlements')
-    vi.mocked(getEntitlements).mockResolvedValueOnce({ planName: 'Pro', limits: {}, features: {} })
+    vi.mocked(getEntitlements).mockResolvedValueOnce({ planId: 'pro', planName: 'Pro', limits: {}, features: {} })
     const c = await buildContactSnapshot(seed({ account: { use_cases: [], onboarded_at: null, heard_from: null } }).asClient(), 'u1')
     expect(c!.attributes).toMatchObject({ MESSAGE_LIMIT: null, QUOTA_PERCENT: 0, USE_CASES: '', ONBOARDED_AT: null })
     expect(c!.lists).toEqual([CRM_LISTS.all, CRM_LISTS.marketing])

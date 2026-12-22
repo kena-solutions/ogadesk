@@ -8,8 +8,9 @@ import { toast } from 'sonner'
 import { Loader2, RefreshCw } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
-import { api, type Integration } from '@/components/settings/integrations-panel'
+import { api, type Integration, type Usage } from '@/components/settings/integrations-panel'
 import { MetaPages } from './meta-pages'
+import { isFull, LimitNotice } from './limit-gate'
 import type { CampaignLine, CurrencyTotal } from '@/lib/ads/report'
 
 export interface AdsReport {
@@ -33,7 +34,7 @@ const money = (v: number, currency: string) => {
   }
 }
 
-export function AdsConnection({ network, name, row, platformOk, report, onChange }: { network: 'meta' | 'tiktok'; name: string; row: Integration | undefined; platformOk: boolean; report: AdsReport | null; onChange: () => void }) {
+export function AdsConnection({ network, name, row, platformOk, report, usage, onChange }: { network: 'meta' | 'tiktok'; name: string; row: Integration | undefined; platformOk: boolean; report: AdsReport | null; usage?: Usage; onChange: () => void }) {
   const t = useTranslations('Integrations.ads')
   const [busy, setBusy] = useState(false)
   const cfg = (row?.config ?? {}) as { accounts?: AdAccount[]; ad_account_id?: string | null }
@@ -57,8 +58,10 @@ export function AdsConnection({ network, name, row, platformOk, report, onChange
   const signIn = () => {
     window.location.href = `/api/integrations/ads/${network}/start`
   }
+  // A new connection needs room under the plan's limit; reconnecting an existing one never does.
+  const full = !row && isFull(usage)
   const connectButton = (label: string) => (
-    <Button disabled={!platformOk} onClick={signIn}>
+    <Button disabled={!platformOk || full} onClick={signIn}>
       {label}
     </Button>
   )
@@ -68,7 +71,10 @@ export function AdsConnection({ network, name, row, platformOk, report, onChange
       {!platformOk ? <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">{t('notConfigured', { name })}</p> : null}
 
       {!row ? (
-        connectButton(t('connect', { name }))
+        <div className="space-y-3">
+          <LimitNotice usage={usage} />
+          {connectButton(t('connect', { name }))}
+        </div>
       ) : (
         <div className="space-y-4">
           {row.status === 'needs_reauth' || row.status === 'error' ? (

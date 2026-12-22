@@ -6566,6 +6566,14 @@
       "addAnother": "Añadir otro",
       "openSettings": "Abrir ajustes"
     },
+    "limit": {
+      "tag": "Integraciones",
+      "tagHelp": "Integraciones conectadas en tu plan {plan}. Los números de WhatsApp, el correo y los chats en vivo se cuentan aparte.",
+      "upgrade": "Mejorar plan",
+      "contactSupport": "Contactar con soporte",
+      "notice": "Tu plan {plan} permite {limit} integraciones conectadas y las estás usando todas. Desconecta una que no necesites o mejora tu plan para conectar más.",
+      "disconnectOther": "Desconectar otra integración"
+    },
     "googleNotConfigured": "El inicio de sesión de Google aún no está configurado en esta plataforma. Un administrador de la plataforma debe añadir el ID y el secreto del cliente OAuth de Google (Consola → Ajustes de la plataforma → Integraciones) para que los espacios de trabajo puedan conectar Google Calendar.",
     "connection": {
       "title": "Estado de la conexión",

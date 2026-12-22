@@ -6,7 +6,6 @@ import { decrypt, encrypt } from '@/lib/whatsapp/encryption'
 import { assertPublicHttps } from '@/lib/ai/tools/guarded-fetch'
 import { discoverMcpTools, type McpTool } from '@/lib/ai/tools/executors/mcp'
 import { PAYSTACK_TOOLS, verifyPaystackKey } from '@/lib/ai/tools/executors/paystack'
-import { NON_AI_KINDS } from './kinds'
 
 // Settings → Integrations: create / update / discover. Used by the /api/integrations routes (admins only, writes with
 // the service-role client because the encrypted `secrets` column is not writable or readable from the browser).
@@ -184,11 +183,16 @@ export function paystackToolRows() {
 
 export type ToolRowInput = { name: string; title: string | null; description: string; input_schema: Record<string, unknown>; kind: 'read' | 'action'; source: 'discovered' | 'defined' | 'builtin'; config: Record<string, unknown> }
 
-/** The plan must include AI tools, and the business must be under its integrations limit. */
+/** Room for one more connected integration. Every kind counts (AI tools, ad accounts, conversion feeds, Google Contacts), as in the database's insert-time limit. */
+export async function assertIntegrationRoom(db: SupabaseClient, accountId: string) {
+  const { count } = await db.from('integrations').select('id', { count: 'exact', head: true }).eq('account_id', accountId).eq('status', 'connected').is('plan_archived_at', null)
+  await assertWithinLimit(db, accountId, 'integrations_max', count ?? 0)
+}
+
+/** An AI tool needs the plan to include AI tools, plus room under the integrations limit. */
 export async function assertCanAddIntegration(db: SupabaseClient, accountId: string) {
   await assertFeature(db, accountId, 'ai_tools')
-  const { count } = await db.from('integrations').select('id', { count: 'exact', head: true }).eq('account_id', accountId).is('plan_archived_at', null).not('kind', 'in', `(${NON_AI_KINDS.join(',')})`) // ad accounts and conversion feeds are not AI tools
-  await assertWithinLimit(db, accountId, 'integrations_max', count ?? 0)
+  await assertIntegrationRoom(db, accountId)
 }
 
 export interface Deps {

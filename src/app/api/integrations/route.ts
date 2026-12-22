@@ -28,7 +28,8 @@ import { PAYMENTS_PACK } from '@/lib/field-packs/payments'
 import { publicOrigin } from '@/lib/seo'
 import { hasMinRole } from '@/lib/auth/roles'
 import { integrationError, readJson } from '@/lib/integrations/http'
-import { NON_AI_KINDS } from '@/lib/integrations/kinds'
+import { getPublicPlans } from '@/lib/billing/public-plans'
+import { recommendPlan } from '@/lib/billing/plan-helpers'
 import { catalogIdForKind, integrationIsLive, liveMap } from '@/lib/integrations/live'
 
 export async function GET(request: Request) {
@@ -50,6 +51,9 @@ export async function GET(request: Request) {
       byIntegration.set(t.integration_id as string, list)
     }
     const limit = ent.limits.integrations_max
+    const used = (ints.data ?? []).filter((i) => i.status === 'connected').length
+    const atLimit = typeof limit === 'number' && used >= limit
+    const canUpgrade = atLimit ? !!recommendPlan(await getPublicPlans(), ent.planId, { limitKey: 'integrations_max', used }) : false
     // Whether the platform admin has added the OAuth app each sign-in-based integration needs (the UI disables
     // Connect and explains why when not).
     const adminDb = supabaseAdmin()
@@ -94,8 +98,11 @@ export async function GET(request: Request) {
       platform: { google_calendar: usable('google_calendar'), google_contacts: usable('google_contacts'), meta_ads: usable('meta_ads'), tiktok_ads: usable('tiktok_ads') },
       integrations: withHooks.map((i) => ({ ...i, tools: byIntegration.get(i.id as string) ?? [] })),
       usage: {
-        used: (ints.data ?? []).filter((i) => !(NON_AI_KINDS as readonly string[]).includes(i.kind as string)).length,
+        // Every connected integration counts, whatever its kind (the same rows the database's insert-time limit counts).
+        used,
         limit: typeof limit === 'number' ? limit : null,
+        // A higher plan with more room exists (false on the best plan: the person should contact support instead).
+        can_upgrade: canUpgrade,
         enabled: ent.features.ai_tools === true,
         plan: ent.planName,
       },

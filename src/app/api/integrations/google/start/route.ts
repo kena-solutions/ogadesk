@@ -8,7 +8,7 @@ import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { integrationIsLive } from '@/lib/integrations/live'
 import { resolveCredentials } from '@/lib/integrations/credentials'
 import { publicOrigin } from '@/lib/seo'
-import { assertCanAddIntegration } from '@/lib/integrations/manage'
+import { assertCanAddIntegration, assertIntegrationRoom } from '@/lib/integrations/manage'
 import { authUrl, signState, type GoogleKind } from '@/lib/integrations/google-oauth'
 import { googleRedirectPath } from '@/lib/integrations/google-connect'
 import { FeatureLockedError, PlanLimitError } from '@/lib/billing/entitlements'
@@ -24,10 +24,11 @@ export async function GET(request: Request) {
     const kind: GoogleKind = new URL(request.url).searchParams.get('kind') === 'google_contacts' ? 'google_contacts' : 'google_calendar'
     if (!(await integrationIsLive(kind, db))) return back('not_configured')
     const reconnect = new URL(request.url).searchParams.get('reconnect') === '1'
-    // Contacts sync is not an AI tool: no plan feature or AI-tools limit applies to it (like the ad accounts).
-    if (!reconnect && kind === 'google_calendar') {
+    // Every integration counts toward the limit. Calendar is an AI tool, so it also needs the plan feature; Contacts is not.
+    if (!reconnect) {
       try {
-        await assertCanAddIntegration(db, ctx.accountId)
+        if (kind === 'google_calendar') await assertCanAddIntegration(db, ctx.accountId)
+        else await assertIntegrationRoom(db, ctx.accountId)
       } catch (e) {
         if (e instanceof PlanLimitError || e instanceof FeatureLockedError) return back('plan')
         throw e

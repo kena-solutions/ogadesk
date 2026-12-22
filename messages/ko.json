@@ -6566,6 +6566,14 @@
       "addAnother": "하나 더 추가",
       "openSettings": "설정 열기"
     },
+    "limit": {
+      "tag": "연동",
+      "tagHelp": "{plan} 요금제에서 연결된 연동 수입니다. WhatsApp 번호, 이메일, 라이브 채팅은 별도로 집계됩니다.",
+      "upgrade": "업그레이드",
+      "contactSupport": "지원팀에 문의",
+      "notice": "{plan} 요금제는 연결된 연동을 {limit}개까지 허용하며 모두 사용 중입니다. 필요 없는 연동을 해제하거나 업그레이드하세요.",
+      "disconnectOther": "다른 연동 해제"
+    },
     "googleNotConfigured": "이 플랫폼에는 아직 Google 로그인이 설정되지 않았습니다. 워크스페이스가 Google Calendar를 연결하려면 플랫폼 관리자가 Google OAuth 클라이언트 ID와 시크릿을 추가해야 합니다(콘솔 → 플랫폼 설정 → 통합).",
     "connection": {
       "title": "연결 상태",

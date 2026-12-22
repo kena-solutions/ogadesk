@@ -451,6 +451,14 @@
       "addAnother": "Ongeza nyingine",
       "openSettings": "Fungua mipangilio"
     },
+    "limit": {
+      "tag": "Miunganisho",
+      "tagHelp": "Miunganisho iliyounganishwa kwenye mpango wako wa {plan}. Namba za WhatsApp, barua pepe na gumzo la moja kwa moja huhesabiwa tofauti.",
+      "upgrade": "Boresha",
+      "contactSupport": "Wasiliana na usaidizi",
+      "notice": "Mpango wako wa {plan} unaruhusu miunganisho {limit} na unaitumia yote. Ondoa mmoja usiohitaji, au boresha ili kuunganisha zaidi.",
+      "disconnectOther": "Ondoa muunganisho mwingine"
+    },
     "googleNotConfigured": "Kuingia kwa Google bado hakujawekwa kwenye jukwaa hili. Msimamizi wa jukwaa lazima aongeze Client ID na siri ya Google OAuth (Console → Mipangilio ya jukwaa → Miunganisho) kabla maeneo ya kazi hayajaunganisha Google Calendar.",
     "connection": {
       "title": "Hali ya muunganisho",

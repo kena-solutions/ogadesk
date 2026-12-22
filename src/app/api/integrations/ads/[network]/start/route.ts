@@ -12,6 +12,8 @@ import { signState } from '@/lib/integrations/google-oauth'
 import { metaAuthUrl, tiktokAuthUrl } from '@/lib/ads/connect'
 import { isFeatureEnabled } from '@/lib/features/use-cases'
 import { metaValue } from '@/lib/platform-config'
+import { assertIntegrationRoom } from '@/lib/integrations/manage'
+import { PlanLimitError } from '@/lib/billing/entitlements'
 
 export const adsRedirectPath = (network: string) => `/api/integrations/ads/${network}/callback`
 export const adsPage = (network: string) => (network === 'meta' ? 'meta_ads' : 'tiktok_ads')
@@ -28,6 +30,16 @@ export async function GET(request: Request, { params }: { params: Promise<{ netw
     if (network === 'meta') {
       const { data: account } = await db.from('accounts').select('use_cases').eq('id', ctx.accountId).maybeSingle()
       if (!isFeatureEnabled('card.metaAds', account?.use_cases as string[] | null)) return back('not_available')
+    }
+    // Every integration counts toward the plan limit: say so now, not after the sign-in round trip. Reconnecting is free.
+    const { data: existing } = await db.from('integrations').select('id').eq('account_id', ctx.accountId).eq('kind', adsPage(network)).maybeSingle()
+    if (!existing) {
+      try {
+        await assertIntegrationRoom(db, ctx.accountId)
+      } catch (e) {
+        if (e instanceof PlanLimitError) return back('plan_limit')
+        throw e
+      }
     }
     const creds = await resolveCredentials(db, ctx.accountId, adsPage(network))
     const appId = creds.values?.app_id

@@ -96,6 +96,8 @@ export interface Usage {
   limit: number | null;
   enabled: boolean;
   plan: string;
+  /** A higher plan with room exists; false on the best plan (then: contact support). */
+  can_upgrade?: boolean;
 }
 export interface Call {
   id: string;

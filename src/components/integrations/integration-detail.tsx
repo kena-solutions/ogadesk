@@ -25,6 +25,7 @@ import { catalogItem, type CatalogItem } from '@/lib/integrations/catalog';
 import { AdsConnection, type AdsReport } from './ads-connection';
 import { ConversionsConnection } from './conversions-connection';
 import { GoogleContactsConnection } from './google-contacts-connection';
+import { isFull, LimitNotice } from './limit-gate';
 import { DisconnectButton } from './disconnect-button';
 import { CredentialsPanel, type KeyStatus } from './credentials-panel';
 import { LogoTile } from './brand-logo';
@@ -247,6 +248,7 @@ export function IntegrationDetail({ id }: { id: string }) {
                 <GoogleContactsConnection
                   row={rows[0]}
                   platformOk={data?.platform?.google_contacts !== false}
+                  usage={usage}
                   onChange={() => void load()}
                 />
               ) : isConv ? (
@@ -254,6 +256,7 @@ export function IntegrationDetail({ id }: { id: string }) {
                   network={item.kind === 'meta_conversions' ? 'meta' : 'tiktok'}
                   name={item.name}
                   row={rows[0]}
+                  usage={usage}
                   onChange={() => void load()}
                 />
               ) : isAds ? (
@@ -266,6 +269,7 @@ export function IntegrationDetail({ id }: { id: string }) {
                     false
                   }
                   report={report}
+                  usage={usage}
                   onChange={() => void load()}
                 />
               ) : (
@@ -275,6 +279,7 @@ export function IntegrationDetail({ id }: { id: string }) {
                   summary={summary}
                   whatsapp={whatsapp}
                   googleMissing={googleMissing}
+                  usage={usage}
                   onAdd={() => setAdding(true)}
                   onChange={() => void load()}
                 />
@@ -433,6 +438,7 @@ function ConnectBody({
   summary,
   whatsapp,
   googleMissing,
+  usage,
   onAdd,
   onChange,
 }: {
@@ -441,6 +447,7 @@ function ConnectBody({
   summary: Summary;
   whatsapp: WhatsAppConnection[];
   googleMissing: boolean;
+  usage?: Usage;
   onAdd: () => void;
   onChange: () => void;
 }) {
@@ -517,6 +524,8 @@ function ConnectBody({
 
   const multi = item.kind === 'mcp' || item.kind === 'http';
   const canAddMore = multi || rows.length === 0;
+  // Every new connection (including "Add another") counts toward the plan's limit.
+  const full = canAddMore && isFull(usage);
 
   return (
     <div className="space-y-4">
@@ -525,10 +534,11 @@ function ConnectBody({
           {t('googleNotConfigured')}
         </p>
       ) : null}
+      {full ? <LimitNotice usage={usage} /> : null}
       {canAddMore ? (
         item.kind === 'google_calendar' ? (
           <Button
-            disabled={googleMissing}
+            disabled={googleMissing || full}
             onClick={() =>
               (window.location.href = '/api/integrations/google/start')
             }
@@ -536,7 +546,7 @@ function ConnectBody({
             {t('connectCard.signIn')}
           </Button>
         ) : (
-          <Button onClick={onAdd}>
+          <Button disabled={full} onClick={onAdd}>
             {rows.length > 0
               ? t('connectCard.addAnother')
               : t('connectCard.connectNow', { name: item.name })}

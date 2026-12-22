@@ -3,6 +3,7 @@
 // The token comes from Events Manager (Meta: dataset > Settings > Conversions API; TikTok: Events Manager > event set).
 // One feed per network per workspace; the token is write-only (kept when left empty on update).
 
+import { assertIntegrationRoom } from '@/lib/integrations/manage'
 import { integrationIsLive } from '@/lib/integrations/live'
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -39,6 +40,7 @@ export async function POST(request: Request) {
     if (!(await integrationIsLive(network === 'meta' ? 'meta_conversion_leads' : 'tiktok_conversions', db))) return NextResponse.json({ error: 'This integration is not available.' }, { status: 403 })
     const { data: existing } = await db.from('integrations').select('id, config, secrets, secret_hints').eq('account_id', ctx.accountId).eq('kind', kind).maybeSingle()
     if (!existing && !access_token) return NextResponse.json({ error: 'Paste the access token from Events Manager.' }, { status: 400 })
+    if (!existing) await assertIntegrationRoom(db, ctx.accountId) // every integration counts toward the plan limit
 
     const events = (existing?.config as { events?: { lead?: boolean; won?: boolean } } | null)?.events ?? { lead: true, won: true }
     const config = { dataset_id, test_event_code: test_event_code || null, events }

@@ -16,13 +16,14 @@ import { DisconnectWhatsAppDialog, type DisconnectTarget } from '@/components/se
 import { invalidateWhatsAppConnections } from '@/hooks/use-whatsapp-connections'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
-import { api, type Integration } from '@/components/settings/integrations-panel'
+import { api, type Integration, type Usage } from '@/components/settings/integrations-panel'
 import { useAuth } from '@/hooks/use-auth'
 import { isChannelId } from '@/lib/channels/registry'
 import { isFeatureEnabled } from '@/lib/features/use-cases'
 import { cn } from '@/lib/utils'
 import { CATALOG, CATEGORIES, catalogItem, countsByCategory, type CatalogCategory, type CatalogItem } from '@/lib/integrations/catalog'
 import { BrandLogo, LogoTile } from './brand-logo'
+import { UsageTag } from './limit-gate'
 
 export interface WhatsAppConnection {
   id: string
@@ -202,7 +203,7 @@ export function CatalogShell() {
 // What the catalog showed last, so coming back from an integration's page lands on the same tab at once (no skeleton,
 // no jump to the first tab); fresh data is still fetched in the background.
 let lastTab: CatalogCategory | null = null
-let lastData: { integrations: Integration[]; whatsapp: WhatsAppConnection[]; summary: Summary; live: Record<string, boolean> } | null = null
+let lastData: { integrations: Integration[]; whatsapp: WhatsAppConnection[]; summary: Summary; live: Record<string, boolean>; usage: Usage | null } | null = null
 
 /** An integration's page calls this so "Back" returns to its category when the catalog was not open before. */
 export function rememberCatalogTab(category: CatalogCategory) {
@@ -244,10 +245,11 @@ export function CatalogPage() {
   }
   const [summary, setSummary] = useState<Summary>(() => lastData?.summary ?? EMPTY_SUMMARY)
   const [live, setLive] = useState<Record<string, boolean>>(() => lastData?.live ?? {})
+  const [usage, setUsage] = useState<Usage | null>(() => lastData?.usage ?? null)
 
   const load = useCallback(async () => {
     const [ints, wa, sum] = await Promise.allSettled([
-      api<{ integrations: Integration[]; live?: Record<string, boolean> }>('/api/integrations'),
+      api<{ integrations: Integration[]; live?: Record<string, boolean>; usage?: Usage }>('/api/integrations'),
       api<{ connections: WhatsAppConnection[] }>('/api/whatsapp/connections'),
       api<Summary>('/api/integrations/summary'),
     ])
@@ -255,12 +257,14 @@ export function CatalogPage() {
     if (ints.status === 'fulfilled') {
       setIntegrations(ints.value.integrations)
       setLive(ints.value.live ?? {})
+      setUsage(ints.value.usage ?? null)
     }
     if (wa.status === 'fulfilled') setWhatsapp(wa.value.connections)
     if (ints.status === 'fulfilled') {
       lastData = {
         integrations: ints.value.integrations,
         live: ints.value.live ?? {},
+        usage: ints.value.usage ?? null,
         summary: sum.status === 'fulfilled' ? sum.value : EMPTY_SUMMARY,
         whatsapp: wa.status === 'fulfilled' ? wa.value.connections : [],
       }
@@ -333,9 +337,12 @@ export function CatalogPage() {
       <header className="flex flex-wrap items-start justify-between gap-4">
         {/* The top bar already shows the page title, so no second "Integrations" heading here. */}
         <p className="text-muted-foreground max-w-2xl text-sm">{t('description')}</p>
-        <Button variant="outline" render={<a href="mailto:support@ogadesk.com?subject=Integration%20request" />} className="uppercase tracking-wide">
-          {t('request')}
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          {loading ? null : <UsageTag usage={usage} />}
+          <Button variant="outline" render={<a href="mailto:support@ogadesk.com?subject=Integration%20request" />} className="uppercase tracking-wide">
+            {t('request')}
+          </Button>
+        </div>
       </header>
 
       {loading || profileLoading ? <TabBarSkeleton /> : <TabBar tabs={tabs} tab={tab} counts={counts} onPick={setTab} />}
