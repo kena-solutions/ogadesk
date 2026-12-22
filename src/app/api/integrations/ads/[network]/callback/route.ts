@@ -12,7 +12,7 @@ import { verifyState } from '@/lib/integrations/google-oauth'
 import { exchangeMetaCode, exchangeTiktokCode, listMetaAccounts, listMetaPages, listMetaPermissions, listTiktokAccounts, metaUserId, type AdAccount, type MetaPage } from '@/lib/ads/connect'
 import { refreshLinks, saveLinks } from '@/lib/ads/links'
 import { queueAdsConnectedEmails } from '@/lib/email/queue'
-import { saveAdsConnection } from '@/lib/ads/connection'
+import { saveAdsConnection, selectedAdAccounts } from '@/lib/ads/connection'
 import { syncAdsIntegration } from '@/lib/ads/run-sync'
 
 const pageOf = (network: string) => (network === 'meta' ? 'meta_ads' : 'tiktok_ads')
@@ -81,7 +81,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ netw
         }
         const legacy = (row.config as { ad_account_id?: string | null }).ad_account_id
         if (linked || legacy) await syncAdsIntegration(db, row as never)
-      } else if (row && (row.config as { ad_account_id?: string }).ad_account_id) await syncAdsIntegration(db, row as never)
+      } else if (row && selectedAdAccounts(row.config as { ad_account_ids?: string[] }).length > 0) await syncAdsIntegration(db, row as never)
     } catch (err) {
       console.error('[ads callback] after save', network, err instanceof Error ? err.message : err)
     }

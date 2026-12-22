@@ -1,7 +1,7 @@
 // /api/integrations/[id]/ads - admins, for a connected Meta Ads / TikTok Ads integration:
 //   GET                                      Meta: the connected Page → ad account pairs
 //   POST { action: 'links', links: [...] }   Meta: replace the pairs ({ page_id, ad_account_id }), then sync
-//   POST { action: 'select', ad_account_id } TikTok: choose which granted ad account to report on (and sync it now)
+//   POST { action: 'select', ad_account_ids } TikTok: choose which granted ad accounts to report on (and sync them now)
 //   POST { action: 'sync' }                  pull the latest spend now
 
 import { NextResponse } from 'next/server'
@@ -10,7 +10,7 @@ import { requireRole } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { integrationError, readJson } from '@/lib/integrations/http'
-import { selectAdAccount } from '@/lib/ads/connection'
+import { selectAdAccounts } from '@/lib/ads/connection'
 import { LinkError, listLinks, saveLinks, type LinkInput } from '@/lib/ads/links'
 import { syncAdsIntegration } from '@/lib/ads/run-sync'
 import { queueAdsConnectedEmails } from '@/lib/email/queue'
@@ -56,8 +56,11 @@ export async function POST(request: Request, { params }: Params) {
     const db = supabaseAdmin()
 
     if (body.action === 'select') {
-      const adAccountId = typeof body.ad_account_id === 'string' ? body.ad_account_id : ''
-      if (!(await selectAdAccount(db, ctx.accountId, id, adAccountId))) return NextResponse.json({ error: 'That ad account was not shared with us.' }, { status: 400 })
+      // `ad_account_id` (one) is still accepted so a tab opened before the list existed keeps working.
+      const ids = Array.isArray(body.ad_account_ids) ? body.ad_account_ids : typeof body.ad_account_id === 'string' ? [body.ad_account_id] : null
+      if (!ids || ids.length > 200 || !ids.every((v) => typeof v === 'string')) return NextResponse.json({ error: 'Send the ad accounts to report on.' }, { status: 400 })
+      if (!(await selectAdAccounts(db, ctx.accountId, id, ids as string[]))) return NextResponse.json({ error: 'That ad account was not shared with us.' }, { status: 400 })
+      if (ids.length === 0) return NextResponse.json({ ok: true, rows: 0 })
     } else if (body.action !== 'sync' && body.action !== 'links') {
       return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
     }

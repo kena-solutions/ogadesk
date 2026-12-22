@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button'
 import { api, type Integration, type Usage } from '@/components/settings/integrations-panel'
 import { MetaPages } from './meta-pages'
 import { isFull, LimitNotice } from './limit-gate'
+import { Checkbox } from '@/components/ui/checkbox'
+import { selectedAdAccounts } from '@/lib/ads/connection-shared'
 import type { CampaignLine, CurrencyTotal } from '@/lib/ads/report'
 
 export interface AdsReport {
@@ -37,7 +39,7 @@ const money = (v: number, currency: string) => {
 export function AdsConnection({ network, name, row, platformOk, report, usage, onChange }: { network: 'meta' | 'tiktok'; name: string; row: Integration | undefined; platformOk: boolean; report: AdsReport | null; usage?: Usage; onChange: () => void }) {
   const t = useTranslations('Integrations.ads')
   const [busy, setBusy] = useState(false)
-  const cfg = (row?.config ?? {}) as { accounts?: AdAccount[]; ad_account_id?: string | null }
+  const cfg = (row?.config ?? {}) as { accounts?: AdAccount[]; ad_account_id?: string | null; ad_account_ids?: string[] | null }
   const accounts = cfg.accounts ?? []
 
   const post = async (body: Record<string, unknown>) => {
@@ -85,33 +87,14 @@ export function AdsConnection({ network, name, row, platformOk, report, usage, o
           ) : null}
 
           {network === 'meta' ? <MetaPages row={row} onReconnect={signIn} onChange={onChange} /> : <>
-          <div className="space-y-1.5">
-            <label htmlFor="ads-account" className="text-sm font-medium">
-              {t('reportAccount')}
-            </label>
-            <select
-              id="ads-account"
-              disabled={busy}
-              value={cfg.ad_account_id ?? ''}
-              onChange={(e) => e.target.value && void post({ action: 'select', ad_account_id: e.target.value })}
-              className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
-            >
-              <option value="">{t('pickAccount')}</option>
-              {accounts.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                  {a.currency ? ` · ${a.currency}` : ''}
-                </option>
-              ))}
-            </select>
-          </div>
+          <TiktokAccounts accounts={accounts} saved={selectedAdAccounts(cfg)} busy={busy} onSave={(ids) => void post({ action: 'select', ad_account_ids: ids })} />
 
           <p className="text-muted-foreground text-xs">
             {row.last_ok_at ? t('lastSynced', { time: new Date(row.last_ok_at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) }) : t('neverSynced')}
           </p>
 
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" disabled={busy || !cfg.ad_account_id} onClick={() => void post({ action: 'sync' })}>
+            <Button variant="outline" disabled={busy || selectedAdAccounts(cfg).length === 0} onClick={() => void post({ action: 'sync' })}>
               {busy ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
               {t('syncNow')}
             </Button>
@@ -121,6 +104,53 @@ export function AdsConnection({ network, name, row, platformOk, report, usage, o
       )}
 
       {row ? <SpendReport network={network} report={report} /> : null}
+    </div>
+  )
+}
+
+/** TikTok: tick any number of the granted ad accounts; Save and sync applies the choice once. */
+function TiktokAccounts({ accounts, saved, busy, onSave }: { accounts: AdAccount[]; saved: string[]; busy: boolean; onSave: (ids: string[]) => void }) {
+  const t = useTranslations('Integrations.ads')
+  const [picked, setPicked] = useState<string[]>(saved)
+  const savedKey = saved.join(',')
+  const [seen, setSeen] = useState(savedKey)
+  // The saved choice changed underneath (a reload after saving, a reconnect): follow it.
+  if (seen !== savedKey) {
+    setSeen(savedKey)
+    setPicked(saved)
+  }
+  const all = accounts.length > 0 && picked.length === accounts.length
+  const dirty = [...picked].sort().join(',') !== [...saved].sort().join(',')
+  const toggle = (id: string, on: boolean) => setPicked((p) => (on ? [...p, id] : p.filter((x) => x !== id)))
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-medium">{t('reportAccounts')}</p>
+        {accounts.length > 1 ? (
+          <button type="button" disabled={busy} onClick={() => setPicked(all ? [] : accounts.map((a) => a.id))} className="text-primary text-xs font-medium hover:underline">
+            {all ? t('clearAll') : t('selectAll')}
+          </button>
+        ) : null}
+      </div>
+      <ul className="max-h-72 space-y-2 overflow-y-auto">
+        {accounts.map((a) => (
+          <li key={a.id} className="rounded-lg border p-3 text-sm">
+            <label className="flex cursor-pointer items-center gap-3">
+              <Checkbox checked={picked.includes(a.id)} disabled={busy} onCheckedChange={(v) => toggle(a.id, Boolean(v))} />
+              <span className="min-w-0 flex-1 truncate font-medium">{a.name}</span>
+              <span className="text-muted-foreground font-mono text-xs">{a.name === a.id ? '' : a.id}</span>
+              {a.currency ? <span className="text-muted-foreground text-xs">{a.currency}</span> : null}
+            </label>
+          </li>
+        ))}
+      </ul>
+      <div className="flex items-center gap-3">
+        <Button disabled={busy || !dirty} onClick={() => onSave(picked)}>
+          {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+          {t('saveAndSync')}
+        </Button>
+        <span className="text-muted-foreground text-xs">{t('selectedCount', { count: picked.length, total: accounts.length })}</span>
+      </div>
     </div>
   )
 }

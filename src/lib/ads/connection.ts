@@ -3,9 +3,13 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { sealSecrets } from '@/lib/integrations/manage'
 import { encrypt } from '@/lib/whatsapp/encryption'
 import type { AdAccount, MetaPage } from './connect'
+import { selectedAdAccounts } from './connection-shared'
+
+export { selectedAdAccounts }
 
 // One integration row per workspace per network. `config.accounts` = the ad accounts the sign-in granted.
-// TikTok: `config.ad_account_id` = the one this workspace reports on (picked automatically when there is only one).
+// TikTok: `config.ad_account_ids` = the ad accounts this workspace reports on (all picked automatically when only one is
+// granted). Connections made before kept a single `config.ad_account_id`; selectedAdAccounts reads both.
 // Meta: the Pages the sign-in granted are in `config.pages` (their tokens sealed beside the user token), and each
 // connected Page → ad account pair is a row in meta_ad_links (./links.ts). `config.ad_account_id` is only set on
 // connections made before pairs existed.
@@ -33,11 +37,14 @@ export async function saveAdsConnection(
     ...(args.meta ? { secrets: encrypt(JSON.stringify({ access_token: args.accessToken, page_tokens: pageTokens })) } : {}),
   }
   const { data: existing } = await db.from('integrations').select('id, config').eq('account_id', args.accountId).eq('kind', kind).maybeSingle()
-  const keep = (existing?.config as { ad_account_id?: string } | null)?.ad_account_id
-  const stillGranted = keep && args.accounts.some((a) => a.id === keep) ? keep : null
+  // Reconnecting keeps the previous choice for the accounts still granted; a single granted TikTok account is picked for them.
+  const kept = selectedAdAccounts(existing?.config as { ad_account_ids?: string[]; ad_account_id?: string } | null).filter((id) => args.accounts.some((a) => a.id === id))
   const config = {
     accounts: args.accounts,
-    ad_account_id: stillGranted ?? (args.network === 'tiktok' && args.accounts.length === 1 ? args.accounts[0].id : null),
+    // Meta pairs Pages with ad accounts instead (meta_ad_links); only older Meta connections still carry one id here.
+    ...(args.network === 'tiktok'
+      ? { ad_account_ids: kept.length ? kept : args.accounts.length === 1 ? [args.accounts[0].id] : [] }
+      : { ad_account_id: kept[0] ?? null }),
     token_expires_at: args.expiresAt,
     ...(args.meta ? { pages: args.meta.pages.map(({ id, name }) => ({ id, name })), permissions: args.meta.permissions, meta_user_id: args.meta.userId } : {}),
   }
@@ -55,11 +62,22 @@ export async function saveAdsConnection(
   return { id: row.id as string, reconnected: false }
 }
 
-/** Picks which granted ad account to report on. Returns false when the id was not granted. */
-export async function selectAdAccount(db: SupabaseClient, accountId: string, integrationId: string, adAccountId: string): Promise<boolean> {
+/**
+ * Chooses which granted ad accounts to report on (TikTok). Returns false when an id was not granted. Spend of accounts
+ * no longer ticked is deleted, as for Meta pairs.
+ */
+export async function selectAdAccounts(db: SupabaseClient, accountId: string, integrationId: string, adAccountIds: string[]): Promise<boolean> {
   const { data } = await db.from('integrations').select('id, kind, config').eq('id', integrationId).eq('account_id', accountId).maybeSingle()
-  const cfg = (data?.config ?? {}) as { accounts?: AdAccount[] }
-  if (!data || !(data.kind === 'meta_ads' || data.kind === 'tiktok_ads') || !cfg.accounts?.some((a) => a.id === adAccountId)) return false
-  await db.from('integrations').update({ config: { ...cfg, ad_account_id: adAccountId } }).eq('id', integrationId)
+  const cfg = (data?.config ?? {}) as { accounts?: AdAccount[]; ad_account_ids?: string[]; ad_account_id?: string | null }
+  const ids = [...new Set(adAccountIds)]
+  if (!data || data.kind !== 'tiktok_ads' || !ids.every((id) => cfg.accounts?.some((a) => a.id === id))) return false
+  const before = selectedAdAccounts(cfg)
+  const dropped = before.filter((id) => !ids.includes(id))
+  const { ad_account_id: _legacy, ...rest } = cfg
+  void _legacy
+  await db.from('integrations').update({ config: { ...rest, ad_account_ids: ids } }).eq('id', integrationId)
+  if (dropped.length) await db.from('ad_spend_daily').delete().eq('integration_id', integrationId).in('ad_account_id', dropped)
+  // A connection made before accounts were tagged reported on one account: its rows carry no ad_account_id.
+  if (cfg.ad_account_id && !ids.includes(cfg.ad_account_id)) await db.from('ad_spend_daily').delete().eq('integration_id', integrationId).is('ad_account_id', null)
   return true
 }

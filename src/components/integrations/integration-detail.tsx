@@ -374,7 +374,7 @@ export function IntegrationDetail({ id }: { id: string }) {
                         key={l.id}
                         className="flex items-center justify-between gap-2 py-2"
                       >
-                        <span className="min-w-0 flex-1 truncate">
+                        <span className="min-w-0 flex-1 truncate" title={l.status === 'ok' ? undefined : (l.message ?? undefined)}>
                           {l.status === 'ok'
                             ? `${l.rows_count} rows`
                             : l.message}

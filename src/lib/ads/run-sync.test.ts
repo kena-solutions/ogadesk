@@ -57,3 +57,43 @@ describe('syncing several ad accounts', () => {
     expect(writes.some((w) => (w.value as { status?: string }).status === 'needs_reauth')).toBe(true)
   })
 })
+
+describe('syncing several TikTok ad accounts', () => {
+  const tiktok = (ids: string[]) => ({
+    id: 'i',
+    account_id: 'a',
+    kind: 'tiktok_ads' as const,
+    config: { accounts: [{ id: '111', name: 'One', currency: 'NGN' }, { id: '222', name: 'Two', currency: 'USD' }], ad_account_ids: ids },
+    secrets: encrypt(JSON.stringify({ access_token: 't' })),
+    last_ok_at: null,
+  })
+  const report = (adId: string) => ({ code: 0, data: { list: [{ dimensions: { ad_id: adId, stat_time_day: '2026-12-01 00:00:00' }, metrics: { spend: '5' } }], page_info: { total_page: 1 } } })
+
+  it('pulls every ticked account and tags each row with its account', async () => {
+    const { db, writes } = fakeDb([])
+    const f = vi.fn(async (url: string) => json(report(url.includes('advertiser_id=111') ? 'ad1' : 'ad2')))
+    const r = await syncAdsIntegration(db, tiktok(['111', '222']), f as never)
+    expect(r).toEqual({ rows: 2 })
+    expect(f).toHaveBeenCalledTimes(2)
+    const saved = writes.find((w) => w.table === 'ad_spend_daily')!.value as { ad_id: string; ad_account_id: string; currency: string }[]
+    expect(saved.map((x) => [x.ad_id, x.ad_account_id, x.currency])).toEqual([['ad1', '111', 'NGN'], ['ad2', '222', 'USD']])
+  })
+  it('keeps the account that works when the other fails', async () => {
+    const { db, writes } = fakeDb([])
+    const f = vi.fn(async (url: string) => (url.includes('advertiser_id=111') ? json(report('ad1')) : json({ code: 40001, message: 'No permission' }, 200)))
+    const r = await syncAdsIntegration(db, tiktok(['111', '222']), f as never)
+    expect(r).toEqual({ error: 'Two: TikTok: No permission' })
+    expect((writes.find((w) => w.table === 'ad_spend_daily')!.value as unknown[]).length).toBe(1)
+  })
+  it('still reads the single account older connections stored', async () => {
+    const { db } = fakeDb([])
+    const f = vi.fn(async () => json(report('ad1')))
+    const legacy = { ...tiktok([]), config: { accounts: [{ id: '111', name: 'One', currency: 'NGN' }], ad_account_id: '111' } }
+    expect(await syncAdsIntegration(db, legacy, f as never)).toEqual({ rows: 1 })
+  })
+  it('asks to choose when none is ticked', async () => {
+    const { db } = fakeDb([])
+    expect(await syncAdsIntegration(db, tiktok([]), vi.fn() as never)).toEqual({ error: 'Choose at least one ad account first.' })
+  })
+})
+

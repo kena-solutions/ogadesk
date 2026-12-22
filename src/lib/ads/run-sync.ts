@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { decrypt } from '@/lib/whatsapp/encryption'
-import { ADS_NETWORK } from './connection'
+import { ADS_NETWORK, selectedAdAccounts } from './connection'
 import type { AdAccount } from './connect'
 import { fetchMetaSpend } from './meta'
 import { recordSpend, recordSyncFailure, syncWindow } from './sync'
@@ -14,19 +14,19 @@ interface AdsIntegration {
   id: string
   account_id: string
   kind: 'meta_ads' | 'tiktok_ads'
-  config: { accounts?: AdAccount[]; ad_account_id?: string | null }
+  config: { accounts?: AdAccount[]; ad_account_id?: string | null; ad_account_ids?: string[] | null }
   secrets: string | null
   last_ok_at: string | null
 }
 
-/** The ad accounts to pull: every account a Meta connection's Pages are paired with, else the single chosen one. */
+/** The ad accounts to pull: every account a Meta connection's Pages are paired with, else the ones chosen. */
 async function adAccountsOf(db: SupabaseClient, i: AdsIntegration): Promise<string[]> {
   if (i.kind === 'meta_ads') {
     const { data } = await db.from('meta_ad_links').select('ad_account_id').eq('integration_id', i.id)
     const ids = [...new Set(((data ?? []) as { ad_account_id: string }[]).map((r) => r.ad_account_id))]
     if (ids.length) return ids
   }
-  return i.config.ad_account_id ? [i.config.ad_account_id] : []
+  return selectedAdAccounts(i.config)
 }
 
 /**
@@ -36,7 +36,7 @@ async function adAccountsOf(db: SupabaseClient, i: AdsIntegration): Promise<stri
 export async function syncAdsIntegration(db: SupabaseClient, i: AdsIntegration, f: Fetcher = fetch): Promise<{ rows: number } | { error: string }> {
   const target = { accountId: i.account_id, integrationId: i.id }
   const adAccountIds = await adAccountsOf(db, i)
-  if (!adAccountIds.length) return { error: i.kind === 'meta_ads' ? 'Connect a Page to an ad account first.' : 'Choose an ad account first.' }
+  if (!adAccountIds.length) return { error: i.kind === 'meta_ads' ? 'Connect a Page to an ad account first.' : 'Choose at least one ad account first.' }
   let token = ''
   try {
     token = (JSON.parse(decrypt(i.secrets ?? '')) as { access_token?: string }).access_token ?? ''
@@ -58,7 +58,7 @@ export async function syncAdsIntegration(db: SupabaseClient, i: AdsIntegration, 
       const got =
         network === 'meta'
           ? (await fetchMetaSpend(token, adAccountId, win, f)).map((r) => ({ ...r, ad_account_id: adAccountId }))
-          : await fetchTiktokSpend(token, adAccountId, win, account?.currency ?? null, f)
+          : (await fetchTiktokSpend(token, adAccountId, win, account?.currency ?? null, f)).map((r) => ({ ...r, ad_account_id: adAccountId }))
       rows.push(...got)
       pulled++
       if (network === 'meta') await db.from('meta_ad_links').update({ last_error: null }).eq('integration_id', i.id).eq('ad_account_id', adAccountId)
@@ -95,7 +95,7 @@ export async function syncDueAds(db: SupabaseClient, now: number = Date.now(), f
     .limit(200)
   const { data: links } = await db.from('meta_ad_links').select('integration_id')
   const paired = new Set(((links ?? []) as { integration_id: string }[]).map((l) => l.integration_id))
-  const due = ((data ?? []) as AdsIntegration[]).filter((i) => (paired.has(i.id) || i.config?.ad_account_id) && (!i.last_ok_at || now - new Date(i.last_ok_at).getTime() >= HOUR_MS - 60_000))
+  const due = ((data ?? []) as AdsIntegration[]).filter((i) => (paired.has(i.id) || selectedAdAccounts(i.config).length > 0) && (!i.last_ok_at || now - new Date(i.last_ok_at).getTime() >= HOUR_MS - 60_000))
   let synced = 0
   let failed = 0
   for (const i of due) {
