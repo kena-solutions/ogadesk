@@ -88,7 +88,7 @@ export type Reservation = { id: string } | { existing: { status: OutboundRow['st
 /** Takes the (account, key) slot. A slot that failed for good may be taken again. */
 export async function reserveOutbound(
   db: SupabaseClient,
-  row: { accountId: string; channel: OutboundRow['channel']; conversationId: string; key: string },
+  row: { accountId: string; channel: OutboundRow['channel']; conversationId: string | null; key: string },
 ): Promise<Reservation> {
   const insert = () =>
     db.from('outbound_messages').insert({

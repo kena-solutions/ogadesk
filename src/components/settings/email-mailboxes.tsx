@@ -3,6 +3,7 @@
 import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Info, Loader2, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,6 +33,63 @@ function MailboxDns({ mailbox, canEdit, onChange }: { mailbox: EmailMailbox; can
     [api, mailbox.id, onChange],
   );
   return <DnsSetup host={mailbox.host} domainId={mailbox.domain_id} records={mailbox.dns_records} canEdit={canEdit} waiting connectedText={t('mailbox.verified')} check={check} />;
+}
+
+/** "Also forward a copy to": one address, which must confirm by an emailed link before copies start. */
+function MailboxForward({ mailbox, canEdit, onChange }: { mailbox: EmailMailbox; canEdit: boolean; onChange: (mailbox: EmailMailbox) => void }) {
+  const t = useTranslations('Settings.emailDomain.mailbox.forward');
+  const api = useEmailApi();
+  const [value, setValue] = useState('');
+  const [busy, setBusy] = useState(false);
+  const to = mailbox.forward_to;
+
+  async function save(address: string | null) {
+    setBusy(true);
+    const d = await api<{ ok: boolean }>('/api/account/email-domain/mailboxes', 'PUT', { id: mailbox.id, forwardTo: address });
+    setBusy(false);
+    if (!d) return;
+    onChange({ ...mailbox, forward_to: address, forward_confirmed: false });
+    setValue('');
+    if (address) toast.success(t('sent', { email: address }));
+  }
+
+  return (
+    <div className="space-y-1.5 border-t p-3">
+      <p className="text-sm font-medium">{t('title')}</p>
+      {to ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="min-w-0 break-all">{mailbox.forward_confirmed ? t('on', { email: to }) : t('waiting', { email: to })}</span>
+          {canEdit ? (
+            <>
+              {!mailbox.forward_confirmed ? (
+                <Button variant="outline" size="sm" disabled={busy} onClick={() => void save(to)}>
+                  {t('resend')}
+                </Button>
+              ) : null}
+              <Button variant="ghost" size="sm" disabled={busy} className="text-muted-foreground hover:text-destructive" onClick={() => void save(null)}>
+                {t('stop')}
+              </Button>
+            </>
+          ) : null}
+        </div>
+      ) : canEdit ? (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void save(value.trim());
+          }}
+          className="flex flex-wrap items-center gap-2"
+        >
+          <Input className="w-64" type="email" value={value} onChange={(e) => setValue(e.target.value)} placeholder="you@gmail.com" aria-label={t('title')} />
+          <Button type="submit" size="sm" disabled={busy || !value.trim()}>
+            {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+            {t('save')}
+          </Button>
+        </form>
+      ) : null}
+      <p className="text-muted-foreground text-xs">{t('help')}</p>
+    </div>
+  );
 }
 
 /** Addresses whose mail lands in the Inbox, each with the one MX record it needs. */
@@ -88,7 +146,9 @@ export function EmailMailboxes({ domains, mailboxes, canEdit, onChange }: { doma
                 <div className="border-t p-3">
                   <MailboxDns mailbox={m} canEdit={canEdit} onChange={replace} />
                 </div>
-              ) : null}
+              ) : (
+                <MailboxForward mailbox={m} canEdit={canEdit} onChange={replace} />
+              )}
             </li>
           );
         })}

@@ -37,6 +37,8 @@ export interface InboundEmail {
   messageId: string | null
   /** Neither SPF nor DKIM vouched for the sender. */
   unverified: boolean
+  /** A machine sent it (a forward of ours, an auto-reply, a bounce): never forwarded on, so mail cannot loop. */
+  automated: boolean
   attachments: InboundAttachment[]
   /** Names of attachments that were not included (too big, or not sent). */
   skipped: string[]
@@ -131,6 +133,7 @@ export function parseInboundEmail(payload: unknown): InboundEmail | null {
     subject: (str(m.subject) || header(m.headers, 'subject')).replace(/[\r\n]+/g, ' ').trim().slice(0, 300),
     text: stripQuoted(body).replace(/\u0000/g, '').slice(0, MAX_TEXT),
     messageId: header(m.headers, 'message-id').trim().slice(0, 500) || null,
+    automated: Boolean(header(m.headers, 'x-ogadesk-forward')) || !['', 'no'].includes(header(m.headers, 'auto-submitted').trim().toLowerCase()),
     unverified: authFailed(auth.spf) && !authPassed(auth.dkim) && !authPassed(auth.dmarc),
     attachments,
     skipped,

@@ -232,6 +232,25 @@ export async function queuePromiseDueEmail(
   )
 }
 
+/** "Confirm forwarding", to the address that would get the copies (not a member, so it names the person who asked). */
+export async function queueEmailForwardConfirmEmail(
+  db: SupabaseClient,
+  accountId: string,
+  userId: string,
+  info: { to: string; address: string; url: string; tokenKey: string },
+): Promise<boolean> {
+  const from = await sender()
+  if (!(await isEmailEnabled()) || !from) return false
+  const who = await person(db, userId)
+  const rendered = await renderEmail('email_forward_confirm', who?.locale, { name: '', address: info.address, url: info.url })
+  return queue(
+    db,
+    { to: { email: info.to }, from, subject: rendered.subject, html: rendered.html, text: rendered.text, tags: ['email_forward_confirm'] },
+    `once:email_forward_confirm:${info.tokenKey}`,
+    { userId, accountId },
+  )
+}
+
 /** "Your mailbox is connected", to the workspace owner and admins. */
 export async function queueEmailMailboxReadyEmails(db: SupabaseClient, accountId: string, address: string): Promise<number> {
   const from = await sender()

@@ -3756,7 +3756,17 @@
         "preview": "Seus clientes escrevem para <b>{address}</b>",
         "help": "Primeiro campo: o nome antes do @. Subdomínio: preencha só se este domínio já recebe e-mail em outro lugar (Google Workspace, Outlook), por exemplo support.",
         "helpLabel": "Como funciona",
-        "verified": "Conectado. Os e-mails enviados para este endereço já chegam à sua caixa de entrada."
+        "verified": "Conectado. Os e-mails enviados para este endereço já chegam à sua caixa de entrada.",
+        "forward": {
+          "title": "Encaminhar também uma cópia para",
+          "save": "Salvar",
+          "sent": "Enviamos um link de confirmação para {email}.",
+          "on": "Encaminhando uma cópia para {email}",
+          "waiting": "Aguardando {email} confirmar. Abra o link que enviamos para esse endereço.",
+          "resend": "Enviar o link de novo",
+          "stop": "Parar",
+          "help": "Use para ler o e-mail também no Gmail. Para enviar como este endereço pelo Gmail, adicione-o em Configurações, Contas, Enviar e-mail como, com o login SMTP. As respostas escritas no Gmail vão direto ao remetente e não aparecem no OgaDesk."
+        }
       },
       "credits": {
         "today": "Hoje: {count}",
@@ -6352,6 +6362,13 @@
       "body": "Olá {name}, os e-mails enviados para {address} já chegam à sua caixa de entrada do OgaDesk.",
       "next": "Responda por lá e seu cliente recebe a resposta por e-mail.",
       "cta": "Abrir a caixa de entrada"
+    },
+    "emailForwardConfirm": {
+      "subject": "Confirme o encaminhamento de {address}",
+      "heading": "Encaminhar para cá uma cópia dos e-mails desta caixa?",
+      "body": "Olá {name}, alguém pediu para enviar a este endereço uma cópia de cada e-mail que chegar a {address}.",
+      "ignore": "Não foi você ou não quer recebê-los? Ignore este e-mail e nada será enviado. O link vale por 48 horas.",
+      "cta": "Sim, encaminhar"
     }
   },
   "Partner": {

@@ -10,7 +10,7 @@ import { EmailDomainError } from './domains'
 import { platformPostShiba, type PostShibaClient } from './postshiba'
 
 /** Shared guard for the email writes: role, rate limit and the email channel. */
-export async function withEmail(role: AccountRole, run: (accountId: string) => Promise<object>): Promise<Response> {
+export async function withEmail(role: AccountRole, run: (accountId: string, userId: string) => Promise<object>): Promise<Response> {
   try {
     const { accountId, userId } = await requireRole(role)
     const limit = checkRateLimit(`email-domain:${userId}`, RATE_LIMITS.adminAction)
@@ -18,7 +18,7 @@ export async function withEmail(role: AccountRole, run: (accountId: string) => P
     if (!(await channelState(supabaseAdmin(), accountId)).visible.includes('email')) {
       return NextResponse.json({ error: 'unavailable' }, { status: 403 })
     }
-    return NextResponse.json(await run(accountId))
+    return NextResponse.json(await run(accountId, userId))
   } catch (err) {
     if (err instanceof EmailDomainError) return NextResponse.json({ error: err.code }, { status: err.status })
     if (err instanceof NotConfiguredError) return NextResponse.json({ error: 'not_configured' }, { status: 503 })
@@ -29,10 +29,10 @@ export async function withEmail(role: AccountRole, run: (accountId: string) => P
 class NotConfiguredError extends Error {}
 
 /** The same guard, plus a configured provider. */
-export function withEmailProvider(role: AccountRole, run: (ctx: { accountId: string; client: PostShibaClient }) => Promise<object>): Promise<Response> {
-  return withEmail(role, async (accountId) => {
+export function withEmailProvider(role: AccountRole, run: (ctx: { accountId: string; userId: string; client: PostShibaClient }) => Promise<object>): Promise<Response> {
+  return withEmail(role, async (accountId, userId) => {
     const client = await platformPostShiba(supabaseAdmin())
     if (!client) throw new NotConfiguredError()
-    return run({ accountId, client })
+    return run({ accountId, userId, client })
   })
 }

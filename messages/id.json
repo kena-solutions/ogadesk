@@ -5466,7 +5466,17 @@
         "preview": "Pelanggan mengirim email ke <b>{address}</b>",
         "help": "Kotak pertama: nama sebelum @. Subdomain: isi hanya jika domain ini sudah menerima email di tempat lain (Google Workspace, Outlook), misalnya support.",
         "helpLabel": "Cara kerjanya",
-        "verified": "Terhubung. Email ke alamat ini kini masuk ke Kotak Masuk Anda."
+        "verified": "Terhubung. Email ke alamat ini kini masuk ke Kotak Masuk Anda.",
+        "forward": {
+          "title": "Teruskan juga salinan ke",
+          "save": "Simpan",
+          "sent": "Kami mengirim tautan konfirmasi ke {email}.",
+          "on": "Meneruskan salinan ke {email}",
+          "waiting": "Menunggu {email} mengonfirmasi. Buka tautan yang kami kirim ke alamat itu.",
+          "resend": "Kirim ulang tautan",
+          "stop": "Hentikan",
+          "help": "Gunakan ini untuk membaca surel di Gmail juga. Untuk mengirim sebagai alamat ini dari Gmail, tambahkan di Setelan, Akun, Kirim email sebagai, dengan login SMTP. Balasan yang Anda tulis di Gmail langsung ke pengirim dan tidak muncul di OgaDesk."
+        }
       },
       "credits": {
         "today": "Hari ini: {count}",
@@ -5973,6 +5983,13 @@
       "body": "Halo {name}, email yang dikirim ke {address} kini masuk ke Kotak Masuk OgaDesk Anda.",
       "next": "Balas dari sana dan pelanggan menerima jawaban Anda lewat email.",
       "cta": "Buka Kotak Masuk"
+    },
+    "emailForwardConfirm": {
+      "subject": "Konfirmasi penerusan dari {address}",
+      "heading": "Teruskan salinan surel kotak ini ke sini?",
+      "body": "Halo {name}, seseorang meminta agar salinan setiap email yang masuk ke {address} dikirim ke alamat ini.",
+      "ignore": "Bukan Anda, atau tidak mau? Abaikan email ini dan tidak ada yang akan dikirim. Tautan berlaku 48 jam.",
+      "cta": "Ya, teruskan"
     }
   },
   "MediaPicker": {

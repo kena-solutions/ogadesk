@@ -3756,7 +3756,17 @@
         "preview": "Vos clients écrivent à <b>{address}</b>",
         "help": "Premier champ : le nom avant le @. Sous-domaine : à remplir seulement si ce domaine reçoit déjà des e-mails ailleurs (Google Workspace, Outlook), par exemple support.",
         "helpLabel": "Comment ça marche",
-        "verified": "Connectée. Les e-mails envoyés à cette adresse arrivent désormais dans votre boîte de réception."
+        "verified": "Connectée. Les e-mails envoyés à cette adresse arrivent désormais dans votre boîte de réception.",
+        "forward": {
+          "title": "Transférer aussi une copie à",
+          "save": "Enregistrer",
+          "sent": "Nous avons envoyé un lien de confirmation à {email}.",
+          "on": "Copie transférée à {email}",
+          "waiting": "En attente de confirmation de {email}. Ouvrez le lien envoyé à cette adresse.",
+          "resend": "Renvoyer le lien",
+          "stop": "Arrêter",
+          "help": "Pratique pour lire aussi le courrier dans Gmail. Pour envoyer depuis cette adresse dans Gmail, ajoutez-la dans Paramètres, Comptes, Envoyer des e-mails en tant que, avec l'identifiant SMTP. Vos réponses écrites dans Gmail vont directement à l'expéditeur et n'apparaissent pas dans OgaDesk."
+        }
       },
       "credits": {
         "today": "Aujourd’hui : {count}",
@@ -6352,6 +6362,13 @@
       "body": "Bonjour {name}, les e-mails envoyés à {address} arrivent désormais dans votre boîte de réception OgaDesk.",
       "next": "Répondez depuis là et votre client reçoit votre réponse par e-mail.",
       "cta": "Ouvrir la boîte de réception"
+    },
+    "emailForwardConfirm": {
+      "subject": "Confirmer le transfert depuis {address}",
+      "heading": "Transférer ici une copie du courrier de cette boîte ?",
+      "body": "Bonjour {name}, quelqu'un a demandé d'envoyer à cette adresse une copie de chaque e-mail reçu sur {address}.",
+      "ignore": "Ce n'est pas vous, ou vous n'en voulez pas ? Ignorez cet e-mail et rien ne sera envoyé. Le lien est valable 48 heures.",
+      "cta": "Oui, transférer"
     }
   },
   "Partner": {

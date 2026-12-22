@@ -19,14 +19,21 @@ export interface EmailMailbox {
   mx_status: string
   /** The one MX record to add, shaped like a domain's records so both use the same table. */
   dns_records: DnsRecord[]
+  /** Where a copy of each email goes, once that address has confirmed. */
+  forward_to: string | null
+  forward_confirmed: boolean
 }
 
-type Row = Omit<EmailMailbox, 'dns_records'>
+type Row = Omit<EmailMailbox, 'dns_records' | 'forward_confirmed'> & { forward_confirmed_at: string | null }
 
-const shape = (row: Row): EmailMailbox => ({ ...row, dns_records: [{ type: 'MX', name: row.host, value: row.mx_target ?? DEFAULT_MX, priority: 10 }] })
+const shape = ({ forward_confirmed_at, ...row }: Row): EmailMailbox => ({
+  ...row,
+  forward_confirmed: Boolean(forward_confirmed_at && row.forward_to),
+  dns_records: [{ type: 'MX', name: row.host, value: row.mx_target ?? DEFAULT_MX, priority: 10 }],
+})
 
-/** Never includes the webhook secret. */
-const COLUMNS = 'id, domain_id, address, host, mx_target, mx_status'
+/** Never includes the webhook secret or the forwarding token. */
+const COLUMNS = 'id, domain_id, address, host, mx_target, mx_status, forward_to, forward_confirmed_at'
 const isLive = (status: string) => status === 'verified' || status === 'not_required'
 const LOCAL_PART = /^[a-z0-9]([a-z0-9._+-]{0,62}[a-z0-9])?$/
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/

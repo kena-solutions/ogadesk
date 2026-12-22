@@ -5466,7 +5466,17 @@
         "preview": "Wateja wanatuma barua pepe kwa <b>{address}</b>",
         "help": "Kisanduku cha kwanza: jina kabla ya @. Kikoa kidogo: jaza tu ikiwa kikoa hiki tayari kinapokea barua pepe mahali pengine (Google Workspace, Outlook), kwa mfano support.",
         "helpLabel": "Inavyofanya kazi",
-        "verified": "Imeunganishwa. Barua pepe kwa anwani hii sasa zinafika kwenye Kikasha chako."
+        "verified": "Imeunganishwa. Barua pepe kwa anwani hii sasa zinafika kwenye Kikasha chako.",
+        "forward": {
+          "title": "Tuma nakala pia kwa",
+          "save": "Hifadhi",
+          "sent": "Tumetuma kiungo cha uthibitisho kwa {email}.",
+          "on": "Nakala inatumwa kwa {email}",
+          "waiting": "Tunasubiri {email} ithibitishe. Fungua kiungo tulichotuma kwenye anwani hiyo.",
+          "resend": "Tuma kiungo tena",
+          "stop": "Simamisha",
+          "help": "Tumia hii kusoma barua pepe pia kwenye Gmail. Ili kutuma kama anwani hii kutoka Gmail, iongeze kwenye Mipangilio, Akaunti, Tuma barua kama, ukitumia kuingia kwa SMTP. Majibu unayoandika Gmail huenda moja kwa moja kwa mtumaji na hayataonekana kwenye OgaDesk."
+        }
       },
       "credits": {
         "today": "Leo: {count}",
@@ -5973,6 +5983,13 @@
       "body": "Habari {name}, barua pepe zilizotumwa kwa {address} sasa zinafika kwenye Kikasha chako cha OgaDesk.",
       "next": "Jibu kutoka hapo na mteja wako atapata jibu kwa barua pepe.",
       "cta": "Fungua Kikasha"
+    },
+    "emailForwardConfirm": {
+      "subject": "Thibitisha kutuma nakala kutoka {address}",
+      "heading": "Tuma nakala ya barua za sanduku hili hapa?",
+      "body": "Habari {name}, mtu ameomba nakala ya kila barua pepe inayofika {address} itumwe kwa anwani hii.",
+      "ignore": "Si wewe, au hutaki? Puuza barua pepe hii na hakuna kitakachotumwa. Kiungo kinafanya kazi kwa saa 48.",
+      "cta": "Ndiyo, tuma nakala"
     }
   },
   "MediaPicker": {

@@ -3,6 +3,7 @@
 
 import { NextResponse } from 'next/server'
 
+import { forwardInbound } from '@/lib/channels/email/forward'
 import { parseInboundEmail, verifySignature } from '@/lib/channels/email/inbound'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { recordInboundEmail } from '@/lib/inbound/email'
@@ -42,6 +43,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ mai
     console.error('[email] unreadable inbound payload, fields:', Object.keys((payload ?? {}) as object).join(','))
     return NextResponse.json({ error: 'unreadable' }, { status: 422 })
   }
-  await recordInboundEmail(db, { id: mailboxId, accountId: mailbox.account_id }, email)
+  const ref = { id: mailboxId, accountId: mailbox.account_id }
+  const stored = await recordInboundEmail(db, ref, email)
+  // The mail is safe in the Inbox by now: a failed copy is logged, never a failed webhook.
+  if (stored === 'stored') await forwardInbound(db, ref, email).catch((e) => console.error('[email] forward failed:', e instanceof Error ? e.message : e))
   return new Response(null, { status: 204 })
 }

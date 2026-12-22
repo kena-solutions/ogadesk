@@ -3756,7 +3756,17 @@
         "preview": "Customers email <b>{address}</b>",
         "help": "First box: the name before the @. Subdomain: fill it in only if this domain already receives email elsewhere (Google Workspace, Outlook), for example support.",
         "helpLabel": "How this works",
-        "verified": "Connected. Mail to this address now arrives in your Inbox."
+        "verified": "Connected. Mail to this address now arrives in your Inbox.",
+        "forward": {
+          "title": "Also forward a copy to",
+          "save": "Save",
+          "sent": "We sent a confirmation link to {email}.",
+          "on": "Forwarding a copy to {email}",
+          "waiting": "Waiting for {email} to confirm. Open the link we emailed there.",
+          "resend": "Send the link again",
+          "stop": "Stop",
+          "help": "Use this to read the mail in Gmail too. To send as this address from Gmail, add it under Settings, Accounts, Send mail as, with the SMTP login. Replies you write in Gmail go straight to the sender and won't show in OgaDesk."
+        }
       },
       "credits": {
         "today": "Today: {count}",
@@ -6352,6 +6362,13 @@
       "body": "Hi {name}, mail sent to {address} now arrives in your OgaDesk Inbox.",
       "next": "Reply from there and your customer gets your answer by email.",
       "cta": "Open Inbox"
+    },
+    "emailForwardConfirm": {
+      "subject": "Confirm forwarding from {address}",
+      "heading": "Forward a copy of this mailbox's mail here?",
+      "body": "Hi {name}, someone asked to send a copy of every email that arrives at {address} to this address.",
+      "ignore": "Not you, or don't want them? Ignore this email and nothing will be sent. The link works for 48 hours.",
+      "cta": "Yes, forward them"
     }
   },
   "Partner": {
