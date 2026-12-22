@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { trackEvent } from '@/lib/analytics/track';
 import { toast } from 'sonner';
 import {
   ArrowLeft,
@@ -183,6 +184,7 @@ function useEmbeddedSignup(onConnected?: () => void) {
       if (typeof body.token_expires_in_days === 'number') {
         toast.warning(`Connected, but WhatsApp gave access that runs out in about ${body.token_expires_in_days} days. In Meta, set the signup configuration to the "System user access token" type so it never needs reconnecting.`, { duration: 15000 });
       }
+      trackEvent('channel_connected', { channel: 'whatsapp' });
       onConnected?.();
     } catch (err) {
       toast.error(

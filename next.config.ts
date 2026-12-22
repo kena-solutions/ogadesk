@@ -31,6 +31,11 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
  * exception: the API reference at /docs loads the Scalar bundle from jsDelivr,
  * so only that route (never the app) is allowed to.
  */
+// Analytics the platform admin can switch on (Platform settings → Analytics): Google Tag Manager / Analytics, Microsoft
+// Clarity, PostHog cloud. A PostHog host outside these needs adding here.
+const ANALYTICS_SCRIPT_HOSTS = "https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://us-assets.i.posthog.com https://eu-assets.i.posthog.com";
+const ANALYTICS_CONNECT_HOSTS = "https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.clarity.ms https://c.bing.com https://us.i.posthog.com https://eu.i.posthog.com https://us-assets.i.posthog.com https://eu-assets.i.posthog.com";
+
 function cspHeader(docs = false, embeddable = false) {
   return {
     key: "Content-Security-Policy-Report-Only",
@@ -39,7 +44,7 @@ function cspHeader(docs = false, embeddable = false) {
       // Next.js needs 'unsafe-inline' for its inline hydration script
       // and 'unsafe-eval' in dev + some production optimisations.
       // Nonce-based CSP is a later project.
-      `script-src 'self' 'unsafe-inline' 'unsafe-eval'${docs ? " https://cdn.jsdelivr.net" : ""}`,
+      `script-src 'self' 'unsafe-inline' 'unsafe-eval'${embeddable ? "" : " " + ANALYTICS_SCRIPT_HOSTS}${docs ? " https://cdn.jsdelivr.net" : ""}`,
       // Tailwind + inline style attributes on lots of components.
       `style-src 'self' 'unsafe-inline'${docs ? " https://cdn.jsdelivr.net https://fonts.googleapis.com" : ""}`,
       // Supabase public-bucket avatars, contact avatars (arbitrary
@@ -52,7 +57,9 @@ function cspHeader(docs = false, embeddable = false) {
       `font-src 'self' data:${docs ? " https://cdn.jsdelivr.net https://fonts.scalar.com https://fonts.gstatic.com" : ""}`,
       // Supabase REST + realtime (WSS). All Meta API calls happen
       // server-side, so graph.facebook.com does not belong here.
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co",
+      `connect-src 'self' https://*.supabase.co wss://*.supabase.co${embeddable ? "" : " " + ANALYTICS_CONNECT_HOSTS}`,
+      // PostHog session replay compresses in a blob: worker.
+      "worker-src 'self' blob:",
       // Public lead forms (/f, /embed) are meant to be iframed on customer sites.
       embeddable ? "frame-ancestors *" : "frame-ancestors 'none'",
       "base-uri 'self'",

@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics/track";
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import { useSearchParams } from "next/navigation";
@@ -127,6 +128,7 @@ function SignupPageInner() {
     }
 
     rememberAuthMethod("email");
+    trackEvent("signed_up", { method: "email" });
     setSuccess(true);
     setLoading(false);
   };

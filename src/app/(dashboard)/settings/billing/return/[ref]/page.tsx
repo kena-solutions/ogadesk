@@ -9,6 +9,7 @@ import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { formatPlanPrice } from '@/lib/billing/format';
+import { trackEvent } from '@/lib/analytics/track';
 
 type Status = { status: string; planId: string | null; emailCredits: number | null; amount: number | null; currency: string | null };
 const DONE = ['succeeded', 'failed', 'expired', 'canceled'];
@@ -43,6 +44,20 @@ function Return() {
   }, [ref]);
 
   const done = s?.status === 'succeeded';
+  // A paid plan (not an email-credit top-up): the last step of the signup funnel. Once per page visit.
+  const upgradedPlan = done && !s.emailCredits ? s.planId : null;
+  useEffect(() => {
+    if (!upgradedPlan || !ref) return;
+    // Reloading this page must not count the same payment twice.
+    const seen = `analytics:upgraded:${ref}`;
+    try {
+      if (sessionStorage.getItem(seen)) return;
+      sessionStorage.setItem(seen, '1');
+    } catch {
+      /* storage blocked: count it once per visit */
+    }
+    trackEvent('upgraded', { plan_id: upgradedPlan });
+  }, [upgradedPlan, ref]);
   const failed = s && ['failed', 'expired', 'canceled'].includes(s.status);
   return (
     <div className="mx-auto max-w-md py-10">

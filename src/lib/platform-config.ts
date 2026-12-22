@@ -33,6 +33,14 @@ export const META_KEYS = [
   'POSTSHIBA_TEAM_ID',
   'POSTSHIBA_CLUSTER_ID',
   'POSTSHIBA_SMTP_ENABLED',
+  // Analytics (admin console → Platform settings → Analytics): public ids that ship to the browser.
+  'ANALYTICS_ENABLED',
+  'ANALYTICS_GTM_ID',
+  'ANALYTICS_GA_ID',
+  'ANALYTICS_POSTHOG_KEY',
+  'ANALYTICS_POSTHOG_HOST',
+  'ANALYTICS_CLARITY_ID',
+  'ANALYTICS_RECORD_APP',
 ] as const
 export type MetaKey = (typeof META_KEYS)[number]
 

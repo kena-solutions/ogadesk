@@ -19,6 +19,7 @@ import { CommandPalette } from "@/components/command-palette/command-palette";
 import { UpgradeHost } from "@/components/billing/upgrade-host";
 import { AssistantProvider } from "@/components/assistant/assistant-provider";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
+import { AnalyticsIdentify } from "@/components/analytics/analytics-identify";
 import { useTotalUnread } from "@/hooks/use-total-unread";
 import { useUnreadTitle } from "@/hooks/use-unread-title";
 import { isFeatureEnabled } from "@/lib/features/use-cases";
@@ -94,6 +95,8 @@ function SignedInShell({
       {/* Reports this tab's online/away presence once we know a user is
           signed in. Headless, renders nothing. */}
       <PresenceHeartbeat />
+      {/* Tells analytics who is signed in (ids only), so the signup funnel can be followed. Headless. */}
+      <AnalyticsIdentify />
       {/* Covers the app while the platform admin has this business suspended. */}
       <SuspensionGate />
       {/* Covers the app after a finished free trial when the admin chose "block until they pay". */}

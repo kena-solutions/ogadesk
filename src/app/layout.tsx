@@ -10,6 +10,8 @@ import { SITE_URL } from "@/lib/seo";
 import { isRtl } from "@/i18n/locales";
 import { ThemedToaster } from "@/components/themed-toaster";
 import { ReferralClickBeacon } from "@/components/partner/referral-click-beacon";
+import { AnalyticsLoader } from "@/components/analytics/analytics-loader";
+import { getAnalyticsConfig } from "@/lib/analytics/config";
 import {
   DEFAULT_MODE,
   DEFAULT_MODE_PREFERENCE,
@@ -109,6 +111,8 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const messages = await getMessages();
+  // Which analytics tools the platform admin switched on (cached for a minute; null = none).
+  const analytics = await getAnalyticsConfig();
 
   return (
     <html
@@ -139,6 +143,7 @@ export default async function RootLayout({
             {children}
             <ThemedToaster />
             <ReferralClickBeacon />
+            <AnalyticsLoader config={analytics} />
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

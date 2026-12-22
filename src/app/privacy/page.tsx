@@ -123,6 +123,7 @@ export default function PrivacyPage() {
             'The AI provider a business selects (for example OpenAI or Anthropic), only if AI features are turned on.',
             'Brevo: customer relationship management and email delivery. We share your name, email address, language, country, plan, usage figures and onboarding answers with it, so we can send service emails and, if you opt in, marketing emails.',
             'Payment processors, to take subscription payments.',
+            'Google (Tag Manager and Analytics), Microsoft (Clarity) and PostHog: product analytics, as described under Cookies and local storage below.',
           ]}
         />
         <p>We may also disclose data if the law requires it, to protect rights and safety, or in a business transfer (with notice). We never sell personal data.</p>
@@ -163,8 +164,15 @@ export default function PrivacyPage() {
 
       <Section title="10. Cookies and local storage">
         <p>
-          We use only what the app needs: an authentication session cookie, a language preference cookie, and local storage for display preferences (theme, mode). We do not use
-          advertising or third-party tracking cookies.
+          The app itself uses only what it needs: an authentication session cookie, a language preference cookie, and local storage for display preferences (theme, mode). We do not use
+          advertising cookies.
+        </p>
+        <p>
+          To understand how people use {BRAND_NAME} and fix what confuses them, our websites and the signed-in app can use Google Tag Manager and Google Analytics (page views and
+          events), Microsoft Clarity (heatmaps and recordings) and PostHog (events and recordings). Google Analytics and Clarity set cookies in your browser; PostHog is set up to
+          work without cookies. Recordings of the signed-in app hide all text and everything typed in, so message content and customer details are not captured. In the signed-in app we
+          identify you to these tools by an internal user and workspace id, never by name, email or phone number. These tools are not used on public forms, the website chat widget or
+          embeds that businesses show to their own customers, nor on sign-in invitation or password reset links.
         </p>
       </Section>
 

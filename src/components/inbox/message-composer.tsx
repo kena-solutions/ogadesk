@@ -1,6 +1,7 @@
 "use client";
 
 import { channelCapabilities } from "@/lib/channels/registry";
+import { trackEventOnce } from "@/lib/analytics/track";
 import {
   useState,
   useRef,
@@ -256,6 +257,7 @@ export function MessageComposer({
     setSending(true);
     try {
       onSend(trimmed, replyTo?.id);
+      trackEventOnce("message_sent");
       onTyping?.(false);
       setText("");
       setDraftSources([]);

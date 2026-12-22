@@ -11,4 +11,4 @@ export const COMPANY_ADDRESS = 'No 2, Aanuoluwapo, Olosan, Ogooluwa, Osogbo, Osu
 export const SUPPORT_EMAIL = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'info@ogadesk.com'
 
 // Bump when the Privacy Policy or Terms change materially.
-export const LEGAL_LAST_UPDATED = '25 November 2026'
+export const LEGAL_LAST_UPDATED = '21 December 2026'
