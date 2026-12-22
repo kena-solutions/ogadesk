@@ -19,7 +19,7 @@ vi.mock('@/lib/auth/account', () => ({
       accountId: 'acc-1',
       userId: 'user-1',
       supabase: {
-        auth: { getUser: async () => ({ data: { user: h.email ? { email: h.email } : null } }) },
+        auth: { getUser: async () => ({ data: { user: h.email ? { id: 'u1', email: h.email, app_metadata: { providers: ['email'] } } : null } }) },
         from: () => {
           const call = { op: 'select', filters: [] as [string, unknown][], payload: undefined as unknown }
           h.calls.push(call)
@@ -40,6 +40,8 @@ vi.mock('@/lib/auth/account', () => ({
   }),
   toErrorResponse: vi.fn(() => Response.json({ error: 'auth' }, { status: 403 })),
 }))
+vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => ({}) }))
+vi.mock('@/lib/email/queue', () => ({ queueConfirmCodeEmail: vi.fn() }))
 vi.mock('@/lib/api-keys/secrets', () => ({
   passwordIsCorrect: vi.fn(async () => h.pwOk),
   readKeySecret: vi.fn(async () => h.secret),

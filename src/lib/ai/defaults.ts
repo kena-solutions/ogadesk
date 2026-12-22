@@ -99,3 +99,6 @@ export function buildSystemPrompt(args: {
 
   return parts.join('\n\n')
 }
+
+/** A chat on email never gets more than this many AI replies, whatever the agent allows (loop guard). */
+export const EMAIL_REPLY_CAP = 8

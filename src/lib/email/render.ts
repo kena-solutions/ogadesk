@@ -23,7 +23,7 @@ const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }
   sw: () => import('../../../messages/sw.json'),
 }
 
-export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected' | 'email_domain_ready' | 'email_mailbox_ready' | 'email_forward_confirm'
+export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected' | 'email_domain_ready' | 'email_mailbox_ready' | 'email_forward_confirm' | 'confirm_code'
 
 export interface RenderedEmail {
   subject: string
@@ -109,6 +109,12 @@ export interface AdsConnectedVars {
   pairs: string[]
 }
 
+export interface ConfirmCodeVars {
+  name: string
+  code: string
+  minutes: number
+}
+
 export interface EmailForwardConfirmVars {
   name: string
   /** The mailbox whose mail would be forwarded. */
@@ -145,6 +151,11 @@ export async function renderEmail(
   kind: 'ads_connected',
   locale: string | null | undefined,
   vars: AdsConnectedVars,
+): Promise<RenderedEmail>
+export async function renderEmail(
+  kind: 'confirm_code',
+  locale: string | null | undefined,
+  vars: ConfirmCodeVars,
 ): Promise<RenderedEmail>
 export async function renderEmail(
   kind: 'email_forward_confirm',
@@ -199,7 +210,7 @@ export async function renderEmail(
 export async function renderEmail(
   kind: EmailKind,
   locale: string | null | undefined,
-  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | LeadDigestVars | WhatsAppConnectedVars | AdsConnectedVars | EmailDomainReadyVars | EmailMailboxReadyVars | EmailForwardConfirmVars,
+  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | LeadDigestVars | WhatsAppConnectedVars | AdsConnectedVars | EmailDomainReadyVars | EmailMailboxReadyVars | EmailForwardConfirmVars | ConfirmCodeVars,
 ): Promise<RenderedEmail> {
   const t = await translator(locale)
 
@@ -239,6 +250,14 @@ export async function renderEmail(
     const cta = { label: t('whatsappConnected.cta'), url: `${SITE_URL}/dashboard` }
     const heading = t('whatsappConnected.heading')
     return { subject: t('whatsappConnected.subject'), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
+  }
+
+  if (kind === 'confirm_code') {
+    const v = vars as ConfirmCodeVars
+    const values = { name: v.name || t('fallbackName'), minutes: v.minutes }
+    const heading = t('confirmCode.heading')
+    const paragraphs = [t('confirmCode.body', values), t('confirmCode.ignore')]
+    return { subject: t('confirmCode.subject', { code: v.code }), html: layout({ heading, paragraphs, footer, code: v.code }), text: plain(heading, paragraphs, undefined, footer, v.code) }
   }
 
   if (kind === 'email_forward_confirm') {

@@ -1431,6 +1431,7 @@ export function MessageThread({
           auto-reply configured. */}
       <AiThreadBanner
         conversationId={conversation.id}
+        channel={channel}
         disabled={conversation.ai_autoreply_disabled ?? false}
         handoffSummary={conversation.ai_handoff_summary}
         assignedAgentId={assignedAgentId}

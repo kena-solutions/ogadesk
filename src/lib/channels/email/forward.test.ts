@@ -9,6 +9,7 @@ const email = (over: Partial<InboundEmail> = {}): InboundEmail => ({ id: 'e1', f
 function db(row: unknown) {
   const chain: Record<string, unknown> = {}
   for (const m of ['select', 'eq', 'not', 'gt', 'update', 'insert', 'delete']) chain[m] = vi.fn(() => chain)
+  chain.then = (done: (r: unknown) => unknown) => done({ data: [] })
   chain.maybeSingle = vi.fn(async () => ({ data: row }))
   const from = vi.fn(() => chain)
   const rpc = vi.fn(async () => ({ data: 'ok', error: null }))
@@ -46,15 +47,13 @@ describe('forwardInbound', () => {
   const ref = { id: 'mb1', accountId: 'a1' }
   it('does nothing for automated mail, without touching the database', async () => {
     const { client, from } = db(null)
-    expect(await forwardInbound(client, ref, email({ automated: true }))).toBe('skipped')
+    expect(await forwardInbound(client, ref, email({ automated: true }))).toBe(0)
     expect(from).not.toHaveBeenCalled()
   })
-  it('does nothing when no address is set or it has not confirmed', async () => {
-    for (const row of [null, { forward_to: null, forward_confirmed_at: null, domain: { domain: 'acme.com', sending_allowed: true } }, { forward_to: 'me@gmail.com', forward_confirmed_at: null, domain: { domain: 'acme.com', sending_allowed: true } }]) {
-      const { client, rpc } = db(row)
-      expect(await forwardInbound(client, ref, email())).toBe('skipped')
-      expect(rpc).not.toHaveBeenCalled()
-    }
+  it('does nothing when no address has confirmed, without sending or counting anything', async () => {
+    const { client, rpc } = db(null)
+    expect(await forwardInbound(client, ref, email())).toBe(0)
+    expect(rpc).not.toHaveBeenCalled()
   })
 })
 

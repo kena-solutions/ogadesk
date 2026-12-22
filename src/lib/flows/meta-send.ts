@@ -15,7 +15,7 @@ import {
   isRecipientNotAllowedError,
 } from '@/lib/whatsapp/phone-utils'
 import { resolveContactSendTarget } from '@/lib/whatsapp/wa-identity'
-import { isWebChatConversation, sendEngineWebChat } from '@/lib/channels/engine-route'
+import { isWebChatConversation, sendAiEmailReply, sendEngineWebChat } from '@/lib/channels/engine-route'
 import { assertConversationInAccount } from '@/lib/whatsapp/conversation-scope'
 import { supabaseAdmin } from './admin-client'
 import { getT } from '@/lib/i18n/translate'
@@ -118,6 +118,12 @@ export async function engineSendText(
   // Same for the conversation the message lands in - see
   // conversation-scope.ts (GHSA-m4fx-g6pr-hrw8).
   await assertConversationInAccount(db, args.conversationId, args.accountId)
+
+  // The AI may answer an email thread; nothing else here sends on email (the check below refuses it).
+  if (args.aiGenerated) {
+    const emailed = await sendAiEmailReply(db, args.accountId, args.conversationId, { text: args.text, aiAgentId: args.aiAgentId, aiSources: args.aiSources })
+    if (emailed) return emailed
+  }
 
   if (await isWebChatConversation(db, args.accountId, args.conversationId)) {
     return sendEngineWebChat(db, args.accountId, args.conversationId, { type: 'text', text: args.text, aiGenerated: args.aiGenerated, aiAgentId: args.aiAgentId, aiSources: args.aiSources })

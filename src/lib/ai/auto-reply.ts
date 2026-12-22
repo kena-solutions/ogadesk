@@ -5,7 +5,7 @@ import { buildConversationContext } from './context'
 import { embedderOf, retrievalMode, retrieveKnowledge, sourceRefs } from './knowledge'
 import { runGeneration } from './run'
 import { loadPlatformPrompt, personaPrompt } from './persona'
-import { buildSystemPrompt } from './defaults'
+import { buildSystemPrompt, EMAIL_REPLY_CAP } from './defaults'
 import { buildHandoffSummary } from './handoff'
 import { loadToolRuntime } from './tools/registry'
 import { buildRetrievalQuery, latestUserMessage } from './query'
@@ -116,7 +116,8 @@ export async function dispatchInboundToAiReply(
 
     // The reply limit for this chat is reached: a person takes over (notified, with a note), instead of the bot
     // going quiet and leaving the customer unanswered. The atomic claim below is the authoritative cap check.
-    const replyCap = config.autoReplyMaxPerConversation ?? null
+    // Email always has a limit: two auto-responders could otherwise answer each other forever.
+    const replyCap = config.autoReplyMaxPerConversation ?? (conv.channel === 'email' ? EMAIL_REPLY_CAP : null)
     if (replyCap !== null && (conv.ai_reply_count ?? 0) >= replyCap) {
       await handOffConversation(db, { accountId, conversationId, contactId, config, messages, replyCount: conv.ai_reply_count ?? 0, question, knowledge: [] }, 'reply_cap', false)
       return
@@ -157,7 +158,7 @@ export async function dispatchInboundToAiReply(
     if (conv.channel === 'web_chat') {
       // Website chat: show the visitor "typing…" over their socket instead.
       await pushToRoom(conversationId, { type: 'typing', from: 'agent', on: true }, 'visitor').catch(() => undefined)
-    } else if (inboundMessageId) {
+    } else if (inboundMessageId && (conv.channel ?? 'whatsapp') === 'whatsapp') {
       await showTypingIndicator(db, accountId, inboundMessageId, conversationId)
     }
 

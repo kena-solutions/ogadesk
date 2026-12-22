@@ -10,6 +10,8 @@ import { fetchAiAccountStatus } from "@/lib/ai/account-status-cache";
 
 interface AiThreadBannerProps {
   conversationId: string;
+  /** `conversations.channel`: the banner shows only where the AI really answers. */
+  channel?: string | null;
   /** `conversations.ai_autoreply_disabled` - bot paused on this thread. */
   disabled: boolean;
   /** `conversations.ai_handoff_summary` - note the bot left on handoff. */
@@ -38,6 +40,7 @@ interface AiThreadBannerProps {
  */
 export function AiThreadBanner({
   conversationId,
+  channel,
   disabled,
   handoffSummary,
   assignedAgentId,
@@ -47,6 +50,7 @@ export function AiThreadBanner({
   const t = useTranslations("Inbox.aiBanner");
   const { accountId } = useAuth();
   const [autoReplyOn, setAutoReplyOn] = useState<boolean | null>(null);
+  const [channels, setChannels] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   // Optimistic local mirror of the pause flag so the banner flips
   // instantly on click; re-seeds whenever the thread (or its server
@@ -57,7 +61,11 @@ export function AiThreadBanner({
   useEffect(() => {
     if (!accountId) return;
     let alive = true;
-    fetchAiAccountStatus(accountId).then((s) => alive && setAutoReplyOn(s.autoReplyOn));
+    fetchAiAccountStatus(accountId).then((s) => {
+      if (!alive) return;
+      setAutoReplyOn(s.autoReplyOn);
+      setChannels(s.channels ?? null);
+    });
     return () => {
       alive = false;
     };
@@ -102,6 +110,8 @@ export function AiThreadBanner({
 
   // Account has no auto-reply → nothing to show. (Still loading → nothing.)
   if (!autoReplyOn) return null;
+  // The AI does not answer on this channel (an email thread, say): promising replies would be wrong.
+  if (channels && !channels.includes(channel ?? "whatsapp")) return null;
 
   // Paused here (a human took over, or the model handed off).
   if (paused) {

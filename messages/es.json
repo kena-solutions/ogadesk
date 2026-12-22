@@ -3760,12 +3760,14 @@
         "forward": {
           "title": "Reenviar también una copia a",
           "save": "Guardar",
-          "sent": "Enviamos un enlace de confirmación a {email}.",
-          "on": "Reenviando una copia a {email}",
-          "waiting": "Esperando que {email} confirme. Abre el enlace que enviamos a esa dirección.",
-          "resend": "Enviar el enlace otra vez",
-          "stop": "Detener",
-          "help": "Sirve para leer el correo también en Gmail. Para enviar como esta dirección desde Gmail, añádela en Configuración, Cuentas, Enviar como, con el acceso SMTP. Las respuestas que escribas en Gmail van directo al remitente y no aparecerán en OgaDesk."
+          "sent": "Enviamos un enlace de confirmación a {count, plural, one {esa dirección} other {esas direcciones}}.",
+          "resend": "reenviar enlace",
+          "stop": "Dejar de reenviar a",
+          "help": "Pulsa Enter después de cada dirección (hasta 5). Cada una debe abrir el enlace que le enviamos antes de recibir copias. Sirve para leer el correo también en Gmail. Para enviar como esta dirección desde Gmail, añádela en Configuración, Cuentas, Enviar como, con el acceso SMTP. Las respuestas que escribas en Gmail van directo al remitente y no aparecerán en OgaDesk.",
+          "invalid": "Introduce un correo válido que no sea de tu propio dominio.",
+          "chipOn": "reenviando",
+          "chipWaiting": "esperando confirmación",
+          "cancel": "Cancelar"
         }
       },
       "credits": {
@@ -3789,7 +3791,11 @@
         "offLimit": "Desactivado: llegaste al límite de correos. Vuelve con el siguiente periodo o al comprar más.",
         "confirmRemove": "¿Quitar este acceso? Las apps que lo usan dejarán de enviar.",
         "notYet": "Aún no disponible.",
-        "workspaceId": "ID del espacio de trabajo"
+        "workspaceId": "ID del espacio de trabajo",
+        "show": "Mostrar",
+        "noCopy": "Este acceso se creó antes de poder volver a mostrar contraseñas. Elimínalo y crea uno nuevo para obtener una contraseña visible.",
+        "unlockTitle": "Confirma que eres tú",
+        "unlockDesc": "Confirma que eres tú para ver la contraseña SMTP."
       },
       "templates": {
         "add": "Nueva plantilla",
@@ -3809,6 +3815,20 @@
           "blocked": "Bloqueada"
         }
       }
+    },
+    "confirm": {
+      "passwordLabel": "Tu contraseña",
+      "codeLabel": "Código de 6 dígitos",
+      "codeSending": "Enviando un código a tu correo…",
+      "codeSent": "Enviamos un código de 6 dígitos a {email}. Vale 10 minutos.",
+      "sendAgain": "Enviar de nuevo",
+      "wrongPassword": "Esa contraseña no es correcta",
+      "wrongCode": "Ese código no es correcto o caducó",
+      "wait": "Espera un momento antes de intentarlo otra vez.",
+      "sendFailed": "No pudimos enviar el código. Inténtalo de nuevo.",
+      "failed": "Algo salió mal. Inténtalo de nuevo.",
+      "cancel": "Cancelar",
+      "cta": "Continuar"
     }
   },
   "SignupPage": {
@@ -4029,7 +4049,8 @@
       "routing": "Canales",
       "channel": {
         "whatsapp": "WhatsApp",
-        "web_chat": "Chat web"
+        "web_chat": "Chat web",
+        "email": "Correo electrónico"
       },
       "priority": "Prioridad",
       "priorityDesc": "De -100 a 100. Gana la más alta.",
@@ -4283,7 +4304,8 @@
       "ruleHours": "{from}-{to}",
       "channel": {
         "whatsapp": "WhatsApp",
-        "web_chat": "Chat web"
+        "web_chat": "Chat web",
+        "email": "Correo electrónico"
       },
       "status": {
         "chosen": "Responde",
@@ -6369,6 +6391,12 @@
       "body": "Hola {name}, alguien pidió enviar a esta dirección una copia de cada correo que llegue a {address}.",
       "ignore": "¿No fuiste tú o no los quieres? Ignora este correo y no se enviará nada. El enlace funciona durante 48 horas.",
       "cta": "Sí, reenviar"
+    },
+    "confirmCode": {
+      "subject": "Tu código de OgaDesk es {code}",
+      "heading": "Confirma que eres tú",
+      "body": "Hola {name}, usa este código para confirmar que eres tú. Vale {minutes} minutos.",
+      "ignore": "Si no lo pediste, ignora este correo y no se mostrará nada."
     }
   },
   "Partner": {

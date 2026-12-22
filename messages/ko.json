@@ -3760,12 +3760,14 @@
         "forward": {
           "title": "사본도 다음 주소로 전달",
           "save": "저장",
-          "sent": "{email}(으)로 확인 링크를 보냈습니다.",
-          "on": "{email}(으)로 사본 전달 중",
-          "waiting": "{email}의 확인을 기다리는 중입니다. 해당 주소로 보낸 링크를 열어 주세요.",
-          "resend": "링크 다시 보내기",
-          "stop": "중지",
-          "help": "Gmail에서도 메일을 읽고 싶을 때 사용하세요. Gmail에서 이 주소로 보내려면 설정, 계정, 다른 주소에서 메일 보내기에 SMTP 로그인으로 추가하세요. Gmail에서 쓴 답장은 발신자에게 바로 가며 OgaDesk에는 표시되지 않습니다."
+          "sent": "{count, plural, other {해당 주소}}로 확인 링크를 보냈습니다.",
+          "resend": "다시 보내기",
+          "stop": "전달 중지:",
+          "help": "주소를 입력할 때마다 Enter를 누르세요(최대 5개). 각 주소는 보내드린 링크를 열어야 사본이 전달됩니다. Gmail에서도 메일을 읽고 싶을 때 사용하세요. Gmail에서 이 주소로 보내려면 설정, 계정, 다른 주소에서 메일 보내기에 SMTP 로그인으로 추가하세요. Gmail에서 쓴 답장은 발신자에게 바로 가며 OgaDesk에는 표시되지 않습니다.",
+          "invalid": "본인 도메인이 아닌 올바른 이메일 주소를 입력하세요.",
+          "chipOn": "전달 중",
+          "chipWaiting": "확인 대기 중",
+          "cancel": "취소"
         }
       },
       "credits": {
@@ -3789,7 +3791,11 @@
         "offLimit": "사용 중지: 이메일 한도에 도달했습니다. 다음 기간이나 추가 구매 시 다시 켜집니다.",
         "confirmRemove": "이 로그인을 삭제할까요? 사용하는 앱은 더 이상 발송하지 못합니다.",
         "notYet": "아직 사용할 수 없습니다.",
-        "workspaceId": "워크스페이스 ID"
+        "workspaceId": "워크스페이스 ID",
+        "show": "보기",
+        "noCopy": "이 로그인은 비밀번호를 다시 볼 수 있게 되기 전에 만들어졌습니다. 삭제하고 새로 만들면 볼 수 있는 비밀번호를 받을 수 있습니다.",
+        "unlockTitle": "본인 확인",
+        "unlockDesc": "SMTP 비밀번호를 보려면 본인임을 확인하세요."
       },
       "templates": {
         "add": "새 템플릿",
@@ -3809,6 +3815,20 @@
           "blocked": "차단됨"
         }
       }
+    },
+    "confirm": {
+      "passwordLabel": "비밀번호",
+      "codeLabel": "6자리 코드",
+      "codeSending": "이메일로 코드를 보내는 중…",
+      "codeSent": "{email}(으)로 6자리 코드를 보냈습니다. 10분간 유효합니다.",
+      "sendAgain": "다시 보내기",
+      "wrongPassword": "비밀번호가 올바르지 않습니다",
+      "wrongCode": "코드가 올바르지 않거나 만료되었습니다",
+      "wait": "잠시 후 다시 시도하세요.",
+      "sendFailed": "코드를 보내지 못했습니다. 다시 시도하세요.",
+      "failed": "문제가 발생했습니다. 다시 시도하세요.",
+      "cancel": "취소",
+      "cta": "계속"
     }
   },
   "SignupPage": {
@@ -4029,7 +4049,8 @@
       "routing": "채널",
       "channel": {
         "whatsapp": "WhatsApp",
-        "web_chat": "웹사이트 채팅"
+        "web_chat": "웹사이트 채팅",
+        "email": "이메일"
       },
       "priority": "우선순위",
       "priorityDesc": "-100~100. 높을수록 우선합니다.",
@@ -4283,7 +4304,8 @@
       "ruleHours": "{from}-{to}",
       "channel": {
         "whatsapp": "WhatsApp",
-        "web_chat": "웹사이트 채팅"
+        "web_chat": "웹사이트 채팅",
+        "email": "이메일"
       },
       "status": {
         "chosen": "답변함",
@@ -6369,6 +6391,12 @@
       "body": "{name}님, 누군가 {address}(으)로 오는 모든 이메일의 사본을 이 주소로 보내 달라고 요청했습니다.",
       "ignore": "본인이 아니거나 원치 않으면 이 이메일을 무시하세요. 아무것도 전송되지 않습니다. 링크는 48시간 동안 유효합니다.",
       "cta": "네, 전달하세요"
+    },
+    "confirmCode": {
+      "subject": "OgaDesk 코드: {code}",
+      "heading": "본인 확인",
+      "body": "{name}님, 이 코드로 본인임을 확인하세요. {minutes}분간 유효합니다.",
+      "ignore": "요청하지 않았다면 이 이메일을 무시하세요. 아무것도 표시되지 않습니다."
     }
   },
   "Partner": {

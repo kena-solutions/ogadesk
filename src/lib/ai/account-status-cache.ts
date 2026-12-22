@@ -1,5 +1,7 @@
 export interface AiAccountStatus {
   autoReplyOn: boolean
+  /** Channels the AI really answers on; absent when the server did not say. */
+  channels?: string[]
 }
 
 export const AI_ACCOUNT_STATUS_TTL_MS = 30_000
@@ -24,6 +26,7 @@ export async function fetchAiAccountStatus(
     const j = await res.json()
     const status = {
       autoReplyOn: !!(j?.configured && j?.is_active && j?.auto_reply_enabled),
+      ...(Array.isArray(j?.ai_reply_channels) ? { channels: j.ai_reply_channels as string[] } : {}),
     }
     statusCache.set(accountId, { status, expiresAt: now() + AI_ACCOUNT_STATUS_TTL_MS })
     return status

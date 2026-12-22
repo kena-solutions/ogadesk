@@ -26,7 +26,7 @@ import { SettingsPanelHead } from './settings-panel-head';
 import { ConnectAiCard } from './api-keys/connect-ai-card';
 import { ConnectDialog } from './api-keys/connect-dialog';
 import { KeyDialog } from './api-keys/key-dialog';
-import { PasswordDialog } from './api-keys/password-dialog';
+import { ConfirmDialog } from './confirm-dialog';
 import { keyStatus, type ApiKey } from './api-keys/types';
 
 function fmtDate(iso: string): string {
@@ -224,12 +224,14 @@ export function ApiKeysPanel() {
         />
       ) : null}
 
-      <PasswordDialog
-        keyId={pwKey?.id ?? null}
-        name={pwKey?.name ?? ''}
+      <ConfirmDialog<{ plaintext?: string | null }>
+        open={!!pwKey}
+        title={t('pwTitle')}
+        description={t('pwDesc', { name: pwKey?.name ?? '' })}
+        endpoint={pwKey ? `/api/account/api-keys/${pwKey.id}/reveal` : ''}
         onClose={() => setPwKey(null)}
-        onRevealed={(plaintext) => {
-          if (pwKey) setConnect({ name: pwKey.name, value: plaintext, justCreated: false });
+        onUnlocked={(payload) => {
+          if (pwKey) setConnect({ name: pwKey.name, value: payload.plaintext ?? null, justCreated: false });
           setPwKey(null);
         }}
       />

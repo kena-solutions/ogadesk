@@ -34,7 +34,7 @@ import type { SourceDto } from '@/lib/ai/knowledge-client';
 import type { AgentTemplate } from '@/lib/ai/agent-templates';
 
 // Base UI Select can't use an empty value, so "shared queue" gets a sentinel.
-const CHANNELS: AgentChannel[] = ['whatsapp', 'web_chat'];
+const CHANNELS: AgentChannel[] = ['whatsapp', 'web_chat', 'email'];
 
 type SubTab = 'setup' | 'knowledge' | 'tools' | 'playground';
 
@@ -89,7 +89,7 @@ function toForm(a: AgentDto | null, preset?: AgentPreset | null): Form {
     followup_tag_id: a?.followup_tag_id ?? null,
     auto_reply_max_per_conversation: a ? a.auto_reply_max_per_conversation : (preset?.auto_reply_max_per_conversation ?? null),
     handoff_member_ids: a?.handoff_member_ids ?? (a?.handoff_agent_id ? [a.handoff_agent_id] : []),
-    channels: a?.channels ?? preset?.channels ?? ['whatsapp', 'web_chat'],
+    channels: a?.channels ?? preset?.channels ?? ['whatsapp', 'web_chat', 'email'],
     routing: a?.routing ?? {},
     persona_gender: a?.persona_gender ?? '',
     persona_tone: a?.persona_tone ?? '',

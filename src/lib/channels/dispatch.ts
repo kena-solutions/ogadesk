@@ -238,6 +238,9 @@ export async function sendEmailMessage(
       email_message_id: messageId,
       message_id: messageRowId,
       status: 'sending',
+      ai_generated: params.aiGenerated === true,
+      ai_agent_id: params.aiAgentId ?? null,
+      ...(params.aiSources && params.aiSources.length > 0 ? { ai_sources: params.aiSources } : {}),
     })
     .select('id, message_id')
     .single()

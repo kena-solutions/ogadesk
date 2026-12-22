@@ -3,12 +3,12 @@
 //
 //   POST { domainId, localPart, subdomain? } → add          (admin+)
 //   PATCH { id }                             → check the MX (admin+)
-//   PUT { id, forwardTo }                    → also forward a copy there (emails it a link; null stops) (admin+)
+//   PUT { id, add: [emails] | remove: email } → also forward a copy to these (each gets a link) / stop one (admin+)
 //   DELETE ?id=                              → remove       (admin+)
 // ============================================================
 
 import { rowId } from '@/lib/channels/email/domains'
-import { removeForward, setForward } from '@/lib/channels/email/forward'
+import { addForwards, removeForward } from '@/lib/channels/email/forward'
 import { addEmailMailbox, removeEmailMailbox, verifyEmailMailbox } from '@/lib/channels/email/mailboxes'
 import { withEmail, withEmailProvider } from '@/lib/channels/email/route-helpers'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
@@ -26,11 +26,11 @@ export async function PATCH(request: Request) {
 }
 
 export async function PUT(request: Request) {
-  const body = (await request.json().catch(() => null)) as { id?: unknown; forwardTo?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { id?: unknown; add?: unknown; remove?: unknown } | null
   return withEmail('admin', async (accountId, userId) => {
     const id = rowId(body?.id)
-    if (body?.forwardTo === null) await removeForward(supabaseAdmin(), accountId, id)
-    else await setForward(supabaseAdmin(), accountId, userId, id, body?.forwardTo)
+    if (body?.remove !== undefined) await removeForward(supabaseAdmin(), accountId, id, body.remove)
+    else await addForwards(supabaseAdmin(), accountId, userId, id, body?.add)
     return { ok: true }
   })
 }

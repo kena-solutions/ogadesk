@@ -100,6 +100,16 @@ const authPassed = (v: unknown): boolean => {
   return list.some((x) => /^pass/i.test(typeof x === 'string' ? x : str(obj(x).result) || str(obj(x).status)))
 }
 
+/** Our own forwards, auto-replies and bounces, and bulk or list mail (newsletters): nothing answers these. */
+export function isAutomated(headers: unknown): boolean {
+  return (
+    Boolean(header(headers, 'x-ogadesk-forward')) ||
+    !['', 'no'].includes(header(headers, 'auto-submitted').trim().toLowerCase()) ||
+    /^(bulk|junk|list)$/i.test(header(headers, 'precedence').trim()) ||
+    Boolean(header(headers, 'list-unsubscribe') || header(headers, 'list-id'))
+  )
+}
+
 export function parseInboundEmail(payload: unknown): InboundEmail | null {
   const root = obj(payload)
   const m = obj(root.message ?? root.data ?? root)
@@ -133,7 +143,7 @@ export function parseInboundEmail(payload: unknown): InboundEmail | null {
     subject: (str(m.subject) || header(m.headers, 'subject')).replace(/[\r\n]+/g, ' ').trim().slice(0, 300),
     text: stripQuoted(body).replace(/\u0000/g, '').slice(0, MAX_TEXT),
     messageId: header(m.headers, 'message-id').trim().slice(0, 500) || null,
-    automated: Boolean(header(m.headers, 'x-ogadesk-forward')) || !['', 'no'].includes(header(m.headers, 'auto-submitted').trim().toLowerCase()),
+    automated: isAutomated(m.headers),
     unverified: authFailed(auth.spf) && !authPassed(auth.dkim) && !authPassed(auth.dmarc),
     attachments,
     skipped,

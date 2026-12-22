@@ -5,6 +5,7 @@ import { SITE_URL } from '@/lib/seo'
 import { encrypt } from '@/lib/whatsapp/encryption'
 
 import { EmailDomainError, getEmailDomain } from './domains'
+import { listForwards, type MailboxForward } from './forward-list'
 import { emailLimit, reached } from './limits'
 import { PostShibaError, type DnsRecord, type PostShibaClient, type PostShibaInbox } from './postshiba'
 
@@ -19,21 +20,16 @@ export interface EmailMailbox {
   mx_status: string
   /** The one MX record to add, shaped like a domain's records so both use the same table. */
   dns_records: DnsRecord[]
-  /** Where a copy of each email goes, once that address has confirmed. */
-  forward_to: string | null
-  forward_confirmed: boolean
+  /** Addresses that also get a copy of each email; only listed by listEmailMailboxes. */
+  forwards: MailboxForward[]
 }
 
-type Row = Omit<EmailMailbox, 'dns_records' | 'forward_confirmed'> & { forward_confirmed_at: string | null }
+type Row = Omit<EmailMailbox, 'dns_records' | 'forwards'>
 
-const shape = ({ forward_confirmed_at, ...row }: Row): EmailMailbox => ({
-  ...row,
-  forward_confirmed: Boolean(forward_confirmed_at && row.forward_to),
-  dns_records: [{ type: 'MX', name: row.host, value: row.mx_target ?? DEFAULT_MX, priority: 10 }],
-})
+const shape = (row: Row): EmailMailbox => ({ ...row, forwards: [], dns_records: [{ type: 'MX', name: row.host, value: row.mx_target ?? DEFAULT_MX, priority: 10 }] })
 
-/** Never includes the webhook secret or the forwarding token. */
-const COLUMNS = 'id, domain_id, address, host, mx_target, mx_status, forward_to, forward_confirmed_at'
+/** Never includes the webhook secret. */
+const COLUMNS = 'id, domain_id, address, host, mx_target, mx_status'
 const isLive = (status: string) => status === 'verified' || status === 'not_required'
 const LOCAL_PART = /^[a-z0-9]([a-z0-9._+-]{0,62}[a-z0-9])?$/
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
@@ -83,7 +79,8 @@ export async function mxIsOurs(host: string, fetchImpl: typeof fetch = fetch): P
 export async function listEmailMailboxes(db: SupabaseClient, accountId: string): Promise<EmailMailbox[]> {
   const { data, error } = await db.from('email_mailboxes').select(COLUMNS).eq('account_id', accountId).not('postshiba_inbox_id', 'is', null).order('created_at', { ascending: true })
   if (error) throw new Error(`Could not read the mailboxes: ${error.message}`)
-  return ((data ?? []) as Row[]).map(shape)
+  const forwards = await listForwards(db, accountId)
+  return ((data ?? []) as Row[]).map((row) => ({ ...shape(row), forwards: forwards.get(row.id) ?? [] }))
 }
 
 type Stored = Row & { postshiba_inbox_id: string; verified_at: string | null; updated_at: string }

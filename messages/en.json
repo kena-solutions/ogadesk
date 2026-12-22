@@ -3760,12 +3760,14 @@
         "forward": {
           "title": "Also forward a copy to",
           "save": "Save",
-          "sent": "We sent a confirmation link to {email}.",
-          "on": "Forwarding a copy to {email}",
-          "waiting": "Waiting for {email} to confirm. Open the link we emailed there.",
-          "resend": "Send the link again",
-          "stop": "Stop",
-          "help": "Use this to read the mail in Gmail too. To send as this address from Gmail, add it under Settings, Accounts, Send mail as, with the SMTP login. Replies you write in Gmail go straight to the sender and won't show in OgaDesk."
+          "sent": "We sent a confirmation link to {count, plural, one {that address} other {those addresses}}.",
+          "resend": "resend",
+          "stop": "Stop forwarding to",
+          "help": "Press Enter after each address (up to 5). Each one must open the link we email it before copies start. Use this to read the mail in Gmail too. To send as this address from Gmail, add it under Settings, Accounts, Send mail as, with the SMTP login. Replies you write in Gmail go straight to the sender and won't show in OgaDesk.",
+          "invalid": "Enter a valid email address that is not on your own domain.",
+          "chipOn": "forwarding",
+          "chipWaiting": "waiting for confirmation",
+          "cancel": "Cancel"
         }
       },
       "credits": {
@@ -3789,7 +3791,11 @@
         "offLimit": "Switched off: you reached your email limit. It comes back with the next period or when you buy more emails.",
         "confirmRemove": "Remove this login? Apps using it will stop sending.",
         "notYet": "Not available yet.",
-        "workspaceId": "Workspace ID"
+        "workspaceId": "Workspace ID",
+        "show": "Show",
+        "noCopy": "This login was made before passwords could be shown again. Remove it and create a new one to get a password you can see.",
+        "unlockTitle": "Confirm it's you",
+        "unlockDesc": "Confirm it's you to see the SMTP password."
       },
       "templates": {
         "add": "New template",
@@ -3809,6 +3815,20 @@
           "blocked": "Blocked"
         }
       }
+    },
+    "confirm": {
+      "passwordLabel": "Your password",
+      "codeLabel": "6-digit code",
+      "codeSending": "Sending a code to your email…",
+      "codeSent": "We emailed a 6-digit code to {email}. It works for 10 minutes.",
+      "sendAgain": "Send again",
+      "wrongPassword": "That password is not correct",
+      "wrongCode": "That code is not correct or has expired",
+      "wait": "Please wait a moment before trying again.",
+      "sendFailed": "We could not send the code. Try again.",
+      "failed": "Something went wrong. Try again.",
+      "cancel": "Cancel",
+      "cta": "Continue"
     }
   },
   "SignupPage": {
@@ -4029,7 +4049,8 @@
       "routing": "Channels",
       "channel": {
         "whatsapp": "WhatsApp",
-        "web_chat": "Website chat"
+        "web_chat": "Website chat",
+        "email": "Email"
       },
       "priority": "Priority",
       "priorityDesc": "-100 to 100. Higher wins.",
@@ -4283,7 +4304,8 @@
       "ruleHours": "{from}-{to}",
       "channel": {
         "whatsapp": "WhatsApp",
-        "web_chat": "Website chat"
+        "web_chat": "Website chat",
+        "email": "Email"
       },
       "status": {
         "chosen": "Answers",
@@ -6369,6 +6391,12 @@
       "body": "Hi {name}, someone asked to send a copy of every email that arrives at {address} to this address.",
       "ignore": "Not you, or don't want them? Ignore this email and nothing will be sent. The link works for 48 hours.",
       "cta": "Yes, forward them"
+    },
+    "confirmCode": {
+      "subject": "Your OgaDesk code is {code}",
+      "heading": "Confirm it's you",
+      "body": "Hi {name}, use this code to confirm it's you. It works for {minutes} minutes.",
+      "ignore": "If you did not ask for this, ignore this email and nothing will be shown."
     }
   },
   "Partner": {

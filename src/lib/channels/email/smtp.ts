@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { assertAccountNotSuspended } from '@/lib/auth/suspension'
 import { getEntitlements } from '@/lib/billing/entitlements'
 import { metaValue } from '@/lib/platform-config'
+import { decrypt, encrypt } from '@/lib/whatsapp/encryption'
 
 import { emailUsage } from './credits'
 import { EmailDomainError, listEmailDomains } from './domains'
@@ -19,7 +20,7 @@ export interface SmtpState {
   reason: 'off' | 'plan' | 'domain' | null
   host: string
   port: number
-  credential: { username: string; enabled: boolean; off_reason: string | null } | null
+  credential: { username: string; enabled: boolean; off_reason: string | null; /** The password can be shown again after confirming. */ has_password: boolean } | null
 }
 
 interface Row {
@@ -29,8 +30,9 @@ interface Row {
   username: string
   enabled: boolean
   off_reason: string | null
+  password_encrypted?: string | null
 }
-const COLUMNS = 'account_id, postshiba_id, cluster_id, username, enabled, off_reason'
+const COLUMNS = 'account_id, postshiba_id, cluster_id, username, enabled, off_reason, password_encrypted'
 
 /** The admin setting: `on` for everyone, or a comma separated list of workspace ids that may use it. */
 export function smtpAllowed(setting: string | null | undefined, accountId: string): boolean {
@@ -67,11 +69,11 @@ export async function getSmtp(db: SupabaseClient, accountId: string): Promise<Sm
     reason: !on ? 'off' : !paid ? 'plan' : !domains.some((d) => d.sending_allowed) ? 'domain' : null,
     host: SMTP_HOST,
     port: SMTP_PORT,
-    credential: row ? { username: row.username, enabled: row.enabled, off_reason: row.off_reason } : null,
+    credential: row ? { username: row.username, enabled: row.enabled, off_reason: row.off_reason, has_password: Boolean(row.password_encrypted) } : null,
   }
 }
 
-/** Returns the password once; only the username is kept. */
+/** Returns the password now; an encrypted copy is kept so an admin can show it again after confirming. */
 export async function createSmtp(db: SupabaseClient, client: PostShibaClient, accountId: string): Promise<{ username: string; password: string }> {
   const clusterId = await cluster(db, accountId)
   if (!clusterId || !(await isPaid(db, accountId))) throw new EmailDomainError('unavailable', 403)
@@ -86,7 +88,7 @@ export async function createSmtp(db: SupabaseClient, client: PostShibaClient, ac
   try {
     made = await client.createSmtpCredential(clusterId, tenantId)
     if (!made.password) throw new PostShibaError('no password in the answer', 502)
-    const { error } = await db.from('email_smtp_credentials').update({ postshiba_id: made.id, username: made.username }).eq('account_id', accountId)
+    const { error } = await db.from('email_smtp_credentials').update({ postshiba_id: made.id, username: made.username, password_encrypted: encrypt(made.password) }).eq('account_id', accountId)
     if (error) throw new Error(`Could not save the login: ${error.message}`)
     return { username: made.username, password: made.password }
   } catch (err) {
@@ -95,6 +97,18 @@ export async function createSmtp(db: SupabaseClient, client: PostShibaClient, ac
     if (!(err instanceof PostShibaError)) throw err
     console.error('[email-smtp] create failed:', err.status, err.message)
     throw new EmailDomainError('provider', 502)
+  }
+}
+
+/** The stored password, or null for a login made before it was kept. The caller has already confirmed the person. */
+export async function revealSmtpPassword(db: SupabaseClient, accountId: string): Promise<string | null> {
+  const { data } = await db.from('email_smtp_credentials').select('password_encrypted').eq('account_id', accountId).not('postshiba_id', 'is', null).maybeSingle()
+  const stored = (data as { password_encrypted?: string | null } | null)?.password_encrypted
+  if (!stored) return null
+  try {
+    return decrypt(stored)
+  } catch {
+    return null
   }
 }
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { normalizeChannels, pickAgent, routeAgent, type AiAgentRow, type RoutingContext } from './agents'
+import { aiReplyChannels, normalizeChannels, pickAgent, routeAgent, type AiAgentRow, type RoutingContext } from './agents'
 import { parseRouting } from './agent-input'
 
 function agent(overrides: Partial<AiAgentRow>): AiAgentRow {
@@ -163,5 +163,31 @@ describe('parseRouting', () => {
   it('returns null when no rule is set', () => {
     expect(parseRouting({ tags: [], keywords: [], hours: { enabled: false } })).toBeNull()
     expect(parseRouting(null)).toBeNull()
+  })
+})
+
+describe('email', () => {
+  const OLD_DEFAULT = agent({ id: 'default', is_default: true }) // channels: whatsapp, web_chat
+  const EMAIL_DEFAULT = agent({ id: 'default', is_default: true, channels: ['whatsapp', 'web_chat', 'email'] })
+
+  it('is not answered by a default agent that does not list it (the catch-all stops at the older channels)', () => {
+    expect(pickAgent([OLD_DEFAULT], { channel: 'email' })).toBeNull()
+    expect(pickAgent([OLD_DEFAULT], { channel: 'whatsapp' })?.id).toBe('default')
+  })
+  it('is answered by an agent that lists it', () => {
+    expect(pickAgent([EMAIL_DEFAULT], { channel: 'email' })?.id).toBe('default')
+    expect(pickAgent([OLD_DEFAULT, agent({ id: 'mail', channels: ['email'] })], { channel: 'email' })?.id).toBe('mail')
+  })
+  it('accepts email as an agent channel', () => expect(normalizeChannels(['email', 'sms', 'whatsapp'])).toEqual(['whatsapp', 'email']))
+})
+
+describe('aiReplyChannels', () => {
+  it('says where the AI really answers', () => {
+    expect(aiReplyChannels([agent({ is_default: true })])).toEqual(['whatsapp', 'web_chat'])
+    expect(aiReplyChannels([agent({ is_default: true, channels: ['whatsapp', 'web_chat', 'email'] })])).toEqual(['whatsapp', 'web_chat', 'email'])
+    expect(aiReplyChannels([agent({ is_default: false, channels: ['email'] })])).toEqual(['email'])
+  })
+  it('ignores agents that are off or do not auto-reply', () => {
+    expect(aiReplyChannels([agent({ is_active: false }), agent({ auto_reply_enabled: false })])).toEqual([])
   })
 })

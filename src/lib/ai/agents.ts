@@ -9,7 +9,7 @@
 import { isWithinHours, type ChatHours } from '@/lib/hours'
 import type { AgentActions } from './tools/crm-actions'
 
-export type AgentChannel = 'whatsapp' | 'web_chat'
+export type AgentChannel = 'whatsapp' | 'web_chat' | 'email'
 export type KnowledgeMode = 'all' | 'selected'
 /** 'fallback' = reply only when no flow or automation already replied; 'always' = reply regardless. */
 export type ReplyMode = 'fallback' | 'always'
@@ -51,7 +51,7 @@ export interface AiAgentRow {
 export const AGENT_COLUMNS =
   'id, name, is_active, is_default, model, system_prompt, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, channels, priority, knowledge_mode, reply_mode, routing, created_at, persona_gender, persona_tone, persona_behaviour, persona_avoid, persona_never, tool_integrations, monthly_token_cap, actions, followup_after_hours, followup_tag_id'
 
-export const AGENT_CHANNELS: readonly AgentChannel[] = ['whatsapp', 'web_chat']
+export const AGENT_CHANNELS: readonly AgentChannel[] = ['whatsapp', 'web_chat', 'email']
 
 /** Optional rules deciding when an agent is used. Empty/absent = no rules. All kinds given must match (AND);
  *  within tags or keywords any one is enough. */
@@ -158,7 +158,9 @@ export function routeAgent(agents: AiAgentRow[], target: AgentTarget): RouteDeci
     if (covering.length > 0) return { agent: covering[0], reason: 'channel' }
   }
 
-  const fallback = active.find((a) => a.is_default) ?? null
+  // The catch-all default covers the older channels. Email is answered only by agents that list it: a reply
+  // to an email can start a loop with someone else's auto-responder, so it is never a surprise.
+  const fallback = active.find((a) => a.is_default && (target.channel !== 'email' || covers(a))) ?? null
   return { agent: fallback, reason: fallback ? 'default' : 'none' }
 }
 
@@ -184,4 +186,14 @@ export function pickAgent(agents: AiAgentRow[], target: AgentTarget): AiAgentRow
 export function normalizeChannels(input: unknown): AgentChannel[] {
   if (!Array.isArray(input)) return []
   return AGENT_CHANNELS.filter((c) => input.includes(c))
+}
+
+/**
+ * The channels the AI will really answer on, for the inbox banner. An active agent that auto-replies covers the
+ * channels it lists; the default agent is also the catch-all for the older channels (but not for email, see
+ * routeAgent). Routing rules can still hold an agent back for a particular chat, so this is "can answer here".
+ */
+export function aiReplyChannels(agents: Pick<AiAgentRow, 'is_active' | 'auto_reply_enabled' | 'is_default' | 'channels'>[]): AgentChannel[] {
+  const live = agents.filter((a) => a.is_active && a.auto_reply_enabled)
+  return AGENT_CHANNELS.filter((c) => live.some((a) => (a.channels ?? []).includes(c) || (a.is_default && c !== 'email')))
 }

@@ -3536,7 +3536,8 @@
       "routing": "Kanal",
       "channel": {
         "whatsapp": "WhatsApp",
-        "web_chat": "Obrolan situs web"
+        "web_chat": "Obrolan situs web",
+        "email": "Email"
       },
       "priority": "Prioritas",
       "priorityDesc": "-100 sampai 100. Yang lebih tinggi menang.",
@@ -3790,7 +3791,8 @@
       "ruleHours": "{from}-{to}",
       "channel": {
         "whatsapp": "WhatsApp",
-        "web_chat": "Chat situs web"
+        "web_chat": "Chat situs web",
+        "email": "Email"
       },
       "status": {
         "chosen": "Menjawab",
@@ -5475,12 +5477,14 @@
         "forward": {
           "title": "Teruskan juga salinan ke",
           "save": "Simpan",
-          "sent": "Kami mengirim tautan konfirmasi ke {email}.",
-          "on": "Meneruskan salinan ke {email}",
-          "waiting": "Menunggu {email} mengonfirmasi. Buka tautan yang kami kirim ke alamat itu.",
-          "resend": "Kirim ulang tautan",
-          "stop": "Hentikan",
-          "help": "Gunakan ini untuk membaca surel di Gmail juga. Untuk mengirim sebagai alamat ini dari Gmail, tambahkan di Setelan, Akun, Kirim email sebagai, dengan login SMTP. Balasan yang Anda tulis di Gmail langsung ke pengirim dan tidak muncul di OgaDesk."
+          "sent": "Kami mengirim tautan konfirmasi ke {count, plural, one {alamat itu} other {alamat-alamat itu}}.",
+          "resend": "kirim ulang",
+          "stop": "Hentikan penerusan ke",
+          "help": "Tekan Enter setelah tiap alamat (maks. 5). Setiap alamat harus membuka tautan yang kami kirim sebelum salinan dimulai. Gunakan ini untuk membaca surel di Gmail juga. Untuk mengirim sebagai alamat ini dari Gmail, tambahkan di Setelan, Akun, Kirim email sebagai, dengan login SMTP. Balasan yang Anda tulis di Gmail langsung ke pengirim dan tidak muncul di OgaDesk.",
+          "invalid": "Masukkan email yang valid dan bukan dari domain Anda sendiri.",
+          "chipOn": "meneruskan",
+          "chipWaiting": "menunggu konfirmasi",
+          "cancel": "Batal"
         }
       },
       "credits": {
@@ -5504,7 +5508,11 @@
         "offLimit": "Dimatikan: batas email tercapai. Aktif lagi di periode berikutnya atau setelah membeli email.",
         "confirmRemove": "Hapus login ini? Aplikasi yang memakainya akan berhenti mengirim.",
         "notYet": "Belum tersedia.",
-        "workspaceId": "ID ruang kerja"
+        "workspaceId": "ID ruang kerja",
+        "show": "Tampilkan",
+        "noCopy": "Login ini dibuat sebelum kata sandi bisa ditampilkan lagi. Hapus dan buat yang baru agar kata sandinya bisa dilihat.",
+        "unlockTitle": "Konfirmasi bahwa ini Anda",
+        "unlockDesc": "Konfirmasi bahwa ini Anda untuk melihat kata sandi SMTP."
       },
       "templates": {
         "add": "Template baru",
@@ -5524,6 +5532,20 @@
           "blocked": "Diblokir"
         }
       }
+    },
+    "confirm": {
+      "passwordLabel": "Kata sandi Anda",
+      "codeLabel": "Kode 6 digit",
+      "codeSending": "Mengirim kode ke email Anda…",
+      "codeSent": "Kami mengirim kode 6 digit ke {email}. Berlaku 10 menit.",
+      "sendAgain": "Kirim lagi",
+      "wrongPassword": "Kata sandi itu tidak benar",
+      "wrongCode": "Kode itu salah atau sudah kedaluwarsa",
+      "wait": "Tunggu sebentar sebelum mencoba lagi.",
+      "sendFailed": "Kode tidak dapat dikirim. Coba lagi.",
+      "failed": "Terjadi kesalahan. Coba lagi.",
+      "cancel": "Batal",
+      "cta": "Lanjut"
     }
   },
   "Validation": {
@@ -5995,6 +6017,12 @@
       "body": "Halo {name}, seseorang meminta agar salinan setiap email yang masuk ke {address} dikirim ke alamat ini.",
       "ignore": "Bukan Anda, atau tidak mau? Abaikan email ini dan tidak ada yang akan dikirim. Tautan berlaku 48 jam.",
       "cta": "Ya, teruskan"
+    },
+    "confirmCode": {
+      "subject": "Kode OgaDesk Anda: {code}",
+      "heading": "Konfirmasi bahwa ini Anda",
+      "body": "Halo {name}, gunakan kode ini untuk mengonfirmasi bahwa ini Anda. Berlaku {minutes} menit.",
+      "ignore": "Jika Anda tidak memintanya, abaikan email ini dan tidak ada yang akan ditampilkan."
     }
   },
   "MediaPicker": {

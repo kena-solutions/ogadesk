@@ -12,8 +12,8 @@ import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 // ============================================================
 // Inbound path for email (the twin of inbound/web-chat.ts): finds or creates the
 // contact by address and their email thread, stores the message and attachments,
-// bumps the thread. AI replies, flows and automations deliberately do not react
-// to email yet: an auto-responder on the other side would make a mail loop.
+// bumps the thread. The AI may answer (src/lib/inbound/email-ai.ts, with loop guards); flows and
+// automations do not react to email yet: an auto-responder on the other side would make a mail loop.
 // ============================================================
 
 export interface MailboxRef {
@@ -79,11 +79,18 @@ function attachmentType(bytes: Uint8Array): { mime: string; ext: string; kind: '
   return null
 }
 
+export type InboundEmailResult = { status: 'stored'; conversationId: string; contactId: string; messageId: string } | { status: 'duplicate' | 'blocked' }
+
 export async function recordInboundEmail(db: SupabaseClient, mailbox: MailboxRef, email: InboundEmail): Promise<'stored' | 'duplicate' | 'blocked'> {
+  return (await storeInboundEmail(db, mailbox, email)).status
+}
+
+/** Stores the email and says where it landed, so the caller can react to it (forward it, answer it). */
+export async function storeInboundEmail(db: SupabaseClient, mailbox: MailboxRef, email: InboundEmail): Promise<InboundEmailResult> {
   const { accountId } = mailbox
   const ownerUserId = await resolveAuditUserId(db, accountId)
   const contact = await resolveContact(db, accountId, email, ownerUserId)
-  if (isBlocked(contact as never)) return 'blocked'
+  if (isBlocked(contact as never)) return { status: 'blocked' }
   const thread = await resolveThread(db, mailbox, contact.id, ownerUserId)
 
   const skipped = [...email.skipped]
@@ -112,7 +119,7 @@ export async function recordInboundEmail(db: SupabaseClient, mailbox: MailboxRef
   ]
   const { data: inserted, error } = await db.from('messages').upsert(rows, { onConflict: 'conversation_id,message_id', ignoreDuplicates: true }).select('id')
   if (error) throw new Error(`message insert failed: ${error.message}`)
-  if (!inserted?.length) return 'duplicate'
+  if (!inserted?.length) return { status: 'duplicate' }
 
   const preview = email.subject || text.slice(0, 200) || '[email]'
   await claimFirstInboundMessage(db, thread, new Date().toISOString())
@@ -131,5 +138,5 @@ export async function recordInboundEmail(db: SupabaseClient, mailbox: MailboxRef
     text: email.text,
     subject: email.subject,
   })
-  return 'stored'
+  return { status: 'stored', conversationId: thread.id, contactId: contact.id, messageId: `email:${email.id}` }
 }

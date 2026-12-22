@@ -42,6 +42,7 @@ const exempt = new Map<string, string>([
   ["outbound_messages", "service-only (send queue)"],
   ["email_templates", "service-only (every save must pass the safety check)"],
   ["email_mailboxes", "service-only (holds the webhook secret)"],
+  ["email_mailbox_forwards", "service-only (forward addresses and their one-time confirmation tokens)"],
   ["email_usage", "service-only (send counter)"],
   ["email_tenants", "service-only (PostShiba tenant ids)"],
   ["broadcast_usage", "service-only (monthly send ledger for plan limits)"],

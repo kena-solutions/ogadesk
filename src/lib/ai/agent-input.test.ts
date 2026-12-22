@@ -14,7 +14,7 @@ describe('parseAgentInput', () => {
         auto_reply_enabled: true,
         auto_reply_max_per_conversation: null,
         handoff_agent_id: null,
-        channels: ['whatsapp', 'web_chat'],
+        channels: ['whatsapp', 'web_chat', 'email'],
         priority: 0,
         knowledge_mode: 'selected',
         reply_mode: 'fallback',

@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { sendWebChatMessage } from '@/lib/channels/dispatch'
+import { sendEmailMessage, sendWebChatMessage } from '@/lib/channels/dispatch'
 import type { InteractiveMessagePayload } from '@/lib/whatsapp/interactive'
 
 // ============================================================
@@ -21,6 +21,22 @@ export async function isWebChatConversation(db: SupabaseClient, accountId: strin
   const channel = (data as { channel?: string | null } | null)?.channel
   if (channel === 'email') throw new Error('Automated replies are not available on email conversations yet.')
   return channel === 'web_chat'
+}
+
+/**
+ * The AI's reply on an email thread. Flows and automations still may not send on email (they throw above);
+ * only the AI reply is allowed, and its loop guards live in src/lib/inbound/email-ai.ts.
+ */
+export async function sendAiEmailReply(
+  db: SupabaseClient,
+  accountId: string,
+  conversationId: string,
+  msg: { text: string; aiAgentId?: string | null; aiSources?: unknown[] | null },
+): Promise<{ whatsapp_message_id: string } | null> {
+  const { data } = await db.from('conversations').select('channel').eq('id', conversationId).eq('account_id', accountId).maybeSingle()
+  if ((data as { channel?: string | null } | null)?.channel !== 'email') return null
+  const r = await sendEmailMessage(db, accountId, conversationId, { messageType: 'text', contentText: msg.text, bot: true, aiGenerated: true, aiAgentId: msg.aiAgentId, aiSources: msg.aiSources })
+  return { whatsapp_message_id: r.externalId }
 }
 
 export type EngineWebChatMessage =

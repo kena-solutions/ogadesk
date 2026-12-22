@@ -111,7 +111,7 @@ export function parseAgentInput(
   }
   if (!partial || has('handoff_agent_id')) out.handoff_agent_id = optionalText(b.handoff_agent_id)
   if (!partial || has('channels')) {
-    out.channels = has('channels') ? normalizeChannels(b.channels) : ['whatsapp', 'web_chat']
+    out.channels = has('channels') ? normalizeChannels(b.channels) : ['whatsapp', 'web_chat', 'email']
   }
   if (has('actions')) out.actions = parseActions(b.actions)
   if (has('followup_after_hours')) {

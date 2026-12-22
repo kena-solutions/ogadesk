@@ -6,6 +6,7 @@ import {
 } from '@/lib/auth/account'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { encrypt, decrypt } from '@/lib/whatsapp/encryption'
+import { aiReplyChannels } from '@/lib/ai/agents'
 import { checkAiAdminGate } from '@/lib/ai/admin-gate'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { validateAiCredentials } from '@/lib/ai/validate'
@@ -60,9 +61,9 @@ export async function GET() {
     // agents keep the workspace flag.
     const { data: agents } = await supabase
       .from('ai_agents')
-      .select('is_active, auto_reply_enabled')
+      .select('is_active, auto_reply_enabled, is_default, channels')
       .eq('account_id', accountId)
-    const agentRows = (agents ?? []) as { is_active: boolean; auto_reply_enabled: boolean }[]
+    const agentRows = (agents ?? []) as { is_active: boolean; auto_reply_enabled: boolean; is_default: boolean; channels: string[] | null }[]
     const autoReplyEnabled =
       agentRows.length > 0
         ? agentRows.some((a) => a.is_active && a.auto_reply_enabled)
@@ -90,6 +91,8 @@ export async function GET() {
       ...safe,
       admin_paused: !gate.allowed,
       auto_reply_enabled: gate.allowed && autoReplyEnabled,
+      // Which channels the AI really answers on (agents choose theirs; no agents = WhatsApp and website chat).
+      ai_reply_channels: gate.allowed && autoReplyEnabled ? (agentRows.length > 0 ? aiReplyChannels(agentRows) : ['whatsapp', 'web_chat']) : [],
       agent_count: agentRows.length,
     })
   } catch (err) {

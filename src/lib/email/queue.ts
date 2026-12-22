@@ -232,6 +232,20 @@ export async function queuePromiseDueEmail(
   )
 }
 
+/** The 6-digit code that lets someone without a password confirm it is them. Never repeated: each code has its own key. */
+export async function queueConfirmCodeEmail(db: SupabaseClient, userId: string, email: string, code: string, minutes: number): Promise<boolean> {
+  const from = await sender()
+  if (!(await isEmailEnabled()) || !from) return false
+  const who = await person(db, userId)
+  const rendered = await renderEmail('confirm_code', who?.locale, { name: who?.name ?? '', code, minutes })
+  return queue(
+    db,
+    { to: { email, name: who?.name || undefined }, from, subject: rendered.subject, html: rendered.html, text: rendered.text, tags: ['confirm_code'] },
+    `once:confirm_code:${userId}:${crypto.randomUUID()}`,
+    { userId },
+  )
+}
+
 /** "Confirm forwarding", to the address that would get the copies (not a member, so it names the person who asked). */
 export async function queueEmailForwardConfirmEmail(
   db: SupabaseClient,

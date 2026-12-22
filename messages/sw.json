@@ -3536,7 +3536,8 @@
       "routing": "Njia",
       "channel": {
         "whatsapp": "WhatsApp",
-        "web_chat": "Gumzo la tovuti"
+        "web_chat": "Gumzo la tovuti",
+        "email": "Barua pepe"
       },
       "priority": "Kipaumbele",
       "priorityDesc": "-100 hadi 100. Cha juu hushinda.",
@@ -3790,7 +3791,8 @@
       "ruleHours": "{from}-{to}",
       "channel": {
         "whatsapp": "WhatsApp",
-        "web_chat": "Gumzo la tovuti"
+        "web_chat": "Gumzo la tovuti",
+        "email": "Barua pepe"
       },
       "status": {
         "chosen": "Anajibu",
@@ -5475,12 +5477,14 @@
         "forward": {
           "title": "Tuma nakala pia kwa",
           "save": "Hifadhi",
-          "sent": "Tumetuma kiungo cha uthibitisho kwa {email}.",
-          "on": "Nakala inatumwa kwa {email}",
-          "waiting": "Tunasubiri {email} ithibitishe. Fungua kiungo tulichotuma kwenye anwani hiyo.",
-          "resend": "Tuma kiungo tena",
-          "stop": "Simamisha",
-          "help": "Tumia hii kusoma barua pepe pia kwenye Gmail. Ili kutuma kama anwani hii kutoka Gmail, iongeze kwenye Mipangilio, Akaunti, Tuma barua kama, ukitumia kuingia kwa SMTP. Majibu unayoandika Gmail huenda moja kwa moja kwa mtumaji na hayataonekana kwenye OgaDesk."
+          "sent": "Tumetuma kiungo cha uthibitisho kwa {count, plural, one {anwani hiyo} other {anwani hizo}}.",
+          "resend": "tuma tena",
+          "stop": "Acha kutuma kwa",
+          "help": "Bonyeza Enter baada ya kila anwani (hadi 5). Kila moja lazima ifungue kiungo tunachotuma kabla nakala hazijaanza. Tumia hii kusoma barua pepe pia kwenye Gmail. Ili kutuma kama anwani hii kutoka Gmail, iongeze kwenye Mipangilio, Akaunti, Tuma barua kama, ukitumia kuingia kwa SMTP. Majibu unayoandika Gmail huenda moja kwa moja kwa mtumaji na hayataonekana kwenye OgaDesk.",
+          "invalid": "Weka barua pepe halali isiyo ya kikoa chako mwenyewe.",
+          "chipOn": "inatumwa",
+          "chipWaiting": "inasubiri uthibitisho",
+          "cancel": "Ghairi"
         }
       },
       "credits": {
@@ -5504,7 +5508,11 @@
         "offLimit": "Imezimwa: umefikia kikomo cha barua pepe. Itarudi kipindi kijacho au ukinunua zaidi.",
         "confirmRemove": "Ondoa kuingia huku? Programu zinazotumia zitaacha kutuma.",
         "notYet": "Bado haipatikani.",
-        "workspaceId": "Kitambulisho cha eneo la kazi"
+        "workspaceId": "Kitambulisho cha eneo la kazi",
+        "show": "Onyesha",
+        "noCopy": "Kuingia huku kuliundwa kabla manenosiri hayajaweza kuonyeshwa tena. Kiondoe na uunde kipya upate nenosiri unaloweza kuliona.",
+        "unlockTitle": "Thibitisha ni wewe",
+        "unlockDesc": "Thibitisha ni wewe ili uone nenosiri la SMTP."
       },
       "templates": {
         "add": "Kiolezo kipya",
@@ -5524,6 +5532,20 @@
           "blocked": "Kimezuiwa"
         }
       }
+    },
+    "confirm": {
+      "passwordLabel": "Nenosiri lako",
+      "codeLabel": "Msimbo wa tarakimu 6",
+      "codeSending": "Tunatuma msimbo kwenye barua pepe yako…",
+      "codeSent": "Tumetuma msimbo wa tarakimu 6 kwa {email}. Unafanya kazi kwa dakika 10.",
+      "sendAgain": "Tuma tena",
+      "wrongPassword": "Nenosiri hilo si sahihi",
+      "wrongCode": "Msimbo huo si sahihi au umeisha muda",
+      "wait": "Subiri kidogo kabla ya kujaribu tena.",
+      "sendFailed": "Hatukuweza kutuma msimbo. Jaribu tena.",
+      "failed": "Kuna hitilafu. Jaribu tena.",
+      "cancel": "Ghairi",
+      "cta": "Endelea"
     }
   },
   "Validation": {
@@ -5995,6 +6017,12 @@
       "body": "Habari {name}, mtu ameomba nakala ya kila barua pepe inayofika {address} itumwe kwa anwani hii.",
       "ignore": "Si wewe, au hutaki? Puuza barua pepe hii na hakuna kitakachotumwa. Kiungo kinafanya kazi kwa saa 48.",
       "cta": "Ndiyo, tuma nakala"
+    },
+    "confirmCode": {
+      "subject": "Msimbo wako wa OgaDesk ni {code}",
+      "heading": "Thibitisha ni wewe",
+      "body": "Habari {name}, tumia msimbo huu kuthibitisha ni wewe. Unafanya kazi kwa dakika {minutes}.",
+      "ignore": "Kama hukuomba hili, puuza barua pepe hii na hakuna kitakachoonyeshwa."
     }
   },
   "MediaPicker": {

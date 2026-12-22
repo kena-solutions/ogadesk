@@ -3760,12 +3760,14 @@
         "forward": {
           "title": "Transférer aussi une copie à",
           "save": "Enregistrer",
-          "sent": "Nous avons envoyé un lien de confirmation à {email}.",
-          "on": "Copie transférée à {email}",
-          "waiting": "En attente de confirmation de {email}. Ouvrez le lien envoyé à cette adresse.",
-          "resend": "Renvoyer le lien",
-          "stop": "Arrêter",
-          "help": "Pratique pour lire aussi le courrier dans Gmail. Pour envoyer depuis cette adresse dans Gmail, ajoutez-la dans Paramètres, Comptes, Envoyer des e-mails en tant que, avec l'identifiant SMTP. Vos réponses écrites dans Gmail vont directement à l'expéditeur et n'apparaissent pas dans OgaDesk."
+          "sent": "Nous avons envoyé un lien de confirmation à {count, plural, one {cette adresse} other {ces adresses}}.",
+          "resend": "renvoyer",
+          "stop": "Arrêter le transfert vers",
+          "help": "Appuyez sur Entrée après chaque adresse (5 maximum). Chacune doit ouvrir le lien reçu avant le début des copies. Pratique pour lire aussi le courrier dans Gmail. Pour envoyer depuis cette adresse dans Gmail, ajoutez-la dans Paramètres, Comptes, Envoyer des e-mails en tant que, avec l'identifiant SMTP. Vos réponses écrites dans Gmail vont directement à l'expéditeur et n'apparaissent pas dans OgaDesk.",
+          "invalid": "Saisissez une adresse e-mail valide, hors de votre propre domaine.",
+          "chipOn": "transfert actif",
+          "chipWaiting": "en attente de confirmation",
+          "cancel": "Annuler"
         }
       },
       "credits": {
@@ -3789,7 +3791,11 @@
         "offLimit": "Désactivé : limite d’e-mails atteinte. Réactivé à la prochaine période ou après achat d’e-mails.",
         "confirmRemove": "Supprimer cet accès ? Les applications qui l’utilisent n’enverront plus.",
         "notYet": "Pas encore disponible.",
-        "workspaceId": "ID de l’espace de travail"
+        "workspaceId": "ID de l’espace de travail",
+        "show": "Afficher",
+        "noCopy": "Cet identifiant a été créé avant que les mots de passe puissent être réaffichés. Supprimez-le et créez-en un nouveau pour obtenir un mot de passe visible.",
+        "unlockTitle": "Confirmez que c'est vous",
+        "unlockDesc": "Confirmez que c'est vous pour voir le mot de passe SMTP."
       },
       "templates": {
         "add": "Nouveau modèle",
@@ -3809,6 +3815,20 @@
           "blocked": "Bloqué"
         }
       }
+    },
+    "confirm": {
+      "passwordLabel": "Votre mot de passe",
+      "codeLabel": "Code à 6 chiffres",
+      "codeSending": "Envoi d'un code à votre e-mail…",
+      "codeSent": "Nous avons envoyé un code à 6 chiffres à {email}. Il est valable 10 minutes.",
+      "sendAgain": "Renvoyer",
+      "wrongPassword": "Ce mot de passe est incorrect",
+      "wrongCode": "Ce code est incorrect ou a expiré",
+      "wait": "Patientez un instant avant de réessayer.",
+      "sendFailed": "Impossible d'envoyer le code. Réessayez.",
+      "failed": "Une erreur s'est produite. Réessayez.",
+      "cancel": "Annuler",
+      "cta": "Continuer"
     }
   },
   "SignupPage": {
@@ -4029,7 +4049,8 @@
       "routing": "Canaux",
       "channel": {
         "whatsapp": "WhatsApp",
-        "web_chat": "Chat du site"
+        "web_chat": "Chat du site",
+        "email": "E-mail"
       },
       "priority": "Priorité",
       "priorityDesc": "De -100 à 100. La plus haute gagne.",
@@ -4283,7 +4304,8 @@
       "ruleHours": "{from}-{to}",
       "channel": {
         "whatsapp": "WhatsApp",
-        "web_chat": "Chat du site"
+        "web_chat": "Chat du site",
+        "email": "E-mail"
       },
       "status": {
         "chosen": "Répond",
@@ -6369,6 +6391,12 @@
       "body": "Bonjour {name}, quelqu'un a demandé d'envoyer à cette adresse une copie de chaque e-mail reçu sur {address}.",
       "ignore": "Ce n'est pas vous, ou vous n'en voulez pas ? Ignorez cet e-mail et rien ne sera envoyé. Le lien est valable 48 heures.",
       "cta": "Oui, transférer"
+    },
+    "confirmCode": {
+      "subject": "Votre code OgaDesk : {code}",
+      "heading": "Confirmez que c'est vous",
+      "body": "Bonjour {name}, utilisez ce code pour confirmer que c'est vous. Il est valable {minutes} minutes.",
+      "ignore": "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail : rien ne sera affiché."
     }
   },
   "Partner": {

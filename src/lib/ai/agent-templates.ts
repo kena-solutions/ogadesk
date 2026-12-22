@@ -35,12 +35,12 @@ export const AGENT_TEMPLATES: Record<AgentTemplateId, AgentTemplate> = {
   blank: {
     id: 'blank',
     system_prompt: '',
-    channels: ['whatsapp', 'web_chat'],
+    channels: ['whatsapp', 'web_chat', 'email'],
     auto_reply_max_per_conversation: null,
   },
   support: {
     id: 'support',
-    channels: ['whatsapp', 'web_chat'],
+    channels: ['whatsapp', 'web_chat', 'email'],
     auto_reply_max_per_conversation: null,
     system_prompt: `You are the customer support assistant for our business.
 
@@ -59,7 +59,7 @@ ${SHARED_RULES}`,
   },
   sales: {
     id: 'sales',
-    channels: ['whatsapp', 'web_chat'],
+    channels: ['whatsapp', 'web_chat', 'email'],
     auto_reply_max_per_conversation: null,
     system_prompt: `You are the sales assistant for our business.
 
@@ -79,7 +79,7 @@ ${SHARED_RULES}`,
   },
   marketing: {
     id: 'marketing',
-    channels: ['whatsapp', 'web_chat'],
+    channels: ['whatsapp', 'web_chat', 'email'],
     auto_reply_max_per_conversation: null,
     system_prompt: `You are the marketing assistant for our business. Customers often message you after seeing an ad, a broadcast or a post.
 
@@ -98,7 +98,7 @@ ${SHARED_RULES}`,
   },
   admin: {
     id: 'admin',
-    channels: ['whatsapp', 'web_chat'],
+    channels: ['whatsapp', 'web_chat', 'email'],
     auto_reply_max_per_conversation: null,
     system_prompt: `You are the front-desk (admin) assistant for our business. You handle account, billing, booking and order-status questions.
 

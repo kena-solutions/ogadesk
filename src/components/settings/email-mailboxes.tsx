@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Info, Loader2, Trash2 } from 'lucide-react';
+import { Info, Loader2, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { useEmailApi } from '@/components/settings/email-api';
 import { DnsSetup } from '@/components/settings/email-dns-setup';
 import type { EmailDomain } from '@/lib/channels/email/domains';
+import type { MailboxForward } from '@/lib/channels/email/forward-list';
 import type { EmailMailbox } from '@/lib/channels/email/mailboxes';
 import { cn } from '@/lib/utils';
 
@@ -35,57 +36,116 @@ function MailboxDns({ mailbox, canEdit, onChange }: { mailbox: EmailMailbox; can
   return <DnsSetup host={mailbox.host} domainId={mailbox.domain_id} records={mailbox.dns_records} canEdit={canEdit} waiting connectedText={t('mailbox.verified')} check={check} />;
 }
 
-/** "Also forward a copy to": one address, which must confirm by an emailed link before copies start. */
-function MailboxForward({ mailbox, canEdit, onChange }: { mailbox: EmailMailbox; canEdit: boolean; onChange: (mailbox: EmailMailbox) => void }) {
+const EMAIL = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
+const MAX_FORWARDS = 5;
+
+/**
+ * "Also forward a copy to": type an address and press Enter (or comma) and it becomes a chip. Chips not yet saved
+ * can be cancelled with their x; Save sends each address its confirmation link. Saved chips show whether the
+ * address has confirmed, and their x stops forwarding to it.
+ */
+function MailboxForward({ mailbox, canEdit, onForwards }: { mailbox: EmailMailbox; canEdit: boolean; onForwards: (forwards: MailboxForward[]) => void }) {
   const t = useTranslations('Settings.emailDomain.mailbox.forward');
   const api = useEmailApi();
-  const [value, setValue] = useState('');
+  const [draft, setDraft] = useState<string[]>([]);
+  const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
-  const to = mailbox.forward_to;
+  const saved = mailbox.forwards;
+  const room = MAX_FORWARDS - saved.length - draft.length;
 
-  async function save(address: string | null) {
-    setBusy(true);
-    const d = await api<{ ok: boolean }>('/api/account/email-domain/mailboxes', 'PUT', { id: mailbox.id, forwardTo: address });
-    setBusy(false);
-    if (!d) return;
-    onChange({ ...mailbox, forward_to: address, forward_confirmed: false });
-    setValue('');
-    if (address) toast.success(t('sent', { email: address }));
+  function take(raw: string) {
+    const parts = raw.split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean);
+    const next = [...draft];
+    let rejected = false;
+    for (const p of parts) {
+      if (!EMAIL.test(p) || p.endsWith(`@${mailbox.host}`)) rejected = true;
+      else if (!next.includes(p) && !saved.some((f) => f.address === p) && next.length < MAX_FORWARDS - saved.length) next.push(p);
+    }
+    setDraft(next);
+    setText(rejected ? parts.filter((p) => !EMAIL.test(p)).join(' ') : '');
+    if (rejected) toast.error(t('invalid'));
   }
 
+  async function save() {
+    const all = text.trim() ? [...draft, text.trim().toLowerCase()] : draft;
+    if (all.length === 0 || all.some((x) => !EMAIL.test(x))) return toast.error(t('invalid'));
+    setBusy(true);
+    const d = await api<{ ok: boolean }>('/api/account/email-domain/mailboxes', 'PUT', { id: mailbox.id, add: all });
+    setBusy(false);
+    if (!d) return;
+    onForwards([...saved, ...all.filter((x) => !saved.some((f) => f.address === x)).map((address) => ({ address, confirmed: false }))]);
+    setDraft([]);
+    setText('');
+    toast.success(t('sent', { count: all.length }));
+  }
+
+  async function stop(address: string) {
+    const d = await api<{ ok: boolean }>('/api/account/email-domain/mailboxes', 'PUT', { id: mailbox.id, remove: address });
+    if (d) onForwards(saved.filter((f) => f.address !== address));
+  }
+
+  async function resend(address: string) {
+    if (await api<{ ok: boolean }>('/api/account/email-domain/mailboxes', 'PUT', { id: mailbox.id, add: [address] })) toast.success(t('sent', { count: 1 }));
+  }
+
+  const chip = 'inline-flex max-w-full items-center gap-1 rounded-full border py-0.5 pr-1 pl-2.5 text-xs';
   return (
-    <div className="space-y-1.5 border-t p-3">
+    <div className="space-y-2 border-t p-3">
       <p className="text-sm font-medium">{t('title')}</p>
-      {to ? (
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="min-w-0 break-all">{mailbox.forward_confirmed ? t('on', { email: to }) : t('waiting', { email: to })}</span>
-          {canEdit ? (
-            <>
-              {!mailbox.forward_confirmed ? (
-                <Button variant="outline" size="sm" disabled={busy} onClick={() => void save(to)}>
+      {saved.length > 0 || draft.length > 0 ? (
+        <ul className="flex flex-wrap gap-1.5">
+          {saved.map((f) => (
+            <li key={f.address} className={cn(chip, f.confirmed ? 'bg-primary/10 text-primary border-primary/20' : 'bg-muted text-foreground')}>
+              <span className="truncate">{f.address}</span>
+              <span className="text-muted-foreground">{f.confirmed ? t('chipOn') : t('chipWaiting')}</span>
+              {canEdit && !f.confirmed ? (
+                <button type="button" className="text-muted-foreground hover:text-foreground px-1 underline" onClick={() => void resend(f.address)}>
                   {t('resend')}
-                </Button>
+                </button>
               ) : null}
-              <Button variant="ghost" size="sm" disabled={busy} className="text-muted-foreground hover:text-destructive" onClick={() => void save(null)}>
-                {t('stop')}
-              </Button>
-            </>
-          ) : null}
-        </div>
-      ) : canEdit ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void save(value.trim());
-          }}
-          className="flex flex-wrap items-center gap-2"
-        >
-          <Input className="w-64" type="email" value={value} onChange={(e) => setValue(e.target.value)} placeholder="you@gmail.com" aria-label={t('title')} />
-          <Button type="submit" size="sm" disabled={busy || !value.trim()}>
+              {canEdit ? (
+                <button type="button" aria-label={`${t('stop')} ${f.address}`} className="text-muted-foreground hover:text-destructive rounded-full p-0.5" onClick={() => void stop(f.address)}>
+                  <X className="size-3" />
+                </button>
+              ) : null}
+            </li>
+          ))}
+          {draft.map((address) => (
+            <li key={address} className={cn(chip, 'border-dashed')}>
+              <span className="truncate">{address}</span>
+              <button type="button" aria-label={`${t('cancel')} ${address}`} className="text-muted-foreground hover:text-destructive rounded-full p-0.5" onClick={() => setDraft(draft.filter((x) => x !== address))}>
+                <X className="size-3" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {canEdit && room > 0 ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            className="w-64"
+            type="email"
+            value={text}
+            onChange={(e) => (e.target.value.endsWith(',') ? take(e.target.value) : setText(e.target.value))}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (text.trim()) take(text);
+              }
+            }}
+            placeholder="you@gmail.com"
+            aria-label={t('title')}
+          />
+          <Button type="button" size="sm" disabled={busy || (draft.length === 0 && !text.trim())} onClick={() => void save()}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : null}
             {t('save')}
           </Button>
-        </form>
+          {draft.length > 0 ? (
+            <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => { setDraft([]); setText(''); }}>
+              {t('cancel')}
+            </Button>
+          ) : null}
+        </div>
       ) : null}
       <p className="text-muted-foreground text-xs">{t('help')}</p>
     </div>
@@ -116,7 +176,9 @@ export function EmailMailboxes({ domains, mailboxes, canEdit, onChange }: { doma
     setSubdomain('');
   }
 
-  const replace = useCallback((next: EmailMailbox) => onChange((list) => list.map((x) => (x.id === next.id ? next : x))), [onChange]);
+  // A DNS check answers without the forward list, so keep the one already on screen.
+  const replace = useCallback((next: EmailMailbox) => onChange((list) => list.map((x) => (x.id === next.id ? { ...next, forwards: x.forwards } : x))), [onChange]);
+  const setForwards = useCallback((id: string, forwards: MailboxForward[]) => onChange((list) => list.map((x) => (x.id === id ? { ...x, forwards } : x))), [onChange]);
 
   async function remove(m: EmailMailbox) {
     if (!window.confirm(t('mailbox.confirmRemove', { address: m.address }))) return;
@@ -147,7 +209,7 @@ export function EmailMailboxes({ domains, mailboxes, canEdit, onChange }: { doma
                   <MailboxDns mailbox={m} canEdit={canEdit} onChange={replace} />
                 </div>
               ) : (
-                <MailboxForward mailbox={m} canEdit={canEdit} onChange={replace} />
+                <MailboxForward mailbox={m} canEdit={canEdit} onForwards={(f) => setForwards(m.id, f)} />
               )}
             </li>
           );

@@ -1,12 +1,13 @@
 // POST /api/channels/email/inbound/:mailboxId - PostShiba's webhook for one mailbox. Public, but
 // nothing happens without that mailbox's own signature.
 
-import { NextResponse } from 'next/server'
+import { after, NextResponse } from 'next/server'
 
 import { forwardInbound } from '@/lib/channels/email/forward'
 import { parseInboundEmail, verifySignature } from '@/lib/channels/email/inbound'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
-import { recordInboundEmail } from '@/lib/inbound/email'
+import { answerEmailWithAi } from '@/lib/inbound/email-ai'
+import { storeInboundEmail } from '@/lib/inbound/email'
 import { decrypt } from '@/lib/whatsapp/encryption'
 
 const MAX_BODY = 8 * 1024 * 1024
@@ -44,8 +45,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ mai
     return NextResponse.json({ error: 'unreadable' }, { status: 422 })
   }
   const ref = { id: mailboxId, accountId: mailbox.account_id }
-  const stored = await recordInboundEmail(db, ref, email)
-  // The mail is safe in the Inbox by now: a failed copy is logged, never a failed webhook.
-  if (stored === 'stored') await forwardInbound(db, ref, email).catch((e) => console.error('[email] forward failed:', e instanceof Error ? e.message : e))
+  const stored = await storeInboundEmail(db, ref, email)
+  if (stored.status === 'stored') {
+    // The mail is safe in the Inbox by now. Copies and the AI's answer run after the reply to PostShiba,
+    // and a failure in either is logged, never a failed webhook.
+    after(async () => {
+      await forwardInbound(db, ref, email).catch((e) => console.error('[email] forward failed:', e instanceof Error ? e.message : e))
+      await answerEmailWithAi(db, mailbox.account_id, email, stored)
+    })
+  }
   return new Response(null, { status: 204 })
 }
