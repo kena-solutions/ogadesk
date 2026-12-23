@@ -43,7 +43,7 @@ function safeStyle(style: string): string {
 /** http, https, mailto and tel only; a link is never a script. */
 export function safeHref(href: string): string | null {
   const v = href.replace(/[\u0000-\u0020]+/g, '').trim()
-  if (/^(https?:\/\/|mailto:|tel:)/i.test(v)) return href.trim()
+  if (/^(https?:\/\/[^\s/]|mailto:[^\s]|tel:[^\s])/i.test(v)) return href.trim()
   return null
 }
 

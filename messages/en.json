@@ -7590,12 +7590,14 @@
     "errLimit": "You have reached the limit of templates.",
     "errUnavailable": "SMS is not available yet.",
     "emptyEmail": "No email templates yet.",
-    "emptyHintEmail": "Create your first one to reuse it in campaigns and automations."
+    "emptyHintEmail": "Create your first one to reuse it in campaigns and automations.",
+    "smsExamples": "Start from an example",
+    "smsExampleNone": "Choose an example…"
   },
   "EmailEditor": {
     "namePlaceholder": "Untitled email",
     "preview": "Preview",
-    "previewNote": "Shown with sample contact details. Sending a test email comes next.",
+    "previewNote": "Shown with sample contact details. A test goes to your own address.",
     "content": "Content",
     "addContent": "Add content",
     "changeContent": "Change content",
@@ -7709,6 +7711,20 @@
     "upload": "Upload a picture",
     "uploading": "Uploading…",
     "uploadFailed": "The picture could not be uploaded. Use a PNG, JPG, GIF or WebP under 5 MB.",
-    "addItem": "Add"
+    "addItem": "Add",
+    "blockVideo": "Video",
+    "blockProduct": "Product",
+    "fVideoLink": "Video link",
+    "fCaption": "Text under the picture",
+    "fName": "Name",
+    "fPrice": "Price",
+    "fDescription": "Description",
+    "sendTest": "Send test email",
+    "sendingTest": "Sending…",
+    "testSent": "Test email sent to {email}",
+    "saveFirst": "Save your changes to send a test email.",
+    "errNotReady": "Connect your email domain and a mailbox before sending a test.",
+    "errProvider": "The test could not be sent. Try again in a moment.",
+    "errTestLimit": "You have used today’s test emails, or your sending limit is reached."
   }
 }

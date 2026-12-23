@@ -7590,12 +7590,14 @@
     "errLimit": "Has alcanzado el límite de plantillas.",
     "errUnavailable": "El SMS todavía no está disponible.",
     "emptyEmail": "Todavía no hay plantillas de correo.",
-    "emptyHintEmail": "Crea la primera para reutilizarla en campañas y automatizaciones."
+    "emptyHintEmail": "Crea la primera para reutilizarla en campañas y automatizaciones.",
+    "smsExamples": "Empezar desde un ejemplo",
+    "smsExampleNone": "Elige un ejemplo…"
   },
   "EmailEditor": {
     "namePlaceholder": "Correo sin título",
     "preview": "Vista previa",
-    "previewNote": "Se muestra con datos de contacto de ejemplo. El envío de prueba llegará pronto.",
+    "previewNote": "Se muestra con datos de contacto de ejemplo. La prueba se envía a tu propia dirección.",
     "content": "Contenido",
     "addContent": "Añadir contenido",
     "changeContent": "Cambiar contenido",
@@ -7709,6 +7711,20 @@
     "upload": "Subir una imagen",
     "uploading": "Subiendo…",
     "uploadFailed": "No se pudo subir la imagen. Usa un PNG, JPG, GIF o WebP de menos de 5 MB.",
-    "addItem": "Añadir"
+    "addItem": "Añadir",
+    "blockVideo": "Vídeo",
+    "blockProduct": "Producto",
+    "fVideoLink": "Enlace del vídeo",
+    "fCaption": "Texto bajo la imagen",
+    "fName": "Nombre",
+    "fPrice": "Precio",
+    "fDescription": "Descripción",
+    "sendTest": "Enviar correo de prueba",
+    "sendingTest": "Enviando…",
+    "testSent": "Correo de prueba enviado a {email}",
+    "saveFirst": "Guarda los cambios para enviar un correo de prueba.",
+    "errNotReady": "Conecta tu dominio de correo y un buzón antes de enviar una prueba.",
+    "errProvider": "No se pudo enviar la prueba. Inténtalo de nuevo en un momento.",
+    "errTestLimit": "Has usado los correos de prueba de hoy, o se alcanzó tu límite de envío."
   }
 }

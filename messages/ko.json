@@ -7590,12 +7590,14 @@
     "errLimit": "템플릿 한도에 도달했습니다.",
     "errUnavailable": "SMS는 아직 사용할 수 없습니다.",
     "emptyEmail": "아직 이메일 템플릿이 없습니다.",
-    "emptyHintEmail": "캠페인과 자동화에 재사용할 첫 템플릿을 만들어 보세요."
+    "emptyHintEmail": "캠페인과 자동화에 재사용할 첫 템플릿을 만들어 보세요.",
+    "smsExamples": "예시로 시작",
+    "smsExampleNone": "예시 선택…"
   },
   "EmailEditor": {
     "namePlaceholder": "제목 없는 이메일",
     "preview": "미리보기",
-    "previewNote": "샘플 연락처 정보로 표시됩니다. 테스트 이메일 발송은 곧 지원됩니다.",
+    "previewNote": "샘플 연락처 정보로 표시됩니다. 테스트는 본인 주소로 발송됩니다.",
     "content": "내용",
     "addContent": "콘텐츠 추가",
     "changeContent": "콘텐츠 변경",
@@ -7709,6 +7711,20 @@
     "upload": "이미지 업로드",
     "uploading": "업로드 중…",
     "uploadFailed": "이미지를 업로드하지 못했습니다. 5MB 미만의 PNG, JPG, GIF, WebP를 사용하세요.",
-    "addItem": "추가"
+    "addItem": "추가",
+    "blockVideo": "동영상",
+    "blockProduct": "상품",
+    "fVideoLink": "동영상 링크",
+    "fCaption": "이미지 아래 텍스트",
+    "fName": "이름",
+    "fPrice": "가격",
+    "fDescription": "설명",
+    "sendTest": "테스트 이메일 보내기",
+    "sendingTest": "보내는 중…",
+    "testSent": "{email}(으)로 테스트 이메일을 보냈습니다",
+    "saveFirst": "변경 사항을 저장해야 테스트 이메일을 보낼 수 있습니다.",
+    "errNotReady": "테스트를 보내기 전에 이메일 도메인과 메일함을 연결하세요.",
+    "errProvider": "테스트를 보내지 못했습니다. 잠시 후 다시 시도하세요.",
+    "errTestLimit": "오늘의 테스트 이메일을 모두 사용했거나 발송 한도에 도달했습니다."
   }
 }

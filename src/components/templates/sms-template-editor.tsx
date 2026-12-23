@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/use-auth';
 import { smsLength } from '@/lib/channels/sms/segments';
+import { SMS_GALLERY } from '@/lib/templates/sms-gallery';
 import type { SmsTemplate } from '@/lib/templates/sms-templates';
 import { cn } from '@/lib/utils';
 
@@ -139,6 +140,26 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
+          {canEditSettings && !templateId && !body.trim() ? (
+            <label className="block space-y-1 text-sm font-medium">
+              {t('smsExamples')}
+              <select
+                value=""
+                onChange={(e) => {
+                  const example = SMS_GALLERY.find((x) => x.id === e.target.value);
+                  if (!example) return;
+                  setBody(example.body);
+                  setName((n) => n || example.name);
+                }}
+                className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm font-normal"
+              >
+                <option value="">{t('smsExampleNone')}</option>
+                {SMS_GALLERY.map((x) => (
+                  <option key={x.id} value={x.id}>{x.name}</option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           <label className="block space-y-1 text-sm font-medium">
             {t('nameLabel')}
             <Input value={name} maxLength={80} placeholder={t('namePlaceholder')} onChange={(e) => setName(e.target.value)} disabled={!canEditSettings} />

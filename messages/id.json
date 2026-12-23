@@ -7590,12 +7590,14 @@
     "errLimit": "Anda telah mencapai batas templat.",
     "errUnavailable": "SMS belum tersedia.",
     "emptyEmail": "Belum ada templat email.",
-    "emptyHintEmail": "Buat yang pertama untuk dipakai ulang di kampanye dan otomatisasi."
+    "emptyHintEmail": "Buat yang pertama untuk dipakai ulang di kampanye dan otomatisasi.",
+    "smsExamples": "Mulai dari contoh",
+    "smsExampleNone": "Pilih contoh…"
   },
   "EmailEditor": {
     "namePlaceholder": "Email tanpa judul",
     "preview": "Pratinjau",
-    "previewNote": "Ditampilkan dengan data kontak contoh. Kirim email uji akan menyusul.",
+    "previewNote": "Ditampilkan dengan data kontak contoh. Uji dikirim ke alamat Anda sendiri.",
     "content": "Konten",
     "addContent": "Tambah konten",
     "changeContent": "Ubah konten",
@@ -7709,6 +7711,20 @@
     "upload": "Unggah gambar",
     "uploading": "Mengunggah…",
     "uploadFailed": "Gambar tidak dapat diunggah. Gunakan PNG, JPG, GIF, atau WebP di bawah 5 MB.",
-    "addItem": "Tambah"
+    "addItem": "Tambah",
+    "blockVideo": "Video",
+    "blockProduct": "Produk",
+    "fVideoLink": "Tautan video",
+    "fCaption": "Teks di bawah gambar",
+    "fName": "Nama",
+    "fPrice": "Harga",
+    "fDescription": "Deskripsi",
+    "sendTest": "Kirim email uji",
+    "sendingTest": "Mengirim…",
+    "testSent": "Email uji dikirim ke {email}",
+    "saveFirst": "Simpan perubahan untuk mengirim email uji.",
+    "errNotReady": "Hubungkan domain email dan kotak surat sebelum mengirim uji.",
+    "errProvider": "Uji tidak dapat dikirim. Coba lagi sebentar lagi.",
+    "errTestLimit": "Email uji hari ini sudah terpakai, atau batas pengiriman tercapai."
   }
 }

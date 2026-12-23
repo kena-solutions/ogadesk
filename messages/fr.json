@@ -7590,12 +7590,14 @@
     "errLimit": "Vous avez atteint la limite de modèles.",
     "errUnavailable": "Le SMS n’est pas encore disponible.",
     "emptyEmail": "Aucun modèle d’e-mail pour l’instant.",
-    "emptyHintEmail": "Créez le premier pour le réutiliser dans vos campagnes et automatisations."
+    "emptyHintEmail": "Créez le premier pour le réutiliser dans vos campagnes et automatisations.",
+    "smsExamples": "Partir d’un exemple",
+    "smsExampleNone": "Choisir un exemple…"
   },
   "EmailEditor": {
     "namePlaceholder": "E-mail sans titre",
     "preview": "Aperçu",
-    "previewNote": "Affiché avec des coordonnées d’exemple. L’envoi d’un e-mail de test arrive bientôt.",
+    "previewNote": "Affiché avec des coordonnées d’exemple. Le test est envoyé à votre propre adresse.",
     "content": "Contenu",
     "addContent": "Ajouter du contenu",
     "changeContent": "Changer le contenu",
@@ -7709,6 +7711,20 @@
     "upload": "Téléverser une image",
     "uploading": "Téléversement…",
     "uploadFailed": "L’image n’a pas pu être téléversée. Utilisez un PNG, JPG, GIF ou WebP de moins de 5 Mo.",
-    "addItem": "Ajouter"
+    "addItem": "Ajouter",
+    "blockVideo": "Vidéo",
+    "blockProduct": "Produit",
+    "fVideoLink": "Lien de la vidéo",
+    "fCaption": "Texte sous l’image",
+    "fName": "Nom",
+    "fPrice": "Prix",
+    "fDescription": "Description",
+    "sendTest": "Envoyer un e-mail de test",
+    "sendingTest": "Envoi…",
+    "testSent": "E-mail de test envoyé à {email}",
+    "saveFirst": "Enregistrez vos modifications pour envoyer un e-mail de test.",
+    "errNotReady": "Connectez votre domaine e-mail et une boîte avant d’envoyer un test.",
+    "errProvider": "Le test n’a pas pu être envoyé. Réessayez dans un instant.",
+    "errTestLimit": "Vous avez utilisé les e-mails de test du jour, ou votre limite d’envoi est atteinte."
   }
 }

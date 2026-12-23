@@ -9,7 +9,8 @@ import { BlockEmailEditor } from './block-email-editor'
 
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
 
-const render = (blocks = [newBlock('title'), newBlock('text'), newBlock('button')]) =>
+const button = { ...newBlock('button'), href: 'https://shop.test' } as ReturnType<typeof newBlock>
+const render = (blocks = [newBlock('title'), newBlock('text'), button]) =>
   renderToString(
     <NextIntlClientProvider locale="en" messages={en}>
       <BlockEmailEditor doc={{ style: DEFAULT_STYLE, blocks }} onChange={() => undefined} />

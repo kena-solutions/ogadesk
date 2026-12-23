@@ -20,6 +20,20 @@ describe('blocksToHtml', () => {
     const clean = sanitizeEmailHtml(raw).html
     for (const needle of ['Your headline', 'Write your message here.', 'https://i.test/a.png', 'Click here', '>X</a>', 'Shop', 'Your HTML', 'max-width:600px', 'bgcolor="#f3f4f6"', 'border-top:1px solid #e5e7eb', 'height:24px', 'border-radius:6px']) expect(clean).toContain(needle)
   })
+  it('writes a video as a linked picture with a text line, and a product with its button', () => {
+    const v = newBlock('video')
+    const p = newBlock('product')
+    if (v.type === 'video') Object.assign(v, { src: 'https://i.test/v.png', href: 'https://v.test/watch', caption: 'Watch <now>' })
+    if (p.type === 'product') Object.assign(p, { src: 'https://i.test/p.png', name: 'Mug', price: 'KES 500', href: 'https://a.test/mug' })
+    const html = blocksToCleanHtml(doc([v, p]))
+    expect(html).toContain('href="https://v.test/watch"')
+    expect(html).toContain('Watch &lt;now&gt;')
+    expect(html).toContain('Mug')
+    expect(html).toContain('KES 500')
+    expect(html).toContain('href="https://a.test/mug"')
+    // A bare "https://" (a new block's placeholder) is not a link.
+    expect(blocksToCleanHtml(doc([newBlock('video')]))).not.toContain('Watch the video')
+  })
   it('escapes text and keeps variables', () => {
     const t = newBlock('text')
     if (t.type === 'text') t.text = 'Hi {{first_name | default: "there"}} <script>x</script> & more\nline two'

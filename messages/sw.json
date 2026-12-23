@@ -7590,12 +7590,14 @@
     "errLimit": "Umefikia kikomo cha violezo.",
     "errUnavailable": "SMS bado haipatikani.",
     "emptyEmail": "Bado hakuna violezo vya barua pepe.",
-    "emptyHintEmail": "Unda cha kwanza ukitumie tena kwenye kampeni na otomatiki."
+    "emptyHintEmail": "Unda cha kwanza ukitumie tena kwenye kampeni na otomatiki.",
+    "smsExamples": "Anza na mfano",
+    "smsExampleNone": "Chagua mfano…"
   },
   "EmailEditor": {
     "namePlaceholder": "Barua pepe bila jina",
     "preview": "Hakiki",
-    "previewNote": "Inaonyeshwa na maelezo ya mawasiliano ya mfano. Kutuma barua pepe ya majaribio kunakuja.",
+    "previewNote": "Inaonyeshwa na maelezo ya mfano. Jaribio hutumwa kwa anwani yako.",
     "content": "Maudhui",
     "addContent": "Ongeza maudhui",
     "changeContent": "Badilisha maudhui",
@@ -7709,6 +7711,20 @@
     "upload": "Pakia picha",
     "uploading": "Inapakia…",
     "uploadFailed": "Picha haikuweza kupakiwa. Tumia PNG, JPG, GIF au WebP chini ya MB 5.",
-    "addItem": "Ongeza"
+    "addItem": "Ongeza",
+    "blockVideo": "Video",
+    "blockProduct": "Bidhaa",
+    "fVideoLink": "Kiungo cha video",
+    "fCaption": "Maandishi chini ya picha",
+    "fName": "Jina",
+    "fPrice": "Bei",
+    "fDescription": "Maelezo",
+    "sendTest": "Tuma barua pepe ya majaribio",
+    "sendingTest": "Inatuma…",
+    "testSent": "Barua pepe ya majaribio imetumwa kwa {email}",
+    "saveFirst": "Hifadhi mabadiliko ili utume barua pepe ya majaribio.",
+    "errNotReady": "Unganisha kikoa cha barua pepe na sanduku kabla ya kutuma jaribio.",
+    "errProvider": "Jaribio halikuweza kutumwa. Jaribu tena baada ya muda.",
+    "errTestLimit": "Umetumia barua pepe za majaribio za leo, au kikomo cha kutuma kimefikiwa."
   }
 }

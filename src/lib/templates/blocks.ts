@@ -31,6 +31,8 @@ export type Block =
   | { id: string; type: 'title'; text: string; level: 1 | 2 | 3; align: Align; color: string }
   | { id: string; type: 'text'; text: string; align: Align; color: string; size: number }
   | { id: string; type: 'image' | 'logo'; src: string; alt: string; href: string; width: number; align: Align }
+  | { id: string; type: 'video'; src: string; alt: string; href: string; caption: string; width: number; align: Align }
+  | { id: string; type: 'product'; src: string; name: string; price: string; description: string; label: string; href: string }
   | { id: string; type: 'button'; label: string; href: string; align: Align; color: string; textColor: string }
   | { id: string; type: 'social'; align: Align; items: { network: SocialNetwork; url: string }[] }
   | { id: string; type: 'navigation'; align: Align; items: { label: string; url: string }[] }
@@ -39,7 +41,7 @@ export type Block =
   | { id: string; type: 'spacer'; height: number }
 
 export type BlockType = Block['type']
-export const BLOCK_TYPES: BlockType[] = ['title', 'text', 'image', 'button', 'logo', 'social', 'navigation', 'html', 'divider', 'spacer']
+export const BLOCK_TYPES: BlockType[] = ['title', 'text', 'image', 'video', 'product', 'button', 'logo', 'social', 'navigation', 'html', 'divider', 'spacer']
 
 export interface BlocksDoc {
   style: PageStyle
@@ -70,6 +72,8 @@ export function newBlock(type: BlockType): Block {
     case 'text': return { id, type, text: 'Write your message here.', align: 'left', color: '', size: 16 }
     case 'image': return { id, type, src: '', alt: '', href: '', width: 100, align: 'center' }
     case 'logo': return { id, type, src: '', alt: 'Logo', href: '', width: 30, align: 'center' }
+    case 'video': return { id, type, src: '', alt: '', href: 'https://', caption: 'Watch the video', width: 100, align: 'center' }
+    case 'product': return { id, type, src: '', name: 'Product name', price: '', description: 'A short description.', label: 'Buy now', href: 'https://' }
     case 'button': return { id, type, label: 'Click here', href: 'https://', align: 'left', color: '', textColor: '' }
     case 'social': return { id, type, align: 'center', items: [{ network: 'facebook', url: 'https://' }] }
     case 'navigation': return { id, type, align: 'center', items: [{ label: 'Home', url: 'https://' }] }
@@ -113,6 +117,8 @@ export function normalizeDoc(input: unknown): BlocksDoc | null {
       case 'text': blocks.push({ id, type: 'text', text: str(b.text, 5000), align: align(b.align), color: color(b.color, ''), size: num(b.size, 12, 24, 16) }); break
       case 'image':
       case 'logo': blocks.push({ id, type: b.type, src: str(b.src, 500), alt: str(b.alt, 200), href: str(b.href, 500), width: num(b.width, 10, 100, b.type === 'logo' ? 30 : 100), align: align(b.align) }); break
+      case 'video': blocks.push({ id, type: 'video', src: str(b.src, 500), alt: str(b.alt, 200), href: str(b.href, 500), caption: str(b.caption, 80), width: num(b.width, 10, 100, 100), align: align(b.align) }); break
+      case 'product': blocks.push({ id, type: 'product', src: str(b.src, 500), name: str(b.name, 120), price: str(b.price, 40), description: str(b.description, 600), label: str(b.label, 80), href: str(b.href, 500) }); break
       case 'button': blocks.push({ id, type: 'button', label: str(b.label, 80), href: str(b.href, 500), align: align(b.align), color: color(b.color, ''), textColor: color(b.textColor, '') }); break
       case 'social': blocks.push({ id, type: 'social', align: align(b.align), items: (Array.isArray(b.items) ? b.items : []).slice(0, 10).flatMap((i: { network?: unknown; url?: unknown }) => (SOCIAL.includes(i?.network as SocialNetwork) ? [{ network: i.network as SocialNetwork, url: str(i.url, 500) }] : [])) }); break
       case 'navigation': blocks.push({ id, type: 'navigation', align: align(b.align), items: (Array.isArray(b.items) ? b.items : []).slice(0, 10).map((i: { label?: unknown; url?: unknown }) => ({ label: str(i?.label, 60), url: str(i?.url, 500) })) }); break
@@ -154,6 +160,27 @@ export function blockRows(b: Block, st: PageStyle): string {
       const img = `<img src="${escapeAttr(src)}" alt="${escapeAttr(b.alt)}" width="${b.width}%" style="max-width:100%;height:auto;border:0">`
       const linked = b.href && safeHref(b.href) ? `<a ${link(b.href)}>${img}</a>` : img
       return `<tr><td align="${b.align}" style="padding:8px 24px;font-size:0;line-height:0;text-align:${b.align}">${linked}</td></tr>`
+    }
+    case 'video': {
+      // A picture that opens the video, with a line of text for readers whose app hides pictures.
+      const src = b.src ? safeSrc(b.src) : null
+      const href = b.href && safeHref(b.href)
+      if (!href) return ''
+      const img = src ? `<a href="${escapeAttr(href)}"><img src="${escapeAttr(src)}" alt="${escapeAttr(b.alt)}" width="${b.width}%" style="max-width:100%;height:auto;border:0"></a>` : ''
+      const caption = b.caption.trim() ? `<p style="margin:8px 0 0;font-family:${font};font-size:15px;text-align:${b.align}"><a href="${escapeAttr(href)}" style="color:${st.linkColor};font-weight:bold">&#9654; ${text(b.caption)}</a></p>` : ''
+      return `<tr><td align="${b.align}" style="padding:8px 24px;text-align:${b.align}">${img}${caption}</td></tr>`
+    }
+    case 'product': {
+      const src = b.src ? safeSrc(b.src) : null
+      const href = b.href && safeHref(b.href)
+      const parts = [
+        src ? `<img src="${escapeAttr(src)}" alt="${escapeAttr(b.name)}" width="100%" style="max-width:100%;height:auto;border:0">` : '',
+        b.name.trim() ? `<p style="margin:12px 0 0;font-family:${font};font-size:18px;font-weight:bold;color:${st.textColor}">${text(b.name)}</p>` : '',
+        b.price.trim() ? `<p style="margin:4px 0 0;font-family:${font};font-size:16px;color:${st.textColor}">${text(b.price)}</p>` : '',
+        b.description.trim() ? `<p style="margin:8px 0 0;font-family:${font};font-size:14px;line-height:1.5;color:${st.textColor}">${text(b.description)}</p>` : '',
+        href && b.label.trim() ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px"><tr><td bgcolor="${st.buttonColor}" style="background-color:${st.buttonColor};border-radius:6px;padding:10px 20px"><a href="${escapeAttr(href)}" style="font-family:${font};font-size:15px;font-weight:bold;color:${st.buttonTextColor};text-decoration:none">${text(b.label)}</a></td></tr></table>` : '',
+      ].filter(Boolean)
+      return parts.length ? `<tr><td align="left" style="padding:8px 24px">${parts.join('')}</td></tr>` : ''
     }
     case 'button': {
       const href = b.href && safeHref(b.href)

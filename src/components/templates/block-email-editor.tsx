@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Code2, Copy, GripVertical, Heading1, ImageIcon, Loader2, Menu, Minus, MoveVertical, MousePointerClick, Plus, Redo2, Share2, Star, Trash2, Type, Undo2, Monitor, Smartphone } from 'lucide-react';
+import { Clapperboard, Code2, Copy, ShoppingBag, GripVertical, Heading1, ImageIcon, Loader2, Menu, Minus, MoveVertical, MousePointerClick, Plus, Redo2, Share2, Star, Trash2, Type, Undo2, Monitor, Smartphone } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { VariablePicker } from '@/components/templates/variable-picker';
@@ -21,6 +21,8 @@ const PALETTE: { type: BlockType; icon: typeof Type; label: string }[] = [
   { type: 'title', icon: Heading1, label: 'blockTitle' },
   { type: 'text', icon: Type, label: 'blockText' },
   { type: 'image', icon: ImageIcon, label: 'blockImage' },
+  { type: 'video', icon: Clapperboard, label: 'blockVideo' },
+  { type: 'product', icon: ShoppingBag, label: 'blockProduct' },
   { type: 'button', icon: MousePointerClick, label: 'blockButton' },
   { type: 'logo', icon: Star, label: 'blockLogo' },
   { type: 'social', icon: Share2, label: 'blockSocial' },
@@ -80,7 +82,7 @@ function ColorField({ label, value, fallback, onChange, optional }: { label: str
   );
 }
 
-function ImageFields({ block, update }: { block: Extract<Block, { type: 'image' | 'logo' }>; update: (patch: Partial<typeof block>) => void }) {
+function PictureField({ src, onSrc }: { src: string; onSrc: (src: string) => void }) {
   const t = useTranslations('EmailEditor');
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -89,26 +91,34 @@ function ImageFields({ block, update }: { block: Extract<Block, { type: 'image' 
     setBusy(true);
     const url = await uploadImage(file);
     setBusy(false);
-    if (url) update({ src: url });
+    if (url) onSrc(url);
     else toast.error(t('uploadFailed'));
   }
   return (
+    <Field label={t('fImage')}>
+      <div className="space-y-2">
+        {src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={src} alt="" className="max-h-24 rounded border" />
+        ) : null}
+        <input ref={input} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="hidden" onChange={(e) => void pick(e.target.files?.[0])} />
+        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => input.current?.click()}>
+          {busy ? <Loader2 className="size-4 animate-spin" /> : null} {busy ? t('uploading') : t('upload')}
+        </Button>
+        <Input value={src} placeholder="https://" maxLength={500} onChange={(e) => onSrc(e.target.value)} aria-label={t('fImageUrl')} />
+      </div>
+    </Field>
+  );
+}
+
+function ImageFields({ block, update }: { block: Extract<Block, { type: 'image' | 'logo' | 'video' }>; update: (patch: Record<string, unknown>) => void }) {
+  const t = useTranslations('EmailEditor');
+  return (
     <>
-      <Field label={t('fImage')}>
-        <div className="space-y-2">
-          {block.src ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={block.src} alt="" className="max-h-24 rounded border" />
-          ) : null}
-          <input ref={input} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="hidden" onChange={(e) => void pick(e.target.files?.[0])} />
-          <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => input.current?.click()}>
-            {busy ? <Loader2 className="size-4 animate-spin" /> : null} {busy ? t('uploading') : t('upload')}
-          </Button>
-          <Input value={block.src} placeholder="https://" maxLength={500} onChange={(e) => update({ src: e.target.value })} aria-label={t('fImageUrl')} />
-        </div>
-      </Field>
+      <PictureField src={block.src} onSrc={(src) => update({ src })} />
       <Field label={t('fAlt')}><Input value={block.alt} maxLength={200} onChange={(e) => update({ alt: e.target.value })} /></Field>
-      <Field label={t('fLink')}><Input value={block.href} placeholder="https://" maxLength={500} onChange={(e) => update({ href: e.target.value })} /></Field>
+      <Field label={block.type === 'video' ? t('fVideoLink') : t('fLink')}><Input value={block.href} placeholder="https://" maxLength={500} onChange={(e) => update({ href: e.target.value })} /></Field>
+      {block.type === 'video' ? <Field label={t('fCaption')}><Input value={block.caption} maxLength={80} onChange={(e) => update({ caption: e.target.value })} /></Field> : null}
       <Field label={`${t('fWidth')}: ${block.width}%`}>
         <input type="range" min={10} max={100} step={5} value={block.width} onChange={(e) => update({ width: Number(e.target.value) })} className="w-full" />
       </Field>
@@ -166,7 +176,19 @@ function Properties({ block, update, style }: { block: Block; update: (patch: Re
       );
     case 'image':
     case 'logo':
+    case 'video':
       return <ImageFields block={block} update={update} />;
+    case 'product':
+      return (
+        <>
+          <PictureField src={block.src} onSrc={(src) => update({ src })} />
+          <Field label={t('fName')}><Input value={block.name} maxLength={120} onChange={(e) => update({ name: e.target.value })} /></Field>
+          <Field label={t('fPrice')}><Input value={block.price} maxLength={40} onChange={(e) => update({ price: e.target.value })} /></Field>
+          <Field label={t('fDescription')}><Textarea rows={3} value={block.description} maxLength={600} onChange={(e) => update({ description: e.target.value })} /></Field>
+          <Field label={t('fLabel')}><Input value={block.label} maxLength={80} onChange={(e) => update({ label: e.target.value })} /></Field>
+          <Field label={t('fLink')}><Input value={block.href} placeholder="https://" maxLength={500} onChange={(e) => update({ href: e.target.value })} /></Field>
+        </>
+      );
     case 'button':
       return (
         <>

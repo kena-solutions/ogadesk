@@ -22,7 +22,7 @@ import { blocksToHtml, type BlocksDoc } from '@/lib/templates/blocks';
 import type { EmailTemplate } from '@/lib/templates/email-templates';
 import { cn } from '@/lib/utils';
 
-const ERRORS: Record<string, 'errInvalid' | 'errTaken' | 'errLimit' | 'errUnavailable'> = { invalid: 'errInvalid', taken: 'errTaken', limit: 'errLimit', unavailable: 'errUnavailable' };
+const ERRORS: Record<string, 'errInvalid' | 'errTaken' | 'errLimit' | 'errUnavailable' | 'errNotReady' | 'errProvider'> = { invalid: 'errInvalid', taken: 'errTaken', limit: 'errLimit', unavailable: 'errUnavailable', not_ready: 'errNotReady', provider: 'errProvider' };
 
 interface Draft {
   name: string;
@@ -54,6 +54,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
   const [busy, setBusy] = useState(false);
   const [gallery, setGallery] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [testing, setTesting] = useState(false);
   // A new key re-creates the editor when the content is replaced from the gallery.
   const [editorKey, setEditorKey] = useState(0);
   const [mailboxes, setMailboxes] = useState<{ id: string; address: string }[]>([]);
@@ -132,6 +133,19 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
       }
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function sendTest() {
+    if (!templateId) return;
+    setTesting(true);
+    try {
+      const r = await fetch('/api/templates/email/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: templateId }) });
+      const d = (await r.json().catch(() => null)) as { sentTo?: string; error?: string } | null;
+      if (!r.ok || !d?.sentTo) toast.error(d?.error === 'limit' ? t('errTestLimit') : d?.error && ERRORS[d.error] ? t(ERRORS[d.error]) : th('actionFailed'));
+      else toast.success(t('testSent', { email: d.sentTo }));
+    } finally {
+      setTesting(false);
     }
   }
 
@@ -253,7 +267,14 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
             {draft.previewText ? <p>{draft.previewText}</p> : null}
           </div>
           <EmailPreview html={draft.html} />
-          <p className="text-muted-foreground text-xs">{t('previewNote')}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-muted-foreground text-xs">{!saved || dirty ? t('saveFirst') : t('previewNote')}</p>
+            {editable ? (
+              <Button type="button" variant="outline" disabled={testing || !saved || dirty} onClick={() => void sendTest()}>
+                {testing ? <Loader2 className="size-4 animate-spin" /> : null} {testing ? t('sendingTest') : t('sendTest')}
+              </Button>
+            ) : null}
+          </div>
         </DialogContent>
       </Dialog>
     </div>

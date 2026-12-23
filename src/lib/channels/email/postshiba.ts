@@ -78,6 +78,8 @@ export interface OutboundEmail {
   to: string[]
   subject: string
   text: string
+  /** The designed version. Added for template tests; replies stay text only. */
+  html?: string
   reply_to?: string
   headers?: Record<string, string>
   tenant: string
