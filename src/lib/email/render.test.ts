@@ -37,7 +37,7 @@ describe('renderEmail', () => {
 
   it('escapes anything that could carry markup', async () => {
     const r = await renderEmail('welcome', 'en', { name: '<img src=x onerror=alert(1)>', useCases: [] })
-    expect(r.html).not.toContain('<img')
+    expect(r.html).not.toContain('<img src=x')
     expect(r.html).toContain('&lt;img')
   })
 })

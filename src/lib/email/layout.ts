@@ -13,7 +13,12 @@ export interface EmailLayout {
   footer: string
   brand?: string
   company?: string
+  /** Absolute URL of the small logo shown beside the name. */
+  logoUrl?: string
 }
+
+/** A 96px PNG (about 2 KB): mail apps do not draw SVG. Shown at 28px. */
+export const LOGO_URL = 'https://ogadesk.com/brand/email-logo.png'
 
 export const DEFAULT_FOOTER = "You're receiving this service email because you have an OgaDesk account."
 
@@ -36,7 +41,10 @@ export function layout(opts: EmailLayout): string {
     `<!doctype html><html><body ${MARK} style="margin:0;padding:24px;background:#f4f7f6;font-family:Inter,Arial,sans-serif;color:#172A25">`,
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">',
     '<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:12px;padding:32px">',
-    row(esc(brand), 'font-size:20px;font-weight:700;color:#104D3C;padding-bottom:16px'),
+    row(
+      `<img src="${esc(opts.logoUrl ?? LOGO_URL)}" width="28" height="28" alt="" style="display:inline-block;vertical-align:middle;border:0;margin-right:8px"><span style="vertical-align:middle">${esc(brand)}</span>`,
+      'font-size:20px;font-weight:700;color:#104D3C;padding-bottom:16px',
+    ),
     row(esc(opts.heading), 'font-size:22px;font-weight:700;padding-bottom:12px'),
     ...opts.paragraphs.map((p) => row(rich(p), 'font-size:15px;line-height:1.6;padding-bottom:12px')),
     ...(opts.list?.length
