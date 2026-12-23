@@ -40,6 +40,10 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('parseGeneration', () => {
+  it('removes em dashes from the reply', () => {
+    expect(parseGeneration('Thanks — noted').text).toBe('Thanks, noted')
+  })
+
   it('returns text with no handoff', () => {
     expect(parseGeneration('Hello there')).toEqual({
       text: 'Hello there',
