@@ -1,0 +1,174 @@
+import { Parser } from 'htmlparser2'
+
+// Email html from the editors: one allow-list pass that every template goes through before it is saved.
+// Anything not listed is dropped, so scripts, frames, forms, event handlers, javascript: links and external
+// stylesheets can never reach a stored template or a sent email.
+
+export const MAX_HTML_BYTES = 200_000
+
+const TAGS = new Set([
+  'a', 'b', 'strong', 'i', 'em', 'u', 's', 'strike', 'br', 'p', 'div', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'ul', 'ol', 'li', 'blockquote', 'hr', 'img', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'caption',
+  'colgroup', 'col', 'center', 'pre', 'code', 'small', 'sub', 'sup', 'mark',
+])
+const VOID = new Set(['br', 'hr', 'img', 'col'])
+/** These are removed together with everything inside them. */
+const DROP_WITH_CONTENT = new Set(['script', 'style', 'iframe', 'object', 'embed', 'form', 'svg', 'math', 'head', 'title', 'noscript', 'template', 'textarea', 'select', 'button', 'applet', 'audio', 'video', 'canvas', 'map'])
+const GLOBAL_ATTRS = new Set(['align', 'valign', 'width', 'height', 'bgcolor', 'colspan', 'rowspan', 'cellpadding', 'cellspacing', 'border', 'dir', 'lang', 'title', 'role'])
+const STYLE_PROPS = new Set([
+  'color', 'background-color', 'background', 'font', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-align', 'text-decoration',
+  'text-transform', 'line-height', 'letter-spacing', 'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left', 'padding',
+  'padding-top', 'padding-right', 'padding-bottom', 'padding-left', 'border', 'border-top', 'border-right', 'border-bottom', 'border-left',
+  'border-color', 'border-style', 'border-width', 'border-radius', 'border-collapse', 'border-spacing', 'width', 'max-width', 'min-width',
+  'height', 'vertical-align', 'white-space', 'word-break', 'list-style-type', 'direction',
+])
+
+const escapeText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const escapeAttr = (s: string) => escapeText(s).replace(/"/g, '&quot;')
+
+function safeStyle(style: string): string {
+  const out: string[] = []
+  for (const part of style.split(';')) {
+    const i = part.indexOf(':')
+    if (i < 0) continue
+    const prop = part.slice(0, i).trim().toLowerCase()
+    const value = part.slice(i + 1).trim()
+    if (!STYLE_PROPS.has(prop) || !value || value.length > 200) continue
+    if (/url\s*\(|expression|javascript|@import|behavior|binding|[<>\\{}]/i.test(value)) continue
+    out.push(`${prop}:${value}`)
+  }
+  return out.join(';')
+}
+
+/** http, https, mailto and tel only; a link is never a script. */
+function safeHref(href: string): string | null {
+  const v = href.replace(/[\u0000-\u0020]+/g, '').trim()
+  if (/^(https?:\/\/|mailto:|tel:)/i.test(v)) return href.trim()
+  return null
+}
+
+function safeSrc(src: string): string | null {
+  const v = src.trim()
+  return /^https:\/\//i.test(v) ? v : null
+}
+
+export interface CleanHtml {
+  html: string
+  links: string[]
+}
+
+export function sanitizeEmailHtml(input: string): CleanHtml {
+  let out = ''
+  const links: string[] = []
+  const open: string[] = []
+  let skip: { tag: string; depth: number } | null = null
+
+  const parser = new Parser(
+    {
+      onopentag(name, attrs) {
+        if (skip) {
+          if (name === skip.tag) skip.depth++
+          return
+        }
+        if (DROP_WITH_CONTENT.has(name)) {
+          if (!VOID.has(name)) skip = { tag: name, depth: 1 }
+          return
+        }
+        if (!TAGS.has(name)) return
+        let tag = `<${name}`
+        const style = attrs.style ? safeStyle(attrs.style) : ''
+        if (style) tag += ` style="${escapeAttr(style)}"`
+        for (const [key, value] of Object.entries(attrs)) {
+          if (GLOBAL_ATTRS.has(key) && /^[\w\s%#.,-]{0,80}$/.test(value)) tag += ` ${key}="${escapeAttr(value)}"`
+        }
+        if (name === 'a') {
+          const href = attrs.href ? safeHref(attrs.href) : null
+          if (href) {
+            tag += ` href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer"`
+            if (/^https?:/i.test(href) && !links.includes(href)) links.push(href)
+          }
+        }
+        if (name === 'img') {
+          const src = attrs.src ? safeSrc(attrs.src) : null
+          if (!src) return
+          tag += ` src="${escapeAttr(src)}" alt="${escapeAttr((attrs.alt ?? '').slice(0, 200))}"`
+        }
+        out += `${tag}>`
+        if (!VOID.has(name)) open.push(name)
+      },
+      ontext(text) {
+        if (!skip) out += escapeText(text)
+      },
+      onclosetag(name) {
+        if (skip) {
+          if (name === skip.tag && --skip.depth === 0) skip = null
+          return
+        }
+        if (!TAGS.has(name) || VOID.has(name)) return
+        const at = open.lastIndexOf(name)
+        if (at < 0) return
+        while (open.length > at) out += `</${open.pop()}>`
+      },
+    },
+    { decodeEntities: true, lowerCaseTags: true, lowerCaseAttributeNames: true },
+  )
+  parser.write(input)
+  parser.end()
+  while (open.length) out += `</${open.pop()}>`
+  return { html: out, links }
+}
+
+const BLOCK = new Set(['p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'tr', 'table', 'hr', 'br', 'pre', 'center'])
+
+/** The plain-text part and the text the safety check reads: tags gone, links written out. */
+export function htmlToText(html: string): string {
+  let out = ''
+  let href: string | null = null
+  let linkText = ''
+  let skip = 0
+  const parser = new Parser(
+    {
+      onopentag(name, attrs) {
+        if (DROP_WITH_CONTENT.has(name)) skip++
+        if (skip) return
+        if (name === 'li') out += '\n- '
+        else if (name === 'td' || name === 'th') out += out.endsWith('\n') || !out ? '' : ' '
+        else if (BLOCK.has(name)) out += '\n'
+        if (name === 'a') {
+          href = attrs.href && /^https?:/i.test(attrs.href) ? attrs.href : null
+          linkText = ''
+        }
+        if (name === 'img' && attrs.alt) out += attrs.alt
+      },
+      ontext(text) {
+        if (skip) return
+        out += text
+        if (href !== null) linkText += text
+      },
+      onclosetag(name) {
+        if (DROP_WITH_CONTENT.has(name) && skip) skip--
+        if (skip) return
+        if (name === 'a' && href && linkText.trim() !== href) out += ` (${href})`
+        if (name === 'a') href = null
+        if (BLOCK.has(name) && name !== 'br' && name !== 'li') out += '\n'
+      },
+    },
+    { decodeEntities: true },
+  )
+  parser.write(html)
+  parser.end()
+  return out
+    .replace(/[ \t\u00a0]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+/** Plain text typed by a person, as html paragraphs. */
+export function textToHtml(text: string): string {
+  return text
+    .trim()
+    .split(/\n{2,}/)
+    .map((p) => `<p>${escapeText(p).replace(/\n/g, '<br>')}</p>`)
+    .join('')
+}

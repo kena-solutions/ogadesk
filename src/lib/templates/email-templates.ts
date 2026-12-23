@@ -2,36 +2,103 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { EmailDomainError } from '@/lib/channels/email/domains'
 
+import { htmlToText, MAX_HTML_BYTES, sanitizeEmailHtml, textToHtml } from './html'
 import { checkTemplate, type Verdict } from './safety'
 
 // Email templates of a workspace. Service-role client, account id already authorised.
 
-export interface EmailTemplate {
+export type EmailEditor = 'simple' | 'html' | 'blocks'
+
+export interface EmailTemplateSummary {
   id: string
   name: string
   subject: string
-  body: string
   status: Verdict
   issues: string[]
   review_note: string | null
+  editor: EmailEditor
+  updated_at: string
 }
 
-const COLUMNS = 'id, name, subject, body, status, issues, review_note'
+export interface EmailTemplate extends EmailTemplateSummary {
+  /** The plain-text part, derived from the html. */
+  body: string
+  html: string
+  blocks: unknown
+  preview_text: string
+  mailbox_id: string | null
+  sender_name: string | null
+}
+
+const SUMMARY_COLUMNS = 'id, name, subject, status, issues, review_note, editor, updated_at'
+const COLUMNS = `${SUMMARY_COLUMNS}, body, html, blocks, preview_text, mailbox_id, sender_name`
 export const MAX_TEMPLATES = 100
 
-function clean(input: { name?: unknown; subject?: unknown; body?: unknown }): { name: string; subject: string; body: string } {
-  const line = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\r\n\t\u0000]+/g, ' ').trim().slice(0, max) : '')
-  const name = line(input.name, 80)
-  const subject = line(input.subject, 200)
-  const body = typeof input.body === 'string' ? input.body.replace(/\r\n/g, '\n').replace(/\u0000/g, '').trim() : ''
-  if (!name || !subject || !body || body.length > 10_000) throw new EmailDomainError('invalid', 400)
-  return { name, subject, body }
+export interface EmailTemplateInput {
+  name?: unknown
+  subject?: unknown
+  /** Plain text, for templates typed without the editors. Ignored when `html` is given. */
+  body?: unknown
+  html?: unknown
+  editor?: unknown
+  blocks?: unknown
+  preview_text?: unknown
+  mailbox_id?: unknown
+  sender_name?: unknown
 }
 
-export async function listEmailTemplates(db: SupabaseClient, accountId: string): Promise<EmailTemplate[]> {
-  const { data, error } = await db.from('email_templates').select(COLUMNS).eq('account_id', accountId).order('name', { ascending: true })
+const line = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\r\n\t\u0000]+/g, ' ').trim().slice(0, max) : '')
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** What is stored and what the safety check reads. Throws 'invalid' for anything unusable. */
+export function prepare(input: EmailTemplateInput) {
+  const name = line(input.name, 80)
+  const subject = line(input.subject, 200)
+  const editor: EmailEditor = input.editor === 'html' || input.editor === 'blocks' ? input.editor : 'simple'
+  let html = ''
+  let links: string[] = []
+  let body = ''
+  if (typeof input.html === 'string' && input.html.trim()) {
+    if (new TextEncoder().encode(input.html).length > MAX_HTML_BYTES) throw new EmailDomainError('invalid', 400)
+    const clean = sanitizeEmailHtml(input.html)
+    html = clean.html
+    links = clean.links
+    body = htmlToText(html)
+  } else if (typeof input.body === 'string') {
+    body = input.body.replace(/\r\n/g, '\n').replace(/\u0000/g, '').trim()
+    if (body.length > 10_000) throw new EmailDomainError('invalid', 400)
+    html = textToHtml(body)
+  }
+  if (!name || !subject || !body) throw new EmailDomainError('invalid', 400)
+  const mailbox = typeof input.mailbox_id === 'string' && input.mailbox_id ? input.mailbox_id : null
+  if (mailbox && !UUID.test(mailbox)) throw new EmailDomainError('invalid', 400)
+  return {
+    fields: {
+      name,
+      subject,
+      body,
+      html,
+      editor,
+      blocks: editor === 'blocks' && input.blocks && typeof input.blocks === 'object' ? input.blocks : null,
+      preview_text: line(input.preview_text, 200),
+      mailbox_id: mailbox,
+      sender_name: line(input.sender_name, 80) || null,
+    },
+    /** Text plus the links, so a bad link is judged like bad wording. */
+    checked: links.length ? `${body}\n\n${links.join('\n')}` : body,
+  }
+}
+
+export async function listEmailTemplates(db: SupabaseClient, accountId: string): Promise<EmailTemplateSummary[]> {
+  const { data, error } = await db.from('email_templates').select(SUMMARY_COLUMNS).eq('account_id', accountId).order('updated_at', { ascending: false })
   if (error) throw new Error(`Could not read the templates: ${error.message}`)
-  return (data ?? []) as EmailTemplate[]
+  return (data ?? []) as EmailTemplateSummary[]
+}
+
+export async function getEmailTemplate(db: SupabaseClient, accountId: string, id: string): Promise<EmailTemplate | null> {
+  const { data, error } = await db.from('email_templates').select(COLUMNS).eq('account_id', accountId).eq('id', id).maybeSingle()
+  if (error) throw new Error(`Could not read the template: ${error.message}`)
+  return (data as EmailTemplate | null) ?? null
 }
 
 /** Creates or changes a template. Every save is checked again, and drops an earlier approval. */
@@ -39,15 +106,19 @@ export async function saveEmailTemplate(
   db: SupabaseClient,
   accountId: string,
   id: string | null,
-  input: { name?: unknown; subject?: unknown; body?: unknown },
+  input: EmailTemplateInput,
   check: typeof checkTemplate = checkTemplate,
 ): Promise<EmailTemplate> {
-  const fields = clean(input)
+  const { fields, checked } = prepare(input)
   if (!id) {
     const { count } = await db.from('email_templates').select('id', { count: 'exact', head: true }).eq('account_id', accountId)
     if ((count ?? 0) >= MAX_TEMPLATES) throw new EmailDomainError('limit', 409)
   }
-  const { verdict, issues } = await check(db, accountId, fields.subject, fields.body)
+  if (fields.mailbox_id) {
+    const { data } = await db.from('email_mailboxes').select('id').eq('id', fields.mailbox_id).eq('account_id', accountId).maybeSingle()
+    if (!data) throw new EmailDomainError('invalid', 400)
+  }
+  const { verdict, issues } = await check(db, accountId, fields.subject, checked)
   const row = { ...fields, status: verdict, issues, review_note: null, reviewed_by: null, reviewed_at: null, updated_at: new Date().toISOString() }
   const query = id
     ? db.from('email_templates').update(row).eq('account_id', accountId).eq('id', id)
@@ -59,6 +130,21 @@ export async function saveEmailTemplate(
   }
   if (!data) throw new EmailDomainError('not_found', 404)
   return data as EmailTemplate
+}
+
+/** A copy named "<name> (copy)", checked again like any save. */
+export async function duplicateEmailTemplate(db: SupabaseClient, accountId: string, id: string, check: typeof checkTemplate = checkTemplate): Promise<EmailTemplate> {
+  const source = await getEmailTemplate(db, accountId, id)
+  if (!source) throw new EmailDomainError('not_found', 404)
+  for (let n = 1; n <= 20; n++) {
+    const suffix = n === 1 ? ' (copy)' : ` (copy ${n})`
+    try {
+      return await saveEmailTemplate(db, accountId, null, { ...source, name: `${source.name.slice(0, 80 - suffix.length)}${suffix}` }, check)
+    } catch (err) {
+      if (!(err instanceof EmailDomainError && err.code === 'taken')) throw err
+    }
+  }
+  throw new EmailDomainError('taken', 409)
 }
 
 export async function removeEmailTemplate(db: SupabaseClient, accountId: string, id: string): Promise<void> {

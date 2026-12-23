@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Mail, MessageSquare, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
-import { EmailTemplates } from '@/components/settings/email-templates';
+import { EmailTemplatesList } from '@/components/templates/email-templates-list';
 import { TemplateManager } from '@/components/settings/template-manager';
 import { SmsTemplatesList } from '@/components/templates/sms-templates-list';
 import { Button } from '@/components/ui/button';
@@ -44,13 +44,13 @@ export function TemplatesHub() {
   const [picked, setPicked] = useState<Kind>('whatsapp');
   const tab: Kind = kinds.includes(picked) ? picked : (kinds[0] ?? 'whatsapp');
   const [dialog, setDialog] = useState(false);
-  const [signals, setSignals] = useState({ whatsapp: 0, email: 0 });
+  const [signals, setSignals] = useState({ whatsapp: 0 });
   const label: Record<Kind, string> = { whatsapp: t('tabWhatsapp'), email: t('tabEmail'), sms: t('tabSms') };
   const choose: Record<Kind, string> = { whatsapp: t('chooseWhatsapp'), email: t('chooseEmail'), sms: t('chooseSms') };
 
   function create(kind: Kind) {
     setDialog(false);
-    if (kind === 'sms') return router.push('/message-templates/sms/new');
+    if (kind === 'sms' || kind === 'email') return router.push(`/message-templates/${kind}/new`);
     setPicked(kind);
     setSignals((s) => ({ ...s, [kind]: s[kind] + 1 }));
   }
@@ -84,7 +84,7 @@ export function TemplatesHub() {
       ) : null}
 
       {tab === 'whatsapp' ? <TemplateManager embedded createSignal={signals.whatsapp} /> : null}
-      {tab === 'email' ? <EmailTemplates canEdit={canEditSettings} createSignal={signals.email} /> : null}
+      {tab === 'email' ? <EmailTemplatesList /> : null}
       {tab === 'sms' ? <SmsTemplatesList onUnavailable={() => setSmsOn(false)} /> : null}
 
       <Dialog open={dialog} onOpenChange={setDialog}>
