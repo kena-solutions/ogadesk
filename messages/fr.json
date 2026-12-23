@@ -692,6 +692,18 @@
       "suggestTags": "Suggérer des étiquettes",
       "addedAutomatically": "Ajoutée automatiquement",
       "noCredits": "Pas assez de crédits IA pour chercher des étiquettes."
+    },
+    "teachAi": {
+      "prompt": "Apprendre votre réponse à l’IA ?",
+      "review": "Vérifier et enregistrer",
+      "later": "Plus tard",
+      "working": "Lecture de votre réponse…",
+      "too_short": "Votre réponse est trop courte pour en tirer un enseignement.",
+      "personal": "Cette réponse contient des données personnelles, elle n’a pas été utilisée.",
+      "specific": "Cette réponse concernait un seul client, ce n’est pas une réponse générale.",
+      "unavailable": "Cet agent IA n’est pas actif.",
+      "no_credits": "L’IA n’est pas disponible. Vérifiez vos crédits IA.",
+      "failed": "Un problème est survenu. Réessayez."
     }
   },
   "Contacts": {

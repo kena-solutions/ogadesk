@@ -19,7 +19,7 @@ vi.mock('./run', () => ({
   },
 }))
 
-import { DAILY_DRAFTS_PER_ACCOUNT, draftSuggestion, hasPersonalDetails, usableDraft, type SuggestionCandidate } from './suggestions'
+import { DAILY_DRAFTS_PER_ACCOUNT, draftSuggestion, extractAnswer, hasPersonalDetails, usableDraft, type SuggestionCandidate } from './suggestions'
 
 const db = {
   rpc: async () => ({ data: h.tokensUsed, error: null }),
@@ -113,5 +113,25 @@ describe('draftSuggestion', () => {
     expect(await draftSuggestion(db, cand)).toBe('drafted')
     h.insertError = { code: 'XX', message: 'boom' }
     expect(await draftSuggestion(db, cand)).toBe('later')
+  })
+})
+
+describe('extractAnswer', () => {
+  const config = {} as never
+  it('returns the reusable answer', async () => {
+    expect(await extractAnswer(db, config, cand)).toEqual({ answer: 'Delivery takes 3 days.' })
+  })
+  it('says why there is no answer, without asking the model for short or personal replies', async () => {
+    h.teammate = [{ content_text: 'ok' }]
+    expect(await extractAnswer(db, config, cand)).toEqual({ skip: 'too_short' })
+    h.teammate = [{ content_text: 'Please call me on +234 801 234 5678 and we can sort it out.' }]
+    expect(await extractAnswer(db, config, cand)).toEqual({ skip: 'personal' })
+    expect(h.gen).not.toHaveBeenCalled()
+  })
+  it('treats SKIP and an answer with an invented number as specific', async () => {
+    h.generated = 'SKIP'
+    expect(await extractAnswer(db, config, cand)).toEqual({ skip: 'specific' })
+    h.generated = 'Delivery takes 9 days.'
+    expect(await extractAnswer(db, config, cand)).toEqual({ skip: 'specific' })
   })
 })

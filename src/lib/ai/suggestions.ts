@@ -14,6 +14,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { loadAgentConfig } from './config'
 import { checkGrounding } from './grounding'
 import { runGeneration } from './run'
+import type { AiConfig } from './types'
 
 export const DAILY_DRAFTS_PER_ACCOUNT = 5
 const MIN_REPLY_CHARS = 25
@@ -51,6 +52,42 @@ export function usableDraft(draft: string, teammateText: string): string | null 
   const have: string[] = teammateText.match(/\d+/g) ?? []
   for (const n of text.match(/\d+/g) ?? []) if (!have.includes(n)) return null
   return text.slice(0, 4000)
+}
+
+export type Extracted = { answer: string } | { skip: 'too_short' | 'personal' | 'specific' }
+
+/**
+ * The reusable answer in what a teammate wrote after a handoff, or why there is none. Every guard lives here, so the
+ * daily draft and the "Teach AI" button behave the same. May throw an AiError (no credits, provider down).
+ */
+export async function extractAnswer(db: SupabaseClient, config: AiConfig, cand: SuggestionCandidate): Promise<Extracted> {
+  const { data: rows } = await db
+    .from('messages')
+    .select('content_text')
+    .eq('conversation_id', cand.conversation_id)
+    .eq('sender_type', 'agent')
+    .eq('ai_generated', false)
+    .neq('content_type', 'event')
+    .not('content_text', 'is', null)
+    .gt('created_at', cand.handoff_at)
+    .order('created_at', { ascending: true })
+    .limit(3)
+  const teammateText = ((rows ?? []) as { content_text: string }[]).map((r) => r.content_text.trim()).filter(Boolean).join('\n').slice(0, MAX_REPLY_CHARS)
+  if (teammateText.length < MIN_REPLY_CHARS) return { skip: 'too_short' }
+  if (hasPersonalDetails(teammateText) || hasPersonalDetails(cand.question)) return { skip: 'personal' }
+
+  const { text } = await runGeneration(db, {
+    config,
+    systemPrompt: SUGGEST_RULE,
+    messages: [{ role: 'user', content: `Customer question:\n${cand.question}\n\nTeammate's answer:\n${teammateText}` }],
+    accountId: cand.account_id,
+    conversationId: cand.conversation_id,
+    mode: 'draft',
+    agentId: cand.agent_id,
+    tools: null,
+  })
+  const answer = usableDraft(text, teammateText)
+  return answer ? { answer } : { skip: 'specific' }
 }
 
 type Outcome = 'drafted' | 'skipped' | 'later'
@@ -93,32 +130,8 @@ export async function draftSuggestion(db: SupabaseClient, cand: SuggestionCandid
       if (Number(used ?? 0) >= config.monthlyTokenCap) return 'later'
     }
 
-    const { data: rows } = await db
-      .from('messages')
-      .select('content_text')
-      .eq('conversation_id', cand.conversation_id)
-      .eq('sender_type', 'agent')
-      .eq('ai_generated', false)
-      .neq('content_type', 'event')
-      .not('content_text', 'is', null)
-      .gt('created_at', cand.handoff_at)
-      .order('created_at', { ascending: true })
-      .limit(3)
-    const teammateText = ((rows ?? []) as { content_text: string }[]).map((r) => r.content_text.trim()).filter(Boolean).join('\n').slice(0, MAX_REPLY_CHARS)
-    if (teammateText.length < MIN_REPLY_CHARS || hasPersonalDetails(teammateText) || hasPersonalDetails(cand.question)) return await record('skipped')
-
-    const { text } = await runGeneration(db, {
-      config,
-      systemPrompt: SUGGEST_RULE,
-      messages: [{ role: 'user', content: `Customer question:\n${cand.question}\n\nTeammate's answer:\n${teammateText}` }],
-      accountId: cand.account_id,
-      conversationId: cand.conversation_id,
-      mode: 'draft',
-      agentId: cand.agent_id,
-      tools: null,
-    })
-    const answer = usableDraft(text, teammateText)
-    return answer ? await record('pending', answer) : await record('skipped')
+    const extracted = await extractAnswer(db, config, cand)
+    return 'answer' in extracted ? await record('pending', extracted.answer) : await record('skipped')
   } catch (err) {
     console.error('[ai suggestions] failed:', err instanceof Error ? err.message : err)
     return 'later'

@@ -1857,6 +1857,18 @@
       "suggestTags": "Sarankan tag",
       "addedAutomatically": "Ditambahkan otomatis",
       "noCredits": "Kredit AI tidak cukup untuk mencari tag."
+    },
+    "teachAi": {
+      "prompt": "Ajarkan jawaban Anda ke AI?",
+      "review": "Tinjau & simpan",
+      "later": "Nanti",
+      "working": "Membaca jawaban Anda…",
+      "too_short": "Jawaban Anda terlalu singkat untuk dipelajari.",
+      "personal": "Jawaban itu berisi data pribadi, jadi tidak dipakai.",
+      "specific": "Jawaban itu hanya untuk satu pelanggan, bukan jawaban umum.",
+      "unavailable": "Agen AI ini tidak aktif.",
+      "no_credits": "AI tidak tersedia saat ini. Periksa kredit AI Anda.",
+      "failed": "Terjadi kesalahan. Coba lagi."
     }
   },
   "Pipelines": {

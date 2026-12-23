@@ -692,6 +692,18 @@
       "suggestTags": "태그 제안받기",
       "addedAutomatically": "자동으로 추가됨",
       "noCredits": "태그를 찾기에 AI 크레딧이 부족합니다."
+    },
+    "teachAi": {
+      "prompt": "내 답변을 AI에게 가르칠까요?",
+      "review": "검토 후 저장",
+      "later": "나중에",
+      "working": "답변을 읽는 중…",
+      "too_short": "답변이 너무 짧아 학습할 수 없습니다.",
+      "personal": "답변에 개인 정보가 있어 사용하지 않았습니다.",
+      "specific": "한 고객에게만 해당하는 답변이라 일반 답변이 아닙니다.",
+      "unavailable": "이 AI 에이전트가 활성 상태가 아닙니다.",
+      "no_credits": "지금은 AI를 사용할 수 없습니다. AI 크레딧을 확인하세요.",
+      "failed": "문제가 발생했습니다. 다시 시도하세요."
     }
   },
   "Contacts": {

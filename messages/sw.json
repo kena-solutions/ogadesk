@@ -1857,6 +1857,18 @@
       "suggestTags": "Pendekeza lebo",
       "addedAutomatically": "Imeongezwa kiotomatiki",
       "noCredits": "Mikopo ya AI haitoshi kutafuta lebo."
+    },
+    "teachAi": {
+      "prompt": "Mfundishe AI jibu lako?",
+      "review": "Kagua na uhifadhi",
+      "later": "Sio sasa",
+      "working": "Inasoma jibu lako…",
+      "too_short": "Jibu lako ni fupi mno kujifunza kutoka kwake.",
+      "personal": "Jibu hilo lina taarifa binafsi, kwa hiyo halikutumika.",
+      "specific": "Jibu hilo lilihusu mteja mmoja tu, si jibu la jumla.",
+      "unavailable": "Wakala huyu wa AI hajawashwa.",
+      "no_credits": "AI haipatikani sasa. Angalia mikopo yako ya AI.",
+      "failed": "Hitilafu imetokea. Jaribu tena."
     }
   },
   "Pipelines": {

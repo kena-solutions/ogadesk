@@ -692,6 +692,18 @@
       "suggestTags": "Sugerir etiquetas",
       "addedAutomatically": "Adicionada automaticamente",
       "noCredits": "Sem créditos de IA suficientes para procurar etiquetas."
+    },
+    "teachAi": {
+      "prompt": "Ensinar sua resposta à IA?",
+      "review": "Revisar e salvar",
+      "later": "Agora não",
+      "working": "Lendo sua resposta…",
+      "too_short": "Sua resposta foi curta demais para ensinar.",
+      "personal": "Essa resposta tem dados pessoais, então não foi usada.",
+      "specific": "Essa resposta era sobre um único cliente, não é uma resposta geral.",
+      "unavailable": "Este agente de IA não está ativo.",
+      "no_credits": "A IA não está disponível agora. Verifique seus créditos de IA.",
+      "failed": "Algo deu errado. Tente novamente."
     }
   },
   "Contacts": {

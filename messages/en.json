@@ -692,6 +692,18 @@
       "suggestTags": "Suggest tags",
       "addedAutomatically": "Added automatically",
       "noCredits": "Not enough AI credits to look for tags."
+    },
+    "teachAi": {
+      "prompt": "Teach the AI your answer?",
+      "review": "Review & save",
+      "later": "Not now",
+      "working": "Reading your answer…",
+      "too_short": "Your answer was too short to teach from.",
+      "personal": "That answer has personal details, so it was not used.",
+      "specific": "That answer was about this one customer, so it is not a general answer.",
+      "unavailable": "This AI agent is not active.",
+      "no_credits": "AI is not available right now. Check your AI credits.",
+      "failed": "Something went wrong. Try again."
     }
   },
   "Contacts": {

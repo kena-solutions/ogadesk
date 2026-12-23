@@ -57,6 +57,7 @@ import {
 import { deleteAccountMedia } from "@/lib/storage/upload-media";
 import { TemplatePicker } from "./template-picker";
 import { AiThreadBanner } from "./ai-thread-banner";
+import { TeachAiPrompt } from "./teach-ai-prompt";
 import { PendingActionsBanner } from "./pending-actions-banner";
 import { AiAgentPicker, useAiAgents } from "./ai-agent-picker";
 import { useAiFeedback } from "./use-ai-feedback";
@@ -1442,6 +1443,8 @@ export function MessageThread({
           }
         }}
       />
+
+      <TeachAiPrompt conversationId={conversation.id} />
 
       {channel === "web_chat" && chatRoom.visitorTyping ? (
         <p className="px-4 pb-1 text-xs text-muted-foreground" role="status">
