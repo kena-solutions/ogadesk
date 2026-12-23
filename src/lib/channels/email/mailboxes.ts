@@ -20,6 +20,8 @@ export interface EmailMailbox {
   mx_status: string
   /** The one MX record to add, shaped like a domain's records so both use the same table. */
   dns_records: DnsRecord[]
+  /** The name on replies from this mailbox; null = the Senders tab name, then the workspace name. */
+  sender_name: string | null
   /** Addresses that also get a copy of each email; only listed by listEmailMailboxes. */
   forwards: MailboxForward[]
 }
@@ -29,7 +31,7 @@ type Row = Omit<EmailMailbox, 'dns_records' | 'forwards'>
 const shape = (row: Row): EmailMailbox => ({ ...row, forwards: [], dns_records: [{ type: 'MX', name: row.host, value: row.mx_target ?? DEFAULT_MX, priority: 10 }] })
 
 /** Never includes the webhook secret. */
-const COLUMNS = 'id, domain_id, address, host, mx_target, mx_status'
+const COLUMNS = 'id, domain_id, address, host, mx_target, mx_status, sender_name'
 const isLive = (status: string) => status === 'verified' || status === 'not_required'
 const LOCAL_PART = /^[a-z0-9]([a-z0-9._+-]{0,62}[a-z0-9])?$/
 const LABEL = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/
@@ -131,6 +133,56 @@ export async function addEmailMailbox(
     console.error('[email-mailbox] create failed:', err.status, err.message)
     throw new EmailDomainError(err.status === 422 ? 'has_mail' : 'provider', err.status === 422 ? 409 : 502)
   }
+  return getMailbox(db, accountId, id).then(toMailbox)
+}
+
+const cleanName = (value: unknown): string | null => {
+  const name = typeof value === 'string' ? value.replace(/[\p{Cc}<>"]/gu, '').trim().slice(0, 80) : ''
+  return name || null
+}
+
+/** Sets (or clears) the name customers see on this mailbox's replies. */
+export async function setMailboxSenderName(db: SupabaseClient, accountId: string, id: string, value: unknown): Promise<string | null> {
+  const sender_name = cleanName(value)
+  const { data, error } = await db.from('email_mailboxes').update({ sender_name }).eq('account_id', accountId).eq('id', id).select('id')
+  if (error) throw new Error(`Could not save the name: ${error.message}`)
+  if (!(data ?? []).length) throw new EmailDomainError('not_found', 404)
+  return sender_name
+}
+
+/**
+ * Changes the part before the @ on a mailbox. PostShiba has no rename, so the new inbox is made first, the same
+ * row (same id: threads, replies and forwards stay attached) is pointed at it, and the old inbox is deleted last.
+ * The host stays, so the MX record is already in place.
+ */
+export async function renameEmailMailbox(db: SupabaseClient, client: PostShibaClient, accountId: string, id: string, localPart: unknown): Promise<EmailMailbox> {
+  const stored = await getMailbox(db, accountId, id)
+  const { local_part } = cleanMailbox(localPart, '', stored.host)
+  const address = `${local_part}@${stored.host}`
+  if (address === stored.address) return toMailbox(stored)
+  const { data: taken } = await db.from('email_mailboxes').select('id').eq('address', address).maybeSingle()
+  if (taken) throw new EmailDomainError('sender_taken', 409)
+
+  let made: PostShibaInbox
+  try {
+    made = await client.createInbox({ local_part, host: stored.host, webhook_url: `${SITE_URL}/api/channels/email/inbound/${id}` })
+    if (!made.webhook_secret) throw new PostShibaError('no webhook secret in the answer', 502)
+  } catch (err) {
+    if (!(err instanceof PostShibaError)) throw err
+    console.error('[email-mailbox] rename failed:', err.status, err.message)
+    throw new EmailDomainError(err.status === 422 ? 'has_mail' : 'provider', err.status === 422 ? 409 : 502)
+  }
+  const { error } = await db
+    .from('email_mailboxes')
+    .update({ local_part, address, postshiba_inbox_id: made.id, webhook_secret: encrypt(made.webhook_secret), mx_target: made.mx_target ?? stored.mx_target, mx_status: made.mx_status ?? stored.mx_status })
+    .eq('id', id)
+    .eq('account_id', accountId)
+  if (error) {
+    await client.deleteInbox(made.id).catch(() => undefined)
+    if (error.code === '23505') throw new EmailDomainError('sender_taken', 409)
+    throw new Error(`Could not rename the mailbox: ${error.message}`)
+  }
+  await client.deleteInbox(stored.postshiba_inbox_id).catch((e) => console.error('[email-mailbox] old inbox not deleted:', e instanceof Error ? e.message : e))
   return getMailbox(db, accountId, id).then(toMailbox)
 }
 

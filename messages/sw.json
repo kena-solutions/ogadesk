@@ -5497,7 +5497,18 @@
           "chipOn": "inatumwa",
           "chipWaiting": "inasubiri uthibitisho",
           "cancel": "Ghairi"
-        }
+        },
+        "edit": "Hariri",
+        "senderName": "Jina la mtumaji",
+        "senderNamePlaceholder": "Kena kutoka TraderSense",
+        "senderNameHelp": "Wateja wanaona jina hili kwenye majibu kutoka sanduku hili. Acha wazi kutumia jina la eneo la kazi.",
+        "mailboxName": "Jina la sanduku",
+        "rename": "Badilisha jina",
+        "renameWarn": "Badilisha {old} kuwa {address}? Barua pepe zinazotumwa kwa {old} hazitafika tena. Mazungumzo yako yanabaki.",
+        "saved": "Imehifadhiwa",
+        "done": "Imekamilika",
+        "save": "Hifadhi",
+        "cancel": "Ghairi"
       },
       "credits": {
         "today": "Leo: {count}",

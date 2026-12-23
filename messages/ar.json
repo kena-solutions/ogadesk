@@ -5497,7 +5497,18 @@
           "chipOn": "قيد التوجيه",
           "chipWaiting": "بانتظار التأكيد",
           "cancel": "إلغاء"
-        }
+        },
+        "edit": "تعديل",
+        "senderName": "اسم المرسل",
+        "senderNamePlaceholder": "Kena من TraderSense",
+        "senderNameHelp": "يرى عملاؤك هذا الاسم في الردود من هذا الصندوق. اتركه فارغًا لاستخدام اسم مساحة العمل.",
+        "mailboxName": "اسم الصندوق",
+        "rename": "إعادة تسمية",
+        "renameWarn": "هل تريد تغيير {old} إلى {address}؟ لن تصل الرسائل المرسلة إلى {old}. ستبقى محادثاتك.",
+        "saved": "تم الحفظ",
+        "done": "تم",
+        "save": "حفظ",
+        "cancel": "إلغاء"
       },
       "credits": {
         "today": "اليوم: {count}",

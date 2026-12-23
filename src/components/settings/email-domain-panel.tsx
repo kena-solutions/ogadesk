@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { useEmailApi } from '@/components/settings/email-api';
 import { EmailDomainRecords } from '@/components/settings/email-domain-records';
 import { EmailMailboxes } from '@/components/settings/email-mailboxes';
-import { EmailTemplates } from '@/components/settings/email-templates';
 import { EmailUsage } from '@/components/settings/email-usage';
 import { EmailSmtp } from '@/components/settings/email-smtp';
 import { EmailSenders } from '@/components/settings/email-senders';
@@ -21,7 +20,7 @@ import type { SmtpState } from '@/lib/channels/email/smtp';
 import type { EmailSender } from '@/lib/channels/email/senders';
 import { cn } from '@/lib/utils';
 
-type Tab = 'senders' | 'mailboxes' | 'templates' | 'smtp' | 'domains';
+type Tab = 'senders' | 'mailboxes' | 'smtp' | 'domains';
 type Data = { domains: EmailDomain[]; senders: EmailSender[]; mailboxes: EmailMailbox[] };
 
 /** Settings > Email (and the popup in Integrations): the addresses you send from and receive at, and your domains. */
@@ -73,7 +72,7 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
 
   const ready = data.domains.filter((d) => d.sending_allowed);
   const showSmtp = !!smtp;
-  const tabs: Tab[] = ['senders', 'mailboxes', 'templates', ...(showSmtp ? (['smtp'] as const) : []), 'domains'];
+  const tabs: Tab[] = ['senders', 'mailboxes', ...(showSmtp ? (['smtp'] as const) : []), 'domains'];
   const tab: Tab = picked ?? (ready.length > 0 ? 'senders' : 'domains');
   async function addDomain(e: React.FormEvent) {
     e.preventDefault();
@@ -113,9 +112,7 @@ export function EmailDomainPanel({ bare = false }: { bare?: boolean }) {
         ))}
       </div>
 
-      {tab === 'templates' ? (
-        <EmailTemplates canEdit={canEditSettings} />
-      ) : tab === 'smtp' && smtp ? (
+      {tab === 'smtp' && smtp ? (
         <EmailSmtp state={smtp} onChange={setSmtp} />
       ) : tab !== 'domains' ? (
         ready.length === 0 ? (

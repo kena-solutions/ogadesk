@@ -5497,7 +5497,18 @@
           "chipOn": "meneruskan",
           "chipWaiting": "menunggu konfirmasi",
           "cancel": "Batal"
-        }
+        },
+        "edit": "Ubah",
+        "senderName": "Nama pengirim",
+        "senderNamePlaceholder": "Kena dari TraderSense",
+        "senderNameHelp": "Pelanggan melihat nama ini pada balasan dari kotak surat ini. Kosongkan untuk memakai nama workspace.",
+        "mailboxName": "Nama kotak surat",
+        "rename": "Ganti nama",
+        "renameWarn": "Ganti nama {old} menjadi {address}? Email yang dikirim ke {old} tidak akan masuk lagi. Percakapan Anda tetap ada.",
+        "saved": "Tersimpan",
+        "done": "Selesai",
+        "save": "Simpan",
+        "cancel": "Batal"
       },
       "credits": {
         "today": "Hari ini: {count}",

@@ -160,11 +160,11 @@ export async function sendEmailMessage(
   const admin = supabaseAdmin()
   const { data: box } = await admin
     .from('email_mailboxes')
-    .select('local_part, host, address, domain:email_sending_domains(domain, sending_allowed)')
+    .select('local_part, host, address, sender_name, domain:email_sending_domains(domain, sending_allowed)')
     .eq('id', thread.email_mailbox_id)
     .eq('account_id', accountId)
     .maybeSingle()
-  const mailbox = box as unknown as { local_part: string; host: string; address: string; domain: { domain: string; sending_allowed: boolean } | null } | null
+  const mailbox = box as unknown as { local_part: string; host: string; address: string; sender_name: string | null; domain: { domain: string; sending_allowed: boolean } | null } | null
   if (!mailbox?.domain?.sending_allowed) throw new ChannelSendError('bad_request', 'Your email domain is not connected.', 409)
 
   const [client, { data: tenantRow }, { data: senderRow }, { data: account }, { data: last }] = await Promise.all([
@@ -188,7 +188,7 @@ export async function sendEmailMessage(
   const previous = (last as { email_subject: string | null; email_message_id: string }[] | null)?.[0]
   const about = previous?.email_subject ?? ''
   const subject = !about ? 'Your message' : /^re:/i.test(about) ? about : `Re: ${about}`
-  const name = ((senderRow as { name?: string } | null)?.name ?? (account as { name?: string } | null)?.name ?? '').replace(/[\p{Cc}<>"]/gu, '').trim()
+  const name = (mailbox.sender_name || (senderRow as { name?: string } | null)?.name || (account as { name?: string } | null)?.name || '').replace(/[\p{Cc}<>"]/gu, '').trim()
   // A mailbox on a subdomain cannot send as itself: send from the connected domain and point replies back.
   const fromAddress = mailbox.host === mailbox.domain.domain ? mailbox.address : `${mailbox.local_part}@${mailbox.domain.domain}`
   const messageId = `<${crypto.randomUUID()}@${mailbox.domain.domain}>`

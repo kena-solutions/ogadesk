@@ -3780,7 +3780,18 @@
           "chipOn": "encaminhando",
           "chipWaiting": "aguardando confirmação",
           "cancel": "Cancelar"
-        }
+        },
+        "edit": "Editar",
+        "senderName": "Nome do remetente",
+        "senderNamePlaceholder": "Kena da TraderSense",
+        "senderNameHelp": "Seus clientes veem este nome nas respostas desta caixa. Deixe vazio para usar o nome do espaço de trabalho.",
+        "mailboxName": "Nome da caixa",
+        "rename": "Renomear",
+        "renameWarn": "Renomear {old} para {address}? Os e-mails enviados para {old} deixarão de chegar. Suas conversas continuam.",
+        "saved": "Salvo",
+        "done": "Concluir",
+        "save": "Salvar",
+        "cancel": "Cancelar"
       },
       "credits": {
         "today": "Hoje: {count}",

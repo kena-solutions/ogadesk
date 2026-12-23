@@ -3780,7 +3780,18 @@
           "chipOn": "전달 중",
           "chipWaiting": "확인 대기 중",
           "cancel": "취소"
-        }
+        },
+        "edit": "편집",
+        "senderName": "보내는 사람 이름",
+        "senderNamePlaceholder": "TraderSense의 Kena",
+        "senderNameHelp": "고객이 이 메일함의 답장에서 이 이름을 봅니다. 비워 두면 워크스페이스 이름을 사용합니다.",
+        "mailboxName": "메일함 이름",
+        "rename": "이름 변경",
+        "renameWarn": "{old}을(를) {address}(으)로 바꿀까요? {old}(으)로 보낸 이메일은 더 이상 도착하지 않습니다. 대화는 그대로 유지됩니다.",
+        "saved": "저장됨",
+        "done": "완료",
+        "save": "저장",
+        "cancel": "취소"
       },
       "credits": {
         "today": "오늘: {count}",

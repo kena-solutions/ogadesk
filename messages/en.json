@@ -3780,7 +3780,18 @@
           "chipOn": "forwarding",
           "chipWaiting": "waiting for confirmation",
           "cancel": "Cancel"
-        }
+        },
+        "edit": "Edit",
+        "senderName": "Sender name",
+        "senderNamePlaceholder": "Kena from TraderSense",
+        "senderNameHelp": "Customers see this name on replies from this mailbox. Leave empty to use the workspace name.",
+        "mailboxName": "Mailbox name",
+        "rename": "Rename",
+        "renameWarn": "Rename {old} to {address}? Email sent to {old} will stop arriving. Your conversations stay.",
+        "saved": "Saved",
+        "done": "Done",
+        "save": "Save",
+        "cancel": "Cancel"
       },
       "credits": {
         "today": "Today: {count}",
