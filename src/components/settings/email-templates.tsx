@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 type Draft = { id: string | null; name: string; subject: string; body: string };
 
 /** Email templates, each with the result of its safety check. */
-export function EmailTemplates({ canEdit }: { canEdit: boolean }) {
+export function EmailTemplates({ canEdit, createSignal = 0 }: { canEdit: boolean; createSignal?: number }) {
   const t = useTranslations('Settings.emailDomain.templates');
   const api = useEmailApi();
   const [templates, setTemplates] = useState<EmailTemplate[] | null>(null);
@@ -32,6 +32,11 @@ export function EmailTemplates({ canEdit }: { canEdit: boolean }) {
       cancelled = true;
     };
   }, []);
+
+  // The page's "Create template" button asks for a new template by bumping this number.
+  useEffect(() => {
+    if (createSignal > 0 && canEdit) setDraft({ id: null, name: '', subject: '', body: '' });
+  }, [createSignal, canEdit]);
 
   if (!templates) return <Loader2 className="text-muted-foreground size-5 animate-spin" />;
 

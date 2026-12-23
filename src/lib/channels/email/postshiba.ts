@@ -85,7 +85,33 @@ export interface OutboundEmail {
   unique_args?: Record<string, string>
 }
 
+export interface BulkEmail {
+  from: string
+  subject: string
+  html: string
+  text: string
+  reply_to?: string
+  headers?: Record<string, string>
+  tenant: string
+  unique_args?: Record<string, string>
+  /** Our label for the request: the only way to find out whether a timed-out request was accepted. */
+  reference: string
+  messages: { to: string; name?: string; variables?: Record<string, string>; unique_args?: Record<string, string> }[]
+}
+
+export interface BulkResult {
+  id: string
+  reference?: string
+  status?: string
+  total_messages?: number
+  messages?: { to: string; message_id: string }[]
+}
+
 export interface PostShibaClient {
+  /** Up to 1,000 recipients, each with their own variables. No idempotency key: see findBulk. */
+  sendBulk(bulk: BulkEmail): Promise<BulkResult>
+  /** The accepted bulk with this reference, or null when there is none. */
+  findBulk(reference: string): Promise<BulkResult | null>
   createInbox(input: { local_part: string; host: string; webhook_url: string }): Promise<PostShibaInbox>
   verifyInbox(id: string): Promise<PostShibaInbox>
   deleteInbox(id: string): Promise<void>
@@ -137,6 +163,12 @@ export function postshibaClient(apiKey: string, teamId: string, fetchImpl: typeo
     },
     deleteInbox: async (id) => {
       await call('DELETE', inbox(id))
+    },
+    sendBulk: (bulk) => call('POST', '/api/v1/emails/bulk', bulk),
+    findBulk: async (reference) => {
+      const list = await call<BulkResult[] | { data?: BulkResult[] }>('GET', `/api/v1/emails/bulk?reference=${encodeURIComponent(reference)}`)
+      const rows = Array.isArray(list) ? list : (list.data ?? [])
+      return rows.find((b) => b.reference === reference) ?? null
     },
     sendEmail: (email, once) => once
       ? call('POST', `${team}/clusters/${encodeURIComponent(once.clusterId)}/sends`, email, { 'Idempotency-Key': once.key })

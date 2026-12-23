@@ -21,6 +21,8 @@ export interface OutboundRow {
   attempts: number
   throttled: number
   expires_at: string
+  idempotency_key?: string
+  source?: string | null
 }
 
 export interface EmailPayload {

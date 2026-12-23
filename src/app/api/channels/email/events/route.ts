@@ -3,7 +3,8 @@
 
 import { NextResponse } from 'next/server'
 
-import { applyDeliveryEvents, parseDeliveryEvents } from '@/lib/channels/email/events'
+import { applyEventMessages } from '@/lib/channels/email/campaign-events'
+import { enqueueEventMessages, splitEvents } from '@/lib/channels/email/event-queue'
 import { verifySignature } from '@/lib/channels/email/inbound'
 import { platformPostShiba } from '@/lib/channels/email/postshiba'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
@@ -34,6 +35,15 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: 'bad_json' }, { status: 400 })
   }
-  await applyDeliveryEvents(db, parseDeliveryEvents(payload), await platformPostShiba(db))
+  if (!Array.isArray(payload)) return new Response(null, { status: 204 })
+  // Only queue them here; a consumer applies them in batches. No queue (local, tests): apply now.
+  const messages = splitEvents(payload.slice(0, 500))
+  try {
+    if (!(await enqueueEventMessages(messages))) await applyEventMessages(db, messages, await platformPostShiba(db))
+  } catch (err) {
+    // Not taken: say so, and PostShiba sends it again.
+    console.error('[email events] could not queue:', err instanceof Error ? err.message : err)
+    return NextResponse.json({ error: 'queue_unavailable' }, { status: 500 })
+  }
   return new Response(null, { status: 204 })
 }

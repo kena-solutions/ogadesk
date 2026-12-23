@@ -86,7 +86,8 @@ export type FeatureId = keyof typeof featureUseCases
  * not listed here works on any channel. See src/lib/channels/registry.ts.
  */
 export const featureChannels: Partial<Record<FeatureId, readonly ChannelId[]>> = {
-  'nav.templates': ['whatsapp'],
+  // WhatsApp, email and SMS templates share the page.
+  'nav.templates': ['whatsapp', 'email'],
   'nav.broadcasts': ['whatsapp'],
   'widget.campaigns': ['whatsapp'],
   'kpi.broadcasts': ['whatsapp'],

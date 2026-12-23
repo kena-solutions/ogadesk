@@ -13,6 +13,7 @@ import handler from '../.open-next/worker.js'
 import * as Sentry from '@sentry/nextjs/cloudflare'
 import { runScheduled, type CronEnv } from '../src/lib/cron/run'
 import { sentryOptions } from '../src/lib/monitoring/config'
+import { consumeEvents, type EventsBatch } from '../src/lib/channels/email/event-consumer'
 import { consumeOutbound, type OutboundBatch } from '../src/lib/outbound/consumer'
 import { isChatSocketRequest, routeChatSocket, type ChatSocketEnv } from '../src/lib/chat/socket-route'
 
@@ -34,8 +35,9 @@ const worker = {
     ctx.waitUntil(runScheduled(env, event.cron))
   },
   // The send queue (wrangler.jsonc `queues`).
-  async queue(batch: OutboundBatch, env: CronEnv) {
-    await consumeOutbound(batch, env)
+  async queue(batch: OutboundBatch & EventsBatch & { queue?: string }, env: CronEnv) {
+    if (batch.queue?.startsWith('ogadesk-events')) await consumeEvents(batch, env)
+    else await consumeOutbound(batch, env)
   },
 }
 

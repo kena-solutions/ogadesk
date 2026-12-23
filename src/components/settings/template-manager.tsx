@@ -141,7 +141,7 @@ function emptyButton(type: TemplateButton['type']): TemplateButton {
   }
 }
 
-export function TemplateManager() {
+export function TemplateManager({ embedded = false, createSignal = 0 }: { embedded?: boolean; createSignal?: number } = {}) {
   const t = useTranslations('Settings.templates');
   // Meta's category ids (stored as-is) → display label in the UI language.
   const categoryLabel = (category: string) =>
@@ -321,6 +321,12 @@ export function TemplateManager() {
     setForm(emptyForm);
     setDialogOpen(true);
   }
+
+  // The page's "Create template" button asks for a new WhatsApp template by bumping this number.
+  useEffect(() => {
+    if (createSignal > 0) openCreate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [createSignal]);
 
   async function handleSubmit() {
     // AUTHENTICATION is blocked by the persistent banner + disabled
@@ -603,6 +609,14 @@ export function TemplateManager() {
 
   return (
     <section className="animate-in fade-in-50 space-y-4 duration-200">
+      {embedded ? (
+        <div className="flex justify-end">
+          <Button variant="outline" onClick={handleSyncFromMeta} disabled={syncing} title={t('syncTitle')}>
+            <RefreshCw className={`size-4 ${syncing ? 'animate-spin' : ''}`} />
+            {syncing ? t('syncing') : t('syncFromMeta')}
+          </Button>
+        </div>
+      ) : (
       <SettingsPanelHead
         title={t('title')}
         description={t('description')}
@@ -624,6 +638,7 @@ export function TemplateManager() {
           </div>
         }
       />
+      )}
 
       {hasManyNumbers && (
         <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label={t('numberFilterLabel')}>

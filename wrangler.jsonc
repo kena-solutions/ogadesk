@@ -86,9 +86,13 @@
 	// table; a message on the queue is only its id. Create once:
 	//   npx wrangler queues create ogadesk-outbound
 	//   npx wrangler queues create ogadesk-outbound-dlq
+	// Delivery reports and tracking hits for email campaigns, applied in batches. Create once:
+	//   npx wrangler queues create ogadesk-events
+	//   npx wrangler queues create ogadesk-events-dlq
 	"queues": {
 		"producers": [
-			{ "binding": "OUTBOUND_QUEUE", "queue": "ogadesk-outbound" }
+			{ "binding": "OUTBOUND_QUEUE", "queue": "ogadesk-outbound" },
+			{ "binding": "EVENTS_QUEUE", "queue": "ogadesk-events" }
 		],
 		"consumers": [
 			{
@@ -99,6 +103,15 @@
 				"max_concurrency": 2,
 				"max_retries": 100,
 				"dead_letter_queue": "ogadesk-outbound-dlq"
+			},
+			{
+				"queue": "ogadesk-events",
+				// One consumer call applies up to 100 messages (5,000 reports) in one go.
+				"max_batch_size": 100,
+				"max_batch_timeout": 5,
+				"max_concurrency": 2,
+				"max_retries": 20,
+				"dead_letter_queue": "ogadesk-events-dlq"
 			}
 		]
 	},

@@ -46,6 +46,10 @@ const exempt = new Map<string, string>([
   ["email_usage", "service-only (send counter)"],
   ["email_tenants", "service-only (PostShiba tenant ids)"],
   ["broadcast_usage", "service-only (monthly send ledger for plan limits)"],
+  ["campaigns", "service-only (campaign sends run on the server)"],
+  ["campaign_recipients", "service-only (per-recipient send state)"],
+  ["campaign_events", "service-only (counted delivery and click events)"],
+  ["sms_templates", "service-only (every save must pass the safety check)"],
   ["google_contact_links", "service-only (Google Contacts sync bookkeeping)"],
 ]);
 

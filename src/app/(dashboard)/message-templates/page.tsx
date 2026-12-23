@@ -1,9 +1,10 @@
 'use client';
 
-// Message templates, on their own page in the sidebar (they used to live only under Settings → Templates, which still works).
+// Templates for every channel the workspace uses, on one page in the sidebar. (WhatsApp templates still
+// also work under Settings → Templates.)
 
-import { TemplateManager } from '@/components/settings/template-manager';
+import { TemplatesHub } from '@/components/templates/templates-hub';
 
 export default function TemplatesPage() {
-  return <TemplateManager />;
+  return <TemplatesHub />;
 }

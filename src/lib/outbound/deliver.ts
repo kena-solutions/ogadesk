@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { AccountSuspendedError, assertAccountNotSuspended } from '@/lib/auth/suspension'
+import { deliverCampaignChunk } from '@/lib/channels/email/campaign'
 import { platformPostShiba } from '@/lib/channels/email/postshiba'
 import { sendMessageToConversation, SendMessageError, type SendMessageParams } from '@/lib/whatsapp/send-message'
 
@@ -44,9 +45,11 @@ export async function deliverOutbound(db: SupabaseClient, id: string): Promise<{
   else if (await isSuspended(db, row.account_id)) outcome = { state: 'failed', error: 'This business is suspended.' }
   else {
     const client = await platformPostShiba(db)
-    outcome = client
-      ? await sendQueuedEmail(client, row.id, row.payload as unknown as EmailPayload, row.attempts)
-      : { state: 'queued', waitMs: 600_000, throttled: false, error: 'Email is not set up.' }
+    outcome = !client
+      ? { state: 'queued', waitMs: 600_000, throttled: false, error: 'Email is not set up.' }
+      : row.source === 'campaign'
+        ? await deliverCampaignChunk(db, client, row)
+        : await sendQueuedEmail(client, row.id, row.payload as unknown as EmailPayload, row.attempts)
   }
   const state = await settleOutbound(db, row, outcome, true)
   return { state, ...(state === 'queued' && outcome.state === 'queued' ? { retryAfterSec: delaySeconds(outcome.waitMs) } : {}) }

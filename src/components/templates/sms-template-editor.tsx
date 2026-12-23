@@ -1,0 +1,198 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { ArrowLeft, Loader2, Smile } from 'lucide-react';
+import { toast } from 'sonner';
+
+import { STATUS_DOT } from '@/components/templates/sms-templates-list';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { useAuth } from '@/hooks/use-auth';
+import { smsLength } from '@/lib/channels/sms/segments';
+import type { SmsTemplate } from '@/lib/templates/sms-templates';
+import { cn } from '@/lib/utils';
+
+const EMOJI = ['😀', '😊', '👍', '🙏', '🎉', '❤️', '🔥', '✅', '📦', '🚚', '📅', '💳', '🎁', '⭐', '👋', '🛒'];
+const VARIABLES = [
+  { token: 'name', label: 'varName' },
+  { token: 'first_name', label: 'varFirstName' },
+  { token: 'email', label: 'varEmail' },
+  { token: 'phone', label: 'varPhone' },
+] as const;
+const ERRORS: Record<string, 'errInvalid' | 'errTaken' | 'errLimit' | 'errUnavailable'> = { invalid: 'errInvalid', taken: 'errTaken', limit: 'errLimit', unavailable: 'errUnavailable' };
+
+/** One SMS template: name, message, live part counter, phone preview and the safety result. `id` null = new. */
+export function SmsTemplateEditor({ id }: { id: string | null }) {
+  const t = useTranslations('TemplatesHub');
+  const router = useRouter();
+  const { canEditSettings } = useAuth();
+  const [loaded, setLoaded] = useState(id === null);
+  const [templateId, setTemplateId] = useState<string | null>(id);
+  const [name, setName] = useState('');
+  const [body, setBody] = useState('');
+  const [saved, setSaved] = useState<SmsTemplate | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    let cancelled = false;
+    void fetch(`/api/templates/sms?id=${id}`, { cache: 'no-store' })
+      .then(async (r) => {
+        if (!r.ok) throw new Error(String(r.status));
+        const d = (await r.json()) as { template: SmsTemplate };
+        if (cancelled) return;
+        setName(d.template.name);
+        setBody(d.template.body);
+        setSaved(d.template);
+        setLoaded(true);
+      })
+      .catch(() => {
+        toast.error(t('loadFailed'));
+        router.replace('/message-templates');
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
+
+  const length = useMemo(() => smsLength(body), [body]);
+
+  function insert(text: string) {
+    const el = box.current;
+    const at = el?.selectionStart ?? body.length;
+    const end = el?.selectionEnd ?? at;
+    const next = body.slice(0, at) + text + body.slice(end);
+    setBody(next);
+    setEmojiOpen(false);
+    requestAnimationFrame(() => {
+      el?.focus();
+      el?.setSelectionRange(at + text.length, at + text.length);
+    });
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const r = await fetch('/api/templates/sms', {
+        method: templateId ? 'PATCH' : 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: templateId, name, body }),
+      });
+      const d = (await r.json().catch(() => null)) as { template?: SmsTemplate; error?: string } | null;
+      if (!r.ok || !d?.template) {
+        toast.error(d?.error && ERRORS[d.error] ? t(ERRORS[d.error]) : t('actionFailed'));
+        return;
+      }
+      setSaved(d.template);
+      toast.success(t('saved'));
+      if (!templateId) {
+        setTemplateId(d.template.id);
+        router.replace(`/message-templates/sms/${d.template.id}`);
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!loaded) return <Loader2 className="text-muted-foreground size-5 animate-spin" />;
+  const note = saved && saved.status !== 'ready' ? (saved.review_note ?? (saved.issues.length ? saved.issues.join(' · ') : null)) : null;
+  const dirty = !saved || saved.name !== name.trim() || saved.body !== body.trim();
+
+  return (
+    <form onSubmit={save} className="mx-auto max-w-5xl space-y-6">
+      <div>
+        <Link href="/message-templates" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
+          <ArrowLeft className="size-4" /> {t('back')}
+        </Link>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-semibold">{templateId ? t('editSms') : t('newSms')}</h1>
+            {saved ? (
+              <p className="text-muted-foreground mt-1 flex items-center gap-2 text-sm">
+                <span className={cn('inline-block size-2 rounded-full', STATUS_DOT[saved.status])} />
+                {saved.status === 'ready' ? t('noteReady') : saved.status === 'review' ? t('noteReview') : t('noteBlocked')}
+              </p>
+            ) : null}
+          </div>
+          {canEditSettings ? (
+            <Button type="submit" disabled={busy || !dirty || !name.trim() || !body.trim()}>
+              {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+              {busy ? t('saving') : t('save')}
+            </Button>
+          ) : null}
+        </div>
+        {note ? (
+          <div className="bg-muted mt-3 rounded-lg p-3 text-sm">
+            <p className="font-medium">{t('issuesTitle')}</p>
+            <p className="text-muted-foreground">{note}</p>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+        <div className="space-y-4">
+          <label className="block space-y-1 text-sm font-medium">
+            {t('nameLabel')}
+            <Input value={name} maxLength={80} placeholder={t('namePlaceholder')} onChange={(e) => setName(e.target.value)} disabled={!canEditSettings} />
+          </label>
+          <div className="space-y-1">
+            <label htmlFor="sms-body" className="text-sm font-medium">{t('messageLabel')}</label>
+            <Textarea
+              id="sms-body"
+              ref={box}
+              rows={8}
+              value={body}
+              maxLength={1600}
+              placeholder={t('messagePlaceholder', { variable: '{{first_name}}' })}
+              onChange={(e) => setBody(e.target.value)}
+              disabled={!canEditSettings}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="relative flex flex-wrap items-center gap-1.5">
+                <Button type="button" variant="outline" size="sm" aria-label={t('emoji')} onClick={() => setEmojiOpen((v) => !v)} disabled={!canEditSettings}>
+                  <Smile className="size-4" />
+                </Button>
+                {emojiOpen ? (
+                  <div className="bg-popover absolute top-9 left-0 z-10 grid grid-cols-8 gap-1 rounded-lg border p-2 shadow-md">
+                    {EMOJI.map((e) => (
+                      <button key={e} type="button" className="hover:bg-muted rounded p-1 text-lg" onClick={() => insert(e)}>
+                        {e}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+                <span className="text-muted-foreground text-xs">{t('insertVariable')}:</span>
+                {VARIABLES.map((v) => (
+                  <Button key={v.token} type="button" variant="outline" size="sm" onClick={() => insert(`{{${v.token}}}`)} disabled={!canEditSettings}>
+                    {t(v.label)}
+                  </Button>
+                ))}
+              </div>
+              <p className="text-muted-foreground text-xs tabular-nums">{t('counter', { length: length.length, parts: length.parts })}</p>
+            </div>
+            <p className="text-muted-foreground text-xs">{length.encoding === 'gsm' ? t('encodingGsm') : t('encodingUnicode')}</p>
+          </div>
+          <p className="text-muted-foreground text-xs">{t('footerNote')}</p>
+          <p className="text-muted-foreground text-xs">{t('senderNote')}</p>
+        </div>
+
+        <div>
+          <p className="mb-2 text-sm font-medium">{t('previewTitle')}</p>
+          <div className="bg-muted mx-auto w-full max-w-[280px] rounded-[2rem] border-4 border-neutral-800 p-4">
+            <div className="bg-background min-h-40 rounded-2xl rounded-tl-sm p-3 text-sm whitespace-pre-wrap break-words">
+              {body.trim() ? body : <span className="text-muted-foreground">{t('previewEmpty')}</span>}
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  );
+}
