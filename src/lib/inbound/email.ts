@@ -121,7 +121,7 @@ export async function storeInboundEmail(db: SupabaseClient, mailbox: MailboxRef,
   if (error) throw new Error(`message insert failed: ${error.message}`)
   if (!inserted?.length) return { status: 'duplicate' }
 
-  const preview = email.subject || text.slice(0, 200) || '[email]'
+  const preview = text.slice(0, 200) || email.subject || '[email]'
   await claimFirstInboundMessage(db, thread, new Date().toISOString())
   const { error: bumpErr } = await db.rpc('bump_conversation_on_inbound', { p_conversation_id: thread.id, p_last_message_text: preview })
   if (bumpErr) console.error('[email] bump failed:', bumpErr.message)
