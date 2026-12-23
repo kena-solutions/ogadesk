@@ -3829,6 +3829,18 @@
       "failed": "Algo deu errado. Tente de novo.",
       "cancel": "Cancelar",
       "cta": "Continuar"
+    },
+    "notificationPrefs": {
+      "title": "Notificações",
+      "hint": "Escolha como ser avisado. Tudo vem ativado por padrão.",
+      "inapp": "No app",
+      "email": "Por e-mail",
+      "saved": "Salvo",
+      "error": "Não foi possível salvar. Tente novamente.",
+      "ev": {
+        "ai_handoff": "A IA precisa de uma pessoa",
+        "customer_promise_due": "Uma promessa de cliente venceu"
+      }
     }
   },
   "SignupPage": {
@@ -6397,6 +6409,20 @@
       "heading": "Confirme que é você",
       "body": "Olá {name}, use este código para confirmar que é você. Ele vale por {minutes} minutos.",
       "ignore": "Se você não pediu isto, ignore este e-mail e nada será exibido."
+    },
+    "aiHandoff": {
+      "subject": "Um cliente precisa de uma pessoa: {contact}",
+      "heading": "Um cliente precisa de você",
+      "body": "Olá {name}, a IA passou {contact} para você.",
+      "question": "Última pergunta: “{question}”",
+      "cta": "Abrir a conversa",
+      "reason": {
+        "model": "A IA não tinha certeza da resposta.",
+        "reply_cap": "A IA atingiu o limite de respostas nesta conversa.",
+        "tool_approval": "A IA precisa da sua aprovação para realizar uma ação.",
+        "ungrounded": "A IA não encontrou uma resposta confiável no seu conhecimento.",
+        "budget": "A IA atingiu o limite mensal."
+      }
     }
   },
   "Partner": {

@@ -3829,6 +3829,18 @@
       "failed": "Something went wrong. Try again.",
       "cancel": "Cancel",
       "cta": "Continue"
+    },
+    "notificationPrefs": {
+      "title": "Notifications",
+      "hint": "Choose how you hear about these. All are on by default.",
+      "inapp": "In the app",
+      "email": "By email",
+      "saved": "Saved",
+      "error": "Could not save. Try again.",
+      "ev": {
+        "ai_handoff": "The AI needs a person",
+        "customer_promise_due": "A customer promise is due"
+      }
     }
   },
   "SignupPage": {
@@ -6397,6 +6409,20 @@
       "heading": "Confirm it's you",
       "body": "Hi {name}, use this code to confirm it's you. It works for {minutes} minutes.",
       "ignore": "If you did not ask for this, ignore this email and nothing will be shown."
+    },
+    "aiHandoff": {
+      "subject": "A customer needs a person: {contact}",
+      "heading": "A customer needs you",
+      "body": "Hi {name}, the AI handed {contact} over to you.",
+      "question": "They last asked: \"{question}\"",
+      "cta": "Open the chat",
+      "reason": {
+        "model": "The AI wasn't sure of the answer.",
+        "reply_cap": "The AI reached its reply limit for this chat.",
+        "tool_approval": "The AI needs your approval to take an action.",
+        "ungrounded": "The AI couldn't find a reliable answer in your knowledge.",
+        "budget": "The AI reached its monthly limit."
+      }
     }
   },
   "Partner": {

@@ -38,31 +38,28 @@ const base = { accountId: 'a', conversationId: 'c', contactId: 'ct', agentId: 'a
 describe('assignHandoff', () => {
   it('assigns the next online person from the pool, never over an existing assignee', async () => {
     const { db, log } = fakeDb({ pool: ['u1', 'u2'], next: 'u2' })
-    expect(await assignHandoff(db, base)).toEqual({ assignedTo: 'u2', notified: 0 })
+    expect(await assignHandoff(db, base)).toEqual({ assignedTo: 'u2', pool: ['u1', 'u2'] })
     expect(log.updates).toEqual([{ assigned_agent_id: 'u2' }])
     expect(log.isNull).toEqual(['assigned_agent_id'])
   })
 
-  it('leaves the chat queued and notifies everyone when nobody in the pool is online', async () => {
+  it('leaves the chat queued and returns the pool when nobody in it is online', async () => {
     const { db, log } = fakeDb({ pool: ['u1', 'u2'], next: null })
-    const out = await assignHandoff(db, { ...base, question: 'Where is my order?' })
-    expect(out).toEqual({ assignedTo: null, notified: 2 })
+    const out = await assignHandoff(db, base)
+    expect(out).toEqual({ assignedTo: null, pool: ['u1', 'u2'] })
     expect(log.updates).toEqual([])
-    expect(log.notifications.map((n) => [n.user_id, n.type, n.body])).toEqual([
-      ['u1', 'ai_handoff', 'Where is my order?'],
-      ['u2', 'ai_handoff', 'Where is my order?'],
-    ])
+    expect(log.notifications).toEqual([])
   })
 
   it('falls back to the single legacy handoff person when the agent has no pool', async () => {
     const { db, log } = fakeDb({ pool: [] })
-    expect(await assignHandoff(db, { ...base, legacyAssigneeId: 'old' })).toEqual({ assignedTo: 'old', notified: 0 })
+    expect(await assignHandoff(db, { ...base, legacyAssigneeId: 'old' })).toEqual({ assignedTo: 'old', pool: [] })
     expect(log.rpc).toEqual([])
   })
 
   it('stays in the shared queue with no pool and no legacy person', async () => {
     const { db, log } = fakeDb({ pool: [] })
-    expect(await assignHandoff(db, base)).toEqual({ assignedTo: null, notified: 0 })
+    expect(await assignHandoff(db, base)).toEqual({ assignedTo: null, pool: [] })
     expect(log.notifications).toEqual([])
   })
 })

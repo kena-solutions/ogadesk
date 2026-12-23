@@ -11,6 +11,7 @@ import { loadToolRuntime } from './tools/registry'
 import { buildRetrievalQuery, latestUserMessage } from './query'
 import type { AiConfig, ChatMessage, KnowledgeHit } from './types'
 import { assignHandoff } from './handoff-pool'
+import { notifyHandoff } from './handoff-notify'
 import { checkGrounding } from './grounding'
 import { loadRoutingContext } from './routing-context'
 import { hasReplySince, inboundArrivedAt, logAiReply, type HandoffReason } from './reply-log'
@@ -341,8 +342,14 @@ async function handOffConversation(
     retrievalMode: retrievalMode(knowledge),
   })
   await db.from('conversations').update({ ai_autoreply_disabled: true, ai_handoff_summary: summary }).eq('id', conversationId)
-  const { assignedTo } = await assignHandoff(db, {
-    accountId, conversationId, contactId, agentId: config.agentId, legacyAssigneeId: config.handoffAgentId, question,
+  const { assignedTo, pool } = await assignHandoff(db, {
+    accountId, conversationId, contactId, agentId: config.agentId, legacyAssigneeId: config.handoffAgentId,
+  })
+  // Whoever holds the chat now (a person already on it is never replaced), else the pool, else owner and admins.
+  const { data: held } = await db.from('conversations').select('assigned_agent_id').eq('id', conversationId).maybeSingle()
+  await notifyHandoff(db, {
+    accountId, conversationId, contactId, pool, reason, question,
+    assignee: assignedTo ?? (held as { assigned_agent_id: string | null } | null)?.assigned_agent_id ?? null,
   })
   await logAiReply(db, {
     accountId, agentId: config.agentId, conversationId, outcome: 'handoff', handoffReason: reason,

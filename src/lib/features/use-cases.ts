@@ -60,6 +60,7 @@ export const featureUseCases = {
 
   'action.contactSummary': NON_DEV, // AI summary of a customer on the contact panel and contact tab
   'action.customerPromises': ['support', 'sales'], // dated customer promises found in chats, with reminders
+  'card.notificationPrefs': NON_DEV, // Your profile → Notifications (AI handoff and customer-promise alerts)
   'card.autoTagging': NON_DEV, // the Auto-tagging card in Settings → Fields & tags
   'card.googleContacts': ['support', 'sales', 'marketing'], // Google Contacts sync on the Integrations page
   'card.conversions': ['marketing', 'sales'], // Meta / TikTok conversion feeds on the Integrations page

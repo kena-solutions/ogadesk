@@ -5546,6 +5546,18 @@
       "failed": "Kuna hitilafu. Jaribu tena.",
       "cancel": "Ghairi",
       "cta": "Endelea"
+    },
+    "notificationPrefs": {
+      "title": "Arifa",
+      "hint": "Chagua jinsi unavyotaka kuarifiwa. Zote zimewashwa kwa chaguo-msingi.",
+      "inapp": "Ndani ya programu",
+      "email": "Kwa barua pepe",
+      "saved": "Imehifadhiwa",
+      "error": "Imeshindwa kuhifadhi. Jaribu tena.",
+      "ev": {
+        "ai_handoff": "AI inahitaji mtu",
+        "customer_promise_due": "Ahadi ya mteja imefika"
+      }
     }
   },
   "Validation": {
@@ -6023,6 +6035,20 @@
       "heading": "Thibitisha ni wewe",
       "body": "Habari {name}, tumia msimbo huu kuthibitisha ni wewe. Unafanya kazi kwa dakika {minutes}.",
       "ignore": "Kama hukuomba hili, puuza barua pepe hii na hakuna kitakachoonyeshwa."
+    },
+    "aiHandoff": {
+      "subject": "Mteja anahitaji mtu: {contact}",
+      "heading": "Mteja anakuhitaji",
+      "body": "Habari {name}, AI imekukabidhi {contact}.",
+      "question": "Swali la mwisho: \"{question}\"",
+      "cta": "Fungua gumzo",
+      "reason": {
+        "model": "AI haikuwa na uhakika wa jibu.",
+        "reply_cap": "AI imefikia kikomo cha majibu kwenye gumzo hili.",
+        "tool_approval": "AI inahitaji idhini yako kufanya kitendo.",
+        "ungrounded": "AI haikupata jibu la kuaminika kwenye maarifa yako.",
+        "budget": "AI imefikia kikomo chake cha kila mwezi."
+      }
     }
   },
   "MediaPicker": {

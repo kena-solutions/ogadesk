@@ -5546,6 +5546,18 @@
       "failed": "Terjadi kesalahan. Coba lagi.",
       "cancel": "Batal",
       "cta": "Lanjut"
+    },
+    "notificationPrefs": {
+      "title": "Notifikasi",
+      "hint": "Pilih cara Anda diberi tahu. Semuanya aktif secara default.",
+      "inapp": "Di aplikasi",
+      "email": "Lewat email",
+      "saved": "Tersimpan",
+      "error": "Tidak dapat menyimpan. Coba lagi.",
+      "ev": {
+        "ai_handoff": "AI membutuhkan orang",
+        "customer_promise_due": "Janji pelanggan jatuh tempo"
+      }
     }
   },
   "Validation": {
@@ -6023,6 +6035,20 @@
       "heading": "Konfirmasi bahwa ini Anda",
       "body": "Halo {name}, gunakan kode ini untuk mengonfirmasi bahwa ini Anda. Berlaku {minutes} menit.",
       "ignore": "Jika Anda tidak memintanya, abaikan email ini dan tidak ada yang akan ditampilkan."
+    },
+    "aiHandoff": {
+      "subject": "Pelanggan membutuhkan orang: {contact}",
+      "heading": "Pelanggan membutuhkan Anda",
+      "body": "Halo {name}, AI menyerahkan {contact} kepada Anda.",
+      "question": "Pertanyaan terakhir: \"{question}\"",
+      "cta": "Buka obrolan",
+      "reason": {
+        "model": "AI tidak yakin dengan jawabannya.",
+        "reply_cap": "AI mencapai batas balasan di obrolan ini.",
+        "tool_approval": "AI memerlukan persetujuan Anda untuk melakukan tindakan.",
+        "ungrounded": "AI tidak menemukan jawaban yang andal di pengetahuan Anda.",
+        "budget": "AI mencapai batas bulanannya."
+      }
     }
   },
   "MediaPicker": {

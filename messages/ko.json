@@ -3829,6 +3829,18 @@
       "failed": "문제가 발생했습니다. 다시 시도하세요.",
       "cancel": "취소",
       "cta": "계속"
+    },
+    "notificationPrefs": {
+      "title": "알림",
+      "hint": "알림을 받는 방법을 고르세요. 기본값은 모두 켜짐입니다.",
+      "inapp": "앱에서",
+      "email": "이메일로",
+      "saved": "저장됨",
+      "error": "저장하지 못했습니다. 다시 시도하세요.",
+      "ev": {
+        "ai_handoff": "AI가 사람의 도움을 필요로 할 때",
+        "customer_promise_due": "고객의 약속 기한이 되었을 때"
+      }
     }
   },
   "SignupPage": {
@@ -6397,6 +6409,20 @@
       "heading": "본인 확인",
       "body": "{name}님, 이 코드로 본인임을 확인하세요. {minutes}분간 유효합니다.",
       "ignore": "요청하지 않았다면 이 이메일을 무시하세요. 아무것도 표시되지 않습니다."
+    },
+    "aiHandoff": {
+      "subject": "고객이 사람의 도움을 필요로 합니다: {contact}",
+      "heading": "고객이 도움을 기다립니다",
+      "body": "{name}님, AI가 {contact} 대화를 넘겼습니다.",
+      "question": "마지막 질문: \"{question}\"",
+      "cta": "대화 열기",
+      "reason": {
+        "model": "AI가 답변을 확신하지 못했습니다.",
+        "reply_cap": "이 대화에서 AI의 답변 한도에 도달했습니다.",
+        "tool_approval": "AI가 작업을 하려면 승인이 필요합니다.",
+        "ungrounded": "AI가 지식에서 믿을 만한 답을 찾지 못했습니다.",
+        "budget": "AI가 월 한도에 도달했습니다."
+      }
     }
   },
   "Partner": {

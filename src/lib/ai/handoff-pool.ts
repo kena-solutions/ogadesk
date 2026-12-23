@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 //   - the agent has a pool of humans: the next one in turn who is online
 //     (next_handoff_assignee, migration 137);
 //   - nobody in the pool is online: the chat stays in the shared queue and
-//     the whole pool is notified, so whoever is free picks it up;
+//     the whole pool is told (see handoff-notify.ts), so whoever is free picks it up;
 //   - no pool: the agent's single legacy handoff person, if any.
 // Never overwrites an existing human assignee.
 // ============================================================
@@ -13,8 +13,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 export interface HandoffResult {
   /** The human the chat was assigned to; null = shared queue. */
   assignedTo: string | null
-  /** Pool members notified because nobody was online. */
-  notified: number
+  /** The agent's pool of humans (empty when it has none). Who gets told is decided in handoff-notify.ts. */
+  pool: string[]
 }
 
 export async function assignHandoff(
@@ -26,11 +26,9 @@ export async function assignHandoff(
     agentId: string | null | undefined
     /** The agent's older single handoff person (used when it has no pool). */
     legacyAssigneeId: string | null | undefined
-    /** What the customer last said, for the notification body. */
-    question?: string | null
   },
 ): Promise<HandoffResult> {
-  const { accountId, conversationId, agentId } = args
+  const { conversationId, agentId } = args
   let pool: string[] = []
   if (agentId) {
     const { data } = await db
@@ -57,27 +55,9 @@ export async function assignHandoff(
       .update({ assigned_agent_id: assignee })
       .eq('id', conversationId)
       .is('assigned_agent_id', null)
-    return { assignedTo: assignee, notified: 0 }
+    return { assignedTo: assignee, pool }
   }
 
-  if (pool.length === 0) return { assignedTo: null, notified: 0 }
-
-  // Nobody in the pool is online: shared queue, but tell everyone on the pool.
-  const body = args.question ? args.question.trim().slice(0, 140) : null
-  const { error } = await db.from('notifications').insert(
-    pool.map((user_id) => ({
-      account_id: accountId,
-      user_id,
-      type: 'ai_handoff',
-      conversation_id: conversationId,
-      contact_id: args.contactId,
-      title: 'A customer needs a person',
-      body,
-    })),
-  )
-  if (error) {
-    console.error('[ai handoff] pool notification failed:', error)
-    return { assignedTo: null, notified: 0 }
-  }
-  return { assignedTo: null, notified: pool.length }
+  // Nobody online (or no pool): the chat stays in the shared queue.
+  return { assignedTo: null, pool }
 }

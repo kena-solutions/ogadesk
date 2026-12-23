@@ -23,7 +23,7 @@ const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }
   sw: () => import('../../../messages/sw.json'),
 }
 
-export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected' | 'email_domain_ready' | 'email_mailbox_ready' | 'email_forward_confirm' | 'confirm_code'
+export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'ai_handoff' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected' | 'email_domain_ready' | 'email_mailbox_ready' | 'email_forward_confirm' | 'confirm_code'
 
 export interface RenderedEmail {
   subject: string
@@ -100,6 +100,16 @@ export interface PromiseDueVars {
   what: string
   /** Already formatted in the reader's time zone. */
   when: string
+  chatPath: string
+}
+
+export interface AiHandoffVars {
+  name: string
+  contact: string
+  /** HandoffReason: why the AI stopped (model, reply_cap, tool_approval, ungrounded, budget). */
+  reason: string
+  /** What the customer last asked, may be empty. */
+  question: string
   chatPath: string
 }
 
@@ -183,6 +193,11 @@ export async function renderEmail(
   vars: PromiseDueVars,
 ): Promise<RenderedEmail>
 export async function renderEmail(
+  kind: 'ai_handoff',
+  locale: string | null | undefined,
+  vars: AiHandoffVars,
+): Promise<RenderedEmail>
+export async function renderEmail(
   kind: 'template_status',
   locale: string | null | undefined,
   vars: TemplateStatusVars,
@@ -210,7 +225,7 @@ export async function renderEmail(
 export async function renderEmail(
   kind: EmailKind,
   locale: string | null | undefined,
-  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | LeadDigestVars | WhatsAppConnectedVars | AdsConnectedVars | EmailDomainReadyVars | EmailMailboxReadyVars | EmailForwardConfirmVars | ConfirmCodeVars,
+  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | AiHandoffVars | LeadDigestVars | WhatsAppConnectedVars | AdsConnectedVars | EmailDomainReadyVars | EmailMailboxReadyVars | EmailForwardConfirmVars | ConfirmCodeVars,
 ): Promise<RenderedEmail> {
   const t = await translator(locale)
 
@@ -242,7 +257,7 @@ export async function renderEmail(
   }
 
   const footer = t('footer')
-  const name = (vars as WelcomeVars | QuotaVars | TrialVars | TemplateStatusVars | PromiseDueVars).name || t('fallbackName')
+  const name = (vars as WelcomeVars | QuotaVars | TrialVars | TemplateStatusVars | PromiseDueVars | AiHandoffVars).name || t('fallbackName')
 
   if (kind === 'whatsapp_connected') {
     const values = { name, number: (vars as WhatsAppConnectedVars).number }
@@ -304,6 +319,16 @@ export async function renderEmail(
     const cta = { label: t('promiseDue.cta'), url: `${SITE_URL}${v.chatPath}` }
     const heading = t('promiseDue.heading', values)
     return { subject: t('promiseDue.subject', values), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
+  }
+
+  if (kind === 'ai_handoff') {
+    const v = vars as AiHandoffVars
+    const values = { name, contact: v.contact, question: v.question }
+    const paragraphs = [t('aiHandoff.body', values), t(`aiHandoff.reason.${v.reason}`)]
+    if (v.question) paragraphs.push(t('aiHandoff.question', values))
+    const cta = { label: t('aiHandoff.cta'), url: `${SITE_URL}${v.chatPath}` }
+    const heading = t('aiHandoff.heading', values)
+    return { subject: t('aiHandoff.subject', values), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
   }
 
   if (kind === 'template_status') {

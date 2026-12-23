@@ -3,6 +3,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { queuePromiseDueEmail } from '@/lib/email/queue'
+import { wants } from '@/lib/notifications/prefs'
 
 interface DuePromise {
   id: string
@@ -56,7 +57,9 @@ export async function runPromiseReminders(db: SupabaseClient, opts: { limit?: nu
       if (!userId) continue
       const contactName = c?.name || c?.phone || ''
 
-      await db.from('notifications').insert({
+      const { data: prof } = await db.from('profiles').select('notification_prefs').eq('user_id', userId).maybeSingle()
+      const prefs = (prof as { notification_prefs: unknown } | null)?.notification_prefs
+      if (wants(prefs, 'customer_promise_due', 'inapp')) await db.from('notifications').insert({
         account_id: p.account_id,
         user_id: userId,
         type: 'customer_promise_due',
@@ -65,7 +68,7 @@ export async function runPromiseReminders(db: SupabaseClient, opts: { limit?: nu
         title: 'A customer promise is due',
         body: p.what.slice(0, 200),
       })
-      await queuePromiseDueEmail(db, p.account_id, userId, {
+      if (wants(prefs, 'customer_promise_due', 'email')) await queuePromiseDueEmail(db, p.account_id, userId, {
         promiseId: p.id,
         contact: contactName,
         what: p.what,

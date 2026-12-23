@@ -232,6 +232,28 @@ export async function queuePromiseDueEmail(
   )
 }
 
+/** "A customer needs a person" to someone who should pick the chat up. Once per person and handoff. */
+export async function queueAiHandoffEmail(
+  db: SupabaseClient,
+  accountId: string,
+  userId: string,
+  info: { conversationId: string; handoffKey: string; contact: string; reason: string; question: string },
+): Promise<boolean> {
+  const from = await sender()
+  if (!(await isEmailEnabled()) || !from) return false
+  const who = await person(db, userId)
+  if (!who) return false
+  const rendered = await renderEmail('ai_handoff', who.locale, {
+    name: who.name, contact: info.contact, reason: info.reason, question: info.question, chatPath: `/inbox?c=${info.conversationId}`,
+  })
+  return queue(
+    db,
+    { to: { email: who.email, name: who.name || undefined }, from, subject: rendered.subject, html: rendered.html, text: rendered.text, tags: ['ai_handoff'] },
+    `once:email_ai_handoff:${info.conversationId}:${info.handoffKey}:${userId}`,
+    { userId, accountId },
+  )
+}
+
 /** The 6-digit code that lets someone without a password confirm it is them. Never repeated: each code has its own key. */
 export async function queueConfirmCodeEmail(db: SupabaseClient, userId: string, email: string, code: string, minutes: number): Promise<boolean> {
   const from = await sender()

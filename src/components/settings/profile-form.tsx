@@ -22,6 +22,7 @@ import { MessageSoundCard } from './message-sound-card';
 import { UseCaseCard } from './use-case-card';
 import { ChannelCard } from './channel-card';
 import { MarketingCard } from './marketing-card';
+import { NotificationPrefsCard } from './notification-prefs-card';
 import { MediaDialog } from '@/components/media/media-dialog';
 import { PhoneField } from '@/components/phone-field';
 
@@ -345,6 +346,7 @@ export function ProfileForm() {
       {/* Device-scoped, so it lives outside the profile form and its
           Save button, flipping the switch applies immediately. */}
       <BrowserNotificationsCard className="mt-6" />
+      <NotificationPrefsCard className="mt-6" />
 
       <MessageSoundCard className="mt-6" />
 

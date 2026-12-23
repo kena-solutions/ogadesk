@@ -3829,6 +3829,18 @@
       "failed": "Une erreur s'est produite. Réessayez.",
       "cancel": "Annuler",
       "cta": "Continuer"
+    },
+    "notificationPrefs": {
+      "title": "Notifications",
+      "hint": "Choisissez comment être prévenu. Tout est activé par défaut.",
+      "inapp": "Dans l’application",
+      "email": "Par e-mail",
+      "saved": "Enregistré",
+      "error": "Échec de l’enregistrement. Réessayez.",
+      "ev": {
+        "ai_handoff": "L’IA a besoin d’une personne",
+        "customer_promise_due": "Une promesse client arrive à échéance"
+      }
     }
   },
   "SignupPage": {
@@ -6397,6 +6409,20 @@
       "heading": "Confirmez que c'est vous",
       "body": "Bonjour {name}, utilisez ce code pour confirmer que c'est vous. Il est valable {minutes} minutes.",
       "ignore": "Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail : rien ne sera affiché."
+    },
+    "aiHandoff": {
+      "subject": "Un client a besoin d’une personne : {contact}",
+      "heading": "Un client a besoin de vous",
+      "body": "Bonjour {name}, l’IA vous a transmis {contact}.",
+      "question": "Dernière question : « {question} »",
+      "cta": "Ouvrir la conversation",
+      "reason": {
+        "model": "L’IA n’était pas sûre de la réponse.",
+        "reply_cap": "L’IA a atteint sa limite de réponses pour cette conversation.",
+        "tool_approval": "L’IA a besoin de votre accord pour agir.",
+        "ungrounded": "L’IA n’a pas trouvé de réponse fiable dans vos connaissances.",
+        "budget": "L’IA a atteint sa limite mensuelle."
+      }
     }
   },
   "Partner": {
