@@ -75,10 +75,10 @@ export function PendingActionsBanner({ conversationId, refreshKey }: { conversat
 
   if (calls.length === 0) return null;
   return (
-    <div className="space-y-2 border-t border-amber-200 bg-amber-50 px-4 py-2.5 dark:border-amber-900 dark:bg-amber-950/30">
+    <div className="space-y-2 border-t border-amber-500/30 bg-amber-500/10 px-4 py-2.5">
       {calls.map((c) => (
         <div key={c.id} className="flex flex-wrap items-center gap-3">
-          <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600" />
+          <ShieldAlert className="h-4 w-4 shrink-0 text-amber-500" />
           <div className="min-w-0 flex-1 text-sm">
             <p className="font-medium text-foreground">{t("title", { tool: c.tool_name })}</p>
             {describeArgs(c.arguments) ? <p className="truncate text-xs text-muted-foreground">{describeArgs(c.arguments)}</p> : null}

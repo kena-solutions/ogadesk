@@ -67,7 +67,7 @@ export function ConnectAiCard({ mcpIncluded }: { mcpIncluded: boolean }) {
         </div>
 
         {!mcpIncluded && (
-          <p className="rounded-lg border border-amber-300/60 bg-amber-50 p-3 text-sm dark:bg-amber-950/20">
+          <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm">
             {t('upgradeNote')} <Link href="/settings?tab=billing" className="text-primary font-medium underline underline-offset-2">{t('upgrade')}</Link>
           </p>
         )}

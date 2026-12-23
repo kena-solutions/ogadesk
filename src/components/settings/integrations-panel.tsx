@@ -194,7 +194,7 @@ export function IntegrationsPanel() {
       />
 
       {usage && !usage.enabled ? (
-        <Card className="border-amber-300 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/30">
+        <Card className="border-amber-500/30 bg-amber-500/10">
           <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
             <p className="text-sm">{t('upgradeBody', { plan: usage.plan })}</p>
             <Link href="/settings?tab=billing" className="text-primary text-sm font-medium underline-offset-4 hover:underline">

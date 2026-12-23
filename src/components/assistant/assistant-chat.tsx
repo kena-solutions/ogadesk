@@ -216,7 +216,7 @@ function Part({ p, name, onDecide }: { p: UiPart; name: string; onDecide: (id: s
   }
   if (p.kind === 'upgrade') {
     return (
-      <div className="rounded-xl border border-amber-300/60 bg-amber-50 p-3 dark:bg-amber-950/20">
+      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3">
         <p className="text-sm font-medium">{t('upgradeTitle')}</p>
         <p className="mt-0.5 text-xs text-muted-foreground">{t('upgradeBody', { name })}</p>
         <Button size="sm" className="mt-2" render={<Link href="/settings?tab=billing" />}>{t('upgrade')}</Button>
