@@ -33,10 +33,10 @@ async function visible(supabase: Awaited<ReturnType<typeof requireRole>>['supaba
   return Boolean(data)
 }
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(_request: Request, { params }: { params: Promise<{ conversationId: string }> }) {
   try {
     const { supabase, accountId } = await requireRole('agent')
-    const { id } = await params
+    const { conversationId: id } = await params
     if (!(await visible(supabase, accountId, id))) return NextResponse.json({ error: 'Not found' }, { status: 404 })
     const none = NextResponse.json({ available: false })
     const handoff = await latestHandoff(id)
@@ -56,10 +56,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   }
 }
 
-export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function POST(request: Request, { params }: { params: Promise<{ conversationId: string }> }) {
   try {
     const { supabase, accountId, userId } = await requireRole('agent')
-    const { id } = await params
+    const { conversationId: id } = await params
     const body = (await request.json().catch(() => null)) as { action?: unknown } | null
     const action = body?.action
     if (action !== 'extract' && action !== 'accept' && action !== 'dismiss') return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
