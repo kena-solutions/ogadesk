@@ -1,0 +1,30 @@
+import { renderToString } from 'react-dom/server'
+import { NextIntlClientProvider } from 'next-intl'
+import { describe, expect, it, vi } from 'vitest'
+
+import en from '../../../messages/en.json'
+import { DEFAULT_STYLE, newBlock } from '@/lib/templates/blocks'
+
+import { BlockEmailEditor } from './block-email-editor'
+
+vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }))
+
+const render = (blocks = [newBlock('title'), newBlock('text'), newBlock('button')]) =>
+  renderToString(
+    <NextIntlClientProvider locale="en" messages={en}>
+      <BlockEmailEditor doc={{ style: DEFAULT_STYLE, blocks }} onChange={() => undefined} />
+    </NextIntlClientProvider>,
+  )
+
+describe('BlockEmailEditor', () => {
+  it('draws the palette and every block as it will be sent', () => {
+    const html = render()
+    expect(html).toContain('Heading')
+    expect(html).toContain('Your headline')
+    expect(html).toContain('Write your message here.')
+    expect(html).toContain('Click here')
+  })
+  it('shows a hint when there are no blocks', () => {
+    expect(render([])).toContain('Add a block from the left to start.')
+  })
+})

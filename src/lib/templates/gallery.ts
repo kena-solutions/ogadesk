@@ -1,5 +1,8 @@
-// Starting points offered in the email template gallery. Plain html the Simple editor can open and change;
-// brand-neutral, with variables the customer can keep or remove. English for now.
+// Starting points offered in the email template gallery. Each one exists as html (opens in the Simple editor)
+// and as blocks (opens in the drag and drop editor), with the same words. Brand-neutral, with variables the
+// customer can keep or remove. English for now.
+
+import { DEFAULT_STYLE, newBlock, type Block, type BlocksDoc } from './blocks'
 
 export interface GalleryTemplate {
   id: string
@@ -8,9 +11,10 @@ export interface GalleryTemplate {
   subject: string
   previewText: string
   html: string
+  blocks: BlocksDoc
 }
 
-export const EMAIL_GALLERY: GalleryTemplate[] = [
+const HTML_GALLERY: Omit<GalleryTemplate, 'blocks'>[] = [
   { id: 'blank', group: 'basic', name: 'Blank', subject: '', previewText: '', html: '<p></p>' },
   {
     id: 'plain-letter',
@@ -85,3 +89,28 @@ export const EMAIL_GALLERY: GalleryTemplate[] = [
     html: '<h1>Thank you</h1><p>Hi {{first_name | default: "there"}},</p><p>Thank you for choosing us. It means a lot, and we are here if you need anything.</p><p>With thanks,<br>Your name</p>',
   },
 ]
+
+// ---- the same templates as blocks ----------------------------------------------------------------------
+
+const title = (text: string, level: 1 | 2 | 3 = 1): Block => ({ ...(newBlock('title') as Extract<Block, { type: 'title' }>), text, level })
+const para = (text: string): Block => ({ ...(newBlock('text') as Extract<Block, { type: 'text' }>), text })
+const button = (label: string): Block => ({ ...(newBlock('button') as Extract<Block, { type: 'button' }>), label, href: 'https://example.com' })
+const line = (): Block => newBlock('divider')
+const space = (): Block => newBlock('spacer')
+const logo = (): Block => newBlock('logo')
+const doc = (...blocks: Block[]): BlocksDoc => ({ style: DEFAULT_STYLE, blocks })
+const hi = 'Hi {{first_name | default: "there"}},'
+
+const BLOCKS: Record<string, BlocksDoc> = {
+  blank: doc(),
+  'plain-letter': doc(para(hi), para('I wanted to share a quick update with you.'), para('Write your message here. Keep it short and say clearly what you would like the reader to do next.'), para('Thank you,\nYour name')),
+  announcement: doc(logo(), title('Something new is here'), para(hi), para('Tell your customers what you are announcing and why it matters to them, in two or three sentences.'), button('See what is new')),
+  'sell-product': doc(logo(), title('Meet our latest product'), para(hi), para('Describe the product in a sentence, then list what makes it worth buying:\n- The first benefit\n- The second benefit\n- The third benefit'), button('Order now')),
+  'tell-story': doc(title('The story behind what we do', 2), para(hi), para('Start with the moment that made you begin. Keep it personal and honest.'), para('Then say what changed because of it, and what it means for the people you serve today.'), line(), para('Until next time,\nYour name')),
+  welcome: doc(logo(), title('Welcome, {{first_name | default: "friend"}}'), para('We are glad to have you. Here is how to get started:\n1. Set up your account\n2. Tell us what you need\n3. Reply to this email if you get stuck'), button('Get started')),
+  promotion: doc(logo(), title('A special offer for you'), para(hi), para('Save on your next order. Say what the offer is, who it is for and when it ends.'), button('Claim the offer'), space(), para('The offer ends soon, so do not wait.')),
+  newsletter: doc(logo(), title('This month at our company'), para('Hi {{first_name | default: "there"}}, here is what happened this month.'), line(), title('The big news', 2), para('One short paragraph about the most important thing.'), title('A tip', 2), para('One idea your readers can use today.'), title('Coming up', 2), para('- What is next\n- What to look forward to')),
+  reengage: doc(logo(), title('We miss you'), para(hi), para('It has been a while since we heard from you. A lot has changed, and we would love to show you.'), button('Come back and see')),
+  'thank-you': doc(logo(), title('Thank you'), para(hi), para('Thank you for choosing us. It means a lot, and we are here if you need anything.'), para('With thanks,\nYour name')),
+}
+export const EMAIL_GALLERY: GalleryTemplate[] = HTML_GALLERY.map((g) => ({ ...g, blocks: BLOCKS[g.id] ?? BLOCKS.blank! }))

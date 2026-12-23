@@ -38,9 +38,15 @@ describe('prepare', () => {
     expect(() => prepare({ name: 'n', subject: 's', html: '<script>x</script>' })).toThrow()
     expect(() => prepare({ name: 'n', subject: 's', html: `<p>${'a'.repeat(200_001)}</p>` })).toThrow()
   })
-  it('keeps blocks only for the block editor', () => {
-    expect(prepare({ name: 'n', subject: 's', html: '<p>x</p>', editor: 'html', blocks: { a: 1 } }).fields.blocks).toBeNull()
-    expect(prepare({ name: 'n', subject: 's', html: '<p>x</p>', editor: 'blocks', blocks: { a: 1 } }).fields.blocks).toEqual({ a: 1 })
+  it('keeps blocks only for the block editor and writes its html from them', () => {
+    const doc = { style: {}, blocks: [{ id: 'a', type: 'text', text: 'Hello there' }] }
+    expect(prepare({ name: 'n', subject: 's', html: '<p>x</p>', editor: 'html', blocks: doc }).fields.blocks).toBeNull()
+    const out = prepare({ name: 'n', subject: 's', html: '<p>from the client</p>', editor: 'blocks', blocks: doc })
+    expect(out.fields.blocks).toMatchObject({ blocks: [{ type: 'text', text: 'Hello there' }] })
+    expect(out.fields.html).toContain('Hello there')
+    expect(out.fields.html).not.toContain('from the client')
+    expect(out.fields.body).toBe('Hello there')
+    expect(() => prepare({ name: 'n', subject: 's', editor: 'blocks', blocks: 'nope' })).toThrow()
   })
 })
 

@@ -2,24 +2,26 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Code2, FileText, Loader2 } from 'lucide-react';
+import { Code2, FileText, LayoutTemplate, Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { EmailPreview } from '@/components/templates/email-preview';
+import { blocksToHtml, DEFAULT_STYLE, type BlocksDoc } from '@/lib/templates/blocks';
 import { EMAIL_GALLERY } from '@/lib/templates/gallery';
 import type { EmailEditor, EmailTemplate, EmailTemplateSummary } from '@/lib/templates/email-templates';
 import { cn } from '@/lib/utils';
 
 export interface PickedContent {
-  editor: Exclude<EmailEditor, 'blocks'>;
+  editor: EmailEditor;
   html: string;
+  blocks?: BlocksDoc;
   subject?: string;
   previewText?: string;
 }
 
 type Group = 'mine' | 'basic' | 'ready';
-interface Entry { id: string; name: string; subject: string; previewText: string; html: string | null; editor: PickedContent['editor'] }
+interface Entry { id: string; name: string; subject: string; previewText: string; html: string | null; editor: EmailEditor; blocks?: BlocksDoc; simpleHtml?: string }
 
 /** "Add content": start from scratch, from a template of your own, or from one we wrote. */
 export function EmailGallery({ open, onClose, onPick, currentId }: { open: boolean; onClose: () => void; onPick: (c: PickedContent) => void; currentId: string | null }) {
@@ -42,8 +44,8 @@ export function EmailGallery({ open, onClose, onPick, currentId }: { open: boole
   }, [open, mine, currentId]);
 
   const entries: Entry[] = useMemo(() => {
-    if (group === 'mine') return (mine ?? []).map((x) => ({ id: x.id, name: x.name, subject: x.subject, previewText: '', html: loaded[x.id]?.html ?? null, editor: x.editor === 'html' ? 'html' : 'simple' }));
-    return EMAIL_GALLERY.filter((g) => g.group === group).map((g) => ({ id: g.id, name: g.name, subject: g.subject, previewText: g.previewText, html: g.html, editor: 'simple' as const }));
+    if (group === 'mine') return (mine ?? []).map((x) => ({ id: x.id, name: x.name, subject: x.subject, previewText: loaded[x.id]?.preview_text ?? '', html: loaded[x.id]?.html ?? null, editor: x.editor, blocks: (loaded[x.id]?.blocks as BlocksDoc | null) ?? undefined }));
+    return EMAIL_GALLERY.filter((g) => g.group === group).map((g) => ({ id: g.id, name: g.name, subject: g.subject, previewText: g.previewText, html: blocksToHtml(g.blocks), editor: 'blocks' as const, blocks: g.blocks, simpleHtml: g.html }));
   }, [group, mine, loaded]);
   const current = entries.find((e) => e.id === selected) ?? entries[0] ?? null;
 
@@ -74,6 +76,9 @@ export function EmailGallery({ open, onClose, onPick, currentId }: { open: boole
         </DialogHeader>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-muted-foreground text-sm">{t('fromScratch')}</span>
+          <Button variant="outline" size="sm" onClick={() => onPick({ editor: 'blocks', html: '', blocks: { style: DEFAULT_STYLE, blocks: [] } })}>
+            <LayoutTemplate className="size-4" /> {t('blocksEditor')}
+          </Button>
           <Button variant="outline" size="sm" onClick={() => onPick({ editor: 'simple', html: '' })}>
             <FileText className="size-4" /> {t('simpleEditor')}
           </Button>
@@ -111,8 +116,13 @@ export function EmailGallery({ open, onClose, onPick, currentId }: { open: boole
             {current ? (
               <>
                 <EmailPreview html={current.html ?? ''} />
-                <div className="flex justify-end">
-                  <Button disabled={current.html === null} onClick={() => onPick({ editor: current.editor, html: current.html ?? '', subject: current.subject, previewText: current.previewText })}>
+                <div className="flex flex-wrap justify-end gap-2">
+                  {current.simpleHtml !== undefined ? (
+                    <Button variant="outline" onClick={() => onPick({ editor: 'simple', html: current.simpleHtml!, subject: current.subject, previewText: current.previewText })}>
+                      {t('useInSimple')}
+                    </Button>
+                  ) : null}
+                  <Button disabled={current.html === null} onClick={() => onPick({ editor: current.editor, html: current.html ?? '', blocks: current.blocks, subject: current.subject, previewText: current.previewText })}>
                     {t('useTemplate')}
                   </Button>
                 </div>

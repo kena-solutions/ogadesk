@@ -1,0 +1,195 @@
+import { escapeAttr, escapeText, safeHref, safeSrc, sanitizeEmailHtml } from './html'
+
+// The drag-and-drop email editor's document, and the one function that turns it into email html.
+// Output is table-based with inline styles (what Outlook and Gmail handle) and is built only from
+// escaped text and checked links, then goes through the same sanitiser as every other template.
+
+export const FONTS = {
+  sans: 'Arial,Helvetica,sans-serif',
+  serif: 'Georgia,Times New Roman,serif',
+  mono: 'Courier New,Courier,monospace',
+} as const
+export type FontKey = keyof typeof FONTS
+export type Align = 'left' | 'center' | 'right'
+
+export interface PageStyle {
+  background: string
+  contentBackground: string
+  width: number
+  font: FontKey
+  textColor: string
+  linkColor: string
+  buttonColor: string
+  buttonTextColor: string
+}
+
+export const SOCIAL = ['facebook', 'instagram', 'x', 'linkedin', 'youtube', 'tiktok', 'whatsapp'] as const
+export type SocialNetwork = (typeof SOCIAL)[number]
+const SOCIAL_LABEL: Record<SocialNetwork, string> = { facebook: 'Facebook', instagram: 'Instagram', x: 'X', linkedin: 'LinkedIn', youtube: 'YouTube', tiktok: 'TikTok', whatsapp: 'WhatsApp' }
+
+export type Block =
+  | { id: string; type: 'title'; text: string; level: 1 | 2 | 3; align: Align; color: string }
+  | { id: string; type: 'text'; text: string; align: Align; color: string; size: number }
+  | { id: string; type: 'image' | 'logo'; src: string; alt: string; href: string; width: number; align: Align }
+  | { id: string; type: 'button'; label: string; href: string; align: Align; color: string; textColor: string }
+  | { id: string; type: 'social'; align: Align; items: { network: SocialNetwork; url: string }[] }
+  | { id: string; type: 'navigation'; align: Align; items: { label: string; url: string }[] }
+  | { id: string; type: 'html'; html: string }
+  | { id: string; type: 'divider'; color: string }
+  | { id: string; type: 'spacer'; height: number }
+
+export type BlockType = Block['type']
+export const BLOCK_TYPES: BlockType[] = ['title', 'text', 'image', 'button', 'logo', 'social', 'navigation', 'html', 'divider', 'spacer']
+
+export interface BlocksDoc {
+  style: PageStyle
+  blocks: Block[]
+}
+
+export const MAX_BLOCKS = 100
+
+export const DEFAULT_STYLE: PageStyle = {
+  background: '#f3f4f6',
+  contentBackground: '#ffffff',
+  width: 600,
+  font: 'sans',
+  textColor: '#222222',
+  linkColor: '#2563eb',
+  buttonColor: '#2563eb',
+  buttonTextColor: '#ffffff',
+}
+
+let counter = 0
+export const newId = () => `b${Date.now().toString(36)}${(counter++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
+
+/** A new block with sensible starting content. */
+export function newBlock(type: BlockType): Block {
+  const id = newId()
+  switch (type) {
+    case 'title': return { id, type, text: 'Your headline', level: 1, align: 'left', color: '' }
+    case 'text': return { id, type, text: 'Write your message here.', align: 'left', color: '', size: 16 }
+    case 'image': return { id, type, src: '', alt: '', href: '', width: 100, align: 'center' }
+    case 'logo': return { id, type, src: '', alt: 'Logo', href: '', width: 30, align: 'center' }
+    case 'button': return { id, type, label: 'Click here', href: 'https://', align: 'left', color: '', textColor: '' }
+    case 'social': return { id, type, align: 'center', items: [{ network: 'facebook', url: 'https://' }] }
+    case 'navigation': return { id, type, align: 'center', items: [{ label: 'Home', url: 'https://' }] }
+    case 'html': return { id, type, html: '<p>Your HTML</p>' }
+    case 'divider': return { id, type, color: '#e5e7eb' }
+    case 'spacer': return { id, type, height: 24 }
+  }
+}
+
+// ---- reading what a client sent -------------------------------------------------------------------------
+
+const str = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/\u0000/g, '').slice(0, max) : '')
+const COLOR = /^#[0-9a-f]{3}([0-9a-f]{3})?$/i
+const color = (v: unknown, fallback: string) => (typeof v === 'string' && COLOR.test(v) ? v : fallback)
+const num = (v: unknown, min: number, max: number, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : fallback)
+const align = (v: unknown): Align => (v === 'center' || v === 'right' ? v : 'left')
+
+/** Any input becomes a valid document, or null when it is not one at all. Unknown blocks are dropped. */
+export function normalizeDoc(input: unknown): BlocksDoc | null {
+  if (!input || typeof input !== 'object') return null
+  const raw = input as { style?: Record<string, unknown>; blocks?: unknown }
+  if (!Array.isArray(raw.blocks)) return null
+  const s = raw.style ?? {}
+  const style: PageStyle = {
+    background: color(s.background, DEFAULT_STYLE.background),
+    contentBackground: color(s.contentBackground, DEFAULT_STYLE.contentBackground),
+    width: num(s.width, 480, 700, DEFAULT_STYLE.width),
+    font: s.font === 'serif' || s.font === 'mono' ? s.font : 'sans',
+    textColor: color(s.textColor, DEFAULT_STYLE.textColor),
+    linkColor: color(s.linkColor, DEFAULT_STYLE.linkColor),
+    buttonColor: color(s.buttonColor, DEFAULT_STYLE.buttonColor),
+    buttonTextColor: color(s.buttonTextColor, DEFAULT_STYLE.buttonTextColor),
+  }
+  const blocks: Block[] = []
+  for (const item of raw.blocks.slice(0, MAX_BLOCKS)) {
+    if (!item || typeof item !== 'object') continue
+    const b = item as Record<string, unknown>
+    const id = str(b.id, 40) || newId()
+    switch (b.type) {
+      case 'title': blocks.push({ id, type: 'title', text: str(b.text, 300), level: b.level === 2 ? 2 : b.level === 3 ? 3 : 1, align: align(b.align), color: color(b.color, '') }); break
+      case 'text': blocks.push({ id, type: 'text', text: str(b.text, 5000), align: align(b.align), color: color(b.color, ''), size: num(b.size, 12, 24, 16) }); break
+      case 'image':
+      case 'logo': blocks.push({ id, type: b.type, src: str(b.src, 500), alt: str(b.alt, 200), href: str(b.href, 500), width: num(b.width, 10, 100, b.type === 'logo' ? 30 : 100), align: align(b.align) }); break
+      case 'button': blocks.push({ id, type: 'button', label: str(b.label, 80), href: str(b.href, 500), align: align(b.align), color: color(b.color, ''), textColor: color(b.textColor, '') }); break
+      case 'social': blocks.push({ id, type: 'social', align: align(b.align), items: (Array.isArray(b.items) ? b.items : []).slice(0, 10).flatMap((i: { network?: unknown; url?: unknown }) => (SOCIAL.includes(i?.network as SocialNetwork) ? [{ network: i.network as SocialNetwork, url: str(i.url, 500) }] : [])) }); break
+      case 'navigation': blocks.push({ id, type: 'navigation', align: align(b.align), items: (Array.isArray(b.items) ? b.items : []).slice(0, 10).map((i: { label?: unknown; url?: unknown }) => ({ label: str(i?.label, 60), url: str(i?.url, 500) })) }); break
+      case 'html': blocks.push({ id, type: 'html', html: str(b.html, 50_000) }); break
+      case 'divider': blocks.push({ id, type: 'divider', color: color(b.color, '#e5e7eb') }); break
+      case 'spacer': blocks.push({ id, type: 'spacer', height: num(b.height, 4, 120, 24) }); break
+    }
+  }
+  return { style, blocks }
+}
+
+// ---- writing the email -----------------------------------------------------------------------------------
+
+const text = (s: string) => escapeText(s).replace(/\n/g, '<br>')
+
+/** One block as table rows. Empty or unsafe parts (no image address, a bad link) simply leave that part out. */
+export function blockRows(b: Block, st: PageStyle): string {
+  const font = FONTS[st.font]
+  const cell = (inner: string, extra = '', pad = '8px 24px') => `<tr><td align="left" style="padding:${pad};${extra}">${inner}</td></tr>`
+  const link = (href: string) => {
+    const safe = href ? safeHref(href) : null
+    return safe ? `href="${escapeAttr(safe)}"` : ''
+  }
+  const anchor = (href: string, inner: string, style = '') => {
+    const l = link(href)
+    return l ? `<a ${l} style="color:${st.linkColor};${style}">${inner}</a>` : inner
+  }
+  switch (b.type) {
+    case 'title': {
+      const size = b.level === 1 ? 28 : b.level === 2 ? 22 : 18
+      return cell(`<h${b.level} style="margin:0;font-family:${font};font-size:${size}px;line-height:1.25;font-weight:bold;color:${b.color || st.textColor};text-align:${b.align}">${text(b.text)}</h${b.level}>`)
+    }
+    case 'text':
+      return cell(`<p style="margin:0;font-family:${font};font-size:${b.size}px;line-height:1.55;color:${b.color || st.textColor};text-align:${b.align}">${text(b.text)}</p>`)
+    case 'image':
+    case 'logo': {
+      const src = b.src ? safeSrc(b.src) : null
+      if (!src) return ''
+      const img = `<img src="${escapeAttr(src)}" alt="${escapeAttr(b.alt)}" width="${b.width}%" style="max-width:100%;height:auto;border:0">`
+      const linked = b.href && safeHref(b.href) ? `<a ${link(b.href)}>${img}</a>` : img
+      return `<tr><td align="${b.align}" style="padding:8px 24px;font-size:0;line-height:0;text-align:${b.align}">${linked}</td></tr>`
+    }
+    case 'button': {
+      const href = b.href && safeHref(b.href)
+      if (!href || !b.label.trim()) return ''
+      const bg = b.color || st.buttonColor
+      return `<tr><td align="${b.align}" style="padding:12px 24px"><table align="${b.align}" role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${bg}" style="background-color:${bg};border-radius:6px;padding:12px 24px"><a href="${escapeAttr(href)}" style="font-family:${font};font-size:16px;font-weight:bold;color:${b.textColor || st.buttonTextColor};text-decoration:none">${text(b.label)}</a></td></tr></table></td></tr>`
+    }
+    case 'social': {
+      const links = b.items.flatMap((i) => (safeHref(i.url) ? [anchor(i.url, SOCIAL_LABEL[i.network], 'font-weight:bold;text-decoration:none')] : []))
+      if (!links.length) return ''
+      return cell(`<p style="margin:0;font-family:${font};font-size:14px;color:${st.textColor};text-align:${b.align}">${links.join(' &nbsp;·&nbsp; ')}</p>`)
+    }
+    case 'navigation': {
+      const links = b.items.flatMap((i) => (i.label.trim() && safeHref(i.url) ? [anchor(i.url, text(i.label), 'text-decoration:none')] : []))
+      if (!links.length) return ''
+      return cell(`<p style="margin:0;font-family:${font};font-size:14px;color:${st.textColor};text-align:${b.align}">${links.join(' &nbsp;|&nbsp; ')}</p>`)
+    }
+    case 'html':
+      return cell(sanitizeEmailHtml(b.html).html)
+    case 'divider':
+      return cell(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid ${b.color};font-size:0;line-height:0;height:1px">&nbsp;</td></tr></table>`, '', '12px 24px')
+    case 'spacer':
+      return `<tr><td style="height:${b.height}px;font-size:0;line-height:0">&nbsp;</td></tr>`
+  }
+}
+
+/** The whole email body. A few of our own tags aside, everything in it came through an escape or a check. */
+export function blocksToHtml(doc: BlocksDoc): string {
+  const st = doc.style
+  const rows = doc.blocks.map((b) => blockRows(b, st)).join('')
+  return (
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${st.background}" style="background-color:${st.background}"><tr><td align="center" style="padding:24px 12px">` +
+    `<table role="presentation" width="${st.width}" cellpadding="0" cellspacing="0" border="0" bgcolor="${st.contentBackground}" style="width:100%;max-width:${st.width}px;background-color:${st.contentBackground};border-radius:8px">` +
+    `<tr><td style="height:16px;font-size:0;line-height:0">&nbsp;</td></tr>${rows}<tr><td style="height:16px;font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr></table>`
+  )
+}
+
+/** Html that has passed the sanitiser: what is stored and sent. */
+export const blocksToCleanHtml = (doc: BlocksDoc) => sanitizeEmailHtml(blocksToHtml(doc)).html

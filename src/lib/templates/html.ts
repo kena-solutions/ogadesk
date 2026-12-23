@@ -23,8 +23,8 @@ const STYLE_PROPS = new Set([
   'height', 'vertical-align', 'white-space', 'word-break', 'list-style-type', 'direction',
 ])
 
-const escapeText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-const escapeAttr = (s: string) => escapeText(s).replace(/"/g, '&quot;')
+export const escapeText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+export const escapeAttr = (s: string) => escapeText(s).replace(/"/g, '&quot;')
 
 function safeStyle(style: string): string {
   const out: string[] = []
@@ -41,13 +41,13 @@ function safeStyle(style: string): string {
 }
 
 /** http, https, mailto and tel only; a link is never a script. */
-function safeHref(href: string): string | null {
+export function safeHref(href: string): string | null {
   const v = href.replace(/[\u0000-\u0020]+/g, '').trim()
   if (/^(https?:\/\/|mailto:|tel:)/i.test(v)) return href.trim()
   return null
 }
 
-function safeSrc(src: string): string | null {
+export function safeSrc(src: string): string | null {
   const v = src.trim()
   return /^https:\/\//i.test(v) ? v : null
 }

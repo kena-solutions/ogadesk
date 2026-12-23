@@ -8,6 +8,7 @@ import { ArrowLeft, Eye, Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { EmailGallery, type PickedContent } from '@/components/templates/email-gallery';
+import { BlockEmailEditor } from '@/components/templates/block-email-editor';
 import { EmailPreview } from '@/components/templates/email-preview';
 import { HtmlEmailEditor } from '@/components/templates/html-email-editor';
 import { SimpleEmailEditor } from '@/components/templates/simple-email-editor';
@@ -17,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
+import { blocksToHtml, type BlocksDoc } from '@/lib/templates/blocks';
 import type { EmailTemplate } from '@/lib/templates/email-templates';
 import { cn } from '@/lib/utils';
 
@@ -28,13 +30,14 @@ interface Draft {
   previewText: string;
   mailboxId: string;
   senderName: string;
-  editor: 'simple' | 'html' | null;
+  editor: 'simple' | 'html' | 'blocks' | null;
   html: string;
+  blocks: BlocksDoc | null;
 }
-const EMPTY: Draft = { name: '', subject: '', previewText: '', mailboxId: '', senderName: '', editor: null, html: '' };
+const EMPTY: Draft = { name: '', subject: '', previewText: '', mailboxId: '', senderName: '', editor: null, html: '', blocks: null };
 
 function fromTemplate(x: EmailTemplate): Draft {
-  return { name: x.name, subject: x.subject, previewText: x.preview_text, mailboxId: x.mailbox_id ?? '', senderName: x.sender_name ?? '', editor: x.editor === 'html' ? 'html' : 'simple', html: x.html };
+  return { name: x.name, subject: x.subject, previewText: x.preview_text, mailboxId: x.mailbox_id ?? '', senderName: x.sender_name ?? '', editor: x.editor, html: x.html, blocks: x.editor === 'blocks' ? (x.blocks as BlocksDoc | null) : null };
 }
 
 /** One email template: sender, subject, preview text and the content, written in the Simple or the HTML editor. `id` null = new. */
@@ -93,7 +96,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
 
   function pick(c: PickedContent) {
     setGallery(false);
-    setDraft((d) => ({ ...d, editor: c.editor, html: c.html, subject: d.subject.trim() ? d.subject : (c.subject ?? d.subject), previewText: d.previewText.trim() ? d.previewText : (c.previewText ?? d.previewText) }));
+    setDraft((d) => ({ ...d, editor: c.editor, html: c.blocks ? blocksToHtml(c.blocks) : c.html, blocks: c.editor === 'blocks' ? (c.blocks ?? null) : null, subject: d.subject.trim() ? d.subject : (c.subject ?? d.subject), previewText: d.previewText.trim() ? d.previewText : (c.previewText ?? d.previewText) }));
     setEditorKey((k) => k + 1);
   }
 
@@ -108,6 +111,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           name: draft.name,
           subject: draft.subject,
           html: draft.html,
+          blocks: draft.blocks,
           editor: draft.editor ?? 'simple',
           preview_text: draft.previewText,
           mailbox_id: draft.mailboxId || null,
@@ -120,8 +124,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
         return;
       }
       setSaved(d.template);
-      // What the server kept (cleaned html) becomes the editor's content only if the person has not typed since.
-      setBaseline({ ...draft, html: d.template.html });
+      setBaseline(draft);
       toast.success(th('saved'));
       if (!templateId) {
         setTemplateId(d.template.id);
@@ -137,9 +140,11 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline) || !saved;
   const canSave = canEditSettings && !busy && dirty && draft.name.trim() && draft.subject.trim() && draft.html.trim();
   const editable = canEditSettings;
+  // The block editor needs the whole width; sender and subject move above it.
+  const wide = draft.editor === 'blocks';
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className={cn('mx-auto space-y-6', wide ? 'max-w-7xl' : 'max-w-6xl')}>
       <div>
         <Link href="/message-templates" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
           <ArrowLeft className="size-4" /> {th('back')}
@@ -174,7 +179,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
         ) : null}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className={cn('grid gap-6', !wide && 'lg:grid-cols-[1fr_340px]')}>
         <section className="bg-card space-y-3 rounded-xl border p-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-medium">{t('content')}</h2>
@@ -186,6 +191,8 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           </div>
           {draft.editor === 'simple' ? (
             <SimpleEmailEditor key={editorKey} html={draft.html} disabled={!editable} onChange={(html) => set('html', html)} />
+          ) : draft.editor === 'blocks' && draft.blocks ? (
+            <BlockEmailEditor key={editorKey} doc={draft.blocks} disabled={!editable} onChange={(blocks) => setDraft((d) => ({ ...d, blocks, html: blocksToHtml(blocks) }))} />
           ) : draft.editor === 'html' ? (
             <HtmlEmailEditor key={editorKey} html={draft.html} disabled={!editable} onChange={(html) => set('html', html)} />
           ) : (
@@ -201,7 +208,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           )}
         </section>
 
-        <aside className="space-y-4">
+        <aside className={cn(wide ? 'order-first grid gap-4 md:grid-cols-2' : 'space-y-4')}>
           <section className="bg-card space-y-3 rounded-xl border p-4">
             <h2 className="font-medium">{t('sender')}</h2>
             <label className="block space-y-1 text-sm">

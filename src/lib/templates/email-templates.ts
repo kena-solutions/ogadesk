@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { EmailDomainError } from '@/lib/channels/email/domains'
 
+import { blocksToHtml, normalizeDoc, type BlocksDoc } from './blocks'
 import { htmlToText, MAX_HTML_BYTES, sanitizeEmailHtml, textToHtml } from './html'
 import { checkTemplate, type Verdict } from './safety'
 
@@ -58,9 +59,17 @@ export function prepare(input: EmailTemplateInput) {
   let html = ''
   let links: string[] = []
   let body = ''
-  if (typeof input.html === 'string' && input.html.trim()) {
-    if (new TextEncoder().encode(input.html).length > MAX_HTML_BYTES) throw new EmailDomainError('invalid', 400)
-    const clean = sanitizeEmailHtml(input.html)
+  let blocks: BlocksDoc | null = null
+  // The block editor's html is always written here from its blocks, never taken from the client.
+  let source = typeof input.html === 'string' ? input.html : ''
+  if (editor === 'blocks') {
+    blocks = normalizeDoc(input.blocks)
+    if (!blocks) throw new EmailDomainError('invalid', 400)
+    source = blocksToHtml(blocks)
+  }
+  if (source.trim()) {
+    if (new TextEncoder().encode(source).length > MAX_HTML_BYTES) throw new EmailDomainError('invalid', 400)
+    const clean = sanitizeEmailHtml(source)
     html = clean.html
     links = clean.links
     body = htmlToText(html)
@@ -79,7 +88,7 @@ export function prepare(input: EmailTemplateInput) {
       body,
       html,
       editor,
-      blocks: editor === 'blocks' && input.blocks && typeof input.blocks === 'object' ? input.blocks : null,
+      blocks,
       preview_text: line(input.preview_text, 200),
       mailbox_id: mailbox,
       sender_name: line(input.sender_name, 80) || null,
