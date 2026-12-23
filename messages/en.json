@@ -644,7 +644,21 @@
       "updateError": "Couldn’t update the AI assistant.",
       "networkError": "Couldn’t reach the server.",
       "showDetails": "Details",
-      "hideDetails": "Hide"
+      "hideDetails": "Hide",
+      "skip": {
+        "title": "The AI did not reply to the last message: {reason}",
+        "reason": {
+          "unverified_sender": "the sender could not be verified (email authentication failed)",
+          "automated_email": "it looks like an automatic email",
+          "no_reply_address": "it came from a no-reply address",
+          "own_address": "it came from one of your own addresses",
+          "agent_off": "the AI is switched off for this channel",
+          "contact_blocked": "this contact is blocked",
+          "rate_limited": "too many AI replies right now, try again shortly",
+          "handled_by_other": "an automation or teammate already replied",
+          "error": "something went wrong while writing a reply"
+        }
+      }
     },
     "pendingActions": {
       "title": "The AI wants to: {tool}",

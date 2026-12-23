@@ -6,6 +6,7 @@ import { embedderOf, retrievalMode, retrieveKnowledge, sourceRefs } from './know
 import { runGeneration } from './run'
 import { loadPlatformPrompt, personaPrompt } from './persona'
 import { buildSystemPrompt, EMAIL_REPLY_CAP } from './defaults'
+import { noteAiSkip } from './skip-reason'
 import { buildHandoffSummary } from './handoff'
 import { loadToolRuntime } from './tools/registry'
 import { buildRetrievalQuery, latestUserMessage } from './query'
@@ -73,12 +74,14 @@ export async function dispatchInboundToAiReply(
 
     const { data: conv, error: convErr } = await db
       .from('conversations')
-      .select('assigned_agent_id, ai_autoreply_disabled, ai_reply_count, channel, ai_agent_id')
+      .select('assigned_agent_id, ai_autoreply_disabled, ai_reply_count, channel, ai_agent_id, ai_skip_reason')
       .eq('id', conversationId)
       .maybeSingle()
     if (convErr || !conv) return
     if (conv.assigned_agent_id) return // a human owns this thread
     if (conv.ai_autoreply_disabled) return // handed off / turned off here
+    // A new message starts clean: an old "did not reply" note must not outlive it.
+    if (conv.ai_skip_reason) await noteAiSkip(db, conversationId, null)
 
     // The agent for this thread: the inbox override, else the agent that
     // covers its channel, else the default agent.
@@ -87,7 +90,10 @@ export async function dispatchInboundToAiReply(
       channel: conv.channel ?? 'whatsapp',
       contextLoader: () => loadRoutingContext(db, { accountId, conversationId, contactId }),
     })
-    if (!config || !config.autoReplyEnabled) return
+    if (!config || !config.autoReplyEnabled) {
+      await noteAiSkip(db, conversationId, 'agent_off')
+      return
+    }
     errorContext = { accountId, agentId: config.agentId ?? null, conversationId }
     // Blocked contacts, and contacts a lower plan archived, get no AI reply (and no LLM spend / typing indicator).
     const { data: blockedRow } = await db
@@ -96,7 +102,10 @@ export async function dispatchInboundToAiReply(
       .eq('id', contactId)
       .eq('account_id', accountId)
       .maybeSingle()
-    if (isBlocked(blockedRow) || isPlanArchived(blockedRow)) return
+    if (isBlocked(blockedRow) || isPlanArchived(blockedRow)) {
+      await noteAiSkip(db, conversationId, 'contact_blocked')
+      return
+    }
 
     // The AI is a fallback: flows, then automations, already ran for this
     // message (the caller excludes ones a Flow consumed), so if any of them
@@ -107,6 +116,7 @@ export async function dispatchInboundToAiReply(
     const skipForFallback = async (): Promise<boolean> => {
       if (!fallbackOnly || !(await hasReplySince(db, conversationId, inboundAt))) return false
       await logAiReply(db, { accountId, agentId: config.agentId, conversationId, outcome: 'skipped_fallback' })
+      await noteAiSkip(db, conversationId, 'handled_by_other')
       return true
     }
     if (await skipForFallback()) return
@@ -147,6 +157,7 @@ export async function dispatchInboundToAiReply(
       console.warn(
         `[ai auto-reply] account ${accountId} hit the per-account rate limit, skipping this inbound.`,
       )
+      await noteAiSkip(db, conversationId, 'rate_limited')
       return
     }
 
@@ -253,6 +264,7 @@ export async function dispatchInboundToAiReply(
       // service role, or the migration not applied. Log it loudly: a
       // silent return makes "auto-reply never fires" undiagnosable.
       console.error('[ai auto-reply] claim_ai_reply_slot failed:', claimErr)
+      await noteAiSkip(db, conversationId, 'error')
       return
     }
     if (claimed !== true) {
@@ -283,6 +295,7 @@ export async function dispatchInboundToAiReply(
       aiAgentId: config.agentId ?? null,
       aiSources: sourceRefs(knowledge),
     })
+    await noteAiSkip(db, conversationId, null)
 
     // The AI asked for an action a teammate must approve: it has told the customer the team will confirm; now a
     // human takes the thread (the approval banner is in the inbox).
@@ -296,7 +309,10 @@ export async function dispatchInboundToAiReply(
   } catch (err) {
     console.error('[ai auto-reply] dispatch failed:', err)
     // Failures show in Results; best-effort, and only once the agent is known (a lookup error before that has no agent).
-    if (errorContext) await logAiReply(supabaseAdmin(), { ...errorContext, outcome: 'error' })
+    if (errorContext) {
+      await logAiReply(supabaseAdmin(), { ...errorContext, outcome: 'error' })
+      await noteAiSkip(supabaseAdmin(), errorContext.conversationId, 'error')
+    }
   }
 }
 

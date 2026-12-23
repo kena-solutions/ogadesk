@@ -644,7 +644,21 @@
       "updateError": "No se pudo actualizar el asistente de IA.",
       "networkError": "No se pudo conectar con el servidor.",
       "showDetails": "Detalles",
-      "hideDetails": "Ocultar"
+      "hideDetails": "Ocultar",
+      "skip": {
+        "title": "La IA no respondió al último mensaje: {reason}",
+        "reason": {
+          "unverified_sender": "no se pudo verificar al remitente (falló la autenticación del correo)",
+          "automated_email": "parece un correo automático",
+          "no_reply_address": "viene de una dirección «no-reply»",
+          "own_address": "viene de una de tus propias direcciones",
+          "agent_off": "la IA está desactivada para este canal",
+          "contact_blocked": "este contacto está bloqueado",
+          "rate_limited": "demasiadas respuestas de IA ahora mismo, inténtalo en un momento",
+          "handled_by_other": "una automatización o un compañero ya respondió",
+          "error": "algo salió mal al redactar la respuesta"
+        }
+      }
     },
     "pendingActions": {
       "title": "La IA quiere: {tool}",

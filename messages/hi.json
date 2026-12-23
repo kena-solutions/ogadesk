@@ -1809,7 +1809,21 @@
       "updateError": "AI असिस्टेंट अपडेट नहीं हो सका।",
       "networkError": "सर्वर तक नहीं पहुँच सके।",
       "showDetails": "विवरण",
-      "hideDetails": "छिपाएँ"
+      "hideDetails": "छिपाएँ",
+      "skip": {
+        "title": "AI ने आखिरी संदेश का जवाब नहीं दिया: {reason}",
+        "reason": {
+          "unverified_sender": "भेजने वाले की पुष्टि नहीं हो सकी (ईमेल प्रमाणीकरण विफल)",
+          "automated_email": "यह स्वचालित ईमेल लगता है",
+          "no_reply_address": "यह no-reply पते से आया है",
+          "own_address": "यह आपके अपने पते से आया है",
+          "agent_off": "इस चैनल के लिए AI बंद है",
+          "contact_blocked": "यह संपर्क ब्लॉक है",
+          "rate_limited": "अभी AI के जवाब बहुत ज़्यादा हैं, थोड़ी देर बाद कोशिश करें",
+          "handled_by_other": "किसी ऑटोमेशन या साथी ने पहले ही जवाब दे दिया",
+          "error": "जवाब लिखते समय कुछ गड़बड़ हुई"
+        }
+      }
     },
     "pendingActions": {
       "title": "AI यह करना चाहता है: {tool}",

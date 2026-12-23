@@ -644,7 +644,21 @@
       "updateError": "Impossible de mettre à jour l'assistant IA.",
       "networkError": "Impossible de joindre le serveur.",
       "showDetails": "Détails",
-      "hideDetails": "Masquer"
+      "hideDetails": "Masquer",
+      "skip": {
+        "title": "L’IA n’a pas répondu au dernier message : {reason}",
+        "reason": {
+          "unverified_sender": "l’expéditeur n’a pas pu être vérifié (échec de l’authentification e-mail)",
+          "automated_email": "il ressemble à un e-mail automatique",
+          "no_reply_address": "il vient d’une adresse « no-reply »",
+          "own_address": "il vient d’une de vos propres adresses",
+          "agent_off": "l’IA est désactivée pour ce canal",
+          "contact_blocked": "ce contact est bloqué",
+          "rate_limited": "trop de réponses IA en ce moment, réessayez bientôt",
+          "handled_by_other": "une automatisation ou un collègue a déjà répondu",
+          "error": "un problème est survenu lors de la rédaction d’une réponse"
+        }
+      }
     },
     "pendingActions": {
       "title": "L’IA veut : {tool}",

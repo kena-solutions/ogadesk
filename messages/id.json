@@ -1809,7 +1809,21 @@
       "updateError": "Tidak dapat memperbarui asisten AI.",
       "networkError": "Tidak dapat menjangkau server.",
       "showDetails": "Detail",
-      "hideDetails": "Sembunyikan"
+      "hideDetails": "Sembunyikan",
+      "skip": {
+        "title": "AI tidak membalas pesan terakhir: {reason}",
+        "reason": {
+          "unverified_sender": "pengirim tidak dapat diverifikasi (autentikasi email gagal)",
+          "automated_email": "tampaknya email otomatis",
+          "no_reply_address": "berasal dari alamat no-reply",
+          "own_address": "berasal dari salah satu alamat Anda sendiri",
+          "agent_off": "AI dimatikan untuk kanal ini",
+          "contact_blocked": "kontak ini diblokir",
+          "rate_limited": "terlalu banyak balasan AI saat ini, coba lagi sebentar",
+          "handled_by_other": "otomasi atau rekan tim sudah membalas",
+          "error": "terjadi kesalahan saat menulis balasan"
+        }
+      }
     },
     "pendingActions": {
       "title": "AI ingin: {tool}",

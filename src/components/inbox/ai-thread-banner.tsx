@@ -1,12 +1,15 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Sparkles, Hand, Undo2, Loader2 } from "lucide-react";
+import { Sparkles, Hand, Undo2, Loader2, AlertTriangle } from "lucide-react";
+import { AI_SKIP_REASONS } from "@/lib/ai/skip-reason";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/hooks/use-auth";
 import { fetchAiAccountStatus } from "@/lib/ai/account-status-cache";
+
+const SKIP_REASONS = new Set<string>(AI_SKIP_REASONS);
 
 interface AiThreadBannerProps {
   conversationId: string;
@@ -16,6 +19,8 @@ interface AiThreadBannerProps {
   disabled: boolean;
   /** `conversations.ai_handoff_summary` - note the bot left on handoff. */
   handoffSummary?: string | null;
+  /** `conversations.ai_skip_reason` - why the AI did not answer the last message. */
+  skipReason?: string | null;
   /** Current assignee; when a human owns the thread the bot won't run,
    *  so the "AI active" banner is suppressed. */
   assignedAgentId?: string | null;
@@ -43,6 +48,7 @@ export function AiThreadBanner({
   channel,
   disabled,
   handoffSummary,
+  skipReason,
   assignedAgentId,
   currentUserId,
   onChange,
@@ -131,6 +137,23 @@ export function AiThreadBanner({
   // Active, but a human already owns it → the bot won't fire; no banner.
   if (assignedAgentId) return null;
 
+  // Active, but the AI left the last message unanswered: say so and why, never "replying automatically".
+  if (skipReason && SKIP_REASONS.has(skipReason)) {
+    return (
+      <Banner tone="warning">
+        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+          <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0 text-amber-500" />
+          <span className="font-medium text-foreground">
+            {t("skip.title", { reason: t(`skip.reason.${skipReason}`) })}
+          </span>
+        </div>
+        <BannerButton onClick={() => toggle(true)} busy={busy} icon={Hand}>
+          {t("takeOver")}
+        </BannerButton>
+      </Banner>
+    );
+  }
+
   // Active on this thread.
   return (
     <Banner tone="primary">
@@ -171,16 +194,16 @@ function Banner({
   tone,
   children,
 }: {
-  tone: "primary" | "muted";
+  tone: "primary" | "muted" | "warning";
   children: React.ReactNode;
 }) {
   return (
     <div
       className={cn(
         "flex items-center gap-3 border-b px-3 py-2 text-xs sm:px-4",
-        tone === "primary"
-          ? "border-primary/20 bg-primary/5"
-          : "border-border bg-muted/40",
+        tone === "primary" && "border-primary/20 bg-primary/5",
+        tone === "muted" && "border-border bg-muted/40",
+        tone === "warning" && "border-amber-500/30 bg-amber-500/10",
       )}
     >
       {children}

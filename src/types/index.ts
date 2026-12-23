@@ -241,6 +241,8 @@ export interface Conversation {
   ai_autoreply_disabled?: boolean;
   ai_reply_count?: number;
   ai_handoff_summary?: string | null;
+  /** Why the AI did not answer the latest message (see lib/ai/skip-reason); null when it did or nothing is wrong. */
+  ai_skip_reason?: string | null;
   /** AI agent pinned to this conversation from the inbox; null = automatic
    *  (the agent covering its channel, else the default agent). */
   ai_agent_id?: string | null;

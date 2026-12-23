@@ -1809,7 +1809,21 @@
       "updateError": "Imeshindwa kusasisha msaidizi wa AI.",
       "networkError": "Imeshindwa kufikia seva.",
       "showDetails": "Maelezo",
-      "hideDetails": "Ficha"
+      "hideDetails": "Ficha",
+      "skip": {
+        "title": "AI haikujibu ujumbe wa mwisho: {reason}",
+        "reason": {
+          "unverified_sender": "mtumaji hakuweza kuthibitishwa (uthibitishaji wa barua pepe umeshindwa)",
+          "automated_email": "inaonekana ni barua pepe ya kiotomatiki",
+          "no_reply_address": "imetoka kwenye anwani ya no-reply",
+          "own_address": "imetoka kwenye mojawapo ya anwani zako",
+          "agent_off": "AI imezimwa kwa njia hii",
+          "contact_blocked": "mwasiliani huyu amezuiwa",
+          "rate_limited": "majibu ya AI ni mengi sana kwa sasa, jaribu tena baadaye",
+          "handled_by_other": "otomatiki au mwenzako ameshajibu",
+          "error": "hitilafu imetokea wakati wa kuandika jibu"
+        }
+      }
     },
     "pendingActions": {
       "title": "AI inataka: {tool}",

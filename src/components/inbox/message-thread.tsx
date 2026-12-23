@@ -1435,6 +1435,7 @@ export function MessageThread({
         channel={channel}
         disabled={conversation.ai_autoreply_disabled ?? false}
         handoffSummary={conversation.ai_handoff_summary}
+        skipReason={conversation.ai_skip_reason}
         assignedAgentId={assignedAgentId}
         currentUserId={user?.id}
         onChange={(patch) => {

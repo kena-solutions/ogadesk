@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { aiMayAnswerEmail, isNoReplyAddress } from './email-ai'
+import { aiMayAnswerEmail, emailSkipReason, isNoReplyAddress } from './email-ai'
 
 const mail = (over = {}) => ({ automated: false, unverified: false, fromEmail: 'ada@customer.com', ...over })
 
@@ -20,5 +20,15 @@ describe('isNoReplyAddress', () => {
   it('spots machine senders but not people', () => {
     for (const a of ['noreply@x.com', 'no-reply@x.com', 'donotreply@x.com', 'notifications@x.com', 'postmaster@x.com']) expect(isNoReplyAddress(a)).toBe(true)
     for (const a of ['ada@x.com', 'reply@x.com', 'norma@x.com']) expect(isNoReplyAddress(a)).toBe(false)
+  })
+})
+
+describe('emailSkipReason', () => {
+  it('names why', () => {
+    expect(emailSkipReason(mail(), [])).toBeNull()
+    expect(emailSkipReason(mail({ unverified: true }), [])).toBe('unverified_sender')
+    expect(emailSkipReason(mail({ automated: true }), [])).toBe('automated_email')
+    expect(emailSkipReason(mail({ fromEmail: 'noreply@x.com' }), [])).toBe('no_reply_address')
+    expect(emailSkipReason(mail({ fromEmail: 'a@acme.com' }), ['acme.com'])).toBe('own_address')
   })
 })
