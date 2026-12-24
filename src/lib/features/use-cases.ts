@@ -48,6 +48,7 @@ export const featureUseCases = {
   'action.sendTemplate': ['marketing', 'sales'],
   'action.createFlow': NON_DEV,
   'action.createBroadcast': ['marketing', 'sales'],
+  'action.emailCampaign': ['marketing', 'sales'], // email campaigns: the Email tab on Broadcasts and its wizard
   'action.scheduleBroadcast': ['marketing', 'sales'], // "Later" in the broadcast wizard, the Scheduled tab
   'action.recurringBroadcast': ['marketing', 'sales'], // "Repeat" in the broadcast wizard, the Repeating tab
   'action.smartVariables': ['marketing', 'sales'], // Date & time, business and rotating values, first name and "If empty, use" in the broadcast wizard
@@ -88,11 +89,12 @@ export type FeatureId = keyof typeof featureUseCases
 export const featureChannels: Partial<Record<FeatureId, readonly ChannelId[]>> = {
   // WhatsApp, email and SMS templates share the page.
   'nav.templates': ['whatsapp', 'email'],
-  'nav.broadcasts': ['whatsapp'],
+  'nav.broadcasts': ['whatsapp', 'email'],
   'widget.campaigns': ['whatsapp'],
   'kpi.broadcasts': ['whatsapp'],
   'action.sendTemplate': ['whatsapp'],
   'action.createBroadcast': ['whatsapp'],
+  'action.emailCampaign': ['email'],
   'action.scheduleBroadcast': ['whatsapp'],
   'action.recurringBroadcast': ['whatsapp'],
   'action.smartVariables': ['whatsapp'],

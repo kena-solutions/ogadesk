@@ -94,7 +94,8 @@ export interface BulkEmail {
   text: string
   reply_to?: string
   headers?: Record<string, string>
-  tenant: string
+  /** Bulk has no tenant field in PostShiba's documentation: leave it out. */
+  tenant?: string
   unique_args?: Record<string, string>
   /** Our label for the request: the only way to find out whether a timed-out request was accepted. */
   reference: string

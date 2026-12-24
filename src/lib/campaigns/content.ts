@@ -1,9 +1,11 @@
+import { VARIABLE_TAG_SOURCE } from '@/lib/templates/variables'
+
 // Turns what a customer typed into the shared email a campaign sends: html + text + subject, written as
 // PostShiba Liquid templates ({{ name }} ...) so one request can carry a thousand recipients.
 // Customer text is escaped and any other Liquid-looking text is made harmless, so the only things that
 // can change per person are the variables below.
 
-export const CAMPAIGN_VARIABLES = ['name', 'first_name', 'email'] as const
+export const CAMPAIGN_VARIABLES = ['name', 'first_name', 'email', 'phone'] as const
 export type CampaignVariable = (typeof CAMPAIGN_VARIABLES)[number]
 
 const VARIABLE = new RegExp(`\\{\\{\\s*(${CAMPAIGN_VARIABLES.join('|')})\\s*\\}\\}`, 'g')
@@ -82,7 +84,64 @@ export function buildEmail(input: { subject: string; body: string; businessName:
 }
 
 /** The values one recipient fills in. Any name part may be missing. */
-export function recipientVariables(contact: { name?: string | null; email?: string | null }, extra: { t: string; unsubscribe_url: string }): Record<string, string> {
+export function recipientVariables(contact: { name?: string | null; email?: string | null; phone?: string | null }, extra: { t: string; unsubscribe_url: string }): Record<string, string> {
   const name = (contact.name ?? '').trim()
-  return { name, first_name: name.split(/\s+/)[0] ?? '', email: contact.email ?? '', ...extra }
+  return { name, first_name: name.split(/\s+/)[0] ?? '', email: contact.email ?? '', phone: contact.phone ?? '', ...extra }
+}
+
+// ---- campaigns made from a designed template ------------------------------------------------------------------
+
+const decode = (s: string) => s.replace(/&#123;/g, '{').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+
+/**
+ * Our variable tags become Liquid; every other brace is made harmless, so a template can never inject Liquid
+ * of its own. In html the value is escaped on the way out, in text it is not.
+ */
+export function toLiquid(source: string, mode: 'html' | 'text'): string {
+  const neutral = (s: string) => (mode === 'html' ? s.replace(/\{/g, '&#123;') : s.replace(/\{([{%#])/g, '{ $1'))
+  let out = ''
+  let last = 0
+  for (const m of source.matchAll(new RegExp(VARIABLE_TAG_SOURCE, 'g'))) {
+    out += neutral(source.slice(last, m.index))
+    out += `{{ ${m[1]}${m[2] !== undefined ? ` | default: "${m[2]}"` : ''}${mode === 'html' ? ' | escape' : ''} }}`
+    last = m.index + m[0].length
+  }
+  return out + neutral(source.slice(last))
+}
+
+const hiddenPreheader = (text: string) => (text ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${toLiquid(escapeHtml(text), 'html')}</div>` : '')
+
+/**
+ * The shared email of a campaign made from a template: the template's html with tracked links, the unsubscribe
+ * footer and the open pixel added, as Liquid. `links` is the tracked list, in the order the links appear.
+ */
+export function buildTemplateEmail(input: { subject: string; html: string; text: string; previewText?: string; businessName: string; siteUrl: string }): BuiltEmail {
+  const links: string[] = []
+  const trackBase = `${input.siteUrl}/api/channels/email/c/{{ t }}`
+  const body = toLiquid(input.html, 'html').replace(/(<a\b[^>]*?\shref=")([^"]*)(")/gi, (whole, open: string, href: string, close: string) => {
+    const url = decode(href)
+    if (!/^https?:\/\//i.test(url)) return whole
+    let i = links.indexOf(url)
+    if (i < 0) i = links.push(url) - 1
+    return `${open}${trackBase}/${i}${close}`
+  })
+  const footer = `<p style="margin:24px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#777;text-align:center">${toLiquid(escapeHtml(input.businessName), 'html')} &middot; <a href="{{ unsubscribe_url }}" style="color:#777">Unsubscribe</a></p>`
+  const pixel = `<img src="${input.siteUrl}/api/channels/email/o/{{ t }}" width="1" height="1" alt="" style="display:none">`
+  const html = `${hiddenPreheader(input.previewText ?? '')}${body}${footer}${pixel}`
+  const text = `${toLiquid(input.text, 'text')}\n\n--\n${defangText(input.businessName)}\nUnsubscribe: {{ unsubscribe_url }}`
+  const subject = toLiquid(input.subject.replace(/[\r\n]+/g, ' ').trim(), 'text').slice(0, 300)
+  return { subject, html, text, links }
+}
+
+/**
+ * Fills the Liquid we write ({{ x }}, | default: "y", | escape) for one person, for sends that go out one at a
+ * time. Anything else is left as it is, which is already harmless.
+ */
+export function renderLiquid(source: string, vars: Record<string, string>): string {
+  return source.replace(/\{\{\s*([a-z_]+)((?:\s*\|\s*(?:default:\s*"[^"]*"|escape))*)\s*\}\}/g, (_, name: string, filters: string) => {
+    let value = vars[name] ?? ''
+    const fallback = filters.match(/default:\s*"([^"]*)"/)
+    if (!value.trim() && fallback) value = fallback[1]!
+    return /\|\s*escape/.test(filters) ? escapeHtml(value) : value
+  })
 }

@@ -29,7 +29,7 @@ const COLUMNS = 'id, domain, dkim_status, return_path_status, dmarc_status, send
 
 export class EmailDomainError extends Error {
   constructor(
-    readonly code: 'invalid' | 'reserved' | 'taken' | 'limit' | 'not_ready' | 'sender_taken' | 'has_mail' | 'unavailable' | 'not_found' | 'provider',
+    readonly code: 'invalid' | 'reserved' | 'taken' | 'limit' | 'not_ready' | 'sender_taken' | 'has_mail' | 'unavailable' | 'not_found' | 'provider' | 'no_recipients' | 'no_mailbox',
     readonly status: number,
   ) {
     super(code)

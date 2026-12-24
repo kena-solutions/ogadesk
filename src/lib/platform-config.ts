@@ -35,6 +35,7 @@ export const META_KEYS = [
   'POSTSHIBA_SMTP_ENABLED',
   // SMS (Africa's Talking): the platform switch. Off until an admin types "on".
   'SMS_ENABLED',
+  'EMAIL_CAMPAIGN_MODE',
   // Analytics (admin console → Platform settings → Analytics): public ids that ship to the browser.
   'ANALYTICS_ENABLED',
   'ANALYTICS_GTM_ID',

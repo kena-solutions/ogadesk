@@ -8,7 +8,12 @@ const audience = vi.hoisted(() => ({ contacts: [] as Record<string, unknown>[] }
 vi.mock('@/lib/broadcast-audience', () => ({ resolveAudienceContacts: async () => audience.contacts }))
 vi.mock('@/lib/billing/entitlements', () => ({ getEntitlements: async () => ({ limits: {}, planName: 'Free' }) }))
 const enqueued = vi.hoisted(() => [] as { id: string; wait: number }[])
-vi.mock('@/lib/outbound/queue', () => ({ enqueueOutbound: async (id: string, wait: number) => (enqueued.push({ id, wait }), true) }))
+const single = vi.hoisted(() => ({ mode: 'bulk' as string, sent: [] as { id: string; body: Record<string, unknown> }[], outcome: (_id: string): unknown => ({ state: 'sent', providerId: 'pm-1' }) }))
+vi.mock('@/lib/outbound/queue', () => ({
+  enqueueOutbound: async (id: string, wait: number) => (enqueued.push({ id, wait }), true),
+  sendQueuedEmail: async (_c: unknown, id: string, p: { body: string }) => (single.sent.push({ id, body: JSON.parse(p.body) }), single.outcome(id)),
+}))
+vi.mock('@/lib/platform-config', () => ({ metaValue: async (key: string) => (key === 'EMAIL_CAMPAIGN_MODE' ? single.mode : key === 'POSTSHIBA_CLUSTER_ID' ? 'cl-1' : undefined) }))
 
 const ACC = 'acc-1'
 const CAMP = '0b7f7a52-2f1c-4c53-9a0e-3b6c1f1d2a10'
@@ -18,12 +23,13 @@ function fakeDb(data: Record<string, unknown>, rpcs: Record<string, unknown> = {
   const calls: { table: string; op: string; arg?: unknown }[] = []
   const db = {
     from: (table: string) => {
+      let returned: unknown = undefined
       const q: Record<string, unknown> = {}
       for (const m of ['select', 'eq', 'is', 'like', 'in', 'not', 'order', 'limit', 'range', 'lt']) q[m] = () => q
-      for (const m of ['update', 'insert', 'upsert', 'delete']) q[m] = (arg?: unknown) => (calls.push({ table, op: m, arg }), q)
+      for (const m of ['update', 'insert', 'upsert', 'delete']) q[m] = (arg?: unknown) => (calls.push({ table, op: m, arg }), m === 'upsert' && table === 'outbound_messages' ? (returned = (arg as { idempotency_key: string }[]).map((r) => ({ id: `o:${r.idempotency_key}`, idempotency_key: r.idempotency_key }))) : undefined, q)
       q.maybeSingle = async () => ({ data: (data[table] as unknown[] | undefined)?.[0] ?? data[table] ?? null })
       q.single = async () => ({ data: { id: `${table}-${calls.length}` }, error: null })
-      q.then = (resolve: (v: unknown) => void) => resolve({ data: data[table] ?? [], error: null, count: 0 })
+      q.then = (resolve: (v: unknown) => void) => resolve({ data: returned ?? data[table] ?? [], error: null, count: 0 })
       return q
     },
     rpc: async (name: string, args: unknown) => (calls.push({ table: 'rpc', op: name, arg: args }), { data: rpcs[name] ?? null, error: null }),
@@ -31,19 +37,36 @@ function fakeDb(data: Record<string, unknown>, rpcs: Record<string, unknown> = {
   return { db: db as unknown as SupabaseClient, calls }
 }
 
+const mailbox = [{ local_part: 'hi', host: 'x.test', address: 'hi@x.test', sender_name: null, domain: { domain: 'x.test' } }]
+
 describe('createCampaign', () => {
   it('needs permission, a subject and a message, and fixes the links', async () => {
-    const { db, calls } = fakeDb({})
+    const { db, calls } = fakeDb({ email_mailboxes: mailbox })
     const input = { name: 'N', subject: 'S', body: 'See https://a.test/x', audience: { type: 'all' } as never, permissionConfirmed: true }
     await expect(createCampaign(db, ACC, null, { ...input, permissionConfirmed: false })).rejects.toThrow('agreed')
     await expect(createCampaign(db, ACC, null, { ...input, subject: ' ' })).rejects.toThrow('subject')
     await createCampaign(db, ACC, null, input)
     expect(calls.find((c) => c.op === 'insert')!.arg).toMatchObject({ links: ['https://a.test/x'], permission_confirmed: true })
+    await expect(createCampaign(fakeDb({}).db, ACC, null, input)).rejects.toMatchObject({ code: 'no_mailbox' })
+  })
+})
+
+describe('createCampaign from a template', () => {
+  const tpl = { id: 't1', subject: 'Hello {{first_name}}', body: 'Hello\nhttps://a.test/x', html: '<p>Hello</p><a href="https://a.test/x">x</a>', preview_text: 'Peek', sender_name: 'Shop', mailbox_id: null, status: 'ready' }
+  const input = { name: 'N', templateId: 't1', audience: { type: 'all' } as never, permissionConfirmed: true }
+  it('copies the template into the campaign and tracks the links of its html', async () => {
+    const { db, calls } = fakeDb({ email_templates: tpl, email_mailboxes: mailbox })
+    await createCampaign(db, ACC, null, input)
+    expect(calls.find((c) => c.op === 'insert')!.arg).toMatchObject({ subject: 'Hello {{first_name}}', html: tpl.html, preview_text: 'Peek', sender_name: 'Shop', template_id: 't1', links: ['https://a.test/x'] })
+  })
+  it('refuses a template that is not ready or not theirs', async () => {
+    await expect(createCampaign(fakeDb({ email_templates: { ...tpl, status: 'review' }, email_mailboxes: mailbox }).db, ACC, null, input)).rejects.toThrow('ready')
+    await expect(createCampaign(fakeDb({ email_mailboxes: mailbox }).db, ACC, null, input)).rejects.toThrow('not found')
   })
 })
 
 describe('startCampaign', () => {
-  beforeEach(() => { enqueued.length = 0 })
+  beforeEach(() => { enqueued.length = 0; single.mode = 'bulk' })
   it('puts 2,300 people into three chunks, skips the unreachable and spaces the chunks', async () => {
     audience.contacts = [
       ...Array.from({ length: 2300 }, (_, i) => ({ id: `c${i}`, email: `p${i}@x.test`, blocked_at: null, email_unsubscribed_at: null })),
@@ -57,8 +80,21 @@ describe('startCampaign', () => {
     expect(rows.filter((r) => r.chunk === 2)).toHaveLength(2300 - 2 * CHUNK_SIZE)
     expect(rows.filter((r) => r.status === 'skipped').map((r) => r.skip_reason).sort()).toEqual(['no_address', 'unsubscribed'])
     expect(enqueued.map((e) => e.wait)).toEqual([0, 30_000, 60_000])
-    const keys = calls.filter((c) => c.table === 'outbound_messages' && c.op === 'insert').map((c) => (c.arg as { idempotency_key: string }).idempotency_key)
+    const keys = calls.filter((c) => c.table === 'outbound_messages' && c.op === 'upsert').flatMap((c) => (c.arg as { idempotency_key: string }[]).map((r) => r.idempotency_key))
     expect(keys).toEqual([`camp:${CAMP}:0`, `camp:${CAMP}:1`, `camp:${CAMP}:2`])
+    expect(calls.find((c) => c.table === 'campaigns' && c.op === 'update')!.arg).toMatchObject({ send_mode: 'bulk' })
+  })
+  it('in single mode cuts chunks of 50, puts only the first few on the queue and spaces the rest', async () => {
+    single.mode = 'single'
+    audience.contacts = Array.from({ length: 2600 }, (_, i) => ({ id: `c${i}`, email: `p${i}@x.test`, blocked_at: null, email_unsubscribed_at: null }))
+    const { db, calls } = fakeDb({ campaigns: { audience_filter: { type: 'all' } } })
+    expect(await startCampaign(db, ACC, CAMP)).toEqual({ recipients: 2600, skipped: 0, chunks: 52 })
+    expect(calls.find((c) => c.table === 'campaigns' && c.op === 'update')!.arg).toMatchObject({ send_mode: 'single' })
+    const rows = calls.filter((c) => c.table === 'outbound_messages' && c.op === 'upsert').flatMap((c) => c.arg as { next_attempt_at: string }[])
+    expect(rows).toHaveLength(52)
+    expect(Date.parse(rows[1]!.next_attempt_at) - Date.parse(rows[0]!.next_attempt_at)).toBe(5_000)
+    expect(enqueued).toHaveLength(20)
+    expect(enqueued[2]).toMatchObject({ wait: 10_000 })
   })
   it('refuses a campaign nobody can receive and puts it back as a draft', async () => {
     audience.contacts = [{ id: 'u', email: 'u@x.test', email_unsubscribed_at: 'x' }]
@@ -86,7 +122,8 @@ describe('deliverCampaignChunk', () => {
     expect(calls.filter((x) => x.op === 'claim_email_sends')).toHaveLength(1)
     expect((calls.find((x) => x.op === 'claim_email_sends')!.arg as { p_n: number }).p_n).toBe(2)
     const body = c.sendBulk.mock.calls[0]![0] as BulkEmail
-    expect(body).toMatchObject({ tenant: 'ten-1', reference: `camp:${CAMP}:0`, from: '"Acme" <hi@x.test>', reply_to: 'hi@mail.x.test' })
+    expect(body).not.toHaveProperty('tenant')
+    expect(body).toMatchObject({ reference: `camp:${CAMP}:0`, from: '"Acme" <hi@x.test>', reply_to: 'hi@mail.x.test' })
     expect(body.headers).toMatchObject({ 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' })
     expect(body.messages[0]!.variables).toMatchObject({ first_name: 'Name' })
     expect(body.messages[0]!.variables!.t).toMatch(/^a\./)
@@ -129,5 +166,48 @@ describe('deliverCampaignChunk', () => {
     const refused = mk()
     expect(await deliverCampaignChunk(refused.db, client({ sendBulk: vi.fn(async () => { throw new PostShibaError('sender not allowed', 403) }) }), row())).toMatchObject({ state: 'failed' })
     expect(refused.calls.find((x) => x.op === 'release_email_sends')!.arg).toMatchObject({ p_plan: 1, p_credit: 0 })
+  })
+
+  describe('in single mode', () => {
+    const campaign = { ...base.campaigns, send_mode: 'single', html: '<p>Hi {{first_name | default: "there"}}</p>', body: 'Hi', subject: 'Hello {{first_name | default: "there"}}' }
+    const setup = (recipients: unknown[]) => fakeDb({ ...base, campaigns: campaign, campaign_recipients: recipients }, { claim_email_sends: { plan: recipients.length, credit: 0, short: 0 } })
+    beforeEach(() => { single.sent.length = 0; single.outcome = () => ({ state: 'sent', providerId: 'pm-1' }) })
+
+    it('sends one email per person with the tenant, their own details and an idempotency key, and records each result', async () => {
+      const { db, calls } = setup([recipient('a'), { ...recipient('b'), contact: { ...recipient('b').contact, name: null } }])
+      expect(await deliverCampaignChunk(db, client(), row())).toMatchObject({ state: 'sent' })
+      expect(single.sent.map((s) => s.id).sort()).toEqual(['camp-a', 'camp-b'])
+      const a = single.sent.find((s) => s.id === 'camp-a')!.body as { to: string[]; subject: string; html: string; tenant: string; headers: Record<string, string>; unique_args: Record<string, string> }
+      expect(a).toMatchObject({ to: ['a@x.test'], subject: 'Hello Name', tenant: 'ten-1', unique_args: { ogadesk_recipient: 'a' } })
+      expect(a.html).toContain('Hi Name')
+      expect(a.html).not.toContain('{{')
+      expect(a.headers['List-Unsubscribe']).toMatch(/^<.*\/api\/unsubscribe\/.+>$/)
+      expect(single.sent.find((s) => s.id === 'camp-b')!.body.subject).toBe('Hello there')
+      const saved = calls.filter((x) => x.table === 'campaign_recipients' && x.op === 'upsert').map((x) => x.arg as { id: string; status: string; provider_id?: string })
+      expect(saved.filter((r) => r.status === 'sent').map((r) => r.id).sort()).toEqual(['a', 'b'])
+    })
+
+    it('refunds the allowance of an email the service refused and stops when asked to slow down', async () => {
+      single.outcome = (id) => (id === 'camp-a' ? { state: 'failed', error: 'bad address' } : { state: 'sent', providerId: 'x' })
+      const failing = setup([{ ...recipient('a'), claim: 'ok' }])
+      expect(await deliverCampaignChunk(failing.db, client(), row())).toMatchObject({ state: 'sent' })
+      expect(failing.calls.find((x) => x.op === 'release_email_sends')!.arg).toMatchObject({ p_plan: 1, p_credit: 0 })
+      expect(failing.calls.filter((x) => x.table === 'campaign_recipients' && x.op === 'upsert').at(-1)!.arg).toMatchObject({ id: 'a', status: 'failed' })
+
+      single.sent.length = 0
+      single.outcome = () => ({ state: 'queued', waitMs: 60_000, throttled: true, error: 'slow down' })
+      const slow = setup(Array.from({ length: 30 }, (_, i) => recipient(`r${i}`)))
+      expect(await deliverCampaignChunk(slow.db, client(), row())).toMatchObject({ state: 'queued', throttled: true })
+      expect(single.sent.length).toBeLessThanOrEqual(8)
+      expect(slow.calls.some((x) => x.table === 'campaign_recipients' && x.op === 'upsert' && (x.arg as { status?: string }).status === 'sent')).toBe(false)
+    })
+
+    it('never sends again an email whose answer was lost', async () => {
+      single.outcome = () => ({ state: 'uncertain', error: 'timeout' })
+      const { db, calls } = setup([recipient('a')])
+      await deliverCampaignChunk(db, client(), row())
+      expect(calls.filter((x) => x.table === 'campaign_recipients' && x.op === 'upsert').at(-1)!.arg).toMatchObject({ id: 'a', status: 'sent' })
+      expect(calls.some((x) => x.op === 'release_email_sends')).toBe(false)
+    })
   })
 })

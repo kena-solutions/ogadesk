@@ -10,7 +10,9 @@ export function variableTag(name: TemplateVariable, fallback?: string): string {
   return safe ? `{{${name} | default: "${safe}"}}` : `{{${name}}}`
 }
 
-const TAG = /\{\{\s*(name|first_name|email|phone)\s*(?:\|\s*default:\s*"([^"]*)"\s*)?\}\}/g
+/** One variable tag, with an optional fallback. The fallback cannot hold braces, bars, quotes or angle brackets. */
+export const VARIABLE_TAG_SOURCE = '\\{\\{\\s*(name|first_name|email|phone)\\s*(?:\\|\\s*default:\\s*"([^"{}|\\\\<>\\r\\n]{0,40})"\\s*)?\\}\\}'
+const TAG = new RegExp(VARIABLE_TAG_SOURCE, 'g')
 
 /** Fills the known variables; an empty value uses the fallback, else nothing. Other text is left alone. */
 export function fillVariables(text: string, values: Partial<Record<TemplateVariable, string>>): string {

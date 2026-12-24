@@ -52,3 +52,43 @@ describe('looksAutomatic', () => {
     expect(looksAutomatic('Mozilla/5.0 Chrome', 'click', 60_000)).toBe(false)
   })
 })
+
+describe('buildTemplateEmail', () => {
+  const base = { subject: 'Hi {{first_name | default: "there"}}', html: '<p>Hello {{first_name | default: "friend"}} {{evil}} {% x %}</p><a href="https://shop.test/a?x=1&amp;y=2">Shop</a> <a href="mailto:a@b.co">Mail</a> <a href="https://shop.test/a?x=1&amp;y=2">Again</a>', text: 'Hello {{first_name}} {{evil}}', previewText: 'Peek {{first_name}}', businessName: 'Acme {{x}}', siteUrl: 'https://app.test' }
+  it('turns our variables into Liquid and makes every other brace harmless', async () => {
+    const { buildTemplateEmail } = await import('./content')
+    const out = buildTemplateEmail(base)
+    expect(out.html).toContain('{{ first_name | default: "friend" | escape }}')
+    expect(out.html).toContain('&#123;&#123;evil}}')
+    expect(out.html).toContain('&#123;% x %}')
+    expect(out.html).not.toMatch(/\{\{\s*evil/)
+    expect(out.text).toContain('{{ first_name }}')
+    expect(out.text).toContain('{ {evil}}')
+    expect(out.subject).toBe('Hi {{ first_name | default: "there" }}')
+    expect(out.html).toContain('Peek {{ first_name | escape }}')
+    expect(out.html).toContain('Acme &#123;&#123;x}}')
+  })
+  it('tracks web links by index, once each, and leaves mail links alone', async () => {
+    const { buildTemplateEmail } = await import('./content')
+    const out = buildTemplateEmail(base)
+    expect(out.links).toEqual(['https://shop.test/a?x=1&y=2'])
+    expect(out.html.match(/c\/\{\{ t \}\}\/0/g)).toHaveLength(2)
+    expect(out.html).toContain('href="mailto:a@b.co"')
+    expect(out.html).not.toContain('shop.test')
+  })
+  it('adds the unsubscribe link and the open pixel', async () => {
+    const { buildTemplateEmail } = await import('./content')
+    const out = buildTemplateEmail(base)
+    expect(out.html).toContain('href="{{ unsubscribe_url }}"')
+    expect(out.html).toContain('https://app.test/api/channels/email/o/{{ t }}')
+    expect(out.text).toContain('Unsubscribe: {{ unsubscribe_url }}')
+  })
+})
+
+describe('renderLiquid', () => {
+  it('fills a person in, with fallbacks and escaping', async () => {
+    const { renderLiquid } = await import('./content')
+    const src = '{{ first_name | default: "there" | escape }} | {{ name | escape }} | {{ email }} | {{ unknown }} | {{ unsubscribe_url }}'
+    expect(renderLiquid(src, { first_name: '', name: 'A <b> & Co', email: 'a@b.co', unsubscribe_url: 'https://u.test/x' })).toBe('there | A &lt;b&gt; &amp; Co | a@b.co |  | https://u.test/x')
+  })
+})

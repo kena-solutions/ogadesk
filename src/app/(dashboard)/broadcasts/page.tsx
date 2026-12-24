@@ -24,6 +24,7 @@ import { useSendTime } from '@/components/broadcasts/rule-sentence';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useAuth } from '@/hooks/use-auth';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { EmailCampaignsList } from '@/components/campaigns/email-campaigns-list';
 
 /**
  * Poll cadence while any broadcast is sending. Kept modest so we don't
@@ -63,7 +64,7 @@ function RateCell({
   );
 }
 
-export default function BroadcastsPage() {
+function WhatsAppBroadcasts() {
   const router = useRouter();
   const t = useTranslations('Broadcasts.page');
   const tStatus = useTranslations('Broadcasts.status');
@@ -337,6 +338,37 @@ export default function BroadcastsPage() {
           </Table>
         </div>
       )}
+    </div>
+  );
+}
+
+/** Broadcasts of every channel the workspace sends campaigns on: WhatsApp broadcasts and email campaigns. */
+export default function BroadcastsPage() {
+  const t = useTranslations('EmailCampaigns');
+  const { channels } = useAuth();
+  const gate = useFeatureGate();
+  const showWhatsApp = channels === null || channels.includes('whatsapp');
+  const showEmail = channels !== null && channels.includes('email') && gate('action.emailCampaign');
+  const [picked, setPicked] = useState<'whatsapp' | 'email' | null>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (new URLSearchParams(window.location.search).get('channel') === 'email') setPicked('email');
+  }, []);
+
+  const tab = picked === 'email' && showEmail ? 'email' : showWhatsApp ? 'whatsapp' : 'email';
+  return (
+    <div className="space-y-6">
+      {showWhatsApp && showEmail ? (
+        <SegmentedControl
+          aria-label={t('channel')}
+          value={tab}
+          onChange={setPicked}
+          options={[{ value: 'whatsapp' as const, label: t('tabWhatsapp') }, { value: 'email' as const, label: t('tabEmail') }]}
+          className="max-w-xs"
+        />
+      ) : null}
+      {tab === 'email' ? <EmailCampaignsList /> : <WhatsAppBroadcasts />}
     </div>
   );
 }

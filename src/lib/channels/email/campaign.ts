@@ -2,13 +2,14 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { resolveAudienceContacts, type AudienceConfig } from '@/lib/broadcast-audience'
 import { getEntitlements } from '@/lib/billing/entitlements'
-import { buildEmail, recipientVariables } from '@/lib/campaigns/content'
+import { buildEmail, buildTemplateEmail, recipientVariables, renderLiquid, type BuiltEmail } from '@/lib/campaigns/content'
 import { recipientToken } from '@/lib/campaigns/tracking'
 import { skipReason, unsubscribeToken } from '@/lib/campaigns/unsubscribe'
-import { enqueueOutbound, type OutboundRow, type Outcome } from '@/lib/outbound/queue'
+import { enqueueOutbound, sendQueuedEmail, type OutboundRow, type Outcome } from '@/lib/outbound/queue'
+import { metaValue } from '@/lib/platform-config'
 import { SITE_URL } from '@/lib/seo'
 
-import { PostShibaError, type BulkResult, type PostShibaClient } from './postshiba'
+import { PostShibaError, type BulkResult, type OutboundEmail, type PostShibaClient } from './postshiba'
 
 // Bulk email campaigns. A campaign is cut into chunks of up to 1,000 recipients; each chunk is one row
 // on the outbound queue (key camp:<campaign>:<n>), sent as one PostShiba bulk request. Nothing here
@@ -17,6 +18,13 @@ import { PostShibaError, type BulkResult, type PostShibaClient } from './postshi
 export const CHUNK_SIZE = 1000
 /** Chunks go out this far apart, so a late unsubscribe still stops most of a big campaign. */
 export const CHUNK_SPACING_MS = 30_000
+/** One email per person ("single" mode) goes out in small chunks, a few seconds apart. */
+export const SINGLE_CHUNK_SIZE = 50
+export const SINGLE_CHUNK_SPACING_MS = 5_000
+/** How many of a chunk's emails are in flight at once. */
+const SINGLE_PARALLEL = 8
+/** Chunk rows beyond these wait in the ledger; the sweep puts them on the queue when they are due. */
+const ENQUEUE_AHEAD = 20
 const INSERT_BATCH = 500
 
 export class CampaignError extends Error {
@@ -28,8 +36,11 @@ export class CampaignError extends Error {
 
 export interface CampaignInput {
   name: string
-  subject: string
-  body: string
+  /** Typed in the form (plain text), or taken from the template. */
+  subject?: string
+  body?: string
+  /** A ready email template: its design, subject and preview text are copied into the campaign. */
+  templateId?: string
   audience: AudienceConfig
   permissionConfirmed: boolean
   mailboxId?: string | null
@@ -40,20 +51,40 @@ const chunkKey = (campaignId: string, n: number) => `camp:${campaignId}:${n}`
 /** Saves a draft. The message is checked and its links are fixed here, so what is tracked is what was approved. */
 export async function createCampaign(db: SupabaseClient, accountId: string, userId: string | null, input: CampaignInput): Promise<{ id: string }> {
   const name = input.name?.trim().slice(0, 200)
-  const subject = input.subject?.trim()
-  const body = input.body?.trim()
-  if (!name || !subject || !body) throw new CampaignError('invalid', 'A name, a subject and a message are needed.')
-  if (body.length > 20_000 || subject.length > 200) throw new CampaignError('invalid', 'The message is too long.')
+  if (!name) throw new CampaignError('invalid', 'A name is needed.')
   if (input.permissionConfirmed !== true) throw new CampaignError('invalid', 'Confirm that these people agreed to hear from you.')
-  const { links } = buildEmail({ subject, body, businessName: '', siteUrl: SITE_URL })
-  if (input.mailboxId) {
-    const { data } = await db.from('email_mailboxes').select('id').eq('id', input.mailboxId).eq('account_id', accountId).maybeSingle()
-    if (!data) throw new CampaignError('no_mailbox', 'That mailbox is not yours.')
+
+  let subject = input.subject?.trim() ?? ''
+  let body = input.body?.trim() ?? ''
+  let html: string | null = null
+  let previewText: string | null = null
+  let senderName: string | null = null
+  let mailboxId = input.mailboxId ?? null
+  if (input.templateId) {
+    // A copy: editing the template afterwards never changes this campaign.
+    const { data: tpl } = await db.from('email_templates').select('id, subject, body, html, preview_text, sender_name, mailbox_id, status').eq('id', input.templateId).eq('account_id', accountId).maybeSingle()
+    const t = tpl as { id: string; subject: string; body: string; html: string; preview_text: string; sender_name: string | null; mailbox_id: string | null; status: string } | null
+    if (!t) throw new CampaignError('not_found', 'That template was not found.')
+    if (t.status !== 'ready') throw new CampaignError('invalid', 'Only a template that is ready can be sent.')
+    subject = t.subject.trim()
+    body = t.body.trim()
+    html = t.html
+    previewText = t.preview_text || null
+    senderName = t.sender_name
+    mailboxId = mailboxId ?? t.mailbox_id
   }
+  if (!subject || !body) throw new CampaignError('invalid', 'A subject and a message are needed.')
+  if (body.length > 20_000 || subject.length > 200) throw new CampaignError('invalid', 'The message is too long.')
+  const links = html
+    ? buildTemplateEmail({ subject, html, text: body, previewText: previewText ?? '', businessName: '', siteUrl: SITE_URL }).links
+    : buildEmail({ subject, body, businessName: '', siteUrl: SITE_URL }).links
+  // Needs an address it can really send from: the chosen mailbox, or any connected one.
+  if (!(await fromAddress(db, accountId, mailboxId))) throw new CampaignError('no_mailbox', 'Connect your email domain and a mailbox first.')
   const { data, error } = await db.from('campaigns').insert({
     account_id: accountId, created_by: userId, channel: 'email', name, subject, body, links,
+    html, preview_text: previewText, sender_name: senderName, template_id: input.templateId ?? null,
     audience_filter: input.audience as unknown as Record<string, unknown>,
-    permission_confirmed: true, mailbox_id: input.mailboxId ?? null,
+    permission_confirmed: true, mailbox_id: mailboxId,
   }).select('id').single()
   if (error || !data) throw new Error(`Could not save the campaign: ${error?.message ?? 'unknown'}`)
   return { id: (data as { id: string }).id }
@@ -61,7 +92,11 @@ export async function createCampaign(db: SupabaseClient, accountId: string, user
 
 /** Turns a draft into recipients and queued chunks. Safe to call twice: only the first call finds a draft. */
 export async function startCampaign(db: SupabaseClient, accountId: string, campaignId: string): Promise<{ recipients: number; skipped: number; chunks: number }> {
-  const { data: claimed } = await db.from('campaigns').update({ status: 'sending', started_at: new Date().toISOString() })
+  // Fixed for the campaign's whole life: its chunks are cut for this mode.
+  const mode: 'single' | 'bulk' = (await metaValue('EMAIL_CAMPAIGN_MODE', db).catch(() => undefined)) === 'bulk' ? 'bulk' : 'single'
+  const size = mode === 'bulk' ? CHUNK_SIZE : SINGLE_CHUNK_SIZE
+  const spacing = mode === 'bulk' ? CHUNK_SPACING_MS : SINGLE_CHUNK_SPACING_MS
+  const { data: claimed } = await db.from('campaigns').update({ status: 'sending', started_at: new Date().toISOString(), send_mode: mode })
     .eq('id', campaignId).eq('account_id', accountId).eq('status', 'draft').select('audience_filter').maybeSingle()
   if (!claimed) {
     const { data: any } = await db.from('campaigns').select('id').eq('id', campaignId).eq('account_id', accountId).maybeSingle()
@@ -72,7 +107,7 @@ export async function startCampaign(db: SupabaseClient, accountId: string, campa
     let slot = 0
     const rows = contacts.map((c) => {
       const reason = skipReason(c as unknown as Parameters<typeof skipReason>[0], 'email')
-      return { campaign_id: campaignId, account_id: accountId, contact_id: c.id, status: reason ? 'skipped' : 'pending', skip_reason: reason, chunk: reason ? null : Math.floor(slot++ / CHUNK_SIZE) }
+      return { campaign_id: campaignId, account_id: accountId, contact_id: c.id, status: reason ? 'skipped' : 'pending', skip_reason: reason, chunk: reason ? null : Math.floor(slot++ / size) }
     })
     for (let i = 0; i < rows.length; i += INSERT_BATCH) {
       const { error } = await db.from('campaign_recipients').upsert(rows.slice(i, i + INSERT_BATCH), { onConflict: 'campaign_id,contact_id', ignoreDuplicates: true })
@@ -81,18 +116,21 @@ export async function startCampaign(db: SupabaseClient, accountId: string, campa
     const pending = rows.filter((r) => r.status === 'pending')
     if (pending.length === 0) throw new CampaignError('no_recipients', 'Nobody in this audience can be emailed.')
 
-    const total = Math.ceil(pending.length / CHUNK_SIZE)
+    const total = Math.ceil(pending.length / size)
+    const now = Date.now()
+    const chunkRows = Array.from({ length: total }, (_, n) => ({
+      account_id: accountId, channel: 'email', conversation_id: null, idempotency_key: chunkKey(campaignId, n), source: 'campaign',
+      status: 'queued', payload: { campaignId, safeRetry: true }, next_attempt_at: new Date(now + n * spacing).toISOString(),
+    }))
+    // One request for every chunk row; only the first few go on the queue now, the rest are put there by the sweep when due.
+    const { data: inserted, error } = await db.from('outbound_messages').upsert(chunkRows, { onConflict: 'account_id,idempotency_key', ignoreDuplicates: true }).select('id, idempotency_key')
+    if (error) throw new Error(error.message)
+    const ids = new Map(((inserted ?? []) as { id: string; idempotency_key: string }[]).map((r) => [r.idempotency_key, r.id]))
     let chunks = 0
-    for (let i = 0; i < total; i++) {
-      const wait = chunks * CHUNK_SPACING_MS
-      const { data: row, error } = await db.from('outbound_messages').insert({
-        account_id: accountId, channel: 'email', conversation_id: null, idempotency_key: chunkKey(campaignId, chunks), source: 'campaign',
-        status: 'queued', payload: { campaignId, safeRetry: true }, next_attempt_at: new Date(Date.now() + wait).toISOString(),
-      }).select('id').single()
+    for (let n = 0; n < total; n++) {
       chunks += 1
-      if (error?.code === '23505') continue
-      if (error || !row) throw new Error(error?.message ?? 'could not queue')
-      await enqueueOutbound((row as { id: string }).id, wait)
+      const id = ids.get(chunkKey(campaignId, n))
+      if (id && n < ENQUEUE_AHEAD) await enqueueOutbound(id, n * spacing)
     }
     await db.from('campaigns').update({ total_recipients: pending.length, updated_at: new Date().toISOString() }).eq('id', campaignId)
     return { recipients: pending.length, skipped: rows.length - pending.length, chunks }
@@ -123,8 +161,8 @@ const unanswered = (err: unknown) => !(err instanceof PostShibaError) || err.sta
 export async function deliverCampaignChunk(db: SupabaseClient, client: PostShibaClient, row: OutboundRow & { idempotency_key?: string }): Promise<Outcome> {
   const campaignId = (row.payload as { campaignId?: string }).campaignId
   const key = row.idempotency_key ?? ''
-  const { data: camp } = campaignId ? await db.from('campaigns').select('id, account_id, status, subject, body, mailbox_id, links').eq('id', campaignId).eq('account_id', row.account_id).maybeSingle() : { data: null }
-  const campaign = camp as { id: string; status: string; subject: string; body: string; mailbox_id: string | null } | null
+  const { data: camp } = campaignId ? await db.from('campaigns').select('id, account_id, status, subject, body, mailbox_id, links, html, preview_text, sender_name, send_mode').eq('id', campaignId).eq('account_id', row.account_id).maybeSingle() : { data: null }
+  const campaign = camp as { id: string; status: string; subject: string; body: string; mailbox_id: string | null; html?: string | null; preview_text?: string | null; sender_name?: string | null; send_mode?: 'single' | 'bulk' | null } | null
   if (!campaign || campaign.status === 'cancelled') return { state: 'sent', providerId: null }
   const reference = key || chunkKey(campaign.id, 0)
 
@@ -136,8 +174,9 @@ export async function deliverCampaignChunk(db: SupabaseClient, client: PostShiba
   let recipients = (rows ?? []) as unknown as RecipientRow[]
   if (recipients.length === 0) return finish(db, campaign.id, { state: 'sent', providerId: null })
 
+  const single = campaign.send_mode === 'single'
   // A repeat after an unanswered request: ask first whether the first one was accepted.
-  if (row.attempts > 1) {
+  if (!single && row.attempts > 1) {
     let found: BulkResult | null
     try {
       found = await client.findBulk(reference)
@@ -183,14 +222,19 @@ export async function deliverCampaignChunk(db: SupabaseClient, client: PostShiba
 
   const { data: account } = await db.from('accounts').select('name').eq('id', row.account_id).maybeSingle()
   const businessName = (account as { name?: string } | null)?.name ?? ''
-  const built = buildEmail({ subject: campaign.subject, body: campaign.body, businessName, siteUrl: SITE_URL })
-  const name = (sender.name || businessName).replace(/[\p{Cc}<>"]/gu, '').trim()
+  const built = campaign.html
+    ? buildTemplateEmail({ subject: campaign.subject, html: campaign.html, text: campaign.body, previewText: campaign.preview_text ?? '', businessName, siteUrl: SITE_URL })
+    : buildEmail({ subject: campaign.subject, body: campaign.body, businessName, siteUrl: SITE_URL })
+  const name = (campaign.sender_name || sender.name || businessName).replace(/[\p{Cc}<>"]/gu, '').trim()
+  const fromHeader = name ? `"${name}" <${sender.from}>` : sender.from
+  if (single) return sendSingly(db, client, row, campaign.id, recipients, { from: fromHeader, replyTo: sender.replyTo, tenant, built })
+  // Bulk has no tenant field in PostShiba's documentation, so none is sent.
   const bulk = {
-    from: name ? `"${name}" <${sender.from}>` : sender.from,
+    from: fromHeader,
     subject: built.subject, html: built.html, text: built.text,
     ...(sender.replyTo ? { reply_to: sender.replyTo } : {}),
     headers: { 'List-Unsubscribe': '<{{ unsubscribe_url }}>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click', Precedence: 'bulk' },
-    tenant, reference,
+    reference,
     messages: recipients.map((r) => ({
       to: r.contact!.email!.trim(),
       name: r.contact!.name ?? undefined,
@@ -207,6 +251,51 @@ export async function deliverCampaignChunk(db: SupabaseClient, client: PostShiba
     if (unanswered(err)) return { state: 'queued', waitMs: Math.min(2 ** Math.max(row.attempts, 1), 30) * 60_000, throttled: false, error: err instanceof Error ? err.message : 'no answer' }
     return fail(db, row, campaign.id, recipients, err instanceof Error ? err.message : 'The email service refused the campaign.')
   }
+}
+
+/**
+ * "Single" mode: one email per person through the normal send path, so each carries the workspace's tenant and
+ * delivery reports match it. Each result is written as it comes, so a retry only sends who is still pending.
+ */
+async function sendSingly(
+  db: SupabaseClient, client: PostShibaClient, row: OutboundRow, campaignId: string, recipients: RecipientRow[],
+  ctx: { from: string; replyTo?: string; tenant: string; built: BuiltEmail },
+): Promise<Outcome> {
+  const clusterId = (await metaValue('POSTSHIBA_CLUSTER_ID', db).catch(() => undefined)) || null
+  const queue = [...recipients]
+  const refunds = { plan: 0, credit: 0 }
+  let hold: Outcome | null = null
+  const record = (r: RecipientRow, values: Record<string, unknown>) =>
+    db.from('campaign_recipients').upsert({ id: r.id, campaign_id: campaignId, account_id: row.account_id, contact_id: r.contact_id, ...values }, { onConflict: 'id' })
+
+  async function worker() {
+    for (;;) {
+      const r = hold ? undefined : queue.shift()
+      if (!r) return
+      const unsubscribeUrl = `${SITE_URL}/api/unsubscribe/${unsubscribeToken(r.contact_id, 'email')}`
+      const vars = recipientVariables(r.contact!, { t: recipientToken(r.id), unsubscribe_url: unsubscribeUrl })
+      const email: OutboundEmail = {
+        from: ctx.from, to: [r.contact!.email!.trim()], subject: renderLiquid(ctx.built.subject, vars), text: renderLiquid(ctx.built.text, vars), html: renderLiquid(ctx.built.html, vars),
+        ...(ctx.replyTo ? { reply_to: ctx.replyTo } : {}),
+        headers: { 'List-Unsubscribe': `<${unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click', Precedence: 'bulk' },
+        tenant: ctx.tenant, unique_args: { ogadesk_campaign: campaignId, ogadesk_recipient: r.id },
+      }
+      // The recipient's own id is the idempotency key: a repeat of this request never sends a second email.
+      const outcome = await sendQueuedEmail(client, `camp-${r.id}`, { body: JSON.stringify(email), clusterId, safeRetry: Boolean(clusterId), claim: r.claim ?? 'ok' }, row.attempts)
+      if (outcome.state === 'sent') await record(r, { status: 'sent', claim: r.claim, sent_at: new Date().toISOString(), provider_id: outcome.providerId })
+      else if (outcome.state === 'queued') hold = outcome // refused for now: it stays pending and its allowance stays taken
+      else if (outcome.state === 'uncertain') await record(r, { status: 'sent', claim: r.claim, sent_at: new Date().toISOString(), error: 'No answer from the email service' }) // may have gone: never sent again
+      else {
+        if (r.claim === 'ok') refunds.plan += 1
+        else if (r.claim === 'credit') refunds.credit += 1
+        await record(r, { status: 'failed', claim: null, error: outcome.error.slice(0, 300) })
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(SINGLE_PARALLEL, recipients.length) }, worker))
+  if (refunds.plan + refunds.credit > 0) await db.rpc('release_email_sends', { p_account: row.account_id, p_plan: refunds.plan, p_credit: refunds.credit })
+  if (hold) return hold
+  return finish(db, campaignId, { state: 'sent', providerId: null })
 }
 
 /** The bulk was accepted: every recipient is now "sent", with PostShiba's message id when it gave one. */
