@@ -349,26 +349,28 @@ export default function BroadcastsPage() {
   const gate = useFeatureGate();
   const showWhatsApp = channels === null || channels.includes('whatsapp');
   const showEmail = channels !== null && channels.includes('email') && gate('action.emailCampaign');
-  const [picked, setPicked] = useState<'whatsapp' | 'email' | null>(null);
+  const [picked, setPicked] = useState<'whatsapp' | 'email' | 'sms' | null>(null);
+  // SMS shows only while the platform offers it (the info route answers 403 when it does not).
+  const [smsOffered, setSmsOffered] = useState(false);
 
   useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('channel');
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (new URLSearchParams(window.location.search).get('channel') === 'email') setPicked('email');
+    if (wanted === 'email' || wanted === 'sms') setPicked(wanted);
+    void fetch('/api/channels/sms/info', { cache: 'no-store' }).then((r) => setSmsOffered(r.ok)).catch(() => setSmsOffered(false));
   }, []);
 
-  const tab = picked === 'email' && showEmail ? 'email' : showWhatsApp ? 'whatsapp' : 'email';
+  const showSms = smsOffered && gate('action.smsCampaign');
+  const tab = picked === 'sms' && showSms ? 'sms' : picked === 'email' && showEmail ? 'email' : showWhatsApp ? 'whatsapp' : showEmail ? 'email' : showSms ? 'sms' : 'whatsapp';
+  const options = [
+    ...(showWhatsApp ? [{ value: 'whatsapp' as const, label: t('tabWhatsapp') }] : []),
+    ...(showEmail ? [{ value: 'email' as const, label: t('tabEmail') }] : []),
+    ...(showSms ? [{ value: 'sms' as const, label: t('tabSms') }] : []),
+  ];
   return (
     <div className="space-y-6">
-      {showWhatsApp && showEmail ? (
-        <SegmentedControl
-          aria-label={t('channel')}
-          value={tab}
-          onChange={setPicked}
-          options={[{ value: 'whatsapp' as const, label: t('tabWhatsapp') }, { value: 'email' as const, label: t('tabEmail') }]}
-          className="max-w-xs"
-        />
-      ) : null}
-      {tab === 'email' ? <EmailCampaignsList /> : <WhatsAppBroadcasts />}
+      {options.length > 1 ? <SegmentedControl aria-label={t('channel')} value={tab} onChange={setPicked} options={options} className="max-w-sm" /> : null}
+      {tab === 'email' ? <EmailCampaignsList /> : tab === 'sms' ? <EmailCampaignsList channel="sms" /> : <WhatsAppBroadcasts />}
     </div>
   );
 }

@@ -49,6 +49,7 @@ export const featureUseCases = {
   'action.createFlow': NON_DEV,
   'action.createBroadcast': ['marketing', 'sales'],
   'action.emailCampaign': ['marketing', 'sales'], // email campaigns: the Email tab on Broadcasts and its wizard
+  'action.smsCampaign': ['marketing', 'sales'], // SMS campaigns: the SMS tab on Broadcasts and its wizard (shown only while the platform offers SMS)
   'action.scheduleBroadcast': ['marketing', 'sales'], // "Later" in the broadcast wizard, the Scheduled tab
   'action.recurringBroadcast': ['marketing', 'sales'], // "Repeat" in the broadcast wizard, the Repeating tab
   'action.smartVariables': ['marketing', 'sales'], // Date & time, business and rotating values, first name and "If empty, use" in the broadcast wizard

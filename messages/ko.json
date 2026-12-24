@@ -7237,7 +7237,8 @@
       "createFlow": "플로우 만들기",
       "newPipeline": "새 파이프라인",
       "inviteTeam": "팀 초대",
-      "createEmailCampaign": "이메일 캠페인 만들기"
+      "createEmailCampaign": "이메일 캠페인 만들기",
+      "createSmsCampaign": "SMS 캠페인 만들기"
     },
     "workspaces": {
       "title": "워크스페이스",
@@ -7802,6 +7803,29 @@
     "errInvalid": "이름과 템플릿을 확인하고 동의 여부를 확인하세요.",
     "errNotFound": "해당 템플릿을 찾을 수 없습니다.",
     "errUnavailable": "이 워크스페이스에서는 이메일을 사용할 수 없습니다.",
-    "errLimit": "이메일 한도에 도달했습니다."
+    "errLimit": "이메일 한도에 도달했습니다.",
+    "tabSms": "SMS",
+    "smsNewCampaign": "새 SMS 캠페인",
+    "smsEmptyTitle": "아직 SMS 캠페인이 없습니다",
+    "smsEmptyHint": "SMS 템플릿 하나를 연락처 그룹에 보내 보세요.",
+    "smsWizardTitle": "새 SMS 캠페인",
+    "smsNoTemplates": "아직 SMS 템플릿이 없습니다.",
+    "smsCreateTemplate": "SMS 템플릿 만들기",
+    "smsMessageLabel": "메시지",
+    "smsParts": "{parts}개 부분 · 1인당 {credits}크레딧",
+    "smsSenderLabel": "발신자",
+    "smsNoSenderInfo": "발신자 ID가 아직 설정되지 않았습니다",
+    "smsBalance": "SMS 크레딧이 {balance}개 있습니다(무료 {free}개).",
+    "smsNoCredits": "SMS 크레딧이 없어 문자가 발송되지 않습니다.",
+    "smsLowCreditsHint": "잔액을 넘는 사람은 건너뛰며 결과에 표시됩니다.",
+    "smsPermission": "이 사람들이 내 문자 수신에 동의했음을 확인합니다.",
+    "smsPermissionHint": "동의하지 않은 사람에게 보내면 발신자 ID가 차단될 수 있습니다.",
+    "smsFooterNote": "모든 문자에 수신 거부 문구가 추가되며 길이에 포함됩니다. 수신 거부한 사람은 이후 제외됩니다.",
+    "smsConfirmBody": "대상 중 수신 가능한 모든 사람에게 문자를 보내며 SMS 크레딧을 사용합니다. 되돌릴 수 없습니다.",
+    "smsErrNoSender": "SMS 발송이 아직 설정되지 않았습니다. 나중에 다시 시도하세요.",
+    "skipNoNumber": "전화번호 없음",
+    "skipCountry": "아직 문자를 보내지 않는 국가의 번호",
+    "skipInvalidNumber": "올바르지 않은 전화번호",
+    "smsUnsubscribeNote": "이미 통신망에 전달된 문자는 회수할 수 없습니다. 수신 거부한 사람은 다음 문자부터 제외됩니다."
   }
 }

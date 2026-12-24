@@ -1014,7 +1014,8 @@
       "createFlow": "Unda mtiririko",
       "newPipeline": "Mkondo mpya wa mauzo",
       "inviteTeam": "Alika timu",
-      "createEmailCampaign": "Unda kampeni ya barua pepe"
+      "createEmailCampaign": "Unda kampeni ya barua pepe",
+      "createSmsCampaign": "Unda kampeni ya SMS"
     },
     "workspaces": {
       "title": "Maeneo ya kazi",
@@ -7802,6 +7803,29 @@
     "errInvalid": "Angalia jina na kiolezo, na uthibitishe ruhusa.",
     "errNotFound": "Kiolezo hicho hakikupatikana.",
     "errUnavailable": "Barua pepe haipatikani kwa nafasi hii.",
-    "errLimit": "Umefikia kikomo chako cha barua pepe."
+    "errLimit": "Umefikia kikomo chako cha barua pepe.",
+    "tabSms": "SMS",
+    "smsNewCampaign": "Kampeni mpya ya SMS",
+    "smsEmptyTitle": "Bado hakuna kampeni za SMS",
+    "smsEmptyHint": "Tuma kimoja cha violezo vyako vya SMS kwa kikundi cha mawasiliano.",
+    "smsWizardTitle": "Kampeni mpya ya SMS",
+    "smsNoTemplates": "Bado huna violezo vya SMS.",
+    "smsCreateTemplate": "Unda kiolezo cha SMS",
+    "smsMessageLabel": "Ujumbe",
+    "smsParts": "{parts, plural, one {sehemu #} other {sehemu #}} · {credits, plural, one {mkopo #} other {mikopo #}} kwa kila mtu",
+    "smsSenderLabel": "Inatumwa kutoka",
+    "smsNoSenderInfo": "Bado hakuna kitambulisho cha mtumaji",
+    "smsBalance": "Una mikopo {balance} ya SMS ({free} ya bure).",
+    "smsNoCredits": "Huna mikopo ya SMS, hivyo hakuna ujumbe utakaotumwa.",
+    "smsLowCreditsHint": "Watu zaidi ya salio lako huruka na huonyeshwa kwenye matokeo.",
+    "smsPermission": "Nathibitisha watu hawa walikubali kupokea ujumbe mfupi kutoka kwangu.",
+    "smsPermissionHint": "Kutuma ujumbe kwa wasiokubali kunaweza kusababisha kitambulisho chako cha mtumaji kuzuiwa.",
+    "smsFooterNote": "Mstari wa kujiondoa huongezwa kwenye kila ujumbe na huhesabiwa kwenye urefu wake. Wanaojiondoa huruka baada ya hapo.",
+    "smsConfirmBody": "Hii hutuma ujumbe kwa kila mtu kwenye hadhira anayeweza kuupokea na hutumia mikopo yako ya SMS. Haiwezi kutenduliwa.",
+    "smsErrNoSender": "Kutuma SMS bado hakujaandaliwa. Jaribu tena baadaye.",
+    "skipNoNumber": "Hakuna nambari ya simu",
+    "skipCountry": "Nambari ya nchi ambayo bado hatutumi SMS",
+    "skipInvalidNumber": "Nambari ya simu si sahihi",
+    "smsUnsubscribeNote": "Ujumbe uliokwisha kabidhiwa mtandaoni hauwezi kurudishwa. Wanaojiondoa huruka kuanzia ujumbe unaofuata."
   }
 }

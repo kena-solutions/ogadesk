@@ -1014,7 +1014,8 @@
       "createFlow": "Buat alur",
       "newPipeline": "Pipeline baru",
       "inviteTeam": "Undang tim",
-      "createEmailCampaign": "Buat kampanye email"
+      "createEmailCampaign": "Buat kampanye email",
+      "createSmsCampaign": "Buat kampanye SMS"
     },
     "workspaces": {
       "title": "Ruang kerja",
@@ -7802,6 +7803,29 @@
     "errInvalid": "Periksa nama dan templat, lalu konfirmasi izin.",
     "errNotFound": "Templat itu tidak ditemukan.",
     "errUnavailable": "Email tidak tersedia untuk ruang kerja ini.",
-    "errLimit": "Anda telah mencapai batas email."
+    "errLimit": "Anda telah mencapai batas email.",
+    "tabSms": "SMS",
+    "smsNewCampaign": "Kampanye SMS baru",
+    "smsEmptyTitle": "Belum ada kampanye SMS",
+    "smsEmptyHint": "Kirim salah satu templat SMS Anda ke sekelompok kontak.",
+    "smsWizardTitle": "Kampanye SMS baru",
+    "smsNoTemplates": "Anda belum punya templat SMS.",
+    "smsCreateTemplate": "Buat templat SMS",
+    "smsMessageLabel": "Pesan",
+    "smsParts": "{parts} bagian · {credits} kredit per orang",
+    "smsSenderLabel": "Dikirim dari",
+    "smsNoSenderInfo": "Belum ada ID pengirim",
+    "smsBalance": "Anda punya {balance} kredit SMS ({free} gratis).",
+    "smsNoCredits": "Anda tidak punya kredit SMS, jadi tidak ada pesan yang dikirim.",
+    "smsLowCreditsHint": "Orang di luar saldo Anda dilewati dan ditampilkan di hasil.",
+    "smsPermission": "Saya menyatakan orang-orang ini setuju menerima pesan teks dari saya.",
+    "smsPermissionHint": "Mengirim pesan ke orang yang tidak setuju dapat membuat ID pengirim Anda diblokir.",
+    "smsFooterNote": "Baris berhenti ditambahkan ke setiap pesan dan dihitung dalam panjangnya. Yang berhenti akan dilewati setelahnya.",
+    "smsConfirmBody": "Ini mengirim pesan ke semua orang di audiens yang dapat menerimanya dan memakai kredit SMS Anda. Tidak dapat dibatalkan.",
+    "smsErrNoSender": "Pengiriman SMS belum diatur. Coba lagi nanti.",
+    "skipNoNumber": "Tanpa nomor telepon",
+    "skipCountry": "Nomor dari negara yang belum kami layani SMS",
+    "skipInvalidNumber": "Nomor telepon tidak valid",
+    "smsUnsubscribeNote": "Pesan yang sudah diserahkan ke jaringan tidak dapat ditarik. Yang berhenti akan dilewati mulai pesan berikutnya."
   }
 }

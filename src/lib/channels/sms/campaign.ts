@@ -1,0 +1,151 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+import type { AudienceConfig } from '@/lib/broadcast-audience'
+import { skipReason, smsStopToken } from '@/lib/campaigns/unsubscribe'
+import { CampaignError, finish } from '@/lib/channels/email/campaign'
+import type { OutboundRow, Outcome } from '@/lib/outbound/queue'
+import { SITE_URL } from '@/lib/seo'
+
+import { buildSms, type SenderKind } from './estimate'
+import { AtError, parseCost, verdictFor, type AtClient } from './africastalking'
+import { loadRates, rateFor, smsNumber, type CountryRate } from './rates'
+import { smsLength } from './segments'
+
+// SMS campaigns. They share the campaign tables and the chunking of email campaigns (startCampaign); this file
+// makes the draft and sends a chunk. Each person's text is built and sent on its own, because it can carry
+// their name, and the ledger rule is "at most once": a recipient is marked sent before the request leaves, so a
+// crash or a missing answer never sends a second text.
+
+/** How many of a chunk's texts are in flight at once. */
+const PARALLEL = 8
+
+export interface SmsCampaignInput {
+  name: string
+  templateId: string
+  audience: AudienceConfig
+  permissionConfirmed: boolean
+  senderId?: string | null
+}
+
+interface SenderRow { id: string; value: string; kind: SenderKind; countries: string[]; is_default: boolean }
+
+/** The sender a campaign uses: the one chosen, else the default, else any that is switched on. */
+export async function pickSender(db: SupabaseClient, senderId?: string | null): Promise<SenderRow | null> {
+  const { data } = await db.from('sms_sender_ids').select('id, value, kind, countries, is_default').eq('enabled', true).order('is_default', { ascending: false }).order('created_at')
+  const all = (data ?? []) as SenderRow[]
+  return (senderId ? all.find((s) => s.id === senderId) : undefined) ?? (senderId ? null : all[0] ?? null)
+}
+
+/** Saves a draft from a ready SMS template. The template's text is copied, so editing it later changes nothing here. */
+export async function createSmsCampaign(db: SupabaseClient, accountId: string, userId: string | null, input: SmsCampaignInput): Promise<{ id: string }> {
+  const name = input.name?.trim().slice(0, 200)
+  if (!name) throw new CampaignError('invalid', 'A name is needed.')
+  if (input.permissionConfirmed !== true) throw new CampaignError('invalid', 'Confirm that these people agreed to hear from you.')
+  const { data: tpl } = await db.from('sms_templates').select('id, body, status').eq('id', input.templateId).eq('account_id', accountId).maybeSingle()
+  const t = tpl as { id: string; body: string; status: string } | null
+  if (!t) throw new CampaignError('not_found', 'That template was not found.')
+  if (t.status !== 'ready') throw new CampaignError('invalid', 'Only a template that is ready can be sent.')
+  const sender = await pickSender(db, input.senderId)
+  if (!sender) throw new CampaignError('no_sender', 'No sender ID is available yet.')
+  const { data, error } = await db.from('campaigns').insert({
+    account_id: accountId, created_by: userId, channel: 'sms', name, body: t.body, links: [], sms_template_id: t.id, sender_id: sender.id,
+    audience_filter: input.audience as unknown as Record<string, unknown>, permission_confirmed: true,
+  }).select('id').single()
+  if (error || !data) throw new Error(`Could not save the campaign: ${error?.message ?? 'unknown'}`)
+  return { id: (data as { id: string }).id }
+}
+
+interface Recipient {
+  id: string
+  contact_id: string
+  contact: { id: string; name: string | null; email: string | null; phone: string | null; blocked_at: string | null; email_unsubscribed_at: string | null; sms_unsubscribed_at: string | null } | null
+}
+
+const CHUNK_MAX = 1000
+const hold = (waitMs: number, error: string): Outcome => ({ state: 'queued', waitMs, throttled: false, error })
+
+/** Sends one chunk of an SMS campaign. Returns what the queue should do with its row. */
+export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: OutboundRow & { idempotency_key?: string }): Promise<Outcome> {
+  const campaignId = (row.payload as { campaignId?: string }).campaignId
+  const { data: camp } = campaignId
+    ? await db.from('campaigns').select('id, status, body, sender_id').eq('id', campaignId).eq('account_id', row.account_id).eq('channel', 'sms').maybeSingle()
+    : { data: null }
+  const campaign = camp as { id: string; status: string; body: string; sender_id: string | null } | null
+  if (!campaign || campaign.status === 'cancelled') return { state: 'sent', providerId: null }
+
+  const n = Number((row.idempotency_key ?? '').split(':')[2] ?? 0)
+  const { data: rows } = await db.from('campaign_recipients')
+    .select('id, contact_id, contact:contacts(id, name, email, phone, blocked_at, email_unsubscribed_at, sms_unsubscribed_at)')
+    .eq('campaign_id', campaign.id).eq('chunk', n).eq('status', 'pending').order('id').limit(CHUNK_MAX)
+  const recipients = (rows ?? []) as unknown as Recipient[]
+  if (recipients.length === 0) return finish(db, campaign.id, { state: 'sent', providerId: null })
+
+  const sender = await pickSender(db, campaign.sender_id)
+  if (!sender) return hold(600_000, 'No SMS sender ID is available.')
+  const rates = await loadRates(db)
+
+  const update = (id: string, values: Record<string, unknown>) => db.from('campaign_recipients').update(values).eq('id', id).eq('account_id', row.account_id)
+  const skip = (r: Recipient, reason: string) => update(r.id, { status: 'skipped', skip_reason: reason })
+  const queue = [...recipients]
+  let stop: Outcome | null = null
+
+  async function one(r: Recipient) {
+    const contact = r.contact
+    const reason = !contact ? 'no_address' : skipReason(contact, 'sms')
+    if (!contact || reason) return void (await skip(r, reason ?? 'no_address'))
+    const number = smsNumber(contact.phone)
+    if (!number) return void (await skip(r, 'invalid_number'))
+    const rate: CountryRate | null = rateFor(rates, number)
+    if (!rate?.allowed || (sender!.countries.length > 0 && !sender!.countries.includes(rate.country))) return void (await skip(r, 'country'))
+
+    const text = buildSms(campaign!.body, contact, sender!.kind, `${SITE_URL}/api/unsubscribe/${smsStopToken(contact.id)}`)
+    const { parts } = smsLength(text)
+    const credits = parts * rate.credits_per_part
+    const { data: got, error } = await db.rpc('claim_sms_credits', { p_account: row.account_id, p_n: credits })
+    if (error) {
+      stop = hold(120_000, error.message)
+      return
+    }
+    if (!got) return void (await skip(r, 'no_credits'))
+    const spent = got as { free: number; paid: number }
+    const refund = () => db.rpc('release_sms_credits', { p_account: row.account_id, p_free: spent.free, p_paid: spent.paid })
+
+    // Marked sent before the request: from here a crash or a missing answer can never send this person a second text.
+    await update(r.id, { status: 'sent', sent_at: new Date().toISOString(), parts, credits_free: spent.free, credits_paid: spent.paid })
+    try {
+      const [result] = await at.send({ message: text, senderId: sender!.value, to: [number] })
+      const verdict = result ? verdictFor(result.statusCode) : null
+      if (!result || !verdict) {
+        // Answered, but about nobody: unclear whether it went. Never sent again.
+        await update(r.id, { error: 'The SMS service gave no result for this number' })
+      } else if (verdict.kind === 'accepted') {
+        const cost = parseCost(result.cost)
+        await update(r.id, { provider_id: result.messageId || null, error: null, ...(cost ? { cost_amount: cost.amount, cost_currency: cost.currency } : {}) })
+      } else if (verdict.kind === 'rejected') {
+        await refund()
+        await update(r.id, { status: 'failed', error: verdict.reason, credits_free: 0, credits_paid: 0 })
+        await db.from('campaign_events').insert({ account_id: row.account_id, campaign_id: campaign!.id, recipient_id: r.id, channel: 'sms', type: 'failed', reason: verdict.reason, event_id: `smsrej:${r.id}` })
+        if (verdict.optOut) await db.from('contacts').update({ sms_unsubscribed_at: new Date().toISOString() }).eq('id', contact.id).is('sms_unsubscribed_at', null)
+      } else {
+        // Our own account cannot send right now (no balance, risk hold) or AT could not take it: nothing left, so put it back.
+        await refund()
+        await update(r.id, { status: 'pending', sent_at: null, parts: null, credits_free: 0, credits_paid: 0 })
+        stop = hold(verdict.kind === 'account' ? 1_800_000 : 300_000, verdict.reason)
+      }
+    } catch (err) {
+      // No answer, or one we could not read: it may have gone, so it keeps its credits and is never sent again.
+      await update(r.id, { error: err instanceof AtError && err.status === 0 ? 'No answer from the SMS service' : err instanceof Error ? err.message.slice(0, 200) : 'No answer from the SMS service' })
+    }
+  }
+
+  async function worker() {
+    for (;;) {
+      const r = stop ? undefined : queue.shift()
+      if (!r) return
+      await one(r)
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(PARALLEL, recipients.length) }, worker))
+  if (stop) return stop
+  return finish(db, campaign.id, { state: 'sent', providerId: null })
+}

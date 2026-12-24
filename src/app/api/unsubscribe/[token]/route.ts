@@ -15,7 +15,8 @@ const page = (title: string, body: string, status = 200) =>
 export async function GET(_request: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
   if (!readUnsubscribeToken(token)) return page('This link is not valid', '<p>It may have been copied incompletely.</p>', 404)
-  return page('Unsubscribe', `<p>Stop getting these emails?</p><form method="post"><button style="padding:10px 22px;font-size:15px;cursor:pointer">Unsubscribe</button></form>`)
+  const what = readUnsubscribeToken(token)!.channel === 'sms' ? 'text messages' : 'emails'
+  return page('Unsubscribe', `<p>Stop getting these ${what}?</p><form method="post"><button style="padding:10px 22px;font-size:15px;cursor:pointer">Unsubscribe</button></form>`)
 }
 
 export async function POST(_request: Request, { params }: { params: Promise<{ token: string }> }) {
@@ -32,5 +33,5 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
     const r = last as { id: string; campaign_id: string } | null
     if (r) await db.from('campaign_events').insert({ account_id: account, campaign_id: r.campaign_id, recipient_id: r.id, channel: read.channel, type: 'unsubscribe', event_id: `unsub:${r.id}` })
   }
-  return page('You are unsubscribed', '<p>You will not get these emails any more.</p>')
+  return page('You are unsubscribed', `<p>You will not get these ${read.channel === 'sms' ? 'text messages' : 'emails'} any more.</p>`)
 }

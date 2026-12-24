@@ -5,6 +5,7 @@ import { getEntitlements } from '@/lib/billing/entitlements'
 import { buildEmail, buildTemplateEmail, recipientVariables, renderLiquid, type BuiltEmail } from '@/lib/campaigns/content'
 import { recipientToken } from '@/lib/campaigns/tracking'
 import { skipReason, unsubscribeToken } from '@/lib/campaigns/unsubscribe'
+import { loadRates, smsSkip } from '@/lib/channels/sms/rates'
 import { enqueueOutbound, sendQueuedEmail, type OutboundRow, type Outcome } from '@/lib/outbound/queue'
 import { metaValue } from '@/lib/platform-config'
 import { SITE_URL } from '@/lib/seo'
@@ -28,7 +29,7 @@ const ENQUEUE_AHEAD = 20
 const INSERT_BATCH = 500
 
 export class CampaignError extends Error {
-  constructor(readonly code: 'invalid' | 'not_found' | 'no_mailbox' | 'no_recipients' | 'not_draft', message: string) {
+  constructor(readonly code: 'invalid' | 'not_found' | 'no_mailbox' | 'no_sender' | 'no_recipients' | 'not_draft', message: string) {
     super(message)
     this.name = 'CampaignError'
   }
@@ -94,19 +95,22 @@ export async function createCampaign(db: SupabaseClient, accountId: string, user
 export async function startCampaign(db: SupabaseClient, accountId: string, campaignId: string): Promise<{ recipients: number; skipped: number; chunks: number }> {
   // Fixed for the campaign's whole life: its chunks are cut for this mode.
   const mode: 'single' | 'bulk' = (await metaValue('EMAIL_CAMPAIGN_MODE', db).catch(() => undefined)) === 'bulk' ? 'bulk' : 'single'
-  const size = mode === 'bulk' ? CHUNK_SIZE : SINGLE_CHUNK_SIZE
-  const spacing = mode === 'bulk' ? CHUNK_SPACING_MS : SINGLE_CHUNK_SPACING_MS
   const { data: claimed } = await db.from('campaigns').update({ status: 'sending', started_at: new Date().toISOString(), send_mode: mode })
-    .eq('id', campaignId).eq('account_id', accountId).eq('status', 'draft').select('audience_filter').maybeSingle()
+    .eq('id', campaignId).eq('account_id', accountId).eq('status', 'draft').select('audience_filter, channel').maybeSingle()
   if (!claimed) {
     const { data: any } = await db.from('campaigns').select('id').eq('id', campaignId).eq('account_id', accountId).maybeSingle()
     throw any ? new CampaignError('not_draft', 'This campaign was already started.') : new CampaignError('not_found', 'Campaign not found.')
   }
+  const channel = (claimed as { channel?: 'email' | 'sms' }).channel ?? 'email'
+  // Texts are always sent one person at a time; so are emails unless the admin chose bulk.
+  const size = channel === 'email' && mode === 'bulk' ? CHUNK_SIZE : SINGLE_CHUNK_SIZE
+  const spacing = channel === 'email' && mode === 'bulk' ? CHUNK_SPACING_MS : SINGLE_CHUNK_SPACING_MS
   try {
     const contacts = await resolveAudienceContacts(db, (claimed as { audience_filter: AudienceConfig }).audience_filter, async () => [], { accountId })
+    const rates = channel === 'sms' ? await loadRates(db) : []
     let slot = 0
     const rows = contacts.map((c) => {
-      const reason = skipReason(c as unknown as Parameters<typeof skipReason>[0], 'email')
+      const reason: string | null = skipReason(c as unknown as Parameters<typeof skipReason>[0], channel) ?? (channel === 'sms' ? smsSkip((c as { phone?: string | null }).phone, rates) : null)
       return { campaign_id: campaignId, account_id: accountId, contact_id: c.id, status: reason ? 'skipped' : 'pending', skip_reason: reason, chunk: reason ? null : Math.floor(slot++ / size) }
     })
     for (let i = 0; i < rows.length; i += INSERT_BATCH) {
@@ -114,12 +118,12 @@ export async function startCampaign(db: SupabaseClient, accountId: string, campa
       if (error) throw new Error(error.message)
     }
     const pending = rows.filter((r) => r.status === 'pending')
-    if (pending.length === 0) throw new CampaignError('no_recipients', 'Nobody in this audience can be emailed.')
+    if (pending.length === 0) throw new CampaignError('no_recipients', channel === 'sms' ? 'Nobody in this audience can be texted.' : 'Nobody in this audience can be emailed.')
 
     const total = Math.ceil(pending.length / size)
     const now = Date.now()
     const chunkRows = Array.from({ length: total }, (_, n) => ({
-      account_id: accountId, channel: 'email', conversation_id: null, idempotency_key: chunkKey(campaignId, n), source: 'campaign',
+      account_id: accountId, channel, conversation_id: null, idempotency_key: chunkKey(campaignId, n), source: 'campaign',
       status: 'queued', payload: { campaignId, safeRetry: true }, next_attempt_at: new Date(now + n * spacing).toISOString(),
     }))
     // One request for every chunk row; only the first few go on the queue now, the rest are put there by the sweep when due.
@@ -323,7 +327,7 @@ async function fail(db: SupabaseClient, row: OutboundRow, campaignId: string, re
 }
 
 /** The last chunk to finish closes the campaign. */
-async function finish(db: SupabaseClient, campaignId: string, outcome: Outcome): Promise<Outcome> {
+export async function finish(db: SupabaseClient, campaignId: string, outcome: Outcome): Promise<Outcome> {
   const { count } = await db.from('outbound_messages').select('id', { count: 'exact', head: true }).like('idempotency_key', `camp:${campaignId}:%`).in('status', ['queued', 'sending'])
   // This chunk's own row is still "sending" until the queue settles it, so one open row means "last".
   if ((count ?? 0) <= 1) await db.from('campaigns').update({ status: 'sent', finished_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('id', campaignId).eq('status', 'sending')

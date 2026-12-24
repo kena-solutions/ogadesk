@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { Loader2, Mail, Plus } from 'lucide-react';
+import { Loader2, Mail, MessageSquare, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { CAMPAIGN_STATUS_CLASS, CAMPAIGN_STATUS_KEY } from '@/components/campaigns/campaign-status';
@@ -13,7 +13,8 @@ import { useCan } from '@/hooks/use-can';
 import type { CampaignSummary } from '@/lib/campaigns/queries';
 
 /** The email campaigns of the workspace, newest first. Refreshes by itself while one is sending. */
-export function EmailCampaignsList() {
+export function EmailCampaignsList({ channel = 'email' }: { channel?: 'email' | 'sms' }) {
+  const sms = channel === 'sms';
   const t = useTranslations('EmailCampaigns');
   const format = useFormatter();
   const router = useRouter();
@@ -24,7 +25,7 @@ export function EmailCampaignsList() {
     let cancelled = false;
     async function load() {
       try {
-        const r = await fetch('/api/campaigns', { cache: 'no-store' });
+        const r = await fetch(`/api/campaigns?channel=${channel}`, { cache: 'no-store' });
         if (!r.ok) throw new Error(String(r.status));
         const d = (await r.json()) as { campaigns: CampaignSummary[] };
         if (!cancelled) setCampaigns(d.campaigns);
@@ -43,13 +44,13 @@ export function EmailCampaignsList() {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [t]);
+  }, [t, channel]);
 
   if (!campaigns) return <Loader2 className="text-muted-foreground size-5 animate-spin" />;
 
   const start = (
-    <Button disabled={!canSend} onClick={() => router.push('/broadcasts/email/new')}>
-      <Plus className="size-4" /> {t('newCampaign')}
+    <Button disabled={!canSend} onClick={() => router.push(`/broadcasts/${channel}/new`)}>
+      <Plus className="size-4" /> {sms ? t('smsNewCampaign') : t('newCampaign')}
     </Button>
   );
 
@@ -58,9 +59,9 @@ export function EmailCampaignsList() {
       <div className="flex justify-end">{campaigns.length > 0 ? start : null}</div>
       {campaigns.length === 0 ? (
         <div className="border-border bg-card flex h-64 flex-col items-center justify-center rounded-xl border">
-          <Mail className="text-muted-foreground mb-3 size-10" />
-          <p className="text-sm font-medium">{t('emptyTitle')}</p>
-          <p className="text-muted-foreground mt-1 text-xs">{t('emptyHint')}</p>
+          {sms ? <MessageSquare className="text-muted-foreground mb-3 size-10" /> : <Mail className="text-muted-foreground mb-3 size-10" />}
+          <p className="text-sm font-medium">{sms ? t('smsEmptyTitle') : t('emptyTitle')}</p>
+          <p className="text-muted-foreground mt-1 text-xs">{sms ? t('smsEmptyHint') : t('emptyHint')}</p>
           <div className="mt-4">{start}</div>
         </div>
       ) : (
@@ -69,7 +70,7 @@ export function EmailCampaignsList() {
             <TableHeader>
               <TableRow className="border-border hover:bg-transparent">
                 <TableHead>{t('colName')}</TableHead>
-                <TableHead className="hidden md:table-cell">{t('colSubject')}</TableHead>
+                {sms ? null : <TableHead className="hidden md:table-cell">{t('colSubject')}</TableHead>}
                 <TableHead className="hidden text-right sm:table-cell">{t('colRecipients')}</TableHead>
                 <TableHead>{t('colStatus')}</TableHead>
                 <TableHead className="hidden sm:table-cell">{t('colDate')}</TableHead>
@@ -77,9 +78,9 @@ export function EmailCampaignsList() {
             </TableHeader>
             <TableBody>
               {campaigns.map((c) => (
-                <TableRow key={c.id} className="border-border hover:bg-muted/50 cursor-pointer" onClick={() => router.push(`/broadcasts/email/${c.id}`)}>
+                <TableRow key={c.id} className="border-border hover:bg-muted/50 cursor-pointer" onClick={() => router.push(`/broadcasts/${channel}/${c.id}`)}>
                   <TableCell className="font-medium">{c.name}</TableCell>
-                  <TableCell className="text-muted-foreground hidden max-w-xs truncate md:table-cell">{c.subject}</TableCell>
+                  {sms ? null : <TableCell className="text-muted-foreground hidden max-w-xs truncate md:table-cell">{c.subject}</TableCell>}
                   <TableCell className="text-muted-foreground hidden text-right tabular-nums sm:table-cell">{c.total_recipients}</TableCell>
                   <TableCell>
                     <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${CAMPAIGN_STATUS_CLASS[c.status]}`}>{t(CAMPAIGN_STATUS_KEY[c.status])}</span>

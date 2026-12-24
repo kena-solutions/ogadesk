@@ -7237,7 +7237,8 @@
       "createFlow": "Crear flujo",
       "newPipeline": "Nuevo embudo",
       "inviteTeam": "Invitar al equipo",
-      "createEmailCampaign": "Crear campaña de correo"
+      "createEmailCampaign": "Crear campaña de correo",
+      "createSmsCampaign": "Crear campaña SMS"
     },
     "workspaces": {
       "title": "Espacios de trabajo",
@@ -7802,6 +7803,29 @@
     "errInvalid": "Revisa el nombre y la plantilla, y confirma el permiso.",
     "errNotFound": "No se encontró esa plantilla.",
     "errUnavailable": "El correo no está disponible en este espacio.",
-    "errLimit": "Has alcanzado tu límite de correos."
+    "errLimit": "Has alcanzado tu límite de correos.",
+    "tabSms": "SMS",
+    "smsNewCampaign": "Nueva campaña SMS",
+    "smsEmptyTitle": "Aún no hay campañas SMS",
+    "smsEmptyHint": "Envía una de tus plantillas SMS a un grupo de contactos.",
+    "smsWizardTitle": "Nueva campaña SMS",
+    "smsNoTemplates": "Aún no tienes plantillas SMS.",
+    "smsCreateTemplate": "Crear una plantilla SMS",
+    "smsMessageLabel": "Mensaje",
+    "smsParts": "{parts, plural, one {# parte} other {# partes}} · {credits, plural, one {# crédito} other {# créditos}} por persona",
+    "smsSenderLabel": "Enviado desde",
+    "smsNoSenderInfo": "Aún no hay un ID de remitente",
+    "smsBalance": "Tienes {balance} créditos SMS ({free} gratis).",
+    "smsNoCredits": "No tienes créditos SMS, así que no se enviará ningún mensaje.",
+    "smsLowCreditsHint": "Las personas que superen tu saldo se omiten y se muestran en los resultados.",
+    "smsPermission": "Confirmo que estas personas aceptaron recibir mis mensajes de texto.",
+    "smsPermissionHint": "Enviar mensajes a quien no aceptó puede hacer que bloqueen tu ID de remitente.",
+    "smsFooterNote": "Se añade una línea para darse de baja a cada mensaje y cuenta en su longitud. Quien se dé de baja se omite desde entonces.",
+    "smsConfirmBody": "Esto envía un mensaje a todas las personas de la audiencia que pueden recibirlo y usa tus créditos SMS. No se puede deshacer.",
+    "smsErrNoSender": "El envío de SMS aún no está configurado. Inténtalo más tarde.",
+    "skipNoNumber": "Sin número de teléfono",
+    "skipCountry": "Número de un país al que aún no enviamos SMS",
+    "skipInvalidNumber": "Número de teléfono no válido",
+    "smsUnsubscribeNote": "Los mensajes ya entregados a la red no se pueden retirar. Quien se dé de baja se omite desde el siguiente mensaje."
   }
 }

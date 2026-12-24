@@ -7237,7 +7237,8 @@
       "createFlow": "Créer un flux",
       "newPipeline": "Nouveau pipeline",
       "inviteTeam": "Inviter l’équipe",
-      "createEmailCampaign": "Créer une campagne e-mail"
+      "createEmailCampaign": "Créer une campagne e-mail",
+      "createSmsCampaign": "Créer une campagne SMS"
     },
     "workspaces": {
       "title": "Espaces de travail",
@@ -7802,6 +7803,29 @@
     "errInvalid": "Vérifiez le nom et le modèle, et confirmez l’autorisation.",
     "errNotFound": "Ce modèle est introuvable.",
     "errUnavailable": "L’e-mail n’est pas disponible pour cet espace.",
-    "errLimit": "Vous avez atteint votre limite d’e-mails."
+    "errLimit": "Vous avez atteint votre limite d’e-mails.",
+    "tabSms": "SMS",
+    "smsNewCampaign": "Nouvelle campagne SMS",
+    "smsEmptyTitle": "Aucune campagne SMS pour l’instant",
+    "smsEmptyHint": "Envoyez l’un de vos modèles SMS à un groupe de contacts.",
+    "smsWizardTitle": "Nouvelle campagne SMS",
+    "smsNoTemplates": "Vous n’avez pas encore de modèle SMS.",
+    "smsCreateTemplate": "Créer un modèle SMS",
+    "smsMessageLabel": "Message",
+    "smsParts": "{parts, plural, one {# segment} other {# segments}} · {credits, plural, one {# crédit} other {# crédits}} par personne",
+    "smsSenderLabel": "Envoyé depuis",
+    "smsNoSenderInfo": "Aucun identifiant d’expéditeur n’est configuré",
+    "smsBalance": "Vous avez {balance} crédits SMS ({free} gratuits).",
+    "smsNoCredits": "Vous n’avez pas de crédits SMS : aucun SMS ne sera envoyé.",
+    "smsLowCreditsHint": "Les personnes au-delà de votre solde sont ignorées et indiquées dans les résultats.",
+    "smsPermission": "Je confirme que ces personnes ont accepté de recevoir mes SMS.",
+    "smsPermissionHint": "Envoyer des SMS à des personnes qui n’ont pas accepté peut faire bloquer votre identifiant d’expéditeur.",
+    "smsFooterNote": "Une ligne de désinscription est ajoutée à chaque SMS et compte dans sa longueur. Les personnes qui se désinscrivent sont ensuite ignorées.",
+    "smsConfirmBody": "Cela envoie un SMS à toutes les personnes de l’audience qui peuvent le recevoir et utilise vos crédits SMS. Impossible d’annuler.",
+    "smsErrNoSender": "L’envoi de SMS n’est pas encore configuré. Réessayez plus tard.",
+    "skipNoNumber": "Pas de numéro de téléphone",
+    "skipCountry": "Numéro d’un pays où nous n’envoyons pas encore de SMS",
+    "skipInvalidNumber": "Numéro de téléphone invalide",
+    "smsUnsubscribeNote": "Les SMS déjà remis au réseau ne peuvent pas être rappelés. Les personnes qui se désinscrivent sont ignorées dès le SMS suivant."
   }
 }

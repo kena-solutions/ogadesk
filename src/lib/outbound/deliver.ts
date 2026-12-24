@@ -3,6 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { AccountSuspendedError, assertAccountNotSuspended } from '@/lib/auth/suspension'
 import { deliverCampaignChunk } from '@/lib/channels/email/campaign'
 import { platformPostShiba } from '@/lib/channels/email/postshiba'
+import { platformAt } from '@/lib/channels/sms/africastalking'
+import { deliverSmsChunk } from '@/lib/channels/sms/campaign'
 import { sendMessageToConversation, SendMessageError, type SendMessageParams } from '@/lib/whatsapp/send-message'
 
 import { delaySeconds, enqueueOutbound, sendQueuedEmail, settleOutbound, type EmailPayload, type OutboundRow, type Outcome } from './queue'
@@ -43,7 +45,10 @@ export async function deliverOutbound(db: SupabaseClient, id: string): Promise<{
   let outcome: Outcome
   if (row.channel === 'whatsapp') outcome = await sendQueuedWhatsApp(db, row)
   else if (await isSuspended(db, row.account_id)) outcome = { state: 'failed', error: 'This business is suspended.' }
-  else {
+  else if (row.channel === 'sms') {
+    const at = await platformAt(db)
+    outcome = at ? await deliverSmsChunk(db, at, row) : { state: 'queued', waitMs: 600_000, throttled: false, error: 'SMS is not set up.' }
+  } else {
     const client = await platformPostShiba(db)
     outcome = !client
       ? { state: 'queued', waitMs: 600_000, throttled: false, error: 'Email is not set up.' }

@@ -84,6 +84,18 @@ describe('startCampaign', () => {
     expect(keys).toEqual([`camp:${CAMP}:0`, `camp:${CAMP}:1`, `camp:${CAMP}:2`])
     expect(calls.find((c) => c.table === 'campaigns' && c.op === 'update')!.arg).toMatchObject({ send_mode: 'bulk' })
   })
+  it('cuts an SMS campaign into chunks of 50 on the sms channel and skips numbers that cannot be texted', async () => {
+    audience.contacts = [
+      ...Array.from({ length: 120 }, (_, i) => ({ id: `c${i}`, phone: `+2547000000${String(i).padStart(2, '0')}`, blocked_at: null, sms_unsubscribed_at: null })),
+      { id: 'bad', phone: 'call me' }, { id: 'us', phone: '+14155550000' }, { id: 'none', phone: null }, { id: 'out', phone: '+254711111111', sms_unsubscribed_at: 'x' },
+    ]
+    const { db, calls } = fakeDb({ campaigns: { audience_filter: { type: 'all' }, channel: 'sms' }, sms_country_rates: [{ country: 'KE', dial_code: '254', credits_per_part: 1, cost_usd_per_part: null, allowed: true }] })
+    expect(await startCampaign(db, ACC, CAMP)).toEqual({ recipients: 120, skipped: 4, chunks: 3 })
+    const rows = calls.filter((c) => c.table === 'campaign_recipients' && c.op === 'upsert').flatMap((c) => c.arg as { skip_reason: string | null }[])
+    expect(rows.filter((r) => r.skip_reason).map((r) => r.skip_reason).sort()).toEqual(['country', 'invalid_number', 'no_address', 'unsubscribed'])
+    const chunks = calls.filter((c) => c.table === 'outbound_messages' && c.op === 'upsert').flatMap((c) => c.arg as { channel: string }[])
+    expect(chunks.map((c) => c.channel)).toEqual(['sms', 'sms', 'sms'])
+  })
   it('in single mode cuts chunks of 50, puts only the first few on the queue and spaces the rest', async () => {
     single.mode = 'single'
     audience.contacts = Array.from({ length: 2600 }, (_, i) => ({ id: `c${i}`, email: `p${i}@x.test`, blocked_at: null, email_unsubscribed_at: null }))

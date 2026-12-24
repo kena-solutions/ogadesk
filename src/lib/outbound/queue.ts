@@ -13,7 +13,7 @@ import { MetaApiError } from '@/lib/whatsapp/meta-api'
 export interface OutboundRow {
   id: string
   account_id: string
-  channel: 'email' | 'whatsapp'
+  channel: 'email' | 'whatsapp' | 'sms'
   conversation_id: string | null
   message_id: string | null
   payload: Record<string, unknown>

@@ -7237,7 +7237,8 @@
       "createFlow": "Criar fluxo",
       "newPipeline": "Novo funil",
       "inviteTeam": "Convidar equipe",
-      "createEmailCampaign": "Criar campanha de e-mail"
+      "createEmailCampaign": "Criar campanha de e-mail",
+      "createSmsCampaign": "Criar campanha SMS"
     },
     "workspaces": {
       "title": "Espaços de trabalho",
@@ -7802,6 +7803,29 @@
     "errInvalid": "Verifique o nome e o modelo, e confirme a permissão.",
     "errNotFound": "Esse modelo não foi encontrado.",
     "errUnavailable": "O e-mail não está disponível neste espaço.",
-    "errLimit": "Atingiu o seu limite de e-mails."
+    "errLimit": "Atingiu o seu limite de e-mails.",
+    "tabSms": "SMS",
+    "smsNewCampaign": "Nova campanha SMS",
+    "smsEmptyTitle": "Ainda não há campanhas SMS",
+    "smsEmptyHint": "Envie um dos seus modelos SMS a um grupo de contactos.",
+    "smsWizardTitle": "Nova campanha SMS",
+    "smsNoTemplates": "Ainda não tem modelos SMS.",
+    "smsCreateTemplate": "Criar um modelo SMS",
+    "smsMessageLabel": "Mensagem",
+    "smsParts": "{parts, plural, one {# parte} other {# partes}} · {credits, plural, one {# crédito} other {# créditos}} por pessoa",
+    "smsSenderLabel": "Enviado de",
+    "smsNoSenderInfo": "Ainda não há um ID de remetente",
+    "smsBalance": "Tem {balance} créditos SMS ({free} gratuitos).",
+    "smsNoCredits": "Não tem créditos SMS, por isso nenhuma mensagem será enviada.",
+    "smsLowCreditsHint": "As pessoas além do seu saldo são ignoradas e aparecem nos resultados.",
+    "smsPermission": "Confirmo que estas pessoas aceitaram receber as minhas mensagens de texto.",
+    "smsPermissionHint": "Enviar mensagens a quem não aceitou pode levar ao bloqueio do seu ID de remetente.",
+    "smsFooterNote": "É adicionada uma linha de cancelamento a cada mensagem e conta no seu tamanho. Quem cancelar é ignorado a partir daí.",
+    "smsConfirmBody": "Isto envia uma mensagem a todas as pessoas do público que a podem receber e usa os seus créditos SMS. Não pode ser desfeito.",
+    "smsErrNoSender": "O envio de SMS ainda não está configurado. Tente mais tarde.",
+    "skipNoNumber": "Sem número de telefone",
+    "skipCountry": "Número de um país para o qual ainda não enviamos SMS",
+    "skipInvalidNumber": "Número de telefone inválido",
+    "smsUnsubscribeNote": "As mensagens já entregues à rede não podem ser retiradas. Quem cancelar é ignorado a partir da mensagem seguinte."
   }
 }

@@ -52,6 +52,7 @@ export const QUICK_ACTIONS: QuickAction[] = [
   { id: 'create-form', labelKey: 'createForm', icon: ClipboardList, href: '/forms?new=1', can: 'manage-forms', keywords: 'new form lead capture support button' },
   { id: 'create-broadcast', labelKey: 'createBroadcast', icon: Radio, href: '/broadcasts/new', can: 'send-messages', feature: 'action.createBroadcast', keywords: 'new broadcast campaign bulk message send' },
   { id: 'create-email-campaign', labelKey: 'createEmailCampaign', icon: Radio, href: '/broadcasts/email/new', can: 'send-messages', feature: 'action.emailCampaign', keywords: 'new email campaign newsletter bulk send', },
+  { id: 'create-sms-campaign', labelKey: 'createSmsCampaign', icon: Radio, href: '/broadcasts/sms/new', can: 'send-messages', feature: 'action.smsCampaign', keywords: 'new sms campaign text message bulk send', },
   { id: 'create-automation', labelKey: 'createAutomation', icon: Zap, href: '/automations/new', can: 'send-messages', keywords: 'new automation rule trigger workflow' },
   { id: 'create-flow', labelKey: 'createFlow', icon: Workflow, href: '/flows?new=1', can: 'send-messages', feature: 'action.createFlow', keywords: 'new flow chatbot bot' },
   { id: 'new-pipeline', labelKey: 'newPipeline', icon: GitBranch, href: '/pipelines?newPipeline=1', can: 'edit-settings', keywords: 'create pipeline stages board' },

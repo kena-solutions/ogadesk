@@ -7237,7 +7237,8 @@
       "createFlow": "Create flow",
       "newPipeline": "New pipeline",
       "inviteTeam": "Invite team",
-      "createEmailCampaign": "Create email campaign"
+      "createEmailCampaign": "Create email campaign",
+      "createSmsCampaign": "Create SMS campaign"
     },
     "workspaces": {
       "title": "Workspaces",
@@ -7802,6 +7803,29 @@
     "errInvalid": "Check the name and the template, and confirm permission.",
     "errNotFound": "That template was not found.",
     "errUnavailable": "Email is not available for this workspace.",
-    "errLimit": "You have reached your email limit."
+    "errLimit": "You have reached your email limit.",
+    "tabSms": "SMS",
+    "smsNewCampaign": "New SMS campaign",
+    "smsEmptyTitle": "No SMS campaigns yet",
+    "smsEmptyHint": "Send one of your SMS templates to a group of contacts.",
+    "smsWizardTitle": "New SMS campaign",
+    "smsNoTemplates": "You have no SMS templates yet.",
+    "smsCreateTemplate": "Create an SMS template",
+    "smsMessageLabel": "Message",
+    "smsParts": "{parts, plural, one {# part} other {# parts}} · {credits, plural, one {# credit} other {# credits}} per person",
+    "smsSenderLabel": "Sent from",
+    "smsNoSenderInfo": "No sender ID is set up yet",
+    "smsBalance": "You have {balance} SMS credits ({free} free).",
+    "smsNoCredits": "You have no SMS credits, so no texts will be sent.",
+    "smsLowCreditsHint": "People beyond your balance are skipped and shown in the results.",
+    "smsPermission": "I confirm these people agreed to receive text messages from me.",
+    "smsPermissionHint": "Texting people who did not agree can get your sender ID blocked.",
+    "smsFooterNote": "An opt-out line is added to every text and counts toward its length. People who opt out are skipped from then on.",
+    "smsConfirmBody": "This texts everyone in the audience who can receive it and uses your SMS credits. It cannot be undone.",
+    "smsErrNoSender": "SMS sending is not set up yet. Please try again later.",
+    "skipNoNumber": "No phone number",
+    "skipCountry": "Number in a country we do not text yet",
+    "skipInvalidNumber": "Not a valid phone number",
+    "smsUnsubscribeNote": "Texts already handed to the network cannot be recalled. People who opt out are skipped from the next text."
   }
 }

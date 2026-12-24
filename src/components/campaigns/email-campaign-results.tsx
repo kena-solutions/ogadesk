@@ -8,7 +8,8 @@ import { ArrowLeft, Loader2 } from 'lucide-react';
 import { CAMPAIGN_STATUS_CLASS, CAMPAIGN_STATUS_KEY } from '@/components/campaigns/campaign-status';
 import type { CampaignDetail } from '@/lib/campaigns/queries';
 
-const SKIP_KEY: Record<string, 'skipUnsubscribed' | 'skipNoAddress' | 'skipBlocked' | 'skipNoCredits'> = { unsubscribed: 'skipUnsubscribed', no_address: 'skipNoAddress', blocked: 'skipBlocked', no_credits: 'skipNoCredits' };
+type SkipKey = 'skipUnsubscribed' | 'skipNoAddress' | 'skipNoNumber' | 'skipBlocked' | 'skipNoCredits' | 'skipCountry' | 'skipInvalidNumber';
+const SKIP_KEY: Record<string, SkipKey> = { unsubscribed: 'skipUnsubscribed', no_address: 'skipNoAddress', blocked: 'skipBlocked', no_credits: 'skipNoCredits', country: 'skipCountry', invalid_number: 'skipInvalidNumber' };
 
 function Stat({ label, value, total, hint }: { label: string; value: number; total?: number; hint?: string }) {
   const pct = total ? Math.round((value / total) * 100) : null;
@@ -61,6 +62,7 @@ export function EmailCampaignResults({ id }: { id: string }) {
   const delivered = events.delivered ?? 0;
   const failedCount = (recipients.failed ?? 0) + (events.failed ?? 0);
   const autoClicks = events.click_auto ?? 0;
+  const sms = campaign.channel === 'sms';
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -71,7 +73,7 @@ export function EmailCampaignResults({ id }: { id: string }) {
           <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${CAMPAIGN_STATUS_CLASS[campaign.status]}`}>{t(CAMPAIGN_STATUS_KEY[campaign.status])}</span>
         </div>
         <p className="text-muted-foreground text-sm">
-          {campaign.subject}
+          {sms ? null : campaign.subject}
           {campaign.started_at ? ` · ${format.dateTime(new Date(campaign.started_at), { dateStyle: 'medium', timeStyle: 'short' })}` : ''}
         </p>
         {campaign.status === 'sending' ? <p className="text-sm text-yellow-600">{t('sendingNote')}</p> : null}
@@ -82,9 +84,9 @@ export function EmailCampaignResults({ id }: { id: string }) {
         <Stat label={t('statSent')} value={sentCount} total={total} />
         <Stat label={t('statDelivered')} value={delivered} total={sentCount || undefined} />
         <Stat label={t('statFailed')} value={failedCount} />
-        <Stat label={t('statOpened')} value={events.open ?? 0} total={sentCount || undefined} hint={t('opensApproximate')} />
-        <Stat label={t('statClicked')} value={events.click ?? 0} total={sentCount || undefined} hint={autoClicks ? t('automaticClicks', { count: autoClicks }) : undefined} />
-        <Stat label={t('statBounced')} value={(events.bounce ?? 0) + (events.complaint ?? 0)} />
+        {sms ? null : <Stat label={t('statOpened')} value={events.open ?? 0} total={sentCount || undefined} hint={t('opensApproximate')} />}
+        {sms ? null : <Stat label={t('statClicked')} value={events.click ?? 0} total={sentCount || undefined} hint={autoClicks ? t('automaticClicks', { count: autoClicks }) : undefined} />}
+        {sms ? null : <Stat label={t('statBounced')} value={(events.bounce ?? 0) + (events.complaint ?? 0)} />}
         <Stat label={t('statUnsubscribed')} value={events.unsubscribe ?? 0} />
       </div>
 
@@ -93,13 +95,13 @@ export function EmailCampaignResults({ id }: { id: string }) {
           <h2 className="text-sm font-medium">{t('skippedTitle', { count: recipients.skipped ?? 0 })}</h2>
           <ul className="text-muted-foreground mt-2 space-y-1 text-sm">
             {Object.entries(skipped).map(([reason, n]) => (
-              <li key={reason} className="flex justify-between"><span>{SKIP_KEY[reason] ? t(SKIP_KEY[reason]) : t('skipOther')}</span><span className="tabular-nums">{n}</span></li>
+              <li key={reason} className="flex justify-between"><span>{reason === 'no_address' && sms ? t('skipNoNumber') : SKIP_KEY[reason] ? t(SKIP_KEY[reason]) : t('skipOther')}</span><span className="tabular-nums">{n}</span></li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <section className="bg-card rounded-xl border p-4">
+      {sms ? null : <section className="bg-card rounded-xl border p-4">
         <h2 className="text-sm font-medium">{t('linksTitle')}</h2>
         {links.length === 0 ? (
           <p className="text-muted-foreground mt-2 text-sm">{t('noLinks')}</p>
@@ -110,9 +112,9 @@ export function EmailCampaignResults({ id }: { id: string }) {
             ))}
           </ul>
         )}
-      </section>
+      </section>}
 
-      <p className="text-muted-foreground text-xs">{t('unsubscribeNote')}</p>
+      <p className="text-muted-foreground text-xs">{sms ? t('smsUnsubscribeNote') : t('unsubscribeNote')}</p>
     </div>
   );
 }
