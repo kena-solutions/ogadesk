@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { describe, expect, it } from 'vitest'
 
-import { applySmsReport, readReport } from './reports'
+import { applySmsReport, describeFailure, readReport } from './reports'
 
 describe('readReport', () => {
   it('reads the fields whatever their case, and refuses anything without an id and a status', () => {
@@ -39,7 +39,7 @@ describe('applySmsReport', () => {
   it('marks a failure with its reason, and opts out someone on a block list', async () => {
     const { db, writes } = fakeDb(r)
     await applySmsReport(db, { id: 'ATX1', status: 'Failed', failureReason: 'UserInBlacklist' })
-    expect(writes.find((w) => w.table === 'campaign_recipients' && w.op === 'update')!.arg).toMatchObject({ status: 'failed', error: 'UserInBlacklist' })
+    expect(writes.find((w) => w.table === 'campaign_recipients' && w.op === 'update')!.arg).toMatchObject({ status: 'failed', error: 'The number has blocked texts from this sender' })
     expect(writes.some((w) => w.table === 'contacts')).toBe(true)
     const plain = fakeDb(r)
     await applySmsReport(plain.db, { id: 'ATX1', status: 'Failed', failureReason: 'InsufficientCredit' })
@@ -51,5 +51,20 @@ describe('applySmsReport', () => {
     const repeat = fakeDb(r, { code: '23505' })
     expect(await applySmsReport(repeat.db, { id: 'ATX1', status: 'Success', failureReason: null })).toBe(false)
     expect(repeat.writes.some((w) => w.table === 'campaign_recipients')).toBe(false)
+  })
+})
+
+describe('an Africa’s Talking form-encoded report', () => {
+  it('is read from its form fields, extras ignored', () => {
+    const form = new URLSearchParams('id=ATXid_123&status=Success&phoneNumber=%2B2348000000001&networkCode=62120&retryCount=0')
+    expect(readReport(Object.fromEntries(form))).toEqual({ id: 'ATXid_123', status: 'Success', failureReason: null })
+  })
+})
+
+describe('describeFailure', () => {
+  it('gives a sentence for known codes, the code for unknown ones, and the status when there is none', () => {
+    expect(describeFailure('UserInBlackList', 'Failed')).toMatch(/blocked/)
+    expect(describeFailure('SomethingNew', 'Failed')).toBe('SomethingNew')
+    expect(describeFailure(null, 'Rejected')).toBe('Rejected')
   })
 })
