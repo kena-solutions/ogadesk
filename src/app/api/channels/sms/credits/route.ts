@@ -9,7 +9,7 @@ import { NextResponse } from 'next/server'
 
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { CREDIT_METHODS, SMS_CREDIT_PACKS, creditOptions } from '@/lib/channels/email/credits'
-import { smsOffered } from '@/lib/channels/sms/route-helpers'
+import { smsAccess } from '@/lib/channels/sms/access'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { startCheckout } from '@/lib/payments/checkout'
 import { customerPaymentContext } from '@/lib/payments/customer'
@@ -19,8 +19,9 @@ import { SITE_URL } from '@/lib/seo'
 export async function GET() {
   try {
     const { accountId, userId } = await requireRole('viewer')
-    if (!(await smsOffered())) return NextResponse.json({ error: 'unavailable' }, { status: 403 })
+    if (!(await smsAccess(supabaseAdmin(), accountId)).enabled) return NextResponse.json({ error: 'unavailable' }, { status: 403 })
     const db = supabaseAdmin()
+    await Promise.resolve(db.rpc('sms_monthly_topup', { p_account: accountId })).catch(() => null)
     const [{ data: credits }, pc] = await Promise.all([
       db.from('sms_credits').select('balance, free').eq('account_id', accountId).maybeSingle(),
       customerPaymentContext(db, accountId, userId),
@@ -37,7 +38,7 @@ export async function POST(request: Request) {
     const ctx = await requireRole('admin')
     const limit = checkRateLimit(`billing:checkout:${ctx.userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
-    if (!(await smsOffered())) return NextResponse.json({ error: 'unavailable' }, { status: 403 })
+    if (!(await smsAccess(supabaseAdmin(), ctx.accountId)).enabled) return NextResponse.json({ error: 'unavailable' }, { status: 403 })
     const body = (await request.json().catch(() => null)) as { credits?: unknown; method?: unknown } | null
     const credits = SMS_CREDIT_PACKS.find((c) => c === body?.credits)
     const method = CREDIT_METHODS.find((m) => m === body?.method)

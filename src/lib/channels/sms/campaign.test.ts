@@ -47,7 +47,7 @@ const base = (extra: Record<string, unknown> = {}) => ({
   campaigns: { id: CAMP, status: 'sending', body: 'Hi {{first_name}}', sender_id: null },
   sms_sender_ids: [sender], sms_country_rates: rates, outbound_messages: [], ...extra,
 })
-const claim = () => ({ claim_sms_credits: () => ({ free: 0, paid: 1 }) })
+const claim = () => ({ claim_sms_credits_for: () => ({ free: 0, paid: 1 }) })
 
 describe('createSmsCampaign', () => {
   const input = { name: 'N', templateId: 't1', audience: { type: 'all' } as never, permissionConfirmed: true }
@@ -96,7 +96,7 @@ describe('deliverSmsChunk', () => {
     expect(sent[0]!.to).toEqual(['+254700000001'])
     expect(sent[0]!.senderId).toBe('SENDER')
     expect(sent[0]!.message).toMatch(/^Hi Amina\nStop: https:\/\/site\.test\/api\/unsubscribe\//)
-    expect(rpcCalls.find((r) => r.name === 'claim_sms_credits')!.args).toEqual({ p_account: ACC, p_n: 1 })
+    expect(rpcCalls.find((r) => r.name === 'claim_sms_credits_for')!.args).toMatchObject({ p_account: ACC, p_n: 1, p_recipient: 'r1', p_parts: 1 })
     const updates = calls.filter((x) => x.table === 'campaign_recipients' && x.op === 'update')
     // Marked sent before the request, then given the provider id and cost.
     expect(updates[0]!.arg).toMatchObject({ status: 'sent', parts: 1, credits_paid: 1 })
@@ -104,9 +104,17 @@ describe('deliverSmsChunk', () => {
     expect(rpcCalls.some((r) => r.name === 'release_sms_credits')).toBe(false)
   })
 
+  it('swaps a link in the text for a tracked short link', async () => {
+    const c = contact(C1, '+254700000001')
+    const { db } = fakeDb(base({ campaigns: { id: CAMP, status: 'sending', body: 'Shop https://shop.test/a', sender_id: null, links: ['https://shop.test/a'] }, campaign_recipients: [recipient('11111111-2222-4333-8444-555555555555', c)] }), claim())
+    await deliverSmsChunk(db, at(() => [accepted('ATX1')]), row)
+    expect(sent[0]!.message).toMatch(/^Shop https:\/\/site\.test\/api\/s\/[\w-]{22}\.[\w-]{8}\/0\n/)
+    expect(sent[0]!.message).not.toContain('shop.test')
+  })
+
   it('skips a bad number, a country that is not allowed, an opted-out contact and a person with no credits, without texting them', async () => {
     const people = [contact(C1, 'call me'), contact(C2, '+14155550000'), contact('33333333-3333-4333-8333-333333333333', '+254700000003', { sms_unsubscribed_at: 'x' }), contact('44444444-4444-4444-8444-444444444444', '+254700000004')]
-    const { db, calls } = fakeDb(base({ campaign_recipients: people.map((p, i) => recipient(`r${i}`, p)) }), { claim_sms_credits: () => null })
+    const { db, calls } = fakeDb(base({ campaign_recipients: people.map((p, i) => recipient(`r${i}`, p)) }), { claim_sms_credits_for: () => null })
     await deliverSmsChunk(db, at(() => [accepted('x')]), row)
     expect(sent).toHaveLength(0)
     const reasons = calls.filter((x) => x.table === 'campaign_recipients' && x.op === 'update').map((x) => (x.arg as { skip_reason: string }).skip_reason)
@@ -141,6 +149,14 @@ describe('deliverSmsChunk', () => {
     const updates = calls.filter((x) => x.table === 'campaign_recipients' && x.op === 'update')
     expect(updates.at(-1)!.arg).toMatchObject({ error: 'No answer from the SMS service' })
     expect(updates.some((x) => (x.arg as { status?: string }).status === 'pending')).toBe(false)
+  })
+
+  it('gives back credits an earlier attempt took when the person can no longer be texted', async () => {
+    const c = contact(C1, '+254700000001', { sms_unsubscribed_at: 'x' })
+    const { db, rpcCalls } = fakeDb(base({ campaign_recipients: [{ ...recipient('r1', c), credits_free: 1, credits_paid: 2 }] }), claim())
+    await deliverSmsChunk(db, at(() => [accepted('x')]), row)
+    expect(sent).toHaveLength(0)
+    expect(rpcCalls.find((r) => r.name === 'release_sms_credits')!.args).toEqual({ p_account: ACC, p_free: 1, p_paid: 2 })
   })
 
   it('holds when no sender ID is available and does nothing for a cancelled campaign', async () => {

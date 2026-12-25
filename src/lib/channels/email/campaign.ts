@@ -29,7 +29,7 @@ const ENQUEUE_AHEAD = 20
 const INSERT_BATCH = 500
 
 export class CampaignError extends Error {
-  constructor(readonly code: 'invalid' | 'not_found' | 'no_mailbox' | 'no_sender' | 'no_recipients' | 'not_draft', message: string) {
+  constructor(readonly code: 'invalid' | 'not_found' | 'no_mailbox' | 'no_sender' | 'no_recipients' | 'not_draft' | 'invalid_schedule', message: string) {
     super(message)
     this.name = 'CampaignError'
   }
@@ -102,6 +102,7 @@ export async function startCampaign(db: SupabaseClient, accountId: string, campa
     throw any ? new CampaignError('not_draft', 'This campaign was already started.') : new CampaignError('not_found', 'Campaign not found.')
   }
   const channel = (claimed as { channel?: 'email' | 'sms' }).channel ?? 'email'
+  if (channel === 'sms') await Promise.resolve(db.rpc('sms_monthly_topup', { p_account: accountId })).catch(() => null) // this month's free credits, if the plan has them
   // Texts are always sent one person at a time; so are emails unless the admin chose bulk.
   const size = channel === 'email' && mode === 'bulk' ? CHUNK_SIZE : SINGLE_CHUNK_SIZE
   const spacing = channel === 'email' && mode === 'bulk' ? CHUNK_SPACING_MS : SINGLE_CHUNK_SPACING_MS

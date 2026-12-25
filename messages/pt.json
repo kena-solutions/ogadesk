@@ -1003,7 +1003,11 @@
         "notQualified": "não qualificado"
       },
       "planArchivedBadge": "Arquivado pelo plano",
-      "planArchivedHint": "Arquivado pelo seu plano: mantido, mas sem transmissões, automações ou respostas de IA até você fazer upgrade. Clique para fazer upgrade."
+      "planArchivedHint": "Arquivado pelo seu plano: mantido, mas sem transmissões, automações ou respostas de IA até você fazer upgrade. Clique para fazer upgrade.",
+      "optedOutEmail": "Cancelou os e-mails",
+      "optedOutSms": "Cancelou os SMS",
+      "optBackIn": "Reativar",
+      "optBackInConfirm": "Faça isto apenas se a pessoa pediu para voltar a receber as suas mensagens."
     },
     "importModal": {
       "title": "Importar contatos",
@@ -1851,7 +1855,9 @@
         "close_conversation": "Fechar conversa",
         "block_contact": "Bloquear contato",
         "unblock_contact": "Desbloquear contato",
-        "assign_ai_agent": "Atribuir agente de IA"
+        "assign_ai_agent": "Atribuir agente de IA",
+        "send_email": "Enviar e-mail",
+        "send_sms": "Enviar SMS"
       },
       "triggers": {
         "new_message_received": {
@@ -1947,7 +1953,9 @@
         "languageLabel": "Idioma",
         "select": "Selecione um modelo…",
         "unknown": "{name} ({lang}), não está na lista de aprovados",
-        "unknownLang": "desconhecido"
+        "unknownLang": "desconhecido",
+        "emailStepHint": "Enviado a partir da sua caixa de correio ligada. Quem cancelou é ignorado e usa a sua quota ou créditos de e-mail.",
+        "smsStepHint": "Enviado como mensagem de texto e usa os seus créditos SMS. Quem cancelou é ignorado."
       },
       "branches": {
         "yes": "Sim",
@@ -2032,7 +2040,9 @@
           "days": "dias"
         },
         "when": "quando {subject}",
-        "noUrl": "sem URL"
+        "noUrl": "sem URL",
+        "emailTemplate": "modelo de e-mail escolhido",
+        "smsTemplate": "modelo SMS escolhido"
       }
     }
   },
@@ -3158,7 +3168,8 @@
         "emails_per_day": "E-mails / dia",
         "emails_per_month": "E-mails / mês",
         "email_domains": "Domínios de e-mail",
-        "email_mailboxes": "Caixas de entrada"
+        "email_mailboxes": "Caixas de entrada",
+        "sms_free_per_month": "Créditos SMS grátis / mês"
       },
       "features": {
         "broadcasts": "Campanhas de transmissão",
@@ -3698,7 +3709,13 @@
       "saved": "Canais atualizados",
       "error": "Não foi possível salvar seus canais",
       "connected": "Desconecte {channel} primeiro e depois remova-o.",
-      "unavailable": "{channel} não está disponível no seu plano."
+      "unavailable": "{channel} não está disponível no seu plano.",
+      "smsTitle": "SMS",
+      "smsHint": "Envie campanhas por SMS. Paga com créditos SMS, sem mensalidade.",
+      "smsFree": "Ative e receba {count} créditos grátis.",
+      "smsTurnOn": "Ativar",
+      "smsTurnOff": "Desativar",
+      "smsOnWithCredits": "SMS ativado. Foram adicionados {count} créditos grátis."
     },
     "emailDomain": {
       "hint": "Envie do seu domínio.",
@@ -7838,6 +7855,33 @@
     "cancelConfirm": "Parar o envio",
     "cancelDone": "Envio parado.",
     "cancelFailed": "Não foi possível parar a campanha. Tente novamente.",
-    "skipCancelled": "Não enviado: campanha parada"
+    "skipCancelled": "Não enviado: campanha parada",
+    "scheduleLabel": "Enviar mais tarde (opcional)",
+    "scheduleHint": "Deixe vazio para enviar agora. Usa o fuso horário do seu dispositivo.",
+    "scheduleTooSoon": "Escolha uma hora pelo menos 5 minutos no futuro.",
+    "scheduleBtn": "Agendar",
+    "scheduledToast": "Agendado. Será enviado à hora escolhida.",
+    "errSchedule": "Escolha uma hora entre 5 minutos e 90 dias a partir de agora.",
+    "scheduledFor": "Agendado para {when}",
+    "cancelSchedule": "Cancelar agendamento",
+    "duplicate": "Duplicar esta campanha",
+    "copyName": "{name} (cópia)",
+    "peopleTitle": "Pessoas",
+    "peopleAll": "Todos",
+    "peopleDownload": "Transferir CSV",
+    "peopleName": "Pessoa",
+    "peopleStatus": "Estado",
+    "peopleDetail": "Detalhe",
+    "peopleEmpty": "Ninguém aqui.",
+    "peopleMore": "Mostrar mais ({shown} de {total})",
+    "peopleUncertainHint": "«Sem resposta» significa que não conseguimos confirmar o envio. Essas pessoas nunca recebem uma segunda mensagem.",
+    "pStatusPending": "A aguardar",
+    "pStatusSent": "Enviado",
+    "pStatusDelivered": "Entregue",
+    "pStatusFailed": "Falhou",
+    "pStatusSkipped": "Ignorado",
+    "failuresTitle": "Porque as mensagens falharam",
+    "timelineTitle": "As primeiras 48 horas",
+    "timelineHint": "Entregas, aberturas e cliques por hora desde o início do envio."
   }
 }

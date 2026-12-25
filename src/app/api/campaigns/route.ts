@@ -2,14 +2,15 @@
 // /api/campaigns - email and SMS campaigns of the workspace.
 //
 //   GET ?channel=email|sms                → list                         (any member)
-//   POST { channel?, name, templateId, audience, permissionConfirmed, mailboxId? | senderId? }
-//                                         → create and start sending     (agent+)
+//   POST { channel?, name, templateId, audience, permissionConfirmed, mailboxId? | senderId?, scheduledAt? }
+//                                         → create and start sending, or park until scheduledAt   (agent+)
 // ============================================================
 
 import { CampaignError, createCampaign, startCampaign } from '@/lib/channels/email/campaign'
 import { createSmsCampaign } from '@/lib/channels/sms/campaign'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { cleanAudience, listCampaigns } from '@/lib/campaigns/queries'
+import { parseScheduledAt, scheduleCampaign } from '@/lib/campaigns/schedule'
 import { withCampaigns } from '@/lib/campaigns/route-helpers'
 
 export async function GET(request: Request) {
@@ -18,9 +19,10 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as { channel?: unknown; name?: unknown; templateId?: unknown; audience?: unknown; permissionConfirmed?: unknown; mailboxId?: unknown; senderId?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { channel?: unknown; name?: unknown; templateId?: unknown; audience?: unknown; permissionConfirmed?: unknown; mailboxId?: unknown; senderId?: unknown; scheduledAt?: unknown } | null
   const channel = body?.channel === 'sms' ? 'sms' : 'email'
   return withCampaigns('agent', channel, async (accountId, userId) => {
+    const when = body?.scheduledAt ? parseScheduledAt(body.scheduledAt) : null // checked before anything is saved
     const db = supabaseAdmin()
     const common = {
       name: typeof body?.name === 'string' ? body.name : '',
@@ -32,6 +34,10 @@ export async function POST(request: Request) {
       channel === 'sms'
         ? await createSmsCampaign(db, accountId, userId, { ...common, templateId: templateId ?? '', senderId: typeof body?.senderId === 'string' && body.senderId ? body.senderId : null })
         : await createCampaign(db, accountId, userId, { ...common, templateId, mailboxId: typeof body?.mailboxId === 'string' && body.mailboxId ? body.mailboxId : null })
+    if (when) {
+      await scheduleCampaign(db, accountId, id, when)
+      return { id, scheduledAt: when.toISOString() }
+    }
     try {
       return { id, ...(await startCampaign(db, accountId, id)) }
     } catch (err) {

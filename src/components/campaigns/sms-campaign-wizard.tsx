@@ -11,6 +11,7 @@ import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audien
 import { SmsCreditsBar } from '@/components/campaigns/sms-credits-bar';
 import { STATUS_DOT } from '@/components/templates/sms-templates-list';
 import { Button } from '@/components/ui/button';
+import { isTooSoon, ScheduleField, toIso, useOpenedAt } from '@/components/campaigns/schedule-field';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -21,8 +22,8 @@ import type { SmsTemplate } from '@/lib/templates/sms-templates';
 import { cn } from '@/lib/utils';
 
 type Info = { balance: number; free: number; sender: { id: string; value: string; kind: 'alphanumeric' | 'shortcode' } | null; creditsPerPart: number };
-const ERRORS: Record<string, 'errNoRecipients' | 'errInvalid' | 'errNotFound' | 'errUnavailable' | 'smsErrNoSender'> = {
-  no_recipients: 'errNoRecipients', invalid: 'errInvalid', not_found: 'errNotFound', unavailable: 'errUnavailable', no_sender: 'smsErrNoSender',
+const ERRORS: Record<string, 'errNoRecipients' | 'errInvalid' | 'errNotFound' | 'errUnavailable' | 'smsErrNoSender' | 'errSchedule'> = {
+  no_recipients: 'errNoRecipients', invalid_schedule: 'errSchedule', invalid: 'errInvalid', not_found: 'errNotFound', unavailable: 'errUnavailable', no_sender: 'smsErrNoSender',
 };
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -38,6 +39,8 @@ export function SmsCampaignWizard() {
   const [audience, setAudience] = useState<AudienceConfig>({ type: 'all' });
   const [name, setName] = useState('');
   const [permission, setPermission] = useState(false);
+  const [when, setWhen] = useState('');
+  const openedAt = useOpenedAt();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -56,8 +59,27 @@ export function SmsCampaignWizard() {
     };
   }, []);
 
-  const kind = info?.sender?.kind ?? 'alphanumeric';
-  const cost = useMemo(() => (template ? estimate(template.body, kind, info?.creditsPerPart ?? 1) : null), [template, kind, info]);
+  // "Duplicate": /new?from=<campaign id> starts from that campaign's name and template. The audience is chosen again.
+  useEffect(() => {
+    const from = new URLSearchParams(window.location.search).get('from');
+    if (!from || !templates) return;
+    let cancelled = false;
+    void fetch(`/api/campaigns/${from}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<{ campaign: { name: string; template_id: string | null; sms_template_id?: string | null } }>) : null))
+      .catch(() => null)
+      .then((d) => {
+        if (cancelled || !d) return;
+        const tpl = templates.find((x) => x.id === (d.campaign.sms_template_id));
+        if (tpl) { setTemplate(tpl); setStep(1); }
+        setName(t('copyName', { name: d.campaign.name }));
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templates !== null]);
+
+  const cost = useMemo(() => (template ? estimate(template.body, info?.creditsPerPart ?? 1) : null), [template, info]);
 
   async function send() {
     if (!template) return;
@@ -68,14 +90,14 @@ export function SmsCampaignWizard() {
       const r = await fetch('/api/campaigns', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ channel: 'sms', name, templateId: template.id, permissionConfirmed: permission, audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
+        body: JSON.stringify({ channel: 'sms', name, templateId: template.id, permissionConfirmed: permission, scheduledAt: toIso(when) ?? undefined, audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
       });
-      const d = (await r.json().catch(() => null)) as { id?: string; recipients?: number; error?: string } | null;
+      const d = (await r.json().catch(() => null)) as { id?: string; scheduledAt?: string; recipients?: number; error?: string } | null;
       if (!r.ok || !d?.id) {
         setConfirm(false);
         return void toast.error(d?.error && ERRORS[d.error] ? t(ERRORS[d.error]) : t('errGeneric'));
       }
-      toast.success(t('started', { count: d.recipients ?? 0 }));
+      toast.success(d.scheduledAt ? t('scheduledToast') : t('started', { count: d.recipients ?? 0 }));
       router.push(`/broadcasts/sms/${d.id}`);
     } finally {
       setBusy(false);
@@ -179,11 +201,12 @@ export function SmsCampaignWizard() {
                 <span className="text-muted-foreground block text-xs">{t('smsPermissionHint')}</span>
               </label>
             </div>
+            <ScheduleField value={when} onChange={setWhen} openedAt={openedAt} />
           </section>
           <p className="text-muted-foreground text-xs">{t('smsFooterNote')}</p>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Button variant="outline" onClick={() => setStep(1)}><ArrowLeft className="size-4" /> {t('backStep')}</Button>
-            <Button disabled={!permission || !name.trim() || !info?.sender} onClick={() => setConfirm(true)}>{t('sendNow')}</Button>
+            <Button disabled={!permission || !name.trim() || !info?.sender || isTooSoon(when, openedAt)} onClick={() => setConfirm(true)}>{when ? t('scheduleBtn') : t('sendNow')}</Button>
           </div>
         </div>
       ) : null}
@@ -197,7 +220,7 @@ export function SmsCampaignWizard() {
           <div className="flex justify-end gap-2">
             <Button variant="outline" disabled={busy} onClick={() => setConfirm(false)}>{t('cancel')}</Button>
             <Button disabled={busy} onClick={() => void send()}>
-              {busy ? <Loader2 className="size-4 animate-spin" /> : null} {t('confirmSend')}
+              {busy ? <Loader2 className="size-4 animate-spin" /> : null} {when ? t('scheduleBtn') : t('confirmSend')}
             </Button>
           </div>
         </DialogContent>

@@ -7,6 +7,8 @@ import { ArrowLeft, Loader2 } from 'lucide-react';
 
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
+import { CampaignPeople } from '@/components/campaigns/campaign-people';
+import { SmsCreditsBar } from '@/components/campaigns/sms-credits-bar';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useCan } from '@/hooks/use-can';
@@ -95,6 +97,13 @@ export function EmailCampaignResults({ id }: { id: string }) {
           {sms ? null : campaign.subject}
           {campaign.started_at ? ` · ${format.dateTime(new Date(campaign.started_at), { dateStyle: 'medium', timeStyle: 'short' })}` : ''}
         </p>
+        {campaign.status === 'scheduled' && campaign.scheduled_at ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-blue-500">{t('scheduledFor', { when: format.dateTime(new Date(campaign.scheduled_at), { dateStyle: 'medium', timeStyle: 'short' }) })}</p>
+            {canSend ? <Button variant="outline" size="sm" onClick={() => setConfirmCancel(true)}>{t('cancelSchedule')}</Button> : null}
+          </div>
+        ) : null}
+        <Link href={`/broadcasts/${sms ? 'sms' : 'email'}/new?from=${id}`} className="text-muted-foreground hover:text-foreground inline-block text-sm underline">{t('duplicate')}</Link>
         {campaign.status === 'sending' ? (
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-yellow-600">{t('sendingNote')}</p>
@@ -109,7 +118,7 @@ export function EmailCampaignResults({ id }: { id: string }) {
         <Stat label={t('statDelivered')} value={delivered} total={sentCount || undefined} />
         <Stat label={t('statFailed')} value={failedCount} />
         {sms ? null : <Stat label={t('statOpened')} value={events.open ?? 0} total={sentCount || undefined} hint={t('opensApproximate')} />}
-        {sms ? null : <Stat label={t('statClicked')} value={events.click ?? 0} total={sentCount || undefined} hint={autoClicks ? t('automaticClicks', { count: autoClicks }) : undefined} />}
+        <Stat label={t('statClicked')} value={events.click ?? 0} total={sentCount || undefined} hint={autoClicks ? t('automaticClicks', { count: autoClicks }) : undefined} />
         {sms ? null : <Stat label={t('statBounced')} value={(events.bounce ?? 0) + (events.complaint ?? 0)} />}
         <Stat label={t('statUnsubscribed')} value={events.unsubscribe ?? 0} />
       </div>
@@ -125,7 +134,7 @@ export function EmailCampaignResults({ id }: { id: string }) {
         </section>
       ) : null}
 
-      {sms ? null : <section className="bg-card rounded-xl border p-4">
+      {sms && links.length === 0 ? null : <section className="bg-card rounded-xl border p-4">
         <h2 className="text-sm font-medium">{t('linksTitle')}</h2>
         {links.length === 0 ? (
           <p className="text-muted-foreground mt-2 text-sm">{t('noLinks')}</p>
@@ -137,6 +146,12 @@ export function EmailCampaignResults({ id }: { id: string }) {
           </ul>
         )}
       </section>}
+
+      {campaign.status !== 'draft' && campaign.status !== 'scheduled' ? (
+        <CampaignPeople id={id} sms={sms} live={live} reasonLabel={(reason) => (reason === 'no_address' && sms ? t('skipNoNumber') : SKIP_KEY[reason] ? t(SKIP_KEY[reason]) : t('skipOther'))} />
+      ) : null}
+
+      {sms && (skipped.no_credits ?? 0) > 0 ? <SmsCreditsBar /> : null}
 
       <p className="text-muted-foreground text-xs">{sms ? t('smsUnsubscribeNote') : t('unsubscribeNote')}</p>
 

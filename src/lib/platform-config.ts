@@ -39,6 +39,8 @@ export const META_KEYS = [
   'AT_USERNAME',
   'AT_BASE_URL',
   'AT_CALLBACK_SECRET',
+  'SMS_SEND_WINDOW',
+  'SMS_HOURLY_CAP',
   'EMAIL_CAMPAIGN_MODE',
   // Analytics (admin console → Platform settings → Analytics): public ids that ship to the browser.
   'ANALYTICS_ENABLED',

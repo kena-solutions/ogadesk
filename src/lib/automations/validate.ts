@@ -78,6 +78,12 @@ function validateOne(step: StepLike, path: string, issues: ValidationIssue[]): v
         issues.push({ path: `${path}.template_name`, message: t('templateNameRequired') })
       }
       break
+    case 'send_email':
+    case 'send_sms':
+      if (!nonEmpty(c.template_id)) {
+        issues.push({ path: `${path}.template_id`, message: t('templateNameRequired') })
+      }
+      break
     case 'add_tag':
     case 'remove_tag':
       if (!nonEmpty(c.tag_id)) {

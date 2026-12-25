@@ -1003,7 +1003,11 @@
         "notQualified": "적격 아님"
       },
       "planArchivedBadge": "요금제로 보관됨",
-      "planArchivedHint": "요금제에 따라 보관됨: 유지되지만 업그레이드 전까지 브로드캐스트, 자동화, AI 답장이 전송되지 않습니다. 클릭해 업그레이드하세요."
+      "planArchivedHint": "요금제에 따라 보관됨: 유지되지만 업그레이드 전까지 브로드캐스트, 자동화, AI 답장이 전송되지 않습니다. 클릭해 업그레이드하세요.",
+      "optedOutEmail": "이메일 수신 거부",
+      "optedOutSms": "SMS 수신 거부",
+      "optBackIn": "다시 수신",
+      "optBackInConfirm": "상대방이 다시 받기를 요청한 경우에만 하세요."
     },
     "importModal": {
       "title": "연락처 가져오기",
@@ -1851,7 +1855,9 @@
         "close_conversation": "대화 닫기",
         "block_contact": "연락처 차단",
         "unblock_contact": "연락처 차단 해제",
-        "assign_ai_agent": "AI 에이전트 지정"
+        "assign_ai_agent": "AI 에이전트 지정",
+        "send_email": "이메일 보내기",
+        "send_sms": "SMS 보내기"
       },
       "triggers": {
         "new_message_received": {
@@ -1947,7 +1953,9 @@
         "languageLabel": "언어",
         "select": "템플릿 선택…",
         "unknown": "{name} ({lang}), 승인 목록에 없음",
-        "unknownLang": "알 수 없음"
+        "unknownLang": "알 수 없음",
+        "emailStepHint": "연결된 메일함에서 이메일로 발송됩니다. 수신 거부한 사람은 제외되며 이메일 한도나 크레딧을 사용합니다.",
+        "smsStepHint": "문자로 발송되며 SMS 크레딧을 사용합니다. 수신 거부한 사람은 제외됩니다."
       },
       "branches": {
         "yes": "예",
@@ -2032,7 +2040,9 @@
           "days": "일"
         },
         "when": "{subject} 조건",
-        "noUrl": "URL 없음"
+        "noUrl": "URL 없음",
+        "emailTemplate": "이메일 템플릿 선택됨",
+        "smsTemplate": "SMS 템플릿 선택됨"
       }
     }
   },
@@ -3158,7 +3168,8 @@
         "emails_per_day": "일일 이메일",
         "emails_per_month": "월간 이메일",
         "email_domains": "이메일 도메인",
-        "email_mailboxes": "메일함"
+        "email_mailboxes": "메일함",
+        "sms_free_per_month": "월 무료 SMS 크레딧"
       },
       "features": {
         "broadcasts": "브로드캐스트 캠페인",
@@ -3698,7 +3709,13 @@
       "saved": "채널이 업데이트되었습니다",
       "error": "채널을 저장하지 못했습니다",
       "connected": "먼저 {channel} 연결을 해제한 후 제거하세요.",
-      "unavailable": "현재 요금제에서는 {channel}을(를) 사용할 수 없습니다."
+      "unavailable": "현재 요금제에서는 {channel}을(를) 사용할 수 없습니다.",
+      "smsTitle": "SMS",
+      "smsHint": "문자 캠페인을 보내세요. SMS 크레딧으로 결제하며 월 요금은 없습니다.",
+      "smsFree": "켜면 무료 크레딧 {count}개를 받습니다.",
+      "smsTurnOn": "켜기",
+      "smsTurnOff": "끄기",
+      "smsOnWithCredits": "SMS가 켜졌습니다. 무료 크레딧 {count}개가 추가되었습니다."
     },
     "emailDomain": {
       "hint": "자체 도메인으로 보내세요.",
@@ -7838,6 +7855,33 @@
     "cancelConfirm": "발송 중지",
     "cancelDone": "발송이 중지되었습니다.",
     "cancelFailed": "캠페인을 중지하지 못했습니다. 다시 시도하세요.",
-    "skipCancelled": "미발송: 캠페인 중지됨"
+    "skipCancelled": "미발송: 캠페인 중지됨",
+    "scheduleLabel": "나중에 보내기(선택)",
+    "scheduleHint": "비워 두면 지금 보냅니다. 기기의 시간대를 사용합니다.",
+    "scheduleTooSoon": "지금부터 최소 5분 뒤의 시간을 선택하세요.",
+    "scheduleBtn": "예약",
+    "scheduledToast": "예약되었습니다. 선택한 시간에 발송됩니다.",
+    "errSchedule": "지금부터 5분에서 90일 사이의 시간을 선택하세요.",
+    "scheduledFor": "{when}에 예약됨",
+    "cancelSchedule": "예약 취소",
+    "duplicate": "이 캠페인 복제",
+    "copyName": "{name} (사본)",
+    "peopleTitle": "수신자",
+    "peopleAll": "전체",
+    "peopleDownload": "CSV 다운로드",
+    "peopleName": "이름",
+    "peopleStatus": "상태",
+    "peopleDetail": "상세",
+    "peopleEmpty": "해당하는 사람이 없습니다.",
+    "peopleMore": "더 보기({total}명 중 {shown}명)",
+    "peopleUncertainHint": "‘응답 없음’은 발송 여부를 확인하지 못했다는 뜻입니다. 이런 사람에게는 두 번째 문자를 보내지 않습니다.",
+    "pStatusPending": "대기 중",
+    "pStatusSent": "발송됨",
+    "pStatusDelivered": "전달됨",
+    "pStatusFailed": "실패",
+    "pStatusSkipped": "건너뜀",
+    "failuresTitle": "메시지가 실패한 이유",
+    "timelineTitle": "처음 48시간",
+    "timelineHint": "발송 시작 후 시간별 전달, 열람, 클릭 수입니다."
   }
 }

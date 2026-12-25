@@ -19,6 +19,8 @@ interface Credits {
   packs: CreditPack[];
 }
 
+const LOW_BALANCE = 50;
+
 /** The SMS credit balance with a button to buy more. */
 export function SmsCreditsBar({ className }: { className?: string }) {
   const t = useTranslations('EmailCampaigns');
@@ -57,8 +59,9 @@ export function SmsCreditsBar({ className }: { className?: string }) {
   }
 
   const empty = credits.balance <= 0;
+  const low = credits.balance < LOW_BALANCE;
   return (
-    <div className={cn('flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm', empty ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-700' : 'bg-muted/40', className)}>
+    <div className={cn('flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm', low ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-700' : 'bg-muted/40', className)}>
       <span>{empty ? t('smsNoCredits') : t('smsBalance', { balance: credits.balance.toLocaleString(locale), free: credits.free.toLocaleString(locale) })}</span>
       {canEditSettings && credits.packs.length > 0 ? (
         <Button variant="outline" size="sm" className="ml-auto" onClick={() => setOpen(true)}>

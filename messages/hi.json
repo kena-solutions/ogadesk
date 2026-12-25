@@ -2359,7 +2359,11 @@
         "notQualified": "योग्य नहीं"
       },
       "planArchivedBadge": "प्लान से संग्रहित",
-      "planArchivedHint": "आपके प्लान से संग्रहित: रखा गया है, पर अपग्रेड तक कोई ब्रॉडकास्ट, ऑटोमेशन या AI जवाब नहीं। अपग्रेड करने के लिए क्लिक करें।"
+      "planArchivedHint": "आपके प्लान से संग्रहित: रखा गया है, पर अपग्रेड तक कोई ब्रॉडकास्ट, ऑटोमेशन या AI जवाब नहीं। अपग्रेड करने के लिए क्लिक करें।",
+      "optedOutEmail": "ईमेल से सदस्यता रद्द की",
+      "optedOutSms": "SMS से सदस्यता रद्द की",
+      "optBackIn": "फिर से जोड़ें",
+      "optBackInConfirm": "ऐसा तभी करें जब व्यक्ति ने दोबारा संदेश पाने को कहा हो।"
     },
     "importModal": {
       "title": "संपर्क इंपोर्ट करें",
@@ -3018,7 +3022,9 @@
         "close_conversation": "बातचीत बंद करें",
         "block_contact": "संपर्क ब्लॉक करें",
         "unblock_contact": "संपर्क अनब्लॉक करें",
-        "assign_ai_agent": "AI एजेंट असाइन करें"
+        "assign_ai_agent": "AI एजेंट असाइन करें",
+        "send_email": "ईमेल भेजें",
+        "send_sms": "SMS भेजें"
       },
       "triggers": {
         "new_message_received": {
@@ -3114,7 +3120,9 @@
         "languageLabel": "भाषा",
         "select": "टेम्पलेट चुनें…",
         "unknown": "{name} ({lang}), स्वीकृत सूची में नहीं",
-        "unknownLang": "अज्ञात"
+        "unknownLang": "अज्ञात",
+        "emailStepHint": "आपके जुड़े मेलबॉक्स से ईमेल के रूप में भेजा जाता है। सदस्यता रद्द करने वाले छोड़ दिए जाते हैं, और यह आपके ईमेल कोटा या क्रेडिट का उपयोग करता है।",
+        "smsStepHint": "टेक्स्ट संदेश के रूप में भेजा जाता है और आपके SMS क्रेडिट का उपयोग करता है। सदस्यता रद्द करने वाले छोड़ दिए जाते हैं।"
       },
       "branches": {
         "yes": "हाँ",
@@ -3199,7 +3207,9 @@
           "days": "दिन"
         },
         "when": "जब {subject}",
-        "noUrl": "कोई URL नहीं"
+        "noUrl": "कोई URL नहीं",
+        "emailTemplate": "ईमेल टेम्पलेट चुना गया",
+        "smsTemplate": "SMS टेम्पलेट चुना गया"
       }
     }
   },
@@ -4917,7 +4927,8 @@
         "emails_per_day": "ईमेल / दिन",
         "emails_per_month": "ईमेल / माह",
         "email_domains": "ईमेल डोमेन",
-        "email_mailboxes": "मेलबॉक्स"
+        "email_mailboxes": "मेलबॉक्स",
+        "sms_free_per_month": "मुफ़्त SMS क्रेडिट / माह"
       },
       "features": {
         "broadcasts": "ब्रॉडकास्ट कैंपेन",
@@ -5417,7 +5428,13 @@
       "saved": "चैनल अपडेट हो गए",
       "error": "आपके चैनल सहेजे नहीं जा सके",
       "connected": "पहले {channel} डिस्कनेक्ट करें, फिर उसे हटाएँ।",
-      "unavailable": "{channel} आपके प्लान में उपलब्ध नहीं है।"
+      "unavailable": "{channel} आपके प्लान में उपलब्ध नहीं है।",
+      "smsTitle": "SMS",
+      "smsHint": "SMS अभियान भेजें। आप SMS क्रेडिट से भुगतान करते हैं, कोई मासिक शुल्क नहीं।",
+      "smsFree": "इसे चालू करें और {count} मुफ़्त क्रेडिट पाएँ।",
+      "smsTurnOn": "चालू करें",
+      "smsTurnOff": "बंद करें",
+      "smsOnWithCredits": "SMS चालू हो गया। {count} मुफ़्त क्रेडिट जोड़े गए।"
     },
     "emailDomain": {
       "hint": "अपने डोमेन से भेजें।",
@@ -7838,6 +7855,33 @@
     "cancelConfirm": "भेजना रोकें",
     "cancelDone": "भेजना रोक दिया गया।",
     "cancelFailed": "अभियान नहीं रोका जा सका। फिर से कोशिश करें।",
-    "skipCancelled": "नहीं भेजा गया: अभियान रोका गया"
+    "skipCancelled": "नहीं भेजा गया: अभियान रोका गया",
+    "scheduleLabel": "बाद में भेजें (वैकल्पिक)",
+    "scheduleHint": "अभी भेजने के लिए खाली छोड़ें। आपके डिवाइस का समय क्षेत्र इस्तेमाल होता है।",
+    "scheduleTooSoon": "अभी से कम से कम 5 मिनट बाद का समय चुनें।",
+    "scheduleBtn": "शेड्यूल करें",
+    "scheduledToast": "शेड्यूल हो गया। चुने गए समय पर भेजा जाएगा।",
+    "errSchedule": "अभी से 5 मिनट से 90 दिन के बीच का समय चुनें।",
+    "scheduledFor": "{when} के लिए शेड्यूल",
+    "cancelSchedule": "शेड्यूल रद्द करें",
+    "duplicate": "इस अभियान की प्रति बनाएँ",
+    "copyName": "{name} (प्रति)",
+    "peopleTitle": "लोग",
+    "peopleAll": "सभी",
+    "peopleDownload": "CSV डाउनलोड करें",
+    "peopleName": "व्यक्ति",
+    "peopleStatus": "स्थिति",
+    "peopleDetail": "विवरण",
+    "peopleEmpty": "यहाँ कोई नहीं।",
+    "peopleMore": "और दिखाएँ ({total} में से {shown})",
+    "peopleUncertainHint": "‘कोई जवाब नहीं’ का मतलब है कि हम भेजे जाने की पुष्टि नहीं कर सके। इन लोगों को दूसरा संदेश कभी नहीं भेजा जाता।",
+    "pStatusPending": "प्रतीक्षा में",
+    "pStatusSent": "भेजा गया",
+    "pStatusDelivered": "पहुँच गया",
+    "pStatusFailed": "विफल",
+    "pStatusSkipped": "छोड़ा गया",
+    "failuresTitle": "संदेश विफल क्यों हुए",
+    "timelineTitle": "पहले 48 घंटे",
+    "timelineHint": "भेजना शुरू होने के बाद हर घंटे की डिलीवरी, ओपन और क्लिक।"
   }
 }

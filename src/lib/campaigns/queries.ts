@@ -13,6 +13,7 @@ export interface CampaignSummary {
   created_at: string
   started_at: string | null
   finished_at: string | null
+  scheduled_at: string | null
 }
 
 export interface CampaignStats {
@@ -28,19 +29,20 @@ export interface CampaignStats {
 export interface CampaignDetail extends CampaignSummary {
   channel: 'email' | 'sms'
   template_id: string | null
+  sms_template_id?: string | null
   stats: CampaignStats
 }
 
-const SUMMARY = 'id, name, subject, status, total_recipients, created_at, started_at, finished_at'
+const SUMMARY = 'id, name, subject, status, total_recipients, created_at, started_at, finished_at, scheduled_at'
 
 export async function listCampaigns(db: SupabaseClient, accountId: string, channel: 'email' | 'sms' = 'email'): Promise<CampaignSummary[]> {
-  const { data, error } = await db.from('campaigns').select(SUMMARY).eq('account_id', accountId).eq('channel', channel).order('created_at', { ascending: false }).limit(200)
+  const { data, error } = await db.from('campaigns').select(SUMMARY).eq('account_id', accountId).eq('channel', channel).is('automation_id', null).order('created_at', { ascending: false }).limit(200)
   if (error) throw new Error(`Could not read the campaigns: ${error.message}`)
   return (data ?? []) as CampaignSummary[]
 }
 
 export async function getCampaign(db: SupabaseClient, accountId: string, id: string): Promise<CampaignDetail | null> {
-  const { data, error } = await db.from('campaigns').select(`${SUMMARY}, template_id, channel`).eq('account_id', accountId).eq('id', id).maybeSingle()
+  const { data, error } = await db.from('campaigns').select(`${SUMMARY}, template_id, sms_template_id, channel`).eq('account_id', accountId).eq('id', id).maybeSingle()
   if (error) throw new Error(`Could not read the campaign: ${error.message}`)
   if (!data) return null
   const { data: stats, error: statsError } = await db.rpc('campaign_stats', { p_account: accountId, p_campaign: id })

@@ -27,6 +27,8 @@ import { addContactTagIfAbsent } from '@/lib/contacts/tag-write'
 import { MAX_TAG_CHAIN_DEPTH, getTagChainDepth } from '@/lib/contacts/tag-chain'
 import { engineSendText, engineSendTemplate, engineSendInteractive } from './meta-send'
 import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
+import { smsAccess } from '@/lib/channels/sms/access'
+import { queueAutomationSend } from '@/lib/campaigns/automation-send'
 import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { getT } from '@/lib/i18n/translate'
 import { isWithinTimeWindow } from './time-of-day'
@@ -813,6 +815,25 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         whatsappConfigId: cfg.whatsapp_config_id ?? null,
       })
       return `template sent via Meta (${whatsapp_message_id})`
+    }
+
+    case 'send_email':
+    case 'send_sms': {
+      const channel = step.step_type === 'send_sms' ? 'sms' : 'email'
+      const templateId = (step.step_config as { template_id?: string }).template_id
+      if (!args.contactId) throw new Error(tErr('needsContact', { step: step.step_type }))
+      if (!templateId) throw new Error(tErr('needsTemplateName'))
+      if (channel === 'sms' && !(await smsAccess(db, args.automation.account_id)).enabled) throw new Error('SMS is not turned on for this workspace')
+      const campaignId = await queueAutomationSend(db, {
+        accountId: args.automation.account_id,
+        userId: args.automation.user_id,
+        automationId: args.automation.id,
+        automationName: args.automation.name ?? 'Automation',
+        channel,
+        templateId,
+        contactId: args.contactId,
+      })
+      return `${channel} queued (${campaignId})`
     }
 
     case 'add_tag': {

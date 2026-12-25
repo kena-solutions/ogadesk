@@ -137,6 +137,9 @@ export interface Contact {
   opt_in_source?: string | null;
   opt_in_text?: string | null;
   blocked_at?: string | null;
+  /** Opted out of campaign email / SMS (via the unsubscribe link, a complaint or a STOP): campaigns skip them. */
+  email_unsubscribed_at?: string | null;
+  sms_unsubscribed_at?: string | null;
   blocked_reason?: 'manual' | 'opt_out' | 'import' | 'api' | null;
   blocked_by?: string | null;
   /** Set when a lower plan archived the contact (migration 134): kept, but nothing automatic is sent. */
@@ -610,6 +613,10 @@ export type AutomationStepType =
   | 'send_buttons'
   | 'send_list'
   | 'send_template'
+  /** Sends an email template through the campaign engine (credits, opt-outs, tracking). */
+  | 'send_email'
+  /** Sends an SMS template through the campaign engine. */
+  | 'send_sms'
   | 'add_tag'
   | 'remove_tag'
   | 'assign_conversation'

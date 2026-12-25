@@ -36,6 +36,8 @@ import {
   ArrowUp,
   MousePointerClick,
   List,
+  Mail,
+  Smartphone,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -132,6 +134,8 @@ const STEP_META: Record<AutomationStepType, StepMeta> = {
   send_buttons: { label: "send_buttons", icon: MousePointerClick, border: "border-l-primary" },
   send_list: { label: "send_list", icon: List, border: "border-l-primary" },
   send_template: { label: "send_template", icon: FileText, border: "border-l-primary" },
+  send_email: { label: "send_email", icon: Mail, border: "border-l-primary" },
+  send_sms: { label: "send_sms", icon: Smartphone, border: "border-l-primary" },
   add_tag: { label: "add_tag", icon: Tag, border: "border-l-primary" },
   remove_tag: { label: "remove_tag", icon: TagIcon, border: "border-l-primary" },
   assign_conversation: { label: "assign_conversation", icon: UserCheck, border: "border-l-primary" },
@@ -151,6 +155,8 @@ const ADDABLE_STEPS: AutomationStepType[] = [
   "send_buttons",
   "send_list",
   "send_template",
+  "send_email",
+  "send_sms",
   "add_tag",
   "remove_tag",
   "assign_conversation",
@@ -214,6 +220,9 @@ function blankConfig(type: AutomationStepType): Record<string, unknown> {
       return toStepConfig(blankListPayload())
     case "send_template":
       return { template_name: "", language: "en_US" }
+    case "send_email":
+    case "send_sms":
+      return { template_id: "" }
     case "add_tag":
     case "remove_tag":
       return { tag_id: "" }
@@ -726,6 +735,46 @@ function SendTemplateFields({
         )}
       </select>
     </FieldBlock>
+  )
+}
+
+/** Picks one of the workspace's ready email or SMS templates. */
+function ChannelTemplateField({
+  channel,
+  value,
+  onChange,
+  t,
+}: {
+  channel: "email" | "sms"
+  value: string
+  onChange: (id: string) => void
+  t: ReturnType<typeof useTranslations>
+}) {
+  const [items, setItems] = useState<{ id: string; name: string; status: string }[] | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    void fetch(`/api/templates/${channel}`, { cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<{ templates: { id: string; name: string; status: string }[] }>) : null))
+      .catch(() => null)
+      .then((j) => !cancelled && setItems((j?.templates ?? []).filter((x) => x.status === "ready")))
+    return () => {
+      cancelled = true
+    }
+  }, [channel])
+  return (
+    <>
+      <FieldBlock label={t("templates.templateLabel")}>
+        <select value={value} onChange={(e) => onChange(e.target.value)} className={SELECT_CLASS}>
+          <option value="">{t("templates.select")}</option>
+          {(items ?? []).map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </select>
+      </FieldBlock>
+      <p className="text-muted-foreground text-xs">{t(channel === "sms" ? "templates.smsStepHint" : "templates.emailStepHint")}</p>
+    </>
   )
 }
 
@@ -1385,7 +1434,7 @@ function AddButton({ onPick }: { onPick: (t: AutomationStepType) => void }) {
           align="start"
           className="max-h-80 min-w-56 overflow-y-auto border-border bg-popover"
         >
-          {ADDABLE_STEPS.filter((tp) => tp !== "send_template" || featureOn("action.automationTemplateStep")).map((tp) => {
+          {ADDABLE_STEPS.filter((tp) => (tp !== "send_template" || featureOn("action.automationTemplateStep")) && (tp !== "send_email" || featureOn("action.emailCampaign")) && (tp !== "send_sms" || featureOn("action.smsCampaign"))).map((tp) => {
             const Icon = STEP_META[tp].icon
             return (
               <DropdownMenuItem key={tp} onClick={() => onPick(tp)}>
@@ -1621,6 +1670,16 @@ function StepEditor({
           <SendFromField value={(cfg.whatsapp_config_id as string) ?? ""} onChange={(v) => set({ whatsapp_config_id: v })} t={t} />
         </>
       )
+    case "send_email":
+    case "send_sms":
+      return (
+        <ChannelTemplateField
+          channel={step.step_type === "send_sms" ? "sms" : "email"}
+          value={(cfg.template_id as string) ?? ""}
+          onChange={(v) => set({ template_id: v })}
+          t={t}
+        />
+      )
     case "add_tag":
     case "remove_tag":
       return (
@@ -1801,6 +1860,9 @@ function previewFor(
     }
     case "send_template":
       return (step.step_config.template_name as string) || t("preview.pickTemplate")
+    case "send_email":
+    case "send_sms":
+      return (step.step_config.template_id as string) ? t(step.step_type === "send_sms" ? "preview.smsTemplate" : "preview.emailTemplate") : t("preview.pickTemplate")
     case "wait": {
       const unit = (step.step_config.unit as string | undefined) ?? ""
       const unitLabel =

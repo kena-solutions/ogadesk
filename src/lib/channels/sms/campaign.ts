@@ -1,12 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import type { AudienceConfig } from '@/lib/broadcast-audience'
+import { findLinks } from '@/lib/campaigns/content'
+import { smsLinkToken } from '@/lib/campaigns/tracking'
 import { skipReason, smsStopToken } from '@/lib/campaigns/unsubscribe'
 import { CampaignError, finish } from '@/lib/channels/email/campaign'
 import type { OutboundRow, Outcome } from '@/lib/outbound/queue'
 import { SITE_URL } from '@/lib/seo'
 
-import { buildSms, type SenderKind } from './estimate'
+import { buildSms, trackLinks } from './estimate'
+import { sendGate } from './limits'
 import { AtError, parseCost, verdictFor, type AtClient } from './africastalking'
 import { loadRates, rateFor, smsNumber, type CountryRate } from './rates'
 import { smsLength } from './segments'
@@ -27,7 +30,7 @@ export interface SmsCampaignInput {
   senderId?: string | null
 }
 
-interface SenderRow { id: string; value: string; kind: SenderKind; countries: string[]; is_default: boolean }
+interface SenderRow { id: string; value: string; kind: 'alphanumeric' | 'shortcode'; countries: string[]; is_default: boolean }
 
 /** The sender a campaign uses: the one chosen, else the default, else any that is switched on. */
 export async function pickSender(db: SupabaseClient, senderId?: string | null): Promise<SenderRow | null> {
@@ -48,7 +51,7 @@ export async function createSmsCampaign(db: SupabaseClient, accountId: string, u
   const sender = await pickSender(db, input.senderId)
   if (!sender) throw new CampaignError('no_sender', 'No sender ID is available yet.')
   const { data, error } = await db.from('campaigns').insert({
-    account_id: accountId, created_by: userId, channel: 'sms', name, body: t.body, links: [], sms_template_id: t.id, sender_id: sender.id,
+    account_id: accountId, created_by: userId, channel: 'sms', name, body: t.body, links: findLinks(t.body), sms_template_id: t.id, sender_id: sender.id,
     audience_filter: input.audience as unknown as Record<string, unknown>, permission_confirmed: true,
   }).select('id').single()
   if (error || !data) throw new Error(`Could not save the campaign: ${error?.message ?? 'unknown'}`)
@@ -58,6 +61,8 @@ export async function createSmsCampaign(db: SupabaseClient, accountId: string, u
 interface Recipient {
   id: string
   contact_id: string
+  credits_free?: number | null
+  credits_paid?: number | null
   contact: { id: string; name: string | null; email: string | null; phone: string | null; blocked_at: string | null; email_unsubscribed_at: string | null; sms_unsubscribed_at: string | null } | null
 }
 
@@ -68,25 +73,34 @@ const hold = (waitMs: number, error: string): Outcome => ({ state: 'queued', wai
 export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: OutboundRow & { idempotency_key?: string }): Promise<Outcome> {
   const campaignId = (row.payload as { campaignId?: string }).campaignId
   const { data: camp } = campaignId
-    ? await db.from('campaigns').select('id, status, body, sender_id').eq('id', campaignId).eq('account_id', row.account_id).eq('channel', 'sms').maybeSingle()
+    ? await db.from('campaigns').select('id, status, body, sender_id, links').eq('id', campaignId).eq('account_id', row.account_id).eq('channel', 'sms').maybeSingle()
     : { data: null }
-  const campaign = camp as { id: string; status: string; body: string; sender_id: string | null } | null
+  const campaign = camp as { id: string; status: string; body: string; sender_id: string | null; links?: string[] | null } | null
   if (!campaign || campaign.status === 'cancelled') return { state: 'sent', providerId: null }
 
   const n = Number((row.idempotency_key ?? '').split(':')[2] ?? 0)
   const { data: rows } = await db.from('campaign_recipients')
-    .select('id, contact_id, contact:contacts(id, name, email, phone, blocked_at, email_unsubscribed_at, sms_unsubscribed_at)')
+    .select('id, contact_id, credits_free, credits_paid, contact:contacts(id, name, email, phone, blocked_at, email_unsubscribed_at, sms_unsubscribed_at)')
     .eq('campaign_id', campaign.id).eq('chunk', n).eq('status', 'pending').order('id').limit(CHUNK_MAX)
   const recipients = (rows ?? []) as unknown as Recipient[]
   if (recipients.length === 0) return finish(db, campaign.id, { state: 'sent', providerId: null })
 
+  const gate = await sendGate(db, row.account_id)
+  if (gate && gate.room === 0) return hold(gate.waitMs, gate.reason)
   const sender = await pickSender(db, campaign.sender_id)
   if (!sender) return hold(600_000, 'No SMS sender ID is available.')
   const rates = await loadRates(db)
 
   const update = (id: string, values: Record<string, unknown>) => db.from('campaign_recipients').update(values).eq('id', id).eq('account_id', row.account_id)
-  const skip = (r: Recipient, reason: string) => update(r.id, { status: 'skipped', skip_reason: reason })
-  const queue = [...recipients]
+  // A person who had credits taken in an earlier attempt and is now skipped gets them back.
+  const skip = async (r: Recipient, reason: string) => {
+    const free = r.credits_free ?? 0
+    const paid = r.credits_paid ?? 0
+    if (free + paid > 0) await db.rpc('release_sms_credits', { p_account: row.account_id, p_free: free, p_paid: paid })
+    return update(r.id, { status: 'skipped', skip_reason: reason, credits_free: 0, credits_paid: 0 })
+  }
+  const queue = gate ? recipients.slice(0, gate.room) : [...recipients]
+  const leftover = gate ? recipients.length - queue.length : 0
   let stop: Outcome | null = null
 
   async function one(r: Recipient) {
@@ -98,10 +112,12 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
     const rate: CountryRate | null = rateFor(rates, number)
     if (!rate?.allowed || (sender!.countries.length > 0 && !sender!.countries.includes(rate.country))) return void (await skip(r, 'country'))
 
-    const text = buildSms(campaign!.body, contact, sender!.kind, `${SITE_URL}/api/unsubscribe/${smsStopToken(contact.id)}`)
+    const links = campaign!.links ?? []
+    const built = buildSms(campaign!.body, contact, `${SITE_URL}/api/unsubscribe/${smsStopToken(contact.id)}`)
+    const text = links.length ? trackLinks(built, links, (i) => `${SITE_URL}/api/s/${smsLinkToken(r.id)}/${i}`) : built
     const { parts } = smsLength(text)
     const credits = parts * rate.credits_per_part
-    const { data: got, error } = await db.rpc('claim_sms_credits', { p_account: row.account_id, p_n: credits })
+    const { data: got, error } = await db.rpc('claim_sms_credits_for', { p_account: row.account_id, p_n: credits, p_recipient: r.id, p_parts: parts })
     if (error) {
       stop = hold(120_000, error.message)
       return
@@ -130,6 +146,7 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
         // Our own account cannot send right now (no balance, risk hold) or AT could not take it: nothing left, so put it back.
         await refund()
         await update(r.id, { status: 'pending', sent_at: null, parts: null, credits_free: 0, credits_paid: 0 })
+        if (verdict.kind === 'account') console.error('[sms] our Africa\'s Talking account cannot send:', verdict.reason)
         stop = hold(verdict.kind === 'account' ? 1_800_000 : 300_000, verdict.reason)
       }
     } catch (err) {
@@ -147,5 +164,6 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
   }
   await Promise.all(Array.from({ length: Math.min(PARALLEL, recipients.length) }, worker))
   if (stop) return stop
+  if (gate && leftover > 0) return hold(gate.waitMs, gate.reason)
   return finish(db, campaign.id, { state: 'sent', providerId: null })
 }

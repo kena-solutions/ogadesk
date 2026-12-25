@@ -2359,7 +2359,11 @@
         "notQualified": "tidak memenuhi syarat"
       },
       "planArchivedBadge": "Diarsipkan oleh paket",
-      "planArchivedHint": "Diarsipkan oleh paket Anda: tetap disimpan, tetapi tanpa siaran, otomasi, atau balasan AI sampai Anda meningkatkan paket. Klik untuk meningkatkan."
+      "planArchivedHint": "Diarsipkan oleh paket Anda: tetap disimpan, tetapi tanpa siaran, otomasi, atau balasan AI sampai Anda meningkatkan paket. Klik untuk meningkatkan.",
+      "optedOutEmail": "Berhenti berlangganan email",
+      "optedOutSms": "Berhenti berlangganan SMS",
+      "optBackIn": "Berlangganan lagi",
+      "optBackInConfirm": "Lakukan hanya jika mereka meminta dihubungi lagi."
     },
     "importModal": {
       "title": "Impor kontak",
@@ -3018,7 +3022,9 @@
         "close_conversation": "Tutup percakapan",
         "block_contact": "Blokir kontak",
         "unblock_contact": "Buka blokir kontak",
-        "assign_ai_agent": "Tetapkan Agen AI"
+        "assign_ai_agent": "Tetapkan Agen AI",
+        "send_email": "Kirim Email",
+        "send_sms": "Kirim SMS"
       },
       "triggers": {
         "new_message_received": {
@@ -3114,7 +3120,9 @@
         "languageLabel": "Bahasa",
         "select": "Pilih templat…",
         "unknown": "{name} ({lang}), tidak ada di daftar yang disetujui",
-        "unknownLang": "tidak diketahui"
+        "unknownLang": "tidak diketahui",
+        "emailStepHint": "Dikirim sebagai email dari kotak surat Anda. Yang berhenti dilewati, dan memakai kuota atau kredit email Anda.",
+        "smsStepHint": "Dikirim sebagai pesan teks dan memakai kredit SMS Anda. Yang berhenti dilewati."
       },
       "branches": {
         "yes": "Ya",
@@ -3199,7 +3207,9 @@
           "days": "hari"
         },
         "when": "saat {subject}",
-        "noUrl": "tanpa url"
+        "noUrl": "tanpa url",
+        "emailTemplate": "templat email dipilih",
+        "smsTemplate": "templat SMS dipilih"
       }
     }
   },
@@ -4917,7 +4927,8 @@
         "emails_per_day": "Email / hari",
         "emails_per_month": "Email / bulan",
         "email_domains": "Domain email",
-        "email_mailboxes": "Kotak surat"
+        "email_mailboxes": "Kotak surat",
+        "sms_free_per_month": "Kredit SMS gratis / bulan"
       },
       "features": {
         "broadcasts": "Kampanye siaran",
@@ -5417,7 +5428,13 @@
       "saved": "Kanal diperbarui",
       "error": "Kanal tidak dapat disimpan",
       "connected": "Putuskan {channel} dahulu, lalu hapus.",
-      "unavailable": "{channel} tidak tersedia di paket Anda."
+      "unavailable": "{channel} tidak tersedia di paket Anda.",
+      "smsTitle": "SMS",
+      "smsHint": "Kirim kampanye SMS. Bayar dengan kredit SMS, tanpa biaya bulanan.",
+      "smsFree": "Aktifkan dan dapatkan {count} kredit gratis.",
+      "smsTurnOn": "Aktifkan",
+      "smsTurnOff": "Matikan",
+      "smsOnWithCredits": "SMS aktif. {count} kredit gratis ditambahkan."
     },
     "emailDomain": {
       "hint": "Kirim dari domain sendiri.",
@@ -7838,6 +7855,33 @@
     "cancelConfirm": "Hentikan pengiriman",
     "cancelDone": "Pengiriman dihentikan.",
     "cancelFailed": "Kampanye tidak dapat dihentikan. Coba lagi.",
-    "skipCancelled": "Tidak terkirim: kampanye dihentikan"
+    "skipCancelled": "Tidak terkirim: kampanye dihentikan",
+    "scheduleLabel": "Kirim nanti (opsional)",
+    "scheduleHint": "Kosongkan untuk kirim sekarang. Memakai zona waktu perangkat Anda.",
+    "scheduleTooSoon": "Pilih waktu minimal 5 menit dari sekarang.",
+    "scheduleBtn": "Jadwalkan",
+    "scheduledToast": "Terjadwal. Akan dikirim pada waktu yang Anda pilih.",
+    "errSchedule": "Pilih waktu antara 5 menit dan 90 hari dari sekarang.",
+    "scheduledFor": "Dijadwalkan pada {when}",
+    "cancelSchedule": "Batalkan jadwal",
+    "duplicate": "Duplikat kampanye ini",
+    "copyName": "{name} (salinan)",
+    "peopleTitle": "Orang",
+    "peopleAll": "Semua",
+    "peopleDownload": "Unduh CSV",
+    "peopleName": "Orang",
+    "peopleStatus": "Status",
+    "peopleDetail": "Detail",
+    "peopleEmpty": "Tidak ada.",
+    "peopleMore": "Tampilkan lebih banyak ({shown} dari {total})",
+    "peopleUncertainHint": "“Tidak ada jawaban” berarti kami tidak bisa memastikan pesan terkirim. Orang-orang itu tidak pernah dikirimi pesan kedua.",
+    "pStatusPending": "Menunggu",
+    "pStatusSent": "Terkirim",
+    "pStatusDelivered": "Sampai",
+    "pStatusFailed": "Gagal",
+    "pStatusSkipped": "Dilewati",
+    "failuresTitle": "Mengapa pesan gagal",
+    "timelineTitle": "48 jam pertama",
+    "timelineHint": "Pengiriman, pembukaan, dan klik per jam setelah pengiriman dimulai."
   }
 }

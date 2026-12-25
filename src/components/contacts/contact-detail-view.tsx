@@ -112,6 +112,15 @@ export function ContactDetailView({
   const [deals, setDeals] = useState<Deal[]>([]);
   const [loadingDeals, setLoadingDeals] = useState(false);
 
+  const optBackIn = useCallback(async (channel: 'email' | 'sms') => {
+    if (!contact) return;
+    const column = channel === 'email' ? 'email_unsubscribed_at' : 'sms_unsubscribed_at';
+    const { error } = await supabase.from('contacts').update({ [column]: null }).eq('id', contact.id);
+    if (error) return void toast.error(error.message);
+    setContact({ ...contact, [column]: null });
+    onUpdated();
+  }, [contact, supabase, onUpdated]);
+
   const fetchContact = useCallback(async () => {
     if (!contactId) return;
     setLoading(true);
@@ -480,6 +489,24 @@ export function ContactDetailView({
                     {t('blockedBadge')}
                   </span>
                 )}
+                {(['email', 'sms'] as const).map((ch) => {
+                  const at = ch === 'email' ? contact.email_unsubscribed_at : contact.sms_unsubscribed_at;
+                  if (!at) return null;
+                  return (
+                    <span key={ch} className="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium">
+                      <Ban className="size-3" />
+                      {ch === 'email' ? t('optedOutEmail') : t('optedOutSms')}
+                      <button
+                        type="button"
+                        title={t('optBackInConfirm')}
+                        className="text-primary ml-1 underline"
+                        onClick={() => void optBackIn(ch)}
+                      >
+                        {t('optBackIn')}
+                      </button>
+                    </span>
+                  );
+                })}
                 {contact.plan_archived_at && (
                   <button
                     type="button"

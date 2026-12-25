@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { AccountSuspendedError, assertAccountNotSuspended } from '@/lib/auth/suspension'
+import { startDueCampaigns } from '@/lib/campaigns/schedule'
 import { deliverCampaignChunk } from '@/lib/channels/email/campaign'
 import { platformPostShiba } from '@/lib/channels/email/postshiba'
 import { platformAt } from '@/lib/channels/sms/africastalking'
@@ -62,6 +63,9 @@ export async function deliverOutbound(db: SupabaseClient, id: string): Promise<{
 
 /** The safety net: whatever is due but not on the queue goes back on it (or is sent here without one). */
 export async function sweepOutbound(db: SupabaseClient): Promise<{ swept: number }> {
+  // Housekeeping first, so a long send below cannot starve it: scheduled campaigns that are due, and old events.
+  await startDueCampaigns(db).catch((err) => console.error('[outbound] due campaigns failed:', err instanceof Error ? err.message : err))
+  await Promise.resolve(db.rpc('prune_campaign_events')).catch(() => null)
   const { data, error } = await db.rpc('sweep_outbound', { p_limit: 200 })
   if (error) throw new Error(`sweep_outbound failed: ${error.message}`)
   const ids = (data ?? []) as string[]

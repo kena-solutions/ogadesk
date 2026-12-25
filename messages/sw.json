@@ -2359,7 +2359,11 @@
         "notQualified": "hajahitimu"
       },
       "planArchivedBadge": "Imehifadhiwa na mpango",
-      "planArchivedHint": "Imehifadhiwa na mpango wako: inabaki, lakini bila matangazo, otomatiki wala majibu ya AI hadi upandishe mpango. Bofya kupandisha."
+      "planArchivedHint": "Imehifadhiwa na mpango wako: inabaki, lakini bila matangazo, otomatiki wala majibu ya AI hadi upandishe mpango. Bofya kupandisha.",
+      "optedOutEmail": "Amejiondoa barua pepe",
+      "optedOutSms": "Amejiondoa SMS",
+      "optBackIn": "Mrudishe",
+      "optBackInConfirm": "Fanya hivi tu ikiwa wameomba kuwasiliana tena."
     },
     "importModal": {
       "title": "Ingiza anwani",
@@ -3018,7 +3022,9 @@
         "close_conversation": "Funga mazungumzo",
         "block_contact": "Zuia anwani",
         "unblock_contact": "Ondoa kizuizi cha anwani",
-        "assign_ai_agent": "Mpe Wakala wa AI"
+        "assign_ai_agent": "Mpe Wakala wa AI",
+        "send_email": "Tuma Barua pepe",
+        "send_sms": "Tuma SMS"
       },
       "triggers": {
         "new_message_received": {
@@ -3114,7 +3120,9 @@
         "languageLabel": "Lugha",
         "select": "Chagua kiolezo…",
         "unknown": "{name} ({lang}), hakimo kwenye orodha iliyoidhinishwa",
-        "unknownLang": "haijulikani"
+        "unknownLang": "haijulikani",
+        "emailStepHint": "Hutumwa kama barua pepe kutoka kisanduku chako. Waliojiondoa huruka, na hutumia kikomo au mikopo yako ya barua pepe.",
+        "smsStepHint": "Hutumwa kama ujumbe mfupi na hutumia mikopo yako ya SMS. Waliojiondoa huruka."
       },
       "branches": {
         "yes": "Ndiyo",
@@ -3199,7 +3207,9 @@
           "days": "siku"
         },
         "when": "wakati {subject}",
-        "noUrl": "hakuna url"
+        "noUrl": "hakuna url",
+        "emailTemplate": "kiolezo cha barua pepe kimechaguliwa",
+        "smsTemplate": "kiolezo cha SMS kimechaguliwa"
       }
     }
   },
@@ -4917,7 +4927,8 @@
         "emails_per_day": "Barua pepe / siku",
         "emails_per_month": "Barua pepe / mwezi",
         "email_domains": "Vikoa vya barua pepe",
-        "email_mailboxes": "Visanduku vya barua"
+        "email_mailboxes": "Visanduku vya barua",
+        "sms_free_per_month": "Mikopo ya SMS ya bure / mwezi"
       },
       "features": {
         "broadcasts": "Kampeni za matangazo",
@@ -5417,7 +5428,13 @@
       "saved": "Vituo vimesasishwa",
       "error": "Imeshindikana kuhifadhi vituo vyako",
       "connected": "Tenganisha {channel} kwanza, kisha ukiondoe.",
-      "unavailable": "{channel} haipatikani kwenye mpango wako."
+      "unavailable": "{channel} haipatikani kwenye mpango wako.",
+      "smsTitle": "SMS",
+      "smsHint": "Tuma kampeni za SMS. Unalipa kwa mikopo ya SMS, bila ada ya kila mwezi.",
+      "smsFree": "Washa na upate mikopo {count} ya bure.",
+      "smsTurnOn": "Washa",
+      "smsTurnOff": "Zima",
+      "smsOnWithCredits": "SMS imewashwa. Mikopo {count} ya bure imeongezwa."
     },
     "emailDomain": {
       "hint": "Tuma kutoka kikoa chako.",
@@ -7838,6 +7855,33 @@
     "cancelConfirm": "Acha kutuma",
     "cancelDone": "Kutuma kumesimamishwa.",
     "cancelFailed": "Kampeni haikuweza kusimamishwa. Jaribu tena.",
-    "skipCancelled": "Haikutumwa: kampeni ilisimamishwa"
+    "skipCancelled": "Haikutumwa: kampeni ilisimamishwa",
+    "scheduleLabel": "Tuma baadaye (hiari)",
+    "scheduleHint": "Acha tupu kutuma sasa. Hutumia saa za kifaa chako.",
+    "scheduleTooSoon": "Chagua muda angalau dakika 5 kutoka sasa.",
+    "scheduleBtn": "Panga ratiba",
+    "scheduledToast": "Imepangwa. Itatumwa kwa wakati uliochagua.",
+    "errSchedule": "Chagua muda kati ya dakika 5 na siku 90 kutoka sasa.",
+    "scheduledFor": "Imepangwa kwa {when}",
+    "cancelSchedule": "Ghairi ratiba",
+    "duplicate": "Nakili kampeni hii",
+    "copyName": "{name} (nakala)",
+    "peopleTitle": "Watu",
+    "peopleAll": "Wote",
+    "peopleDownload": "Pakua CSV",
+    "peopleName": "Mtu",
+    "peopleStatus": "Hali",
+    "peopleDetail": "Maelezo",
+    "peopleEmpty": "Hakuna mtu hapa.",
+    "peopleMore": "Onyesha zaidi ({shown} kati ya {total})",
+    "peopleUncertainHint": "“Hakuna jibu” inamaanisha hatukuweza kuthibitisha ujumbe ulitumwa. Watu hao hawatumiwi ujumbe wa pili kamwe.",
+    "pStatusPending": "Inasubiri",
+    "pStatusSent": "Imetumwa",
+    "pStatusDelivered": "Imewasilishwa",
+    "pStatusFailed": "Imeshindwa",
+    "pStatusSkipped": "Imerukwa",
+    "failuresTitle": "Kwa nini ujumbe ulishindwa",
+    "timelineTitle": "Saa 48 za kwanza",
+    "timelineHint": "Uwasilishaji, ufunguzi na mibofyo kwa saa tangu kutuma kuanze."
   }
 }

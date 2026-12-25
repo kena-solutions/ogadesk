@@ -17,6 +17,8 @@ const stepSchema = z.object({
     'send_buttons',
     'send_list',
     'send_template',
+    'send_email',
+    'send_sms',
     'add_tag',
     'remove_tag',
     'assign_conversation',

@@ -11,6 +11,7 @@ import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audien
 import { EmailPreview } from '@/components/templates/email-preview';
 import { STATUS_DOT } from '@/components/templates/sms-templates-list';
 import { Button } from '@/components/ui/button';
+import { isTooSoon, ScheduleField, toIso, useOpenedAt } from '@/components/campaigns/schedule-field';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -19,8 +20,8 @@ import { serializeAudience, type AudienceConfig } from '@/lib/broadcast-audience
 import type { EmailTemplate, EmailTemplateSummary } from '@/lib/templates/email-templates';
 import { cn } from '@/lib/utils';
 
-const ERRORS: Record<string, 'errNoRecipients' | 'errNoMailbox' | 'errInvalid' | 'errNotFound' | 'errUnavailable' | 'errLimit'> = {
-  no_recipients: 'errNoRecipients', no_mailbox: 'errNoMailbox', invalid: 'errInvalid', not_found: 'errNotFound', unavailable: 'errUnavailable', limit: 'errLimit',
+const ERRORS: Record<string, 'errNoRecipients' | 'errNoMailbox' | 'errInvalid' | 'errNotFound' | 'errUnavailable' | 'errLimit' | 'errSchedule'> = {
+  no_recipients: 'errNoRecipients', invalid_schedule: 'errSchedule', no_mailbox: 'errNoMailbox', invalid: 'errInvalid', not_found: 'errNotFound', unavailable: 'errUnavailable', limit: 'errLimit',
 };
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -38,6 +39,8 @@ export function EmailCampaignWizard() {
   const [mailboxId, setMailboxId] = useState('');
   const [mailboxes, setMailboxes] = useState<{ id: string; address: string }[]>([]);
   const [permission, setPermission] = useState(false);
+  const [when, setWhen] = useState('');
+  const openedAt = useOpenedAt();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -82,6 +85,26 @@ export function EmailCampaignWizard() {
     }
   }
 
+  // "Duplicate": /new?from=<campaign id> starts from that campaign's name and template. The audience is chosen again.
+  useEffect(() => {
+    const from = new URLSearchParams(window.location.search).get('from');
+    if (!from || !templates) return;
+    let cancelled = false;
+    void fetch(`/api/campaigns/${from}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<{ campaign: { name: string; template_id: string | null; sms_template_id?: string | null } }>) : null))
+      .catch(() => null)
+      .then((d) => {
+        if (cancelled || !d) return;
+        const tpl = templates.find((x) => x.id === (d.campaign.template_id));
+        if (tpl) void pick(tpl);
+        setName(t('copyName', { name: d.campaign.name }));
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templates !== null]);
+
   async function send() {
     if (!template) return;
     setBusy(true);
@@ -91,14 +114,14 @@ export function EmailCampaignWizard() {
       const r = await fetch('/api/campaigns', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name, templateId: template.id, mailboxId: mailboxId || null, permissionConfirmed: permission, audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
+        body: JSON.stringify({ name, templateId: template.id, mailboxId: mailboxId || null, permissionConfirmed: permission, scheduledAt: toIso(when) ?? undefined, audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
       });
-      const d = (await r.json().catch(() => null)) as { id?: string; recipients?: number; skipped?: number; error?: string } | null;
+      const d = (await r.json().catch(() => null)) as { id?: string; scheduledAt?: string; recipients?: number; skipped?: number; error?: string } | null;
       if (!r.ok || !d?.id) {
         setConfirm(false);
         return void toast.error(d?.error && ERRORS[d.error] ? t(ERRORS[d.error]) : t('errGeneric'));
       }
-      toast.success(t('started', { count: d.recipients ?? 0 }));
+      toast.success(d.scheduledAt ? t('scheduledToast') : t('started', { count: d.recipients ?? 0 }));
       router.push(`/broadcasts/email/${d.id}`);
     } finally {
       setBusy(false);
@@ -202,6 +225,7 @@ export function EmailCampaignWizard() {
                 <span className="text-muted-foreground block text-xs">{t('permissionHint')}</span>
               </label>
             </div>
+            <ScheduleField value={when} onChange={setWhen} openedAt={openedAt} />
           </section>
           <p className="text-muted-foreground text-xs">{t('footerNote')}</p>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -210,7 +234,7 @@ export function EmailCampaignWizard() {
               <Button variant="outline" disabled={testing} onClick={() => void sendTest()}>
                 {testing ? <Loader2 className="size-4 animate-spin" /> : null} {t('sendTest')}
               </Button>
-              <Button disabled={!permission || !name.trim()} onClick={() => setConfirm(true)}>{t('sendNow')}</Button>
+              <Button disabled={!permission || !name.trim() || isTooSoon(when, openedAt)} onClick={() => setConfirm(true)}>{when ? t('scheduleBtn') : t('sendNow')}</Button>
             </div>
           </div>
         </div>
@@ -225,7 +249,7 @@ export function EmailCampaignWizard() {
           <div className="flex justify-end gap-2">
             <Button variant="outline" disabled={busy} onClick={() => setConfirm(false)}>{t('cancel')}</Button>
             <Button disabled={busy} onClick={() => void send()}>
-              {busy ? <Loader2 className="size-4 animate-spin" /> : null} {t('confirmSend')}
+              {busy ? <Loader2 className="size-4 animate-spin" /> : null} {when ? t('scheduleBtn') : t('confirmSend')}
             </Button>
           </div>
         </DialogContent>

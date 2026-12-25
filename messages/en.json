@@ -1003,7 +1003,11 @@
         "notQualified": "not qualified"
       },
       "planArchivedBadge": "Archived by plan",
-      "planArchivedHint": "Archived by your plan: kept, but no broadcasts, automations or AI replies until you upgrade. Click to upgrade."
+      "planArchivedHint": "Archived by your plan: kept, but no broadcasts, automations or AI replies until you upgrade. Click to upgrade.",
+      "optedOutEmail": "Opted out of email",
+      "optedOutSms": "Opted out of SMS",
+      "optBackIn": "Opt back in",
+      "optBackInConfirm": "Only do this if they asked to hear from you again."
     },
     "importModal": {
       "title": "Import Contacts",
@@ -1851,7 +1855,9 @@
         "close_conversation": "Close Conversation",
         "block_contact": "Block Contact",
         "unblock_contact": "Unblock Contact",
-        "assign_ai_agent": "Assign AI Agent"
+        "assign_ai_agent": "Assign AI Agent",
+        "send_email": "Send Email",
+        "send_sms": "Send SMS"
       },
       "triggers": {
         "new_message_received": {
@@ -1947,7 +1953,9 @@
         "languageLabel": "Language",
         "select": "Select a template…",
         "unknown": "{name} ({lang}), not in approved list",
-        "unknownLang": "unknown"
+        "unknownLang": "unknown",
+        "emailStepHint": "Sent as an email from your connected mailbox. People who opted out are skipped, and it uses your email allowance or credits.",
+        "smsStepHint": "Sent as a text and uses your SMS credits. People who opted out are skipped."
       },
       "branches": {
         "yes": "Yes",
@@ -2032,7 +2040,9 @@
           "days": "days"
         },
         "when": "when {subject}",
-        "noUrl": "no url"
+        "noUrl": "no url",
+        "emailTemplate": "email template chosen",
+        "smsTemplate": "SMS template chosen"
       }
     }
   },
@@ -3158,7 +3168,8 @@
         "emails_per_day": "Emails / day",
         "emails_per_month": "Emails / month",
         "email_domains": "Email domains",
-        "email_mailboxes": "Mailboxes"
+        "email_mailboxes": "Mailboxes",
+        "sms_free_per_month": "Free SMS credits / month"
       },
       "features": {
         "broadcasts": "Broadcast campaigns",
@@ -3698,7 +3709,13 @@
       "saved": "Channels updated",
       "error": "Could not save your channels",
       "connected": "Disconnect {channel} first, then remove it.",
-      "unavailable": "{channel} isn't available on your plan."
+      "unavailable": "{channel} isn't available on your plan.",
+      "smsTitle": "SMS",
+      "smsHint": "Send text-message campaigns. You pay with SMS credits, no monthly fee.",
+      "smsFree": "Turn it on and get {count} free credits.",
+      "smsTurnOn": "Turn on",
+      "smsTurnOff": "Turn off",
+      "smsOnWithCredits": "SMS is on. {count} free credits were added."
     },
     "emailDomain": {
       "hint": "Send from your own domain.",
@@ -7838,6 +7855,33 @@
     "cancelConfirm": "Stop sending",
     "cancelDone": "Sending stopped.",
     "cancelFailed": "Could not stop the campaign. Try again.",
-    "skipCancelled": "Not sent: campaign stopped"
+    "skipCancelled": "Not sent: campaign stopped",
+    "scheduleLabel": "Send later (optional)",
+    "scheduleHint": "Leave empty to send now. Uses your device's time zone.",
+    "scheduleTooSoon": "Pick a time at least 5 minutes from now.",
+    "scheduleBtn": "Schedule",
+    "scheduledToast": "Scheduled. It will go out at the time you picked.",
+    "errSchedule": "Pick a time between 5 minutes and 90 days from now.",
+    "scheduledFor": "Scheduled for {when}",
+    "cancelSchedule": "Cancel schedule",
+    "duplicate": "Duplicate this campaign",
+    "copyName": "{name} (copy)",
+    "peopleTitle": "People",
+    "peopleAll": "Everyone",
+    "peopleDownload": "Download CSV",
+    "peopleName": "Person",
+    "peopleStatus": "Status",
+    "peopleDetail": "Detail",
+    "peopleEmpty": "Nobody here.",
+    "peopleMore": "Show more ({shown} of {total})",
+    "peopleUncertainHint": "“No answer” means we could not confirm the text went out. Those people are never sent a second one.",
+    "pStatusPending": "Waiting",
+    "pStatusSent": "Sent",
+    "pStatusDelivered": "Delivered",
+    "pStatusFailed": "Failed",
+    "pStatusSkipped": "Skipped",
+    "failuresTitle": "Why messages failed",
+    "timelineTitle": "First 48 hours",
+    "timelineHint": "Deliveries, opens and clicks per hour after sending started."
   }
 }

@@ -20,6 +20,8 @@ export function ChannelCard({ className }: { className?: string }) {
   const [state, setState] = useState<{ saved: ChannelId[]; choices: ChannelId[] } | null>(null);
   const [picked, setPicked] = useState<ChannelId[]>([]);
   const [saving, setSaving] = useState(false);
+  const [sms, setSms] = useState<{ available: boolean; enabled: boolean; freeCredits: number } | null>(null);
+  const [smsBusy, setSmsBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -31,6 +33,10 @@ export function ChannelCard({ className }: { className?: string }) {
         setPicked(d.visible);
       })
       .catch(() => undefined);
+    void fetch('/api/account/sms', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { available: boolean; enabled: boolean; freeCredits: number } | null) => !cancelled && d && setSms(d))
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
@@ -38,6 +44,19 @@ export function ChannelCard({ className }: { className?: string }) {
 
   if (!state) return null;
   const dirty = picked.length !== state.saved.length || picked.some((p) => !state.saved.includes(p));
+
+  async function toggleSms(enabled: boolean) {
+    setSmsBusy(true);
+    try {
+      const res = await fetch('/api/account/sms', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled }) });
+      const d = (await res.json().catch(() => null)) as { enabled?: boolean; granted?: number } | null;
+      if (!res.ok) return void toast.error(t('error'));
+      setSms((s) => (s ? { ...s, enabled: d?.enabled ?? enabled, freeCredits: 0 } : s));
+      toast.success(d?.granted ? t('smsOnWithCredits', { count: d.granted }) : t('saved'));
+    } finally {
+      setSmsBusy(false);
+    }
+  }
 
   async function save() {
     setSaving(true);
@@ -86,6 +105,19 @@ export function ChannelCard({ className }: { className?: string }) {
             );
           })}
         </div>
+        {sms?.available ? (
+          <div className="flex items-start gap-3 rounded-lg border p-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold">{t('smsTitle')}</p>
+              <p className="text-muted-foreground text-xs">{t('smsHint')}</p>
+              {!sms.enabled && sms.freeCredits > 0 ? <p className="text-primary mt-1 text-xs">{t('smsFree', { count: sms.freeCredits })}</p> : null}
+            </div>
+            <Button variant={sms.enabled ? 'outline' : 'default'} size="sm" disabled={!isOwner || smsBusy} onClick={() => void toggleSms(!sms.enabled)}>
+              {smsBusy ? <Loader2 className="size-4 animate-spin" /> : null}
+              {sms.enabled ? t('smsTurnOff') : t('smsTurnOn')}
+            </Button>
+          </div>
+        ) : null}
         {isOwner ? (
           <div className="flex justify-end">
             <Button onClick={() => void save()} disabled={saving || !dirty || picked.length === 0}>

@@ -1003,7 +1003,11 @@
         "notQualified": "non qualifié"
       },
       "planArchivedBadge": "Archivé par le forfait",
-      "planArchivedHint": "Archivé par votre forfait : conservé, mais sans diffusions, automatisations ni réponses IA tant que vous ne passez pas à un forfait supérieur. Cliquez pour changer de forfait."
+      "planArchivedHint": "Archivé par votre forfait : conservé, mais sans diffusions, automatisations ni réponses IA tant que vous ne passez pas à un forfait supérieur. Cliquez pour changer de forfait.",
+      "optedOutEmail": "Désinscrit des e-mails",
+      "optedOutSms": "Désinscrit des SMS",
+      "optBackIn": "Réabonner",
+      "optBackInConfirm": "À faire seulement si la personne a demandé à être recontactée."
     },
     "importModal": {
       "title": "Importer des contacts",
@@ -1851,7 +1855,9 @@
         "close_conversation": "Clôturer la conversation",
         "block_contact": "Bloquer le contact",
         "unblock_contact": "Débloquer le contact",
-        "assign_ai_agent": "Assigner un agent IA"
+        "assign_ai_agent": "Assigner un agent IA",
+        "send_email": "Envoyer un e-mail",
+        "send_sms": "Envoyer un SMS"
       },
       "triggers": {
         "new_message_received": {
@@ -1947,7 +1953,9 @@
         "languageLabel": "Langue",
         "select": "Sélectionner un modèle…",
         "unknown": "{name} ({lang}), absent de la liste des approuvés",
-        "unknownLang": "inconnue"
+        "unknownLang": "inconnue",
+        "emailStepHint": "Envoyé depuis votre boîte e-mail connectée. Les personnes désinscrites sont ignorées, et cela utilise votre quota ou vos crédits e-mail.",
+        "smsStepHint": "Envoyé par SMS, cela utilise vos crédits SMS. Les personnes désinscrites sont ignorées."
       },
       "branches": {
         "yes": "Oui",
@@ -2032,7 +2040,9 @@
           "days": "jours"
         },
         "when": "quand {subject}",
-        "noUrl": "aucune URL"
+        "noUrl": "aucune URL",
+        "emailTemplate": "modèle d’e-mail choisi",
+        "smsTemplate": "modèle SMS choisi"
       }
     }
   },
@@ -3158,7 +3168,8 @@
         "emails_per_day": "E-mails / jour",
         "emails_per_month": "E-mails / mois",
         "email_domains": "Domaines e-mail",
-        "email_mailboxes": "Boîtes de réception"
+        "email_mailboxes": "Boîtes de réception",
+        "sms_free_per_month": "Crédits SMS gratuits / mois"
       },
       "features": {
         "broadcasts": "Campagnes de diffusion",
@@ -3698,7 +3709,13 @@
       "saved": "Canaux mis à jour",
       "error": "Impossible d'enregistrer vos canaux",
       "connected": "Déconnectez d'abord {channel}, puis retirez-le.",
-      "unavailable": "{channel} n'est pas disponible avec votre forfait."
+      "unavailable": "{channel} n'est pas disponible avec votre forfait.",
+      "smsTitle": "SMS",
+      "smsHint": "Envoyez des campagnes par SMS. Vous payez avec des crédits SMS, sans abonnement.",
+      "smsFree": "Activez-le et recevez {count} crédits gratuits.",
+      "smsTurnOn": "Activer",
+      "smsTurnOff": "Désactiver",
+      "smsOnWithCredits": "Les SMS sont activés. {count} crédits gratuits ont été ajoutés."
     },
     "emailDomain": {
       "hint": "Envoyez depuis votre domaine.",
@@ -7838,6 +7855,33 @@
     "cancelConfirm": "Arrêter l’envoi",
     "cancelDone": "Envoi arrêté.",
     "cancelFailed": "Impossible d’arrêter la campagne. Réessayez.",
-    "skipCancelled": "Non envoyé : campagne arrêtée"
+    "skipCancelled": "Non envoyé : campagne arrêtée",
+    "scheduleLabel": "Envoyer plus tard (facultatif)",
+    "scheduleHint": "Laissez vide pour envoyer maintenant. Utilise le fuseau horaire de votre appareil.",
+    "scheduleTooSoon": "Choisissez une heure dans au moins 5 minutes.",
+    "scheduleBtn": "Programmer",
+    "scheduledToast": "Programmé. L’envoi aura lieu à l’heure choisie.",
+    "errSchedule": "Choisissez une heure entre 5 minutes et 90 jours à partir de maintenant.",
+    "scheduledFor": "Programmé pour le {when}",
+    "cancelSchedule": "Annuler la programmation",
+    "duplicate": "Dupliquer cette campagne",
+    "copyName": "{name} (copie)",
+    "peopleTitle": "Personnes",
+    "peopleAll": "Tout le monde",
+    "peopleDownload": "Télécharger le CSV",
+    "peopleName": "Personne",
+    "peopleStatus": "Statut",
+    "peopleDetail": "Détail",
+    "peopleEmpty": "Personne ici.",
+    "peopleMore": "Afficher plus ({shown} sur {total})",
+    "peopleUncertainHint": "« Pas de réponse » signifie que nous n’avons pas pu confirmer l’envoi. Ces personnes ne reçoivent jamais un second SMS.",
+    "pStatusPending": "En attente",
+    "pStatusSent": "Envoyé",
+    "pStatusDelivered": "Remis",
+    "pStatusFailed": "Échec",
+    "pStatusSkipped": "Ignoré",
+    "failuresTitle": "Pourquoi des messages ont échoué",
+    "timelineTitle": "Les 48 premières heures",
+    "timelineHint": "Remises, ouvertures et clics par heure après le début de l’envoi."
   }
 }

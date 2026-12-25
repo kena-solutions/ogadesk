@@ -26,3 +26,20 @@ export function looksAutomatic(userAgent: string | null, kind: 'open' | 'click',
   if (SCANNERS.test(userAgent)) return true
   return kind === 'click' && msSinceSent !== null && msSinceSent < 3000
 }
+
+// A short form for texts, where every character is paid for: 22 characters name the recipient, 8 sign it.
+const signShort = (id: string) => createHmac('sha256', process.env.ENCRYPTION_KEY ?? '').update(`sms-link:${id}`).digest('base64url').slice(0, 8)
+
+export const smsLinkToken = (recipientId: string): string =>
+  `${Buffer.from(recipientId.replace(/-/g, ''), 'hex').toString('base64url')}.${signShort(recipientId)}`
+
+export function readSmsLinkToken(token: string): string | null {
+  const [head, sig, extra] = token.split('.')
+  if (extra !== undefined || !head || !sig || !/^[A-Za-z0-9_-]{22}$/.test(head) || sig.length !== 8) return null
+  const hex = Buffer.from(head, 'base64url').toString('hex')
+  if (hex.length !== 32) return null
+  const id = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+  const expected = Buffer.from(signShort(id))
+  const given = Buffer.from(sig)
+  return given.length === expected.length && timingSafeEqual(given, expected) ? id : null
+}

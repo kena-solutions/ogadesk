@@ -2359,7 +2359,11 @@
         "notQualified": "غير مؤهَّل"
       },
       "planArchivedBadge": "مؤرشف بسبب الباقة",
-      "planArchivedHint": "أرشفته باقتك: يبقى محفوظًا، لكن دون بث أو أتمتة أو ردود ذكاء اصطناعي حتى تقوم بالترقية. انقر للترقية."
+      "planArchivedHint": "أرشفته باقتك: يبقى محفوظًا، لكن دون بث أو أتمتة أو ردود ذكاء اصطناعي حتى تقوم بالترقية. انقر للترقية.",
+      "optedOutEmail": "ألغى اشتراك البريد الإلكتروني",
+      "optedOutSms": "ألغى اشتراك الرسائل النصية",
+      "optBackIn": "إعادة الاشتراك",
+      "optBackInConfirm": "افعل ذلك فقط إذا طلب الشخص أن يتلقى رسائلك مجدداً."
     },
     "importModal": {
       "title": "استيراد جهات الاتصال",
@@ -3018,7 +3022,9 @@
         "close_conversation": "إغلاق المحادثة",
         "block_contact": "حظر جهة الاتصال",
         "unblock_contact": "إلغاء حظر جهة الاتصال",
-        "assign_ai_agent": "تعيين وكيل ذكاء اصطناعي"
+        "assign_ai_agent": "تعيين وكيل ذكاء اصطناعي",
+        "send_email": "إرسال بريد إلكتروني",
+        "send_sms": "إرسال رسالة نصية"
       },
       "triggers": {
         "new_message_received": {
@@ -3114,7 +3120,9 @@
         "languageLabel": "اللغة",
         "select": "اختر قالبًا…",
         "unknown": "{name} ({lang})، ليس ضمن القوالب المعتمدة",
-        "unknownLang": "غير معروفة"
+        "unknownLang": "غير معروفة",
+        "emailStepHint": "يُرسل كبريد إلكتروني من صندوقك المتصل. يتم تخطي من ألغى اشتراكه ويستهلك حصة البريد أو أرصدته.",
+        "smsStepHint": "يُرسل كرسالة نصية ويستهلك أرصدة الرسائل. يتم تخطي من ألغى اشتراكه."
       },
       "branches": {
         "yes": "نعم",
@@ -3199,7 +3207,9 @@
           "days": "أيام"
         },
         "when": "عندما {subject}",
-        "noUrl": "لا رابط"
+        "noUrl": "لا رابط",
+        "emailTemplate": "تم اختيار قالب البريد",
+        "smsTemplate": "تم اختيار قالب الرسالة النصية"
       }
     }
   },
@@ -4917,7 +4927,8 @@
         "emails_per_day": "رسائل البريد / يوم",
         "emails_per_month": "رسائل البريد / شهر",
         "email_domains": "نطاقات البريد",
-        "email_mailboxes": "صناديق البريد"
+        "email_mailboxes": "صناديق البريد",
+        "sms_free_per_month": "أرصدة رسائل نصية مجانية / شهر"
       },
       "features": {
         "broadcasts": "حملات الرسائل الجماعية",
@@ -5417,7 +5428,13 @@
       "saved": "تم تحديث القنوات",
       "error": "تعذر حفظ قنواتك",
       "connected": "افصل {channel} أولاً ثم أزله.",
-      "unavailable": "{channel} غير متاحة في خطتك."
+      "unavailable": "{channel} غير متاحة في خطتك.",
+      "smsTitle": "الرسائل النصية",
+      "smsHint": "أرسل حملات رسائل نصية. تدفع بأرصدة الرسائل بلا رسوم شهرية.",
+      "smsFree": "فعّلها واحصل على {count} رصيد مجاني.",
+      "smsTurnOn": "تشغيل",
+      "smsTurnOff": "إيقاف",
+      "smsOnWithCredits": "تم تفعيل الرسائل النصية. أُضيف {count} رصيد مجاني."
     },
     "emailDomain": {
       "hint": "أرسل من نطاقك.",
@@ -7838,6 +7855,33 @@
     "cancelConfirm": "إيقاف الإرسال",
     "cancelDone": "تم إيقاف الإرسال.",
     "cancelFailed": "تعذّر إيقاف الحملة. حاول مرة أخرى.",
-    "skipCancelled": "لم يُرسل: أُوقفت الحملة"
+    "skipCancelled": "لم يُرسل: أُوقفت الحملة",
+    "scheduleLabel": "الإرسال لاحقاً (اختياري)",
+    "scheduleHint": "اتركه فارغاً للإرسال الآن. يستخدم المنطقة الزمنية لجهازك.",
+    "scheduleTooSoon": "اختر وقتاً بعد 5 دقائق على الأقل من الآن.",
+    "scheduleBtn": "جدولة",
+    "scheduledToast": "تمت الجدولة. سيُرسل في الوقت الذي اخترته.",
+    "errSchedule": "اختر وقتاً بين 5 دقائق و90 يوماً من الآن.",
+    "scheduledFor": "مجدولة في {when}",
+    "cancelSchedule": "إلغاء الجدولة",
+    "duplicate": "تكرار هذه الحملة",
+    "copyName": "{name} (نسخة)",
+    "peopleTitle": "الأشخاص",
+    "peopleAll": "الجميع",
+    "peopleDownload": "تنزيل CSV",
+    "peopleName": "الشخص",
+    "peopleStatus": "الحالة",
+    "peopleDetail": "التفاصيل",
+    "peopleEmpty": "لا أحد هنا.",
+    "peopleMore": "عرض المزيد ({shown} من {total})",
+    "peopleUncertainHint": "«لا إجابة» تعني أننا لم نتمكن من تأكيد الإرسال. لا يُرسل لهؤلاء الأشخاص نص ثانٍ أبداً.",
+    "pStatusPending": "في الانتظار",
+    "pStatusSent": "أُرسل",
+    "pStatusDelivered": "تم التسليم",
+    "pStatusFailed": "فشل",
+    "pStatusSkipped": "تم تخطيه",
+    "failuresTitle": "سبب فشل الرسائل",
+    "timelineTitle": "أول 48 ساعة",
+    "timelineHint": "عمليات التسليم والفتح والنقر في كل ساعة بعد بدء الإرسال."
   }
 }

@@ -1003,7 +1003,11 @@
         "notQualified": "no calificado"
       },
       "planArchivedBadge": "Archivado por el plan",
-      "planArchivedHint": "Archivado por tu plan: se conserva, pero sin difusiones, automatizaciones ni respuestas de IA hasta que mejores el plan. Haz clic para mejorar."
+      "planArchivedHint": "Archivado por tu plan: se conserva, pero sin difusiones, automatizaciones ni respuestas de IA hasta que mejores el plan. Haz clic para mejorar.",
+      "optedOutEmail": "Se dio de baja del correo",
+      "optedOutSms": "Se dio de baja de los SMS",
+      "optBackIn": "Volver a suscribir",
+      "optBackInConfirm": "Hazlo solo si la persona pidió volver a recibir tus mensajes."
     },
     "importModal": {
       "title": "Importar contactos",
@@ -1851,7 +1855,9 @@
         "close_conversation": "Cerrar conversación",
         "block_contact": "Bloquear contacto",
         "unblock_contact": "Desbloquear contacto",
-        "assign_ai_agent": "Asignar agente de IA"
+        "assign_ai_agent": "Asignar agente de IA",
+        "send_email": "Enviar correo",
+        "send_sms": "Enviar SMS"
       },
       "triggers": {
         "new_message_received": {
@@ -1947,7 +1953,9 @@
         "languageLabel": "Idioma",
         "select": "Selecciona una plantilla…",
         "unknown": "{name} ({lang}): no está en la lista de aprobadas",
-        "unknownLang": "desconocido"
+        "unknownLang": "desconocido",
+        "emailStepHint": "Se envía desde tu buzón conectado. Se omite a quien se dio de baja y usa tu cupo o créditos de correo.",
+        "smsStepHint": "Se envía como mensaje de texto y usa tus créditos SMS. Se omite a quien se dio de baja."
       },
       "branches": {
         "yes": "Sí",
@@ -2032,7 +2040,9 @@
           "days": "días"
         },
         "when": "cuando {subject}",
-        "noUrl": "sin URL"
+        "noUrl": "sin URL",
+        "emailTemplate": "plantilla de correo elegida",
+        "smsTemplate": "plantilla SMS elegida"
       }
     }
   },
@@ -3158,7 +3168,8 @@
         "emails_per_day": "Correos / día",
         "emails_per_month": "Correos / mes",
         "email_domains": "Dominios de correo",
-        "email_mailboxes": "Buzones"
+        "email_mailboxes": "Buzones",
+        "sms_free_per_month": "Créditos SMS gratis / mes"
       },
       "features": {
         "broadcasts": "Campañas de difusión",
@@ -3698,7 +3709,13 @@
       "saved": "Canales actualizados",
       "error": "No se pudieron guardar tus canales",
       "connected": "Desconecta primero {channel} y después quítalo.",
-      "unavailable": "{channel} no está disponible en tu plan."
+      "unavailable": "{channel} no está disponible en tu plan.",
+      "smsTitle": "SMS",
+      "smsHint": "Envía campañas por SMS. Pagas con créditos SMS, sin cuota mensual.",
+      "smsFree": "Actívalo y recibe {count} créditos gratis.",
+      "smsTurnOn": "Activar",
+      "smsTurnOff": "Desactivar",
+      "smsOnWithCredits": "SMS activado. Se añadieron {count} créditos gratis."
     },
     "emailDomain": {
       "hint": "Envía desde tu dominio.",
@@ -7838,6 +7855,33 @@
     "cancelConfirm": "Detener el envío",
     "cancelDone": "Envío detenido.",
     "cancelFailed": "No se pudo detener la campaña. Inténtalo de nuevo.",
-    "skipCancelled": "No enviado: campaña detenida"
+    "skipCancelled": "No enviado: campaña detenida",
+    "scheduleLabel": "Enviar más tarde (opcional)",
+    "scheduleHint": "Déjalo vacío para enviar ahora. Usa la zona horaria de tu dispositivo.",
+    "scheduleTooSoon": "Elige una hora al menos 5 minutos en el futuro.",
+    "scheduleBtn": "Programar",
+    "scheduledToast": "Programado. Se enviará a la hora elegida.",
+    "errSchedule": "Elige una hora entre 5 minutos y 90 días a partir de ahora.",
+    "scheduledFor": "Programado para {when}",
+    "cancelSchedule": "Cancelar programación",
+    "duplicate": "Duplicar esta campaña",
+    "copyName": "{name} (copia)",
+    "peopleTitle": "Personas",
+    "peopleAll": "Todos",
+    "peopleDownload": "Descargar CSV",
+    "peopleName": "Persona",
+    "peopleStatus": "Estado",
+    "peopleDetail": "Detalle",
+    "peopleEmpty": "Nadie aquí.",
+    "peopleMore": "Mostrar más ({shown} de {total})",
+    "peopleUncertainHint": "«Sin respuesta» significa que no pudimos confirmar el envío. A esas personas nunca se les envía un segundo mensaje.",
+    "pStatusPending": "En espera",
+    "pStatusSent": "Enviado",
+    "pStatusDelivered": "Entregado",
+    "pStatusFailed": "Fallido",
+    "pStatusSkipped": "Omitido",
+    "failuresTitle": "Por qué fallaron los mensajes",
+    "timelineTitle": "Las primeras 48 horas",
+    "timelineHint": "Entregas, aperturas y clics por hora desde que empezó el envío."
   }
 }
