@@ -5297,7 +5297,9 @@
       "startTrial": "Comece {days} dias de teste grátis",
       "trialNote": "{days} dias de teste grátis, sem cartão",
       "savePromo": "{promo}: {percent}% de desconto",
-      "comingSoon": "(em breve)"
+      "comingSoon": "(em breve)",
+      "smsNote": "Os SMS são à parte: compre créditos quando precisar, sem mensalidade.",
+      "smsLink": "Ver SMS"
     },
     "footer": {
       "login": "Entrar",
@@ -5342,6 +5344,21 @@
       "laterBody": "Escolha o dia e a hora exatos. Edite ou cancele até o envio e receba um lembrete uma hora antes.",
       "repeatTitle": "Recorrente",
       "repeatBody": "Todo dia, semana ou mês, ou no aniversário ou renovação de cada contato. Pause quando quiser."
+    },
+    "sms": {
+      "title": "Envie também SMS aos seus clientes",
+      "subtitle": "Faça campanhas SMS no mesmo lugar do seu WhatsApp e e-mail. Compre créditos quando precisar, sem mensalidade.",
+      "payTitle": "Pague pelo que usar",
+      "payBody": "Compre créditos SMS em pacotes e gaste-os à medida que envia. Os créditos não expiram.",
+      "campaignsTitle": "Feito para campanhas",
+      "campaignsBody": "Escolha um modelo e um público, envie agora ou agende, e veja quem recebeu, quem clicou e por que alguns falharam.",
+      "optoutTitle": "Cancelamentos tratados",
+      "optoutBody": "Cada mensagem leva um link para parar, e quem cancela é ignorado automaticamente da próxima vez.",
+      "countries": "Disponível em {countries}.",
+      "price": "A partir de {price} por mensagem.",
+      "free": "{count} créditos grátis ao ativar os SMS.",
+      "cta": "Começar grátis",
+      "open": "Abrir campanhas SMS"
     }
   },
   "CustomFields": {

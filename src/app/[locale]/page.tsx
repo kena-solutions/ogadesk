@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { CalendarClock, Check, Repeat, Send, X } from 'lucide-react'
+import { CalendarClock, Check, MessageSquareText, MousePointerClick, Repeat, Send, ShieldCheck, Wallet, X } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { buttonVariants } from '@/components/ui/button'
@@ -12,6 +12,7 @@ import { faqJsonLd, graph, jsonLd, localizedAlternates, localizedPath, localized
 import { cn } from '@/lib/utils'
 import { BRAND_NAME } from '@/lib/brand'
 import { getPublicPlans } from '@/lib/billing/public-plans'
+import { countryNames, smsPublicOffer } from '@/lib/channels/sms/public-offer'
 import { createClient } from '@/lib/supabase/server'
 import { CurrencySwitcher } from '@/components/currency-switcher'
 import { PlanPrice, PricingPeriod } from '@/components/pricing-controls'
@@ -202,12 +203,13 @@ export default async function LandingPage({
     .then(({ data }) => !!data.user)
     .catch(() => false)
 
-  const [plans, rawLocale, t, tb, fx] = await Promise.all([
+  const [plans, rawLocale, t, tb, fx, sms] = await Promise.all([
     getPublicPlans(),
     getLocale(),
     getTranslations('Landing'),
     getTranslations('Settings.billing'),
     getDisplayCurrency(),
+    smsPublicOffer(),
   ])
   const locale = isLocale(rawLocale) ? rawLocale : 'en'
   const periodLabel: Record<Period, string> = { monthly: t('pricing.monthly'), quarterly: t('pricing.quarterly'), annual: t('pricing.annually') }
@@ -300,9 +302,40 @@ export default async function LandingPage({
           </div>
         </section>
 
+        {sms && (
+          <section id="sms" className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+            <h2 className="text-center text-3xl font-bold">{t('sms.title')}</h2>
+            <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">{t('sms.subtitle')}</p>
+            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+              {([['pay', Wallet], ['campaigns', MousePointerClick], ['optout', ShieldCheck]] as const).map(([key, Icon]) => (
+                <div key={key} className="rounded-2xl border bg-card p-6">
+                  <Icon className="size-5 text-primary" aria-hidden />
+                  <h3 className="mt-3 font-semibold">{t(`sms.${key}Title`)}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{t(`sms.${key}Body`)}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mx-auto mt-6 flex max-w-2xl flex-col items-center gap-1 text-center text-sm text-muted-foreground">
+              <p className="flex items-center gap-2"><MessageSquareText className="size-4 text-primary" aria-hidden />{t('sms.countries', { countries: countryNames(sms.countries, locale) })}</p>
+              <p>{t('sms.price', { price: (() => { const p = toDisplay(fx, sms.usdPerText, 'USD'); return new Intl.NumberFormat(locale, { style: 'currency', currency: p.currency, minimumFractionDigits: 0, maximumFractionDigits: 3 }).format(p.amount) })() })}</p>
+              {sms.freeOnSignup > 0 && <p>{t('sms.free', { count: sms.freeOnSignup.toLocaleString(locale) })}</p>}
+            </div>
+            <div className="mt-6 text-center">
+              <Link href={signedIn ? '/broadcasts?channel=sms' : '/signup'} className={buttonVariants({ variant: 'outline' })}>
+                {signedIn ? t('sms.open') : t('sms.cta')}
+              </Link>
+            </div>
+          </section>
+        )}
+
         <section id="pricing" className="mx-auto max-w-6xl px-4 pb-24 sm:px-6">
           <h2 className="text-center text-3xl font-bold">{t('pricing.title')}</h2>
           <p className="mt-2 text-center text-muted-foreground">{t('pricing.subtitle')}</p>
+          {sms && (
+            <p className="mt-1 text-center text-sm text-muted-foreground">
+              {t('pricing.smsNote')} <a href="#sms" className="font-medium text-primary underline">{t('pricing.smsLink')}</a>
+            </p>
+          )}
           <PricingPeriod
             options={periodOptions}
             saveLabel={t('pricing.save', { percent: '{percent}' })}

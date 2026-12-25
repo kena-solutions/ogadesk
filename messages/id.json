@@ -247,7 +247,9 @@
       "startTrial": "Mulai uji coba gratis {days} hari",
       "trialNote": "Uji coba gratis {days} hari, tanpa kartu",
       "savePromo": "{promo}: diskon {percent}%",
-      "comingSoon": "(segera hadir)"
+      "comingSoon": "(segera hadir)",
+      "smsNote": "SMS terpisah: beli kredit saat perlu, tanpa biaya bulanan.",
+      "smsLink": "Lihat SMS"
     },
     "footer": {
       "login": "Masuk",
@@ -292,6 +294,21 @@
       "laterBody": "Pilih hari dan jam yang tepat. Ubah atau batalkan sebelum terkirim, dan dapatkan pengingat sejam sebelumnya.",
       "repeatTitle": "Berulang",
       "repeatBody": "Harian, mingguan, atau bulanan, atau pada ulang tahun atau tanggal perpanjangan tiap kontak. Jeda kapan saja."
+    },
+    "sms": {
+      "title": "Kirim SMS ke pelanggan Anda juga",
+      "subtitle": "Jalankan kampanye SMS dari tempat yang sama dengan WhatsApp dan email Anda. Beli kredit saat perlu, tanpa biaya bulanan.",
+      "payTitle": "Bayar sesuai pemakaian",
+      "payBody": "Beli kredit SMS dalam paket dan pakai saat mengirim. Kredit tidak kedaluwarsa.",
+      "campaignsTitle": "Dibuat untuk kampanye",
+      "campaignsBody": "Pilih templat dan audiens, kirim sekarang atau jadwalkan, lalu lihat siapa yang menerima, siapa yang mengklik, dan mengapa sebagian gagal.",
+      "optoutTitle": "Berhenti langganan ditangani",
+      "optoutBody": "Setiap pesan membawa tautan berhenti, dan yang berhenti otomatis dilewati lain kali.",
+      "countries": "Tersedia di {countries}.",
+      "price": "Mulai {price} per pesan.",
+      "free": "{count} kredit gratis saat Anda mengaktifkan SMS.",
+      "cta": "Mulai gratis",
+      "open": "Buka kampanye SMS"
     }
   },
   "Currency": {

@@ -5297,7 +5297,9 @@
       "startTrial": "Start {days}-day free trial",
       "trialNote": "{days}-day free trial, no card needed",
       "savePromo": "{promo}: {percent}% off",
-      "comingSoon": "(coming soon)"
+      "comingSoon": "(coming soon)",
+      "smsNote": "SMS is separate: buy credits when you need them, with no monthly fee.",
+      "smsLink": "See SMS"
     },
     "footer": {
       "login": "Log in",
@@ -5342,6 +5344,21 @@
       "laterBody": "Choose the exact day and time. Edit or cancel until it goes out, and get a reminder an hour before.",
       "repeatTitle": "On repeat",
       "repeatBody": "Daily, weekly or monthly, or on each contact’s birthday or renewal date. Pause whenever you like."
+    },
+    "sms": {
+      "title": "Text your customers too",
+      "subtitle": "Run SMS campaigns from the same place as your WhatsApp and email. Buy credits when you need them, with no monthly fee.",
+      "payTitle": "Pay as you go",
+      "payBody": "Buy SMS credits in packs and spend them as you send. Credits do not expire.",
+      "campaignsTitle": "Made for campaigns",
+      "campaignsBody": "Pick a template and an audience, send now or schedule it, and see who got it, who clicked and why some failed.",
+      "optoutTitle": "Opt-outs handled",
+      "optoutBody": "Every text carries a stop link, and people who opt out are skipped automatically next time.",
+      "countries": "Available in {countries}.",
+      "price": "From {price} per text.",
+      "free": "{count} free credits when you turn SMS on.",
+      "cta": "Start free",
+      "open": "Open SMS campaigns"
     }
   },
   "CustomFields": {

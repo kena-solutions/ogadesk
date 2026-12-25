@@ -5271,7 +5271,9 @@
       "startTrial": "Commencer {days} jours d'essai gratuit",
       "trialNote": "{days} jours d'essai gratuit, sans carte",
       "savePromo": "{promo} : {percent} % de réduction",
-      "comingSoon": "(bientôt)"
+      "comingSoon": "(bientôt)",
+      "smsNote": "Les SMS sont à part : achetez des crédits quand vous en avez besoin, sans abonnement.",
+      "smsLink": "Voir les SMS"
     },
     "footer": {
       "login": "Se connecter",
@@ -5316,6 +5318,21 @@
       "laterBody": "Choisissez le jour et l’heure précis. Modifiez ou annulez jusqu’à l’envoi, avec un rappel une heure avant.",
       "repeatTitle": "En répétition",
       "repeatBody": "Chaque jour, semaine ou mois, ou à l’anniversaire ou au renouvellement de chaque contact. Mettez en pause à tout moment."
+    },
+    "sms": {
+      "title": "Écrivez aussi à vos clients par SMS",
+      "subtitle": "Lancez des campagnes SMS depuis le même endroit que votre WhatsApp et vos e-mails. Achetez des crédits quand vous en avez besoin, sans abonnement mensuel.",
+      "payTitle": "Payez à l’usage",
+      "payBody": "Achetez des crédits SMS par lots et dépensez-les à mesure que vous envoyez. Les crédits n’expirent pas.",
+      "campaignsTitle": "Pensé pour les campagnes",
+      "campaignsBody": "Choisissez un modèle et une audience, envoyez maintenant ou programmez, et voyez qui l’a reçu, qui a cliqué et pourquoi certains ont échoué.",
+      "optoutTitle": "Désinscriptions gérées",
+      "optoutBody": "Chaque SMS contient un lien d’arrêt, et les personnes qui se désinscrivent sont ignorées automatiquement ensuite.",
+      "countries": "Disponible en {countries}.",
+      "price": "À partir de {price} par SMS.",
+      "free": "{count} crédits gratuits quand vous activez les SMS.",
+      "cta": "Commencer gratuitement",
+      "open": "Ouvrir les campagnes SMS"
     }
   },
   "CustomFields": {

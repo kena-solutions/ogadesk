@@ -247,7 +247,9 @@
       "startTrial": "Anza jaribio la bure la siku {days}",
       "trialNote": "Jaribio la bure la siku {days}, hakuna kadi",
       "savePromo": "{promo}: punguzo la {percent}%",
-      "comingSoon": "(inakuja)"
+      "comingSoon": "(inakuja)",
+      "smsNote": "SMS ni tofauti: nunua mikopo unapohitaji, bila ada ya kila mwezi.",
+      "smsLink": "Angalia SMS"
     },
     "footer": {
       "login": "Ingia",
@@ -292,6 +294,21 @@
       "laterBody": "Chagua siku na saa kamili. Hariri au ghairi kabla hayajatumwa, na upate kikumbusho saa moja kabla.",
       "repeatTitle": "Kwa kurudia",
       "repeatBody": "Kila siku, wiki au mwezi, au siku ya kuzaliwa au ya kusasisha ya kila mtu. Sitisha wakati wowote."
+    },
+    "sms": {
+      "title": "Watumie wateja wako SMS pia",
+      "subtitle": "Endesha kampeni za SMS mahali pamoja na WhatsApp na barua pepe yako. Nunua mikopo unapohitaji, bila ada ya kila mwezi.",
+      "payTitle": "Lipa unapotumia",
+      "payBody": "Nunua mikopo ya SMS kwa vifurushi na uitumie unapotuma. Mikopo haiishi muda.",
+      "campaignsTitle": "Imeundwa kwa kampeni",
+      "campaignsBody": "Chagua kiolezo na hadhira, tuma sasa au panga ratiba, na uone nani alipokea, nani alibofya na kwa nini baadhi zilishindwa.",
+      "optoutTitle": "Kujiondoa kunashughulikiwa",
+      "optoutBody": "Kila ujumbe una kiungo cha kuacha, na wanaojiondoa huruka kiotomatiki mara nyingine.",
+      "countries": "Inapatikana {countries}.",
+      "price": "Kuanzia {price} kwa ujumbe.",
+      "free": "Mikopo {count} ya bure unapowasha SMS.",
+      "cta": "Anza bure",
+      "open": "Fungua kampeni za SMS"
     }
   },
   "Currency": {
