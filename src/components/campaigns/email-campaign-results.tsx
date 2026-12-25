@@ -5,11 +5,16 @@ import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useCan } from '@/hooks/use-can';
 import { CAMPAIGN_STATUS_CLASS, CAMPAIGN_STATUS_KEY } from '@/components/campaigns/campaign-status';
 import type { CampaignDetail } from '@/lib/campaigns/queries';
 
-type SkipKey = 'skipUnsubscribed' | 'skipNoAddress' | 'skipNoNumber' | 'skipBlocked' | 'skipNoCredits' | 'skipCountry' | 'skipInvalidNumber';
-const SKIP_KEY: Record<string, SkipKey> = { unsubscribed: 'skipUnsubscribed', no_address: 'skipNoAddress', blocked: 'skipBlocked', no_credits: 'skipNoCredits', country: 'skipCountry', invalid_number: 'skipInvalidNumber' };
+type SkipKey = 'skipCancelled' | 'skipUnsubscribed' | 'skipNoAddress' | 'skipNoNumber' | 'skipBlocked' | 'skipNoCredits' | 'skipCountry' | 'skipInvalidNumber';
+const SKIP_KEY: Record<string, SkipKey> = { unsubscribed: 'skipUnsubscribed', no_address: 'skipNoAddress', blocked: 'skipBlocked', no_credits: 'skipNoCredits', country: 'skipCountry', cancelled: 'skipCancelled', invalid_number: 'skipInvalidNumber' };
 
 function Stat({ label, value, total, hint }: { label: string; value: number; total?: number; hint?: string }) {
   const pct = total ? Math.round((value / total) * 100) : null;
@@ -29,6 +34,10 @@ export function EmailCampaignResults({ id }: { id: string }) {
   const format = useFormatter();
   const [campaign, setCampaign] = useState<CampaignDetail | null>(null);
   const [failed, setFailed] = useState(false);
+  const canSend = useCan('send-messages');
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [version, setVersion] = useState(0);
   const live = !campaign || campaign.status === 'sending' || campaign.status === 'scheduled';
 
   useEffect(() => {
@@ -46,7 +55,17 @@ export function EmailCampaignResults({ id }: { id: string }) {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [id, live]);
+  }, [id, live, version]);
+
+  async function cancel() {
+    setCancelling(true);
+    const r = await fetch(`/api/campaigns/${id}/cancel`, { method: 'POST' }).catch(() => null);
+    setCancelling(false);
+    setConfirmCancel(false);
+    if (!r?.ok) return void toast.error(t('cancelFailed'));
+    toast.success(t('cancelDone'));
+    setVersion((v) => v + 1);
+  }
 
   const back = (
     <Link href="/broadcasts" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
@@ -76,7 +95,12 @@ export function EmailCampaignResults({ id }: { id: string }) {
           {sms ? null : campaign.subject}
           {campaign.started_at ? ` · ${format.dateTime(new Date(campaign.started_at), { dateStyle: 'medium', timeStyle: 'short' })}` : ''}
         </p>
-        {campaign.status === 'sending' ? <p className="text-sm text-yellow-600">{t('sendingNote')}</p> : null}
+        {campaign.status === 'sending' ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-sm text-yellow-600">{t('sendingNote')}</p>
+            {canSend ? <Button variant="outline" size="sm" onClick={() => setConfirmCancel(true)}>{t('cancelCampaign')}</Button> : null}
+          </div>
+        ) : null}
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -115,6 +139,19 @@ export function EmailCampaignResults({ id }: { id: string }) {
       </section>}
 
       <p className="text-muted-foreground text-xs">{sms ? t('smsUnsubscribeNote') : t('unsubscribeNote')}</p>
+
+      <Dialog open={confirmCancel} onOpenChange={(o) => !cancelling && setConfirmCancel(o)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t('cancelTitle')}</DialogTitle>
+            <DialogDescription>{t('cancelBody')}</DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" disabled={cancelling} onClick={() => setConfirmCancel(false)}>{t('cancelKeep')}</Button>
+            <Button variant="destructive" disabled={cancelling} onClick={() => void cancel()}>{t('cancelConfirm')}</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

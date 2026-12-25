@@ -11,7 +11,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { formatPlanPrice } from '@/lib/billing/format';
 import { trackEvent } from '@/lib/analytics/track';
 
-type Status = { status: string; planId: string | null; emailCredits: number | null; amount: number | null; currency: string | null };
+type Status = { status: string; planId: string | null; emailCredits: number | null; smsCredits?: number | null; amount: number | null; currency: string | null };
 const DONE = ['succeeded', 'failed', 'expired', 'canceled'];
 
 // The payment provider sends the customer back here (/settings/billing/return/<reference>). We ask the server, which verifies
@@ -19,6 +19,7 @@ const DONE = ['succeeded', 'failed', 'expired', 'canceled'];
 function Return() {
   const t = useTranslations('Settings.billing.pay');
   const tCredits = useTranslations('Settings.emailDomain.credits');
+  const tSms = useTranslations('EmailCampaigns');
   const locale = useLocale();
   const ref = useParams<{ ref: string }>().ref ?? '';
   const [s, setS] = useState<Status | null>(null);
@@ -45,7 +46,7 @@ function Return() {
 
   const done = s?.status === 'succeeded';
   // A paid plan (not an email-credit top-up): the last step of the signup funnel. Once per page visit.
-  const upgradedPlan = done && !s.emailCredits ? s.planId : null;
+  const upgradedPlan = done && !s.emailCredits && !s.smsCredits ? s.planId : null;
   useEffect(() => {
     if (!upgradedPlan || !ref) return;
     // Reloading this page must not count the same payment twice.
@@ -66,12 +67,13 @@ function Return() {
           {done ? <CheckCircle2 className="text-primary mx-auto size-10" /> : failed || missing ? <XCircle className="mx-auto size-10 text-red-500" /> : <Loader2 className="text-muted-foreground mx-auto size-10 animate-spin" />}
           <p className="text-sm">
             {!ref || missing ? t('returnFailed')
+              : done && s.smsCredits ? tSms('smsCreditsReturned', { count: s.smsCredits.toLocaleString(locale) })
               : done && s.emailCredits ? tCredits('returned', { count: s.emailCredits.toLocaleString(locale) })
               : done ? t('returnSucceeded', { amount: s.amount != null && s.currency ? formatPlanPrice(Number(s.amount), s.currency, locale) : '' })
               : failed ? t('returnFailed')
               : s ? t('returnPending') : t('returnChecking')}
           </p>
-          <Link href={s?.emailCredits ? '/settings?tab=email' : '/settings?tab=billing'} className={buttonVariants({ variant: done ? 'default' : 'outline' })}>{t('returnBack')}</Link>
+          <Link href={s?.smsCredits ? '/broadcasts?channel=sms' : s?.emailCredits ? '/settings?tab=email' : '/settings?tab=billing'} className={buttonVariants({ variant: done ? 'default' : 'outline' })}>{t('returnBack')}</Link>
         </CardContent>
       </Card>
     </div>

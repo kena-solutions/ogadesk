@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audience';
+import { SmsCreditsBar } from '@/components/campaigns/sms-credits-bar';
 import { STATUS_DOT } from '@/components/templates/sms-templates-list';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -167,10 +168,10 @@ export function SmsCampaignWizard() {
               <p><span className="text-foreground font-medium">{t('smsSenderLabel')}:</span> {info?.sender ? info.sender.value : t('smsNoSenderInfo')}</p>
               {cost ? <p>{t('smsParts', { parts: cost.parts, credits: cost.credits })}</p> : null}
             </div>
-            <p className={cn('rounded-lg border p-3 text-sm', info && info.balance > 0 ? 'bg-muted/40' : 'border-yellow-500/30 bg-yellow-500/10 text-yellow-700')}>
-              {info && info.balance > 0 ? t('smsBalance', { balance: info.balance.toLocaleString(), free: info.free.toLocaleString() }) : t('smsNoCredits')}
-              <span className="text-muted-foreground block text-xs">{t('smsLowCreditsHint')}</span>
-            </p>
+            <div className="space-y-1">
+              <SmsCreditsBar />
+              <p className="text-muted-foreground text-xs">{t('smsLowCreditsHint')}</p>
+            </div>
             <div className="flex items-start gap-3 rounded-lg border p-3">
               <Checkbox id="permission" checked={permission} onCheckedChange={(v) => setPermission(v === true)} className="mt-0.5" />
               <label htmlFor="permission" className="text-sm">

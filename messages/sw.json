@@ -7826,6 +7826,18 @@
     "skipNoNumber": "Hakuna nambari ya simu",
     "skipCountry": "Nambari ya nchi ambayo bado hatutumi SMS",
     "skipInvalidNumber": "Nambari ya simu si sahihi",
-    "smsUnsubscribeNote": "Ujumbe uliokwisha kabidhiwa mtandaoni hauwezi kurudishwa. Wanaojiondoa huruka kuanzia ujumbe unaofuata."
+    "smsUnsubscribeNote": "Ujumbe uliokwisha kabidhiwa mtandaoni hauwezi kurudishwa. Wanaojiondoa huruka kuanzia ujumbe unaofuata.",
+    "smsBuy": "Nunua mikopo ya SMS",
+    "smsPackCredits": "Mikopo {count}",
+    "smsBuyNote": "Mkopo mmoja hutuma sehemu moja ya herufi 160. Mikopo haiishi muda. Mikopo ya bure hutumika kwanza.",
+    "smsCreditsReturned": "Malipo yamepokelewa. Mikopo {count} ya SMS imeongezwa.",
+    "cancelCampaign": "Acha kutuma",
+    "cancelTitle": "Acha kampeni hii?",
+    "cancelBody": "Watu ambao hawajatumiwa chochote wataruka. Kilichotumwa tayari hakiwezi kurudishwa.",
+    "cancelKeep": "Endelea kutuma",
+    "cancelConfirm": "Acha kutuma",
+    "cancelDone": "Kutuma kumesimamishwa.",
+    "cancelFailed": "Kampeni haikuweza kusimamishwa. Jaribu tena.",
+    "skipCancelled": "Haikutumwa: kampeni ilisimamishwa"
   }
 }

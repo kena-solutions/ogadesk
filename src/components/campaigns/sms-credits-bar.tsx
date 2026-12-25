@@ -1,0 +1,107 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { toast } from 'sonner';
+import { Loader2 } from 'lucide-react';
+
+import { TransferDetails, type TransferInstructions } from '@/components/billing/payment-step';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useAuth } from '@/hooks/use-auth';
+import { formatPlanPrice } from '@/lib/billing/format';
+import type { CreditMethod, CreditPack } from '@/lib/channels/email/credits';
+import { cn } from '@/lib/utils';
+
+interface Credits {
+  balance: number;
+  free: number;
+  packs: CreditPack[];
+}
+
+/** The SMS credit balance with a button to buy more. */
+export function SmsCreditsBar({ className }: { className?: string }) {
+  const t = useTranslations('EmailCampaigns');
+  const tPay = useTranslations('Settings.billing.pay');
+  const locale = useLocale();
+  const { canEditSettings } = useAuth();
+  const [credits, setCredits] = useState<Credits | null>(null);
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState(0);
+  const [busy, setBusy] = useState<CreditMethod | null>(null);
+  const [transfer, setTransfer] = useState<{ reference: string; instructions: TransferInstructions } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/channels/sms/credits', { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<Credits>) : null))
+      .catch(() => null)
+      .then((c) => !cancelled && setCredits(c));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!credits) return null;
+  const pack = credits.packs[picked] ?? credits.packs[0];
+
+  async function pay(method: CreditMethod) {
+    if (!pack) return;
+    setBusy(method);
+    const res = await fetch('/api/channels/sms/credits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credits: pack.credits, method }) }).catch(() => null);
+    const body = (await res?.json().catch(() => null)) as { redirectUrl?: string; reference?: string; instructions?: TransferInstructions } | null;
+    setBusy(null);
+    if (res?.ok && body?.redirectUrl) return window.location.assign(body.redirectUrl);
+    if (res?.ok && body?.instructions && body.reference) return setTransfer({ reference: body.reference, instructions: body.instructions });
+    toast.error(tPay('failed'));
+  }
+
+  const empty = credits.balance <= 0;
+  return (
+    <div className={cn('flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm', empty ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-700' : 'bg-muted/40', className)}>
+      <span>{empty ? t('smsNoCredits') : t('smsBalance', { balance: credits.balance.toLocaleString(locale), free: credits.free.toLocaleString(locale) })}</span>
+      {canEditSettings && credits.packs.length > 0 ? (
+        <Button variant="outline" size="sm" className="ml-auto" onClick={() => setOpen(true)}>
+          {t('smsBuy')}
+        </Button>
+      ) : null}
+
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) setTransfer(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          {transfer ? (
+            <TransferDetails reference={transfer.reference} instructions={transfer.instructions} />
+          ) : pack ? (
+            <>
+              <DialogHeader>
+                <DialogTitle>{t('smsBuy')}</DialogTitle>
+              </DialogHeader>
+              <div role="radiogroup" aria-label={t('smsBuy')} className="grid grid-cols-2 gap-2">
+                {credits.packs.map((p, i) => (
+                  <button key={p.credits} type="button" role="radio" aria-checked={p === pack} onClick={() => setPicked(i)} className={cn('rounded-lg border p-3 text-left text-sm', p === pack ? 'border-primary ring-primary ring-1' : 'hover:bg-muted/50')}>
+                    <span className="block font-semibold">{t('smsPackCredits', { count: p.credits.toLocaleString(locale) })}</span>
+                    <span className="text-muted-foreground text-xs">{formatPlanPrice(p.methods[0]!.amount, p.methods[0]!.currency, locale)}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="text-muted-foreground text-xs">{t('smsBuyNote')}</p>
+              <div className="flex flex-wrap justify-end gap-2">
+                {pack.methods.map((m) => (
+                  <Button key={m.method} variant={m.method === 'checkout_link' ? 'default' : 'outline'} disabled={busy !== null} onClick={() => void pay(m.method)}>
+                    {busy === m.method ? <Loader2 className="size-4 animate-spin" /> : null}
+                    {tPay(`method_${m.method}`)} · {formatPlanPrice(m.amount, m.currency, locale)}
+                  </Button>
+                ))}
+              </div>
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

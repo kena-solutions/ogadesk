@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { CHUNK_SIZE, createCampaign, deliverCampaignChunk, startCampaign } from './campaign'
+import { CHUNK_SIZE, cancelCampaign, createCampaign, deliverCampaignChunk, startCampaign } from './campaign'
 import { PostShibaError, type BulkEmail, type PostShibaClient } from './postshiba'
 
 const audience = vi.hoisted(() => ({ contacts: [] as Record<string, unknown>[] }))
@@ -221,5 +221,19 @@ describe('deliverCampaignChunk', () => {
       expect(calls.filter((x) => x.table === 'campaign_recipients' && x.op === 'upsert').at(-1)!.arg).toMatchObject({ id: 'a', status: 'sent' })
       expect(calls.some((x) => x.op === 'release_email_sends')).toBe(false)
     })
+  })
+})
+
+describe('cancelCampaign', () => {
+  it('stops a sending campaign, skips who is left and gives their allowance back', async () => {
+    const { db, calls } = fakeDb({ campaigns: { id: CAMP }, campaign_recipients: [{ id: 'a', claim: 'ok' }, { id: 'b', claim: 'credit' }, { id: 'c', claim: 'ok' }, { id: 'd', claim: null }] }, {})
+    expect(await cancelCampaign(db, ACC, CAMP)).toEqual({ cancelled: 4 })
+    expect(calls.find((c) => c.table === 'campaigns' && c.op === 'update')!.arg).toMatchObject({ status: 'cancelled' })
+    expect(calls.find((c) => c.op === 'release_email_sends')!.arg).toEqual({ p_account: ACC, p_plan: 2, p_credit: 1 })
+    expect(calls.some((c) => c.table === 'outbound_messages' && c.op === 'delete')).toBe(true)
+    expect(calls.some((c) => c.table === 'campaign_recipients' && c.op === 'update' && (c.arg as { skip_reason?: string }).skip_reason === 'cancelled')).toBe(true)
+  })
+  it('refuses a campaign that is not sending, or not theirs', async () => {
+    await expect(cancelCampaign(fakeDb({}).db, ACC, CAMP)).rejects.toMatchObject({ code: 'not_found' })
   })
 })

@@ -7826,6 +7826,18 @@
     "skipNoNumber": "Pas de numéro de téléphone",
     "skipCountry": "Numéro d’un pays où nous n’envoyons pas encore de SMS",
     "skipInvalidNumber": "Numéro de téléphone invalide",
-    "smsUnsubscribeNote": "Les SMS déjà remis au réseau ne peuvent pas être rappelés. Les personnes qui se désinscrivent sont ignorées dès le SMS suivant."
+    "smsUnsubscribeNote": "Les SMS déjà remis au réseau ne peuvent pas être rappelés. Les personnes qui se désinscrivent sont ignorées dès le SMS suivant.",
+    "smsBuy": "Acheter des crédits SMS",
+    "smsPackCredits": "{count} crédits",
+    "smsBuyNote": "Un crédit envoie un segment de 160 caractères. Les crédits n’expirent pas. Les crédits gratuits sont utilisés en premier.",
+    "smsCreditsReturned": "Paiement reçu. {count} crédits SMS ont été ajoutés.",
+    "cancelCampaign": "Arrêter l’envoi",
+    "cancelTitle": "Arrêter cette campagne ?",
+    "cancelBody": "Les personnes qui n’ont encore rien reçu sont ignorées. Ce qui a déjà été envoyé ne peut pas être repris.",
+    "cancelKeep": "Continuer l’envoi",
+    "cancelConfirm": "Arrêter l’envoi",
+    "cancelDone": "Envoi arrêté.",
+    "cancelFailed": "Impossible d’arrêter la campagne. Réessayez.",
+    "skipCancelled": "Non envoyé : campagne arrêtée"
   }
 }

@@ -7826,6 +7826,18 @@
     "skipNoNumber": "No phone number",
     "skipCountry": "Number in a country we do not text yet",
     "skipInvalidNumber": "Not a valid phone number",
-    "smsUnsubscribeNote": "Texts already handed to the network cannot be recalled. People who opt out are skipped from the next text."
+    "smsUnsubscribeNote": "Texts already handed to the network cannot be recalled. People who opt out are skipped from the next text.",
+    "smsBuy": "Buy SMS credits",
+    "smsPackCredits": "{count} credits",
+    "smsBuyNote": "One credit sends one 160-character message part. Credits do not expire. Free credits are used first.",
+    "smsCreditsReturned": "Payment received. {count} SMS credits were added.",
+    "cancelCampaign": "Stop sending",
+    "cancelTitle": "Stop this campaign?",
+    "cancelBody": "People who have not been sent anything yet are skipped. What was already sent cannot be taken back.",
+    "cancelKeep": "Keep sending",
+    "cancelConfirm": "Stop sending",
+    "cancelDone": "Sending stopped.",
+    "cancelFailed": "Could not stop the campaign. Try again.",
+    "skipCancelled": "Not sent: campaign stopped"
   }
 }

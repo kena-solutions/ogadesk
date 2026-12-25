@@ -146,6 +146,28 @@ export async function startCampaign(db: SupabaseClient, accountId: string, campa
   }
 }
 
+/**
+ * Stops a campaign that is still sending. Anyone not yet handled is skipped ("cancelled"), the allowance their
+ * email had already taken is given back, and chunks still waiting are removed. A chunk being sent right now
+ * finishes the people it already started on; nobody is texted or emailed after that.
+ */
+export async function cancelCampaign(db: SupabaseClient, accountId: string, campaignId: string): Promise<{ cancelled: number }> {
+  const { data: claimed } = await db.from('campaigns').update({ status: 'cancelled', finished_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+    .eq('id', campaignId).eq('account_id', accountId).in('status', ['sending', 'scheduled']).select('id').maybeSingle()
+  if (!claimed) {
+    const { data: any } = await db.from('campaigns').select('id').eq('id', campaignId).eq('account_id', accountId).maybeSingle()
+    throw any ? new CampaignError('not_draft', 'This campaign is not sending any more.') : new CampaignError('not_found', 'Campaign not found.')
+  }
+  await db.from('outbound_messages').delete().eq('account_id', accountId).like('idempotency_key', `camp:${campaignId}:%`).eq('status', 'queued')
+  const { data: pending } = await db.from('campaign_recipients').select('id, claim').eq('campaign_id', campaignId).eq('account_id', accountId).eq('status', 'pending').limit(100_000)
+  const rows = (pending ?? []) as { id: string; claim: string | null }[]
+  const plan = rows.filter((r) => r.claim === 'ok').length
+  const credit = rows.filter((r) => r.claim === 'credit').length
+  if (plan + credit > 0) await db.rpc('release_email_sends', { p_account: accountId, p_plan: plan, p_credit: credit })
+  await db.from('campaign_recipients').update({ status: 'skipped', skip_reason: 'cancelled', claim: null }).eq('campaign_id', campaignId).eq('account_id', accountId).eq('status', 'pending')
+  return { cancelled: rows.length }
+}
+
 interface RecipientRow { id: string; contact_id: string; claim: string | null; contact: { name: string | null; email: string | null; phone: string | null; blocked_at: string | null; email_unsubscribed_at: string | null; sms_unsubscribed_at: string | null } | null }
 
 async function fromAddress(db: SupabaseClient, accountId: string, mailboxId: string | null) {

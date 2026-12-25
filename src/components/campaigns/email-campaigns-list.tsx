@@ -7,6 +7,7 @@ import { Loader2, Mail, MessageSquare, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { CAMPAIGN_STATUS_CLASS, CAMPAIGN_STATUS_KEY } from '@/components/campaigns/campaign-status';
+import { SmsCreditsBar } from '@/components/campaigns/sms-credits-bar';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useCan } from '@/hooks/use-can';
@@ -56,6 +57,7 @@ export function EmailCampaignsList({ channel = 'email' }: { channel?: 'email' | 
 
   return (
     <div className="space-y-4">
+      {sms ? <SmsCreditsBar /> : null}
       <div className="flex justify-end">{campaigns.length > 0 ? start : null}</div>
       {campaigns.length === 0 ? (
         <div className="border-border bg-card flex h-64 flex-col items-center justify-center rounded-xl border">

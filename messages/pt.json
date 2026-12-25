@@ -7826,6 +7826,18 @@
     "skipNoNumber": "Sem número de telefone",
     "skipCountry": "Número de um país para o qual ainda não enviamos SMS",
     "skipInvalidNumber": "Número de telefone inválido",
-    "smsUnsubscribeNote": "As mensagens já entregues à rede não podem ser retiradas. Quem cancelar é ignorado a partir da mensagem seguinte."
+    "smsUnsubscribeNote": "As mensagens já entregues à rede não podem ser retiradas. Quem cancelar é ignorado a partir da mensagem seguinte.",
+    "smsBuy": "Comprar créditos SMS",
+    "smsPackCredits": "{count} créditos",
+    "smsBuyNote": "Um crédito envia uma parte de 160 caracteres. Os créditos não expiram. Os créditos gratuitos são usados primeiro.",
+    "smsCreditsReturned": "Pagamento recebido. Foram adicionados {count} créditos SMS.",
+    "cancelCampaign": "Parar o envio",
+    "cancelTitle": "Parar esta campanha?",
+    "cancelBody": "As pessoas que ainda não receberam nada são ignoradas. O que já foi enviado não pode ser retirado.",
+    "cancelKeep": "Continuar o envio",
+    "cancelConfirm": "Parar o envio",
+    "cancelDone": "Envio parado.",
+    "cancelFailed": "Não foi possível parar a campanha. Tente novamente.",
+    "skipCancelled": "Não enviado: campanha parada"
   }
 }

@@ -4,6 +4,8 @@ import { getRoute, priceFor } from '@/lib/payments/checkout'
 import type { CustomerPaymentContext } from '@/lib/payments/customer'
 
 export const CREDIT_PACKS = [1000, 5000, 10000, 50000] as const
+/** SMS credits are one per message part, so the packs are smaller. */
+export const SMS_CREDIT_PACKS = [200, 1000, 5000, 20000] as const
 /** One-off ways to pay: a card subscription would renew. */
 export const CREDIT_METHODS = ['checkout_link', 'bank_transfer'] as const
 export type CreditMethod = (typeof CREDIT_METHODS)[number]
@@ -29,7 +31,7 @@ export async function emailUsage(db: SupabaseClient, accountId: string, now = ne
 }
 
 /** Each pack with what it costs by every way this customer can pay; empty while payments are off. */
-export async function creditOptions(db: SupabaseClient, pc: CustomerPaymentContext): Promise<CreditPack[]> {
+export async function creditOptions(db: SupabaseClient, pc: CustomerPaymentContext, kind: 'email' | 'sms' = 'email'): Promise<CreditPack[]> {
   if (pc.mode === 'off') return []
   const mode = pc.mode
   const routes = await Promise.all(CREDIT_METHODS.map(async (method) => {
@@ -38,10 +40,10 @@ export async function creditOptions(db: SupabaseClient, pc: CustomerPaymentConte
     const { data } = await db.rpc('payment_instance_public', { p_id: inst.id })
     return { method, inst, config: (data as { config?: Record<string, unknown> } | null)?.config ?? {} }
   }))
-  const packs = await Promise.all(CREDIT_PACKS.map(async (credits): Promise<CreditPack> => {
+  const packs = await Promise.all((kind === 'sms' ? SMS_CREDIT_PACKS : CREDIT_PACKS).map(async (credits): Promise<CreditPack> => {
     const methods = await Promise.all(routes.map(async (route) => {
       if (!route) return null
-      const priced = await priceFor(db, { id: 'email_credits' }, { accountId: '', interval: 'monthly', emailCredits: credits }, route.inst, route.config)
+      const priced = await priceFor(db, { id: kind === 'sms' ? 'sms_credits' : 'email_credits' }, { accountId: '', interval: 'monthly', ...(kind === 'sms' ? { smsCredits: credits } : { emailCredits: credits }) }, route.inst, route.config)
       return 'error' in priced ? null : { method: route.method, amount: priced.breakdown.total, currency: priced.breakdown.currency }
     }))
     return { credits, methods: methods.filter((m) => m !== null) }

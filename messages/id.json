@@ -7826,6 +7826,18 @@
     "skipNoNumber": "Tanpa nomor telepon",
     "skipCountry": "Nomor dari negara yang belum kami layani SMS",
     "skipInvalidNumber": "Nomor telepon tidak valid",
-    "smsUnsubscribeNote": "Pesan yang sudah diserahkan ke jaringan tidak dapat ditarik. Yang berhenti akan dilewati mulai pesan berikutnya."
+    "smsUnsubscribeNote": "Pesan yang sudah diserahkan ke jaringan tidak dapat ditarik. Yang berhenti akan dilewati mulai pesan berikutnya.",
+    "smsBuy": "Beli kredit SMS",
+    "smsPackCredits": "{count} kredit",
+    "smsBuyNote": "Satu kredit mengirim satu bagian 160 karakter. Kredit tidak kedaluwarsa. Kredit gratis dipakai lebih dulu.",
+    "smsCreditsReturned": "Pembayaran diterima. {count} kredit SMS ditambahkan.",
+    "cancelCampaign": "Hentikan pengiriman",
+    "cancelTitle": "Hentikan kampanye ini?",
+    "cancelBody": "Orang yang belum menerima apa pun akan dilewati. Yang sudah terkirim tidak dapat ditarik.",
+    "cancelKeep": "Lanjutkan pengiriman",
+    "cancelConfirm": "Hentikan pengiriman",
+    "cancelDone": "Pengiriman dihentikan.",
+    "cancelFailed": "Kampanye tidak dapat dihentikan. Coba lagi.",
+    "skipCancelled": "Tidak terkirim: kampanye dihentikan"
   }
 }

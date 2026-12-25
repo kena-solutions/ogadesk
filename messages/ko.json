@@ -7826,6 +7826,18 @@
     "skipNoNumber": "전화번호 없음",
     "skipCountry": "아직 문자를 보내지 않는 국가의 번호",
     "skipInvalidNumber": "올바르지 않은 전화번호",
-    "smsUnsubscribeNote": "이미 통신망에 전달된 문자는 회수할 수 없습니다. 수신 거부한 사람은 다음 문자부터 제외됩니다."
+    "smsUnsubscribeNote": "이미 통신망에 전달된 문자는 회수할 수 없습니다. 수신 거부한 사람은 다음 문자부터 제외됩니다.",
+    "smsBuy": "SMS 크레딧 구매",
+    "smsPackCredits": "{count} 크레딧",
+    "smsBuyNote": "1크레딧으로 160자 한 부분을 보냅니다. 크레딧은 만료되지 않습니다. 무료 크레딧을 먼저 사용합니다.",
+    "smsCreditsReturned": "결제가 완료되었습니다. SMS 크레딧 {count}개가 추가되었습니다.",
+    "cancelCampaign": "발송 중지",
+    "cancelTitle": "이 캠페인을 중지할까요?",
+    "cancelBody": "아직 받지 않은 사람은 제외됩니다. 이미 발송된 것은 되돌릴 수 없습니다.",
+    "cancelKeep": "계속 발송",
+    "cancelConfirm": "발송 중지",
+    "cancelDone": "발송이 중지되었습니다.",
+    "cancelFailed": "캠페인을 중지하지 못했습니다. 다시 시도하세요.",
+    "skipCancelled": "미발송: 캠페인 중지됨"
   }
 }

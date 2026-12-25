@@ -44,6 +44,8 @@ export interface StartCheckoutInput {
   transferExpiryDays?: number
   /** Buy this many extra emails instead of a plan (`planId` and `interval` are then ignored). */
   emailCredits?: number
+  /** Buy this many SMS credits instead of a plan. */
+  smsCredits?: number
   /** An admin-created coupon code the customer typed; re-validated here. */
   couponCode?: string
 }
@@ -106,12 +108,14 @@ async function providerPlanId(db: SupabaseClient, instanceId: string, ctx: Drive
 
 /** Price for one instance: the plan quote in its charge currency, minus the coupon, plus the provider fee when the customer pays it. */
 export async function priceFor(
-  db: SupabaseClient, plan: { id: string }, input: Pick<StartCheckoutInput, 'accountId' | 'interval' | 'couponCode' | 'emailCredits'>,
+  db: SupabaseClient, plan: { id: string }, input: Pick<StartCheckoutInput, 'accountId' | 'interval' | 'couponCode' | 'emailCredits' | 'smsCredits'>,
   inst: { kind: string; chargeCurrency: string | null }, config: Record<string, unknown>,
 ): Promise<{ quote: Quote; breakdown: PriceBreakdown; couponId: string | null; couponDuration: 'once' | 'forever' | null; providerFee: number } | { error: 'no_price' | 'coupon_invalid'; couponReason?: string }> {
   const quote = input.emailCredits
     ? await rpc<Quote | null>(db, 'email_credit_quote', { p_credits: input.emailCredits, p_currency: inst.chargeCurrency })
-    : await rpc<Quote | null>(db, 'payment_quote', { p_plan: plan.id, p_interval: input.interval, p_currency: inst.chargeCurrency })
+    : input.smsCredits
+      ? await rpc<Quote | null>(db, 'sms_credit_quote', { p_credits: input.smsCredits, p_currency: inst.chargeCurrency })
+      : await rpc<Quote | null>(db, 'payment_quote', { p_plan: plan.id, p_interval: input.interval, p_currency: inst.chargeCurrency })
   if (!quote) return { error: 'no_price' }
   const subtotal = Number(quote.amount)
   let discount = 0
@@ -135,12 +139,12 @@ export async function priceFor(
 }
 
 export async function startCheckout(db: SupabaseClient, input: StartCheckoutInput, deps: Deps = defaultDeps): Promise<StartCheckoutResult> {
-  const credits = input.emailCredits
+  const credits = input.emailCredits ?? input.smsCredits
   // A card subscription renews; credits are bought once.
   if (credits && (input.method === 'subscription' || input.couponCode)) return { ok: false, error: 'no_provider', attempts: [] }
   // For credits the "plan" is only what the provider shows on its page.
   const { data: plan } = credits
-    ? { data: { id: 'email_credits', name: `${credits.toLocaleString('en-US')} email credits` } }
+    ? { data: input.emailCredits ? { id: 'email_credits', name: `${credits.toLocaleString('en-US')} email credits` } : { id: 'sms_credits', name: `${credits.toLocaleString('en-US')} SMS credits` } }
     : await db.from('plans').select('id, name').eq('id', input.planId).eq('is_active', true).maybeSingle()
   if (!plan || plan.id === 'free') return { ok: false, error: 'unknown_plan', attempts: [] }
 
@@ -162,7 +166,7 @@ export async function startCheckout(db: SupabaseClient, input: StartCheckoutInpu
   const expires = new Date(deps.now() + (input.method === 'bank_transfer' ? (input.transferExpiryDays ?? 7) * 86_400_000 : 86_400_000)).toISOString()
   const { data: session, error } = await db.from('checkout_sessions').insert({
     reference, account_id: input.accountId, user_id: input.userId, method: input.method,
-    ...(credits ? { email_credits: credits, plan_id: null, billing_interval: null } : { plan_id: plan.id, billing_interval: input.interval }),
+    ...(credits ? { ...(input.emailCredits ? { email_credits: credits } : { sms_credits: credits }), plan_id: null, billing_interval: null } : { plan_id: plan.id, billing_interval: input.interval }),
     mode: input.mode, country: input.country, status: 'pending', expires_at: expires,
   }).select('id').single()
   if (error || !session) throw new Error(`checkout_sessions insert: ${error?.message}`)
@@ -230,7 +234,7 @@ export async function startCheckout(db: SupabaseClient, input: StartCheckoutInpu
   return { ok: false, error: 'all_failed', reference, attempts }
 }
 
-export type SettleOutcome = { status: 'settled' | 'duplicate' | 'not_found' | 'ignored' | 'pending' | 'failed'; accountId?: string; planId?: string; emailCredits?: number }
+export type SettleOutcome = { status: 'settled' | 'duplicate' | 'not_found' | 'ignored' | 'pending' | 'failed'; accountId?: string; planId?: string; emailCredits?: number; smsCredits?: number }
 
 /** Turns a confirmed payment into a plan (idempotent), and tells the partner CRM once. */
 export async function settle(db: SupabaseClient, sessionId: string, providerReference: string, amount: number | null, currency: string | null, customerId?: string, subscriptionId?: string, meta: Record<string, string> = {}): Promise<SettleOutcome> {
@@ -239,7 +243,7 @@ export async function settle(db: SupabaseClient, sessionId: string, providerRefe
     p_customer_id: customerId ?? null, p_subscription_id: subscriptionId ?? null, p_meta: meta,
   })
   // Referrals convert on a plan, not on a credit top-up.
-  if (out.status === 'settled' && out.accountId && !out.emailCredits) await markReferralPaid(db, out.accountId)
+  if (out.status === 'settled' && out.accountId && !out.emailCredits && !out.smsCredits) await markReferralPaid(db, out.accountId)
   return out
 }
 
