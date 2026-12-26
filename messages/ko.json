@@ -322,7 +322,9 @@
         "templates": "템플릿 · 승인 {count}개",
         "templatesRejected": "거부 {count}개",
         "templatesOk": "거부된 템플릿 없음",
-        "none": "-"
+        "none": "-",
+        "smsHint": "연락처에 문자 메시지를 보내 보세요.",
+        "smsLink": "SMS 보내기"
       },
       "setup": {
         "title": "시작하기",
@@ -3709,13 +3711,7 @@
       "saved": "채널이 업데이트되었습니다",
       "error": "채널을 저장하지 못했습니다",
       "connected": "먼저 {channel} 연결을 해제한 후 제거하세요.",
-      "unavailable": "현재 요금제에서는 {channel}을(를) 사용할 수 없습니다.",
-      "smsTitle": "SMS",
-      "smsHint": "문자 캠페인을 보내세요. SMS 크레딧으로 결제하며 월 요금은 없습니다.",
-      "smsFree": "켜면 무료 크레딧 {count}개를 받습니다.",
-      "smsTurnOn": "켜기",
-      "smsTurnOff": "끄기",
-      "smsOnWithCredits": "SMS가 켜졌습니다. 무료 크레딧 {count}개가 추가되었습니다."
+      "unavailable": "현재 요금제에서는 {channel}을(를) 사용할 수 없습니다."
     },
     "emailDomain": {
       "hint": "자체 도메인으로 보내세요.",
@@ -7899,6 +7895,8 @@
     "pStatusSkipped": "건너뜀",
     "failuresTitle": "메시지가 실패한 이유",
     "timelineTitle": "처음 48시간",
-    "timelineHint": "발송 시작 후 시간별 전달, 열람, 클릭 수입니다."
+    "timelineHint": "발송 시작 후 시간별 전달, 열람, 클릭 수입니다.",
+    "smsClaim": "무료 크레딧 {count}개 받기",
+    "smsClaimed": "무료 SMS 크레딧 {count}개가 추가되었습니다."
   }
 }

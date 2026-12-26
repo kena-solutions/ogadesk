@@ -1506,7 +1506,9 @@
         "templates": "{count, plural, =1 {Violezo · 1 kimeidhinishwa} other {Violezo · # vimeidhinishwa}}",
         "templatesRejected": "{count, plural, =1 {1 kimekataliwa} other {# vimekataliwa}}",
         "templatesOk": "Hakuna kilichokataliwa",
-        "none": "-"
+        "none": "-",
+        "smsHint": "Tuma ujumbe mfupi kwa mawasiliano yako.",
+        "smsLink": "Tuma SMS"
       },
       "setup": {
         "title": "Kamilisha usanidi",
@@ -5445,13 +5447,7 @@
       "saved": "Vituo vimesasishwa",
       "error": "Imeshindikana kuhifadhi vituo vyako",
       "connected": "Tenganisha {channel} kwanza, kisha ukiondoe.",
-      "unavailable": "{channel} haipatikani kwenye mpango wako.",
-      "smsTitle": "SMS",
-      "smsHint": "Tuma kampeni za SMS. Unalipa kwa mikopo ya SMS, bila ada ya kila mwezi.",
-      "smsFree": "Washa na upate mikopo {count} ya bure.",
-      "smsTurnOn": "Washa",
-      "smsTurnOff": "Zima",
-      "smsOnWithCredits": "SMS imewashwa. Mikopo {count} ya bure imeongezwa."
+      "unavailable": "{channel} haipatikani kwenye mpango wako."
     },
     "emailDomain": {
       "hint": "Tuma kutoka kikoa chako.",
@@ -7899,6 +7895,8 @@
     "pStatusSkipped": "Imerukwa",
     "failuresTitle": "Kwa nini ujumbe ulishindwa",
     "timelineTitle": "Saa 48 za kwanza",
-    "timelineHint": "Uwasilishaji, ufunguzi na mibofyo kwa saa tangu kutuma kuanze."
+    "timelineHint": "Uwasilishaji, ufunguzi na mibofyo kwa saa tangu kutuma kuanze.",
+    "smsClaim": "Chukua mikopo {count} ya bure",
+    "smsClaimed": "Mikopo {count} ya bure ya SMS imeongezwa."
   }
 }

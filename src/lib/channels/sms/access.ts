@@ -4,9 +4,9 @@ import { metaValue } from '@/lib/platform-config'
 
 import { loadRates } from './rates'
 
-// Who may use SMS. Three things have to line up: the platform offers it (admin switch), the workspace's country
-// is one we text in, and the workspace turned it on (or already has SMS things: templates, credits, campaigns,
-// which must not vanish). Service-role client, account id already authorised.
+// Who may use SMS: the platform offers it (admin switch) and the workspace's country is one we text in. There is no
+// per-workspace switch: one-way SMS is not a channel. `optedIn` only records that the free sign-up credits were
+// claimed. Service-role client, account id already authorised.
 
 /** Is SMS offered at all? The platform admin's switch (admin console → Platform settings → SMS). */
 export async function smsOffered(db: SupabaseClient): Promise<boolean> {
@@ -24,7 +24,7 @@ export interface SmsAccess {
   used: boolean
   /** Offered and allowed here: the workspace could turn it on. */
   available: boolean
-  /** Shown: available, and opted in or already in use. */
+  /** Shown: offered and allowed here. SMS is not a channel, so there is nothing to switch on (the opt-in only claims the free credits). */
   enabled: boolean
 }
 
@@ -47,5 +47,5 @@ export async function smsAccess(db: SupabaseClient, accountId: string): Promise<
   const optedIn = Boolean((account as { sms_enabled_at?: string | null } | null)?.sms_enabled_at)
   const used = (templates.count ?? 0) + (credits.count ?? 0) + (campaigns.count ?? 0) > 0
   const available = offered && countryOk
-  return { offered, countryOk, optedIn, used, available, enabled: available && (optedIn || used) }
+  return { offered, countryOk, optedIn, used, available, enabled: available }
 }

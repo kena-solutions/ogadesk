@@ -322,7 +322,9 @@
         "templates": "{count, plural, one {Modèles · 1 approuvé} other {Modèles · # approuvés}}",
         "templatesRejected": "{count, plural, one {1 rejeté} other {# rejetés}}",
         "templatesOk": "Aucun rejeté",
-        "none": "-"
+        "none": "-",
+        "smsHint": "Envoyez un SMS à vos contacts.",
+        "smsLink": "Envoyer un SMS"
       },
       "setup": {
         "title": "Mise en route",
@@ -3709,13 +3711,7 @@
       "saved": "Canaux mis à jour",
       "error": "Impossible d'enregistrer vos canaux",
       "connected": "Déconnectez d'abord {channel}, puis retirez-le.",
-      "unavailable": "{channel} n'est pas disponible avec votre forfait.",
-      "smsTitle": "SMS",
-      "smsHint": "Envoyez des campagnes par SMS. Vous payez avec des crédits SMS, sans abonnement.",
-      "smsFree": "Activez-le et recevez {count} crédits gratuits.",
-      "smsTurnOn": "Activer",
-      "smsTurnOff": "Désactiver",
-      "smsOnWithCredits": "Les SMS sont activés. {count} crédits gratuits ont été ajoutés."
+      "unavailable": "{channel} n'est pas disponible avec votre forfait."
     },
     "emailDomain": {
       "hint": "Envoyez depuis votre domaine.",
@@ -7899,6 +7895,8 @@
     "pStatusSkipped": "Ignoré",
     "failuresTitle": "Pourquoi des messages ont échoué",
     "timelineTitle": "Les 48 premières heures",
-    "timelineHint": "Remises, ouvertures et clics par heure après le début de l’envoi."
+    "timelineHint": "Remises, ouvertures et clics par heure après le début de l’envoi.",
+    "smsClaim": "Récupérez {count} crédits gratuits",
+    "smsClaimed": "{count} crédits SMS gratuits ajoutés."
   }
 }

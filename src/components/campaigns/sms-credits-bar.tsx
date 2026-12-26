@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 interface Credits {
   balance: number;
   free: number;
+  claimable?: number;
   packs: CreditPack[];
 }
 
@@ -26,23 +27,37 @@ export function SmsCreditsBar({ className }: { className?: string }) {
   const t = useTranslations('EmailCampaigns');
   const tPay = useTranslations('Settings.billing.pay');
   const locale = useLocale();
-  const { canEditSettings } = useAuth();
+  const { canEditSettings, isOwner } = useAuth();
+  const [claiming, setClaiming] = useState(false);
   const [credits, setCredits] = useState<Credits | null>(null);
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(0);
   const [busy, setBusy] = useState<CreditMethod | null>(null);
   const [transfer, setTransfer] = useState<{ reference: string; instructions: TransferInstructions } | null>(null);
 
+  const load = () =>
+    fetch('/api/channels/sms/credits', { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<Credits>) : null))
+      .catch(() => null);
+
   useEffect(() => {
     let cancelled = false;
-    void fetch('/api/channels/sms/credits', { cache: 'no-store' })
-      .then((r) => (r.ok ? (r.json() as Promise<Credits>) : null))
-      .catch(() => null)
-      .then((c) => !cancelled && setCredits(c));
+    void load().then((c) => !cancelled && setCredits(c));
     return () => {
       cancelled = true;
     };
   }, []);
+
+  async function claim() {
+    setClaiming(true);
+    const res = await fetch('/api/account/sms', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: true }) }).catch(() => null);
+    const body = (await res?.json().catch(() => null)) as { granted?: number } | null;
+    if (res?.ok) {
+      toast.success(t('smsClaimed', { count: body?.granted ?? 0 }));
+      setCredits(await load());
+    } else toast.error(tPay('failed'));
+    setClaiming(false);
+  }
 
   if (!credits) return null;
   const pack = credits.packs[picked] ?? credits.packs[0];
@@ -63,6 +78,12 @@ export function SmsCreditsBar({ className }: { className?: string }) {
   return (
     <div className={cn('flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm', low ? 'border-yellow-500/30 bg-yellow-500/10 text-yellow-700' : 'bg-muted/40', className)}>
       <span>{empty ? t('smsNoCredits') : t('smsBalance', { balance: credits.balance.toLocaleString(locale), free: credits.free.toLocaleString(locale) })}</span>
+      {isOwner && (credits.claimable ?? 0) > 0 ? (
+        <Button size="sm" disabled={claiming} onClick={() => void claim()}>
+          {claiming ? <Loader2 className="size-4 animate-spin" /> : null}
+          {t('smsClaim', { count: (credits.claimable ?? 0).toLocaleString(locale) })}
+        </Button>
+      ) : null}
       {canEditSettings && credits.packs.length > 0 ? (
         <Button variant="outline" size="sm" className="ml-auto" onClick={() => setOpen(true)}>
           {t('smsBuy')}

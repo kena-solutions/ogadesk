@@ -22,12 +22,13 @@ export async function GET() {
     if (!(await smsAccess(supabaseAdmin(), accountId)).enabled) return NextResponse.json({ error: 'unavailable' }, { status: 403 })
     const db = supabaseAdmin()
     await Promise.resolve(db.rpc('sms_monthly_topup', { p_account: accountId })).catch(() => null)
-    const [{ data: credits }, pc] = await Promise.all([
+    const [{ data: credits }, pc, { data: claimable }] = await Promise.all([
       db.from('sms_credits').select('balance, free').eq('account_id', accountId).maybeSingle(),
       customerPaymentContext(db, accountId, userId),
+      db.rpc('sms_signup_credits', { p_account: accountId }),
     ])
     const c = credits as { balance?: number; free?: number } | null
-    return NextResponse.json({ balance: c?.balance ?? 0, free: c?.free ?? 0, packs: await creditOptions(db, pc, 'sms') })
+    return NextResponse.json({ balance: c?.balance ?? 0, free: c?.free ?? 0, claimable: Number(claimable ?? 0), packs: await creditOptions(db, pc, 'sms') })
   } catch (err) {
     return toErrorResponse(err)
   }

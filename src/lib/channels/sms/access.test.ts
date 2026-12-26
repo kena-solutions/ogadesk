@@ -33,13 +33,9 @@ describe('smsAccess', () => {
     expect(await smsAccess(db({ optedIn: true, country: 'KE' }), 'a')).toMatchObject({ offered: false, available: false, enabled: false })
     flag.on = 'on'
   })
-  it('can be turned on in an allowed country but is not shown until it is', async () => {
-    expect(await smsAccess(db({ country: 'KE' }), 'a')).toMatchObject({ available: true, enabled: false, optedIn: false })
-  })
-  it('is shown once opted in, or when the workspace already has SMS things', async () => {
+  it('is shown in an allowed country without any opt-in', async () => {
+    expect(await smsAccess(db({ country: 'KE' }), 'a')).toMatchObject({ available: true, enabled: true, optedIn: false })
     expect((await smsAccess(db({ country: 'KE', optedIn: true }), 'a')).enabled).toBe(true)
-    expect((await smsAccess(db({ country: 'KE', templates: 2 }), 'a')).enabled).toBe(true)
-    expect((await smsAccess(db({ country: 'KE', credits: 1 }), 'a')).enabled).toBe(true)
   })
   it('is hidden in a country that is not allowed, even if it was used', async () => {
     expect(await smsAccess(db({ country: 'US', optedIn: true, templates: 3 }), 'a')).toMatchObject({ countryOk: false, available: false, enabled: false })

@@ -1506,7 +1506,9 @@
         "templates": "{count, plural, =1 {القوالب · 1 معتمد} other {القوالب · # معتمدة}}",
         "templatesRejected": "{count, plural, =1 {1 مرفوض} other {# مرفوضة}}",
         "templatesOk": "لا مرفوض",
-        "none": "-"
+        "none": "-",
+        "smsHint": "أرسل رسالة نصية إلى جهات اتصالك.",
+        "smsLink": "إرسال SMS"
       },
       "setup": {
         "title": "أكمل الإعداد",
@@ -5445,13 +5447,7 @@
       "saved": "تم تحديث القنوات",
       "error": "تعذر حفظ قنواتك",
       "connected": "افصل {channel} أولاً ثم أزله.",
-      "unavailable": "{channel} غير متاحة في خطتك.",
-      "smsTitle": "الرسائل النصية",
-      "smsHint": "أرسل حملات رسائل نصية. تدفع بأرصدة الرسائل بلا رسوم شهرية.",
-      "smsFree": "فعّلها واحصل على {count} رصيد مجاني.",
-      "smsTurnOn": "تشغيل",
-      "smsTurnOff": "إيقاف",
-      "smsOnWithCredits": "تم تفعيل الرسائل النصية. أُضيف {count} رصيد مجاني."
+      "unavailable": "{channel} غير متاحة في خطتك."
     },
     "emailDomain": {
       "hint": "أرسل من نطاقك.",
@@ -7899,6 +7895,8 @@
     "pStatusSkipped": "تم تخطيه",
     "failuresTitle": "سبب فشل الرسائل",
     "timelineTitle": "أول 48 ساعة",
-    "timelineHint": "عمليات التسليم والفتح والنقر في كل ساعة بعد بدء الإرسال."
+    "timelineHint": "عمليات التسليم والفتح والنقر في كل ساعة بعد بدء الإرسال.",
+    "smsClaim": "احصل على {count} رصيد مجاني",
+    "smsClaimed": "تمت إضافة {count} رصيد رسائل SMS مجاني."
   }
 }

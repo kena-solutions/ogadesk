@@ -1506,7 +1506,9 @@
         "templates": "{count, plural, other {Templat · # disetujui}}",
         "templatesRejected": "{count, plural, other {# ditolak}}",
         "templatesOk": "Tidak ada yang ditolak",
-        "none": "-"
+        "none": "-",
+        "smsHint": "Kirim pesan teks ke kontak Anda.",
+        "smsLink": "Kirim SMS"
       },
       "setup": {
         "title": "Selesaikan pengaturan",
@@ -5445,13 +5447,7 @@
       "saved": "Kanal diperbarui",
       "error": "Kanal tidak dapat disimpan",
       "connected": "Putuskan {channel} dahulu, lalu hapus.",
-      "unavailable": "{channel} tidak tersedia di paket Anda.",
-      "smsTitle": "SMS",
-      "smsHint": "Kirim kampanye SMS. Bayar dengan kredit SMS, tanpa biaya bulanan.",
-      "smsFree": "Aktifkan dan dapatkan {count} kredit gratis.",
-      "smsTurnOn": "Aktifkan",
-      "smsTurnOff": "Matikan",
-      "smsOnWithCredits": "SMS aktif. {count} kredit gratis ditambahkan."
+      "unavailable": "{channel} tidak tersedia di paket Anda."
     },
     "emailDomain": {
       "hint": "Kirim dari domain sendiri.",
@@ -7899,6 +7895,8 @@
     "pStatusSkipped": "Dilewati",
     "failuresTitle": "Mengapa pesan gagal",
     "timelineTitle": "48 jam pertama",
-    "timelineHint": "Pengiriman, pembukaan, dan klik per jam setelah pengiriman dimulai."
+    "timelineHint": "Pengiriman, pembukaan, dan klik per jam setelah pengiriman dimulai.",
+    "smsClaim": "Klaim {count} kredit gratis",
+    "smsClaimed": "{count} kredit SMS gratis ditambahkan."
   }
 }

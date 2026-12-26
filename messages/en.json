@@ -322,7 +322,9 @@
         "templates": "{count, plural, =1 {Templates · 1 approved} other {Templates · # approved}}",
         "templatesRejected": "{count, plural, =1 {1 rejected} other {# rejected}}",
         "templatesOk": "None rejected",
-        "none": "-"
+        "none": "-",
+        "smsHint": "Send a text to your contacts.",
+        "smsLink": "Send SMS"
       },
       "setup": {
         "title": "Get set up",
@@ -3709,13 +3711,7 @@
       "saved": "Channels updated",
       "error": "Could not save your channels",
       "connected": "Disconnect {channel} first, then remove it.",
-      "unavailable": "{channel} isn't available on your plan.",
-      "smsTitle": "SMS",
-      "smsHint": "Send text-message campaigns. You pay with SMS credits, no monthly fee.",
-      "smsFree": "Turn it on and get {count} free credits.",
-      "smsTurnOn": "Turn on",
-      "smsTurnOff": "Turn off",
-      "smsOnWithCredits": "SMS is on. {count} free credits were added."
+      "unavailable": "{channel} isn't available on your plan."
     },
     "emailDomain": {
       "hint": "Send from your own domain.",
@@ -7899,6 +7895,8 @@
     "pStatusSkipped": "Skipped",
     "failuresTitle": "Why messages failed",
     "timelineTitle": "First 48 hours",
-    "timelineHint": "Deliveries, opens and clicks per hour after sending started."
+    "timelineHint": "Deliveries, opens and clicks per hour after sending started.",
+    "smsClaim": "Claim {count} free credits",
+    "smsClaimed": "{count} free SMS credits added."
   }
 }

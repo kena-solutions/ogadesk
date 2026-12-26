@@ -322,7 +322,9 @@
         "templates": "{count, plural, =1 {Modelos · 1 aprovado} other {Modelos · # aprovados}}",
         "templatesRejected": "{count, plural, =1 {1 rejeitado} other {# rejeitados}}",
         "templatesOk": "Nenhum rejeitado",
-        "none": "-"
+        "none": "-",
+        "smsHint": "Envie um SMS aos seus contatos.",
+        "smsLink": "Enviar SMS"
       },
       "setup": {
         "title": "Configure sua conta",
@@ -3709,13 +3711,7 @@
       "saved": "Canais atualizados",
       "error": "Não foi possível salvar seus canais",
       "connected": "Desconecte {channel} primeiro e depois remova-o.",
-      "unavailable": "{channel} não está disponível no seu plano.",
-      "smsTitle": "SMS",
-      "smsHint": "Envie campanhas por SMS. Paga com créditos SMS, sem mensalidade.",
-      "smsFree": "Ative e receba {count} créditos grátis.",
-      "smsTurnOn": "Ativar",
-      "smsTurnOff": "Desativar",
-      "smsOnWithCredits": "SMS ativado. Foram adicionados {count} créditos grátis."
+      "unavailable": "{channel} não está disponível no seu plano."
     },
     "emailDomain": {
       "hint": "Envie do seu domínio.",
@@ -7899,6 +7895,8 @@
     "pStatusSkipped": "Ignorado",
     "failuresTitle": "Porque as mensagens falharam",
     "timelineTitle": "As primeiras 48 horas",
-    "timelineHint": "Entregas, aberturas e cliques por hora desde o início do envio."
+    "timelineHint": "Entregas, aberturas e cliques por hora desde o início do envio.",
+    "smsClaim": "Resgate {count} créditos grátis",
+    "smsClaimed": "{count} créditos de SMS grátis adicionados."
   }
 }
