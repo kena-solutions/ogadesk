@@ -1,5 +1,6 @@
 'use client';
 
+import { useHandedOverContacts } from '@/hooks/use-handed-over-contacts';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -37,6 +38,8 @@ export function SmsCampaignWizard() {
   const [template, setTemplate] = useState<SmsTemplate | null>(null);
   const [info, setInfo] = useState<Info | null>(null);
   const [audience, setAudience] = useState<AudienceConfig>({ type: 'all' });
+  // "Send broadcast" from the Contacts bulk bar hands over the people it selected.
+  useHandedOverContacts((ids) => setAudience({ type: 'contacts', contactIds: ids }));
   const [name, setName] = useState('');
   const [permission, setPermission] = useState(false);
   const [when, setWhen] = useState('');

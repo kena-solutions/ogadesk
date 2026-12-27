@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { useAuth } from '@/hooks/use-auth'
+import { useSmsStatus } from '@/hooks/use-sms-status'
 import { ratio, type DashboardOverview } from '@/lib/dashboard/overview'
 import { isFeatureEnabled } from '@/lib/features/use-cases'
 import { cn } from '@/lib/utils'
@@ -55,14 +56,8 @@ function SmsHint() {
   const t = useTranslations('Dashboard.overview.campaigns')
   const { useCases, channels } = useAuth()
   const allowed = isFeatureEnabled('action.smsCampaign', useCases, channels)
-  const [offered, setOffered] = useState(false)
-  useEffect(() => {
-    if (!allowed) return
-    void fetch('/api/channels/sms/info', { cache: 'no-store' })
-      .then((r) => setOffered(r.ok))
-      .catch(() => setOffered(false))
-  }, [allowed])
-  if (!allowed || !offered) return null
+  const { status } = useSmsStatus(allowed)
+  if (!allowed || !status?.offered) return null
   return (
     <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3 text-sm">
       <span className="text-muted-foreground">{t('smsHint')}</span>

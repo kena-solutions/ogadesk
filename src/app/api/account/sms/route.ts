@@ -8,7 +8,7 @@
 import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, toErrorResponse } from '@/lib/auth/account'
-import { smsAccess } from '@/lib/channels/sms/access'
+import { smsAccess, smsOptedIn } from '@/lib/channels/sms/access'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 
 export async function GET() {
@@ -19,7 +19,7 @@ export async function GET() {
     // What turning it on would give, if it has not been given yet.
     const { data: free } = access.available ? await db.rpc('sms_signup_credits', { p_account: ctx.accountId }) : { data: 0 }
     const freeCredits = Number(free ?? 0)
-    return NextResponse.json({ available: access.available, enabled: access.enabled, optedIn: access.optedIn, freeCredits })
+    return NextResponse.json({ available: access.available, enabled: access.enabled, optedIn: await smsOptedIn(db, ctx.accountId), freeCredits })
   } catch (err) {
     return toErrorResponse(err)
   }
@@ -34,10 +34,8 @@ export async function PATCH(request: Request) {
     const db = supabaseAdmin()
     const access = await smsAccess(db, ctx.accountId)
     if (!access.available) return NextResponse.json({ error: 'unavailable' }, { status: 403 })
-    if (!body.enabled) {
-      await db.from('accounts').update({ sms_enabled_at: null }).eq('id', ctx.accountId)
-      return NextResponse.json({ ok: true, enabled: access.used, granted: 0 })
-    }
+    // SMS has no switch any more; turning it "off" changes nothing. Turning it on only claims the free credits.
+    if (!body.enabled) return NextResponse.json({ ok: true, enabled: true, granted: 0 })
     const { data, error } = await db.rpc('sms_opt_in', { p_account: ctx.accountId })
     if (error) return NextResponse.json({ error: 'failed' }, { status: 500 })
     return NextResponse.json({ ok: true, enabled: true, granted: Number(data ?? 0) })

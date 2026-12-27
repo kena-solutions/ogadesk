@@ -16,19 +16,22 @@ import { customerPaymentContext } from '@/lib/payments/customer'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { SITE_URL } from '@/lib/seo'
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const { accountId, userId } = await requireRole('viewer')
-    if (!(await smsAccess(supabaseAdmin(), accountId)).enabled) return NextResponse.json({ error: 'unavailable' }, { status: 403 })
     const db = supabaseAdmin()
-    await Promise.resolve(db.rpc('sms_monthly_topup', { p_account: accountId })).catch(() => null)
-    const [{ data: credits }, pc, { data: claimable }] = await Promise.all([
+    if (!(await smsAccess(db, accountId)).enabled) return NextResponse.json({ error: 'unavailable' }, { status: 403 })
+    // The pack prices take a while to work out, so they come only when asked for (the "Buy credits" dialog).
+    if (new URL(request.url).searchParams.get('packs') === '1') {
+      const pc = await customerPaymentContext(db, accountId, userId)
+      return NextResponse.json({ packs: await creditOptions(db, pc, 'sms') })
+    }
+    const [{ data: credits }, { data: claimable }] = await Promise.all([
       db.from('sms_credits').select('balance, free').eq('account_id', accountId).maybeSingle(),
-      customerPaymentContext(db, accountId, userId),
       db.rpc('sms_signup_credits', { p_account: accountId }),
     ])
     const c = credits as { balance?: number; free?: number } | null
-    return NextResponse.json({ balance: c?.balance ?? 0, free: c?.free ?? 0, claimable: Number(claimable ?? 0), packs: await creditOptions(db, pc, 'sms') })
+    return NextResponse.json({ balance: c?.balance ?? 0, free: c?.free ?? 0, claimable: Number(claimable ?? 0) })
   } catch (err) {
     return toErrorResponse(err)
   }

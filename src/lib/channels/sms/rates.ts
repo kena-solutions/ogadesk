@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { TtlCache } from '@/lib/ttl-cache'
 import { isValidE164 } from '@/lib/whatsapp/phone-utils'
 
 // Where SMS may be sent and what a message part costs, by dialling code. The platform admin edits the table
@@ -19,10 +20,15 @@ export function smsNumber(phone: string | null | undefined): string | null {
   return /^\d+$/.test(digits) && isValidE164(digits) ? `+${digits}` : null
 }
 
+const ratesCache = new TtlCache<CountryRate[]>(60_000)
+
+/** The SMS countries. Kept for a minute: every SMS screen and send asks, and the admin console says changes take up to a minute. */
 export async function loadRates(db: SupabaseClient): Promise<CountryRate[]> {
-  const { data, error } = await db.from('sms_country_rates').select('country, dial_code, credits_per_part, cost_usd_per_part, allowed')
-  if (error) throw new Error(`Could not read the SMS countries: ${error.message}`)
-  return (data ?? []) as CountryRate[]
+  return ratesCache.get('all', async () => {
+    const { data, error } = await db.from('sms_country_rates').select('country, dial_code, credits_per_part, cost_usd_per_part, allowed')
+    if (error) throw new Error(`Could not read the SMS countries: ${error.message}`)
+    return (data ?? []) as CountryRate[]
+  })
 }
 
 /** The country a number belongs to: the longest dialling code it starts with. Null = no country on the list. */

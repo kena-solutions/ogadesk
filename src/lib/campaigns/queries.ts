@@ -14,6 +14,10 @@ export interface CampaignSummary {
   started_at: string | null
   finished_at: string | null
   scheduled_at: string | null
+  /** The template it was made from (null when that template was deleted). */
+  template_name?: string | null
+  delivered?: number
+  opened?: number
 }
 
 export interface CampaignStats {
@@ -38,7 +42,15 @@ const SUMMARY = 'id, name, subject, status, total_recipients, created_at, starte
 export async function listCampaigns(db: SupabaseClient, accountId: string, channel: 'email' | 'sms' = 'email'): Promise<CampaignSummary[]> {
   const { data, error } = await db.from('campaigns').select(SUMMARY).eq('account_id', accountId).eq('channel', channel).is('automation_id', null).order('created_at', { ascending: false }).limit(200)
   if (error) throw new Error(`Could not read the campaigns: ${error.message}`)
-  return (data ?? []) as CampaignSummary[]
+  const list = (data ?? []) as CampaignSummary[]
+  if (list.length === 0) return list
+  // Template names and delivery counts for the whole list in one query. Without them the list still works.
+  const { data: extra } = await db.rpc('campaign_list_stats', { p_account: accountId, p_ids: list.map((c) => c.id) })
+  const byId = new Map((Array.isArray(extra) ? (extra as { campaign_id: string; template_name: string | null; delivered: number | string; opened: number | string }[]) : []).map((r) => [r.campaign_id, r]))
+  return list.map((c) => {
+    const x = byId.get(c.id)
+    return x ? { ...c, template_name: x.template_name, delivered: Number(x.delivered), opened: Number(x.opened) } : c
+  })
 }
 
 export async function getCampaign(db: SupabaseClient, accountId: string, id: string): Promise<CampaignDetail | null> {

@@ -102,6 +102,7 @@ import { BulkTagDialog } from '@/components/contacts/bulk-tag-dialog';
 import { BulkBlockDialog } from '@/components/contacts/bulk-block-dialog';
 import { BulkDownloadDialog } from '@/components/contacts/bulk-download-dialog';
 import { BulkDealDialog } from '@/components/contacts/bulk-deal-dialog';
+import { useNewBroadcast } from '@/components/broadcasts/new-broadcast';
 import { BROADCAST_CONTACTS_KEY } from '@/lib/contacts/bulk';
 import { FilterBuilder, customKindMap } from '@/components/segments/filter-builder';
 import { StatusFilterMenu } from '@/components/integrations/status-filter-menu';
@@ -888,6 +889,7 @@ function ContactsPageInner() {
   }
 
   const selectedContacts = contacts.filter((c) => selected.has(c.id));
+  const { start: startBroadcast, dialog: broadcastDialog } = useNewBroadcast({ contacts: selected.size });
 
   function handleBulkAction(action: BulkAction) {
     if (action === 'send-template') {
@@ -897,7 +899,8 @@ function ContactsPageInner() {
         toast.error(t('bulk.sendTemplateFailed'));
         return;
       }
-      router.push('/broadcasts/new?audience=contacts');
+      // Where to send it (WhatsApp, email or SMS) is asked next; each wizard opens with these people.
+      startBroadcast();
       return;
     }
     setBulkAction(action);
@@ -1745,6 +1748,9 @@ function ContactsPageInner() {
           onConfirm={() => void deleteTagConfirmed()}
         />
       )}
+
+      {/* Where to send the chosen people: WhatsApp, email or SMS */}
+      {broadcastDialog}
 
       {/* Bulk dialogs */}
       {(bulkAction === 'add-tag' || bulkAction === 'remove-tag') && (

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { BROADCAST_CONTACTS_KEY } from '@/lib/contacts/bulk';
+import { useHandedOverContacts } from '@/hooks/use-handed-over-contacts';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'sonner';
@@ -55,21 +55,8 @@ export default function NewBroadcastPage() {
   const [name, setName] = useState('');
   const [whatsappConfigId, setWhatsappConfigId] = useState<string | null>(null);
 
-  // "Send template" from the Contacts bulk bar hands over the selected ids.
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('audience') !== 'contacts') return;
-    try {
-      const raw = window.sessionStorage.getItem(BROADCAST_CONTACTS_KEY);
-      window.sessionStorage.removeItem(BROADCAST_CONTACTS_KEY);
-      const ids: unknown = raw ? JSON.parse(raw) : null;
-      if (Array.isArray(ids) && ids.length > 0) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setAudience({ type: 'contacts', contactIds: ids.filter((x): x is string => typeof x === 'string') });
-      }
-    } catch {
-      /* no selection handed over: keep the default audience */
-    }
-  }, []);
+  // "Send broadcast" from the Contacts bulk bar hands over the selected ids.
+  useHandedOverContacts((ids) => setAudience({ type: 'contacts', contactIds: ids }));
 
   // Edit reopens the wizard on its last step with everything filled in.
   useEffect(() => {

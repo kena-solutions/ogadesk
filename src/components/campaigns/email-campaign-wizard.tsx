@@ -1,5 +1,6 @@
 'use client';
 
+import { useHandedOverContacts } from '@/hooks/use-handed-over-contacts';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -35,6 +36,8 @@ export function EmailCampaignWizard() {
   const [template, setTemplate] = useState<EmailTemplate | null>(null);
   const [loadingTemplate, setLoadingTemplate] = useState(false);
   const [audience, setAudience] = useState<AudienceConfig>({ type: 'all' });
+  // "Send broadcast" from the Contacts bulk bar hands over the people it selected.
+  useHandedOverContacts((ids) => setAudience({ type: 'contacts', contactIds: ids }));
   const [name, setName] = useState('');
   const [mailboxId, setMailboxId] = useState('');
   const [mailboxes, setMailboxes] = useState<{ id: string; address: string }[]>([]);

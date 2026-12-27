@@ -1,180 +1,124 @@
 'use client';
 
-import { useEffect, useState, useMemo, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
-import { Broadcast } from '@/types';
-import { Button } from '@/components/ui/button';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { Radio, Plus, Loader2 } from 'lucide-react';
-import { useCan } from '@/hooks/use-can';
-import { GatedButton } from '@/components/ui/gated-button';
-import { getBroadcastStatus } from '@/lib/broadcast-status';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { RepeatList } from '@/components/broadcasts/repeat-list';
-import { ScheduleActions } from '@/components/broadcasts/row-actions';
-import { useSendTime } from '@/components/broadcasts/rule-sentence';
-import { SegmentedControl } from '@/components/ui/segmented-control';
+import { Loader2 } from 'lucide-react';
+
+import { BroadcastsTable } from '@/components/broadcasts/broadcasts-table';
+import { useNewBroadcast } from '@/components/broadcasts/new-broadcast';
+import { SmsCreditsBar } from '@/components/campaigns/sms-credits-bar';
+import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
-import { EmailCampaignsList } from '@/components/campaigns/email-campaigns-list';
+import { fromBroadcast, fromCampaign, fromSchedule, filtersFromQuery, mergeRows, NO_FILTERS, type BroadcastRow, type RowFilters } from '@/lib/broadcasts/rows';
+import type { ScheduleRow } from '@/lib/broadcasts/scheduler';
+import type { CampaignSummary } from '@/lib/campaigns/queries';
+import { refreshSmsStatus, snapshotSmsStatus } from '@/lib/channels/sms/status-store';
+import { createClient } from '@/lib/supabase/client';
+import type { Broadcast } from '@/types';
 
-/**
- * Poll cadence while any broadcast is sending. Kept modest so we don't
- * beat on Supabase - the aggregate trigger in migration 003 keeps
- * counts consistent; we just need to surface the freshest snapshot.
- */
+/** How often to look again while something is sending (or about to start). */
 const POLL_INTERVAL_MS = 5_000;
 
-function percent(numerator: number, denominator: number): number {
-  if (!denominator) return 0;
-  return Math.round((numerator / denominator) * 100);
+interface Loaded {
+  rows: BroadcastRow[];
+  fieldNames: Record<string, string>;
 }
 
-function RateCell({
-  value,
-  total,
-  color,
-}: {
-  value: number;
-  total: number;
-  /** Tailwind bg class for the fill, e.g. "bg-primary" */
-  color: string;
-}) {
-  const pct = percent(value, total);
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">
-        {pct}%
-      </span>
-      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
-        <div
-          className={`h-1.5 rounded-full ${color}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-    </div>
-  );
-}
-
-function WhatsAppBroadcasts() {
-  const router = useRouter();
+/** Everything that was sent, is scheduled or repeats, on every channel, in one table. */
+export default function BroadcastsPage() {
   const t = useTranslations('Broadcasts.page');
-  const tStatus = useTranslations('Broadcasts.status');
-  const tGate = useTranslations('GatedButton');
-  const canCreate = useCan('send-messages');
-  const [broadcasts, setBroadcasts] = useState<Broadcast[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const ts = useTranslations('Broadcasts.schedule');
-  const [loadedAt, setLoadedAt] = useState(0);
+  const { accountId, channels } = useAuth();
   const gate = useFeatureGate();
-  const { accountTimezone } = useAuth();
-  const sendTime = useSendTime(accountTimezone);
-  const [tab, setTab] = useState<'all' | 'scheduled' | 'repeating'>('all');
+  const [data, setData] = useState<Loaded | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loadedAt, setLoadedAt] = useState(0);
+  const [initial, setInitial] = useState<RowFilters | null>(null);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const { start, dialog } = useNewBroadcast();
 
-  // Notifications and the wizard link straight to a tab.
+  // Old links (?tab=scheduled, ?channel=sms) become starting filters.
   useEffect(() => {
-    const wanted = new URLSearchParams(window.location.search).get('tab');
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (wanted === 'scheduled' || wanted === 'repeating') setTab(wanted);
+    setInitial(filtersFromQuery(new URLSearchParams(window.location.search)));
   }, []);
 
-  const tabs = [
-    { value: 'all' as const, label: ts('tabAll') },
-    ...(gate('action.scheduleBroadcast') ? [{ value: 'scheduled' as const, label: ts('tabScheduled') }] : []),
-    ...(gate('action.recurringBroadcast') ? [{ value: 'repeating' as const, label: ts('tabRepeating') }] : []),
-  ];
-  const shown =
-    tab === 'scheduled'
-      ? broadcasts.filter((b) => b.status === 'scheduled').sort((a, b) => String(a.scheduled_at).localeCompare(String(b.scheduled_at)))
-      : broadcasts;
+  const showWhatsApp = channels === null || channels.includes('whatsapp');
+  const showEmail = channels !== null && channels.includes('email') && gate('action.emailCampaign');
+  const showSms = gate('action.smsCampaign');
+  const showRepeats = showWhatsApp && gate('action.recurringBroadcast');
 
-  // Used to kick off polling only while something is actively sending.
-  const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  async function fetchBroadcasts() {
+  const load = useCallback(async () => {
+    if (!accountId) return;
     try {
-      const supabase = createClient();
-      const { data, error: fetchError } = await supabase
-        .from('broadcasts')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (fetchError) throw fetchError;
-      setBroadcasts(data ?? []);
+      const db = createClient();
+      const campaigns = (channel: 'email' | 'sms') =>
+        fetch(`/api/campaigns?channel=${channel}`, { cache: 'no-store' }).then(async (r) => {
+          if (r.status === 403) return [] as CampaignSummary[];
+          if (!r.ok) throw new Error(String(r.status));
+          return ((await r.json()) as { campaigns: CampaignSummary[] }).campaigns;
+        });
+      // Everything starts at once. SMS is asked only when the workspace has it (the shared status, usually already known).
+      const [broadcasts, repeats, email, sms] = await Promise.all([
+        showWhatsApp ? Promise.resolve(db.from('broadcasts').select('*').order('created_at', { ascending: false })).then((r) => { if (r.error) throw r.error; return (r.data ?? []) as Broadcast[]; }) : Promise.resolve([] as Broadcast[]),
+        showRepeats ? Promise.resolve(db.from('broadcast_schedules').select('*').order('created_at', { ascending: false })).then((r) => (r.data ?? []) as ScheduleRow[]) : Promise.resolve([] as ScheduleRow[]),
+        showEmail ? campaigns('email') : Promise.resolve([] as CampaignSummary[]),
+        showSms ? (snapshotSmsStatus(accountId) ? Promise.resolve(snapshotSmsStatus(accountId)!) : refreshSmsStatus(accountId)).then((s) => (s.offered ? campaigns('sms') : [])) : Promise.resolve([] as CampaignSummary[]),
+      ]);
+      const ids = repeats.map((s) => s.date_field_id).filter((x): x is string => !!x);
+      let fieldNames: Record<string, string> = {};
+      if (ids.length) {
+        const { data: f } = await db.from('custom_fields').select('id, field_name').in('id', ids);
+        fieldNames = Object.fromEntries((f ?? []).map((x) => [x.id as string, x.field_name as string]));
+      }
+      setData({
+        rows: mergeRows(broadcasts.map(fromBroadcast), email.map((c) => fromCampaign(c, 'email')), sms.map((c) => fromCampaign(c, 'sms')), repeats.map(fromSchedule)),
+        fieldNames,
+      });
+      setError(null);
       setLoadedAt(Date.now());
     } catch (err) {
       setError(err instanceof Error ? err.message : t('errorLoad'));
-    } finally {
-      setLoading(false);
     }
-  }
+  }, [accountId, showWhatsApp, showEmail, showSms, showRepeats, t]);
 
   useEffect(() => {
-    fetchBroadcasts();
-  }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
 
   const anySending = useMemo(
-    () =>
-      broadcasts.some(
-        (b) => b.status === 'sending' || (b.status === 'scheduled' && !!b.scheduled_at && Date.parse(b.scheduled_at) < loadedAt + 60_000),
-      ),
-    [broadcasts, loadedAt],
+    () => (data?.rows ?? []).some((r) => r.status === 'sending' || (r.status === 'scheduled' && r.type === 'later' && Date.parse(r.date) < loadedAt + 60_000)),
+    [data, loadedAt],
   );
 
+  // Look again every few seconds while something is sending; pause while the tab is hidden and refresh when it returns.
   useEffect(() => {
-    function startPolling() {
-      if (pollTimer.current) return;
-      pollTimer.current = setInterval(fetchBroadcasts, POLL_INTERVAL_MS);
-    }
-    function stopPolling() {
-      if (!pollTimer.current) return;
-      clearInterval(pollTimer.current);
-      pollTimer.current = null;
-    }
-
-    // Pause polling while the tab is hidden - keeps Supabase cold when
-    // the user is away, and ensures a fresh fetch the moment they
-    // refocus so they don't see stale data on return.
-    function handleVisibilityChange() {
-      if (!anySending) return;
-      if (document.visibilityState === 'hidden') {
-        stopPolling();
-      } else {
-        fetchBroadcasts();
-        startPolling();
-      }
-    }
-
-    if (anySending && document.visibilityState === 'visible') {
-      startPolling();
-    } else {
-      stopPolling();
-    }
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => {
-      stopPolling();
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    const stop = () => {
+      if (timer.current) clearInterval(timer.current);
+      timer.current = null;
     };
-  }, [anySending]);
+    const begin = () => {
+      if (!timer.current) timer.current = setInterval(() => void load(), POLL_INTERVAL_MS);
+    };
+    const onVisibility = () => {
+      if (!anySending) return;
+      if (document.visibilityState === 'hidden') stop();
+      else {
+        void load();
+        begin();
+      }
+    };
+    if (anySending && document.visibilityState === 'visible') begin();
+    else stop();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [anySending, load]);
 
-  if (loading) {
-    return (
-      <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  if (error) {
+  if (error && !data) {
     return (
       <div className="flex h-64 flex-col items-center justify-center gap-2">
         <p className="text-sm text-red-400">{error}</p>
@@ -184,24 +128,25 @@ function WhatsAppBroadcasts() {
       </div>
     );
   }
+  if (!data || !initial) {
+    return (
+      <div className="flex h-64 items-center justify-center">
+        <Loader2 className="text-primary h-6 w-6 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      {/* Top indeterminate progress bar: only visible while a broadcast
-          is mid-send. Pure CSS animation so no extra deps. */}
+      {/* Top indeterminate progress bar, only while something is mid-send. */}
       {anySending && (
-        <div
-          role="progressbar"
-          aria-label={t('broadcastInProgress')}
-          className="broadcast-indeterminate fixed inset-x-0 top-0 z-40 h-0.5 overflow-hidden bg-muted"
-        >
-          <div className="broadcast-indeterminate-bar h-0.5 bg-primary" />
+        <div role="progressbar" aria-label={t('broadcastInProgress')} className="broadcast-indeterminate bg-muted fixed inset-x-0 top-0 z-40 h-0.5 overflow-hidden">
+          <div className="broadcast-indeterminate-bar bg-primary h-0.5" />
           <style jsx>{`
             .broadcast-indeterminate-bar {
               width: 33%;
               transform: translateX(-100%);
-              animation: broadcast-slide 1.6s cubic-bezier(0.4, 0, 0.2, 1)
-                infinite;
+              animation: broadcast-slide 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
             }
             @keyframes broadcast-slide {
               0% {
@@ -214,163 +159,15 @@ function WhatsAppBroadcasts() {
           `}</style>
         </div>
       )}
-
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">
-            {t('subtitle')}
-          </p>
-        </div>
-        <GatedButton
-          canAct={canCreate}
-          gateReason={tGate('reasons.createBroadcasts')}
-          onClick={() => router.push('/broadcasts/new')}
-          className="bg-primary text-primary-foreground hover:bg-primary/90"
-        >
-          <Plus className="h-4 w-4" />
-          {t('newBroadcast')}
-        </GatedButton>
-      </div>
-
-      {tabs.length > 1 && (
-        <SegmentedControl aria-label={t('table.status')} value={tab} onChange={setTab} options={tabs} className="max-w-sm" />
-      )}
-
-      {tab === 'repeating' ? (
-        <RepeatList />
-      ) : tab === 'scheduled' && shown.length === 0 ? (
-        <div className="flex h-40 items-center justify-center rounded-xl border border-border bg-card text-sm text-muted-foreground">
-          {ts('emptyScheduled')}
-        </div>
-      ) : broadcasts.length === 0 ? (
-        <div className="flex h-64 flex-col items-center justify-center rounded-xl border border-border bg-card">
-          <Radio className="mb-3 h-10 w-10 text-muted-foreground" />
-          <p className="text-sm font-medium text-foreground">{t('noBroadcastsYet')}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t('createFirst')}
-          </p>
-          <GatedButton
-            canAct={canCreate}
-            gateReason={tGate('reasons.createBroadcasts')}
-            onClick={() => router.push('/broadcasts/new')}
-            className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="h-4 w-4" />
-            {t('newBroadcast')}
-          </GatedButton>
-        </div>
-      ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="text-muted-foreground">{t('table.name')}</TableHead>
-                <TableHead className="hidden text-muted-foreground md:table-cell">{t('table.template')}</TableHead>
-                <TableHead className="hidden text-right text-muted-foreground sm:table-cell">
-                  {t('table.recipients')}
-                </TableHead>
-                <TableHead className="hidden text-muted-foreground lg:table-cell">{t('table.delivery')}</TableHead>
-                <TableHead className="hidden text-muted-foreground lg:table-cell">{t('table.read')}</TableHead>
-                <TableHead className="text-muted-foreground">{t('table.status')}</TableHead>
-                <TableHead className="hidden text-muted-foreground sm:table-cell">{t('table.date')}</TableHead>
-                {tab === 'scheduled' && <TableHead className="w-10" />}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shown.map((broadcast) => {
-                const status = getBroadcastStatus(broadcast.status);
-                return (
-                  <TableRow
-                    key={broadcast.id}
-                    className="cursor-pointer border-border hover:bg-muted/50"
-                    onClick={() => router.push(`/broadcasts/${broadcast.id}`)}
-                  >
-                    <TableCell className="font-medium text-foreground">
-                      {broadcast.name}
-                    </TableCell>
-                    <TableCell className="hidden text-muted-foreground md:table-cell">
-                      {broadcast.template_name}
-                    </TableCell>
-                    <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">
-                      {broadcast.total_recipients}
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      <RateCell
-                        value={broadcast.delivered_count}
-                        total={broadcast.total_recipients}
-                        color="bg-primary"
-                      />
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      <RateCell
-                        value={broadcast.read_count}
-                        total={broadcast.total_recipients}
-                        color="bg-blue-500"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium ${status.classes}`}
-                      >
-                        {status.pulse && (
-                          <span className="relative flex h-1.5 w-1.5">
-                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-yellow-400 opacity-75" />
-                            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-yellow-400" />
-                          </span>
-                        )}
-                        {tStatus(status.label)}
-                      </span>
-                    </TableCell>
-                    <TableCell className="hidden text-muted-foreground sm:table-cell">
-                      {broadcast.status === 'scheduled' && broadcast.scheduled_at
-                        ? sendTime(broadcast.scheduled_at)
-                        : new Date(broadcast.created_at).toLocaleDateString()}
-                    </TableCell>
-                    {tab === 'scheduled' && (
-                      <TableCell className="w-10">
-                        {canCreate && <ScheduleActions kind="later" id={broadcast.id} name={broadcast.name} onDone={fetchBroadcasts} />}
-                      </TableCell>
-                    )}
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Broadcasts of every channel the workspace sends campaigns on: WhatsApp broadcasts and email campaigns. */
-export default function BroadcastsPage() {
-  const t = useTranslations('EmailCampaigns');
-  const { channels } = useAuth();
-  const gate = useFeatureGate();
-  const showWhatsApp = channels === null || channels.includes('whatsapp');
-  const showEmail = channels !== null && channels.includes('email') && gate('action.emailCampaign');
-  const [picked, setPicked] = useState<'whatsapp' | 'email' | 'sms' | null>(null);
-  // SMS shows only while the platform offers it (the info route answers 403 when it does not).
-  const [smsOffered, setSmsOffered] = useState(false);
-
-  useEffect(() => {
-    const wanted = new URLSearchParams(window.location.search).get('channel');
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (wanted === 'email' || wanted === 'sms') setPicked(wanted);
-    void fetch('/api/channels/sms/info', { cache: 'no-store' }).then((r) => setSmsOffered(r.ok)).catch(() => setSmsOffered(false));
-  }, []);
-
-  const showSms = smsOffered && gate('action.smsCampaign');
-  const tab = picked === 'sms' && showSms ? 'sms' : picked === 'email' && showEmail ? 'email' : showWhatsApp ? 'whatsapp' : showEmail ? 'email' : showSms ? 'sms' : 'whatsapp';
-  const options = [
-    ...(showWhatsApp ? [{ value: 'whatsapp' as const, label: t('tabWhatsapp') }] : []),
-    ...(showEmail ? [{ value: 'email' as const, label: t('tabEmail') }] : []),
-    ...(showSms ? [{ value: 'sms' as const, label: t('tabSms') }] : []),
-  ];
-  return (
-    <div className="space-y-6">
-      {options.length > 1 ? <SegmentedControl aria-label={t('channel')} value={tab} onChange={setPicked} options={options} className="max-w-sm" /> : null}
-      {tab === 'email' ? <EmailCampaignsList /> : tab === 'sms' ? <EmailCampaignsList channel="sms" /> : <WhatsAppBroadcasts />}
+      <BroadcastsTable
+        rows={data.rows}
+        initialFilters={initial ?? NO_FILTERS}
+        fieldNames={data.fieldNames}
+        onChanged={() => void load()}
+        onNew={start}
+        banner={(f) => (f.channels.length === 1 && f.channels[0] === 'sms' ? <SmsCreditsBar /> : null)}
+      />
+      {dialog}
     </div>
   );
 }

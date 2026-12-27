@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
@@ -9,16 +9,10 @@ import { TransferDetails, type TransferInstructions } from '@/components/billing
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
+import { useSmsStatus } from '@/hooks/use-sms-status';
 import { formatPlanPrice } from '@/lib/billing/format';
 import type { CreditMethod, CreditPack } from '@/lib/channels/email/credits';
 import { cn } from '@/lib/utils';
-
-interface Credits {
-  balance: number;
-  free: number;
-  claimable?: number;
-  packs: CreditPack[];
-}
 
 const LOW_BALANCE = 50;
 
@@ -29,24 +23,22 @@ export function SmsCreditsBar({ className }: { className?: string }) {
   const locale = useLocale();
   const { canEditSettings, isOwner } = useAuth();
   const [claiming, setClaiming] = useState(false);
-  const [credits, setCredits] = useState<Credits | null>(null);
+  const { status, refresh } = useSmsStatus();
+  const [packs, setPacks] = useState<CreditPack[] | null>(null);
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(0);
   const [busy, setBusy] = useState<CreditMethod | null>(null);
   const [transfer, setTransfer] = useState<{ reference: string; instructions: TransferInstructions } | null>(null);
 
-  const load = () =>
-    fetch('/api/channels/sms/credits', { cache: 'no-store' })
-      .then((r) => (r.ok ? (r.json() as Promise<Credits>) : null))
-      .catch(() => null);
-
-  useEffect(() => {
-    let cancelled = false;
-    void load().then((c) => !cancelled && setCredits(c));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  // The prices take a moment to work out, so they load only when the buy dialog is opened (once).
+  function openBuy() {
+    setOpen(true);
+    if (packs) return;
+    void fetch('/api/channels/sms/credits?packs=1', { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<{ packs: CreditPack[] }>) : null))
+      .catch(() => null)
+      .then((d) => setPacks(d?.packs ?? []));
+  }
 
   async function claim() {
     setClaiming(true);
@@ -54,12 +46,13 @@ export function SmsCreditsBar({ className }: { className?: string }) {
     const body = (await res?.json().catch(() => null)) as { granted?: number } | null;
     if (res?.ok) {
       toast.success(t('smsClaimed', { count: body?.granted ?? 0 }));
-      setCredits(await load());
+      await refresh();
     } else toast.error(tPay('failed'));
     setClaiming(false);
   }
 
-  if (!credits) return null;
+  if (!status?.offered) return null;
+  const credits = { balance: status.balance, free: status.free, claimable: status.claimable, packs: packs ?? [] };
   const pack = credits.packs[picked] ?? credits.packs[0];
 
   async function pay(method: CreditMethod) {
@@ -84,8 +77,8 @@ export function SmsCreditsBar({ className }: { className?: string }) {
           {t('smsClaim', { count: (credits.claimable ?? 0).toLocaleString(locale) })}
         </Button>
       ) : null}
-      {canEditSettings && credits.packs.length > 0 ? (
-        <Button variant="outline" size="sm" className="ml-auto" onClick={() => setOpen(true)}>
+      {canEditSettings ? (
+        <Button variant="outline" size="sm" className="ml-auto" onClick={openBuy}>
           {t('smsBuy')}
         </Button>
       ) : null}
@@ -123,7 +116,14 @@ export function SmsCreditsBar({ className }: { className?: string }) {
                 ))}
               </div>
             </>
-          ) : null}
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle>{t('smsBuy')}</DialogTitle>
+              </DialogHeader>
+              {packs === null ? <Loader2 className="text-muted-foreground mx-auto size-5 animate-spin" /> : <p className="text-muted-foreground text-sm">{tPay('failed')}</p>}
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </div>
