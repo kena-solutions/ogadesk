@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { ArrowLeft, Copy, Loader2 } from 'lucide-react';
+import { AlertCircle, ArrowLeft, CheckCheck, Copy, Eye, Loader2, MousePointerClick, Send, UserMinus, Users } from 'lucide-react';
 
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -16,14 +16,41 @@ import { CAMPAIGN_STATUS_CLASS, CAMPAIGN_STATUS_KEY } from '@/components/campaig
 import type { CampaignDetail } from '@/lib/campaigns/queries';
 import { skipKey } from '@/lib/campaigns/failures';
 
-function Stat({ label, value, total, hint }: { label: string; value: number; total?: number; hint?: string }) {
-  const pct = total ? Math.round((value / total) * 100) : null;
+function Stat({ label, value, total, hint, icon, color }: { label: string; value: number; total?: number; hint?: string; icon: React.ReactNode; color: string }) {
+  const pct = total ? Math.round((value / total) * 100) : 0;
   return (
-    <div className="bg-card rounded-xl border p-4">
+    <div className="border-border bg-card rounded-xl border p-4">
+      <div className="flex items-center justify-between">
+        <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${color}`}>{icon}</div>
+        <span className="text-muted-foreground text-xs">{pct}%</span>
+      </div>
+      <p className="text-foreground mt-3 text-2xl font-bold tabular-nums">{value.toLocaleString()}</p>
       <p className="text-muted-foreground text-xs">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">{value.toLocaleString()}</p>
-      {pct !== null ? <p className="text-muted-foreground text-xs tabular-nums">{pct}%</p> : null}
       {hint ? <p className="text-muted-foreground mt-1 text-xs">{hint}</p> : null}
+    </div>
+  );
+}
+
+/** Decreasing-width bars, the same funnel the WhatsApp broadcast page draws. */
+function Funnel({ title, steps }: { title: string; steps: { label: string; value: number; color: string }[] }) {
+  const max = Math.max(...steps.map((x) => x.value), 1);
+  return (
+    <div className="border-border bg-card rounded-xl border p-4">
+      <h3 className="text-foreground mb-4 text-sm font-medium">{title}</h3>
+      <div className="space-y-2">
+        {steps.map((step) => (
+          <div key={step.label} className="flex items-center gap-3">
+            <span className="text-muted-foreground w-20 shrink-0 text-xs">{step.label}</span>
+            <div className="bg-muted relative h-7 flex-1 rounded-full">
+              <div className={`h-7 rounded-full ${step.color} transition-[width] duration-500`} style={{ width: `${Math.max(5, Math.round((step.value / max) * 100))}%` }} />
+              <span className="text-foreground absolute inset-0 flex items-center px-3 text-xs font-medium">
+                {step.value.toLocaleString()}
+                <span className="text-muted-foreground/80 ml-2">({steps[0].value > 0 ? Math.round((step.value / steps[0].value) * 100) : 0}%)</span>
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -84,26 +111,31 @@ export function EmailCampaignResults({ id }: { id: string }) {
   const sms = campaign.channel === 'sms';
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <div className="space-y-2">
-        {back}
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-semibold">{campaign.name}</h1>
-          <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${CAMPAIGN_STATUS_CLASS[campaign.status]}`}>{t(CAMPAIGN_STATUS_KEY[campaign.status])}</span>
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <div className="flex items-center gap-4">
+          <Link href="/broadcasts" aria-label={t('back')} className={buttonVariants({ variant: 'outline', size: 'icon' })}>
+            <ArrowLeft className="size-4" />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-foreground text-2xl font-bold">{campaign.name}</h1>
+              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${CAMPAIGN_STATUS_CLASS[campaign.status]}`}>{t(CAMPAIGN_STATUS_KEY[campaign.status])}</span>
+            </div>
+            <p className="text-muted-foreground mt-1 text-sm">
+              {[sms ? null : campaign.subject, campaign.started_at ? format.dateTime(new Date(campaign.started_at), { dateStyle: 'medium', timeStyle: 'short' }) : null].filter(Boolean).join(' - ')}
+            </p>
+          </div>
+          <Link href={`/broadcasts/${sms ? 'sms' : 'email'}/new?from=${id}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            <Copy className="size-4" /> {t('duplicate')}
+          </Link>
         </div>
-        <p className="text-muted-foreground text-sm">
-          {sms ? null : campaign.subject}
-          {campaign.started_at ? ` · ${format.dateTime(new Date(campaign.started_at), { dateStyle: 'medium', timeStyle: 'short' })}` : ''}
-        </p>
         {campaign.status === 'scheduled' && campaign.scheduled_at ? (
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-blue-500">{t('scheduledFor', { when: format.dateTime(new Date(campaign.scheduled_at), { dateStyle: 'medium', timeStyle: 'short' }) })}</p>
             {canSend ? <Button variant="outline" size="sm" onClick={() => setConfirmCancel(true)}>{t('cancelSchedule')}</Button> : null}
           </div>
         ) : null}
-        <Link href={`/broadcasts/${sms ? 'sms' : 'email'}/new?from=${id}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-          <Copy className="size-4" /> {t('duplicate')}
-        </Link>
         {campaign.status === 'sending' ? (
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-yellow-600">{t('sendingNote')}</p>
@@ -112,19 +144,31 @@ export function EmailCampaignResults({ id }: { id: string }) {
         ) : null}
       </div>
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label={t('statRecipients')} value={total} />
-        <Stat label={t('statSent')} value={sentCount} total={total} />
-        <Stat label={t('statDelivered')} value={delivered} total={sentCount || undefined} />
-        <Stat label={t('statFailed')} value={failedCount} />
-        {sms ? null : <Stat label={t('statOpened')} value={events.open ?? 0} total={sentCount || undefined} hint={t('opensApproximate')} />}
-        <Stat label={t('statClicked')} value={events.click ?? 0} total={sentCount || undefined} hint={autoClicks ? t('automaticClicks', { count: autoClicks }) : undefined} />
-        {sms ? null : <Stat label={t('statBounced')} value={(events.bounce ?? 0) + (events.complaint ?? 0)} />}
-        <Stat label={t('statUnsubscribed')} value={events.unsubscribe ?? 0} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <Stat label={t('statRecipients')} value={total} total={total} icon={<Users className="size-4" />} color="bg-muted text-muted-foreground" />
+        <Stat label={t('statSent')} value={sentCount} total={total} icon={<Send className="size-4" />} color="bg-primary/10 text-primary" />
+        <Stat label={t('statDelivered')} value={delivered} total={sentCount || undefined} icon={<CheckCheck className="size-4" />} color="bg-teal-500/10 text-teal-400" />
+        {sms ? null : <Stat label={t('statOpened')} value={events.open ?? 0} total={sentCount || undefined} hint={t('opensApproximate')} icon={<Eye className="size-4" />} color="bg-blue-500/10 text-blue-400" />}
+        <Stat label={t('statClicked')} value={events.click ?? 0} total={sentCount || undefined} hint={autoClicks ? t('automaticClicks', { count: autoClicks }) : undefined} icon={<MousePointerClick className="size-4" />} color="bg-indigo-500/10 text-indigo-400" />
+        <Stat label={t('statUnsubscribed')} value={events.unsubscribe ?? 0} total={sentCount || undefined} icon={<UserMinus className="size-4" />} color="bg-amber-500/10 text-amber-500" />
+        {sms ? null : <Stat label={t('statBounced')} value={(events.bounce ?? 0) + (events.complaint ?? 0)} total={sentCount || undefined} icon={<AlertCircle className="size-4" />} color="bg-orange-500/10 text-orange-500" />}
+        <Stat label={t('statFailed')} value={failedCount} total={total} icon={<AlertCircle className="size-4" />} color="bg-red-500/10 text-red-400" />
       </div>
 
+      {campaign.status !== 'draft' && campaign.status !== 'scheduled' ? (
+        <Funnel
+          title={t('funnelTitle')}
+          steps={[
+            { label: t('statSent'), value: sentCount, color: 'bg-primary' },
+            { label: t('statDelivered'), value: delivered, color: 'bg-teal-500' },
+            ...(sms ? [] : [{ label: t('statOpened'), value: events.open ?? 0, color: 'bg-blue-500' }]),
+            { label: t('statClicked'), value: events.click ?? 0, color: 'bg-indigo-500' },
+          ]}
+        />
+      ) : null}
+
       {Object.keys(skipped).length > 0 ? (
-        <section className="bg-card rounded-xl border p-4">
+        <section className="border-border bg-card rounded-xl border p-4">
           <h2 className="text-sm font-medium">{t('skippedTitle', { count: recipients.skipped ?? 0 })}</h2>
           <ul className="text-muted-foreground mt-2 space-y-1 text-sm">
             {Object.entries(skipped).map(([reason, n]) => (
@@ -134,7 +178,7 @@ export function EmailCampaignResults({ id }: { id: string }) {
         </section>
       ) : null}
 
-      {sms && links.length === 0 ? null : <section className="bg-card rounded-xl border p-4">
+      {sms && links.length === 0 ? null : <section className="border-border bg-card rounded-xl border p-4">
         <h2 className="text-sm font-medium">{t('linksTitle')}</h2>
         {links.length === 0 ? (
           <p className="text-muted-foreground mt-2 text-sm">{t('noLinks')}</p>
