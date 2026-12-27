@@ -151,6 +151,37 @@ describe('deliverSmsChunk', () => {
     expect(updates.some((x) => (x.arg as { status?: string }).status === 'pending')).toBe(false)
   })
 
+  it('treats an HTTP 404 from the SMS service as failed and gives the credits back', async () => {
+    const c = contact(C1, '+254700000001')
+    const { db, calls, rpcCalls } = fakeDb(base({ campaign_recipients: [recipient('r1', c)] }), claim())
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    await deliverSmsChunk(db, at(() => new AtError('The SMS service answered 404', 404)), row)
+    expect(rpcCalls.filter((r) => r.name === 'release_sms_credits')).toHaveLength(1)
+    const last = calls.filter((x) => x.table === 'campaign_recipients' && x.op === 'update').at(-1)!.arg as { status: string; error: string; credits_paid: number }
+    expect(last).toMatchObject({ status: 'failed', credits_paid: 0 })
+    expect(last.error).toContain('404')
+  })
+
+  it('holds and puts the person back on a 401 or 429, with the credits returned', async () => {
+    for (const code of [401, 429]) {
+      const c = contact(C1, '+254700000001')
+      const { db, calls, rpcCalls } = fakeDb(base({ campaign_recipients: [recipient('r1', c)] }), claim())
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      const out = await deliverSmsChunk(db, at(() => new AtError(`answered ${code}`, code)), row)
+      expect(out).toMatchObject({ state: 'queued' })
+      expect(rpcCalls.some((r) => r.name === 'release_sms_credits')).toBe(true)
+      expect(calls.some((x) => (x.arg as { status?: string }).status === 'pending')).toBe(true)
+      expect(calls.some((x) => (x.arg as { status?: string }).status === 'failed')).toBe(false)
+    }
+  })
+
+  it('keeps the credits and never resends on a 503', async () => {
+    const c = contact(C1, '+254700000001')
+    const { db, rpcCalls } = fakeDb(base({ campaign_recipients: [recipient('r1', c)] }), claim())
+    await deliverSmsChunk(db, at(() => new AtError('The SMS service answered 503', 503)), row)
+    expect(rpcCalls.some((r) => r.name === 'release_sms_credits')).toBe(false)
+  })
+
   it('gives back credits an earlier attempt took when the person can no longer be texted', async () => {
     const c = contact(C1, '+254700000001', { sms_unsubscribed_at: 'x' })
     const { db, rpcCalls } = fakeDb(base({ campaign_recipients: [{ ...recipient('r1', c), credits_free: 1, credits_paid: 2 }] }), claim())

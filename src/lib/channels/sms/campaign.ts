@@ -150,6 +150,23 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
         stop = hold(verdict.kind === 'account' ? 1_800_000 : 300_000, verdict.reason)
       }
     } catch (err) {
+      const http = err instanceof AtError && err.status >= 400 && err.status < 500 ? err.status : 0
+      if (http) {
+        // The service answered with an HTTP error: the request was refused, so nothing went out and nothing is charged.
+        await refund()
+        if (http === 401 || http === 403 || http === 408 || http === 429) {
+          const account = http === 401 || http === 403
+          await update(r.id, { status: 'pending', sent_at: null, parts: null, credits_free: 0, credits_paid: 0, error: null })
+          if (account) console.error(`[sms] the SMS service refused our credentials (${http})`)
+          stop = hold(account ? 1_800_000 : 300_000, `The SMS service answered ${http}`)
+        } else {
+          const why = `The SMS service refused the request (${http}). Check the SMS settings.`
+          console.error(`[sms] the SMS service answered ${http}; check the API address and key`)
+          await update(r.id, { status: 'failed', error: why, credits_free: 0, credits_paid: 0 })
+          await db.from('campaign_events').insert({ account_id: row.account_id, campaign_id: campaign!.id, recipient_id: r.id, channel: 'sms', type: 'failed', reason: why, event_id: `smsrej:${r.id}` })
+        }
+        return
+      }
       // No answer, or one we could not read: it may have gone, so it keeps its credits and is never sent again.
       await update(r.id, { error: err instanceof AtError && err.status === 0 ? 'No answer from the SMS service' : err instanceof Error ? err.message.slice(0, 200) : 'No answer from the SMS service' })
     }
