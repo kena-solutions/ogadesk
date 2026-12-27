@@ -48,6 +48,7 @@ import {
   PhoneOff,
   MoreHorizontal,
   Pencil,
+  Send,
   Trash2,
   Loader2,
   Users,
@@ -63,6 +64,7 @@ import { ContactDetailView } from '@/components/contacts/contact-detail-view';
 import { ImportModal } from '@/components/contacts/import-modal';
 import { CustomFieldsManager } from '@/components/contacts/custom-fields-manager';
 import { useCan } from '@/hooks/use-can';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { GatedButton } from '@/components/ui/gated-button';
 import { useLocale, useTranslations } from 'next-intl';
 import {
@@ -173,6 +175,7 @@ function ContactsPageInner() {
   const tGate = useTranslations('GatedButton');
   const supabase = createClient();
   const canEdit = useCan('send-messages');
+  const canSendTemplate = useFeatureGate()('action.sendTemplate');
   const canEditSettings = useCan('edit-settings');
   const canSetAutoTagging = useCanSetAutoTagging();
   const tAutoTag = useTranslations('Settings.autoTag');
@@ -889,18 +892,22 @@ function ContactsPageInner() {
   }
 
   const selectedContacts = contacts.filter((c) => selected.has(c.id));
-  const { start: startBroadcast, dialog: broadcastDialog } = useNewBroadcast({ contacts: selected.size });
+  const { start: startBroadcast, dialog: broadcastDialog } = useNewBroadcast();
+
+  // Hands people to the broadcast wizards (through sessionStorage) and asks where to send: WhatsApp, email or SMS.
+  function sendBroadcastTo(ids: string[]) {
+    try {
+      window.sessionStorage.setItem(BROADCAST_CONTACTS_KEY, JSON.stringify(ids));
+    } catch {
+      toast.error(t('bulk.sendTemplateFailed'));
+      return;
+    }
+    startBroadcast(ids.length);
+  }
 
   function handleBulkAction(action: BulkAction) {
     if (action === 'send-template') {
-      try {
-        window.sessionStorage.setItem(BROADCAST_CONTACTS_KEY, JSON.stringify([...selected]));
-      } catch {
-        toast.error(t('bulk.sendTemplateFailed'));
-        return;
-      }
-      // Where to send it (WhatsApp, email or SMS) is asked next; each wizard opens with these people.
-      startBroadcast();
+      sendBroadcastTo([...selected]);
       return;
     }
     setBulkAction(action);
@@ -1651,6 +1658,18 @@ function ContactsPageInner() {
                           <Pencil className="size-4" />
                           {t('editAction')}
                         </DropdownMenuItem>
+                        {canEdit && !contact.blocked_at && canSendTemplate && (
+                          <DropdownMenuItem
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              sendBroadcastTo([contact.id]);
+                            }}
+                            className="text-popover-foreground focus:bg-muted focus:text-foreground"
+                          >
+                            <Send className="size-4" />
+                            {t('sendMessageAction')}
+                          </DropdownMenuItem>
+                        )}
                         {canEdit && (
                           <DropdownMenuItem
                             onClick={(e) => {

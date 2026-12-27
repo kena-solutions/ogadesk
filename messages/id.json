@@ -2263,7 +2263,8 @@
       "unreachableBadge": "Tidak terjangkau di WhatsApp",
       "unreachableHint": "Meta tidak dapat mengirim ke nomor ini (tidak di WhatsApp, belum menyetujui ketentuan baru, atau aplikasi lama). Status ini hilang sendiri jika mereka mengirim pesan kepada Anda atau ada pesan yang terkirim.",
       "planArchivedBadge": "Diarsipkan oleh paket",
-      "planArchivedHint": "Diarsipkan oleh paket Anda: tetap disimpan, tetapi tanpa siaran, otomasi, atau balasan AI sampai Anda meningkatkan paket. Klik untuk meningkatkan."
+      "planArchivedHint": "Diarsipkan oleh paket Anda: tetap disimpan, tetapi tanpa siaran, otomasi, atau balasan AI sampai Anda meningkatkan paket. Klik untuk meningkatkan.",
+      "sendMessageAction": "Kirim pesan"
     },
     "form": {
       "addTitle": "Tambah kontak",
@@ -4252,7 +4253,8 @@
       "tables": "Tabel khusus",
       "timezone": "Zona waktu",
       "webhooks": "Webhook",
-      "email": "Email"
+      "email": "Email",
+      "sms": "SMS"
     },
     "groups": {
       "account": "Akun",
@@ -5066,7 +5068,8 @@
         "returnSucceeded": "Pembayaran {amount} diterima. Paket baru Anda sudah aktif.",
         "returnPending": "Pembayaran Anda masih diproses. Halaman ini diperbarui otomatis.",
         "returnChecking": "Memeriksa pembayaran Anda…",
-        "returnBack": "Kembali ke tagihan"
+        "returnBack": "Kembali ke tagihan",
+        "returnToPrevious": "Kembali ke tempat Anda tadi"
       },
       "historyCoupon": "Kupon {code}: −{amount}",
       "historyFee": "Biaya pembayaran: {amount}",
@@ -5680,6 +5683,33 @@
         "ai_handoff": "AI membutuhkan orang",
         "customer_promise_due": "Janji pelanggan jatuh tempo"
       }
+    },
+    "sms": {
+      "title": "SMS",
+      "description": "Kredit pesan teks Anda, apa yang terkirim, dan apa yang Anda beli.",
+      "how1": "Satu kredit mengirim satu pesan hingga 160 karakter. Pesan lebih panjang dan karakter khusus memakai lebih banyak.",
+      "how2": "Kredit gratis dipakai lebih dulu, lalu yang Anda beli. Tidak kedaluwarsa.",
+      "how3": "Anda hanya membayar pesan yang terkirim. Jika pesan tidak bisa dikirim, kreditnya kembali.",
+      "how4": "Tautan STOP ditambahkan ke setiap pesan. Orang yang berhenti akan dilewati setelahnya.",
+      "statsTitle": "Yang terkirim",
+      "lastDays": "{days} hari",
+      "sent": "Pesan terkirim",
+      "delivered": "Diterima",
+      "failed": "Gagal",
+      "skipped": "Dilewati",
+      "creditsSpent": "Kredit terpakai",
+      "campaigns": "Kampanye",
+      "loadFailed": "Angka tidak dapat dimuat. Coba lagi sebentar lagi.",
+      "historyTitle": "Pembelian kredit",
+      "noPurchases": "Belum ada pembelian. Gunakan \"Beli kredit\" di atas saat butuh lebih.",
+      "colDate": "Tanggal",
+      "colCredits": "Kredit",
+      "colAmount": "Jumlah",
+      "colStatus": "Status",
+      "status_succeeded": "Dibayar",
+      "status_pending": "Menunggu pembayaran",
+      "status_failed": "Gagal",
+      "status_refunded": "Dikembalikan"
     }
   },
   "Validation": {
@@ -7992,6 +8022,11 @@
     "timelineTitle": "48 jam pertama",
     "timelineHint": "Pengiriman, pembukaan, dan klik per jam setelah pengiriman dimulai.",
     "smsClaim": "Klaim {count} kredit gratis",
-    "smsClaimed": "{count} kredit SMS gratis ditambahkan."
+    "smsClaimed": "{count} kredit SMS gratis ditambahkan.",
+    "smsReviewTitle": "Tinjau dan kirim",
+    "smsReviewSubtitle": "Beri nama kampanye dan konfirmasi pengiriman.",
+    "smsCreditsNeeded": "Kredit per orang",
+    "smsConsentNote": "Dengan mengirim, Anda menyatakan orang-orang ini setuju menerima SMS dari Anda.",
+    "smsReturnToCampaign": "Kembali ke kampanye Anda"
   }
 }

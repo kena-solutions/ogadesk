@@ -33,26 +33,36 @@ export function useBroadcastChannels(): { channels: RowChannel[]; ready: boolean
  * only one channel is available. With `contacts` the wizards open with the people chosen in Contacts (handed over
  * through sessionStorage by the caller) and the picker says how many.
  */
-export function useNewBroadcast(options: { contacts?: number } = {}): { start: () => void; dialog: ReactNode } {
+export function useNewBroadcast(options: { contacts?: number } = {}): { start: (contacts?: number) => void; dialog: ReactNode } {
   const router = useRouter();
   const t = useTranslations('Broadcasts.list');
   const { channels, ready } = useBroadcastChannels();
   const [open, setOpen] = useState(false);
-  const suffix = options.contacts ? '?audience=contacts' : '';
+  // How many people were handed over: given when starting (one row, or the selection), else from the option.
+  const [picked, setPicked] = useState<number | undefined>(undefined);
+  const count = picked ?? options.contacts;
+  const suffix = count ? '?audience=contacts' : '';
 
   const go = (channel: RowChannel) => {
     setOpen(false);
     router.push(`${ROUTE[channel]}${suffix}`);
   };
   // While the SMS answer is still on its way the picker opens (and fills in), rather than skipping past a channel.
-  const start = () => (ready && channels.length === 1 ? go(channels[0]!) : setOpen(true));
+  const start = (contacts?: number) => {
+    setPicked(contacts);
+    // `go` reads the suffix of this render, so a single available channel is opened with the right one directly.
+    if (ready && channels.length === 1) {
+      setOpen(false);
+      router.push(`${ROUTE[channels[0]!]}${(contacts ?? options.contacts) ? '?audience=contacts' : ''}`);
+    } else setOpen(true);
+  };
 
   const dialog = (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t('createTitle')}</DialogTitle>
-          <DialogDescription>{options.contacts ? t('createContacts', { count: options.contacts }) : t('createHint')}</DialogDescription>
+          <DialogDescription>{count ? t('createContacts', { count }) : t('createHint')}</DialogDescription>
         </DialogHeader>
         <div className={cn('grid gap-3', channels.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
           {channels.map((c) => {

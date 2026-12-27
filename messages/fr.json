@@ -890,7 +890,8 @@
       "unreachableBadge": "Injoignable sur WhatsApp",
       "unreachableHint": "Meta n'a pas pu livrer à ce numéro (pas sur WhatsApp, nouvelles conditions non acceptées ou ancienne application). Cela disparaît si la personne vous écrit ou si un message est livré.",
       "planArchivedBadge": "Archivé par le forfait",
-      "planArchivedHint": "Archivé par votre forfait : conservé, mais sans diffusions, automatisations ni réponses IA tant que vous ne passez pas à un forfait supérieur. Cliquez pour changer de forfait."
+      "planArchivedHint": "Archivé par votre forfait : conservé, mais sans diffusions, automatisations ni réponses IA tant que vous ne passez pas à un forfait supérieur. Cliquez pour changer de forfait.",
+      "sendMessageAction": "Envoyer un message"
     },
     "form": {
       "addTitle": "Ajouter un contact",
@@ -2765,7 +2766,8 @@
       "tables": "Tables personnalisées",
       "timezone": "Fuseau horaire",
       "webhooks": "Webhooks",
-      "email": "E-mail"
+      "email": "E-mail",
+      "sms": "SMS"
     },
     "groups": {
       "account": "Compte",
@@ -3290,7 +3292,8 @@
         "returnSucceeded": "Paiement de {amount} reçu. Votre nouvelle offre est active.",
         "returnPending": "Votre paiement est en cours de traitement. Cette page se met à jour toute seule.",
         "returnChecking": "Vérification de votre paiement…",
-        "returnBack": "Retour à la facturation"
+        "returnBack": "Retour à la facturation",
+        "returnToPrevious": "Retour là où vous étiez"
       },
       "historyCoupon": "Code promo {code} : −{amount}",
       "historyFee": "Frais de paiement : {amount}",
@@ -3944,6 +3947,33 @@
         "ai_handoff": "L’IA a besoin d’une personne",
         "customer_promise_due": "Une promesse client arrive à échéance"
       }
+    },
+    "sms": {
+      "title": "SMS",
+      "description": "Vos crédits SMS, ce qui a été envoyé et ce que vous avez acheté.",
+      "how1": "Un crédit envoie un SMS de 160 caractères maximum. Les textes plus longs et les caractères spéciaux en utilisent plus.",
+      "how2": "Les crédits gratuits sont utilisés en premier, puis ceux que vous avez achetés. Ils n'expirent pas.",
+      "how3": "Vous ne payez que les SMS envoyés. Si un SMS ne part pas, ses crédits vous sont rendus.",
+      "how4": "Un lien STOP est ajouté à chaque SMS. Les personnes qui se désabonnent sont ignorées ensuite.",
+      "statsTitle": "Ce qui a été envoyé",
+      "lastDays": "{days} jours",
+      "sent": "SMS envoyés",
+      "delivered": "Délivrés",
+      "failed": "Échoués",
+      "skipped": "Ignorés",
+      "creditsSpent": "Crédits utilisés",
+      "campaigns": "Campagnes",
+      "loadFailed": "Impossible de charger les chiffres. Réessayez dans un instant.",
+      "historyTitle": "Achats de crédits",
+      "noPurchases": "Aucun achat pour l'instant. Utilisez « Acheter des crédits » ci-dessus quand il vous en faut.",
+      "colDate": "Date",
+      "colCredits": "Crédits",
+      "colAmount": "Montant",
+      "colStatus": "Statut",
+      "status_succeeded": "Payé",
+      "status_pending": "En attente de paiement",
+      "status_failed": "Échoué",
+      "status_refunded": "Remboursé"
     }
   },
   "SignupPage": {
@@ -7992,6 +8022,11 @@
     "timelineTitle": "Les 48 premières heures",
     "timelineHint": "Remises, ouvertures et clics par heure après le début de l’envoi.",
     "smsClaim": "Récupérez {count} crédits gratuits",
-    "smsClaimed": "{count} crédits SMS gratuits ajoutés."
+    "smsClaimed": "{count} crédits SMS gratuits ajoutés.",
+    "smsReviewTitle": "Vérifier et envoyer",
+    "smsReviewSubtitle": "Nommez votre campagne et confirmez l'envoi.",
+    "smsCreditsNeeded": "Crédits par personne",
+    "smsConsentNote": "En envoyant, vous confirmez que ces personnes ont accepté de recevoir vos SMS.",
+    "smsReturnToCampaign": "Retour à votre campagne"
   }
 }

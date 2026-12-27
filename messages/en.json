@@ -890,7 +890,8 @@
       "unreachableBadge": "Unreachable on WhatsApp",
       "unreachableHint": "Meta could not deliver to this number (not on WhatsApp, has not accepted the new terms, or an old app). It clears itself if they message you or a message is delivered.",
       "planArchivedBadge": "Archived by plan",
-      "planArchivedHint": "Archived by your plan: kept, but no broadcasts, automations or AI replies until you upgrade. Click to upgrade."
+      "planArchivedHint": "Archived by your plan: kept, but no broadcasts, automations or AI replies until you upgrade. Click to upgrade.",
+      "sendMessageAction": "Send message"
     },
     "form": {
       "addTitle": "Add Contact",
@@ -2765,7 +2766,8 @@
       "tables": "Custom tables",
       "timezone": "Time zone",
       "webhooks": "Webhooks",
-      "email": "Email"
+      "email": "Email",
+      "sms": "SMS"
     },
     "groups": {
       "account": "Account",
@@ -3290,7 +3292,8 @@
         "returnSucceeded": "Payment of {amount} received. Your new plan is active.",
         "returnPending": "Your payment is still being processed. This page updates by itself.",
         "returnChecking": "Checking your payment…",
-        "returnBack": "Back to billing"
+        "returnBack": "Back to billing",
+        "returnToPrevious": "Back to where you were"
       },
       "historyCoupon": "Coupon {code}: −{amount}",
       "historyFee": "Payment fee: {amount}",
@@ -3944,6 +3947,33 @@
         "ai_handoff": "The AI needs a person",
         "customer_promise_due": "A customer promise is due"
       }
+    },
+    "sms": {
+      "title": "SMS",
+      "description": "Your text message credits, what was sent, and what you bought.",
+      "how1": "One credit sends one text of up to 160 characters. Longer texts and special characters use more.",
+      "how2": "Free credits are used first, then the ones you bought. They do not expire.",
+      "how3": "You only pay for texts that go out. If a text cannot be sent, its credits come back.",
+      "how4": "A STOP link is added to every text. People who opt out are skipped from then on.",
+      "statsTitle": "What was sent",
+      "lastDays": "{days} days",
+      "sent": "Texts sent",
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "creditsSpent": "Credits used",
+      "campaigns": "Campaigns",
+      "loadFailed": "Could not load the numbers. Try again in a moment.",
+      "historyTitle": "Credit purchases",
+      "noPurchases": "No purchases yet. Use \"Buy credits\" above when you need more.",
+      "colDate": "Date",
+      "colCredits": "Credits",
+      "colAmount": "Amount",
+      "colStatus": "Status",
+      "status_succeeded": "Paid",
+      "status_pending": "Waiting for payment",
+      "status_failed": "Failed",
+      "status_refunded": "Refunded"
     }
   },
   "SignupPage": {
@@ -7992,6 +8022,11 @@
     "timelineTitle": "First 48 hours",
     "timelineHint": "Deliveries, opens and clicks per hour after sending started.",
     "smsClaim": "Claim {count} free credits",
-    "smsClaimed": "{count} free SMS credits added."
+    "smsClaimed": "{count} free SMS credits added.",
+    "smsReviewTitle": "Review & send",
+    "smsReviewSubtitle": "Name your campaign and confirm sending.",
+    "smsCreditsNeeded": "Credits per person",
+    "smsConsentNote": "By sending, you confirm these people agreed to receive text messages from you.",
+    "smsReturnToCampaign": "Back to your campaign"
   }
 }

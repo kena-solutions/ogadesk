@@ -3,13 +3,13 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft, Copy, Loader2 } from 'lucide-react';
 
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { CampaignPeople } from '@/components/campaigns/campaign-people';
 import { SmsCreditsBar } from '@/components/campaigns/sms-credits-bar';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useCan } from '@/hooks/use-can';
 import { CAMPAIGN_STATUS_CLASS, CAMPAIGN_STATUS_KEY } from '@/components/campaigns/campaign-status';
@@ -101,7 +101,9 @@ export function EmailCampaignResults({ id }: { id: string }) {
             {canSend ? <Button variant="outline" size="sm" onClick={() => setConfirmCancel(true)}>{t('cancelSchedule')}</Button> : null}
           </div>
         ) : null}
-        <Link href={`/broadcasts/${sms ? 'sms' : 'email'}/new?from=${id}`} className="text-muted-foreground hover:text-foreground inline-block text-sm underline">{t('duplicate')}</Link>
+        <Link href={`/broadcasts/${sms ? 'sms' : 'email'}/new?from=${id}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+          <Copy className="size-4" /> {t('duplicate')}
+        </Link>
         {campaign.status === 'sending' ? (
           <div className="flex flex-wrap items-center gap-3">
             <p className="text-sm text-yellow-600">{t('sendingNote')}</p>

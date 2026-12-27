@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Loader2, Send, Users } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audience';
@@ -13,24 +13,28 @@ import { SmsCreditsBar } from '@/components/campaigns/sms-credits-bar';
 import { STATUS_DOT } from '@/components/templates/sms-templates-list';
 import { Button } from '@/components/ui/button';
 import { isTooSoon, ScheduleField, toIso, useOpenedAt } from '@/components/campaigns/schedule-field';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
-import { serializeAudience, type AudienceConfig } from '@/lib/broadcast-audience';
+import { countAudience, serializeAudience, type AudienceConfig } from '@/lib/broadcast-audience';
 import { estimate } from '@/lib/channels/sms/estimate';
 import type { SmsTemplate } from '@/lib/templates/sms-templates';
+import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 
 type Info = { balance: number; free: number; sender: { id: string; value: string; kind: 'alphanumeric' | 'shortcode' } | null; creditsPerPart: number };
 const ERRORS: Record<string, 'errNoRecipients' | 'errInvalid' | 'errNotFound' | 'errUnavailable' | 'smsErrNoSender' | 'errSchedule'> = {
   no_recipients: 'errNoRecipients', invalid_schedule: 'errSchedule', invalid: 'errInvalid', not_found: 'errNotFound', unavailable: 'errUnavailable', no_sender: 'smsErrNoSender',
 };
+const DRAFT_KEY = 'ogadesk:sms-draft';
+const RESUME_PATH = '/broadcasts/sms/new?resume=1';
+type Draft = { templateId: string; name: string; audience: AudienceConfig; when: string };
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Three steps: pick a ready SMS template, pick who gets it, check and send. */
 export function SmsCampaignWizard() {
   const t = useTranslations('EmailCampaigns');
+  const tw = useTranslations('Broadcasts.wizard.scheduleSend');
   const router = useRouter();
   const { resolveAudience } = useBroadcastSending();
   const [step, setStep] = useState(0);
@@ -41,7 +45,7 @@ export function SmsCampaignWizard() {
   // "Send broadcast" from the Contacts bulk bar hands over the people it selected.
   useHandedOverContacts((ids) => setAudience({ type: 'contacts', contactIds: ids }));
   const [name, setName] = useState('');
-  const [permission, setPermission] = useState(false);
+  const [reach, setReach] = useState<number | null>(null);
   const [when, setWhen] = useState('');
   const openedAt = useOpenedAt();
   const [confirm, setConfirm] = useState(false);
@@ -82,6 +86,42 @@ export function SmsCampaignWizard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templates !== null]);
 
+  // Buying credits leaves this page: the choices so far are kept for the way back (?resume=1) and put back here.
+  function saveDraft() {
+    if (!template) return;
+    try {
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ templateId: template.id, name, audience, when } satisfies Draft));
+    } catch {
+      /* storage is off: the person starts the steps again */
+    }
+  }
+  useEffect(() => {
+    if (!templates || new URLSearchParams(window.location.search).get('resume') !== '1') return;
+    try {
+      const raw = window.sessionStorage.getItem(DRAFT_KEY);
+      window.sessionStorage.removeItem(DRAFT_KEY);
+      const d = raw ? (JSON.parse(raw) as Draft) : null;
+      const tpl = d ? templates.find((x) => x.id === d.templateId) : null;
+      if (!d || !tpl) return;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setTemplate(tpl); setName(d.name); setAudience(d.audience); setWhen(d.when); setStep(2);
+    } catch {
+      /* unreadable draft: start from the first step */
+    }
+  }, [templates]);
+
+  useEffect(() => {
+    if (step !== 2) return;
+    let cancelled = false;
+    setReach(null);
+    void countAudience(createClient(), audience)
+      .catch(() => null)
+      .then((n) => !cancelled && setReach(n ?? 0));
+    return () => {
+      cancelled = true;
+    };
+  }, [step, audience]);
+
   const cost = useMemo(() => (template ? estimate(template.body, info?.creditsPerPart ?? 1) : null), [template, info]);
 
   async function send() {
@@ -93,7 +133,7 @@ export function SmsCampaignWizard() {
       const r = await fetch('/api/campaigns', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ channel: 'sms', name, templateId: template.id, permissionConfirmed: permission, scheduledAt: toIso(when) ?? undefined, audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
+        body: JSON.stringify({ channel: 'sms', name, templateId: template.id, permissionConfirmed: true, scheduledAt: toIso(when) ?? undefined, audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
       });
       const d = (await r.json().catch(() => null)) as { id?: string; scheduledAt?: string; recipients?: number; error?: string } | null;
       if (!r.ok || !d?.id) {
@@ -107,6 +147,13 @@ export function SmsCampaignWizard() {
     }
   }
 
+  const audienceLabel =
+    audience.type === 'all' ? tw('audienceAll')
+    : audience.type === 'tags' ? tw('audienceTags')
+    : audience.type === 'csv' ? tw('audienceCsv')
+    : audience.type === 'segment' ? tw('audienceSegment')
+    : audience.type === 'contacts' ? tw('audienceContacts')
+    : tw('audienceField');
   const steps = [t('stepTemplate'), t('stepAudience'), t('stepReview')];
 
   return (
@@ -182,35 +229,66 @@ export function SmsCampaignWizard() {
       {step === 1 ? <Step2SelectAudience audience={audience} onUpdate={setAudience} onNext={() => setStep(2)} onBack={() => setStep(0)} /> : null}
 
       {step === 2 && template ? (
-        <div className="space-y-5">
-          <section className="bg-card space-y-4 rounded-xl border p-5">
-            <label className="block space-y-1 text-sm font-medium">
-              {t('campaignName')}
-              <Input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
-            </label>
-            <div className="text-muted-foreground space-y-1 text-sm">
-              <p><span className="text-foreground font-medium">{t('templateLabel')}:</span> {template.name}</p>
-              <p><span className="text-foreground font-medium">{t('smsSenderLabel')}:</span> {info?.sender ? info.sender.value : t('smsNoSenderInfo')}</p>
-              {cost ? <p>{t('smsParts', { parts: cost.parts, credits: cost.credits })}</p> : null}
-            </div>
-            <div className="space-y-1">
-              <SmsCreditsBar />
-              <p className="text-muted-foreground text-xs">{t('smsLowCreditsHint')}</p>
-            </div>
-            <div className="flex items-start gap-3 rounded-lg border p-3">
-              <Checkbox id="permission" checked={permission} onCheckedChange={(v) => setPermission(v === true)} className="mt-0.5" />
-              <label htmlFor="permission" className="text-sm">
-                <span className="font-medium">{t('smsPermission')}</span>
-                <span className="text-muted-foreground block text-xs">{t('smsPermissionHint')}</span>
-              </label>
-            </div>
-            <ScheduleField value={when} onChange={setWhen} openedAt={openedAt} />
-          </section>
-          <p className="text-muted-foreground text-xs">{t('smsFooterNote')}</p>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <Button variant="outline" onClick={() => setStep(1)}><ArrowLeft className="size-4" /> {t('backStep')}</Button>
-            <Button disabled={!permission || !name.trim() || !info?.sender || isTooSoon(when, openedAt)} onClick={() => setConfirm(true)}>{when ? t('scheduleBtn') : t('sendNow')}</Button>
+        <div className="space-y-6">
+          <div>
+            <h2 className="text-foreground text-lg font-semibold">{t('smsReviewTitle')}</h2>
+            <p className="text-muted-foreground mt-1 text-sm">{t('smsReviewSubtitle')}</p>
           </div>
+
+          <div>
+            <label className="text-foreground mb-1.5 block text-sm font-medium">{t('campaignName')}</label>
+            <Input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} className="border-border bg-muted text-foreground" />
+          </div>
+
+          <div className="border-border bg-card/50 space-y-3 rounded-xl border p-4">
+            <p className="text-foreground text-sm font-medium">{tw('summary')}</p>
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <p className="text-muted-foreground text-xs">{t('templateLabel')}</p>
+                <p className="text-foreground">{template.name}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground text-xs">{tw('audience')}</p>
+                <p className="text-foreground">{audienceLabel}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground text-xs">{tw('estimatedReach')}</p>
+                {reach === null ? (
+                  <Loader2 className="text-primary size-3 animate-spin" />
+                ) : (
+                  <div className="flex items-center gap-1.5">
+                    <Users className="text-primary size-3.5" />
+                    <p className="text-foreground font-medium">{reach.toLocaleString()}</p>
+                  </div>
+                )}
+              </div>
+              <div>
+                <p className="text-muted-foreground text-xs">{t('smsSenderLabel')}</p>
+                <p className="text-foreground">{info?.sender ? info.sender.value : t('smsNoSenderInfo')}</p>
+              </div>
+              {cost ? (
+                <div className="col-span-2">
+                  <p className="text-muted-foreground text-xs">{t('smsCreditsNeeded')}</p>
+                  <p className="text-foreground">{t('smsParts', { parts: cost.parts, credits: cost.credits })}</p>
+                </div>
+              ) : null}
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <SmsCreditsBar returnTo={RESUME_PATH} onBeforeRedirect={saveDraft} />
+            <p className="text-muted-foreground text-xs">{t('smsLowCreditsHint')}</p>
+          </div>
+
+          <ScheduleField value={when} onChange={setWhen} openedAt={openedAt} />
+
+          <div className="border-border flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+            <Button variant="outline" onClick={() => setStep(1)} className="border-border text-muted-foreground"><ArrowLeft className="size-4" /> {t('backStep')}</Button>
+            <Button disabled={!name.trim() || !info?.sender || isTooSoon(when, openedAt)} onClick={() => setConfirm(true)}>
+              <Send className="size-4" /> {when ? t('scheduleBtn') : t('sendNow')}
+            </Button>
+          </div>
+          <p className="text-muted-foreground text-xs">{t('smsConsentNote')} {t('smsFooterNote')}</p>
         </div>
       ) : null}
 

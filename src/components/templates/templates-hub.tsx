@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Mail, MessageSquare, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -23,18 +23,11 @@ function WhatsAppGlyph({ className }: { className?: string }) {
 export function TemplatesHub() {
   const t = useTranslations('TemplatesHub');
   const router = useRouter();
-  const { channels, canEditSettings } = useAuth();
-  // SMS shows only while the platform offers it: its list answers 403 when it does not.
-  const [smsOn, setSmsOn] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    void fetch('/api/templates/sms', { cache: 'no-store' })
-      .then((r) => !cancelled && setSmsOn(r.ok))
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { channels, canEditSettings, smsAvailable } = useAuth();
+  // SMS shows when the platform offers it here: the answer comes with the channels every page already asked for.
+  // The list answering 403 (offered, then switched off) hides it for this visit.
+  const [forcedOff, setForcedOff] = useState(false);
+  const smsOn = smsAvailable === true && !forcedOff;
   // `channels` is null while loading: show WhatsApp then, as the rest of the app does.
   const kinds: Kind[] = [
     ...(channels === null || channels.includes('whatsapp') ? (['whatsapp'] as const) : []),
@@ -85,7 +78,7 @@ export function TemplatesHub() {
 
       {tab === 'whatsapp' ? <TemplateManager embedded createSignal={signals.whatsapp} /> : null}
       {tab === 'email' ? <EmailTemplatesList /> : null}
-      {tab === 'sms' ? <SmsTemplatesList onUnavailable={() => setSmsOn(false)} /> : null}
+      {tab === 'sms' ? <SmsTemplatesList onUnavailable={() => setForcedOff(true)} /> : null}
 
       <Dialog open={dialog} onOpenChange={setDialog}>
         <DialogContent className="sm:max-w-lg">

@@ -890,7 +890,8 @@
       "unreachableBadge": "WhatsApp에서 연락 불가",
       "unreachableHint": "Meta가 이 번호로 전달하지 못했습니다 (WhatsApp 미사용, 새 약관 미동의 또는 오래된 앱). 상대가 메시지를 보내거나 메시지가 전달되면 자동으로 해제됩니다.",
       "planArchivedBadge": "요금제로 보관됨",
-      "planArchivedHint": "요금제에 따라 보관됨: 유지되지만 업그레이드 전까지 브로드캐스트, 자동화, AI 답장이 전송되지 않습니다. 클릭해 업그레이드하세요."
+      "planArchivedHint": "요금제에 따라 보관됨: 유지되지만 업그레이드 전까지 브로드캐스트, 자동화, AI 답장이 전송되지 않습니다. 클릭해 업그레이드하세요.",
+      "sendMessageAction": "메시지 보내기"
     },
     "form": {
       "addTitle": "연락처 추가",
@@ -2765,7 +2766,8 @@
       "tables": "사용자 지정 테이블",
       "timezone": "시간대",
       "webhooks": "웹훅",
-      "email": "이메일"
+      "email": "이메일",
+      "sms": "SMS"
     },
     "groups": {
       "account": "계정",
@@ -3290,7 +3292,8 @@
         "returnSucceeded": "{amount} 결제가 완료되었습니다. 새 요금제가 활성화되었습니다.",
         "returnPending": "결제를 처리하는 중입니다. 이 페이지는 자동으로 업데이트됩니다.",
         "returnChecking": "결제 확인 중…",
-        "returnBack": "결제 설정으로 돌아가기"
+        "returnBack": "결제 설정으로 돌아가기",
+        "returnToPrevious": "이전 화면으로 돌아가기"
       },
       "historyCoupon": "쿠폰 {code}: −{amount}",
       "historyFee": "결제 수수료: {amount}",
@@ -3944,6 +3947,33 @@
         "ai_handoff": "AI가 사람의 도움을 필요로 할 때",
         "customer_promise_due": "고객의 약속 기한이 되었을 때"
       }
+    },
+    "sms": {
+      "title": "SMS",
+      "description": "문자 메시지 크레딧, 발송 내역, 구매 내역을 확인하세요.",
+      "how1": "크레딧 1개로 최대 160자 문자 1건을 보냅니다. 더 길거나 특수 문자가 있으면 더 사용됩니다.",
+      "how2": "무료 크레딧을 먼저 쓰고, 그다음 구매한 크레딧을 씁니다. 만료되지 않습니다.",
+      "how3": "실제로 발송된 문자에만 비용이 듭니다. 발송하지 못한 문자의 크레딧은 돌려드립니다.",
+      "how4": "모든 문자에 STOP 링크가 추가됩니다. 수신 거부한 사람은 이후 제외됩니다.",
+      "statsTitle": "발송 현황",
+      "lastDays": "{days}일",
+      "sent": "발송한 문자",
+      "delivered": "전달됨",
+      "failed": "실패",
+      "skipped": "건너뜀",
+      "creditsSpent": "사용한 크레딧",
+      "campaigns": "캠페인",
+      "loadFailed": "숫자를 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
+      "historyTitle": "크레딧 구매 내역",
+      "noPurchases": "아직 구매 내역이 없습니다. 더 필요하면 위의 \"크레딧 구매\"를 사용하세요.",
+      "colDate": "날짜",
+      "colCredits": "크레딧",
+      "colAmount": "금액",
+      "colStatus": "상태",
+      "status_succeeded": "결제됨",
+      "status_pending": "결제 대기 중",
+      "status_failed": "실패",
+      "status_refunded": "환불됨"
     }
   },
   "SignupPage": {
@@ -7992,6 +8022,11 @@
     "timelineTitle": "처음 48시간",
     "timelineHint": "발송 시작 후 시간별 전달, 열람, 클릭 수입니다.",
     "smsClaim": "무료 크레딧 {count}개 받기",
-    "smsClaimed": "무료 SMS 크레딧 {count}개가 추가되었습니다."
+    "smsClaimed": "무료 SMS 크레딧 {count}개가 추가되었습니다.",
+    "smsReviewTitle": "검토 및 발송",
+    "smsReviewSubtitle": "캠페인 이름을 정하고 발송을 확인하세요.",
+    "smsCreditsNeeded": "1인당 크레딧",
+    "smsConsentNote": "발송하면 이 사람들이 문자 수신에 동의했음을 확인하는 것입니다.",
+    "smsReturnToCampaign": "캠페인으로 돌아가기"
   }
 }

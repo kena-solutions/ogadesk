@@ -73,7 +73,7 @@ export function CommandPalette() {
   const tNav = useTranslations('Sidebar');
   const tSettings = useTranslations('Settings');
   const router = useRouter();
-  const { accountId, user, useCases, channels } = useAuth();
+  const { accountId, user, useCases, channels, smsAvailable } = useAuth();
   // The workspaces this person belongs to (their own memberships), loaded when the palette opens.
   const [workspaces, setWorkspaces] = useState<{ id: string; name: string; role: string }[]>([]);
   const canSend = useCan('send-messages');
@@ -150,7 +150,7 @@ export function CommandPalette() {
     }
     for (const s of SETTINGS_SECTIONS) {
       if (s === 'overview') continue;
-      if (!sectionShown(s, channels)) continue;
+      if (!sectionShown(s, channels, smsAvailable)) continue;
       const meta = SECTION_META[s];
       out.push({
         id: `settings:${s}`,
@@ -193,7 +193,7 @@ export function CommandPalette() {
       run: () => window.dispatchEvent(new Event(NEW_WORKSPACE_EVENT)),
     });
     return out;
-  }, [t, tNav, tSettings, can, workspaces, accountId, useCases, channels]);
+  }, [t, tNav, tSettings, can, workspaces, accountId, useCases, channels, smsAvailable]);
 
   useEffect(() => {
     if (!open || !user?.id) return;

@@ -2263,7 +2263,8 @@
       "unreachableBadge": "Haifikiki kwenye WhatsApp",
       "unreachableHint": "Meta haikuweza kuwasilisha kwa nambari hii (haiko kwenye WhatsApp, hajakubali masharti mapya, au programu ya zamani). Hali hii huondoka yenyewe akikuandikia au ujumbe ukiwasilishwa.",
       "planArchivedBadge": "Imehifadhiwa na mpango",
-      "planArchivedHint": "Imehifadhiwa na mpango wako: inabaki, lakini bila matangazo, otomatiki wala majibu ya AI hadi upandishe mpango. Bofya kupandisha."
+      "planArchivedHint": "Imehifadhiwa na mpango wako: inabaki, lakini bila matangazo, otomatiki wala majibu ya AI hadi upandishe mpango. Bofya kupandisha.",
+      "sendMessageAction": "Tuma ujumbe"
     },
     "form": {
       "addTitle": "Ongeza anwani",
@@ -4252,7 +4253,8 @@
       "tables": "Majedwali maalum",
       "timezone": "Saa za eneo",
       "webhooks": "Webhook",
-      "email": "Barua pepe"
+      "email": "Barua pepe",
+      "sms": "SMS"
     },
     "groups": {
       "account": "Akaunti",
@@ -5066,7 +5068,8 @@
         "returnSucceeded": "Malipo ya {amount} yamepokelewa. Mpango wako mpya umewashwa.",
         "returnPending": "Malipo yako bado yanashughulikiwa. Ukurasa huu unajisasisha wenyewe.",
         "returnChecking": "Tunaangalia malipo yako…",
-        "returnBack": "Rudi kwenye malipo"
+        "returnBack": "Rudi kwenye malipo",
+        "returnToPrevious": "Rudi ulipokuwa"
       },
       "historyCoupon": "Kuponi {code}: −{amount}",
       "historyFee": "Ada ya malipo: {amount}",
@@ -5680,6 +5683,33 @@
         "ai_handoff": "AI inahitaji mtu",
         "customer_promise_due": "Ahadi ya mteja imefika"
       }
+    },
+    "sms": {
+      "title": "SMS",
+      "description": "Mikopo yako ya ujumbe mfupi, kilichotumwa, na ulichonunua.",
+      "how1": "Mkopo mmoja hutuma ujumbe mmoja wa hadi herufi 160. Ujumbe mrefu na herufi maalum hutumia zaidi.",
+      "how2": "Mikopo ya bure hutumika kwanza, kisha ile uliyonunua. Haiishi muda.",
+      "how3": "Unalipia ujumbe uliotumwa tu. Ujumbe usipoweza kutumwa, mikopo yake hurudi.",
+      "how4": "Kiungo cha STOP huongezwa kwenye kila ujumbe. Waliojiondoa huruka baada ya hapo.",
+      "statsTitle": "Kilichotumwa",
+      "lastDays": "Siku {days}",
+      "sent": "Ujumbe uliotumwa",
+      "delivered": "Uliofika",
+      "failed": "Iliyoshindwa",
+      "skipped": "Iliyorukwa",
+      "creditsSpent": "Mikopo iliyotumika",
+      "campaigns": "Kampeni",
+      "loadFailed": "Imeshindwa kupakia takwimu. Jaribu tena baadaye kidogo.",
+      "historyTitle": "Ununuzi wa mikopo",
+      "noPurchases": "Hakuna ununuzi bado. Tumia \"Nunua mikopo\" hapo juu unapohitaji zaidi.",
+      "colDate": "Tarehe",
+      "colCredits": "Mikopo",
+      "colAmount": "Kiasi",
+      "colStatus": "Hali",
+      "status_succeeded": "Imelipwa",
+      "status_pending": "Inasubiri malipo",
+      "status_failed": "Imeshindwa",
+      "status_refunded": "Imerudishwa"
     }
   },
   "Validation": {
@@ -7992,6 +8022,11 @@
     "timelineTitle": "Saa 48 za kwanza",
     "timelineHint": "Uwasilishaji, ufunguzi na mibofyo kwa saa tangu kutuma kuanze.",
     "smsClaim": "Chukua mikopo {count} ya bure",
-    "smsClaimed": "Mikopo {count} ya bure ya SMS imeongezwa."
+    "smsClaimed": "Mikopo {count} ya bure ya SMS imeongezwa.",
+    "smsReviewTitle": "Kagua na tuma",
+    "smsReviewSubtitle": "Ipe kampeni jina na uthibitishe kutuma.",
+    "smsCreditsNeeded": "Mikopo kwa kila mtu",
+    "smsConsentNote": "Kwa kutuma, unathibitisha watu hawa walikubali kupokea ujumbe mfupi kutoka kwako.",
+    "smsReturnToCampaign": "Rudi kwenye kampeni yako"
   }
 }

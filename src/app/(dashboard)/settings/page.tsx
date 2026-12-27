@@ -13,6 +13,7 @@ import { SecurityPanel } from '@/components/settings/security-panel';
 import { AppearancePanel } from '@/components/settings/appearance-panel';
 import { LanguagePanel } from '@/components/settings/language-panel';
 import { LOCALE_NAMES, isLocale } from '@/i18n/locales';
+import { SmsPanel } from '@/components/settings/sms-panel';
 import { EmailDomainPanel } from '@/components/settings/email-domain-panel';
 import { WhatsAppEmbeddedSignup } from '@/components/settings/whatsapp-embedded-signup';
 import { TimezonePanel } from '@/components/settings/timezone-panel';
@@ -109,6 +110,7 @@ function SettingsPageInner() {
       </>
     ),
     email: <EmailDomainPanel />,
+    sms: <SmsPanel />,
     'quick-replies': <QuickRepliesManager />,
     fields: <FieldsAndTagsPanel />,
     tables: <TablesPanel />,

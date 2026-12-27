@@ -7,6 +7,7 @@ import {
   KeyRound,
   LayoutGrid,
   Mail,
+  MessageSquare,
   Palette,
   PlugZap,
   Shield,
@@ -37,6 +38,7 @@ export const SETTINGS_SECTIONS = [
   'timezone',
   'whatsapp',
   'email',
+  'sms',
   'quick-replies',
   'inbox',
   'fields',
@@ -69,6 +71,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   timezone: { id: 'timezone', label: 'Time zone', icon: Clock, group: 'account' },
   whatsapp: { id: 'whatsapp', label: 'WhatsApp', icon: PlugZap, group: 'workspace' },
   email: { id: 'email', label: 'Email', icon: Mail, group: 'workspace' },
+  sms: { id: 'sms', label: 'SMS', icon: MessageSquare, group: 'workspace' },
   'quick-replies': { id: 'quick-replies', label: 'Quick replies', icon: Zap, group: 'workspace' },
   inbox: { id: 'inbox', label: 'Inbox', icon: Inbox, group: 'workspace' },
   fields: { id: 'fields', label: 'Fields & tags', icon: Tags, group: 'workspace' },
@@ -107,8 +110,10 @@ export function resolveSection(raw: string | null): SettingsSection {
  * Channel settings only show to workspaces on that channel. Email also stays hidden while channels are
  * still loading, so it never flashes up for people who don't use it.
  */
-export function sectionShown(section: SettingsSection, channels: readonly string[] | null): boolean {
+export function sectionShown(section: SettingsSection, channels: readonly string[] | null, smsAvailable: boolean | null = null): boolean {
   if (section === 'whatsapp') return !channels || channels.includes('whatsapp');
   if (section === 'email') return !!channels?.includes('email');
+  // SMS is offered by the platform and by the owner's country; the answer comes with the channels.
+  if (section === 'sms') return smsAvailable === true;
   return true;
 }

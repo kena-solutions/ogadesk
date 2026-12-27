@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { Columns3, Filter, Mail, MessageCircle, MessageSquare, Plus, Radio, Search, X } from 'lucide-react';
+import { Columns3, Mail, MessageCircle, MessageSquare, Plus, Radio, Search, X } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { useBroadcastChannels } from '@/components/broadcasts/new-broadcast';
 import { useRuleSentence, useSendTime } from '@/components/broadcasts/rule-sentence';
 import { ScheduleActions } from '@/components/broadcasts/row-actions';
 import { scheduleRequest, useScheduleError } from '@/components/broadcasts/schedule-api';
@@ -18,6 +19,7 @@ import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useAuth } from '@/hooks/use-auth';
 import { useCan } from '@/hooks/use-can';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
 import {
   columnPrefsKey, COLUMN_IDS, distinct, filterCount, filterRows, hasFilters, NO_FILTERS, paginate, parseColumnPrefs,
   ROW_CHANNELS, ROW_TYPES, type BroadcastRow, type ColumnId, type DatePreset, type RowChannel, type RowFilters, type RowType,
@@ -132,14 +134,18 @@ export function BroadcastsTable({ rows, initialFilters, fieldNames, onChanged, o
   };
   const shows = (c: ColumnId) => !hidden.includes(c);
 
+  // Channel and Type filters offer what this workspace can send (plus anything already in the list), so they show even
+  // before the second kind of campaign exists.
+  const { channels: sendable } = useBroadcastChannels();
+  const gate = useFeatureGate();
   const present = useMemo(
     () => ({
-      channels: ROW_CHANNELS.filter((c) => rows.some((r) => r.channel === c)),
-      types: ROW_TYPES.filter((c) => rows.some((r) => r.type === c)),
+      channels: ROW_CHANNELS.filter((c) => sendable.includes(c) || rows.some((r) => r.channel === c)),
+      types: ROW_TYPES.filter((c) => c === 'now' || (c === 'later' && gate('action.scheduleBroadcast')) || (c === 'repeating' && gate('action.recurringBroadcast')) || rows.some((r) => r.type === c)),
       statuses: distinct(rows, (r) => r.status),
       templates: distinct(rows, (r) => r.template),
     }),
-    [rows],
+    [rows, sendable, gate],
   );
   const filtered = useMemo(() => filterRows(rows, filters), [rows, filters]);
   const pageData = paginate(filtered, page, PAGE_SIZE);
@@ -197,7 +203,6 @@ export function BroadcastsTable({ rows, initialFilters, fieldNames, onChanged, o
 
             <Popover>
               <PopoverTrigger render={<Button variant="outline" className="border-border text-muted-foreground hover:bg-muted shrink-0" />}>
-                <Filter className="size-4" />
                 {t('filterDate')}
                 {filters.date !== 'any' && <span className="bg-primary text-primary-foreground ml-1 inline-flex items-center justify-center rounded-full px-1.5 text-[10px] font-semibold">1</span>}
               </PopoverTrigger>
