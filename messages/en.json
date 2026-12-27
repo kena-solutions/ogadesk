@@ -7970,6 +7970,7 @@
     "statFailed": "Failed",
     "statOpened": "Opened",
     "opensApproximate": "Approximate: some mail apps open emails by themselves.",
+    "smsDeliveredHint": "“Sent” means the SMS provider accepted the text. “Delivered” appears when the phone network confirms it reached the phone; some networks never confirm.",
     "statClicked": "Clicked",
     "automaticClicks": "{count} more clicks were probably automatic (security scanners) and are not counted.",
     "statBounced": "Bounced",

@@ -7970,6 +7970,7 @@
     "statFailed": "Gagal",
     "statOpened": "Dibuka",
     "opensApproximate": "Perkiraan: beberapa aplikasi email membuka email sendiri.",
+    "smsDeliveredHint": "“Terkirim” berarti penyedia SMS menerima pesan. “Tersampaikan” muncul saat jaringan seluler mengonfirmasi pesan sampai ke ponsel; sebagian jaringan tidak pernah mengonfirmasi.",
     "statClicked": "Diklik",
     "automaticClicks": "{count} klik lainnya kemungkinan otomatis (pemindai keamanan) dan tidak dihitung.",
     "statBounced": "Pental",

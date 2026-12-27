@@ -7970,6 +7970,7 @@
     "statFailed": "Zilizoshindwa",
     "statOpened": "Zilizofunguliwa",
     "opensApproximate": "Makadirio: baadhi ya programu za barua pepe hufungua barua zenyewe.",
+    "smsDeliveredHint": "“Imetumwa” inamaanisha mtoa huduma wa SMS ameikubali. “Imefika” inaonekana mtandao wa simu ukithibitisha imefika; baadhi ya mitandao haithibitishi kamwe.",
     "statClicked": "Zilizobofywa",
     "automaticClicks": "Mibofyo {count} zaidi huenda ilikuwa ya kiotomatiki (vichanganuzi vya usalama) na haihesabiwi.",
     "statBounced": "Zilizorudi",

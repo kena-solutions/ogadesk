@@ -5,7 +5,7 @@ import { timingSafeEqual } from 'node:crypto'
 
 import { NextResponse } from 'next/server'
 
-import { applySmsReport, readReport } from '@/lib/channels/sms/reports'
+import { applySmsReport, logSmsReport, readReport } from '@/lib/channels/sms/reports'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { metaValue } from '@/lib/platform-config'
 
@@ -32,6 +32,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ sec
     return NextResponse.json({ error: 'bad_body' }, { status: 400 })
   }
   const report = readReport(fields)
+  await logSmsReport(db, report)
   if (report) await applySmsReport(db, report).catch((err) => console.error('[sms report]', err instanceof Error ? err.message : err))
   // Always 200 for a valid address: a report we cannot match must not be sent again and again.
   return new Response(null, { status: 200 })

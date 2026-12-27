@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 
-import { applySmsReport, describeFailure, readReport } from './reports'
+import { applySmsReport, describeFailure, logSmsReport, readReport } from './reports'
 
 describe('readReport', () => {
   it('reads the fields whatever their case, and refuses anything without an id and a status', () => {
@@ -101,5 +101,35 @@ describe('live Africa’s Talking reports', () => {
     await applySmsReport(db, read(rejected))
     expect(writes.find((w) => w.table === 'campaign_recipients' && w.op === 'update')!.arg).toMatchObject({ status: 'failed', error: 'The network refused the text' })
     expect(dispatchWebhookEvent).toHaveBeenCalledWith(expect.anything(), 'a', 'message.status_updated', expect.objectContaining({ status: 'failed', error: expect.objectContaining({ title: 'The network refused the text' }) }))
+  })
+})
+
+describe('logSmsReport', () => {
+  const dbFor = (match: unknown) => {
+    const inserted: unknown[] = []
+    const db = {
+      from: (table: string) => {
+        const q: Record<string, unknown> = {}
+        for (const m of ['select', 'eq', 'limit', 'delete', 'lt']) q[m] = () => q
+        q.maybeSingle = async () => ({ data: match })
+        q.insert = async (row: unknown) => (table === 'sms_delivery_reports' && inserted.push(row), { error: null })
+        return q
+      },
+    } as unknown as SupabaseClient
+    return { db, inserted }
+  }
+  it('notes a report that matches a text, and one that matches nothing', async () => {
+    const hit = dbFor({ id: 'r' })
+    await logSmsReport(hit.db, { id: 'ATX1', status: 'Success', failureReason: null })
+    expect(hit.inserted).toEqual([{ provider_id: 'ATX1', status: 'Success', failure_reason: null, matched: true }])
+    const miss = dbFor(null)
+    await logSmsReport(miss.db, { id: 'ATX2', status: 'Failed', failureReason: 'UserInBlacklist' })
+    expect(miss.inserted).toEqual([expect.objectContaining({ matched: false, failure_reason: 'UserInBlacklist' })])
+  })
+  it('notes an unreadable post, and never throws', async () => {
+    const { db, inserted } = dbFor(null)
+    await logSmsReport(db, null)
+    expect(inserted).toEqual([{ provider_id: null, status: 'unreadable', failure_reason: null, matched: false }])
+    await expect(logSmsReport({ from: () => { throw new Error('down') } } as unknown as SupabaseClient, null)).resolves.toBeUndefined()
   })
 })

@@ -90,3 +90,23 @@ export async function applySmsReport(db: SupabaseClient, report: SmsReport): Pro
   })
   return true
 }
+
+const KEEP_DAYS = 14
+
+/** Notes that a report arrived (matched a text or not) for the platform admin's list. Never throws. */
+export async function logSmsReport(db: SupabaseClient, report: SmsReport | null): Promise<void> {
+  try {
+    let matched = false
+    if (report) {
+      const { data } = await db.from('campaign_recipients').select('id').eq('provider_id', report.id).limit(1).maybeSingle()
+      matched = Boolean(data)
+    }
+    await db.from('sms_delivery_reports').insert({
+      provider_id: report?.id ?? null, status: (report?.status ?? 'unreadable').slice(0, 40), failure_reason: report?.failureReason ?? null, matched,
+    })
+    // Tidy up now and then rather than on every report.
+    if (Math.random() < 0.02) await db.from('sms_delivery_reports').delete().lt('received_at', new Date(Date.now() - KEEP_DAYS * 86_400_000).toISOString())
+  } catch (err) {
+    console.error('[sms report log]', err instanceof Error ? err.message : err)
+  }
+}

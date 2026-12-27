@@ -7970,6 +7970,7 @@
     "statFailed": "실패",
     "statOpened": "열람",
     "opensApproximate": "대략적인 수치입니다. 일부 메일 앱은 메일을 자동으로 엽니다.",
+    "smsDeliveredHint": "“발송됨”은 SMS 공급자가 문자를 접수했다는 뜻입니다. “전달됨”은 통신망이 휴대폰 도착을 확인하면 표시되며, 일부 통신망은 확인을 보내지 않습니다.",
     "statClicked": "클릭",
     "automaticClicks": "{count}개의 클릭은 자동(보안 스캐너)으로 추정되어 집계에서 제외됩니다.",
     "statBounced": "반송",

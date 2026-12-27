@@ -7970,6 +7970,7 @@
     "statFailed": "Fallidos",
     "statOpened": "Abiertos",
     "opensApproximate": "Aproximado: algunas apps de correo abren los mensajes por sí solas.",
+    "smsDeliveredHint": "«Enviado» significa que el proveedor de SMS aceptó el texto. «Entregado» aparece cuando la red confirma que llegó al teléfono; algunas redes nunca lo confirman.",
     "statClicked": "Clics",
     "automaticClicks": "{count} clics más fueron probablemente automáticos (escáneres de seguridad) y no se cuentan.",
     "statBounced": "Rebotados",

@@ -7970,6 +7970,7 @@
     "statFailed": "Échecs",
     "statOpened": "Ouverts",
     "opensApproximate": "Approximatif : certaines messageries ouvrent les e-mails d’elles-mêmes.",
+    "smsDeliveredHint": "« Envoyé » : le fournisseur SMS a accepté le texto. « Distribué » apparaît quand le réseau confirme qu'il est arrivé sur le téléphone ; certains réseaux ne confirment jamais.",
     "statClicked": "Clics",
     "automaticClicks": "{count} clics de plus étaient probablement automatiques (scanners de sécurité) et ne sont pas comptés.",
     "statBounced": "Rebonds",

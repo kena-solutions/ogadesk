@@ -149,9 +149,9 @@ export function EmailCampaignResults({ id }: { id: string }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Stat label={t('statRecipients')} value={total} total={total} icon={<Users className="size-4" />} color="bg-muted text-muted-foreground" />
         <Stat label={t('statSent')} value={sentCount} total={total} icon={<Send className="size-4" />} color="bg-primary/10 text-primary" />
-        <Stat label={t('statDelivered')} value={delivered} total={sentCount || undefined} icon={<CheckCheck className="size-4" />} color="bg-teal-500/10 text-teal-400" />
+        <Stat label={t('statDelivered')} value={delivered} total={sentCount || undefined} hint={sms ? t('smsDeliveredHint') : undefined} icon={<CheckCheck className="size-4" />} color="bg-teal-500/10 text-teal-400" />
         {sms ? null : <Stat label={t('statOpened')} value={events.open ?? 0} total={sentCount || undefined} hint={t('opensApproximate')} icon={<Eye className="size-4" />} color="bg-blue-500/10 text-blue-400" />}
-        <Stat label={t('statClicked')} value={events.click ?? 0} total={sentCount || undefined} hint={autoClicks ? t('automaticClicks', { count: autoClicks }) : undefined} icon={<MousePointerClick className="size-4" />} color="bg-indigo-500/10 text-indigo-400" />
+        {sms ? null : <Stat label={t('statClicked')} value={events.click ?? 0} total={sentCount || undefined} hint={autoClicks ? t('automaticClicks', { count: autoClicks }) : undefined} icon={<MousePointerClick className="size-4" />} color="bg-indigo-500/10 text-indigo-400" />}
         <Stat label={t('statUnsubscribed')} value={events.unsubscribe ?? 0} total={sentCount || undefined} icon={<UserMinus className="size-4" />} color="bg-amber-500/10 text-amber-500" />
         {sms ? null : <Stat label={t('statBounced')} value={(events.bounce ?? 0) + (events.complaint ?? 0)} total={sentCount || undefined} icon={<AlertCircle className="size-4" />} color="bg-orange-500/10 text-orange-500" />}
         <Stat label={t('statFailed')} value={failedCount} total={total} icon={<AlertCircle className="size-4" />} color="bg-red-500/10 text-red-400" />
@@ -164,7 +164,7 @@ export function EmailCampaignResults({ id }: { id: string }) {
             { label: t('statSent'), value: sentCount, color: 'bg-primary' },
             { label: t('statDelivered'), value: delivered, color: 'bg-teal-500' },
             ...(sms ? [] : [{ label: t('statOpened'), value: events.open ?? 0, color: 'bg-blue-500' }]),
-            { label: t('statClicked'), value: events.click ?? 0, color: 'bg-indigo-500' },
+            ...(sms ? [] : [{ label: t('statClicked'), value: events.click ?? 0, color: 'bg-indigo-500' }]),
           ]}
         />
       ) : null}
