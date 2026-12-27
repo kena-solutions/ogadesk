@@ -9,6 +9,7 @@ import { TransferDetails, type TransferInstructions } from '@/components/billing
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
+import { currentReturnPath } from '@/lib/payments/return-to';
 import { formatPlanPrice } from '@/lib/billing/format';
 import type { CreditMethod, CreditPack } from '@/lib/channels/email/credits';
 import { cn } from '@/lib/utils';
@@ -23,7 +24,7 @@ interface SmsInfo {
 const LOW_BALANCE = 50;
 
 /** The SMS credit balance with a button to buy more. */
-export function SmsCreditsBar({ className }: { className?: string }) {
+export function SmsCreditsBar({ className, returnTo, onBeforeRedirect }: { className?: string; /** A path on this site to come back to after paying (e.g. the wizard step). */ returnTo?: string; /** Called just before leaving for the payment page, to save what the person was doing. */ onBeforeRedirect?: () => void }) {
   const t = useTranslations('EmailCampaigns');
   const tPay = useTranslations('Settings.billing.pay');
   const locale = useLocale();
@@ -73,10 +74,14 @@ export function SmsCreditsBar({ className }: { className?: string }) {
   async function pay(method: CreditMethod) {
     if (!pack) return;
     setBusy(method);
-    const res = await fetch('/api/channels/sms/credits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credits: pack.credits, method }) }).catch(() => null);
+    const res = await fetch('/api/channels/sms/credits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credits: pack.credits, method, returnTo: returnTo ?? currentReturnPath() }) }).catch(() => null);
     const body = (await res?.json().catch(() => null)) as { redirectUrl?: string; reference?: string; instructions?: TransferInstructions } | null;
     setBusy(null);
-    if (res?.ok && body?.redirectUrl) return window.location.assign(body.redirectUrl);
+    if (res?.ok && body?.redirectUrl) {
+      onBeforeRedirect?.();
+      setOpen(false);
+      return window.location.assign(body.redirectUrl);
+    }
     if (res?.ok && body?.instructions && body.reference) return setTransfer({ reference: body.reference, instructions: body.instructions });
     toast.error(tPay('failed'));
   }

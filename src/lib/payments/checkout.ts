@@ -48,6 +48,8 @@ export interface StartCheckoutInput {
   smsCredits?: number
   /** An admin-created coupon code the customer typed; re-validated here. */
   couponCode?: string
+  /** A path on this site (see safeReturnPath) the return page sends the customer on to once paid. */
+  returnTo?: string
 }
 
 /** `completed`: a 100%-off coupon, so no provider is involved and the plan is already active. */
@@ -208,7 +210,7 @@ export async function startCheckout(db: SupabaseClient, input: StartCheckoutInpu
       const result = await withTimeout(driver.createCheckout(ctx, {
         reference: `${reference}_${i + 1}`, sessionReference: reference, method: input.method, amount: breakdown.total, currency: quote.currency,
         email: input.email, plan: { id: plan.id as string, name: plan.name as string }, interval: input.interval,
-        callbackUrl: `${input.appUrl.replace(/\/+$/, '')}/settings/billing/return/${reference}`, providerPlanId: providerPlan,
+        callbackUrl: `${input.appUrl.replace(/\/+$/, '')}/settings/billing/return/${reference}${input.returnTo ? `?next=${encodeURIComponent(input.returnTo)}` : ''}`, providerPlanId: providerPlan,
       }), deps.timeoutMs)
       attempt.ok = true
       attempt.ms = deps.now() - started

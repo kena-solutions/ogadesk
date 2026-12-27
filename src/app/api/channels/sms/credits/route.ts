@@ -2,7 +2,7 @@
 // /api/channels/sms/credits - the SMS credit balance, and buying more.
 //
 //   GET  → balance, free credits and the price of each pack   (any member)
-//   POST { credits, method } → start a checkout                (admin+)
+//   POST { credits, method, returnTo? } → start a checkout                (admin+)
 // ============================================================
 
 import { NextResponse } from 'next/server'
@@ -13,6 +13,7 @@ import { smsAccess } from '@/lib/channels/sms/access'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { startCheckout } from '@/lib/payments/checkout'
 import { customerPaymentContext } from '@/lib/payments/customer'
+import { safeReturnPath } from '@/lib/payments/return-to'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { SITE_URL } from '@/lib/seo'
 
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
     const limit = checkRateLimit(`billing:checkout:${ctx.userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
     if (!(await smsAccess(supabaseAdmin(), ctx.accountId)).enabled) return NextResponse.json({ error: 'unavailable' }, { status: 403 })
-    const body = (await request.json().catch(() => null)) as { credits?: unknown; method?: unknown } | null
+    const body = (await request.json().catch(() => null)) as { credits?: unknown; method?: unknown; returnTo?: unknown } | null
     const credits = SMS_CREDIT_PACKS.find((c) => c === body?.credits)
     const method = CREDIT_METHODS.find((m) => m === body?.method)
     if (!credits || !method) return NextResponse.json({ error: "'credits' and 'method' are required" }, { status: 400 })
@@ -57,6 +58,7 @@ export async function POST(request: Request) {
     const r = await startCheckout(db, {
       accountId: ctx.accountId, userId: ctx.userId, email, planId: '', interval: 'monthly', smsCredits: credits, method,
       country: pc.country, currency: pc.currency, mode: pc.mode, appUrl: SITE_URL, transferExpiryDays: pc.transferExpiryDays,
+      returnTo: safeReturnPath(body?.returnTo) ?? undefined,
     })
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.error === 'no_provider' ? 409 : 502 })
     return NextResponse.json({

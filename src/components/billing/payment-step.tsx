@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { formatPlanPrice } from '@/lib/billing/format';
 import type { PlanRow } from '@/lib/billing/plans';
+import { currentReturnPath } from '@/lib/payments/return-to';
 import { cn } from '@/lib/utils';
 
 type Interval = 'monthly' | 'quarterly' | 'annual';
@@ -56,7 +57,7 @@ export function PaymentStep({ plan, onBack }: { plan: PlanRow; onBack: () => voi
       const res = await fetch('/api/account/billing/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan_id: plan.id, interval, method }),
+        body: JSON.stringify({ plan_id: plan.id, interval, method, returnTo: currentReturnPath() }),
       });
       const body = (await res.json().catch(() => ({}))) as { redirectUrl?: string; instructions?: TransferInstructions; reference?: string; error?: string };
       if (!res.ok) {

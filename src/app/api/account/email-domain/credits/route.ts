@@ -12,6 +12,7 @@ import { getEntitlements } from '@/lib/billing/entitlements'
 import { CREDIT_METHODS, CREDIT_PACKS, creditOptions, emailUsage } from '@/lib/channels/email/credits'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { startCheckout } from '@/lib/payments/checkout'
+import { safeReturnPath } from '@/lib/payments/return-to'
 import { customerPaymentContext } from '@/lib/payments/customer'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { SITE_URL } from '@/lib/seo'
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     const ctx = await requireRole('admin')
     const limit = checkRateLimit(`billing:checkout:${ctx.userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
-    const body = (await request.json().catch(() => null)) as { credits?: unknown; method?: unknown } | null
+    const body = (await request.json().catch(() => null)) as { credits?: unknown; method?: unknown; returnTo?: unknown } | null
     const credits = CREDIT_PACKS.find((c) => c === body?.credits)
     const method = CREDIT_METHODS.find((m) => m === body?.method)
     if (!credits || !method) return NextResponse.json({ error: "'credits' and 'method' are required" }, { status: 400 })
@@ -52,6 +53,7 @@ export async function POST(request: Request) {
     const r = await startCheckout(db, {
       accountId: ctx.accountId, userId: ctx.userId, email, planId: '', interval: 'monthly', emailCredits: credits, method,
       country: pc.country, currency: pc.currency, mode: pc.mode, appUrl: SITE_URL, transferExpiryDays: pc.transferExpiryDays,
+      returnTo: safeReturnPath(body?.returnTo) ?? undefined,
     })
     if (!r.ok) return NextResponse.json({ error: r.error }, { status: r.error === 'no_provider' ? 409 : 502 })
     return NextResponse.json({

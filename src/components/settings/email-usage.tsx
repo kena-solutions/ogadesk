@@ -9,6 +9,7 @@ import { TransferDetails, type TransferInstructions } from '@/components/billing
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
+import { currentReturnPath } from '@/lib/payments/return-to';
 import { formatPlanPrice } from '@/lib/billing/format';
 import type { CreditMethod, CreditPack } from '@/lib/channels/email/credits';
 import { cn } from '@/lib/utils';
@@ -52,10 +53,13 @@ export function EmailUsage() {
   async function pay(method: CreditMethod) {
     if (!pack) return;
     setBusy(method);
-    const res = await fetch('/api/account/email-domain/credits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credits: pack.credits, method }) }).catch(() => null);
+    const res = await fetch('/api/account/email-domain/credits', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credits: pack.credits, method, returnTo: currentReturnPath() }) }).catch(() => null);
     const body = (await res?.json().catch(() => null)) as { redirectUrl?: string; reference?: string; instructions?: TransferInstructions } | null;
     setBusy(null);
-    if (res?.ok && body?.redirectUrl) return window.location.assign(body.redirectUrl);
+    if (res?.ok && body?.redirectUrl) {
+      setOpen(false);
+      return window.location.assign(body.redirectUrl);
+    }
     if (res?.ok && body?.instructions && body.reference) return setTransfer({ reference: body.reference, instructions: body.instructions });
     toast.error(tPay('failed'));
   }

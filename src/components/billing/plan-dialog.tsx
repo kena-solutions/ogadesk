@@ -16,6 +16,7 @@ import { formatPlanPrice } from '@/lib/billing/format';
 import { availablePeriods, bestPromo, perMonth, periodTotal, savingsPercent, type Period } from '@/lib/billing/period-price';
 import { planHasFeature, recommendPlan } from '@/lib/billing/plan-helpers';
 import { FEATURE_DEFS, UNRELEASED_FEATURES, type FeatureKey, type LimitKey, type PlanRow } from '@/lib/billing/plans';
+import { currentReturnPath } from '@/lib/payments/return-to';
 import { cn } from '@/lib/utils';
 
 type Method = 'checkout_link' | 'subscription' | 'bank_transfer';
@@ -121,6 +122,7 @@ export function PlanDialog({
             period={period}
             onPeriod={setPeriod}
             onBack={initialPlanId ? undefined : () => setChosen(null)}
+            onLeave={() => onOpenChange(false)}
             onDone={() => {
               onChanged?.();
               void reload();
@@ -269,9 +271,9 @@ function PickerStep({
 }
 
 function CheckoutStep({
-  data, plan, period, onPeriod, onBack, onDone,
+  data, plan, period, onPeriod, onBack, onDone, onLeave,
 }: {
-  data: BillingSnapshot; plan: PlanRow; period: Period; onPeriod: (p: Period) => void; onBack?: () => void; onDone: () => void;
+  data: BillingSnapshot; plan: PlanRow; period: Period; onPeriod: (p: Period) => void; onBack?: () => void; onDone: () => void; onLeave: () => void;
 }) {
   const t = useTranslations('Settings.billing.picker');
   const tb = useTranslations('Settings.billing');
@@ -335,7 +337,7 @@ function CheckoutStep({
       const res = await fetch('/api/account/billing/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ plan_id: plan.id, interval: period, method, ...(appliedCoupon && !couponIssue ? { coupon_code: appliedCoupon } : {}) }),
+        body: JSON.stringify({ plan_id: plan.id, interval: period, method, ...(appliedCoupon && !couponIssue ? { coupon_code: appliedCoupon } : {}), returnTo: currentReturnPath() }),
       });
       const body = (await res.json().catch(() => ({}))) as { redirectUrl?: string; instructions?: TransferInstructions; reference?: string; completed?: boolean; error?: string };
       if (!res.ok) {
@@ -346,7 +348,10 @@ function CheckoutStep({
         toast.success(t('activated', { plan: plan.name }));
         return onDone();
       }
-      if (body.redirectUrl) return void window.location.assign(body.redirectUrl);
+      if (body.redirectUrl) {
+        onLeave();
+        return void window.location.assign(body.redirectUrl);
+      }
       if (body.instructions && body.reference) setTransfer({ reference: body.reference, instructions: body.instructions });
     } catch {
       toast.error(t('failed'));

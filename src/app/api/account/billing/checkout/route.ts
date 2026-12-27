@@ -8,6 +8,7 @@ import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { PAYMENT_METHODS, type PaymentMethod } from '@/lib/payments/catalogue'
 import { startCheckout } from '@/lib/payments/checkout'
+import { safeReturnPath } from '@/lib/payments/return-to'
 import { customerPaymentContext, methodOptions } from '@/lib/payments/customer'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { SITE_URL } from '@/lib/seo'
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
     const ctx = await requireRole('admin', { allowPaywalled: true })
     const limit = checkRateLimit(`billing:checkout:${ctx.userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
-    const body = (await request.json().catch(() => null)) as { plan_id?: unknown; interval?: unknown; method?: unknown; coupon_code?: unknown } | null
+    const body = (await request.json().catch(() => null)) as { plan_id?: unknown; interval?: unknown; method?: unknown; coupon_code?: unknown; returnTo?: unknown } | null
     const planId = typeof body?.plan_id === 'string' ? body.plan_id.trim() : ''
     const method = body?.method as PaymentMethod
     if (!planId || !isInterval(body?.interval) || !PAYMENT_METHODS.includes(method)) {
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
     const r = await startCheckout(db, {
       accountId: ctx.accountId, userId: ctx.userId, email, planId, interval: body!.interval as Interval, method,
       country: pc.country, currency: pc.currency, mode: pc.mode, appUrl: SITE_URL, transferExpiryDays: pc.transferExpiryDays, couponCode,
+      returnTo: safeReturnPath(body?.returnTo) ?? undefined,
     })
     if (!r.ok) {
       const status = r.error === 'unknown_plan' ? 400 : r.error === 'no_provider' ? 409 : r.error === 'coupon_invalid' || r.error === 'coupon_not_recurring' ? 422 : 502
