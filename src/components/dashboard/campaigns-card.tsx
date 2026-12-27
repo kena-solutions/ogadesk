@@ -15,7 +15,6 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { useAuth } from '@/hooks/use-auth'
-import { useSmsStatus } from '@/hooks/use-sms-status'
 import { ratio, type DashboardOverview } from '@/lib/dashboard/overview'
 import { isFeatureEnabled } from '@/lib/features/use-cases'
 import { cn } from '@/lib/utils'
@@ -54,10 +53,8 @@ function HealthRow({ label, status, tone }: { label: ReactNode; status: string; 
 /** A row that points to SMS campaigns when the platform offers SMS here (the info route answers 403 otherwise). */
 function SmsHint() {
   const t = useTranslations('Dashboard.overview.campaigns')
-  const { useCases, channels } = useAuth()
-  const allowed = isFeatureEnabled('action.smsCampaign', useCases, channels)
-  const { status } = useSmsStatus(allowed)
-  if (!allowed || !status?.offered) return null
+  const { useCases, channels, smsAvailable } = useAuth()
+  if (!smsAvailable || !isFeatureEnabled('action.smsCampaign', useCases, channels)) return null
   return (
     <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3 text-sm">
       <span className="text-muted-foreground">{t('smsHint')}</span>

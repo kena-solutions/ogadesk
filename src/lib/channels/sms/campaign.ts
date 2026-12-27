@@ -11,7 +11,6 @@ import { SITE_URL } from '@/lib/seo'
 import { buildSms, trackLinks } from './estimate'
 import { sendGate } from './limits'
 import { AtError, parseCost, verdictFor, type AtClient } from './africastalking'
-import { TtlCache } from '@/lib/ttl-cache'
 import { loadRates, rateFor, smsNumber, type CountryRate } from './rates'
 import { smsLength } from './segments'
 
@@ -34,13 +33,9 @@ export interface SmsCampaignInput {
 interface SenderRow { id: string; value: string; kind: 'alphanumeric' | 'shortcode'; countries: string[]; is_default: boolean }
 
 /** The sender a campaign uses: the one chosen, else the default, else any that is switched on. */
-const sendersCache = new TtlCache<SenderRow[]>(60_000)
-
 export async function pickSender(db: SupabaseClient, senderId?: string | null): Promise<SenderRow | null> {
-  const all = await sendersCache.get('enabled', async () => {
-    const { data } = await db.from('sms_sender_ids').select('id, value, kind, countries, is_default').eq('enabled', true).order('is_default', { ascending: false }).order('created_at')
-    return (data ?? []) as SenderRow[]
-  })
+  const { data } = await db.from('sms_sender_ids').select('id, value, kind, countries, is_default').eq('enabled', true).order('is_default', { ascending: false }).order('created_at')
+  const all = (data ?? []) as SenderRow[]
   return (senderId ? all.find((s) => s.id === senderId) : undefined) ?? (senderId ? null : all[0] ?? null)
 }
 

@@ -6,18 +6,11 @@ import { pickSender } from '@/lib/channels/sms/campaign'
 import { loadRates } from '@/lib/channels/sms/rates'
 import { withSms } from '@/lib/channels/sms/route-helpers'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
-import { TtlCache } from '@/lib/ttl-cache'
-
-// The monthly free top-up only needs to run now and then, not on every page view.
-const topups = new TtlCache<null>(10 * 60_000)
 
 export async function GET() {
   return withSms('viewer', async (accountId) => {
     const db = supabaseAdmin()
-    await topups.get(accountId, async () => {
-      await Promise.resolve(db.rpc('sms_monthly_topup', { p_account: accountId })).catch(() => null)
-      return null
-    })
+    await Promise.resolve(db.rpc('sms_monthly_topup', { p_account: accountId })).catch(() => null)
     const [{ data: credits }, sender, rates, { data: claimable }] = await Promise.all([
       db.from('sms_credits').select('balance, free').eq('account_id', accountId).maybeSingle(),
       pickSender(db),

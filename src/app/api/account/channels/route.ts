@@ -9,13 +9,17 @@ import { NextResponse } from 'next/server'
 
 import { getCurrentAccount, toErrorResponse } from '@/lib/auth/account'
 import { channelState, saveChannels } from '@/lib/channels/access'
+import { smsAccess } from '@/lib/channels/sms/access'
 import { parseChannels } from '@/lib/channels/registry'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 
 export async function GET() {
   try {
     const ctx = await getCurrentAccount()
-    return NextResponse.json(await channelState(supabaseAdmin(), ctx.accountId))
+    const db = supabaseAdmin()
+    // `sms` rides along with the channels: SMS is not a channel, but it is the same kind of "what can this workspace use" fact.
+    const [state, sms] = await Promise.all([channelState(db, ctx.accountId), smsAccess(db, ctx.accountId)])
+    return NextResponse.json({ ...state, sms: sms.enabled })
   } catch (err) {
     return toErrorResponse(err)
   }

@@ -8,7 +8,6 @@ import { Mail, MessageCircle, MessageSquare } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
-import { useSmsStatus } from '@/hooks/use-sms-status';
 import type { RowChannel } from '@/lib/broadcasts/rows';
 import { cn } from '@/lib/utils';
 
@@ -18,16 +17,15 @@ const TONE: Record<RowChannel, string> = { whatsapp: 'bg-[#25D366]/15 text-[#25D
 
 /** The channels this workspace can send a campaign on right now. */
 export function useBroadcastChannels(): { channels: RowChannel[]; ready: boolean } {
-  const { channels: enabled } = useAuth();
+  const { channels: enabled, smsAvailable } = useAuth();
   const gate = useFeatureGate();
-  const { status } = useSmsStatus();
   return useMemo(() => {
     const list: RowChannel[] = [];
     if (enabled === null || enabled.includes('whatsapp')) list.push('whatsapp');
     if (enabled !== null && enabled.includes('email') && gate('action.emailCampaign')) list.push('email');
-    if (status?.offered && gate('action.smsCampaign')) list.push('sms');
-    return { channels: list, ready: status !== null };
-  }, [enabled, gate, status]);
+    if (smsAvailable && gate('action.smsCampaign')) list.push('sms');
+    return { channels: list, ready: smsAvailable !== null };
+  }, [enabled, gate, smsAvailable]);
 }
 
 /**

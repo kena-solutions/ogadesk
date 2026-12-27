@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
@@ -9,10 +9,16 @@ import { TransferDetails, type TransferInstructions } from '@/components/billing
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
-import { useSmsStatus } from '@/hooks/use-sms-status';
 import { formatPlanPrice } from '@/lib/billing/format';
 import type { CreditMethod, CreditPack } from '@/lib/channels/email/credits';
 import { cn } from '@/lib/utils';
+
+/** What GET /api/channels/sms/info returns (the parts this bar uses). */
+interface SmsInfo {
+  balance: number;
+  free: number;
+  claimable: number;
+}
 
 const LOW_BALANCE = 50;
 
@@ -23,7 +29,16 @@ export function SmsCreditsBar({ className }: { className?: string }) {
   const locale = useLocale();
   const { canEditSettings, isOwner } = useAuth();
   const [claiming, setClaiming] = useState(false);
-  const { status, refresh } = useSmsStatus();
+  const [status, setStatus] = useState<SmsInfo | null>(null);
+  const refresh = () =>
+    fetch('/api/channels/sms/info', { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<SmsInfo>) : null))
+      .catch(() => null)
+      .then(setStatus);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void refresh();
+  }, []);
   const [packs, setPacks] = useState<CreditPack[] | null>(null);
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(0);
@@ -51,7 +66,7 @@ export function SmsCreditsBar({ className }: { className?: string }) {
     setClaiming(false);
   }
 
-  if (!status?.offered) return null;
+  if (!status) return null;
   const credits = { balance: status.balance, free: status.free, claimable: status.claimable, packs: packs ?? [] };
   const pack = credits.packs[picked] ?? credits.packs[0];
 

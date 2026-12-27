@@ -2,8 +2,6 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { metaValue } from '@/lib/platform-config'
 
-import { TtlCache } from '@/lib/ttl-cache'
-
 import { loadRates } from './rates'
 
 // Who may use SMS: the platform offers it (admin switch) and the workspace's country is one we text in. There is no
@@ -30,35 +28,24 @@ export interface SmsAccess {
   enabled: boolean
 }
 
-const ACCESS_TTL_MS = 60_000
-const accessCache = new TtlCache<SmsAccess>(ACCESS_TTL_MS)
-
-/** Forget what was learned about one workspace (after its country or the SMS countries change). */
-export function forgetSmsAccess(accountId?: string): void {
-  if (accountId) accessCache.delete(accountId)
-  else accessCache.clear()
-}
-
 /**
- * Who may see SMS: the platform offers it and the owner's country is one we text in. Two cheap reads and the
- * cached country list; the answer is kept for a minute per workspace, because every SMS screen and route asks.
- * `optedIn` (the free credits were claimed) is looked up separately by the claim route (`smsOptedIn`).
+ * Who may see SMS: the platform offers it (a switch `metaValue` already keeps for a minute) and the owner's country
+ * is one we text in. Two small reads and the country list. The browser gets the answer once, with the channels
+ * (`/api/account/channels` -> `useAuth().smsAvailable`); routes ask again only to guard themselves.
  */
 export async function smsAccess(db: SupabaseClient, accountId: string): Promise<SmsAccess> {
   const offered = await smsOffered(db)
   if (!offered) return { offered, countryOk: false, optedIn: false, used: false, available: false, enabled: false }
-  return accessCache.get(accountId, async () => {
-    const [{ data: owner }, rates] = await Promise.all([
-      db.from('account_members').select('user_id').eq('account_id', accountId).eq('account_role', 'owner').is('support_session_id', null).limit(1).maybeSingle(),
-      loadRates(db),
-    ])
-    const ownerId = (owner as { user_id?: string } | null)?.user_id
-    const { data: profile } = ownerId ? await db.from('profiles').select('country').eq('user_id', ownerId).maybeSingle() : { data: null }
-    const raw = (profile as { country?: string | null } | null)?.country
-    const country = typeof raw === 'string' && /^[A-Za-z]{2}$/.test(raw) ? raw.toUpperCase() : null
-    const countryOk = country === null || rates.some((r) => r.allowed && r.country === country)
-    return { offered, countryOk, optedIn: false, used: false, available: countryOk, enabled: countryOk }
-  })
+  const [{ data: owner }, rates] = await Promise.all([
+    db.from('account_members').select('user_id').eq('account_id', accountId).eq('account_role', 'owner').is('support_session_id', null).limit(1).maybeSingle(),
+    loadRates(db),
+  ])
+  const ownerId = (owner as { user_id?: string } | null)?.user_id
+  const { data: profile } = ownerId ? await db.from('profiles').select('country').eq('user_id', ownerId).maybeSingle() : { data: null }
+  const raw = (profile as { country?: string | null } | null)?.country
+  const country = typeof raw === 'string' && /^[A-Za-z]{2}$/.test(raw) ? raw.toUpperCase() : null
+  const countryOk = country === null || rates.some((r) => r.allowed && r.country === country)
+  return { offered, countryOk, optedIn: false, used: false, available: countryOk, enabled: countryOk }
 }
 
 /** Whether the workspace already claimed its free sign-up credits. */

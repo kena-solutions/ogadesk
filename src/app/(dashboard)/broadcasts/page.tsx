@@ -13,7 +13,6 @@ import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { fromBroadcast, fromCampaign, fromSchedule, filtersFromQuery, mergeRows, NO_FILTERS, type BroadcastRow, type RowFilters } from '@/lib/broadcasts/rows';
 import type { ScheduleRow } from '@/lib/broadcasts/scheduler';
 import type { CampaignSummary } from '@/lib/campaigns/queries';
-import { refreshSmsStatus, snapshotSmsStatus } from '@/lib/channels/sms/status-store';
 import { createClient } from '@/lib/supabase/client';
 import type { Broadcast } from '@/types';
 
@@ -28,7 +27,7 @@ interface Loaded {
 /** Everything that was sent, is scheduled or repeats, on every channel, in one table. */
 export default function BroadcastsPage() {
   const t = useTranslations('Broadcasts.page');
-  const { accountId, channels } = useAuth();
+  const { accountId, channels, smsAvailable } = useAuth();
   const gate = useFeatureGate();
   const [data, setData] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -45,11 +44,12 @@ export default function BroadcastsPage() {
 
   const showWhatsApp = channels === null || channels.includes('whatsapp');
   const showEmail = channels !== null && channels.includes('email') && gate('action.emailCampaign');
-  const showSms = gate('action.smsCampaign');
+  const showSms = smsAvailable === true && gate('action.smsCampaign');
   const showRepeats = showWhatsApp && gate('action.recurringBroadcast');
 
   const load = useCallback(async () => {
-    if (!accountId) return;
+    // Wait for the channels answer, so the first load already knows which sources to read.
+    if (!accountId || channels === null || smsAvailable === null) return;
     try {
       const db = createClient();
       const campaigns = (channel: 'email' | 'sms') =>
@@ -58,12 +58,12 @@ export default function BroadcastsPage() {
           if (!r.ok) throw new Error(String(r.status));
           return ((await r.json()) as { campaigns: CampaignSummary[] }).campaigns;
         });
-      // Everything starts at once. SMS is asked only when the workspace has it (the shared status, usually already known).
+      // Everything starts at once; SMS only when the workspace has it (known from the channels answer in useAuth).
       const [broadcasts, repeats, email, sms] = await Promise.all([
         showWhatsApp ? Promise.resolve(db.from('broadcasts').select('*').order('created_at', { ascending: false })).then((r) => { if (r.error) throw r.error; return (r.data ?? []) as Broadcast[]; }) : Promise.resolve([] as Broadcast[]),
         showRepeats ? Promise.resolve(db.from('broadcast_schedules').select('*').order('created_at', { ascending: false })).then((r) => (r.data ?? []) as ScheduleRow[]) : Promise.resolve([] as ScheduleRow[]),
         showEmail ? campaigns('email') : Promise.resolve([] as CampaignSummary[]),
-        showSms ? (snapshotSmsStatus(accountId) ? Promise.resolve(snapshotSmsStatus(accountId)!) : refreshSmsStatus(accountId)).then((s) => (s.offered ? campaigns('sms') : [])) : Promise.resolve([] as CampaignSummary[]),
+        showSms ? campaigns('sms') : Promise.resolve([] as CampaignSummary[]),
       ]);
       const ids = repeats.map((s) => s.date_field_id).filter((x): x is string => !!x);
       let fieldNames: Record<string, string> = {};
@@ -80,7 +80,7 @@ export default function BroadcastsPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : t('errorLoad'));
     }
-  }, [accountId, showWhatsApp, showEmail, showSms, showRepeats, t]);
+  }, [accountId, channels, smsAvailable, showWhatsApp, showEmail, showSms, showRepeats, t]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
