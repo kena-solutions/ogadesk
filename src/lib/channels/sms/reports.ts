@@ -1,16 +1,22 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
+
 // Delivery reports from Africa's Talking. AT posts one form-encoded report per message to the callback URL set in
 // its dashboard: id (the message id from the send), status (Sent, Submitted, Buffered, Rejected, Success, Failed),
 // phoneNumber, networkCode, retryCount and, when it failed, failureReason (InsufficientCredit, UserInBlackList,
-// UserDoesNotExist, NotNetworkSubscriber, ...). Field names are matched ignoring case. These come from AT's
-// documented shape and have not yet been checked against a captured report from our own account. Unknown ids
-// change nothing.
+// UserDoesNotExist, NotNetworkSubscriber, ...) and deliveryTime. Field names are matched ignoring case. Checked
+// against live reports from our own account (form-encoded: phoneNumber, retryCount, id, status = Success or Rejected,
+// deliveryTime, networkCode; a Rejected one came with no failureReason). Unknown ids change nothing. What a report
+// changes is also sent to the workspace's webhooks (message.status_updated, channel sms). A Rejected report does not
+// give the credits back: AT does not refund us for it either.
 
 export interface SmsReport {
   id: string
   status: string
   failureReason: string | null
+  /** When AT says it reached the phone (ISO), when it sent one we can read. */
+  deliveryTime?: string
 }
 
 /** A report from form or JSON fields, or null when it is not one. */
@@ -23,7 +29,9 @@ export function readReport(fields: Record<string, unknown>): SmsReport | null {
   const id = get('id')
   const status = get('status')
   if (!id || !status || id.length > 100) return null
-  return { id, status, failureReason: get('failureReason').slice(0, 200) || null }
+  const at = get('deliveryTime')
+  const deliveryTime = at && !Number.isNaN(Date.parse(at)) ? new Date(at).toISOString() : undefined
+  return { id, status, failureReason: get('failureReason').slice(0, 200) || null, ...(deliveryTime ? { deliveryTime } : {}) }
 }
 
 const FAILURE_TEXT: Record<string, string> = {
@@ -42,7 +50,7 @@ const FAILURE_TEXT: Record<string, string> = {
 /** What to show for AT's failure code: a short sentence for the ones we know, the code itself for the rest. */
 export function describeFailure(reason: string | null, status: string): string {
   const code = (reason ?? '').replace(/[^A-Za-z]/g, '').toLowerCase()
-  return FAILURE_TEXT[code] ?? reason ?? status
+  return FAILURE_TEXT[code] ?? reason ?? (/^(rejected|failed)$/i.test(status) ? 'The network refused the text' : status)
 }
 
 /** On a block or do-not-disturb list: the person does not want texts, so we stop sending them. */
@@ -55,8 +63,8 @@ export async function applySmsReport(db: SupabaseClient, report: SmsReport): Pro
   const failed = status === 'failed' || status === 'rejected' || status === 'expired'
   if (!delivered && !failed) return false // Sent / Buffered: nothing new
 
-  const { data } = await db.from('campaign_recipients').select('id, account_id, campaign_id, contact_id, status').eq('provider_id', report.id).limit(1).maybeSingle()
-  const r = data as { id: string; account_id: string; campaign_id: string; contact_id: string; status: string } | null
+  const { data } = await db.from('campaign_recipients').select('id, account_id, campaign_id, contact_id, status, contacts(phone)').eq('provider_id', report.id).limit(1).maybeSingle()
+  const r = data as { id: string; account_id: string; campaign_id: string; contact_id: string; status: string; contacts?: { phone?: string | null } | { phone?: string | null }[] | null } | null
   if (!r) return false
   // Our own provider balance ran out: not the customer's fault, and it needs attention from us.
   if (failed && /insufficientcredit/i.test(report.failureReason ?? '')) console.error('[sms] Africa\'s Talking reports our account has no balance (InsufficientCredit)')
@@ -68,10 +76,17 @@ export async function applySmsReport(db: SupabaseClient, report: SmsReport): Pro
   })
   if (error) return false
 
-  if (delivered) await db.from('campaign_recipients').update({ status: 'delivered', delivered_at: new Date().toISOString() }).eq('id', r.id).in('status', ['pending', 'sent'])
+  if (delivered) await db.from('campaign_recipients').update({ status: 'delivered', delivered_at: report.deliveryTime ?? new Date().toISOString() }).eq('id', r.id).in('status', ['pending', 'sent'])
   else {
     await db.from('campaign_recipients').update({ status: 'failed', error: describeFailure(report.failureReason, report.status) }).eq('id', r.id).neq('status', 'failed')
     if (report.failureReason && OPT_OUT.test(report.failureReason)) await db.from('contacts').update({ sms_unsubscribed_at: new Date().toISOString() }).eq('id', r.contact_id).is('sms_unsubscribed_at', null)
   }
+  const reason = delivered ? null : describeFailure(report.failureReason, report.status)
+  const contact = Array.isArray(r.contacts) ? r.contacts[0] : r.contacts
+  await dispatchWebhookEvent(db, r.account_id, 'message.status_updated', {
+    channel: 'sms', campaign_id: r.campaign_id, recipient_id: r.id, contact_id: r.contact_id, to: contact?.phone ?? null,
+    status: delivered ? 'delivered' : 'failed', timestamp: report.deliveryTime ?? new Date().toISOString(),
+    error: reason ? { title: reason, details: report.failureReason } : null,
+  })
   return true
 }

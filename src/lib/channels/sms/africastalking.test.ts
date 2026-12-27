@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { AtError, atClient, parseCost, verdictFor } from './africastalking'
+import { AtError, atClient, sendAddress, parseCost, verdictFor } from './africastalking'
 
 describe('verdictFor', () => {
   it('accepts 100-102', () => {
@@ -26,6 +26,15 @@ describe('parseCost', () => {
     expect(parseCost(' usd 2 ')).toEqual({ currency: 'USD', amount: 2 })
     expect(parseCost('free')).toBeNull()
     expect(parseCost(undefined)).toBeNull()
+  })
+})
+
+describe('sendAddress', () => {
+  it('uses the saved full address as it is, and fills in the path for older saved values', () => {
+    expect(sendAddress('https://api.africastalking.com/version1/messaging/bulk')).toBe('https://api.africastalking.com/version1/messaging/bulk')
+    expect(sendAddress('https://api.africastalking.com/version1/')).toBe('https://api.africastalking.com/version1/messaging/bulk')
+    expect(sendAddress('https://api.africastalking.com')).toBe('https://api.africastalking.com/version1/messaging/bulk')
+    expect(sendAddress('https://other.example/v2/send')).toBe('https://other.example/v2/send')
   })
 })
 

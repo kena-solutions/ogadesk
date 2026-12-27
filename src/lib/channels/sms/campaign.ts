@@ -10,6 +10,7 @@ import { SITE_URL } from '@/lib/seo'
 
 import { buildSms, trackLinks } from './estimate'
 import { sendGate } from './limits'
+import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { AtError, parseCost, verdictFor, type AtClient } from './africastalking'
 import { loadRates, rateFor, smsNumber, type CountryRate } from './rates'
 import { smsLength } from './segments'
@@ -103,6 +104,13 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
   const leftover = gate ? recipients.length - queue.length : 0
   let stop: Outcome | null = null
 
+  // Tell the workspace's own systems (their webhooks) about a text that never left, like a delivery report does.
+  const notifyFailed = (r: Recipient, contact: { id: string; phone?: string | null }, why: string) =>
+    dispatchWebhookEvent(db, row.account_id, 'message.status_updated', {
+      channel: 'sms', campaign_id: campaign!.id, recipient_id: r.id, contact_id: contact.id, to: contact.phone ?? null,
+      status: 'failed', timestamp: new Date().toISOString(), error: { title: why, details: null },
+    })
+
   async function one(r: Recipient) {
     const contact = r.contact
     const reason = !contact ? 'no_address' : skipReason(contact, 'sms')
@@ -141,6 +149,7 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
         await refund()
         await update(r.id, { status: 'failed', error: verdict.reason, credits_free: 0, credits_paid: 0 })
         await db.from('campaign_events').insert({ account_id: row.account_id, campaign_id: campaign!.id, recipient_id: r.id, channel: 'sms', type: 'failed', reason: verdict.reason, event_id: `smsrej:${r.id}` })
+        await notifyFailed(r, contact, verdict.reason)
         if (verdict.optOut) await db.from('contacts').update({ sms_unsubscribed_at: new Date().toISOString() }).eq('id', contact.id).is('sms_unsubscribed_at', null)
       } else {
         // Our own account cannot send right now (no balance, risk hold) or AT could not take it: nothing left, so put it back.
@@ -150,7 +159,7 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
         stop = hold(verdict.kind === 'account' ? 1_800_000 : 300_000, verdict.reason)
       }
     } catch (err) {
-      const http = err instanceof AtError && err.status >= 400 && err.status < 500 ? err.status : 0
+      const http = err instanceof AtError && err.status >= 400 && err.status < 600 ? err.status : 0
       if (http) {
         // The service answered with an HTTP error: the request was refused, so nothing went out and nothing is charged.
         await refund()
@@ -160,10 +169,11 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
           if (account) console.error(`[sms] the SMS service refused our credentials (${http})`)
           stop = hold(account ? 1_800_000 : 300_000, `The SMS service answered ${http}`)
         } else {
-          const why = `The SMS service refused the request (${http}). Check the SMS settings.`
-          console.error(`[sms] the SMS service answered ${http}; check the API address and key`)
+          const why = http >= 500 ? `The SMS service had a problem (${http}). The text was not sent and you were not charged.` : `The SMS service refused the request (${http}). Check the SMS settings.`
+          console.error(`[sms] the SMS service answered ${http}; check the send address and key`)
           await update(r.id, { status: 'failed', error: why, credits_free: 0, credits_paid: 0 })
           await db.from('campaign_events').insert({ account_id: row.account_id, campaign_id: campaign!.id, recipient_id: r.id, channel: 'sms', type: 'failed', reason: why, event_id: `smsrej:${r.id}` })
+          await notifyFailed(r, contact, why)
         }
         return
       }

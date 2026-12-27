@@ -174,6 +174,9 @@ delivery uuid you can dedupe on, and `data` varies by `event`:
 { "conversation_id": "…", "contact_id": "…" }
 // message.status_updated
 { "whatsapp_message_id": "wamid.…", "conversation_id": "…", "status": "delivered" }
+// message.status_updated for a text from an SMS campaign (channel "sms", status "delivered" or "failed")
+{ "channel": "sms", "campaign_id": "…", "recipient_id": "…", "contact_id": "…", "to": "+2348…", "status": "failed",
+  "timestamp": "2026-12-27T16:09:46.000Z", "error": { "title": "The network refused the text", "details": null } }
 ```
 
 Headers: `X-Wacrm-Event`, `X-Wacrm-Webhook-Id`, and `X-Wacrm-Signature`.

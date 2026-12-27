@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 
 import { applySmsReport, describeFailure, readReport } from './reports'
 
@@ -11,6 +13,8 @@ describe('readReport', () => {
     expect(readReport({ id: 'x'.repeat(200), status: 'Success' })).toBeNull()
   })
 })
+
+vi.mock('@/lib/webhooks/deliver', () => ({ dispatchWebhookEvent: vi.fn(async () => undefined) }))
 
 function fakeDb(recipient: unknown, insertError: unknown = null) {
   const writes: { table: string; op: string; arg: unknown }[] = []
@@ -65,6 +69,37 @@ describe('describeFailure', () => {
   it('gives a sentence for known codes, the code for unknown ones, and the status when there is none', () => {
     expect(describeFailure('UserInBlackList', 'Failed')).toMatch(/blocked/)
     expect(describeFailure('SomethingNew', 'Failed')).toBe('SomethingNew')
-    expect(describeFailure(null, 'Rejected')).toBe('Rejected')
+    expect(describeFailure(null, 'Rejected')).toBe('The network refused the text')
+    expect(describeFailure(null, 'Expired')).toBe('Expired')
+  })
+})
+
+describe('live Africa’s Talking reports', () => {
+  const success = 'phoneNumber=%2B2348127216323&retryCount=0&id=ATXid_2f8d97c2c2b2fe1a40fa9d2260a55027&status=Success&deliveryTime=2026-12-27T16%3A07%3A44Z&networkCode=62120'
+  const rejected = 'phoneNumber=%2B2348148767336&retryCount=0&id=ATXid_2a811602cf1cd1b14057ed36136ebf45&status=Rejected&deliveryTime=2026-12-27T16%3A09%3A46Z&networkCode=62130'
+  const read = (body: string) => readReport(Object.fromEntries(new URLSearchParams(body)))!
+
+  it('reads both, with the delivery time', () => {
+    expect(read(success)).toEqual({ id: 'ATXid_2f8d97c2c2b2fe1a40fa9d2260a55027', status: 'Success', failureReason: null, deliveryTime: '2026-12-27T16:07:44.000Z' })
+    expect(read(rejected).status).toBe('Rejected')
+  })
+  it('Success: delivered at AT\'s time, and sent to webhooks once', async () => {
+    vi.mocked(dispatchWebhookEvent).mockClear()
+    const { db, writes } = fakeDb({ ...r, contacts: { phone: '+2348127216323' } })
+    expect(await applySmsReport(db, read(success))).toBe(true)
+    expect(writes.find((w) => w.table === 'campaign_recipients' && w.op === 'update')!.arg).toMatchObject({ status: 'delivered', delivered_at: '2026-12-27T16:07:44.000Z' })
+    expect(dispatchWebhookEvent).toHaveBeenCalledTimes(1)
+    expect(dispatchWebhookEvent).toHaveBeenCalledWith(expect.anything(), 'a', 'message.status_updated', expect.objectContaining({ channel: 'sms', status: 'delivered', to: '+2348127216323', error: null }))
+    const repeat = fakeDb(r, { code: '23505' })
+    vi.mocked(dispatchWebhookEvent).mockClear()
+    await applySmsReport(repeat.db, read(success))
+    expect(dispatchWebhookEvent).not.toHaveBeenCalled()
+  })
+  it('Rejected: failed with a plain reason, webhook sent, and the credits are NOT given back', async () => {
+    vi.mocked(dispatchWebhookEvent).mockClear()
+    const { db, writes } = fakeDb(r)
+    await applySmsReport(db, read(rejected))
+    expect(writes.find((w) => w.table === 'campaign_recipients' && w.op === 'update')!.arg).toMatchObject({ status: 'failed', error: 'The network refused the text' })
+    expect(dispatchWebhookEvent).toHaveBeenCalledWith(expect.anything(), 'a', 'message.status_updated', expect.objectContaining({ status: 'failed', error: expect.objectContaining({ title: 'The network refused the text' }) }))
   })
 })

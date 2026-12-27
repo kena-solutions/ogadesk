@@ -5,7 +5,7 @@ import { metaValue } from '@/lib/platform-config'
 // ============================================================
 // Africa's Talking (AT): sending. The key, username and base URL are saved in the admin console
 // (Platform settings → SMS); nothing about the account is written in code. Request and answer shapes follow
-// AT's Bulk SMS page: POST {base}/version1/messaging/bulk, headers apiKey / Accept / Content-Type, body
+// AT's Bulk SMS page: POST to the saved send address (https://api.africastalking.com/version1/messaging/bulk), headers apiKey / Accept / Content-Type, body
 // username, message, senderId, phoneNumbers[]; the answer lists SMSMessageData.Recipients[] with statusCode,
 // number, status, cost ("KES 0.8000") and messageId.
 // ============================================================
@@ -71,13 +71,23 @@ export interface AtClient {
   send(input: { message: string; senderId: string; to: string[] }): Promise<AtRecipient[]>
 }
 
+/**
+ * The address texts are POSTed to, exactly as saved in the admin console (the full send address, so another provider
+ * is just another value). An address saved before that, a bare host or one ending in /version1, gets AT's
+ * /messaging/bulk path added instead of failing.
+ */
+export function sendAddress(saved: string): string {
+  const url = saved.trim().replace(/\/+$/, '')
+  return /^https?:\/\/[^/]+(\/version1)?$/i.test(url) ? `${url.replace(/\/version1$/i, '')}/version1/messaging/bulk` : url
+}
+
 export function atClient(config: { apiKey: string; username: string; baseUrl: string }, fetcher: typeof fetch = fetch): AtClient {
-  const base = config.baseUrl.replace(/\/+$/, '')
+  const base = sendAddress(config.baseUrl)
   return {
     async send({ message, senderId, to }) {
       let res: Response
       try {
-        res = await fetcher(`${base}/version1/messaging/bulk`, {
+        res = await fetcher(base, {
           method: 'POST',
           headers: { apiKey: config.apiKey, Accept: 'application/json', 'Content-Type': 'application/json' },
           body: JSON.stringify({ username: config.username, message, senderId, phoneNumbers: to }),

@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { AtError, type AtClient, type AtRecipient } from './africastalking'
 import { createSmsCampaign, deliverSmsChunk, pickSender } from './campaign'
 
@@ -48,6 +49,8 @@ const base = (extra: Record<string, unknown> = {}) => ({
   sms_sender_ids: [sender], sms_country_rates: rates, outbound_messages: [], ...extra,
 })
 const claim = () => ({ claim_sms_credits_for: () => ({ free: 0, paid: 1 }) })
+
+vi.mock('@/lib/webhooks/deliver', () => ({ dispatchWebhookEvent: vi.fn(async () => undefined) }))
 
 describe('createSmsCampaign', () => {
   const input = { name: 'N', templateId: 't1', audience: { type: 'all' } as never, permissionConfirmed: true }
@@ -175,11 +178,17 @@ describe('deliverSmsChunk', () => {
     }
   })
 
-  it('keeps the credits and never resends on a 503', async () => {
-    const c = contact(C1, '+254700000001')
-    const { db, rpcCalls } = fakeDb(base({ campaign_recipients: [recipient('r1', c)] }), claim())
-    await deliverSmsChunk(db, at(() => new AtError('The SMS service answered 503', 503)), row)
-    expect(rpcCalls.some((r) => r.name === 'release_sms_credits')).toBe(false)
+  it('gives the credits back and fails the person on any other HTTP error, 400 and 500 included, and tells webhooks', async () => {
+    for (const code of [400, 500, 503]) {
+      vi.mocked(dispatchWebhookEvent).mockClear()
+      vi.spyOn(console, 'error').mockImplementation(() => {})
+      const c = contact(C1, '+254700000001')
+      const { db, calls, rpcCalls } = fakeDb(base({ campaign_recipients: [recipient('r1', c)] }), claim())
+      await deliverSmsChunk(db, at(() => new AtError(`The SMS service answered ${code}`, code)), row)
+      expect(rpcCalls.filter((r) => r.name === 'release_sms_credits')).toHaveLength(1)
+      expect(calls.filter((x) => x.table === 'campaign_recipients' && x.op === 'update').at(-1)!.arg).toMatchObject({ status: 'failed', credits_paid: 0 })
+      expect(dispatchWebhookEvent).toHaveBeenCalledWith(expect.anything(), ACC, 'message.status_updated', expect.objectContaining({ channel: 'sms', status: 'failed', recipient_id: 'r1' }))
+    }
   })
 
   it('gives back credits an earlier attempt took when the person can no longer be texted', async () => {
