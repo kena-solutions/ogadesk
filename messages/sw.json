@@ -6171,6 +6171,48 @@
         "ungrounded": "AI haikupata jibu la kuaminika kwenye maarifa yako.",
         "budget": "AI imefikia kikomo chake cha kila mwezi."
       }
+    },
+    "channelTemplate": {
+      "created": {
+        "subject": "Kiolezo \"{template}\" kimeundwa",
+        "body": "Habari {name}, kiolezo chako cha {channel, select, sms {SMS} other {barua pepe}} \"{template}\" kimepita ukaguzi wetu na kuhifadhiwa.",
+        "advice": "Unaweza kukituma sasa."
+      },
+      "review": {
+        "subject": "Kiolezo \"{template}\" kinasubiri ukaguzi",
+        "body": "Habari {name}, kiolezo chako cha {channel, select, sms {SMS} other {barua pepe}} \"{template}\" kimehifadhiwa, na timu yetu inahitaji kukikagua kabla ya kutumwa.",
+        "advice": "Tutakutumia barua pepe kikiidhinishwa au kukataliwa."
+      },
+      "approved": {
+        "subject": "Kiolezo \"{template}\" kimeidhinishwa",
+        "body": "Habari {name}, tumeidhinisha kiolezo chako cha {channel, select, sms {SMS} other {barua pepe}} \"{template}\".",
+        "advice": "Unaweza kukituma sasa."
+      },
+      "rejected": {
+        "subject": "Kiolezo \"{template}\" kimekataliwa",
+        "body": "Habari {name}, tumekataa kiolezo chako cha {channel, select, sms {SMS} other {barua pepe}} \"{template}\".",
+        "advice": "Kibadilishe kisha ukihifadhi tena kutoka kwenye violezo vyako."
+      }
+    },
+    "sendResults": {
+      "subject": "Matokeo ya \"{campaign}\"",
+      "body": "Habari {name}, \"{campaign}\" imemaliza kutumwa. Haya ndiyo matokeo.",
+      "failedSubject": "\"{campaign}\" haikuweza kutumwa",
+      "failedBody": "Habari {name}, \"{campaign}\" haikutumwa.",
+      "soFar": "Hizi ni takwimu hadi sasa; zinaweza kubadilika watu wanapopokea na kufungua ujumbe.",
+      "cta": "Tazama matokeo yote",
+      "skipped": "Zilizorukwa, {reason}: {count}",
+      "failure": "Zilizoshindikana, {reason}: {count}",
+      "counts": {
+        "total": "Wapokeaji: {count}",
+        "sent": "Zilizotumwa: {count}",
+        "delivered": "Zilizofika: {count}",
+        "read": "Zilizosomwa: {count}",
+        "replied": "Waliojibu: {count}",
+        "opened": "Zilizofunguliwa: {count}",
+        "clicked": "Waliobofya: {count}",
+        "failed": "Zilizoshindikana: {count}"
+      }
     }
   },
   "MediaPicker": {

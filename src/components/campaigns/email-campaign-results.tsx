@@ -14,9 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useCan } from '@/hooks/use-can';
 import { CAMPAIGN_STATUS_CLASS, CAMPAIGN_STATUS_KEY } from '@/components/campaigns/campaign-status';
 import type { CampaignDetail } from '@/lib/campaigns/queries';
-
-type SkipKey = 'skipCancelled' | 'skipUnsubscribed' | 'skipNoAddress' | 'skipNoNumber' | 'skipBlocked' | 'skipNoCredits' | 'skipCountry' | 'skipInvalidNumber';
-const SKIP_KEY: Record<string, SkipKey> = { unsubscribed: 'skipUnsubscribed', no_address: 'skipNoAddress', blocked: 'skipBlocked', no_credits: 'skipNoCredits', country: 'skipCountry', cancelled: 'skipCancelled', invalid_number: 'skipInvalidNumber' };
+import { skipKey } from '@/lib/campaigns/failures';
 
 function Stat({ label, value, total, hint }: { label: string; value: number; total?: number; hint?: string }) {
   const pct = total ? Math.round((value / total) * 100) : null;
@@ -128,7 +126,7 @@ export function EmailCampaignResults({ id }: { id: string }) {
           <h2 className="text-sm font-medium">{t('skippedTitle', { count: recipients.skipped ?? 0 })}</h2>
           <ul className="text-muted-foreground mt-2 space-y-1 text-sm">
             {Object.entries(skipped).map(([reason, n]) => (
-              <li key={reason} className="flex justify-between"><span>{reason === 'no_address' && sms ? t('skipNoNumber') : SKIP_KEY[reason] ? t(SKIP_KEY[reason]) : t('skipOther')}</span><span className="tabular-nums">{n}</span></li>
+              <li key={reason} className="flex justify-between"><span>{t(skipKey(reason, sms))}</span><span className="tabular-nums">{n}</span></li>
             ))}
           </ul>
         </section>
@@ -148,7 +146,7 @@ export function EmailCampaignResults({ id }: { id: string }) {
       </section>}
 
       {campaign.status !== 'draft' && campaign.status !== 'scheduled' ? (
-        <CampaignPeople id={id} sms={sms} live={live} reasonLabel={(reason) => (reason === 'no_address' && sms ? t('skipNoNumber') : SKIP_KEY[reason] ? t(SKIP_KEY[reason]) : t('skipOther'))} />
+        <CampaignPeople id={id} sms={sms} live={live} reasonLabel={(reason) => t(skipKey(reason, sms))} />
       ) : null}
 
       {sms && (skipped.no_credits ?? 0) > 0 ? <SmsCreditsBar /> : null}

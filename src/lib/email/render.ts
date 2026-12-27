@@ -7,7 +7,9 @@
 
 import { createTranslator } from 'next-intl'
 import { isLocale, type Locale } from '@/i18n/locales'
+import { parsePlanLimit } from '@/lib/billing/plan-limit'
 import { BRAND_NAME, COMPANY_NAME } from '@/lib/brand'
+import { skipKey } from '@/lib/campaigns/failures'
 import { SITE_URL } from '@/lib/seo'
 import { layout as themedLayout, type EmailLayout } from './layout'
 
@@ -23,7 +25,7 @@ const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }
   sw: () => import('../../../messages/sw.json'),
 }
 
-export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'ai_handoff' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected' | 'email_domain_ready' | 'email_mailbox_ready' | 'email_forward_confirm' | 'confirm_code'
+export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'ai_handoff' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected' | 'email_domain_ready' | 'email_mailbox_ready' | 'email_forward_confirm' | 'confirm_code' | 'channel_template' | 'send_results'
 
 export interface RenderedEmail {
   subject: string
@@ -33,10 +35,10 @@ export interface RenderedEmail {
 
 const layout = (opts: EmailLayout) => themedLayout({ brand: BRAND_NAME, company: COMPANY_NAME, ...opts })
 
-async function translator(locale: string | null | undefined) {
+async function translator(locale: string | null | undefined, namespace = 'Emails') {
   const l: Locale = isLocale(locale) ? locale : 'en'
   const messages = (await LOADERS[l]()).default
-  return createTranslator({ locale: l, messages: messages as never, namespace: 'Emails' as never }) as unknown as (
+  return createTranslator({ locale: l, messages: messages as never, namespace: namespace as never }) as unknown as (
     key: string,
     values?: Record<string, string | number>,
   ) => string
@@ -137,6 +139,33 @@ export interface EmailMailboxReadyVars {
   address: string
 }
 
+export type ChannelTemplateStatus = 'created' | 'review' | 'approved' | 'rejected'
+
+/** An email or SMS template was saved or reviewed (WhatsApp templates use `template_status`). */
+export interface ChannelTemplateVars {
+  name: string
+  template: string
+  channel: 'email' | 'sms'
+  status: ChannelTemplateStatus
+  /** The reviewer's note when rejected. */
+  reason?: string | null
+}
+
+export interface SendResultsVars {
+  name: string
+  campaign: string
+  channel: 'whatsapp' | 'email' | 'sms'
+  /** Nothing went out. */
+  failedRun: boolean
+  /** broadcasts.error_message: why the whole run stopped. */
+  runError?: string | null
+  counts: { total: number; sent: number; delivered: number; read?: number; replied?: number; opened?: number; clicked?: number; failed: number }
+  /** skip_reason → people. */
+  skipped: Record<string, number>
+  failures: { reason: string; n: number }[]
+  path: string
+}
+
 export interface EmailDomainReadyVars {
   name: string
   domain: string
@@ -198,6 +227,16 @@ export async function renderEmail(
   vars: AiHandoffVars,
 ): Promise<RenderedEmail>
 export async function renderEmail(
+  kind: 'channel_template',
+  locale: string | null | undefined,
+  vars: ChannelTemplateVars,
+): Promise<RenderedEmail>
+export async function renderEmail(
+  kind: 'send_results',
+  locale: string | null | undefined,
+  vars: SendResultsVars,
+): Promise<RenderedEmail>
+export async function renderEmail(
   kind: 'template_status',
   locale: string | null | undefined,
   vars: TemplateStatusVars,
@@ -225,7 +264,7 @@ export async function renderEmail(
 export async function renderEmail(
   kind: EmailKind,
   locale: string | null | undefined,
-  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | AiHandoffVars | LeadDigestVars | WhatsAppConnectedVars | AdsConnectedVars | EmailDomainReadyVars | EmailMailboxReadyVars | EmailForwardConfirmVars | ConfirmCodeVars,
+  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | AiHandoffVars | LeadDigestVars | WhatsAppConnectedVars | AdsConnectedVars | EmailDomainReadyVars | EmailMailboxReadyVars | EmailForwardConfirmVars | ConfirmCodeVars | ChannelTemplateVars | SendResultsVars,
 ): Promise<RenderedEmail> {
   const t = await translator(locale)
 
@@ -329,6 +368,41 @@ export async function renderEmail(
     const cta = { label: t('aiHandoff.cta'), url: `${SITE_URL}${v.chatPath}` }
     const heading = t('aiHandoff.heading', values)
     return { subject: t('aiHandoff.subject', values), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
+  }
+
+  if (kind === 'channel_template') {
+    const v = vars as ChannelTemplateVars
+    const values = { name, template: v.template, channel: v.channel }
+    const key = `channelTemplate.${v.status}`
+    const paragraphs = [t(`${key}.body`, values)]
+    if (v.reason) paragraphs.push(t('templateStatus.reason', { reason: v.reason }))
+    paragraphs.push(t(`${key}.advice`, values))
+    const cta = { label: t('templateStatus.cta'), url: `${SITE_URL}/message-templates` }
+    const heading = t(`${key}.subject`, values)
+    return { subject: heading, html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
+  }
+
+  if (kind === 'send_results') {
+    const v = vars as SendResultsVars
+    const values = { name, campaign: v.campaign }
+    const heading = t(v.failedRun ? 'sendResults.failedSubject' : 'sendResults.subject', values)
+    const paragraphs = [t(v.failedRun ? 'sendResults.failedBody' : 'sendResults.body', values)]
+    if (v.runError) {
+      // The same words the broadcast's page uses for why a run stopped.
+      const ts = await translator(locale, 'Broadcasts.schedule')
+      const known: Record<string, string> = { missed: 'reasonMissed', no_contacts: 'reasonNoContacts', feature_off: 'reasonFeature' }
+      const reason = parsePlanLimit(v.runError) ? ts('reasonLimit') : known[v.runError] ? ts(known[v.runError]) : v.runError
+      paragraphs.push(t('templateStatus.reason', { reason }))
+    }
+    const skips = await translator(locale, 'EmailCampaigns')
+    const list = [
+      ...Object.entries(v.counts).map(([k, n]) => t(`sendResults.counts.${k}`, { count: n })),
+      ...Object.entries(v.skipped).map(([reason, n]) => t('sendResults.skipped', { reason: skips(skipKey(reason, v.channel === 'sms')), count: n })),
+      ...v.failures.map((f) => t('sendResults.failure', { reason: f.reason, count: f.n })),
+    ]
+    paragraphs.push(t('sendResults.soFar'))
+    const cta = { label: t('sendResults.cta'), url: `${SITE_URL}${v.path}` }
+    return { subject: heading, html: layout({ heading, paragraphs, list, cta, footer }), text: plain(heading, [...paragraphs, '', ...list], cta, footer) }
   }
 
   if (kind === 'template_status') {

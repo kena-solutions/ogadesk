@@ -17,6 +17,9 @@ vi.mock('./registry', () => ({
 const buildContactSnapshot = vi.fn()
 vi.mock('./snapshot', () => ({ buildContactSnapshot: (...a: unknown[]) => buildContactSnapshot(...a) }))
 
+const sendNotice = vi.fn()
+vi.mock('@/lib/email/notify', () => ({ sendNotice: (...a: unknown[]) => sendNotice(...a) }))
+
 const { enqueue, flushOutbox, BACKOFF_SECONDS, MAX_ATTEMPTS } = await import('./outbox')
 
 const NOW = Date.parse('2026-11-20T10:00:00Z')
@@ -126,6 +129,14 @@ describe('flushOutbox', () => {
     const db = makeDb([job({ kind: 'event', user_id: null, account_id: 'a1', payload: { name: 'quota_80' } })])
     await flushOutbox(db.asClient(), 10, NOW)
     expect(trackEvent).toHaveBeenCalledWith(expect.objectContaining({ email: 'jane@example.com' }))
+  })
+
+  it('hands a notify job to the notifier', async () => {
+    sendNotice.mockResolvedValue(true)
+    const db = makeDb([job({ kind: 'notify', user_id: null, account_id: 'a1', payload: { type: 'send_results' } })])
+    await flushOutbox(db.asClient(), 10, NOW)
+    expect(sendNotice).toHaveBeenCalledWith(expect.anything(), { type: 'send_results' })
+    expect(db.rows('crm_outbox')[0].status).toBe('sent')
   })
 
   it('skips (and finishes) a job whose user no longer exists', async () => {

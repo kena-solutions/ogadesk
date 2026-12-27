@@ -13,18 +13,18 @@ export async function sender(): Promise<EmailMessage['from'] | null> {
   return s ? { email: s.email, name: s.name } : null
 }
 
-async function person(db: SupabaseClient, userId: string) {
+export async function person(db: SupabaseClient, userId: string) {
   const { data } = await db.from('profiles').select('full_name, email, locale').eq('user_id', userId).maybeSingle()
   if (!data?.email) return null
   return { email: String(data.email).toLowerCase(), name: String(data.full_name ?? '').trim().split(/\s+/)[0] ?? '', locale: (data.locale as string | null) ?? null }
 }
 
-async function ownerUserId(db: SupabaseClient, accountId: string): Promise<string | null> {
+export async function ownerUserId(db: SupabaseClient, accountId: string): Promise<string | null> {
   const { data } = await db.from('accounts').select('owner_user_id').eq('id', accountId).maybeSingle()
   return (data?.owner_user_id as string | null) ?? null
 }
 
-async function queue(db: SupabaseClient, message: EmailMessage, key: string, ids: { userId?: string | null; accountId?: string | null }): Promise<boolean> {
+export async function queue(db: SupabaseClient, message: EmailMessage, key: string, ids: { userId?: string | null; accountId?: string | null }): Promise<boolean> {
   const queued = await enqueueOnce(db, {
     kind: 'email',
     userId: ids.userId ?? null,

@@ -6543,6 +6543,48 @@
         "ungrounded": "L’IA n’a pas trouvé de réponse fiable dans vos connaissances.",
         "budget": "L’IA a atteint sa limite mensuelle."
       }
+    },
+    "channelTemplate": {
+      "created": {
+        "subject": "Le modèle « {template} » a été créé",
+        "body": "Bonjour {name}, votre modèle {channel, select, sms {SMS} other {d'e-mail}} « {template} » a passé notre vérification et a été enregistré.",
+        "advice": "Vous pouvez l'envoyer dès maintenant."
+      },
+      "review": {
+        "subject": "Le modèle « {template} » attend une vérification",
+        "body": "Bonjour {name}, votre modèle {channel, select, sms {SMS} other {d'e-mail}} « {template} » est enregistré, et notre équipe doit le vérifier avant qu'il puisse être envoyé.",
+        "advice": "Nous vous écrirons dès qu'il sera approuvé ou refusé."
+      },
+      "approved": {
+        "subject": "Le modèle « {template} » a été approuvé",
+        "body": "Bonjour {name}, nous avons approuvé votre modèle {channel, select, sms {SMS} other {d'e-mail}} « {template} ».",
+        "advice": "Vous pouvez l'envoyer dès maintenant."
+      },
+      "rejected": {
+        "subject": "Le modèle « {template} » a été refusé",
+        "body": "Bonjour {name}, nous avons refusé votre modèle {channel, select, sms {SMS} other {d'e-mail}} « {template} ».",
+        "advice": "Modifiez-le puis enregistrez-le à nouveau depuis vos modèles."
+      }
+    },
+    "sendResults": {
+      "subject": "Résultats de « {campaign} »",
+      "body": "Bonjour {name}, l'envoi de « {campaign} » est terminé. Voici le bilan.",
+      "failedSubject": "« {campaign} » n'a pas pu être envoyé",
+      "failedBody": "Bonjour {name}, « {campaign} » n'est pas parti.",
+      "soFar": "Ces chiffres sont provisoires : ils peuvent encore évoluer à mesure que les destinataires reçoivent et ouvrent le message.",
+      "cta": "Voir tous les résultats",
+      "skipped": "Ignorés, {reason} : {count}",
+      "failure": "Échecs, {reason} : {count}",
+      "counts": {
+        "total": "Destinataires : {count}",
+        "sent": "Envoyés : {count}",
+        "delivered": "Distribués : {count}",
+        "read": "Lus : {count}",
+        "replied": "Réponses : {count}",
+        "opened": "Ouverts : {count}",
+        "clicked": "Clics : {count}",
+        "failed": "Échecs : {count}"
+      }
     }
   },
   "Partner": {

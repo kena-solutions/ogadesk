@@ -6171,6 +6171,48 @@
         "ungrounded": "AI को आपकी जानकारी में भरोसेमंद जवाब नहीं मिला।",
         "budget": "AI अपनी मासिक सीमा तक पहुँच गया।"
       }
+    },
+    "channelTemplate": {
+      "created": {
+        "subject": "टेम्पलेट \"{template}\" बन गया",
+        "body": "नमस्ते {name}, आपका {channel, select, sms {SMS} other {ईमेल}} टेम्पलेट \"{template}\" जाँच में पास होकर सहेज लिया गया है।",
+        "advice": "आप इसे अभी भेज सकते हैं।"
+      },
+      "review": {
+        "subject": "टेम्पलेट \"{template}\" समीक्षा की प्रतीक्षा में है",
+        "body": "नमस्ते {name}, आपका {channel, select, sms {SMS} other {ईमेल}} टेम्पलेट \"{template}\" सहेज लिया गया है, और भेजने से पहले हमारी टीम को इसे जाँचना होगा।",
+        "advice": "स्वीकृत या अस्वीकृत होने पर हम आपको ईमेल करेंगे।"
+      },
+      "approved": {
+        "subject": "टेम्पलेट \"{template}\" स्वीकृत हुआ",
+        "body": "नमस्ते {name}, हमने आपका {channel, select, sms {SMS} other {ईमेल}} टेम्पलेट \"{template}\" स्वीकृत कर दिया है।",
+        "advice": "आप इसे अभी भेज सकते हैं।"
+      },
+      "rejected": {
+        "subject": "टेम्पलेट \"{template}\" अस्वीकृत हुआ",
+        "body": "नमस्ते {name}, हमने आपका {channel, select, sms {SMS} other {ईमेल}} टेम्पलेट \"{template}\" अस्वीकृत कर दिया है।",
+        "advice": "इसे बदलें और अपने टेम्पलेट से दोबारा सहेजें।"
+      }
+    },
+    "sendResults": {
+      "subject": "\"{campaign}\" के नतीजे",
+      "body": "नमस्ते {name}, \"{campaign}\" भेजा जा चुका है। नतीजे ये रहे।",
+      "failedSubject": "\"{campaign}\" भेजा नहीं जा सका",
+      "failedBody": "नमस्ते {name}, \"{campaign}\" नहीं गया।",
+      "soFar": "ये अब तक के आँकड़े हैं; लोगों के संदेश पाने और खोलने के साथ ये बदल सकते हैं।",
+      "cta": "पूरे नतीजे देखें",
+      "skipped": "छोड़े गए, {reason}: {count}",
+      "failure": "विफल, {reason}: {count}",
+      "counts": {
+        "total": "प्राप्तकर्ता: {count}",
+        "sent": "भेजे गए: {count}",
+        "delivered": "पहुँचे: {count}",
+        "read": "पढ़े गए: {count}",
+        "replied": "जवाब: {count}",
+        "opened": "खोले गए: {count}",
+        "clicked": "क्लिक: {count}",
+        "failed": "विफल: {count}"
+      }
     }
   },
   "MediaPicker": {

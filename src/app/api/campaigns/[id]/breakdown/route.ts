@@ -3,10 +3,10 @@
 import { CampaignError } from '@/lib/channels/email/campaign'
 import { rowId } from '@/lib/channels/email/domains'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
+import { topFailures } from '@/lib/campaigns/failures'
 import { withCampaigns } from '@/lib/campaigns/route-helpers'
 
 const HOUR = 3_600_000
-const reasonOf = (s: string | null) => (s ?? 'Unknown').replace(/\s+/g, ' ').trim().slice(0, 100) || 'Unknown'
 
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -18,9 +18,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const started = (camp as { started_at: string | null }).started_at
 
     const { data: failed } = await db.from('campaign_recipients').select('error').eq('campaign_id', campaignId).eq('account_id', accountId).eq('status', 'failed').limit(50_000)
-    const counts = new Map<string, number>()
-    for (const r of (failed ?? []) as { error: string | null }[]) counts.set(reasonOf(r.error), (counts.get(reasonOf(r.error)) ?? 0) + 1)
-    const failures = [...counts].map(([reason, n]) => ({ reason, n })).sort((a, b) => b.n - a.n).slice(0, 10)
+    const failures = topFailures(((failed ?? []) as { error: string | null }[]).map((r) => r.error))
 
     const timeline: { hour: number; delivered: number; opened: number; clicked: number }[] = Array.from({ length: 48 }, (_, hour) => ({ hour, delivered: 0, opened: 0, clicked: 0 }))
     if (started) {

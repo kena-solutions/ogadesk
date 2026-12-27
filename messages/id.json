@@ -6171,6 +6171,48 @@
         "ungrounded": "AI tidak menemukan jawaban yang andal di pengetahuan Anda.",
         "budget": "AI mencapai batas bulanannya."
       }
+    },
+    "channelTemplate": {
+      "created": {
+        "subject": "Templat \"{template}\" telah dibuat",
+        "body": "Halo {name}, templat {channel, select, sms {SMS} other {email}} \"{template}\" Anda lolos pemeriksaan kami dan sudah disimpan.",
+        "advice": "Anda bisa mengirimnya sekarang."
+      },
+      "review": {
+        "subject": "Templat \"{template}\" menunggu peninjauan",
+        "body": "Halo {name}, templat {channel, select, sms {SMS} other {email}} \"{template}\" Anda sudah disimpan, dan tim kami perlu memeriksanya sebelum bisa dikirim.",
+        "advice": "Kami akan mengirim email saat templat disetujui atau ditolak."
+      },
+      "approved": {
+        "subject": "Templat \"{template}\" disetujui",
+        "body": "Halo {name}, kami menyetujui templat {channel, select, sms {SMS} other {email}} \"{template}\" Anda.",
+        "advice": "Anda bisa mengirimnya sekarang."
+      },
+      "rejected": {
+        "subject": "Templat \"{template}\" ditolak",
+        "body": "Halo {name}, kami menolak templat {channel, select, sms {SMS} other {email}} \"{template}\" Anda.",
+        "advice": "Ubah lalu simpan lagi dari daftar templat Anda."
+      }
+    },
+    "sendResults": {
+      "subject": "Hasil \"{campaign}\"",
+      "body": "Halo {name}, \"{campaign}\" selesai dikirim. Berikut hasilnya.",
+      "failedSubject": "\"{campaign}\" gagal dikirim",
+      "failedBody": "Halo {name}, \"{campaign}\" tidak terkirim.",
+      "soFar": "Ini angka sejauh ini; masih bisa berubah seiring orang menerima dan membuka pesan.",
+      "cta": "Lihat hasil lengkap",
+      "skipped": "Dilewati, {reason}: {count}",
+      "failure": "Gagal, {reason}: {count}",
+      "counts": {
+        "total": "Penerima: {count}",
+        "sent": "Terkirim: {count}",
+        "delivered": "Sampai: {count}",
+        "read": "Dibaca: {count}",
+        "replied": "Membalas: {count}",
+        "opened": "Dibuka: {count}",
+        "clicked": "Diklik: {count}",
+        "failed": "Gagal: {count}"
+      }
     }
   },
   "MediaPicker": {

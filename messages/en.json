@@ -6543,6 +6543,48 @@
         "ungrounded": "The AI couldn't find a reliable answer in your knowledge.",
         "budget": "The AI reached its monthly limit."
       }
+    },
+    "channelTemplate": {
+      "created": {
+        "subject": "Template \"{template}\" was created",
+        "body": "Hi {name}, your {channel, select, sms {SMS} other {email}} template \"{template}\" passed our check and was saved.",
+        "advice": "You can send it now."
+      },
+      "review": {
+        "subject": "Template \"{template}\" is waiting for review",
+        "body": "Hi {name}, your {channel, select, sms {SMS} other {email}} template \"{template}\" was saved, and our team needs to check it before it can be sent.",
+        "advice": "We'll email you when it is approved or rejected."
+      },
+      "approved": {
+        "subject": "Template \"{template}\" was approved",
+        "body": "Hi {name}, we approved your {channel, select, sms {SMS} other {email}} template \"{template}\".",
+        "advice": "You can send it now."
+      },
+      "rejected": {
+        "subject": "Template \"{template}\" was rejected",
+        "body": "Hi {name}, we rejected your {channel, select, sms {SMS} other {email}} template \"{template}\".",
+        "advice": "Change it and save it again from your templates."
+      }
+    },
+    "sendResults": {
+      "subject": "Results for \"{campaign}\"",
+      "body": "Hi {name}, \"{campaign}\" has finished sending. Here is how it went.",
+      "failedSubject": "\"{campaign}\" could not be sent",
+      "failedBody": "Hi {name}, \"{campaign}\" did not go out.",
+      "soFar": "These are the figures so far; they can still change as people receive and open the message.",
+      "cta": "See full results",
+      "skipped": "Skipped, {reason}: {count}",
+      "failure": "Failed, {reason}: {count}",
+      "counts": {
+        "total": "Recipients: {count}",
+        "sent": "Sent: {count}",
+        "delivered": "Delivered: {count}",
+        "read": "Read: {count}",
+        "replied": "Replied: {count}",
+        "opened": "Opened: {count}",
+        "clicked": "Clicked: {count}",
+        "failed": "Failed: {count}"
+      }
     }
   },
   "Partner": {

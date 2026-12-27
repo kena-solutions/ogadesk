@@ -6543,6 +6543,48 @@
         "ungrounded": "A IA não encontrou uma resposta confiável no seu conhecimento.",
         "budget": "A IA atingiu o limite mensal."
       }
+    },
+    "channelTemplate": {
+      "created": {
+        "subject": "O modelo \"{template}\" foi criado",
+        "body": "Olá {name}, seu modelo de {channel, select, sms {SMS} other {e-mail}} \"{template}\" passou na nossa verificação e foi salvo.",
+        "advice": "Você já pode enviá-lo."
+      },
+      "review": {
+        "subject": "O modelo \"{template}\" aguarda revisão",
+        "body": "Olá {name}, seu modelo de {channel, select, sms {SMS} other {e-mail}} \"{template}\" foi salvo, e nossa equipe precisa verificá-lo antes que possa ser enviado.",
+        "advice": "Avisaremos por e-mail quando for aprovado ou rejeitado."
+      },
+      "approved": {
+        "subject": "O modelo \"{template}\" foi aprovado",
+        "body": "Olá {name}, aprovamos seu modelo de {channel, select, sms {SMS} other {e-mail}} \"{template}\".",
+        "advice": "Você já pode enviá-lo."
+      },
+      "rejected": {
+        "subject": "O modelo \"{template}\" foi rejeitado",
+        "body": "Olá {name}, rejeitamos seu modelo de {channel, select, sms {SMS} other {e-mail}} \"{template}\".",
+        "advice": "Altere-o e salve novamente nos seus modelos."
+      }
+    },
+    "sendResults": {
+      "subject": "Resultados de \"{campaign}\"",
+      "body": "Olá {name}, o envio de \"{campaign}\" terminou. Veja como foi.",
+      "failedSubject": "Não foi possível enviar \"{campaign}\"",
+      "failedBody": "Olá {name}, \"{campaign}\" não saiu.",
+      "soFar": "Estes são os números até agora; eles ainda podem mudar à medida que as pessoas recebem e abrem a mensagem.",
+      "cta": "Ver todos os resultados",
+      "skipped": "Ignorados, {reason}: {count}",
+      "failure": "Falhas, {reason}: {count}",
+      "counts": {
+        "total": "Destinatários: {count}",
+        "sent": "Enviados: {count}",
+        "delivered": "Entregues: {count}",
+        "read": "Lidos: {count}",
+        "replied": "Responderam: {count}",
+        "opened": "Abertos: {count}",
+        "clicked": "Cliques: {count}",
+        "failed": "Falhas: {count}"
+      }
     }
   },
   "Partner": {

@@ -6171,6 +6171,48 @@
         "ungrounded": "لم يجد الذكاء الاصطناعي إجابة موثوقة في معرفتك.",
         "budget": "بلغ الذكاء الاصطناعي حده الشهري."
       }
+    },
+    "channelTemplate": {
+      "created": {
+        "subject": "تم إنشاء القالب \"{template}\"",
+        "body": "مرحبًا {name}، اجتاز قالب {channel, select, sms {الرسائل القصيرة} other {البريد الإلكتروني}} \"{template}\" الفحص وتم حفظه.",
+        "advice": "يمكنك إرساله الآن."
+      },
+      "review": {
+        "subject": "القالب \"{template}\" بانتظار المراجعة",
+        "body": "مرحبًا {name}، تم حفظ قالب {channel, select, sms {الرسائل القصيرة} other {البريد الإلكتروني}} \"{template}\"، ويجب أن يتحقق منه فريقنا قبل إرساله.",
+        "advice": "سنراسلك عند الموافقة عليه أو رفضه."
+      },
+      "approved": {
+        "subject": "تمت الموافقة على القالب \"{template}\"",
+        "body": "مرحبًا {name}، وافقنا على قالب {channel, select, sms {الرسائل القصيرة} other {البريد الإلكتروني}} \"{template}\".",
+        "advice": "يمكنك إرساله الآن."
+      },
+      "rejected": {
+        "subject": "تم رفض القالب \"{template}\"",
+        "body": "مرحبًا {name}، رفضنا قالب {channel, select, sms {الرسائل القصيرة} other {البريد الإلكتروني}} \"{template}\".",
+        "advice": "عدّله واحفظه مرة أخرى من قوالبك."
+      }
+    },
+    "sendResults": {
+      "subject": "نتائج \"{campaign}\"",
+      "body": "مرحبًا {name}، انتهى إرسال \"{campaign}\". إليك النتائج.",
+      "failedSubject": "تعذر إرسال \"{campaign}\"",
+      "failedBody": "مرحبًا {name}، لم يتم إرسال \"{campaign}\".",
+      "soFar": "هذه هي الأرقام حتى الآن، وقد تتغير مع استلام الأشخاص للرسالة وفتحها.",
+      "cta": "عرض كل النتائج",
+      "skipped": "تم التخطي، {reason}: {count}",
+      "failure": "فشل، {reason}: {count}",
+      "counts": {
+        "total": "المستلمون: {count}",
+        "sent": "المرسلة: {count}",
+        "delivered": "تم التسليم: {count}",
+        "read": "المقروءة: {count}",
+        "replied": "الردود: {count}",
+        "opened": "المفتوحة: {count}",
+        "clicked": "النقرات: {count}",
+        "failed": "الفاشلة: {count}"
+      }
     }
   },
   "MediaPicker": {
