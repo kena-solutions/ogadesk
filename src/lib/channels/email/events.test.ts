@@ -18,6 +18,7 @@ function fakeDb(tenant = 'ten-1') {
         select: () => q,
         like: () => q,
         eq: (k: string, v: unknown) => (filters.push([k, v]), q),
+        is: () => q,
         in: (k: string, v: unknown) => (filters.push([k, v]), q),
         update: (p: Record<string, unknown>) => ((patch = p), q),
         maybeSingle: async () => ({ data: table === 'messages' ? { id: ID, conversation: { account_id: 'acc' } } : { postshiba_tenant_id: tenant } }),
@@ -48,6 +49,17 @@ describe('parseDeliveryEvents', () => {
 })
 
 describe('applyDeliveryEvents', () => {
+  it('opts the contact out on a hard bounce or a spam report, not on a soft bounce', async () => {
+    const optOuts = async (event: Record<string, unknown>) => {
+      const { db, updates } = fakeDb()
+      await applyDeliveryEvents(db, parseDeliveryEvents([{ ogadesk_message: ID, ...event }]))
+      return updates.filter((u) => u.patch?.email_unsubscribed_at).length
+    }
+    expect(await optOuts({ event: 'bounce', type: 'bounce' })).toBe(1)
+    expect(await optOuts({ event: 'spamreport' })).toBe(1)
+    expect(await optOuts({ event: 'bounce', type: 'blocked' })).toBe(0)
+  })
+
   it('fails a bounced reply and only promotes a sent one to delivered', async () => {
     const { db, updates } = fakeDb()
     await applyDeliveryEvents(db, parseDeliveryEvents([{ event: 'bounce', ogadesk_message: ID, tenant_id: 'ten-1' }, { event: 'delivered', ogadesk_message: ID }]))

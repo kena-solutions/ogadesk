@@ -46,6 +46,8 @@ export interface DeliveryEvent {
   eventId: string | null
   /** Proof that the inbox sent it (see marker.ts). */
   marker: string | null
+  /** A bounce that will keep happening: the address does not work. */
+  hard?: boolean
 }
 
 const str = (v: unknown): string => (typeof v === 'string' || typeof v === 'number' ? String(v) : '')
@@ -64,6 +66,7 @@ export function parseDeliveryEvents(payload: unknown): DeliveryEvent[] {
       tenantId: str(e.tenant_id) || null,
       eventId: str(e.sg_event_id) || null,
       marker: str(e.ogadesk_sig ?? (e.unique_args as Record<string, unknown> | undefined)?.ogadesk_sig) || null,
+      ...(type === 'bounce' && e.type === 'bounce' ? { hard: true } : {}),
       reason: (str(e.reason) || str(e.response)).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 300) || null,
     }]
   })
@@ -92,13 +95,19 @@ export async function applyDeliveryEvents(db: SupabaseClient, events: DeliveryEv
     const column = event.ref ? 'id' : 'email_provider_id'
     const value = event.ref ?? event.providerId
     if (!value) continue
-    const { data } = await db.from('messages').select('id, conversation_id, conversation:conversations!inner(account_id, contact:contacts(email))').eq(column, value).like('message_id', 'email:out:%').maybeSingle()
-    const message = data as unknown as { id: string; conversation_id: string; conversation: { account_id: string; contact: { email: string | null } | null } } | null
+    const { data } = await db.from('messages').select('id, conversation_id, conversation:conversations!inner(account_id, contact_id, contact:contacts(email))').eq(column, value).like('message_id', 'email:out:%').maybeSingle()
+    const message = data as unknown as { id: string; conversation_id: string; conversation: { account_id: string; contact_id: string; contact: { email: string | null } | null } } | null
     if (!message) continue
     // A report for one workspace's tenant must not touch another's message.
     if (event.tenantId) {
       const { data: tenant } = await db.from('email_tenants').select('postshiba_tenant_id').eq('account_id', message.conversation.account_id).maybeSingle()
       if ((tenant as { postshiba_tenant_id?: string } | null)?.postshiba_tenant_id !== event.tenantId) continue
+    }
+    // As for campaigns: a dead address or a spam report opts the contact out of later ones.
+    if (event.type === 'spamreport' || event.hard) {
+      const { error } = await db.from('contacts').update({ email_unsubscribed_at: new Date().toISOString() })
+        .eq('id', message.conversation.contact_id).eq('account_id', message.conversation.account_id).is('email_unsubscribed_at', null)
+      if (error) throw new Error(`contact update failed: ${error.message}`)
     }
     const title = FAILURE[event.type]
     const update = db.from('messages').update(title ? { status: 'failed', error_title: title, error_details: event.reason } : { status: 'delivered' }).eq('id', message.id)

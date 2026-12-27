@@ -9,7 +9,7 @@ export function topFailures(errors: (string | null)[], limit = 10): { reason: st
 }
 
 /** campaign_recipients.skip_reason → its label under `EmailCampaigns` in the message files. */
-export const SKIP_KEY: Record<string, 'skipCancelled' | 'skipUnsubscribed' | 'skipNoAddress' | 'skipBlocked' | 'skipNoCredits' | 'skipCountry' | 'skipInvalidNumber'> = {
-  unsubscribed: 'skipUnsubscribed', no_address: 'skipNoAddress', blocked: 'skipBlocked', no_credits: 'skipNoCredits', country: 'skipCountry', cancelled: 'skipCancelled', invalid_number: 'skipInvalidNumber',
+export const SKIP_KEY: Record<string, 'skipCancelled' | 'skipUnsubscribed' | 'skipNoAddress' | 'skipBlocked' | 'skipNoCredits' | 'skipCountry' | 'skipInvalidNumber' | 'skipBadAddress'> = {
+  unsubscribed: 'skipUnsubscribed', no_address: 'skipNoAddress', blocked: 'skipBlocked', no_credits: 'skipNoCredits', country: 'skipCountry', cancelled: 'skipCancelled', invalid_number: 'skipInvalidNumber', bad_address: 'skipBadAddress',
 }
 export const skipKey = (reason: string, sms: boolean) => (reason === 'no_address' && sms ? 'skipNoNumber' : (SKIP_KEY[reason] ?? 'skipOther'))

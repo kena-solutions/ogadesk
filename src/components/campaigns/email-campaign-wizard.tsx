@@ -8,6 +8,7 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { AddressCheck } from '@/components/campaigns/address-check';
 import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audience';
 import { EmailPreview } from '@/components/templates/email-preview';
 import { STATUS_DOT } from '@/components/templates/sms-templates-list';
@@ -21,6 +22,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from '@/components/ui/input';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
 import { serializeAudience, type AudienceConfig } from '@/lib/broadcast-audience';
+import { isFeatureEnabled } from '@/lib/features/use-cases';
 import type { EmailTemplate, EmailTemplateSummary } from '@/lib/templates/email-templates';
 import { cn } from '@/lib/utils';
 
@@ -44,7 +46,9 @@ export function EmailCampaignWizard() {
   const [name, setName] = useState('');
   const [emailSenderId, setEmailSenderId] = useState('');
   const [permission, setPermission] = useState(false);
-  const { accountTimezone } = useAuth();
+  const { accountTimezone, useCases } = useAuth();
+  const checksAddresses = isFeatureEnabled('action.emailAddressCheck', useCases);
+  const [skipBad, setSkipBad] = useState(true);
   const [when, setWhen] = useState<WhenState>(() => defaultWhen(accountTimezone));
   const whenBad = whenProblem(when, accountTimezone, new Date(), 5) !== null;
   const [confirm, setConfirm] = useState(false);
@@ -116,7 +120,7 @@ export function EmailCampaignWizard() {
       const r = await fetch('/api/campaigns', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name, templateId: template.id, emailSenderId: emailSenderId || null, permissionConfirmed: permission, scheduledAt: scheduledAtOf(when, accountTimezone), audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
+        body: JSON.stringify({ name, templateId: template.id, emailSenderId: emailSenderId || null, permissionConfirmed: permission, skipBadAddresses: checksAddresses && skipBad, scheduledAt: scheduledAtOf(when, accountTimezone), audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
       });
       const d = (await r.json().catch(() => null)) as { id?: string; scheduledAt?: string; recipients?: number; skipped?: number; error?: string } | null;
       if (!r.ok || !d?.id) {
@@ -224,6 +228,7 @@ export function EmailCampaignWizard() {
                 <span className="text-muted-foreground block text-xs">{t('permissionHint')}</span>
               </label>
             </div>
+            {checksAddresses ? <AddressCheck audience={audience} skip={skipBad} onSkipChange={setSkipBad} /> : null}
             <WhenPicker value={when} onChange={setWhen} modes={['now', 'later']} timeZone={accountTimezone} minLeadMinutes={5} />
           </section>
           <p className="text-muted-foreground text-xs">{t('footerNote')}</p>

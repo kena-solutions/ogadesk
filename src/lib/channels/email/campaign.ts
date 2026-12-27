@@ -10,6 +10,7 @@ import { enqueueOutbound, sendQueuedEmail, type OutboundRow, type Outcome } from
 import { metaValue } from '@/lib/platform-config'
 import { SITE_URL } from '@/lib/seo'
 
+import { checkAddresses } from './address-check'
 import { resolveFrom } from './from'
 import { PostShibaError, type BulkResult, type OutboundEmail, type PostShibaClient } from './postshiba'
 
@@ -48,6 +49,8 @@ export interface CampaignInput {
   mailboxId?: string | null
   /** A sender from the Senders tab; wins over the mailbox. */
   emailSenderId?: string | null
+  /** Leave out addresses that look undeliverable, checked when the campaign starts. */
+  skipBadAddresses?: boolean
 }
 
 const chunkKey = (campaignId: string, n: number) => `camp:${campaignId}:${n}`
@@ -93,7 +96,7 @@ export async function createCampaign(db: SupabaseClient, accountId: string, user
   const { data, error } = await db.from('campaigns').insert({
     account_id: accountId, created_by: userId, channel: 'email', name, subject, body, links,
     html, preview_text: previewText, sender_name: senderName, template_id: input.templateId ?? null,
-    audience_filter: input.audience as unknown as Record<string, unknown>,
+    audience_filter: { ...(input.audience as unknown as Record<string, unknown>), ...(input.skipBadAddresses ? { skipBadEmails: true } : {}) },
     permission_confirmed: true, mailbox_id: mailboxId, email_sender_id: senderId,
   }).select('id').single()
   if (error || !data) throw new Error(`Could not save the campaign: ${error?.message ?? 'unknown'}`)
@@ -118,9 +121,11 @@ export async function startCampaign(db: SupabaseClient, accountId: string, campa
   try {
     const contacts = await resolveAudienceContacts(db, (claimed as { audience_filter: AudienceConfig }).audience_filter, async () => [], { accountId })
     const rates = channel === 'sms' ? await loadRates(db) : []
+    const check = channel === 'email' && (claimed as { audience_filter: { skipBadEmails?: boolean } }).audience_filter.skipBadEmails === true
+    const bad = check ? await checkAddresses(contacts.filter((c) => !skipReason(c, 'email')).map((c) => c.email!.trim())) : null
     let slot = 0
     const rows = contacts.map((c) => {
-      const reason: string | null = skipReason(c as unknown as Parameters<typeof skipReason>[0], channel) ?? (channel === 'sms' ? smsSkip((c as { phone?: string | null }).phone, rates) : null)
+      const reason: string | null = skipReason(c as unknown as Parameters<typeof skipReason>[0], channel) ?? (channel === 'sms' ? smsSkip((c as { phone?: string | null }).phone, rates) : bad?.has(c.email!.trim()) ? 'bad_address' : null)
       return { campaign_id: campaignId, account_id: accountId, contact_id: c.id, status: reason ? 'skipped' : 'pending', skip_reason: reason, chunk: reason ? null : Math.floor(slot++ / size) }
     })
     for (let i = 0; i < rows.length; i += INSERT_BATCH) {

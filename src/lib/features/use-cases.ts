@@ -49,6 +49,7 @@ export const featureUseCases = {
   'action.createFlow': NON_DEV,
   'action.createBroadcast': ['marketing', 'sales'],
   'action.emailCampaign': ['marketing', 'sales'], // email campaigns: the Email tab on Broadcasts and its wizard
+  'action.emailAddressCheck': ['marketing', 'sales'], // the address check on an email campaign's review step
   'action.smsCampaign': ['marketing', 'sales'], // SMS campaigns: the SMS tab on Broadcasts and its wizard (shown only while the platform offers SMS)
   'action.scheduleBroadcast': ['marketing', 'sales'], // "Later" in the broadcast wizard, the Scheduled tab
   'action.recurringBroadcast': ['marketing', 'sales'], // "Repeat" in the broadcast wizard, the Repeating tab
@@ -96,6 +97,7 @@ export const featureChannels: Partial<Record<FeatureId, readonly ChannelId[]>> =
   'action.sendTemplate': ['whatsapp'],
   'action.createBroadcast': ['whatsapp'],
   'action.emailCampaign': ['email'],
+  'action.emailAddressCheck': ['email'],
   'action.scheduleBroadcast': ['whatsapp'],
   'action.recurringBroadcast': ['whatsapp'],
   'action.smartVariables': ['whatsapp'],
