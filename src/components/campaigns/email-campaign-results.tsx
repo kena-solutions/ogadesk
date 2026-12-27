@@ -8,6 +8,7 @@ import { AlertCircle, ArrowLeft, CheckCheck, Copy, Eye, Loader2, MousePointerCli
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { CampaignPeople } from '@/components/campaigns/campaign-people';
+import { InfoHint } from '@/components/ui/info-hint';
 import { SmsCreditsBar } from '@/components/campaigns/sms-credits-bar';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -120,6 +121,7 @@ export function EmailCampaignResults({ id }: { id: string }) {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-foreground text-2xl font-bold">{campaign.name}</h1>
+              <InfoHint text={sms ? t('smsUnsubscribeNote') : t('unsubscribeNote')} />
               <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${CAMPAIGN_STATUS_CLASS[campaign.status]}`}>{t(CAMPAIGN_STATUS_KEY[campaign.status])}</span>
             </div>
             <p className="text-muted-foreground mt-1 text-sm">
@@ -196,8 +198,6 @@ export function EmailCampaignResults({ id }: { id: string }) {
       ) : null}
 
       {sms && (skipped.no_credits ?? 0) > 0 ? <SmsCreditsBar /> : null}
-
-      <p className="text-muted-foreground text-xs">{sms ? t('smsUnsubscribeNote') : t('unsubscribeNote')}</p>
 
       <Dialog open={confirmCancel} onOpenChange={(o) => !cancelling && setConfirmCancel(o)}>
         <DialogContent className="sm:max-w-md">

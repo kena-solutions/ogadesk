@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { CalendarClock, Repeat, Send } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { DateTimePicker } from '@/components/ui/date-time-picker';
 import { Input } from '@/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useRuleSentence, useSendTime } from '@/components/broadcasts/rule-sentence';
 import { addDays, upcomingRuns, wallTime, zonedInstant, FREQUENCIES, type Frequency } from '@/lib/broadcasts/schedule';
@@ -35,9 +35,11 @@ interface Props {
   timeZone: string;
   /** The choices this workspace may use; 'now' alone hides the switch. */
   modes: WhenState['mode'][];
+  /** The soonest a "later" time may be, in minutes from now (SMS and email campaigns need 5). */
+  minLeadMinutes?: number;
 }
 
-export function WhenPicker({ value: w, onChange, timeZone, modes }: Props) {
+export function WhenPicker({ value: w, onChange, timeZone, modes, minLeadMinutes }: Props) {
   const t = useTranslations('Broadcasts.schedule');
   const locale = useLocale();
   const sentence = useRuleSentence();
@@ -56,10 +58,9 @@ export function WhenPicker({ value: w, onChange, timeZone, modes }: Props) {
       .then(({ data }) => setDateFields(data ?? []));
   }, [w.mode]);
 
-  const icons = { now: <Send className="size-3.5" />, later: <CalendarClock className="size-3.5" />, repeat: <Repeat className="size-3.5" /> };
   const weekdayName = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
   const today = wallTime(new Date(), timeZone).slice(0, 10);
-  const problem = whenProblem(w, timeZone);
+  const problem = whenProblem(w, timeZone, new Date(), minLeadMinutes);
 
   const next = w.mode === 'repeat' && !problem ? upcomingRuns(ruleFromWhen(w, timeZone), new Date()) : [];
 
@@ -68,13 +69,14 @@ export function WhenPicker({ value: w, onChange, timeZone, modes }: Props) {
       {modes.length > 1 && (
         <div>
           <p className="mb-1.5 text-sm font-medium text-foreground">{t('when')}</p>
-          <SegmentedControl
-            aria-label={t('when')}
-            value={w.mode}
-            onChange={(mode) => set({ mode })}
-            options={modes.map((m) => ({ value: m, label: t(m), icon: icons[m] }))}
-            className="max-w-sm"
-          />
+          <RadioGroup aria-label={t('when')} value={w.mode} onValueChange={(mode) => set({ mode: mode as WhenState['mode'] })} className="flex flex-wrap gap-x-6 gap-y-2">
+            {modes.map((m) => (
+              <label key={m} className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+                <RadioGroupItem value={m} />
+                {t(m)}
+              </label>
+            ))}
+          </RadioGroup>
         </div>
       )}
 

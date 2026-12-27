@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const state = vi.hoisted(() => ({ slots: 0, outcome: { state: 'sent' } as { state: string; error?: string }, sent: [] as string[], released: 0, updates: [] as Record<string, unknown>[] }))
 
 vi.mock('./email-templates', () => ({
-  getEmailTemplate: async () => ({ id: 't', subject: 'Hi {{first_name | default: "there"}}', body: 'Hello {{first_name}}', html: '<p>Hello {{first_name}}</p>', preview_text: 'Peek <b>', mailbox_id: null, sender_name: 'Shop' }),
+  getEmailTemplate: async () => ({ id: 't', subject: 'Hi {{first_name | default: "there"}}', body: 'Hello {{first_name}}', html: '<p>Hello {{first_name}}</p>', preview_text: 'Peek <b>', mailbox_id: null, email_sender_id: null, sender_name: 'Shop' }),
 }))
 vi.mock('@/lib/billing/entitlements', () => ({ getEntitlements: async () => ({ limits: {}, planName: 'Free' }) }))
 vi.mock('@/lib/channels/email/postshiba', () => ({ platformPostShiba: async () => ({}) }))
@@ -19,7 +19,7 @@ import { sendTestEmail } from './email-test'
 
 function db() {
   const q = (data: unknown) => {
-    const o: Record<string, unknown> = { select: () => o, eq: () => o, limit: async () => ({ data }), maybeSingle: async () => ({ data }), then: (r: (v: unknown) => void) => r({ data }) }
+    const o: Record<string, unknown> = { select: () => o, eq: () => o, order: () => o, limit: async () => ({ data }), maybeSingle: async () => ({ data }), then: (r: (v: unknown) => void) => r({ data }) }
     return o
   }
   return {

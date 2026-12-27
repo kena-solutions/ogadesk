@@ -3,7 +3,7 @@
 //
 //   GET                       → list           (any member)
 //   GET ?id=                  → one template   (any member)
-//   POST / PATCH { id?, name, subject, html, editor, preview_text, mailbox_id, sender_name } → save and check (admin+)
+//   POST / PATCH { id?, name, subject, html, editor, preview_text, mailbox_id, email_sender_id, sender_name } → save and check (admin+)
 //   DELETE ?id=               → remove         (admin+)
 // ============================================================
 

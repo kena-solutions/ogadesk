@@ -17,6 +17,7 @@ import { VariablePicker } from '@/components/templates/variable-picker';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { SenderPicker } from '@/components/email/sender-picker';
 import { useAuth } from '@/hooks/use-auth';
 import { blocksToHtml, type BlocksDoc } from '@/lib/templates/blocks';
 import type { EmailTemplate } from '@/lib/templates/email-templates';
@@ -29,15 +30,16 @@ interface Draft {
   subject: string;
   previewText: string;
   mailboxId: string;
+  emailSenderId: string;
   senderName: string;
   editor: 'simple' | 'html' | 'blocks' | null;
   html: string;
   blocks: BlocksDoc | null;
 }
-const EMPTY: Draft = { name: '', subject: '', previewText: '', mailboxId: '', senderName: '', editor: null, html: '', blocks: null };
+const EMPTY: Draft = { name: '', subject: '', previewText: '', mailboxId: '', emailSenderId: '', senderName: '', editor: null, html: '', blocks: null };
 
 function fromTemplate(x: EmailTemplate): Draft {
-  return { name: x.name, subject: x.subject, previewText: x.preview_text, mailboxId: x.mailbox_id ?? '', senderName: x.sender_name ?? '', editor: x.editor, html: x.html, blocks: x.editor === 'blocks' ? (x.blocks as BlocksDoc | null) : null };
+  return { name: x.name, subject: x.subject, previewText: x.preview_text, mailboxId: x.mailbox_id ?? '', emailSenderId: x.email_sender_id ?? '', senderName: x.sender_name ?? '', editor: x.editor, html: x.html, blocks: x.editor === 'blocks' ? (x.blocks as BlocksDoc | null) : null };
 }
 
 /** One email template: sender, subject, preview text and the content, written in the Simple or the HTML editor. `id` null = new. */
@@ -57,18 +59,6 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
   const [testing, setTesting] = useState(false);
   // A new key re-creates the editor when the content is replaced from the gallery.
   const [editorKey, setEditorKey] = useState(0);
-  const [mailboxes, setMailboxes] = useState<{ id: string; address: string }[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetch('/api/account/email-domain', { cache: 'no-store' })
-      .then((r) => (r.ok ? (r.json() as Promise<{ mailboxes: { id: string; address: string }[] }>) : null))
-      .catch(() => null)
-      .then((d) => !cancelled && setMailboxes(d?.mailboxes ?? []));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -116,7 +106,9 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           editor: draft.editor ?? 'simple',
           preview_text: draft.previewText,
           mailbox_id: draft.mailboxId || null,
-          sender_name: draft.senderName,
+          email_sender_id: draft.emailSenderId || null,
+          // A chosen sender carries its own name; an older template keeps the name it was saved with.
+          sender_name: draft.emailSenderId ? '' : draft.senderName,
         }),
       });
       const d = (await r.json().catch(() => null)) as { template?: EmailTemplate; error?: string } | null;
@@ -225,19 +217,10 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
         <aside className={cn(wide ? 'order-first grid gap-4 md:grid-cols-2' : 'space-y-4')}>
           <section className="bg-card space-y-3 rounded-xl border p-4">
             <h2 className="font-medium">{t('sender')}</h2>
-            <label className="block space-y-1 text-sm">
+            <div className="block space-y-1 text-sm">
               <span className="font-medium">{t('mailbox')}</span>
-              <select value={draft.mailboxId} disabled={!editable} onChange={(e) => set('mailboxId', e.target.value)} className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm">
-                <option value="">{t('mailboxDefault')}</option>
-                {mailboxes.map((m) => (
-                  <option key={m.id} value={m.id}>{m.address}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block space-y-1 text-sm">
-              <span className="font-medium">{t('senderName')}</span>
-              <Input value={draft.senderName} maxLength={80} disabled={!editable} placeholder={t('senderNamePlaceholder')} onChange={(e) => set('senderName', e.target.value)} />
-            </label>
+              <SenderPicker value={draft.emailSenderId} disabled={!editable} onChange={(id) => setDraft((d) => ({ ...d, emailSenderId: id }))} label={t('mailbox')} />
+            </div>
           </section>
           <section className="bg-card space-y-3 rounded-xl border p-4">
             <div className="space-y-1 text-sm">

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Monitor, Smartphone } from 'lucide-react';
 
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { sanitizeEmailHtml } from '@/lib/templates/html';
+import { sanitizeEmailHtml, DEVICE_CSS } from '@/lib/templates/html';
 import { fillVariables, SAMPLE_CONTACT } from '@/lib/templates/variables';
 import { cn } from '@/lib/utils';
 
@@ -15,7 +15,7 @@ export function EmailPreview({ html, className }: { html: string; className?: st
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const doc = useMemo(() => {
     const body = fillVariables(sanitizeEmailHtml(html).html, SAMPLE_CONTACT);
-    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>body{margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;background:#fff}img{max-width:100%;height:auto}table{max-width:100%}</style></head><body>${body}</body></html>`;
+    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>body{margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;background:#fff}img{max-width:100%;height:auto}table{max-width:100%}${DEVICE_CSS}</style></head><body>${body}</body></html>`;
   }, [html]);
   return (
     <div className={cn('flex min-h-0 flex-col gap-2', className)}>

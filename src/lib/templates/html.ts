@@ -23,6 +23,13 @@ const STYLE_PROPS = new Set([
   'height', 'vertical-align', 'white-space', 'word-break', 'list-style-type', 'direction',
 ])
 
+/** The classes the editor's "Show on" choice writes; the sanitiser keeps exactly these and drops every other class. */
+export const DEVICE_CLASSES = ['ogd-desktop', 'ogd-mobile'] as const
+/** The one stylesheet that makes them work, added where the final email is put together. */
+export const DEVICE_CSS = '@media (max-width:480px){.ogd-desktop{display:none!important}}@media (min-width:481px){.ogd-mobile{display:none!important}}'
+/** Puts the device stylesheet in front of an email that uses it (and leaves every other email alone). */
+export const withDeviceCss = (html: string): string => (html.includes('ogd-') ? `<style>${DEVICE_CSS}</style>${html}` : html)
+
 export const escapeText = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 export const escapeAttr = (s: string) => escapeText(s).replace(/"/g, '&quot;')
 
@@ -78,6 +85,8 @@ export function sanitizeEmailHtml(input: string): CleanHtml {
         let tag = `<${name}`
         const style = attrs.style ? safeStyle(attrs.style) : ''
         if (style) tag += ` style="${escapeAttr(style)}"`
+        const device = (attrs.class ?? '').split(/\s+/).filter((c) => (DEVICE_CLASSES as readonly string[]).includes(c))
+        if (device.length) tag += ` class="${device.join(' ')}"`
         for (const [key, value] of Object.entries(attrs)) {
           if (GLOBAL_ATTRS.has(key) && /^[\w\s%#.,-]{0,80}$/.test(value)) tag += ` ${key}="${escapeAttr(value)}"`
         }

@@ -2,7 +2,7 @@
 // /api/campaigns - email and SMS campaigns of the workspace.
 //
 //   GET ?channel=email|sms                → list                         (any member)
-//   POST { channel?, name, templateId, audience, permissionConfirmed, mailboxId? | senderId?, scheduledAt? }
+//   POST { channel?, name, templateId, audience, permissionConfirmed, mailboxId? | emailSenderId? | senderId?, scheduledAt? }
 //                                         → create and start sending, or park until scheduledAt   (agent+)
 // ============================================================
 
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as { channel?: unknown; name?: unknown; templateId?: unknown; audience?: unknown; permissionConfirmed?: unknown; mailboxId?: unknown; senderId?: unknown; scheduledAt?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { channel?: unknown; name?: unknown; templateId?: unknown; audience?: unknown; permissionConfirmed?: unknown; mailboxId?: unknown; emailSenderId?: unknown; senderId?: unknown; scheduledAt?: unknown } | null
   const channel = body?.channel === 'sms' ? 'sms' : 'email'
   return withCampaigns('agent', channel, async (accountId, userId) => {
     const when = body?.scheduledAt ? parseScheduledAt(body.scheduledAt) : null // checked before anything is saved
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     const { id } =
       channel === 'sms'
         ? await createSmsCampaign(db, accountId, userId, { ...common, templateId: templateId ?? '', senderId: typeof body?.senderId === 'string' && body.senderId ? body.senderId : null })
-        : await createCampaign(db, accountId, userId, { ...common, templateId, mailboxId: typeof body?.mailboxId === 'string' && body.mailboxId ? body.mailboxId : null })
+        : await createCampaign(db, accountId, userId, { ...common, templateId, mailboxId: typeof body?.mailboxId === 'string' && body.mailboxId ? body.mailboxId : null, emailSenderId: typeof body?.emailSenderId === 'string' && body.emailSenderId ? body.emailSenderId : null })
     if (when) {
       await scheduleCampaign(db, accountId, id, when)
       return { id, scheduledAt: when.toISOString() }

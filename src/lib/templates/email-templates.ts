@@ -28,11 +28,12 @@ export interface EmailTemplate extends EmailTemplateSummary {
   blocks: unknown
   preview_text: string
   mailbox_id: string | null
+  email_sender_id: string | null
   sender_name: string | null
 }
 
 const SUMMARY_COLUMNS = 'id, name, subject, status, issues, review_note, editor, updated_at'
-const COLUMNS = `${SUMMARY_COLUMNS}, body, html, blocks, preview_text, mailbox_id, sender_name`
+const COLUMNS = `${SUMMARY_COLUMNS}, body, html, blocks, preview_text, mailbox_id, email_sender_id, sender_name`
 export const MAX_TEMPLATES = 100
 
 export interface EmailTemplateInput {
@@ -45,6 +46,7 @@ export interface EmailTemplateInput {
   blocks?: unknown
   preview_text?: unknown
   mailbox_id?: unknown
+  email_sender_id?: unknown
   sender_name?: unknown
 }
 
@@ -81,6 +83,8 @@ export function prepare(input: EmailTemplateInput) {
   if (!name || !subject || !body) throw new EmailDomainError('invalid', 400)
   const mailbox = typeof input.mailbox_id === 'string' && input.mailbox_id ? input.mailbox_id : null
   if (mailbox && !UUID.test(mailbox)) throw new EmailDomainError('invalid', 400)
+  const sender = typeof input.email_sender_id === 'string' && input.email_sender_id ? input.email_sender_id : null
+  if (sender && !UUID.test(sender)) throw new EmailDomainError('invalid', 400)
   return {
     fields: {
       name,
@@ -91,6 +95,7 @@ export function prepare(input: EmailTemplateInput) {
       blocks,
       preview_text: line(input.preview_text, 200),
       mailbox_id: mailbox,
+      email_sender_id: sender,
       sender_name: line(input.sender_name, 80) || null,
     },
     /** Text plus the links, so a bad link is judged like bad wording. */
@@ -125,6 +130,10 @@ export async function saveEmailTemplate(
   }
   if (fields.mailbox_id) {
     const { data } = await db.from('email_mailboxes').select('id').eq('id', fields.mailbox_id).eq('account_id', accountId).maybeSingle()
+    if (!data) throw new EmailDomainError('invalid', 400)
+  }
+  if (fields.email_sender_id) {
+    const { data } = await db.from('email_senders').select('id').eq('id', fields.email_sender_id).eq('account_id', accountId).maybeSingle()
     if (!data) throw new EmailDomainError('invalid', 400)
   }
   const { verdict, issues } = await check(db, accountId, fields.subject, checked)

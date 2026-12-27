@@ -12,7 +12,9 @@ import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audien
 import { SmsCreditsBar } from '@/components/campaigns/sms-credits-bar';
 import { STATUS_DOT } from '@/components/templates/sms-templates-list';
 import { Button } from '@/components/ui/button';
-import { isTooSoon, ScheduleField, toIso, useOpenedAt } from '@/components/campaigns/schedule-field';
+import { useAuth } from '@/hooks/use-auth';
+import { WhenPicker } from '@/components/broadcasts/when-picker';
+import { defaultWhen, scheduledAtOf, whenProblem, type WhenState } from '@/lib/broadcasts/when';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
@@ -28,7 +30,7 @@ const ERRORS: Record<string, 'errNoRecipients' | 'errInvalid' | 'errNotFound' | 
 };
 const DRAFT_KEY = 'ogadesk:sms-draft';
 const RESUME_PATH = '/broadcasts/sms/new?resume=1';
-type Draft = { templateId: string; name: string; audience: AudienceConfig; when: string };
+type Draft = { templateId: string; name: string; audience: AudienceConfig; when: WhenState };
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Three steps: pick a ready SMS template, pick who gets it, check and send. */
@@ -46,8 +48,9 @@ export function SmsCampaignWizard() {
   useHandedOverContacts((ids) => setAudience({ type: 'contacts', contactIds: ids }));
   const [name, setName] = useState('');
   const [reach, setReach] = useState<number | null>(null);
-  const [when, setWhen] = useState('');
-  const openedAt = useOpenedAt();
+  const { accountTimezone } = useAuth();
+  const [when, setWhen] = useState<WhenState>(() => defaultWhen(accountTimezone));
+  const whenBad = whenProblem(when, accountTimezone, new Date(), 5) !== null;
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -104,7 +107,7 @@ export function SmsCampaignWizard() {
       const tpl = d ? templates.find((x) => x.id === d.templateId) : null;
       if (!d || !tpl) return;
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setTemplate(tpl); setName(d.name); setAudience(d.audience); setWhen(d.when); setStep(2);
+      setTemplate(tpl); setName(d.name); setAudience(d.audience); if (typeof d.when === 'object' && d.when) setWhen(d.when); setStep(2);
     } catch {
       /* unreadable draft: start from the first step */
     }
@@ -133,7 +136,7 @@ export function SmsCampaignWizard() {
       const r = await fetch('/api/campaigns', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ channel: 'sms', name, templateId: template.id, permissionConfirmed: true, scheduledAt: toIso(when) ?? undefined, audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
+        body: JSON.stringify({ channel: 'sms', name, templateId: template.id, permissionConfirmed: true, scheduledAt: scheduledAtOf(when, accountTimezone), audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
       });
       const d = (await r.json().catch(() => null)) as { id?: string; scheduledAt?: string; recipients?: number; error?: string } | null;
       if (!r.ok || !d?.id) {
@@ -280,12 +283,12 @@ export function SmsCampaignWizard() {
             <p className="text-muted-foreground text-xs">{t('smsLowCreditsHint')}</p>
           </div>
 
-          <ScheduleField value={when} onChange={setWhen} openedAt={openedAt} />
+          <WhenPicker value={when} onChange={setWhen} modes={['now', 'later']} timeZone={accountTimezone} minLeadMinutes={5} />
 
           <div className="border-border flex flex-wrap items-center justify-between gap-2 border-t pt-4">
             <Button variant="outline" onClick={() => setStep(1)} className="border-border text-muted-foreground"><ArrowLeft className="size-4" /> {t('backStep')}</Button>
-            <Button disabled={!name.trim() || !info?.sender || isTooSoon(when, openedAt)} onClick={() => setConfirm(true)}>
-              <Send className="size-4" /> {when ? t('scheduleBtn') : t('sendNow')}
+            <Button disabled={!name.trim() || !info?.sender || whenBad} onClick={() => setConfirm(true)}>
+              <Send className="size-4" /> {when.mode === 'later' ? t('scheduleBtn') : t('sendNow')}
             </Button>
           </div>
           <p className="text-muted-foreground text-xs">{t('smsConsentNote')} {t('smsFooterNote')}</p>
@@ -301,7 +304,7 @@ export function SmsCampaignWizard() {
           <div className="flex justify-end gap-2">
             <Button variant="outline" disabled={busy} onClick={() => setConfirm(false)}>{t('cancel')}</Button>
             <Button disabled={busy} onClick={() => void send()}>
-              {busy ? <Loader2 className="size-4 animate-spin" /> : null} {when ? t('scheduleBtn') : t('confirmSend')}
+              {busy ? <Loader2 className="size-4 animate-spin" /> : null} {when.mode === 'later' ? t('scheduleBtn') : t('confirmSend')}
             </Button>
           </div>
         </DialogContent>

@@ -55,11 +55,13 @@ export function ruleFromWhen(w: WhenState, timeZone: string, runCount = 0): Repe
 }
 
 /** Why the form cannot be submitted yet, or null. */
-export function whenProblem(w: WhenState, timeZone: string, now: Date = new Date()): 'errPast' | 'errNoRuns' | 'errDateField' | 'errInvalid' | null {
+export function whenProblem(w: WhenState, timeZone: string, now: Date = new Date(), minLeadMinutes = 0): 'errPast' | 'errSoon' | 'errNoRuns' | 'errDateField' | 'errInvalid' | null {
   if (w.mode === 'now') return null
   if (w.mode === 'later') {
     if (!w.date || !w.time) return 'errInvalid'
-    return zonedInstant(w.date, w.time, timeZone).getTime() < now.getTime() ? 'errPast' : null
+    const at = zonedInstant(w.date, w.time, timeZone).getTime()
+    if (at < now.getTime()) return 'errPast'
+    return at < now.getTime() + minLeadMinutes * 60_000 ? 'errSoon' : null
   }
   if (!w.repeatTime) return 'errInvalid'
   if (w.frequency === 'contact_date' && !w.dateFieldId) return 'errDateField'
@@ -101,4 +103,9 @@ export function whenFromSchedule(s: ScheduleRow, timeZone: string): WhenState {
     endsOn: s.ends_on ?? base.endsOn,
     maxRuns: s.max_runs ?? base.maxRuns,
   }
+}
+
+/** The ISO time a "later" choice means, or undefined for "now" (what the SMS and email campaign requests take). */
+export function scheduledAtOf(w: WhenState, timeZone: string): string | undefined {
+  return w.mode === 'later' ? zonedInstant(w.date, w.time, timeZone).toISOString() : undefined
 }

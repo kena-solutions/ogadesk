@@ -10,6 +10,7 @@ import { enqueueOutbound, sendQueuedEmail, type OutboundRow, type Outcome } from
 import { metaValue } from '@/lib/platform-config'
 import { SITE_URL } from '@/lib/seo'
 
+import { resolveFrom } from './from'
 import { PostShibaError, type BulkResult, type OutboundEmail, type PostShibaClient } from './postshiba'
 
 // Bulk email campaigns. A campaign is cut into chunks of up to 1,000 recipients; each chunk is one row
@@ -45,6 +46,8 @@ export interface CampaignInput {
   audience: AudienceConfig
   permissionConfirmed: boolean
   mailboxId?: string | null
+  /** A sender from the Senders tab; wins over the mailbox. */
+  emailSenderId?: string | null
 }
 
 const chunkKey = (campaignId: string, n: number) => `camp:${campaignId}:${n}`
@@ -61,10 +64,15 @@ export async function createCampaign(db: SupabaseClient, accountId: string, user
   let previewText: string | null = null
   let senderName: string | null = null
   let mailboxId = input.mailboxId ?? null
+  let senderId = input.emailSenderId ?? null
+  if (senderId) {
+    const { data: own } = await db.from('email_senders').select('id').eq('id', senderId).eq('account_id', accountId).maybeSingle()
+    if (!own) throw new CampaignError('invalid', 'That sender was not found.')
+  }
   if (input.templateId) {
     // A copy: editing the template afterwards never changes this campaign.
-    const { data: tpl } = await db.from('email_templates').select('id, subject, body, html, preview_text, sender_name, mailbox_id, status').eq('id', input.templateId).eq('account_id', accountId).maybeSingle()
-    const t = tpl as { id: string; subject: string; body: string; html: string; preview_text: string; sender_name: string | null; mailbox_id: string | null; status: string } | null
+    const { data: tpl } = await db.from('email_templates').select('id, subject, body, html, preview_text, sender_name, mailbox_id, email_sender_id, status').eq('id', input.templateId).eq('account_id', accountId).maybeSingle()
+    const t = tpl as { id: string; subject: string; body: string; html: string; preview_text: string; sender_name: string | null; mailbox_id: string | null; email_sender_id: string | null; status: string } | null
     if (!t) throw new CampaignError('not_found', 'That template was not found.')
     if (t.status !== 'ready') throw new CampaignError('invalid', 'Only a template that is ready can be sent.')
     subject = t.subject.trim()
@@ -73,6 +81,7 @@ export async function createCampaign(db: SupabaseClient, accountId: string, user
     previewText = t.preview_text || null
     senderName = t.sender_name
     mailboxId = mailboxId ?? t.mailbox_id
+    senderId = senderId ?? t.email_sender_id
   }
   if (!subject || !body) throw new CampaignError('invalid', 'A subject and a message are needed.')
   if (body.length > 20_000 || subject.length > 200) throw new CampaignError('invalid', 'The message is too long.')
@@ -80,12 +89,12 @@ export async function createCampaign(db: SupabaseClient, accountId: string, user
     ? buildTemplateEmail({ subject, html, text: body, previewText: previewText ?? '', businessName: '', siteUrl: SITE_URL }).links
     : buildEmail({ subject, body, businessName: '', siteUrl: SITE_URL }).links
   // Needs an address it can really send from: the chosen mailbox, or any connected one.
-  if (!(await fromAddress(db, accountId, mailboxId))) throw new CampaignError('no_mailbox', 'Connect your email domain and a mailbox first.')
+  if (!(await resolveFrom(db, accountId, { senderId, mailboxId }))) throw new CampaignError('no_mailbox', 'Connect your email domain and a mailbox first.')
   const { data, error } = await db.from('campaigns').insert({
     account_id: accountId, created_by: userId, channel: 'email', name, subject, body, links,
     html, preview_text: previewText, sender_name: senderName, template_id: input.templateId ?? null,
     audience_filter: input.audience as unknown as Record<string, unknown>,
-    permission_confirmed: true, mailbox_id: mailboxId,
+    permission_confirmed: true, mailbox_id: mailboxId, email_sender_id: senderId,
   }).select('id').single()
   if (error || !data) throw new Error(`Could not save the campaign: ${error?.message ?? 'unknown'}`)
   return { id: (data as { id: string }).id }
@@ -171,25 +180,14 @@ export async function cancelCampaign(db: SupabaseClient, accountId: string, camp
 
 interface RecipientRow { id: string; contact_id: string; claim: string | null; contact: { name: string | null; email: string | null; phone: string | null; blocked_at: string | null; email_unsubscribed_at: string | null; sms_unsubscribed_at: string | null } | null }
 
-async function fromAddress(db: SupabaseClient, accountId: string, mailboxId: string | null) {
-  let query = db.from('email_mailboxes').select('local_part, host, address, sender_name, domain:email_sending_domains!inner(domain, sending_allowed)').eq('account_id', accountId).eq('domain.sending_allowed', true)
-  if (mailboxId) query = query.eq('id', mailboxId)
-  const { data } = await query.order('created_at').limit(1)
-  const box = (data as unknown as { local_part: string; host: string; address: string; sender_name: string | null; domain: { domain: string } }[] | null)?.[0]
-  if (!box) return null
-  // A mailbox on a subdomain cannot send as itself: send from the connected domain and point replies back.
-  const from = box.host === box.domain.domain ? box.address : `${box.local_part}@${box.domain.domain}`
-  return { from, replyTo: from === box.address ? undefined : box.address, name: box.sender_name }
-}
-
 const unanswered = (err: unknown) => !(err instanceof PostShibaError) || err.status === 0 || err.status >= 500
 
 /** Sends one chunk. Returns what the queue should do with its row. */
 export async function deliverCampaignChunk(db: SupabaseClient, client: PostShibaClient, row: OutboundRow & { idempotency_key?: string }): Promise<Outcome> {
   const campaignId = (row.payload as { campaignId?: string }).campaignId
   const key = row.idempotency_key ?? ''
-  const { data: camp } = campaignId ? await db.from('campaigns').select('id, account_id, status, subject, body, mailbox_id, links, html, preview_text, sender_name, send_mode').eq('id', campaignId).eq('account_id', row.account_id).maybeSingle() : { data: null }
-  const campaign = camp as { id: string; status: string; subject: string; body: string; mailbox_id: string | null; html?: string | null; preview_text?: string | null; sender_name?: string | null; send_mode?: 'single' | 'bulk' | null } | null
+  const { data: camp } = campaignId ? await db.from('campaigns').select('id, account_id, status, subject, body, mailbox_id, email_sender_id, links, html, preview_text, sender_name, send_mode').eq('id', campaignId).eq('account_id', row.account_id).maybeSingle() : { data: null }
+  const campaign = camp as { id: string; status: string; subject: string; body: string; mailbox_id: string | null; email_sender_id: string | null; html?: string | null; preview_text?: string | null; sender_name?: string | null; send_mode?: 'single' | 'bulk' | null } | null
   if (!campaign || campaign.status === 'cancelled') return { state: 'sent', providerId: null }
   const reference = key || chunkKey(campaign.id, 0)
 
@@ -222,7 +220,7 @@ export async function deliverCampaignChunk(db: SupabaseClient, client: PostShiba
   }
   if (recipients.length === 0) return finish(db, campaign.id, { state: 'sent', providerId: null })
 
-  const sender = await fromAddress(db, row.account_id, campaign.mailbox_id)
+  const sender = await resolveFrom(db, row.account_id, { senderId: campaign.email_sender_id, mailboxId: campaign.mailbox_id })
   const { data: tenantRow } = await db.from('email_tenants').select('postshiba_tenant_id').eq('account_id', row.account_id).maybeSingle()
   const tenant = (tenantRow as { postshiba_tenant_id?: string } | null)?.postshiba_tenant_id
   if (!sender || !tenant) return fail(db, row, campaign.id, recipients, 'Your email domain is not connected.')

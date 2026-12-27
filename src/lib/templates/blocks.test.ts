@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { BLOCK_TYPES, blocksToCleanHtml, blocksToHtml, DEFAULT_STYLE, newBlock, normalizeDoc, type BlocksDoc } from './blocks'
+import { BLOCK_TYPES, blockRows, defaultPad, blocksToCleanHtml, blocksToHtml, DEFAULT_STYLE, newBlock, normalizeDoc, type BlocksDoc } from './blocks'
 import { sanitizeEmailHtml } from './html'
 
 const doc = (blocks: BlocksDoc['blocks']): BlocksDoc => ({ style: DEFAULT_STYLE, blocks })
@@ -18,7 +18,7 @@ describe('blocksToHtml', () => {
     const raw = blocksToHtml(doc(blocks))
     // The sanitiser keeps what our own output needs: layout attributes and the allowed styles.
     const clean = sanitizeEmailHtml(raw).html
-    for (const needle of ['Your headline', 'Write your message here.', 'https://i.test/a.png', 'Click here', '>X</a>', 'Shop', 'Your HTML', 'max-width:600px', 'bgcolor="#f3f4f6"', 'border-top:1px solid #e5e7eb', 'height:24px', 'border-radius:6px']) expect(clean).toContain(needle)
+    for (const needle of ['Your headline', 'Write your message here.', 'https://i.test/a.png', 'Click here', '/email-icons/x.png', 'alt="X"', 'Shop', 'Your HTML', 'max-width:600px', 'bgcolor="#f3f4f6"', 'border-top:1px solid #e5e7eb', 'height:24px', 'border-radius:6px']) expect(clean).toContain(needle)
   })
   it('writes a video as a linked picture with a text line, and a product with its button', () => {
     const v = newBlock('video')
@@ -87,5 +87,47 @@ describe('normalizeDoc', () => {
   it('keeps at most 100 blocks', () => {
     const d = normalizeDoc({ blocks: Array.from({ length: 150 }, () => ({ type: 'divider' })) })!
     expect(d.blocks).toHaveLength(100)
+  })
+})
+
+describe('padding and device choice on any block', () => {
+  const text = (extra: Record<string, unknown>) => Object.assign(newBlock('text'), extra)
+
+  it('keeps pad and show through normalizeDoc, clamped, and drops anything else', () => {
+    const d = normalizeDoc({ blocks: [{ type: 'text', text: 'a', pad: { top: 500, right: -3, bottom: 'x', left: 12 }, show: 'mobile' }, { type: 'divider', show: 'tablet', pad: 'big' }] })!
+    expect(d.blocks[0]).toMatchObject({ pad: { top: 80, right: 0, bottom: 0, left: 12 }, show: 'mobile' })
+    expect(d.blocks[1]!.show).toBeUndefined()
+    expect(d.blocks[1]!.pad).toBeUndefined()
+  })
+
+  it('writes the block\'s own padding instead of the default one', () => {
+    const html = blocksToHtml(doc([text({ pad: { top: 1, right: 2, bottom: 3, left: 4 } })]))
+    expect(html).toContain('padding:1px 2px 3px 4px')
+    expect(blocksToHtml(doc([text({})]))).toContain('padding:8px 24px')
+    expect(defaultPad('button')).toEqual({ top: 12, right: 24, bottom: 12, left: 24 })
+  })
+
+  it('tags the row for the chosen device, and the sanitiser keeps that class and no other', () => {
+    const html = blocksToCleanHtml(doc([text({ show: 'mobile' })]))
+    expect(html).toContain('<tr class="ogd-mobile">')
+    expect(sanitizeEmailHtml('<p class="evil ogd-desktop other" id="x">hi</p>').html).toBe('<p class="ogd-desktop">hi</p>')
+    expect(sanitizeEmailHtml('<p class="evil">hi</p>').html).toBe('<p>hi</p>')
+  })
+})
+
+describe('social block', () => {
+  it('writes a linked round icon from our own site for every address, and skips unsafe ones', () => {
+    const b = newBlock('social')
+    if (b.type === 'social') b.items = [{ network: 'facebook', url: 'https://facebook.com/a' }, { network: 'x', url: 'javascript:alert(1)' }, { network: 'youtube', url: '' }]
+    const html = blocksToCleanHtml(doc([b]))
+    expect(html).toContain('href="https://facebook.com/a"')
+    expect(html).toMatch(/src="https?:\/\/[^"]+\/email-icons\/facebook\.png"/)
+    expect(html).toContain('alt="Facebook"')
+    expect(html).toContain('width="32"')
+    expect(html).not.toContain('x.png')
+    expect(html).not.toContain('youtube.png')
+    // A new block has no address yet: the canvas shows its icon, a sent email does not.
+    expect(blocksToCleanHtml(doc([newBlock('social')]))).not.toContain('facebook.png')
+    expect(blockRows(newBlock('social'), DEFAULT_STYLE, { preview: true })).toContain('facebook.png')
   })
 })

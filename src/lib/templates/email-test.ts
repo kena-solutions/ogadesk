@@ -2,11 +2,13 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { getEntitlements } from '@/lib/billing/entitlements'
 import { EmailDomainError } from '@/lib/channels/email/domains'
+import { resolveFrom } from '@/lib/channels/email/from'
 import { platformPostShiba } from '@/lib/channels/email/postshiba'
 import { reserveOutbound, sendQueuedEmail, updateOutbound, type EmailPayload } from '@/lib/outbound/queue'
 import { metaValue } from '@/lib/platform-config'
 
 import { getEmailTemplate } from './email-templates'
+import { withDeviceCss } from './html'
 import { fillVariables, SAMPLE_CONTACT, type TemplateVariable } from './variables'
 
 /** A business may send itself this many test emails a day. */
@@ -24,15 +26,8 @@ export async function sendTestEmail(db: SupabaseClient, accountId: string, templ
   if (!template) throw new EmailDomainError('not_found', 404)
   if (!template.html.trim()) throw new EmailDomainError('invalid', 400)
 
-  let query = db
-    .from('email_mailboxes')
-    .select('local_part, host, address, sender_name, domain:email_sending_domains!inner(domain, sending_allowed)')
-    .eq('account_id', accountId)
-  if (template.mailbox_id) query = query.eq('id', template.mailbox_id)
-  const { data: boxes } = await query.limit(5)
-  type Box = { local_part: string; host: string; address: string; sender_name: string | null; domain: { domain: string; sending_allowed: boolean } }
-  const mailbox = ((boxes ?? []) as unknown as Box[]).find((b) => b.domain.sending_allowed)
-  if (!mailbox) throw new EmailDomainError('not_ready', 409)
+  const from = await resolveFrom(db, accountId, { senderId: template.email_sender_id, mailboxId: template.mailbox_id })
+  if (!from) throw new EmailDomainError('not_ready', 409)
 
   const [client, { data: tenantRow }, { data: account }] = await Promise.all([
     platformPostShiba(db),
@@ -64,18 +59,17 @@ export async function sendTestEmail(db: SupabaseClient, accountId: string, templ
   const release = () => db.rpc('release_email_send', { p_account: accountId, p_claim: claim })
 
   const values: Partial<Record<TemplateVariable, string>> = { ...SAMPLE_CONTACT, email: to }
-  const name = (template.sender_name || mailbox.sender_name || (account as { name?: string } | null)?.name || '').replace(/[\p{Cc}<>"]/gu, '').trim()
-  const fromAddress = mailbox.host === mailbox.domain.domain ? mailbox.address : `${mailbox.local_part}@${mailbox.domain.domain}`
+  const name = (template.sender_name || from.name || (account as { name?: string } | null)?.name || '').replace(/[\p{Cc}<>"]/gu, '').trim()
   const preheader = template.preview_text ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(fillVariables(template.preview_text, values))}</div>` : ''
   const clusterId = (await metaValue('POSTSHIBA_CLUSTER_ID', db)) || null
   const payload: EmailPayload = {
     body: JSON.stringify({
-      from: name ? `"${name}" <${fromAddress}>` : fromAddress,
+      from: name ? `"${name}" <${from.from}>` : from.from,
       to: [to],
       subject: `[Test] ${fillVariables(template.subject, values)}`.slice(0, 200),
       text: fillVariables(template.body, values),
-      html: `${preheader}${fillVariables(template.html, values)}`,
-      ...(fromAddress === mailbox.address ? {} : { reply_to: mailbox.address }),
+      html: withDeviceCss(`${preheader}${fillVariables(template.html, values)}`),
+      ...(from.replyTo ? { reply_to: from.replyTo } : {}),
       tenant,
     }),
     clusterId,

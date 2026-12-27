@@ -1,20 +1,23 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragOverEvent, type DragStartEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Clapperboard, Code2, Copy, ShoppingBag, GripVertical, Heading1, ImageIcon, Loader2, Menu, Minus, MoveVertical, MousePointerClick, Plus, Redo2, Share2, Star, Trash2, Type, Undo2, Monitor, Smartphone } from 'lucide-react';
+import { Clapperboard, Code2, Copy, ShoppingBag, GripVertical, Heading1, ImageIcon, Loader2, Menu, Minus, MoveVertical, MousePointerClick, Redo2, Share2, Star, Trash2, Type, Undo2, Monitor, Smartphone, X } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { VariablePicker } from '@/components/templates/variable-picker';
+import { ColorField, Field, Properties } from '@/components/templates/block-fields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { Textarea } from '@/components/ui/textarea';
-import { blockRows, MAX_BLOCKS, newBlock, SOCIAL, type Align, type Block, type BlocksDoc, type BlockType, type FontKey, type PageStyle } from '@/lib/templates/blocks';
+import { useAuth } from '@/hooks/use-auth';
+import { blockRows, MAX_BLOCKS, newBlock, type Block, type BlocksDoc, type BlockType, type FontKey, type PageStyle } from '@/lib/templates/blocks';
+import { dropIndex } from '@/lib/templates/drop-index';
 import { sanitizeEmailHtml } from '@/lib/templates/html';
+import { SECTIONS, withNewIds } from '@/lib/templates/sections';
+import type { SavedBlocks } from '@/lib/templates/saved-blocks';
 import { cn } from '@/lib/utils';
 
 const PALETTE: { type: BlockType; icon: typeof Type; label: string }[] = [
@@ -32,241 +35,65 @@ const PALETTE: { type: BlockType; icon: typeof Type; label: string }[] = [
   { type: 'spacer', icon: MoveVertical, label: 'blockSpacer' },
 ];
 
-async function uploadImage(file: File): Promise<string | null> {
-  const body = new FormData();
-  body.set('file', file);
-  const r = await fetch('/api/templates/email/image', { method: 'POST', body }).catch(() => null);
-  const d = (await r?.json().catch(() => null)) as { url?: string } | null;
-  return r?.ok && d?.url ? d.url : null;
+
+/** What a palette item carries while it is dragged: the blocks it will drop. */
+interface PaletteData { make: () => Block[] }
+const PALETTE_PREFIX = 'palette:';
+
+/** A palette entry: click adds it after the chosen block, drag drops it where you let go. */
+function PaletteItem({ dragId, make, onAdd, disabled, className, children }: { dragId: string; make: () => Block[]; onAdd: () => void; disabled?: boolean; className?: string; children: React.ReactNode }) {
+  const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: `${PALETTE_PREFIX}${dragId}`, data: { make } satisfies PaletteData, disabled });
+  return (
+    <button
+      ref={setNodeRef}
+      type="button"
+      disabled={disabled}
+      onClick={onAdd}
+      style={{ transform: CSS.Translate.toString(transform), zIndex: isDragging ? 50 : undefined }}
+      className={cn('hover:bg-muted bg-card relative cursor-grab touch-none rounded-lg border text-xs font-medium disabled:cursor-not-allowed disabled:opacity-50', isDragging && 'shadow-lg ring-primary/40 opacity-90 ring-2', className)}
+      {...attributes}
+      {...listeners}
+    >
+      {children}
+    </button>
+  );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function CanvasEnd({ children, show }: { children: React.ReactNode; show: boolean }) {
+  const { setNodeRef } = useDroppable({ id: 'canvas-end' });
   return (
-    <div className="space-y-1 text-sm">
-      <span className="text-xs font-medium">{label}</span>
+    <div ref={setNodeRef} className="min-h-12">
+      {show ? <div className="bg-primary mx-4 h-0.5 rounded" /> : null}
       {children}
     </div>
   );
 }
 
-function AlignField({ value, onChange }: { value: Align; onChange: (a: Align) => void }) {
-  const t = useTranslations('EmailEditor');
-  return (
-    <Field label={t('fAlign')}>
-      <SegmentedControl
-        value={value}
-        onChange={onChange}
-        options={[
-          { value: 'left', label: t('alignLeft') },
-          { value: 'center', label: t('alignCenter') },
-          { value: 'right', label: t('alignRight') },
-        ]}
-      />
-    </Field>
-  );
-}
-
-function ColorField({ label, value, fallback, onChange, optional }: { label: string; value: string; fallback: string; onChange: (c: string) => void; optional?: boolean }) {
-  const t = useTranslations('EmailEditor');
-  return (
-    <Field label={label}>
-      <div className="flex items-center gap-2">
-        <input type="color" value={value || fallback} onChange={(e) => onChange(e.target.value)} className="h-8 w-12 cursor-pointer rounded border" aria-label={label} />
-        {optional && value ? (
-          <button type="button" className="text-muted-foreground text-xs underline" onClick={() => onChange('')}>
-            {t('useDefault')}
-          </button>
-        ) : null}
-      </div>
-    </Field>
-  );
-}
-
-function PictureField({ src, onSrc }: { src: string; onSrc: (src: string) => void }) {
-  const t = useTranslations('EmailEditor');
-  const [busy, setBusy] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  async function pick(file: File | undefined) {
-    if (!file) return;
-    setBusy(true);
-    const url = await uploadImage(file);
-    setBusy(false);
-    if (url) onSrc(url);
-    else toast.error(t('uploadFailed'));
-  }
-  return (
-    <Field label={t('fImage')}>
-      <div className="space-y-2">
-        {src ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" className="max-h-24 rounded border" />
-        ) : null}
-        <input ref={input} type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="hidden" onChange={(e) => void pick(e.target.files?.[0])} />
-        <Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => input.current?.click()}>
-          {busy ? <Loader2 className="size-4 animate-spin" /> : null} {busy ? t('uploading') : t('upload')}
-        </Button>
-        <Input value={src} placeholder="https://" maxLength={500} onChange={(e) => onSrc(e.target.value)} aria-label={t('fImageUrl')} />
-      </div>
-    </Field>
-  );
-}
-
-function ImageFields({ block, update }: { block: Extract<Block, { type: 'image' | 'logo' | 'video' }>; update: (patch: Record<string, unknown>) => void }) {
-  const t = useTranslations('EmailEditor');
-  return (
-    <>
-      <PictureField src={block.src} onSrc={(src) => update({ src })} />
-      <Field label={t('fAlt')}><Input value={block.alt} maxLength={200} onChange={(e) => update({ alt: e.target.value })} /></Field>
-      <Field label={block.type === 'video' ? t('fVideoLink') : t('fLink')}><Input value={block.href} placeholder="https://" maxLength={500} onChange={(e) => update({ href: e.target.value })} /></Field>
-      {block.type === 'video' ? <Field label={t('fCaption')}><Input value={block.caption} maxLength={80} onChange={(e) => update({ caption: e.target.value })} /></Field> : null}
-      <Field label={`${t('fWidth')}: ${block.width}%`}>
-        <input type="range" min={10} max={100} step={5} value={block.width} onChange={(e) => update({ width: Number(e.target.value) })} className="w-full" />
-      </Field>
-      <AlignField value={block.align} onChange={(align) => update({ align })} />
-    </>
-  );
-}
-
-function ListFields<T extends { url: string }>({ items, onChange, blank, render }: { items: T[]; onChange: (items: T[]) => void; blank: T; render: (item: T, set: (patch: Partial<T>) => void) => React.ReactNode }) {
-  const t = useTranslations('EmailEditor');
-  return (
-    <div className="space-y-2">
-      {items.map((item, i) => (
-        <div key={i} className="flex items-start gap-1.5 rounded-lg border p-2">
-          <div className="min-w-0 flex-1 space-y-1.5">{render(item, (patch) => onChange(items.map((x, j) => (j === i ? { ...x, ...patch } : x))))}</div>
-          <button type="button" aria-label={t('delete')} className="text-muted-foreground hover:text-destructive p-1" onClick={() => onChange(items.filter((_, j) => j !== i))}>
-            <Trash2 className="size-4" />
-          </button>
-        </div>
-      ))}
-      {items.length < 10 ? (
-        <Button type="button" variant="outline" size="sm" onClick={() => onChange([...items, blank])}>
-          <Plus className="size-4" /> {t('addItem')}
-        </Button>
-      ) : null}
-    </div>
-  );
-}
-
-function Properties({ block, update, style }: { block: Block; update: (patch: Record<string, unknown>) => void; style: PageStyle }) {
-  const t = useTranslations('EmailEditor');
-  switch (block.type) {
-    case 'title':
-      return (
-        <>
-          <Field label={t('fText')}><Input value={block.text} maxLength={300} onChange={(e) => update({ text: e.target.value })} /></Field>
-          <Field label={t('fLevel')}>
-            <SegmentedControl value={String(block.level)} onChange={(v) => update({ level: Number(v) })} options={[{ value: '1', label: t('heading1') }, { value: '2', label: t('heading2') }, { value: '3', label: t('heading3') }]} />
-          </Field>
-          <AlignField value={block.align} onChange={(align) => update({ align })} />
-          <ColorField label={t('fColor')} value={block.color} fallback={style.textColor} optional onChange={(color) => update({ color })} />
-        </>
-      );
-    case 'text':
-      return (
-        <>
-          <Field label={t('fText')}>
-            <Textarea rows={6} value={block.text} maxLength={5000} onChange={(e) => update({ text: e.target.value })} />
-            <div className="flex justify-end"><VariablePicker onPick={(tag) => update({ text: `${block.text}${tag}` })} /></div>
-          </Field>
-          <Field label={`${t('fSize')}: ${block.size}px`}><input type="range" min={12} max={24} value={block.size} onChange={(e) => update({ size: Number(e.target.value) })} className="w-full" /></Field>
-          <AlignField value={block.align} onChange={(align) => update({ align })} />
-          <ColorField label={t('fColor')} value={block.color} fallback={style.textColor} optional onChange={(color) => update({ color })} />
-        </>
-      );
-    case 'image':
-    case 'logo':
-    case 'video':
-      return <ImageFields block={block} update={update} />;
-    case 'product':
-      return (
-        <>
-          <PictureField src={block.src} onSrc={(src) => update({ src })} />
-          <Field label={t('fName')}><Input value={block.name} maxLength={120} onChange={(e) => update({ name: e.target.value })} /></Field>
-          <Field label={t('fPrice')}><Input value={block.price} maxLength={40} onChange={(e) => update({ price: e.target.value })} /></Field>
-          <Field label={t('fDescription')}><Textarea rows={3} value={block.description} maxLength={600} onChange={(e) => update({ description: e.target.value })} /></Field>
-          <Field label={t('fLabel')}><Input value={block.label} maxLength={80} onChange={(e) => update({ label: e.target.value })} /></Field>
-          <Field label={t('fLink')}><Input value={block.href} placeholder="https://" maxLength={500} onChange={(e) => update({ href: e.target.value })} /></Field>
-        </>
-      );
-    case 'button':
-      return (
-        <>
-          <Field label={t('fLabel')}><Input value={block.label} maxLength={80} onChange={(e) => update({ label: e.target.value })} /></Field>
-          <Field label={t('fLink')}><Input value={block.href} placeholder="https://" maxLength={500} onChange={(e) => update({ href: e.target.value })} /></Field>
-          <AlignField value={block.align} onChange={(align) => update({ align })} />
-          <ColorField label={t('styleButton')} value={block.color} fallback={style.buttonColor} optional onChange={(color) => update({ color })} />
-          <ColorField label={t('styleButtonText')} value={block.textColor} fallback={style.buttonTextColor} optional onChange={(textColor) => update({ textColor })} />
-        </>
-      );
-    case 'social':
-      return (
-        <>
-          <ListFields
-            items={block.items}
-            onChange={(items) => update({ items })}
-            blank={{ network: 'instagram' as (typeof SOCIAL)[number], url: 'https://' }}
-            render={(item, set) => (
-              <>
-                <select value={item.network} onChange={(e) => set({ network: e.target.value as (typeof SOCIAL)[number] })} className="border-input bg-background h-8 w-full rounded-md border px-2 text-sm" aria-label={t('fNetwork')}>
-                  {SOCIAL.map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-                <Input value={item.url} placeholder="https://" maxLength={500} onChange={(e) => set({ url: e.target.value })} aria-label={t('fLink')} />
-              </>
-            )}
-          />
-          <AlignField value={block.align} onChange={(align) => update({ align })} />
-        </>
-      );
-    case 'navigation':
-      return (
-        <>
-          <ListFields
-            items={block.items}
-            onChange={(items) => update({ items })}
-            blank={{ label: '', url: 'https://' }}
-            render={(item, set) => (
-              <>
-                <Input value={item.label} maxLength={60} placeholder={t('fLabel')} onChange={(e) => set({ label: e.target.value })} aria-label={t('fLabel')} />
-                <Input value={item.url} placeholder="https://" maxLength={500} onChange={(e) => set({ url: e.target.value })} aria-label={t('fLink')} />
-              </>
-            )}
-          />
-          <AlignField value={block.align} onChange={(align) => update({ align })} />
-        </>
-      );
-    case 'html':
-      return (
-        <Field label={t('fHtmlCode')}>
-          <Textarea rows={10} value={block.html} spellCheck={false} maxLength={50000} className="font-mono text-xs" onChange={(e) => update({ html: e.target.value })} />
-          <p className="text-muted-foreground text-xs">{t('htmlNote')}</p>
-        </Field>
-      );
-    case 'divider':
-      return <ColorField label={t('fColor')} value={block.color} fallback="#e5e7eb" onChange={(color) => update({ color })} />;
-    case 'spacer':
-      return <Field label={`${t('fHeight')}: ${block.height}px`}><input type="range" min={4} max={120} value={block.height} onChange={(e) => update({ height: Number(e.target.value) })} className="w-full" /></Field>;
-  }
-}
-
-function SortableBlock({ block, style, selected, onSelect, onDuplicate, onDelete, disabled }: { block: Block; style: PageStyle; selected: boolean; onSelect: () => void; onDuplicate: () => void; onDelete: () => void; disabled?: boolean }) {
+function SortableBlock({ block, style, selected, device, shift, onSelect, onDuplicate, onDelete, disabled }: { block: Block; style: PageStyle; selected: boolean; device: 'desktop' | 'mobile'; shift: boolean; onSelect: () => void; onDuplicate: () => void; onDelete: () => void; disabled?: boolean }) {
   const t = useTranslations('EmailEditor');
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: block.id, disabled });
   // The same writer that makes the sent email draws the canvas, so what you see is what is sent.
-  const rows = useMemo(() => sanitizeEmailHtml(blockRows(block, style)).html, [block, style]);
+  const rows = useMemo(() => sanitizeEmailHtml(blockRows(block, style, { preview: true })).html, [block, style]);
+  const hiddenHere = block.show !== undefined && block.show !== device;
   return (
     <div
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn('group relative cursor-pointer border-2', selected ? 'border-primary' : 'hover:border-primary/40 border-transparent', isDragging && 'z-10 opacity-60')}
+      style={{ transform: shift ? CSS.Transform.toString(transform) : undefined, transition: shift ? transition : undefined }}
+      className={cn('group relative border-2', disabled ? 'cursor-default' : 'cursor-grab touch-none', selected ? 'border-primary' : 'hover:border-primary/40 border-transparent', isDragging && 'z-10 opacity-60')}
       onClick={onSelect}
+      {...(disabled ? {} : attributes)}
+      {...(disabled ? {} : listeners)}
     >
-      <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} className="pointer-events-none">
-        <tbody dangerouslySetInnerHTML={{ __html: rows || '<tr><td style="padding:12px 24px;color:#9ca3af;font-size:13px;text-align:center">…</td></tr>' }} />
-      </table>
+      {hiddenHere ? (
+        <p className="text-muted-foreground border-muted-foreground/30 mx-6 my-2 rounded border border-dashed px-3 py-2 text-center text-xs">{t(block.show === 'desktop' ? 'hiddenOnMobile' : 'hiddenOnDesktop')}</p>
+      ) : (
+        <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} className="pointer-events-none">
+          <tbody dangerouslySetInnerHTML={{ __html: rows || '<tr><td style="padding:12px 24px;color:#9ca3af;font-size:13px;text-align:center">…</td></tr>' }} />
+        </table>
+      )}
       {selected && !disabled ? (
-        <div className="bg-primary text-primary-foreground absolute -top-3 right-2 z-10 flex items-center gap-0.5 rounded-md px-1 py-0.5 shadow">
-          <button type="button" aria-label={t('drag')} className="cursor-grab p-1" {...attributes} {...listeners}><GripVertical className="size-3.5" /></button>
+        <div className="bg-primary text-primary-foreground absolute -top-3 right-2 z-10 flex items-center gap-0.5 rounded-md px-1 py-0.5 shadow" onPointerDown={(e) => e.stopPropagation()}>
+          <span aria-hidden className="p-1"><GripVertical className="size-3.5" /></span>
           <button type="button" aria-label={t('duplicate')} className="p-1" onClick={(e) => (e.stopPropagation(), onDuplicate())}><Copy className="size-3.5" /></button>
           <button type="button" aria-label={t('delete')} className="p-1" onClick={(e) => (e.stopPropagation(), onDelete())}><Trash2 className="size-3.5" /></button>
         </div>
@@ -281,6 +108,13 @@ const FONT_LABEL: Record<FontKey, 'fontSans' | 'fontSerif' | 'fontMono'> = { san
 export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; onChange: (doc: BlocksDoc) => void; disabled?: boolean }) {
   const t = useTranslations('EmailEditor');
   const [tab, setTab] = useState<'content' | 'style'>('content');
+  const [palette, setPalette] = useState<'blocks' | 'sections' | 'saved'>('blocks');
+  const [saved, setSaved] = useState<SavedBlocks[] | null>(null);
+  const [saveName, setSaveName] = useState('');
+  const [saving, setSaving] = useState(false);
+  /** Where a palette item would land right now (the line on the canvas); null when nothing from the palette is being dragged. */
+  const [dropAt, setDropAt] = useState<number | null>(null);
+  const { canEditSettings } = useAuth();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [past, setPast] = useState<BlocksDoc[]>([]);
@@ -318,12 +152,12 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
   const selected = doc.blocks.find((b) => b.id === selectedId) ?? null;
   const st = doc.style;
 
-  function add(type: BlockType) {
-    if (doc.blocks.length >= MAX_BLOCKS) return;
-    const block = newBlock(type);
-    const at = selected ? doc.blocks.findIndex((b) => b.id === selected.id) + 1 : doc.blocks.length;
-    commit({ ...doc, blocks: [...doc.blocks.slice(0, at), block, ...doc.blocks.slice(at)] });
-    setSelectedId(block.id);
+  /** Puts blocks at `at` (default: after the chosen block, else the end) and chooses the first. */
+  function insertBlocks(blocks: Block[], at?: number) {
+    if (!blocks.length || doc.blocks.length + blocks.length > MAX_BLOCKS) return;
+    const index = at ?? (selected ? doc.blocks.findIndex((b) => b.id === selected.id) + 1 : doc.blocks.length);
+    commit({ ...doc, blocks: [...doc.blocks.slice(0, index), ...blocks, ...doc.blocks.slice(index)] });
+    setSelectedId(blocks[0]!.id);
   }
   function remove(id: string) {
     commit({ ...doc, blocks: doc.blocks.filter((b) => b.id !== id) });
@@ -343,25 +177,113 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
   function setStyle(patch: Partial<PageStyle>) {
     commit({ ...doc, style: { ...st, ...patch } }, `style:${Object.keys(patch).join(',')}`);
   }
+  const isPalette = (id: unknown) => String(id).startsWith(PALETTE_PREFIX);
+
+  /** The index a palette item would take: before or after the block under it, or the end of the list. */
+  function indexAt(e: DragOverEvent | DragEndEvent): number | null {
+    const over = e.over;
+    if (!over) return null;
+    if (over.id === 'canvas-end') return doc.blocks.length;
+    const i = doc.blocks.findIndex((b) => b.id === over.id);
+    if (i < 0) return null;
+    const moved = e.active.rect.current.translated;
+    return moved ? dropIndex(i, over.rect, moved.top + moved.height / 2) : i;
+  }
+  function dragStart(e: DragStartEvent) {
+    setDropAt(null);
+    if (!isPalette(e.active.id)) setSelectedId(String(e.active.id));
+  }
+  function dragOver(e: DragOverEvent) {
+    if (isPalette(e.active.id)) setDropAt(indexAt(e));
+  }
   function dragEnd(e: DragEndEvent) {
+    setDropAt(null);
+    if (isPalette(e.active.id)) {
+      const at = indexAt(e);
+      const make = (e.active.data.current as { make?: () => Block[] } | undefined)?.make;
+      if (at !== null && make) insertBlocks(make(), at);
+      return;
+    }
     if (!e.over || e.active.id === e.over.id) return;
     const from = doc.blocks.findIndex((b) => b.id === e.active.id);
     const to = doc.blocks.findIndex((b) => b.id === e.over!.id);
     if (from >= 0 && to >= 0) commit({ ...doc, blocks: arrayMove(doc.blocks, from, to) });
   }
 
+  useEffect(() => {
+    if (palette !== 'saved' || saved !== null) return;
+    let cancelled = false;
+    void fetch('/api/templates/email/saved', { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<{ saved: SavedBlocks[] }>) : null))
+      .catch(() => null)
+      .then((d) => !cancelled && setSaved(d?.saved ?? []));
+    return () => void (cancelled = true);
+  }, [palette, saved]);
+
+  async function saveSelected() {
+    if (!selected || !saveName.trim()) return;
+    setSaving(true);
+    const r = await fetch('/api/templates/email/saved', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: saveName, blocks: [selected] }) }).catch(() => null);
+    const d = (await r?.json().catch(() => null)) as { saved?: SavedBlocks } | null;
+    setSaving(false);
+    if (!r?.ok || !d?.saved) return void toast.error(t('saveFailed'));
+    setSaved((list) => (list === null ? null : [d.saved!, ...list]));
+    setSaveName('');
+    toast.success(t('saveDone'));
+  }
+  async function removeSaved(item: SavedBlocks) {
+    const r = await fetch(`/api/templates/email/saved?id=${item.id}`, { method: 'DELETE' }).catch(() => null);
+    if (!r?.ok) return void toast.error(t('saveFailed'));
+    setSaved((list) => (list ?? []).filter((x) => x.id !== item.id));
+  }
+
   return (
-    <div className="grid gap-4 lg:grid-cols-[200px_1fr_280px]">
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={dragStart} onDragOver={dragOver} onDragEnd={dragEnd} onDragCancel={() => setDropAt(null)}>
+    <div className="grid gap-4 lg:grid-cols-[220px_1fr_280px]">
       <div className="space-y-3">
         <SegmentedControl value={tab} onChange={setTab} options={[{ value: 'content', label: t('tabContent') }, { value: 'style', label: t('tabStyle') }]} />
         {tab === 'content' ? (
-          <div className="grid grid-cols-2 gap-2">
-            {PALETTE.map(({ type, icon: Icon, label }) => (
-              <button key={type} type="button" disabled={disabled} onClick={() => add(type)} className="hover:bg-muted flex flex-col items-center gap-1 rounded-lg border p-2.5 text-xs font-medium disabled:opacity-50">
-                <Icon className="size-5" />
-                {t(label as 'blockTitle')}
-              </button>
-            ))}
+          <div className="space-y-3">
+            <SegmentedControl value={palette} onChange={setPalette} options={[{ value: 'blocks', label: t('paletteBlocks') }, { value: 'sections', label: t('paletteSections') }, { value: 'saved', label: t('paletteSaved') }]} />
+            {palette === 'blocks' ? (
+              <div className="grid grid-cols-2 gap-2">
+                {PALETTE.map(({ type, icon: Icon, label }) => (
+                  <PaletteItem key={type} dragId={type} make={() => [newBlock(type)]} onAdd={() => insertBlocks([newBlock(type)])} disabled={disabled} className="flex flex-col items-center gap-1 p-2.5">
+                    <Icon className="size-5" />
+                    {t(label as 'blockTitle')}
+                  </PaletteItem>
+                ))}
+              </div>
+            ) : palette === 'sections' ? (
+              <div className="space-y-2">
+                {SECTIONS.map((sec) => (
+                  <PaletteItem key={sec.id} dragId={`section-${sec.id}`} make={() => sec.build()} onAdd={() => insertBlocks(sec.build())} disabled={disabled} className="block w-full p-3 text-left">
+                    {t(sec.label)}
+                    <span className="text-muted-foreground mt-0.5 block text-[11px] font-normal">{t('sectionBlocks', { count: sec.build().length })}</span>
+                  </PaletteItem>
+                ))}
+              </div>
+            ) : saved === null ? (
+              <Loader2 className="text-muted-foreground size-4 animate-spin" />
+            ) : saved.length === 0 ? (
+              <p className="text-muted-foreground text-xs">{t('savedEmpty')}</p>
+            ) : (
+              <div className="space-y-2">
+                {saved.map((item) => (
+                  <div key={item.id} className="group/saved relative">
+                    <PaletteItem dragId={`saved-${item.id}`} make={() => withNewIds(item.blocks)} onAdd={() => insertBlocks(withNewIds(item.blocks))} disabled={disabled} className="block w-full p-3 pr-8 text-left">
+                      <span className="block truncate">{item.name}</span>
+                      <span className="text-muted-foreground mt-0.5 block text-[11px] font-normal">{t('sectionBlocks', { count: item.blocks.length })}</span>
+                    </PaletteItem>
+                    {canEditSettings ? (
+                      <button type="button" aria-label={t('delete')} title={t('delete')} onClick={() => void removeSaved(item)} className="text-muted-foreground hover:text-destructive absolute top-1.5 right-1.5 z-10 rounded p-1 opacity-0 group-hover/saved:opacity-100 focus-visible:opacity-100">
+                        <X className="size-3.5" />
+                      </button>
+                    ) : null}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         ) : (
           <div className="space-y-3">
@@ -396,16 +318,17 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
         </div>
         <div className="max-h-[70vh] overflow-auto rounded-lg border p-4" style={{ backgroundColor: st.background }} onClick={() => setSelectedId(null)}>
           <div className="mx-auto" style={{ width: '100%', maxWidth: device === 'mobile' ? 375 : st.width, backgroundColor: st.contentBackground, borderRadius: 8, padding: '16px 0' }}>
-            {doc.blocks.length === 0 ? <p className="text-muted-foreground px-6 py-10 text-center text-sm">{t('emptyCanvas')}</p> : null}
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={dragEnd}>
-              <SortableContext items={doc.blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
-                {doc.blocks.map((b) => (
-                  <div key={b.id} onClick={(e) => e.stopPropagation()}>
-                    <SortableBlock block={b} style={st} selected={b.id === selectedId} disabled={disabled} onSelect={() => setSelectedId(b.id)} onDuplicate={() => duplicate(b)} onDelete={() => remove(b.id)} />
-                  </div>
-                ))}
-              </SortableContext>
-            </DndContext>
+            <SortableContext items={doc.blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
+              {doc.blocks.map((b, i) => (
+                <div key={b.id} onClick={(e) => e.stopPropagation()}>
+                  {dropAt === i ? <div className="bg-primary mx-4 h-0.5 rounded" /> : null}
+                  <SortableBlock block={b} style={st} device={device} shift={dropAt === null} selected={b.id === selectedId} disabled={disabled} onSelect={() => setSelectedId(b.id)} onDuplicate={() => duplicate(b)} onDelete={() => remove(b.id)} />
+                </div>
+              ))}
+            </SortableContext>
+            <CanvasEnd show={dropAt !== null && dropAt >= doc.blocks.length}>
+              {doc.blocks.length === 0 ? <p className="text-muted-foreground px-6 py-10 text-center text-sm">{t('emptyCanvas')}</p> : null}
+            </CanvasEnd>
           </div>
         </div>
       </div>
@@ -417,11 +340,23 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
             <fieldset disabled={disabled} className="space-y-3">
               <Properties block={selected} update={update} style={st} />
             </fieldset>
+            {canEditSettings && !disabled ? (
+              <div className="space-y-1.5 border-t pt-3">
+                <p className="text-sm font-medium">{t('saveBlock')}</p>
+                <div className="flex gap-1.5">
+                  <Input value={saveName} maxLength={80} placeholder={t('saveName')} onChange={(e) => setSaveName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), void saveSelected())} />
+                  <Button type="button" variant="outline" disabled={saving || !saveName.trim()} onClick={() => void saveSelected()}>
+                    {saving ? <Loader2 className="size-4 animate-spin" /> : null} {t('save')}
+                  </Button>
+                </div>
+              </div>
+            ) : null}
           </>
         ) : (
           <p className="text-muted-foreground text-sm">{t('selectBlock')}</p>
         )}
       </div>
     </div>
+    </DndContext>
   );
 }

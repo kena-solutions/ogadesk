@@ -1,3 +1,4 @@
+import { withDeviceCss } from '@/lib/templates/html'
 import { VARIABLE_TAG_SOURCE } from '@/lib/templates/variables'
 
 // Turns what a customer typed into the shared email a campaign sends: html + text + subject, written as
@@ -127,7 +128,7 @@ export function buildTemplateEmail(input: { subject: string; html: string; text:
   })
   const footer = `<p style="margin:24px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#777;text-align:center">${toLiquid(escapeHtml(input.businessName), 'html')} &middot; <a href="{{ unsubscribe_url }}" style="color:#777">Unsubscribe</a></p>`
   const pixel = `<img src="${input.siteUrl}/api/channels/email/o/{{ t }}" width="1" height="1" alt="" style="display:none">`
-  const html = `${hiddenPreheader(input.previewText ?? '')}${body}${footer}${pixel}`
+  const html = withDeviceCss(`${hiddenPreheader(input.previewText ?? '')}${body}${footer}${pixel}`)
   const text = `${toLiquid(input.text, 'text')}\n\n--\n${defangText(input.businessName)}\nUnsubscribe: {{ unsubscribe_url }}`
   const subject = toLiquid(input.subject.replace(/[\r\n]+/g, ' ').trim(), 'text').slice(0, 300)
   return { subject, html, text, links }

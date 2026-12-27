@@ -12,7 +12,10 @@ import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audien
 import { EmailPreview } from '@/components/templates/email-preview';
 import { STATUS_DOT } from '@/components/templates/sms-templates-list';
 import { Button } from '@/components/ui/button';
-import { isTooSoon, ScheduleField, toIso, useOpenedAt } from '@/components/campaigns/schedule-field';
+import { SenderPicker } from '@/components/email/sender-picker';
+import { useAuth } from '@/hooks/use-auth';
+import { WhenPicker } from '@/components/broadcasts/when-picker';
+import { defaultWhen, scheduledAtOf, whenProblem, type WhenState } from '@/lib/broadcasts/when';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -39,11 +42,11 @@ export function EmailCampaignWizard() {
   // "Send broadcast" from the Contacts bulk bar hands over the people it selected.
   useHandedOverContacts((ids) => setAudience({ type: 'contacts', contactIds: ids }));
   const [name, setName] = useState('');
-  const [mailboxId, setMailboxId] = useState('');
-  const [mailboxes, setMailboxes] = useState<{ id: string; address: string }[]>([]);
+  const [emailSenderId, setEmailSenderId] = useState('');
   const [permission, setPermission] = useState(false);
-  const [when, setWhen] = useState('');
-  const openedAt = useOpenedAt();
+  const { accountTimezone } = useAuth();
+  const [when, setWhen] = useState<WhenState>(() => defaultWhen(accountTimezone));
+  const whenBad = whenProblem(when, accountTimezone, new Date(), 5) !== null;
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -54,10 +57,6 @@ export function EmailCampaignWizard() {
       .then((r) => (r.ok ? (r.json() as Promise<{ templates: EmailTemplateSummary[] }>) : null))
       .catch(() => null)
       .then((d) => !cancelled && setTemplates(d?.templates ?? []));
-    void fetch('/api/account/email-domain', { cache: 'no-store' })
-      .then((r) => (r.ok ? (r.json() as Promise<{ mailboxes: { id: string; address: string }[] }>) : null))
-      .catch(() => null)
-      .then((d) => !cancelled && setMailboxes(d?.mailboxes ?? []));
     return () => {
       cancelled = true;
     };
@@ -72,7 +71,7 @@ export function EmailCampaignWizard() {
     const full = ((await r.json()) as { template: EmailTemplate }).template;
     setTemplate(full);
     setName((n) => n || `${full.name} · ${today()}`);
-    setMailboxId(full.mailbox_id ?? '');
+    setEmailSenderId(full.email_sender_id ?? '');
   }
 
   async function sendTest() {
@@ -117,7 +116,7 @@ export function EmailCampaignWizard() {
       const r = await fetch('/api/campaigns', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name, templateId: template.id, mailboxId: mailboxId || null, permissionConfirmed: permission, scheduledAt: toIso(when) ?? undefined, audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
+        body: JSON.stringify({ name, templateId: template.id, emailSenderId: emailSenderId || null, permissionConfirmed: permission, scheduledAt: scheduledAtOf(when, accountTimezone), audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
       });
       const d = (await r.json().catch(() => null)) as { id?: string; scheduledAt?: string; recipients?: number; skipped?: number; error?: string } | null;
       if (!r.ok || !d?.id) {
@@ -210,13 +209,10 @@ export function EmailCampaignWizard() {
               {t('campaignName')}
               <Input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} />
             </label>
-            <label className="block space-y-1 text-sm font-medium">
+            <div className="block space-y-1 text-sm font-medium">
               {t('sendFrom')}
-              <select value={mailboxId} onChange={(e) => setMailboxId(e.target.value)} className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm font-normal">
-                <option value="">{t('sendFromAny')}</option>
-                {mailboxes.map((m) => <option key={m.id} value={m.id}>{m.address}</option>)}
-              </select>
-            </label>
+              <SenderPicker value={emailSenderId} onChange={setEmailSenderId} label={t('sendFrom')} />
+            </div>
             <div className="text-muted-foreground space-y-1 text-sm">
               <p><span className="text-foreground font-medium">{t('templateLabel')}:</span> {template.name}</p>
               <p><span className="text-foreground font-medium">{t('subjectLabel')}:</span> {template.subject}</p>
@@ -228,7 +224,7 @@ export function EmailCampaignWizard() {
                 <span className="text-muted-foreground block text-xs">{t('permissionHint')}</span>
               </label>
             </div>
-            <ScheduleField value={when} onChange={setWhen} openedAt={openedAt} />
+            <WhenPicker value={when} onChange={setWhen} modes={['now', 'later']} timeZone={accountTimezone} minLeadMinutes={5} />
           </section>
           <p className="text-muted-foreground text-xs">{t('footerNote')}</p>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -237,7 +233,7 @@ export function EmailCampaignWizard() {
               <Button variant="outline" disabled={testing} onClick={() => void sendTest()}>
                 {testing ? <Loader2 className="size-4 animate-spin" /> : null} {t('sendTest')}
               </Button>
-              <Button disabled={!permission || !name.trim() || isTooSoon(when, openedAt)} onClick={() => setConfirm(true)}>{when ? t('scheduleBtn') : t('sendNow')}</Button>
+              <Button disabled={!permission || !name.trim() || whenBad} onClick={() => setConfirm(true)}>{when.mode === 'later' ? t('scheduleBtn') : t('sendNow')}</Button>
             </div>
           </div>
         </div>
@@ -252,7 +248,7 @@ export function EmailCampaignWizard() {
           <div className="flex justify-end gap-2">
             <Button variant="outline" disabled={busy} onClick={() => setConfirm(false)}>{t('cancel')}</Button>
             <Button disabled={busy} onClick={() => void send()}>
-              {busy ? <Loader2 className="size-4 animate-spin" /> : null} {when ? t('scheduleBtn') : t('confirmSend')}
+              {busy ? <Loader2 className="size-4 animate-spin" /> : null} {when.mode === 'later' ? t('scheduleBtn') : t('confirmSend')}
             </Button>
           </div>
         </DialogContent>

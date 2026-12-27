@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { ChevronDown, Download, Filter, Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { InfoHint } from '@/components/ui/info-hint';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { csvLine } from '@/lib/campaigns/csv';
@@ -129,7 +130,10 @@ export function CampaignPeople({ id, sms, reasonLabel, live }: { id: string; sms
 
       <div className="border-border bg-card rounded-xl border">
         <div className="border-border flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
-          <h2 className="text-foreground text-sm font-medium">{t('recipientsTitle', { total })}</h2>
+          <h2 className="text-foreground flex items-center gap-1.5 text-sm font-medium">
+            {t('recipientsTitle', { total })}
+            {sms ? <InfoHint text={t('peopleUncertainHint')} /> : null}
+          </h2>
           <div className="flex items-center gap-2">
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="outline" size="sm" className="text-muted-foreground" />}>
@@ -186,7 +190,6 @@ export function CampaignPeople({ id, sms, reasonLabel, live }: { id: string; sms
               </TableBody>
             </Table>
             {rows.length < total ? <Button variant="ghost" size="sm" className="m-2" onClick={() => void more()}>{t('peopleMore', { shown: rows.length, total })}</Button> : null}
-            {sms ? <p className="text-muted-foreground px-4 pb-3 text-xs">{t('peopleUncertainHint')}</p> : null}
           </div>
         )}
       </div>

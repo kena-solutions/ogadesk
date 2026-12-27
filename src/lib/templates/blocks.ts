@@ -27,7 +27,12 @@ export const SOCIAL = ['facebook', 'instagram', 'x', 'linkedin', 'youtube', 'tik
 export type SocialNetwork = (typeof SOCIAL)[number]
 const SOCIAL_LABEL: Record<SocialNetwork, string> = { facebook: 'Facebook', instagram: 'Instagram', x: 'X', linkedin: 'LinkedIn', youtube: 'YouTube', tiktok: 'TikTok', whatsapp: 'WhatsApp' }
 
-export type Block =
+/** Every block can override its padding (px) and say where it shows. */
+export interface Pad { top: number; right: number; bottom: number; left: number }
+export type Show = 'desktop' | 'mobile'
+export interface BlockCommon { pad?: Pad; show?: Show }
+
+type BlockBase =
   | { id: string; type: 'title'; text: string; level: 1 | 2 | 3; align: Align; color: string }
   | { id: string; type: 'text'; text: string; align: Align; color: string; size: number }
   | { id: string; type: 'image' | 'logo'; src: string; alt: string; href: string; width: number; align: Align }
@@ -39,6 +44,8 @@ export type Block =
   | { id: string; type: 'html'; html: string }
   | { id: string; type: 'divider'; color: string }
   | { id: string; type: 'spacer'; height: number }
+
+export type Block = BlockBase & BlockCommon
 
 export type BlockType = Block['type']
 export const BLOCK_TYPES: BlockType[] = ['title', 'text', 'image', 'video', 'product', 'button', 'logo', 'social', 'navigation', 'html', 'divider', 'spacer']
@@ -61,8 +68,17 @@ export const DEFAULT_STYLE: PageStyle = {
   buttonTextColor: '#ffffff',
 }
 
+/** Where the social icons are served from (public/email-icons). Same origin the rest of the app uses for links we hand out. */
+export const EMAIL_ICON_BASE = `${(process.env.NEXT_PUBLIC_APP_URL || 'https://ogadesk.com').replace(/\/+$/, '')}/email-icons`
+
 let counter = 0
 export const newId = () => `b${Date.now().toString(36)}${(counter++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
+
+/** The padding a block gets when it has no override: what blockRows writes by default. */
+export function defaultPad(type: BlockType): Pad {
+  const [y, x] = type === 'button' || type === 'divider' ? [12, 24] : [8, 24]
+  return { top: y, right: x, bottom: y, left: x }
+}
 
 /** A new block with sensible starting content. */
 export function newBlock(type: BlockType): Block {
@@ -91,6 +107,15 @@ const color = (v: unknown, fallback: string) => (typeof v === 'string' && COLOR.
 const num = (v: unknown, min: number, max: number, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : fallback)
 const align = (v: unknown): Align => (v === 'center' || v === 'right' ? v : 'left')
 
+/** The padding override and device choice any block may carry; anything else is dropped. */
+function common(b: Record<string, unknown>): BlockCommon {
+  const out: BlockCommon = {}
+  const p = b.pad as Record<string, unknown> | undefined
+  if (p && typeof p === 'object') out.pad = { top: num(p.top, 0, 80, 0), right: num(p.right, 0, 80, 0), bottom: num(p.bottom, 0, 80, 0), left: num(p.left, 0, 80, 0) }
+  if (b.show === 'desktop' || b.show === 'mobile') out.show = b.show
+  return out
+}
+
 /** Any input becomes a valid document, or null when it is not one at all. Unknown blocks are dropped. */
 export function normalizeDoc(input: unknown): BlocksDoc | null {
   if (!input || typeof input !== 'object') return null
@@ -112,6 +137,7 @@ export function normalizeDoc(input: unknown): BlocksDoc | null {
     if (!item || typeof item !== 'object') continue
     const b = item as Record<string, unknown>
     const id = str(b.id, 40) || newId()
+    const before = blocks.length
     switch (b.type) {
       case 'title': blocks.push({ id, type: 'title', text: str(b.text, 300), level: b.level === 2 ? 2 : b.level === 3 ? 3 : 1, align: align(b.align), color: color(b.color, '') }); break
       case 'text': blocks.push({ id, type: 'text', text: str(b.text, 5000), align: align(b.align), color: color(b.color, ''), size: num(b.size, 12, 24, 16) }); break
@@ -126,6 +152,7 @@ export function normalizeDoc(input: unknown): BlocksDoc | null {
       case 'divider': blocks.push({ id, type: 'divider', color: color(b.color, '#e5e7eb') }); break
       case 'spacer': blocks.push({ id, type: 'spacer', height: num(b.height, 4, 120, 24) }); break
     }
+    if (blocks.length > before) Object.assign(blocks[blocks.length - 1]!, common(b))
   }
   return { style, blocks }
 }
@@ -134,8 +161,19 @@ export function normalizeDoc(input: unknown): BlocksDoc | null {
 
 const text = (s: string) => escapeText(s).replace(/\n/g, '<br>')
 
-/** One block as table rows. Empty or unsafe parts (no image address, a bad link) simply leave that part out. */
-export function blockRows(b: Block, st: PageStyle): string {
+/**
+ * One block as table rows. Empty or unsafe parts (no image address, a bad link) simply leave that part out.
+ * The block's own padding and device choice are applied to its outer row, which is always the first `<tr>` / `padding:`.
+ */
+export function blockRows(b: Block, st: PageStyle, opts: { preview?: boolean } = {}): string {
+  let rows = rawRows(b, st, opts.preview === true)
+  if (!rows) return rows
+  if (b.pad && b.type !== 'spacer') rows = rows.replace(/padding:[^;"]+/, `padding:${b.pad.top}px ${b.pad.right}px ${b.pad.bottom}px ${b.pad.left}px`)
+  if (b.show) rows = rows.replace('<tr>', `<tr class="ogd-${b.show}">`)
+  return rows
+}
+
+function rawRows(b: Block, st: PageStyle, preview: boolean): string {
   const font = FONTS[st.font]
   const cell = (inner: string, extra = '', pad = '8px 24px') => `<tr><td align="left" style="padding:${pad};${extra}">${inner}</td></tr>`
   const link = (href: string) => {
@@ -189,9 +227,15 @@ export function blockRows(b: Block, st: PageStyle): string {
       return `<tr><td align="${b.align}" style="padding:12px 24px"><table align="${b.align}" role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${bg}" style="background-color:${bg};border-radius:6px;padding:12px 24px"><a href="${escapeAttr(href)}" style="font-family:${font};font-size:16px;font-weight:bold;color:${b.textColor || st.buttonTextColor};text-decoration:none">${text(b.label)}</a></td></tr></table></td></tr>`
     }
     case 'social': {
-      const links = b.items.flatMap((i) => (safeHref(i.url) ? [anchor(i.url, SOCIAL_LABEL[i.network], 'font-weight:bold;text-decoration:none')] : []))
-      if (!links.length) return ''
-      return cell(`<p style="margin:0;font-family:${font};font-size:14px;color:${st.textColor};text-align:${b.align}">${links.join(' &nbsp;·&nbsp; ')}</p>`)
+      // Round PNG icons from our own site (mail apps do not show SVG), each linking to its address.
+      const icons = b.items.flatMap((i) => {
+        const l = link(i.url)
+        const img = `<img src="${EMAIL_ICON_BASE}/${i.network}.png" alt="${SOCIAL_LABEL[i.network]}" width="32" height="32" style="border:0;margin:0 4px;vertical-align:middle">`
+        // The editor's canvas also shows icons that have no address yet; a sent email never does.
+        return l ? [`<a ${l}>${img}</a>`] : preview ? [img] : []
+      })
+      if (!icons.length) return ''
+      return cell(`<p style="margin:0;text-align:${b.align}">${icons.join('')}</p>`)
     }
     case 'navigation': {
       const links = b.items.flatMap((i) => (i.label.trim() && safeHref(i.url) ? [anchor(i.url, text(i.label), 'text-decoration:none')] : []))
