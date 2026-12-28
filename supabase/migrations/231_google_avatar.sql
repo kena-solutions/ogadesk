@@ -1,5 +1,5 @@
 -- ============================================================
--- 230_google_avatar.sql — keep the Google profile picture
+-- 231_google_avatar.sql — keep the Google profile picture
 --
 -- handle_new_user() now saves the picture Google sends at sign-up (otherwise unchanged from 130), and people
 -- who already signed up with Google get theirs. Only empty avatars are filled, so an uploaded photo stays.
