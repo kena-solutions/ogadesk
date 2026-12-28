@@ -21,7 +21,6 @@ import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { defaultWhen, scheduledAtOf, whenFromSchedule, whenPayload, whenProblem, type WhenState } from '@/lib/broadcasts/when';
 import type { ScheduleRow } from '@/lib/broadcasts/scheduler';
 import { createClient } from '@/lib/supabase/client';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
@@ -54,7 +53,6 @@ export function EmailCampaignWizard() {
   useHandedOverContacts((ids) => setAudience({ type: 'contacts', contactIds: ids }));
   const [name, setName] = useState('');
   const [emailSenderId, setEmailSenderId] = useState('');
-  const [permission, setPermission] = useState(false);
   const { accountId, accountTimezone, useCases } = useAuth();
   const checksAddresses = isFeatureEnabled('action.emailAddressCheck', useCases);
   const [skipBad, setSkipBad] = useState(true);
@@ -71,7 +69,7 @@ export function EmailCampaignWizard() {
     void fetch('/api/templates/email', { cache: 'no-store' })
       .then((r) => (r.ok ? (r.json() as Promise<{ templates: EmailTemplateSummary[] }>) : null))
       .catch(() => null)
-      .then((d) => !cancelled && setTemplates(d?.templates ?? []));
+      .then((d) => !cancelled && setTemplates((d?.templates ?? []).filter((x) => x.category === 'marketing')));
     return () => {
       cancelled = true;
     };
@@ -138,7 +136,6 @@ export function EmailCampaignWizard() {
       setName(row.name);
       setAudience({ ...parseStoredAudience(row.audience_filter), contactIds: row.audience_contact_ids ?? undefined });
       setSkipBad((row.audience_filter as { skipBadEmails?: boolean } | null)?.skipBadEmails === true);
-      setPermission(true); // given when the repeat was set up
       setWhen(whenFromSchedule(row, accountTimezone));
       const tpl = templates.find((x) => x.id === row.email_template_id && x.status === 'ready');
       if (!tpl) return void toast.error(ts('errTemplate'));
@@ -176,7 +173,7 @@ export function EmailCampaignWizard() {
       const r = await fetch('/api/campaigns', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name, templateId: template.id, emailSenderId: emailSenderId || null, permissionConfirmed: permission, skipBadAddresses: checksAddresses && skipBad, scheduledAt: scheduledAtOf(when, accountTimezone), audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
+        body: JSON.stringify({ name, templateId: template.id, emailSenderId: emailSenderId || null, permissionConfirmed: true, skipBadAddresses: checksAddresses && skipBad, scheduledAt: scheduledAtOf(when, accountTimezone), audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
       });
       const d = (await r.json().catch(() => null)) as { id?: string; scheduledAt?: string; recipients?: number; skipped?: number; error?: string } | null;
       if (!r.ok || !d?.id) {
@@ -277,13 +274,6 @@ export function EmailCampaignWizard() {
               <p><span className="text-foreground font-medium">{t('templateLabel')}:</span> {template.name}</p>
               <p><span className="text-foreground font-medium">{t('subjectLabel')}:</span> {template.subject}</p>
             </div>
-            <div className="flex items-start gap-3 rounded-lg border p-3">
-              <Checkbox id="permission" checked={permission} onCheckedChange={(v) => setPermission(v === true)} className="mt-0.5" />
-              <label htmlFor="permission" className="text-sm">
-                <span className="font-medium">{t('permission')}</span>
-                <span className="text-muted-foreground block text-xs">{t('permissionHint')}</span>
-              </label>
-            </div>
             {checksAddresses ? <AddressCheck audience={audience} skip={skipBad} onSkipChange={setSkipBad} /> : null}
             <WhenPicker value={when} onChange={setWhen} modes={modes} timeZone={accountTimezone} minLeadMinutes={5} />
           </section>
@@ -294,7 +284,7 @@ export function EmailCampaignWizard() {
               <Button variant="outline" disabled={testing} onClick={() => void sendTest()}>
                 {testing ? <Loader2 className="size-4 animate-spin" /> : null} {t('sendTest')}
               </Button>
-              <Button disabled={busy || !permission || !name.trim() || whenBad} onClick={() => (repeating ? void send() : setConfirm(true))}>
+              <Button disabled={busy || !name.trim() || whenBad} onClick={() => (repeating ? void send() : setConfirm(true))}>
                 {busy && repeating ? <Loader2 className="size-4 animate-spin" /> : null} {repeating ? ts(editing ? 'save' : 'startRepeat') : when.mode === 'later' ? t('scheduleBtn') : t('sendNow')}
               </Button>
             </div>

@@ -26,6 +26,9 @@
 //       "params": ["A123"] | { "body": [...] }   // array = positional body; object = structured
 //     },
 //     "reply_to_message_id": "<uuid>",       // optional, must be in the same conversation
+//     "channel": "whatsapp",                // whatsapp (default) | email | sms. email and sms send a transactional
+//                                          // template: { "to": "<email or +number>", "channel": "sms",
+//                                          //   "template": { "id": "<uuid>", "params": { "order_id": "A123" } } }
 //     "from": "+2348127216323",             // optional; the WhatsApp number to send from. Needed with several numbers
 //     "whatsapp_config_id": "<uuid>",       // optional alternative to `from`
 //     "name": "Jane Doe"                     // optional, names a newly-created contact
@@ -52,6 +55,7 @@ import { isUuid } from '@/lib/api/v1/pagination';
 import { resolveConnectionRef } from '@/lib/whatsapp/connection-ref';
 import { assertMessageQuota } from '@/lib/billing/usage';
 import { scheduleQuotaCheck } from '@/lib/billing/quota-alerts';
+import { sendTransactionalEmail, sendTransactionalSms, TransactionalError } from '@/lib/templates/transactional';
 
 /** The `Idempotency-Key` header, kept apart from the keys the app makes itself. */
 function apiIdempotencyKey(request: Request): string | undefined {
@@ -76,6 +80,21 @@ export async function POST(request: Request) {
     const to = typeof body.to === 'string' ? body.to.trim() : '';
     if (!to) {
       return fail('bad_request', "'to' is required", 400);
+    }
+
+    // An email or text from a transactional template, with the caller's own parameter values.
+    if (body.channel !== undefined && body.channel !== 'whatsapp') {
+      if (body.channel !== 'email' && body.channel !== 'sms') return fail('bad_request', "'channel' must be whatsapp, email or sms", 400);
+      const send = body.channel === 'email' ? sendTransactionalEmail : sendTransactionalSms;
+      const key = request.headers.get('idempotency-key')?.trim();
+      if (key && key.length > 200) return fail('bad_request', 'Idempotency-Key is limited to 200 characters', 400);
+      try {
+        const result = await send(ctx.supabase, ctx.accountId, { to, template: body.template, idempotencyKey: key || undefined });
+        return ok(result, result.duplicate ? 200 : 201);
+      } catch (err) {
+        if (err instanceof TransactionalError) return fail(err.code, err.message, err.status);
+        throw err;
+      }
     }
 
     const message = parseSendBody(body);

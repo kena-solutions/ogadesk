@@ -8,6 +8,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { sanitizeEmailHtml, DEVICE_CSS } from '@/lib/templates/html';
 import { useAuth } from '@/hooks/use-auth';
 import { escapeText } from '@/lib/templates/html';
+import { fillParams } from '@/lib/templates/params';
 import { fillSample } from '@/lib/templates/variable-tags';
 import { fillVariables, SAMPLE_CONTACT } from '@/lib/templates/variables';
 import { cn } from '@/lib/utils';
@@ -16,15 +17,15 @@ import { cn } from '@/lib/utils';
  * The email as a reader sees it, in a sandboxed frame (no scripts run), on desktop or phone width. `title` and
  * `actions` sit on the same row as the width switch.
  */
-export function EmailPreview({ html, className, title, actions }: { html: string; className?: string; title?: React.ReactNode; actions?: React.ReactNode }) {
+export function EmailPreview({ html, className, title, actions, params }: { html: string; className?: string; title?: React.ReactNode; actions?: React.ReactNode; params?: Record<string, string> }) {
   const t = useTranslations('EmailEditor');
   const { account, accountTimezone } = useAuth();
   const businessName = account?.name;
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const doc = useMemo(() => {
-    const body = fillVariables(fillSample(sanitizeEmailHtml(html).html, { businessName, timeZone: accountTimezone }, escapeText), SAMPLE_CONTACT);
+    const body = fillVariables(fillSample(fillParams(sanitizeEmailHtml(html).html, params ?? {}, { html: true }), { businessName, timeZone: accountTimezone }, escapeText), SAMPLE_CONTACT);
     return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"><style>body{margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222;background:#fff}img{max-width:100%;height:auto}table{max-width:100%}${DEVICE_CSS}</style></head><body>${body}</body></html>`;
-  }, [html, businessName, accountTimezone]);
+  }, [html, params, businessName, accountTimezone]);
   return (
     <div className={cn('flex min-h-0 flex-col gap-2', className)}>
       <div className="flex flex-wrap items-center gap-2">

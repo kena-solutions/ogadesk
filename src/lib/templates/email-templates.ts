@@ -12,6 +12,7 @@ export type EmailEditor = 'simple' | 'html' | 'blocks'
 
 export { categoryOf, TEMPLATE_CATEGORIES, type TemplateCategory } from './categories'
 import { categoryOf, type TemplateCategory } from './categories'
+import { cleanParams, type TemplateParam } from './params'
 
 export interface EmailTemplateSummary {
   id: string
@@ -36,10 +37,11 @@ export interface EmailTemplate extends EmailTemplateSummary {
   mailbox_id: string | null
   email_sender_id: string | null
   sender_name: string | null
+  params: TemplateParam[]
 }
 
 const SUMMARY_COLUMNS = 'id, name, subject, status, issues, review_note, editor, category, updated_at'
-const COLUMNS = `${SUMMARY_COLUMNS}, body, html, blocks, preview_text, mailbox_id, email_sender_id, sender_name`
+const COLUMNS = `${SUMMARY_COLUMNS}, body, html, blocks, preview_text, mailbox_id, email_sender_id, sender_name, params`
 export const MAX_TEMPLATES = 100
 
 export interface EmailTemplateInput {
@@ -55,6 +57,7 @@ export interface EmailTemplateInput {
   email_sender_id?: unknown
   sender_name?: unknown
   category?: unknown
+  params?: unknown
 }
 
 const line = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\r\n\t\u0000]+/g, ' ').trim().slice(0, max) : '')
@@ -106,6 +109,7 @@ export function prepare(input: EmailTemplateInput) {
       sender_name: line(input.sender_name, 80) || null,
       // Left out when not sent, so an older client saving a template does not reset it.
       ...(categoryOf(input.category) ? { category: categoryOf(input.category) } : {}),
+      ...(input.params !== undefined ? { params: cleanParams(input.params) } : {}),
     },
     /** Text plus the links, so a bad link is judged like bad wording. */
     checked: links.length ? `${body}\n\n${links.join('\n')}` : body,

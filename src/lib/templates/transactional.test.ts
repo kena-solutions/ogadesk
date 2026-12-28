@@ -1,0 +1,133 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('./email-templates', () => ({ getEmailTemplate: vi.fn() }))
+vi.mock('./sms-templates', () => ({ getSmsTemplate: vi.fn() }))
+vi.mock('./email-test', () => ({ deliverTemplateEmail: vi.fn() }))
+vi.mock('@/lib/channels/sms/access', () => ({ smsAccess: vi.fn() }))
+vi.mock('@/lib/channels/sms/rates', async (orig) => ({ ...(await orig<typeof import('@/lib/channels/sms/rates')>()), loadRates: vi.fn() }))
+vi.mock('@/lib/channels/sms/campaign', () => ({ pickSender: vi.fn() }))
+vi.mock('@/lib/channels/sms/limits', () => ({ sendGate: vi.fn() }))
+vi.mock('@/lib/channels/sms/africastalking', async (orig) => ({ ...(await orig<typeof import('@/lib/channels/sms/africastalking')>()), platformAt: vi.fn() }))
+vi.mock('@/lib/outbound/queue', () => ({ reserveOutbound: vi.fn(), updateOutbound: vi.fn() }))
+
+import { loadRates } from '@/lib/channels/sms/rates'
+import { smsAccess } from '@/lib/channels/sms/access'
+import { pickSender } from '@/lib/channels/sms/campaign'
+import { sendGate } from '@/lib/channels/sms/limits'
+import { platformAt } from '@/lib/channels/sms/africastalking'
+import { reserveOutbound } from '@/lib/outbound/queue'
+
+import { deliverTemplateEmail } from './email-test'
+import { getEmailTemplate } from './email-templates'
+import { getSmsTemplate } from './sms-templates'
+import { sendTransactionalEmail, sendTransactionalSms, TransactionalError } from './transactional'
+
+function fakeDb(rpc: (name: string) => unknown = () => ({ data: { free: 0, paid: 1 }, error: null })) {
+  const chain: Record<string, unknown> = {}
+  for (const m of ['select', 'eq', 'ilike', 'in', 'limit']) chain[m] = () => chain
+  chain.maybeSingle = async () => ({ data: null })
+  const calls: string[] = []
+  return { db: { from: () => chain, rpc: async (name: string) => (calls.push(name), rpc(name)) } as never, calls }
+}
+
+const params = [{ key: 'order_id', sample: 'A1' }, { key: 'amount', sample: '5' }]
+const base = { id: 't1', category: 'transactional', status: 'ready', params }
+const TPL = '3f1c9a52-8b1e-4d6e-9a41-2b7e5c0d1f11'
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  vi.mocked(reserveOutbound).mockResolvedValue({ id: 'slot' })
+})
+
+describe('transactional email', () => {
+  const email = { ...base, subject: 'S', body: 'b', html: '<p>{{param.order_id}}</p>', category: 'transactional' }
+  it('names the missing parameters', async () => {
+    vi.mocked(getEmailTemplate).mockResolvedValue(email as never)
+    await expect(sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', template: { id: TPL, params: { order_id: '1' } } })).rejects.toMatchObject({ code: 'missing_params', message: expect.stringContaining('amount') })
+  })
+  it('refuses a marketing template and one that is not ready', async () => {
+    vi.mocked(getEmailTemplate).mockResolvedValueOnce({ ...email, category: 'marketing' } as never)
+    await expect(sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', template: { id: TPL } })).rejects.toMatchObject({ code: 'not_transactional', status: 409 })
+    vi.mocked(getEmailTemplate).mockResolvedValueOnce({ ...email, status: 'review' } as never)
+    await expect(sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', template: { id: TPL } })).rejects.toMatchObject({ code: 'template_not_approved' })
+    vi.mocked(getEmailTemplate).mockResolvedValueOnce(null)
+    await expect(sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', template: { id: TPL } })).rejects.toMatchObject({ code: 'template_not_found', status: 404 })
+  })
+  it('checks the address and the template id', async () => {
+    await expect(sendTransactionalEmail(fakeDb().db, 'a', { to: 'nope', template: { id: TPL } })).rejects.toMatchObject({ code: 'bad_request' })
+    await expect(sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', template: {} })).rejects.toMatchObject({ code: 'bad_request' })
+  })
+  it('sends with the caller\'s values, one ledger slot per Idempotency-Key', async () => {
+    vi.mocked(getEmailTemplate).mockResolvedValue(email as never)
+    vi.mocked(deliverTemplateEmail).mockResolvedValue({ sentTo: 'x@y.test' })
+    const out = await sendTransactionalEmail(fakeDb().db, 'a', { to: ' x@y.test ', template: { id: TPL, params: { order_id: 'B7', amount: 9, extra: 'ignored' } }, idempotencyKey: 'k1' })
+    expect(out).toEqual({ channel: 'email', status: 'sent', to: 'x@y.test' })
+    expect(deliverTemplateEmail).toHaveBeenCalledWith(expect.anything(), 'a', email, 'x@y.test', expect.objectContaining({ keys: ['txn:email:k1'], subjectPrefix: '', params: { order_id: 'B7', amount: '9' } }))
+  })
+  it('says so when the same key was used before', async () => {
+    vi.mocked(getEmailTemplate).mockResolvedValue({ ...email, params: [] } as never)
+    vi.mocked(deliverTemplateEmail).mockResolvedValue({ sentTo: 'x@y.test', duplicate: true })
+    const out = await sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', template: { id: TPL }, idempotencyKey: 'k1' })
+    expect(out.duplicate).toBe(true)
+  })
+})
+
+describe('transactional sms', () => {
+  const sms = { ...base, body: 'Order {{param.order_id}} of {{param.amount}} is paid.' }
+  const ok = { order_id: 'A9', amount: '100' }
+  function ready(send = vi.fn().mockResolvedValue([{ statusCode: 101, number: '+2348012345678', status: 'Success', cost: 'NGN 4', messageId: 'm1' }])) {
+    vi.mocked(getSmsTemplate).mockResolvedValue(sms as never)
+    vi.mocked(smsAccess).mockResolvedValue({ available: true } as never)
+    vi.mocked(loadRates).mockResolvedValue([{ country: 'NG', dial_code: '234', credits_per_part: 2, cost_usd_per_part: null, allowed: true }])
+    vi.mocked(pickSender).mockResolvedValue({ id: 's', value: 'ACME', countries: [] } as never)
+    vi.mocked(platformAt).mockResolvedValue({ send } as never)
+    vi.mocked(sendGate).mockResolvedValue(null)
+    return send
+  }
+  it('sends the filled text with no opt-out line, and takes the credits', async () => {
+    const send = ready()
+    const { db, calls } = fakeDb()
+    const out = await sendTransactionalSms(db, 'a', { to: '+234 801 234 5678', template: { id: TPL, params: ok } })
+    expect(out).toMatchObject({ channel: 'sms', status: 'sent', to: '+2348012345678', parts: 1, credits: 2 })
+    expect(send).toHaveBeenCalledWith({ message: 'Order A9 of 100 is paid.', senderId: 'ACME', to: ['+2348012345678'] })
+    expect(calls).toEqual(['claim_sms_credits'])
+  })
+  it('refuses a missing parameter, a bad number and an unsupported country before taking anything', async () => {
+    ready()
+    const { db, calls } = fakeDb()
+    await expect(sendTransactionalSms(db, 'a', { to: '+2348012345678', template: { id: TPL, params: { order_id: 'x' } } })).rejects.toMatchObject({ code: 'missing_params' })
+    await expect(sendTransactionalSms(db, 'a', { to: '12', template: { id: TPL, params: ok } })).rejects.toMatchObject({ code: 'bad_request' })
+    await expect(sendTransactionalSms(db, 'a', { to: '+14155550123', template: { id: TPL, params: ok } })).rejects.toMatchObject({ code: 'number_not_supported' })
+    expect(calls).toEqual([])
+  })
+  it('402 without credits, and nothing is sent', async () => {
+    const send = ready()
+    await expect(sendTransactionalSms(fakeDb(() => ({ data: null, error: null })).db, 'a', { to: '+2348012345678', template: { id: TPL, params: ok } })).rejects.toMatchObject({ code: 'no_sms_credits', status: 402 })
+    expect(send).not.toHaveBeenCalled()
+  })
+  it('gives the credits back when the number is rejected or the service is down', async () => {
+    ready(vi.fn().mockResolvedValue([{ statusCode: 403, number: 'x', status: 'InvalidPhoneNumber', cost: '', messageId: '' }]))
+    const a = fakeDb()
+    await expect(sendTransactionalSms(a.db, 'a', { to: '+2348012345678', template: { id: TPL, params: ok } })).rejects.toMatchObject({ code: 'rejected', status: 422 })
+    expect(a.calls).toEqual(['claim_sms_credits', 'release_sms_credits'])
+    ready(vi.fn().mockResolvedValue([{ statusCode: 500, number: 'x', status: '', cost: '', messageId: '' }]))
+    const b = fakeDb()
+    await expect(sendTransactionalSms(b.db, 'a', { to: '+2348012345678', template: { id: TPL, params: ok } })).rejects.toMatchObject({ code: 'provider_error', status: 502 })
+    expect(b.calls).toEqual(['claim_sms_credits', 'release_sms_credits'])
+  })
+  it('keeps the credits when there was no answer, and never sends twice', async () => {
+    ready(vi.fn().mockRejectedValue(new Error('timeout')))
+    const a = fakeDb()
+    const out = await sendTransactionalSms(a.db, 'a', { to: '+2348012345678', template: { id: TPL, params: ok } })
+    expect(out.status).toBe('unconfirmed')
+    expect(a.calls).toEqual(['claim_sms_credits'])
+    vi.mocked(reserveOutbound).mockResolvedValue({ existing: { status: 'uncertain', message_id: null, conversation_id: null } })
+    const send = ready()
+    const again = await sendTransactionalSms(fakeDb().db, 'a', { to: '+2348012345678', template: { id: TPL, params: ok }, idempotencyKey: 'k' })
+    expect(again.duplicate).toBe(true)
+    expect(send).not.toHaveBeenCalled()
+  })
+  it('is a TransactionalError', () => {
+    expect(new TransactionalError('x', 'y', 400)).toBeInstanceOf(Error)
+  })
+})

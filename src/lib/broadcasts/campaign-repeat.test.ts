@@ -118,8 +118,8 @@ describe('createCampaignRepeat', () => {
     })
   })
 
-  it('refuses without permission, a ready template or the channel', async () => {
-    await expect(createCampaignRepeat(fakeDb(tables).db, 'a1', 'u1', { ...input, permissionConfirmed: false }, now)).rejects.toMatchObject({ code: 'invalid' })
+  it('refuses a template that is not ready or transactional, or a closed channel', async () => {
+    await expect(createCampaignRepeat(fakeDb({ email_templates: { name: 'News', status: 'ready', category: 'transactional' } }).db, 'a1', 'u1', input, now)).rejects.toMatchObject({ code: 'template_missing' })
     await expect(createCampaignRepeat(fakeDb({ email_templates: { name: 'News', status: 'draft' } }).db, 'a1', 'u1', input, now)).rejects.toMatchObject({ code: 'template_missing' })
     vi.mocked(channelState).mockResolvedValue({ visible: [] } as never)
     await expect(createCampaignRepeat(fakeDb(tables).db, 'a1', 'u1', input, now)).rejects.toMatchObject({ code: 'unavailable' })

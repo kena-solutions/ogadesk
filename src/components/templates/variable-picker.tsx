@@ -13,7 +13,11 @@ import { useAuth } from '@/hooks/use-auth';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { isComplete, type VariableMapping } from '@/lib/broadcasts/params';
 import { createClient } from '@/lib/supabase/client';
+import { useTemplateParams } from '@/components/templates/params-context';
+import { paramTag, parseParamTag } from '@/lib/templates/params';
 import { bindTag, mappingToTag, parseTag, sampleValue } from '@/lib/templates/variable-tags';
+import { cn } from '@/lib/utils';
+import { Input } from '@/components/ui/input';
 import type { CustomField, Tag } from '@/types';
 
 const START: VariableMapping = { type: 'field', value: '' };
@@ -42,7 +46,10 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
   const [mapping, setMapping] = useState<VariableMapping>(START);
   const [fields, setFields] = useState<CustomField[] | null>(null);
   const [tags, setTags] = useState<Tag[]>([]);
-  const [tab, setTab] = useState<'basic' | 'advanced'>('basic');
+  const [tab, setTab] = useState<'basic' | 'advanced' | 'param'>('basic');
+  const params = useTemplateParams();
+  const [paramKey, setParamKey] = useState('');
+  const [paramFallback, setParamFallback] = useState('');
   const [syntax, setSyntax] = useState('');
   const editing = initialTag !== undefined;
 
@@ -63,7 +70,10 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMapping(START);
     setSyntax(initialTag ? `{{ ${initialTag.replace(/^\{\{\s*|\s*\}\}$/g, '')} }}` : '');
-    setTab(initialTag && !parseTag(initialTag.replace(/^\{\{|\}\}$/g, '')) ? 'advanced' : 'basic');
+    const asParam = initialTag ? parseParamTag(initialTag) : null;
+    setParamKey(asParam?.key ?? '');
+    setParamFallback(asParam?.fallback ?? '');
+    setTab(asParam ? 'param' : initialTag && !parseTag(initialTag.replace(/^\{\{|\}\}$/g, '')) ? 'advanced' : 'basic');
     return () => void (cancelled = true);
   }, [open, initialTag]);
 
@@ -71,7 +81,7 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
   const basicTag = isComplete(chosen) ? mappingToTag(chosen, { customFields: fields ?? [], tags }) : '';
   const written = syntax.match(WHOLE_TAG);
   const advancedTag = written ? `{{${written[1]}}}` : '';
-  const tag = tab === 'advanced' ? advancedTag : basicTag;
+  const tag = tab === 'advanced' ? advancedTag : tab === 'param' ? (paramKey ? paramTag(paramKey, paramFallback) : '') : basicTag;
   const example = !basicTag
     ? ''
     : sampleValue(chosen.type === 'custom_field' ? { ...chosen, value: fields?.find((f) => f.id === chosen.value)?.field_name ?? '' } : chosen, {
@@ -87,7 +97,34 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
-        {editing ? <SegmentedControl value={tab} onChange={setTab} options={[{ value: 'basic', label: t('basicSettings') }, { value: 'advanced', label: t('advancedSettings') }]} /> : null}
+        {editing || params.length > 0 ? (
+          <SegmentedControl
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'basic', label: t('basicSettings') },
+              ...(params.length > 0 || tab === 'param' ? [{ value: 'param' as const, label: t('paramTab') }] : []),
+              ...(editing ? [{ value: 'advanced' as const, label: t('advancedSettings') }] : []),
+            ]}
+          />
+        ) : null}
+        {tab === 'param' ? (
+          <div className="space-y-3 text-sm">
+            <p className="text-muted-foreground">{t('paramTabHint')}</p>
+            <div className="flex flex-wrap gap-1.5">
+              {params.map((p) => (
+                <button key={p.key} type="button" onClick={() => setParamKey(p.key)} className={cn('rounded-md border px-2.5 py-1 font-mono text-xs', paramKey === p.key ? 'border-primary bg-primary/5' : 'hover:bg-muted')}>
+                  {p.key}
+                </button>
+              ))}
+              {paramKey && !params.some((p) => p.key === paramKey) ? <span className="text-destructive text-xs">{t('paramMissing', { key: paramKey })}</span> : null}
+            </div>
+            <label className="block space-y-1 font-medium">
+              {t('paramFallback')}
+              <Input value={paramFallback} maxLength={40} onChange={(e) => setParamFallback(e.target.value.replace(/["{}|\\<>\r\n]/g, ''))} />
+            </label>
+          </div>
+        ) : null}
         {tab === 'basic' ? (
           <>
             <VariableMappingCard
@@ -108,7 +145,7 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
               </div>
             ) : null}
           </>
-        ) : (
+        ) : tab === 'advanced' ? (
           <div className="space-y-2">
             <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{t('editSyntaxWarning')}</p>
             <label className="space-y-1 text-sm font-medium">
@@ -117,7 +154,7 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
             </label>
             {syntax.trim() && !advancedTag ? <p className="text-destructive text-xs">{t('syntaxInvalid')}</p> : null}
           </div>
-        )}
+        ) : null}
         <div className="flex justify-end">
           <Button type="button" disabled={!tag} onClick={() => { onOpenChange(false); onSave(tag); }}>
             {saveLabel}

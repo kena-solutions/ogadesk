@@ -28,7 +28,7 @@ export interface SmsCampaignInput {
   name: string
   templateId: string
   audience: AudienceConfig
-  permissionConfirmed: boolean
+  permissionConfirmed?: boolean
   senderId?: string | null
 }
 
@@ -45,11 +45,11 @@ export async function pickSender(db: SupabaseClient, senderId?: string | null): 
 export async function createSmsCampaign(db: SupabaseClient, accountId: string, userId: string | null, input: SmsCampaignInput): Promise<{ id: string }> {
   const name = input.name?.trim().slice(0, 200)
   if (!name) throw new CampaignError('invalid', 'A name is needed.')
-  if (input.permissionConfirmed !== true) throw new CampaignError('invalid', 'Confirm that these people agreed to hear from you.')
-  const { data: tpl } = await db.from('sms_templates').select('id, body, status').eq('id', input.templateId).eq('account_id', accountId).maybeSingle()
-  const t = tpl as { id: string; body: string; status: string } | null
+  const { data: tpl } = await db.from('sms_templates').select('id, body, status, category').eq('id', input.templateId).eq('account_id', accountId).maybeSingle()
+  const t = tpl as { id: string; body: string; status: string; category?: string } | null
   if (!t) throw new CampaignError('not_found', 'That template was not found.')
   if (t.status !== 'ready') throw new CampaignError('invalid', 'Only a template that is ready can be sent.')
+  if (t.category === 'transactional') throw new CampaignError('invalid', 'Transactional templates are sent through the API, not in a broadcast.')
   const sender = await pickSender(db, input.senderId)
   if (!sender) throw new CampaignError('no_sender', 'No sender ID is available yet.')
   const { data, error } = await db.from('campaigns').insert({

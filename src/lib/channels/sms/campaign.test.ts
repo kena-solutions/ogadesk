@@ -59,9 +59,9 @@ describe('createSmsCampaign', () => {
     await createSmsCampaign(db, ACC, 'u1', input)
     expect(calls.find((c) => c.op === 'insert')!.arg).toMatchObject({ channel: 'sms', body: 'Hello', sms_template_id: 't1', sender_id: 's1', links: [] })
   })
-  it('needs permission, a ready template of this workspace and a sender', async () => {
+  it('needs a ready template of this workspace and a sender', async () => {
     const ok = { sms_templates: { id: 't1', body: 'Hello', status: 'ready' }, sms_sender_ids: [sender] }
-    await expect(createSmsCampaign(fakeDb(ok).db, ACC, null, { ...input, permissionConfirmed: false })).rejects.toThrow('agreed')
+    await expect(createSmsCampaign(fakeDb({ ...ok, sms_templates: { id: 't1', body: 'x', status: 'ready', category: 'transactional' } }).db, ACC, null, input)).rejects.toThrow('API')
     await expect(createSmsCampaign(fakeDb({ sms_sender_ids: [sender] }).db, ACC, null, input)).rejects.toThrow('not found')
     await expect(createSmsCampaign(fakeDb({ ...ok, sms_templates: { id: 't1', body: 'x', status: 'review' } }).db, ACC, null, input)).rejects.toThrow('ready')
     await expect(createSmsCampaign(fakeDb({ ...ok, sms_sender_ids: [] }).db, ACC, null, input)).rejects.toMatchObject({ code: 'no_sender' })

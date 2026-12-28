@@ -22,7 +22,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { blockRows, defaultPad, FONTS, MAX_BLOCKS, newBlock, type Block, type BlocksDoc, type BlockType, type FontKey, type PageStyle } from '@/lib/templates/blocks';
 import { dropIndex } from '@/lib/templates/drop-index';
 import { htmlToText, sanitizeEmailHtml, textToHtml } from '@/lib/templates/html';
-import { chipsForDisplay, chipsFromHtml, chipsToTags } from '@/lib/templates/variable-chips';
+import { chipsForDisplay, replaceNthTag, chipsFromHtml, chipsToTags } from '@/lib/templates/variable-chips';
 import { SECTIONS, withNewIds } from '@/lib/templates/sections';
 import type { SavedBlocks } from '@/lib/templates/saved-blocks';
 import { cn } from '@/lib/utils';
@@ -112,7 +112,7 @@ function InlineTextEditor({ block, style, onHtml, onReady, onDone, onEditVariabl
   );
 }
 
-function SortableBlock({ block, style, selected, device, shift, editing, onSelect, onEdit, onEditHtml, onEditorReady, onEditDone, onEditVariable, onAiText, onDuplicate, onDelete, disabled }: { block: Block; style: PageStyle; selected: boolean; device: 'desktop' | 'mobile'; shift: boolean; editing: boolean; onSelect: () => void; onEdit: () => void; onEditHtml: (html: string) => void; onEditorReady: (e: Editor | null) => void; onEditDone: () => void; onEditVariable: (pos: number, tag: string) => void; onAiText: (text: string) => void; onDuplicate: () => void; onDelete: () => void; disabled?: boolean }) {
+function SortableBlock({ block, style, selected, device, shift, editing, onSelect, onChip, onEdit, onEditHtml, onEditorReady, onEditDone, onEditVariable, onAiText, onDuplicate, onDelete, disabled }: { block: Block; style: PageStyle; selected: boolean; device: 'desktop' | 'mobile'; shift: boolean; editing: boolean; onSelect: () => void; onChip: (tag: string, nth: number) => void; onEdit: () => void; onEditHtml: (html: string) => void; onEditorReady: (e: Editor | null) => void; onEditDone: () => void; onEditVariable: (pos: number, tag: string) => void; onAiText: (text: string) => void; onDuplicate: () => void; onDelete: () => void; disabled?: boolean }) {
   const t = useTranslations('EmailEditor');
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: block.id, disabled: disabled || editing });
   // The same writer that makes the sent email draws the canvas, so what you see is what is sent.
@@ -123,8 +123,18 @@ function SortableBlock({ block, style, selected, device, shift, editing, onSelec
       ref={setNodeRef}
       style={{ transform: shift ? CSS.Transform.toString(transform) : undefined, transition: shift ? transition : undefined }}
       className={cn('group relative border-2', disabled ? 'cursor-default' : 'cursor-grab touch-none', selected ? 'border-primary' : 'hover:border-primary/40 border-transparent', isDragging && 'z-10 opacity-60')}
-      onClick={onSelect}
-      onDoubleClick={block.type === 'text' && !disabled ? onEdit : undefined}
+      onClick={(e) => {
+        onSelect();
+        // One click on a variable chip opens its settings; the block does not go into writing.
+        const chip = editing ? null : (e.target as HTMLElement).closest<HTMLElement>('[data-variable]');
+        if (!chip || disabled) return;
+        const tag = chip.getAttribute('data-variable') ?? '';
+        const same = [...e.currentTarget.querySelectorAll<HTMLElement>('[data-variable]')].filter((x) => x.getAttribute('data-variable') === tag);
+        onChip(tag, same.indexOf(chip));
+      }}
+      onDoubleClick={(e) => {
+        if (block.type === 'text' && !disabled && !(e.target as HTMLElement).closest('[data-variable]')) onEdit();
+      }}
       {...(disabled ? {} : attributes)}
       {...(disabled ? {} : listeners)}
     >
@@ -186,7 +196,7 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editor, setEditor] = useState<Editor | null>(null);
   /** The chip being edited: where it sits in the text, and its tag. */
-  const [varEdit, setVarEdit] = useState<{ pos: number; tag: string } | null>(null);
+  const [varEdit, setVarEdit] = useState<{ pos: number; tag: string } | { blockId: string; tag: string; nth: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [past, setPast] = useState<BlocksDoc[]>([]);
@@ -437,7 +447,7 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
               {doc.blocks.map((b, i) => (
                 <div key={b.id} onClick={(e) => e.stopPropagation()}>
                   {dropAt === i ? <div className="bg-primary mx-4 h-0.5 rounded" /> : null}
-                  <SortableBlock block={b} style={st} device={device} shift={dropAt === null} selected={b.id === selectedId} editing={b.id === editingId} disabled={disabled} onSelect={() => setSelectedId(b.id)} onEdit={() => (setSelectedId(b.id), setEditingId(b.id))} onEditHtml={(html) => writeHtml(b.id, html)} onEditorReady={setEditor} onEditDone={() => setEditingId(null)} onEditVariable={(pos, tag) => setVarEdit({ pos, tag })} onAiText={(text) => writeText(b, text)} onDuplicate={() => duplicate(b)} onDelete={() => remove(b.id)} />
+                  <SortableBlock block={b} style={st} device={device} shift={dropAt === null} selected={b.id === selectedId} editing={b.id === editingId} disabled={disabled} onSelect={() => setSelectedId(b.id)} onChip={(tag, nth) => setVarEdit({ blockId: b.id, tag, nth })} onEdit={() => (setSelectedId(b.id), setEditingId(b.id))} onEditHtml={(html) => writeHtml(b.id, html)} onEditorReady={setEditor} onEditDone={() => setEditingId(null)} onEditVariable={(pos, tag) => setVarEdit({ pos, tag })} onAiText={(text) => writeText(b, text)} onDuplicate={() => duplicate(b)} onDelete={() => remove(b.id)} />
                 </div>
               ))}
             </SortableContext>
@@ -485,6 +495,12 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
       title={t('editVariable')}
       saveLabel={t('save')}
       onSave={(tag) => {
+        if (varEdit && 'blockId' in varEdit) {
+          const inner = tag.slice(2, -2).trim();
+          commit({ ...doc, blocks: doc.blocks.map((b) => (b.id === varEdit.blockId ? replaceNthTag(b, varEdit.tag, inner, varEdit.nth) : b)) });
+          setVarEdit(null);
+          return;
+        }
         const at = varEdit?.pos;
         if (editor && at !== undefined) editor.chain().focus().command(({ tr }) => (tr.setNodeMarkup(at, undefined, { tag: tag.slice(2, -2).trim() }), true)).run();
         setVarEdit(null);

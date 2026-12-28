@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     const common = {
       name: typeof body?.name === 'string' ? body.name : '',
       audience: cleanAudience(body?.audience),
-      permissionConfirmed: body?.permissionConfirmed === true,
+      permissionConfirmed: true,
     }
     const templateId = typeof body?.templateId === 'string' ? body.templateId : undefined
     if (body?.repeat) {

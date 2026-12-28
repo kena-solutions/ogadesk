@@ -53,7 +53,7 @@ export interface CampaignRepeatInput {
   name: string
   templateId: string
   audience: AudienceConfig
-  permissionConfirmed: boolean
+  permissionConfirmed?: boolean
   emailSenderId?: string | null
   senderId?: string | null
   skipBadAddresses?: boolean
@@ -80,14 +80,14 @@ function audienceColumns(audience: AudienceConfig) {
 /** The same for an email or SMS repeat. Each run reads the template again; its name is kept for the list. */
 async function campaignColumns(db: SupabaseClient, accountId: string, channel: CampaignChannel, input: CampaignRepeatInput) {
   const name = typeof input.name === 'string' ? input.name.trim().slice(0, 200) : ''
-  if (!name || typeof input.templateId !== 'string' || input.permissionConfirmed !== true) throw new ScheduleError('invalid')
+  if (!name || typeof input.templateId !== 'string' ) throw new ScheduleError('invalid')
   const audience = audienceColumns(input.audience)
   if (!(await campaignChannelOpen(db, accountId, channel))) throw new ScheduleError('unavailable', 403)
 
   const table = channel === 'sms' ? 'sms_templates' : 'email_templates'
   const { data } = await db.from(table).select('*').eq('account_id', accountId).eq('id', input.templateId).maybeSingle()
-  const template = data as { name: string; status: string; mailbox_id?: string | null; email_sender_id?: string | null } | null
-  if (!template || template.status !== 'ready') throw new ScheduleError('template_missing')
+  const template = data as { name: string; status: string; category?: string; mailbox_id?: string | null; email_sender_id?: string | null } | null
+  if (!template || template.status !== 'ready' || template.category === 'transactional') throw new ScheduleError('template_missing')
 
   const emailSenderId = channel === 'email' ? input.emailSenderId || null : null
   const smsSenderId = channel === 'sms' ? input.senderId || null : null

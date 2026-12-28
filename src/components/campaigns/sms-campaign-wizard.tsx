@@ -69,7 +69,7 @@ export function SmsCampaignWizard() {
     void fetch('/api/templates/sms', { cache: 'no-store' })
       .then((r) => (r.ok ? (r.json() as Promise<{ templates: SmsTemplate[] }>) : null))
       .catch(() => null)
-      .then((d) => !cancelled && setTemplates(d?.templates ?? []));
+      .then((d) => !cancelled && setTemplates((d?.templates ?? []).filter((x) => x.category === 'marketing')));
     void fetch('/api/channels/sms/info', { cache: 'no-store' })
       .then((r) => (r.ok ? (r.json() as Promise<Info>) : null))
       .catch(() => null)

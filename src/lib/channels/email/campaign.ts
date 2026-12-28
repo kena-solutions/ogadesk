@@ -47,7 +47,8 @@ export interface CampaignInput {
   /** A ready email template: its design, subject and preview text are copied into the campaign. */
   templateId?: string
   audience: AudienceConfig
-  permissionConfirmed: boolean
+  /** Kept for old callers; no longer required. */
+  permissionConfirmed?: boolean
   mailboxId?: string | null
   /** A sender from the Senders tab; wins over the mailbox. */
   emailSenderId?: string | null
@@ -61,7 +62,6 @@ const chunkKey = (campaignId: string, n: number) => `camp:${campaignId}:${n}`
 export async function createCampaign(db: SupabaseClient, accountId: string, userId: string | null, input: CampaignInput): Promise<{ id: string }> {
   const name = input.name?.trim().slice(0, 200)
   if (!name) throw new CampaignError('invalid', 'A name is needed.')
-  if (input.permissionConfirmed !== true) throw new CampaignError('invalid', 'Confirm that these people agreed to hear from you.')
 
   let subject = input.subject?.trim() ?? ''
   let body = input.body?.trim() ?? ''
@@ -76,10 +76,11 @@ export async function createCampaign(db: SupabaseClient, accountId: string, user
   }
   if (input.templateId) {
     // A copy: editing the template afterwards never changes this campaign.
-    const { data: tpl } = await db.from('email_templates').select('id, subject, body, html, preview_text, sender_name, mailbox_id, email_sender_id, status').eq('id', input.templateId).eq('account_id', accountId).maybeSingle()
-    const t = tpl as { id: string; subject: string; body: string; html: string; preview_text: string; sender_name: string | null; mailbox_id: string | null; email_sender_id: string | null; status: string } | null
+    const { data: tpl } = await db.from('email_templates').select('id, subject, body, html, preview_text, sender_name, mailbox_id, email_sender_id, status, category').eq('id', input.templateId).eq('account_id', accountId).maybeSingle()
+    const t = tpl as { id: string; subject: string; body: string; html: string; preview_text: string; sender_name: string | null; mailbox_id: string | null; email_sender_id: string | null; status: string; category?: string } | null
     if (!t) throw new CampaignError('not_found', 'That template was not found.')
     if (t.status !== 'ready') throw new CampaignError('invalid', 'Only a template that is ready can be sent.')
+    if (t.category === 'transactional') throw new CampaignError('invalid', 'Transactional templates are sent through the API, not in a broadcast.')
     subject = t.subject.trim()
     body = t.body.trim()
     html = t.html

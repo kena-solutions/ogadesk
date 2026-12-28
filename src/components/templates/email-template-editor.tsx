@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, Eye, Loader2, Pencil, Plus } from 'lucide-react';
+import { ArrowLeft, Code2, Eye, Loader2, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { FullScreenEditor } from '@/components/templates/full-screen-editor';
@@ -12,6 +12,9 @@ import { EmailGallery, type PickedContent } from '@/components/templates/email-g
 import { BlockEmailEditor } from '@/components/templates/block-email-editor';
 import { EmailPreview } from '@/components/templates/email-preview';
 import { HtmlEmailEditor } from '@/components/templates/html-email-editor';
+import { ParamsEditor } from '@/components/templates/params-editor';
+import { TemplateParamsProvider } from '@/components/templates/params-context';
+import { UseViaApi } from '@/components/templates/use-via-api';
 import { SimpleEmailEditor } from '@/components/templates/simple-email-editor';
 import { STATUS_DOT } from '@/components/templates/status-dot';
 import { VariablePicker } from '@/components/templates/variable-picker';
@@ -24,6 +27,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { blocksToHtml, type BlocksDoc } from '@/lib/templates/blocks';
 import type { TemplateCategory } from '@/lib/templates/categories';
 import type { EmailTemplate } from '@/lib/templates/email-templates';
+import { cleanParams, sampleParams, type TemplateParam } from '@/lib/templates/params';
 import { cn } from '@/lib/utils';
 
 const ERRORS: Record<string, 'errInvalid' | 'errTaken' | 'errLimit' | 'errUnavailable' | 'errNotReady' | 'errProvider'> = { invalid: 'errInvalid', taken: 'errTaken', limit: 'errLimit', unavailable: 'errUnavailable', not_ready: 'errNotReady', provider: 'errProvider' };
@@ -36,14 +40,15 @@ interface Draft {
   emailSenderId: string;
   senderName: string;
   category: TemplateCategory;
+  params: TemplateParam[];
   editor: 'simple' | 'html' | 'blocks' | null;
   html: string;
   blocks: BlocksDoc | null;
 }
-const EMPTY: Draft = { name: '', subject: '', previewText: '', mailboxId: '', emailSenderId: '', senderName: '', category: 'marketing', editor: null, html: '', blocks: null };
+const EMPTY: Draft = { name: '', subject: '', previewText: '', mailboxId: '', emailSenderId: '', senderName: '', category: 'marketing', params: [], editor: null, html: '', blocks: null };
 
 function fromTemplate(x: EmailTemplate): Draft {
-  return { name: x.name, subject: x.subject, previewText: x.preview_text, mailboxId: x.mailbox_id ?? '', emailSenderId: x.email_sender_id ?? '', senderName: x.sender_name ?? '', category: x.category ?? 'marketing', editor: x.editor, html: x.html, blocks: x.editor === 'blocks' ? (x.blocks as BlocksDoc | null) : null };
+  return { name: x.name, subject: x.subject, previewText: x.preview_text, mailboxId: x.mailbox_id ?? '', emailSenderId: x.email_sender_id ?? '', senderName: x.sender_name ?? '', category: x.category ?? 'marketing', params: x.params ?? [], editor: x.editor, html: x.html, blocks: x.editor === 'blocks' ? (x.blocks as BlocksDoc | null) : null };
 }
 
 /** One email template: sender, subject, preview text and the content, written in the Simple or the HTML editor. `id` null = new. */
@@ -63,6 +68,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
   const [editing, setEditing] = useState(false);
   const [preview, setPreview] = useState(false);
   const [testing, setTesting] = useState(false);
+  const [apiOpen, setApiOpen] = useState(false);
   // A new key re-creates the editor when the content is replaced from the gallery.
   const [editorKey, setEditorKey] = useState(0);
 
@@ -118,6 +124,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           // A chosen sender carries its own name; an older template keeps the name it was saved with.
           sender_name: draft.emailSenderId ? '' : draft.senderName,
           category: draft.category,
+          params: cleanParams(draft.params),
         }),
       });
       const d = (await r.json().catch(() => null)) as { template?: EmailTemplate; error?: string } | null;
@@ -182,6 +189,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
   const editable = canEditSettings;
 
   return (
+    <TemplateParamsProvider value={cleanParams(draft.params)}>
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <Link href="/message-templates" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
@@ -198,6 +206,11 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
             ) : null}
           </div>
           <div className="flex items-center gap-2">
+            {saved && saved.category === 'transactional' ? (
+              <Button type="button" variant="outline" onClick={() => setApiOpen(true)}>
+                <Code2 className="size-4" /> {th('useViaApi')}
+              </Button>
+            ) : null}
             <Button type="button" variant="outline" disabled={!draft.html.trim()} onClick={() => setPreview(true)}>
               <Eye className="size-4" /> {t('preview')}
             </Button>
@@ -222,6 +235,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           {draft.editor ? (
             <EmailPreview
               html={draft.html}
+              params={sampleParams(draft.params)}
               title={<h2 className="font-medium">{t('content')}</h2>}
               actions={
                 editable ? (
@@ -263,6 +277,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           <section className="bg-card space-y-3 rounded-xl border p-4">
             <CategoryPicker value={draft.category} onChange={(c) => set('category', c)} disabled={!editable} />
           </section>
+          {draft.category === 'transactional' ? <ParamsEditor params={draft.params} onChange={(p) => set('params', p)} disabled={!editable} /> : null}
           <section className="bg-card space-y-3 rounded-xl border p-4">
             <div className="space-y-1 text-sm">
               <div className="flex items-center justify-between">
@@ -306,7 +321,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
             <p><span className="font-medium">{t('subject')}:</span> {draft.subject}</p>
             {draft.previewText ? <p>{draft.previewText}</p> : null}
           </div>
-          <EmailPreview html={draft.html} />
+          <EmailPreview html={draft.html} params={sampleParams(draft.params)} />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-muted-foreground text-xs">{!saved || dirty ? t('testSavesFirst') : t('previewNote')}</p>
             {editable ? (
@@ -317,6 +332,8 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           </div>
         </DialogContent>
       </Dialog>
+      <UseViaApi open={apiOpen} onOpenChange={setApiOpen} template={saved ? { channel: 'email', id: saved.id, name: saved.name } : null} />
     </div>
+    </TemplateParamsProvider>
   );
 }

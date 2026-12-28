@@ -8,7 +8,7 @@ import type { SmsTemplate } from './sms-templates'
 
 const wa = (x: Partial<MessageTemplate> = {}): MessageTemplate => ({ id: 'w1', user_id: 'u', name: 'welcome', category: 'Marketing', language: 'en_US', body_text: 'Hello {{1}},\n  welcome to us', status: 'APPROVED', meta_template_id: 'm1', created_at: '2026-12-01T10:00:00Z', ...x }) as MessageTemplate
 const em = (x: Partial<EmailTemplateSummary> = {}): EmailTemplateSummary => ({ id: 'e1', name: 'Order confirmed', subject: 'Thanks', status: 'ready', issues: [], review_note: null, editor: 'blocks', category: 'transactional', preview: 'Your order is on its way', updated_at: '2026-12-20T10:00:00Z', ...x })
-const sm = (x: Partial<SmsTemplate> = {}): SmsTemplate => ({ id: 's1', name: 'OTP', body: 'Your code is 1234', status: 'review', issues: [], review_note: null, category: 'transactional', updated_at: '2026-12-25T10:00:00Z', ...x })
+const sm = (x: Partial<SmsTemplate> = {}): SmsTemplate => ({ id: 's1', name: 'OTP', body: 'Your code is 1234', status: 'review', issues: [], review_note: null, category: 'transactional', params: [], updated_at: '2026-12-25T10:00:00Z', ...x })
 
 describe('row mapping', () => {
   it('WhatsApp: lower-cased category and status, one-line preview, no link', () => {

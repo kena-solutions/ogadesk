@@ -54,6 +54,12 @@ export const schemas: Record<string, OpenApiObject> = {
         description: 'Recipient in international format with a leading `+`.',
         examples: ['+2348012345678'],
       },
+      channel: {
+        type: 'string',
+        enum: ['whatsapp', 'email', 'sms'],
+        default: 'whatsapp',
+        description: 'With `email` or `sms`, send a **transactional** template: `to` is an email address or a phone number, and `template` is `{ "id": "<template id>", "params": { "<name>": "<value>" } }`. Every parameter the template declares is required.',
+      },
       type: {
         type: 'string',
         enum: ['text', 'template', 'interactive', 'image', 'video', 'document', 'audio'],

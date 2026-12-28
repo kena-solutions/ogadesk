@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Columns3, Copy, Loader2, Mail, MessageCircle, MessageSquare, MoreVertical, Pencil, RotateCcw, Search, Tag, Trash2, X } from 'lucide-react';
+import { Code2, Columns3, Copy, Loader2, Mail, MessageCircle, MessageSquare, MoreVertical, Pencil, RotateCcw, Search, Tag, Trash2, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
 import { CheckFilter } from '@/components/broadcasts/broadcasts-table';
 import type { TemplateManagerHandle } from '@/components/settings/template-manager';
 import { STATUS_DOT } from '@/components/templates/status-dot';
+import { UseViaApi, usableViaApi } from '@/components/templates/use-via-api';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -65,6 +66,7 @@ export function TemplatesTable({
   const [hidden, setHidden] = useState<ColumnId[]>(() => parseColumnPrefs(null));
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirm, setConfirm] = useState<{ rows: TemplateRow[] } | null>(null);
+  const [apiFor, setApiFor] = useState<TemplateRow | null>(null);
   const [working, setWorking] = useState<BulkAction | null>(null);
   const set = (patch: Partial<TemplateFilters>) => (setFilters((f) => ({ ...f, ...patch })), setPage(0));
 
@@ -362,6 +364,7 @@ export function TemplatesTable({
                               </DropdownMenuItem>
                             )}
                             {r.wa?.retry && <DropdownMenuItem onClick={() => handle.current?.retry(r.id)}><RotateCcw className="size-4" /> {tw('retry')}</DropdownMenuItem>}
+                            {usableViaApi(r) && <DropdownMenuItem onClick={() => setApiFor(r)}><Code2 className="size-4" /> {t('useViaApi')}</DropdownMenuItem>}
                             {appliesTo('duplicate', r) && <DropdownMenuItem onClick={() => void duplicateOne(r)}><Copy className="size-4" /> {t('duplicate')}</DropdownMenuItem>}
                             <DropdownMenuItem className="text-destructive" onClick={() => (r.channel === 'whatsapp' ? handle.current?.askDelete(r.id) : setConfirm({ rows: [r] }))}><Trash2 className="size-4" /> {t('delete')}</DropdownMenuItem>
                           </DropdownMenuContent>
@@ -383,6 +386,8 @@ export function TemplatesTable({
           <Button variant="outline" size="sm" disabled={pageData.page >= pageData.pages - 1} onClick={() => setPage(pageData.page + 1)}>{tl('next')}</Button>
         </div>
       )}
+
+      <UseViaApi open={apiFor !== null} onOpenChange={(o) => !o && setApiFor(null)} template={apiFor ? { channel: apiFor.channel, id: apiFor.id, name: apiFor.name, language: apiFor.language, body: apiFor.preview } : null} />
 
       <Dialog open={confirm !== null} onOpenChange={(o) => !o && setConfirm(null)}>
         <DialogContent className="sm:max-w-md">

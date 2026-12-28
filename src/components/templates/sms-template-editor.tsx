@@ -4,12 +4,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, Loader2, Smile } from 'lucide-react';
+import { ArrowLeft, Code2, Loader2, Smile } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { STATUS_DOT } from '@/components/templates/status-dot';
 import { Button } from '@/components/ui/button';
 import { CategoryPicker } from '@/components/templates/category-picker';
+import { ParamsEditor } from '@/components/templates/params-editor';
+import { UseViaApi } from '@/components/templates/use-via-api';
+import { TemplateParamsProvider } from '@/components/templates/params-context';
 import { VariablePicker } from '@/components/templates/variable-picker';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,6 +21,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { smsLength } from '@/lib/channels/sms/segments';
 import { SMS_GALLERY } from '@/lib/templates/sms-gallery';
 import type { SmsTemplate } from '@/lib/templates/sms-templates';
+import { cleanParams, fillParams, sampleParams, type TemplateParam } from '@/lib/templates/params';
 import { fillSample } from '@/lib/templates/variable-tags';
 import { fillVariables, SAMPLE_CONTACT } from '@/lib/templates/variables';
 import { cn } from '@/lib/utils';
@@ -35,6 +39,8 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
   const [name, setName] = useState('');
   const [body, setBody] = useState('');
   const [category, setCategory] = useState<TemplateCategory>('marketing');
+  const [params, setParams] = useState<TemplateParam[]>([]);
+  const [apiOpen, setApiOpen] = useState(false);
   const [saved, setSaved] = useState<SmsTemplate | null>(null);
   const [busy, setBusy] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -51,6 +57,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
         setName(d.template.name);
         setBody(d.template.body);
         setCategory(d.template.category ?? 'marketing');
+        setParams(d.template.params ?? []);
         setSaved(d.template);
         setLoaded(true);
       })
@@ -65,7 +72,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
   }, [id]);
 
   // What a person would receive: parts are counted on the filled text, not on the tags.
-  const filled = useMemo(() => fillVariables(fillSample(body, { businessName: account?.name, timeZone: accountTimezone }), SAMPLE_CONTACT), [body, account?.name, accountTimezone]);
+  const filled = useMemo(() => fillVariables(fillSample(fillParams(body, sampleParams(params)), { businessName: account?.name, timeZone: accountTimezone }), SAMPLE_CONTACT), [body, params, account?.name, accountTimezone]);
   const length = useMemo(() => smsLength(filled), [filled]);
 
   function insert(text: string) {
@@ -88,7 +95,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
       const r = await fetch('/api/templates/sms', {
         method: templateId ? 'PATCH' : 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ id: templateId, name, body, category }),
+        body: JSON.stringify({ id: templateId, name, body, category, params: cleanParams(params) }),
       });
       const d = (await r.json().catch(() => null)) as { template?: SmsTemplate; error?: string } | null;
       if (!r.ok || !d?.template) {
@@ -96,6 +103,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
         return;
       }
       setSaved(d.template);
+      setParams(d.template.params ?? []);
       toast.success(t('saved'));
       if (!templateId) {
         setTemplateId(d.template.id);
@@ -108,9 +116,10 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
 
   if (!loaded) return <Loader2 className="text-muted-foreground size-5 animate-spin" />;
   const note = saved && saved.status !== 'ready' ? (saved.review_note ?? (saved.issues.length ? saved.issues.join(' · ') : null)) : null;
-  const dirty = !saved || saved.name !== name.trim() || saved.body !== body.trim();
+  const dirty = !saved || saved.name !== name.trim() || saved.body !== body.trim() || saved.category !== category || JSON.stringify(saved.params ?? []) !== JSON.stringify(cleanParams(params));
 
   return (
+    <TemplateParamsProvider value={cleanParams(params)}>
     <form onSubmit={save} className="mx-auto max-w-5xl space-y-6">
       <div>
         <Link href="/message-templates" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
@@ -126,12 +135,17 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
               </p>
             ) : null}
           </div>
+          <div className="flex items-center gap-2">
+            {saved && saved.category === 'transactional' ? (
+              <Button type="button" variant="outline" onClick={() => setApiOpen(true)}><Code2 className="size-4" /> {t('useViaApi')}</Button>
+            ) : null}
           {canEditSettings ? (
             <Button type="submit" disabled={busy || !dirty || !name.trim() || !body.trim()}>
               {busy ? <Loader2 className="size-4 animate-spin" /> : null}
               {busy ? t('saving') : t('save')}
             </Button>
           ) : null}
+          </div>
         </div>
         {note ? (
           <div className="bg-muted mt-3 rounded-lg p-3 text-sm">
@@ -168,6 +182,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
             <Input value={name} maxLength={80} placeholder={t('namePlaceholder')} onChange={(e) => setName(e.target.value)} disabled={!canEditSettings} />
           </label>
           <CategoryPicker value={category} onChange={setCategory} disabled={!canEditSettings} />
+          {category === 'transactional' ? <ParamsEditor params={params} onChange={setParams} onInsert={insert} disabled={!canEditSettings} /> : null}
           <div className="space-y-1">
             <label htmlFor="sms-body" className="text-sm font-medium">{t('messageLabel')}</label>
             <Textarea
@@ -213,6 +228,8 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
           </div>
         </div>
       </div>
+    <UseViaApi open={apiOpen} onOpenChange={setApiOpen} template={saved ? { channel: 'sms', id: saved.id, name: saved.name } : null} />
     </form>
+    </TemplateParamsProvider>
   );
 }

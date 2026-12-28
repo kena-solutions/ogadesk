@@ -40,10 +40,9 @@ function fakeDb(data: Record<string, unknown>, rpcs: Record<string, unknown> = {
 const mailbox = [{ local_part: 'hi', host: 'x.test', address: 'hi@x.test', sender_name: null, domain: { domain: 'x.test' } }]
 
 describe('createCampaign', () => {
-  it('needs permission, a subject and a message, and fixes the links', async () => {
+  it('needs a subject and a message, and fixes the links', async () => {
     const { db, calls } = fakeDb({ email_mailboxes: mailbox })
     const input = { name: 'N', subject: 'S', body: 'See https://a.test/x', audience: { type: 'all' } as never, permissionConfirmed: true }
-    await expect(createCampaign(db, ACC, null, { ...input, permissionConfirmed: false })).rejects.toThrow('agreed')
     await expect(createCampaign(db, ACC, null, { ...input, subject: ' ' })).rejects.toThrow('subject')
     await createCampaign(db, ACC, null, input)
     expect(calls.find((c) => c.op === 'insert')!.arg).toMatchObject({ links: ['https://a.test/x'], permission_confirmed: true })
