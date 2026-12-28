@@ -2924,9 +2924,6 @@
       "errNoContacts": "Saat ini tidak ada seorang pun di audiens ini yang bisa dihubungi.",
       "errUnavailable": "Pengiriman dengan cara ini tidak tersedia di ruang kerja Anda.",
       "errNoSender": "Hubungkan dulu domain email Anda dan sebuah kotak surat.",
-      "errNoContacts": "Saat ini tidak ada seorang pun di audiens ini yang bisa dihubungi.",
-      "errUnavailable": "Pengiriman dengan cara ini tidak tersedia di ruang kerja Anda.",
-      "errNoSender": "Hubungkan dulu domain email Anda dan sebuah kotak surat.",
       "errDateField": "Pilih kolom tanggal.",
       "errNotFound": "Sudah tidak ada.",
       "errInvalid": "Periksa isian lalu coba lagi.",
@@ -7815,6 +7812,12 @@
     "emptyAllHint": "Buat templat pertama Anda untuk dipakai ulang di kampanye."
   },
   "EmailEditor": {
+    "personalize": "Personalisasi",
+    "personalizeHint": "Pilih apa yang diisi untuk setiap orang.",
+    "personalizeExample": "Contoh:",
+    "personalizeInsert": "Sisipkan",
+    "personalizeSelect": "Pilih dulu blok yang berisi teks.",
+    "personalizeTooLong": "Kotak itu penuh, jadi tidak ada yang ditambahkan.",
     "aiCreate": "Buat dengan AI",
     "aiTitle": "Buat dengan AI",
     "aiStepCategory": "Email jenis apa yang Anda inginkan?",

@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import type { AudienceConfig } from '@/lib/broadcast-audience'
 import { findLinks } from '@/lib/campaigns/content'
+import { loadSmartValues } from '@/lib/campaigns/smart-tags'
 import { smsLinkToken } from '@/lib/campaigns/tracking'
 import { skipReason, smsStopToken } from '@/lib/campaigns/unsubscribe'
 import { CampaignError, finish } from '@/lib/channels/email/campaign'
@@ -81,7 +82,7 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
 
   const n = Number((row.idempotency_key ?? '').split(':')[2] ?? 0)
   const { data: rows } = await db.from('campaign_recipients')
-    .select('id, contact_id, credits_free, credits_paid, contact:contacts(id, name, email, phone, blocked_at, email_unsubscribed_at, sms_unsubscribed_at)')
+    .select('id, contact_id, credits_free, credits_paid, contact:contacts(id, name, email, phone, company, blocked_at, email_unsubscribed_at, sms_unsubscribed_at)')
     .eq('campaign_id', campaign.id).eq('chunk', n).eq('status', 'pending').order('id').limit(CHUNK_MAX)
   const recipients = (rows ?? []) as unknown as Recipient[]
   if (recipients.length === 0) return finish(db, campaign.id, { state: 'sent', providerId: null })
@@ -103,6 +104,7 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
   const queue = gate ? recipients.slice(0, gate.room) : [...recipients]
   const leftover = gate ? recipients.length - queue.length : 0
   let stop: Outcome | null = null
+  const smart = await loadSmartValues(db, { accountId: row.account_id, campaignId: campaign.id, sources: [campaign.body], contactIds: queue.map((r) => r.contact_id) })
 
   // Tell the workspace's own systems (their webhooks) about a text that never left, like a delivery report does.
   const notifyFailed = (r: Recipient, contact: { id: string; phone?: string | null }, why: string) =>
@@ -121,7 +123,7 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
     if (!rate?.allowed || (sender!.countries.length > 0 && !sender!.countries.includes(rate.country))) return void (await skip(r, 'country'))
 
     const links = campaign!.links ?? []
-    const built = buildSms(campaign!.body, contact, `${SITE_URL}/api/unsubscribe/${smsStopToken(contact.id)}`)
+    const built = buildSms(campaign!.body, contact, `${SITE_URL}/api/unsubscribe/${smsStopToken(contact.id)}`, smart(r.contact_id, contact))
     const text = links.length ? trackLinks(built, links, (i) => `${SITE_URL}/api/s/${smsLinkToken(r.id)}/${i}`) : built
     const { parts } = smsLength(text)
     const credits = parts * rate.credits_per_part

@@ -62,17 +62,22 @@ interface Props {
   tags: Tag[];
   /** Date & time, business and rotating values, and fallbacks. */
   smart: boolean;
+  /** An email or SMS template: no static value (it is just typed), and every contact field with an optional fallback. */
+  template?: boolean;
 }
 
-export function VariableMappingCard({ placeholder, mapping, onChange, language, customFields, loadingFields, tags, smart }: Props) {
+export function VariableMappingCard({ placeholder, mapping, onChange, language, customFields, loadingFields, tags, smart, template = false }: Props) {
   const t = useTranslations('Broadcasts.wizard.personalize');
   const locale = useLocale();
 
   // A mapping saved with one of these keeps its choices even if the workspace no longer offers them.
   const extended = smart || ['datetime', 'business', 'rotate'].includes(mapping.type);
 
+  // Full contact fields and fallbacks.
+  const full = smart || template;
+
   const types: Option[] = [
-    { value: 'static', label: t('typeStatic') },
+    ...(template ? [] : [{ value: 'static', label: t('typeStatic') }]),
     { value: 'field', label: t('typeContact') },
     { value: 'custom_field', label: t('typeCustom') },
     ...(extended
@@ -89,10 +94,10 @@ export function VariableMappingCard({ placeholder, mapping, onChange, language, 
   function pickValue(value: string) {
     switch (mapping.type) {
       case 'field':
-        return onChange(smart ? { type: 'field', value, fallback: fallbackFor(value) } : { type: 'field', value });
+        return onChange(full ? { type: 'field', value, fallback: fallbackFor(value) } : { type: 'field', value });
       case 'custom_field': {
         const format = isDateField(customFields.find((f) => f.id === value)) ? 'date' : undefined;
-        return onChange(smart ? { type: 'custom_field', value, format, fallback: '' } : { type: 'custom_field', value });
+        return onChange(full ? { type: 'custom_field', value, format, fallback: '' } : { type: 'custom_field', value });
       }
       case 'datetime':
         return onChange({ type: 'datetime', value: value as DateTimeKey, ...(value === 'date_in' ? { days: 7 } : {}) });
@@ -107,7 +112,7 @@ export function VariableMappingCard({ placeholder, mapping, onChange, language, 
 
   const valueOptions: Option[] =
     mapping.type === 'field'
-      ? (smart || 'fallback' in mapping ? SMART_FIELDS : BASIC_FIELDS).map((f) => ({ value: f, label: t(`fieldMap.${f}`) }))
+      ? (full || 'fallback' in mapping ? SMART_FIELDS : BASIC_FIELDS).map((f) => ({ value: f, label: t(`fieldMap.${f}`) }))
       : mapping.type === 'custom_field'
         ? customFields.map((f) => ({ value: f.id, label: f.field_name }))
         : mapping.type === 'datetime'
@@ -135,7 +140,7 @@ export function VariableMappingCard({ placeholder, mapping, onChange, language, 
   const fallback =
     (mapping.type === 'field' || mapping.type === 'custom_field' || (mapping.type === 'business' && mapping.value === 'teammate')) &&
     mapping.value &&
-    (smart || mapping.fallback !== undefined) ? (
+    (full || mapping.fallback !== undefined) ? (
       <Field label={t('fallback')}>
         <Input
           value={mapping.fallback ?? ''}
@@ -155,9 +160,11 @@ export function VariableMappingCard({ placeholder, mapping, onChange, language, 
 
   return (
     <div className="rounded-xl border border-border bg-card/50 p-4">
-      <div className="mb-3">
-        <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-xs font-mono font-medium text-primary">{placeholder}</span>
-      </div>
+      {placeholder ? (
+        <div className="mb-3">
+          <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-xs font-mono font-medium text-primary">{placeholder}</span>
+        </div>
+      ) : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label={t('type')}>
@@ -172,7 +179,7 @@ export function VariableMappingCard({ placeholder, mapping, onChange, language, 
           )}
         </Field>
 
-        {mapping.type === 'custom_field' && (smart || mapping.format) && isDateField(customFields.find((f) => f.id === mapping.value)) && (
+        {mapping.type === 'custom_field' && (full || mapping.format) && isDateField(customFields.find((f) => f.id === mapping.value)) && (
           <Field label={t('showAs')}>
             <Picker
               value={mapping.format ?? 'stored'}

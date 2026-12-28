@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { STATUS_DOT } from '@/components/templates/status-dot';
 import { Button } from '@/components/ui/button';
 import { CategoryPicker } from '@/components/templates/category-picker';
+import { VariablePicker } from '@/components/templates/variable-picker';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { TemplateCategory } from '@/lib/templates/categories';
@@ -17,22 +18,18 @@ import { useAuth } from '@/hooks/use-auth';
 import { smsLength } from '@/lib/channels/sms/segments';
 import { SMS_GALLERY } from '@/lib/templates/sms-gallery';
 import type { SmsTemplate } from '@/lib/templates/sms-templates';
+import { fillSample } from '@/lib/templates/variable-tags';
+import { fillVariables, SAMPLE_CONTACT } from '@/lib/templates/variables';
 import { cn } from '@/lib/utils';
 
 const EMOJI = ['😀', '😊', '👍', '🙏', '🎉', '❤️', '🔥', '✅', '📦', '🚚', '📅', '💳', '🎁', '⭐', '👋', '🛒'];
-const VARIABLES = [
-  { token: 'name', label: 'varName' },
-  { token: 'first_name', label: 'varFirstName' },
-  { token: 'email', label: 'varEmail' },
-  { token: 'phone', label: 'varPhone' },
-] as const;
 const ERRORS: Record<string, 'errInvalid' | 'errTaken' | 'errLimit' | 'errUnavailable'> = { invalid: 'errInvalid', taken: 'errTaken', limit: 'errLimit', unavailable: 'errUnavailable' };
 
 /** One SMS template: name, message, live part counter, phone preview and the safety result. `id` null = new. */
 export function SmsTemplateEditor({ id }: { id: string | null }) {
   const t = useTranslations('TemplatesHub');
   const router = useRouter();
-  const { canEditSettings } = useAuth();
+  const { canEditSettings, account, accountTimezone } = useAuth();
   const [loaded, setLoaded] = useState(id === null);
   const [templateId, setTemplateId] = useState<string | null>(id);
   const [name, setName] = useState('');
@@ -67,7 +64,9 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const length = useMemo(() => smsLength(body), [body]);
+  // What a person would receive: parts are counted on the filled text, not on the tags.
+  const filled = useMemo(() => fillVariables(fillSample(body, { businessName: account?.name, timeZone: accountTimezone }), SAMPLE_CONTACT), [body, account?.name, accountTimezone]);
+  const length = useMemo(() => smsLength(filled), [filled]);
 
   function insert(text: string) {
     const el = box.current;
@@ -195,12 +194,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
                     ))}
                   </div>
                 ) : null}
-                <span className="text-muted-foreground text-xs">{t('insertVariable')}:</span>
-                {VARIABLES.map((v) => (
-                  <Button key={v.token} type="button" variant="outline" size="sm" onClick={() => insert(`{{${v.token}}}`)} disabled={!canEditSettings}>
-                    {t(v.label)}
-                  </Button>
-                ))}
+                <VariablePicker onPick={insert} disabled={!canEditSettings} />
               </div>
               <p className="text-muted-foreground text-xs tabular-nums">{t('counter', { length: length.length, parts: length.parts })}</p>
             </div>
@@ -214,7 +208,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
           <p className="mb-2 text-sm font-medium">{t('previewTitle')}</p>
           <div className="bg-muted mx-auto w-full max-w-[280px] rounded-[2rem] border-4 border-neutral-800 p-4">
             <div className="bg-background min-h-40 rounded-2xl rounded-tl-sm p-3 text-sm whitespace-pre-wrap break-words">
-              {body.trim() ? body : <span className="text-muted-foreground">{t('previewEmpty')}</span>}
+              {body.trim() ? filled : <span className="text-muted-foreground">{t('previewEmpty')}</span>}
             </div>
           </div>
         </div>

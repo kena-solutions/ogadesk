@@ -1,5 +1,7 @@
 import { findLinks, recipientVariables, renderLiquid, toLiquid } from '@/lib/campaigns/content'
 
+import { sampleValues } from '@/lib/templates/variable-tags'
+
 import { smsLength } from './segments'
 
 // What one person's text looks like and how many parts it is. Pure, so the campaign form can use it as well.
@@ -23,15 +25,15 @@ export function smsFooter(stopLink: string): string {
   return `Stop: ${stopLink}`
 }
 
-/** One person's text: their name filled in, and the opt-out line added. */
-export function buildSms(body: string, contact: { name?: string | null; email?: string | null; phone?: string | null }, stopLink: string): string {
-  const text = renderLiquid(toLiquid(body, 'text'), recipientVariables(contact, { t: '', unsubscribe_url: '' }))
+/** One person's text: their details filled in, and the opt-out line added. `smart` holds the rich tags' values. */
+export function buildSms(body: string, contact: { name?: string | null; email?: string | null; phone?: string | null }, stopLink: string, smart: Record<string, string> = {}): string {
+  const text = renderLiquid(toLiquid(body, 'text'), { ...recipientVariables(contact, { t: '', unsubscribe_url: '' }), ...smart })
   return `${text.trim()}\n${smsFooter(stopLink)}`
 }
 
 /** Credits and parts of the text a typical person would get, for the form's estimate. */
 export function estimate(body: string, creditsPerPart = 1) {
-  const text = trackLinks(buildSms(body, { name: 'Wanjiru Kamau' }, STOP_LINK_PLACEHOLDER), findLinks(body), () => SHORT_LINK_PLACEHOLDER)
+  const text = trackLinks(buildSms(body, { name: 'Wanjiru Kamau' }, STOP_LINK_PLACEHOLDER, sampleValues(body)), findLinks(body), () => SHORT_LINK_PLACEHOLDER)
   const { parts, encoding } = smsLength(text)
   return { parts, encoding, credits: parts * creditsPerPart }
 }

@@ -1740,9 +1740,6 @@
       "errNoContacts": "Personne dans cette audience ne peut être joint pour le moment.",
       "errUnavailable": "Ce mode d'envoi n'est pas disponible dans votre espace de travail.",
       "errNoSender": "Connectez d'abord votre domaine e-mail et une boîte mail.",
-      "errNoContacts": "Personne dans cette audience ne peut être joint pour le moment.",
-      "errUnavailable": "Ce mode d'envoi n'est pas disponible dans votre espace de travail.",
-      "errNoSender": "Connectez d'abord votre domaine e-mail et une boîte mail.",
       "errDateField": "Choisissez un champ date.",
       "errNotFound": "Elle n’existe plus.",
       "errInvalid": "Vérifiez les champs et réessayez.",
@@ -7815,6 +7812,12 @@
     "emptyAllHint": "Créez votre premier modèle pour le réutiliser dans vos campagnes."
   },
   "EmailEditor": {
+    "personalize": "Personnaliser",
+    "personalizeHint": "Choisissez ce qui sera rempli pour chaque personne.",
+    "personalizeExample": "Exemple :",
+    "personalizeInsert": "Insérer",
+    "personalizeSelect": "Sélectionnez d’abord un bloc contenant du texte.",
+    "personalizeTooLong": "Ce champ est plein : rien n’a été ajouté.",
     "aiCreate": "Créer avec l'IA",
     "aiTitle": "Créer avec l'IA",
     "aiStepCategory": "Quel type d'e-mail voulez-vous ?",

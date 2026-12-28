@@ -1740,9 +1740,6 @@
       "errNoContacts": "지금은 이 대상 중 보낼 수 있는 사람이 없습니다.",
       "errUnavailable": "이 워크스페이스에서는 이 방식으로 보낼 수 없습니다.",
       "errNoSender": "먼저 이메일 도메인과 메일함을 연결하세요.",
-      "errNoContacts": "지금은 이 대상 중 보낼 수 있는 사람이 없습니다.",
-      "errUnavailable": "이 워크스페이스에서는 이 방식으로 보낼 수 없습니다.",
-      "errNoSender": "먼저 이메일 도메인과 메일함을 연결하세요.",
       "errDateField": "날짜 필드를 선택하세요.",
       "errNotFound": "더 이상 존재하지 않습니다.",
       "errInvalid": "입력란을 확인하고 다시 시도하세요.",
@@ -7815,6 +7812,12 @@
     "emptyAllHint": "첫 템플릿을 만들어 캠페인에서 재사용하세요."
   },
   "EmailEditor": {
+    "personalize": "개인화",
+    "personalizeHint": "사람마다 채워 넣을 항목을 선택하세요.",
+    "personalizeExample": "예:",
+    "personalizeInsert": "삽입",
+    "personalizeSelect": "먼저 텍스트가 있는 블록을 선택하세요.",
+    "personalizeTooLong": "입력란이 가득 차서 추가되지 않았습니다.",
     "aiCreate": "AI로 만들기",
     "aiTitle": "AI로 만들기",
     "aiStepCategory": "어떤 이메일을 만들까요?",

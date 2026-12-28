@@ -82,7 +82,7 @@ function ImageFields({ block, update }: { block: Extract<Block, { type: 'image' 
       <PictureField src={block.src} onSrc={(src) => update({ src })} />
       <Field label={t('fAlt')}><Input value={block.alt} maxLength={200} onChange={(e) => update({ alt: e.target.value })} /></Field>
       <LinkField label={block.type === 'video' ? t('fVideoLink') : t('fLink')} value={block.href} onChange={(href) => update({ href })} />
-      {block.type === 'video' ? <Field label={t('fCaption')}><Input value={block.caption} maxLength={80} onChange={(e) => update({ caption: e.target.value })} /></Field> : null}
+      {block.type === 'video' ? <Field label={t('fCaption')}><Input data-personalize value={block.caption} maxLength={80} onChange={(e) => update({ caption: e.target.value })} /></Field> : null}
       <Field label={`${t('fWidth')}: ${block.width}%`}>
         <input type="range" min={10} max={100} step={5} value={block.width} onChange={(e) => update({ width: Number(e.target.value) })} className="w-full" />
       </Field>
@@ -118,7 +118,7 @@ function BlockFields({ block, update, style }: { block: Block; update: (patch: R
     case 'title':
       return (
         <>
-          <Field label={t('fText')}><Input value={block.text} maxLength={300} onChange={(e) => update({ text: e.target.value })} /></Field>
+          <Field label={t('fText')}><Input data-personalize value={block.text} maxLength={300} onChange={(e) => update({ text: e.target.value })} /></Field>
           <Field label={t('fLevel')}>
             <SegmentedControl value={String(block.level)} onChange={(v) => update({ level: Number(v) })} options={[{ value: '1', label: t('heading1') }, { value: '2', label: t('heading2') }, { value: '3', label: t('heading3') }]} />
           </Field>
@@ -130,7 +130,7 @@ function BlockFields({ block, update, style }: { block: Block; update: (patch: R
       return (
         <>
           <Field label={t('fText')}>
-            <Textarea rows={6} value={block.text} maxLength={5000} onChange={(e) => update({ text: e.target.value })} />
+            <Textarea data-personalize rows={6} value={block.text} maxLength={5000} onChange={(e) => update({ text: e.target.value })} />
             <div className="flex justify-end"><VariablePicker onPick={(tag) => update({ text: `${block.text}${tag}` })} /></div>
           </Field>
           <Field label={`${t('fSize')}: ${block.size}px`}><input type="range" min={12} max={24} value={block.size} onChange={(e) => update({ size: Number(e.target.value) })} className="w-full" /></Field>
@@ -146,17 +146,17 @@ function BlockFields({ block, update, style }: { block: Block; update: (patch: R
       return (
         <>
           <PictureField src={block.src} onSrc={(src) => update({ src })} />
-          <Field label={t('fName')}><Input value={block.name} maxLength={120} onChange={(e) => update({ name: e.target.value })} /></Field>
-          <Field label={t('fPrice')}><Input value={block.price} maxLength={40} onChange={(e) => update({ price: e.target.value })} /></Field>
-          <Field label={t('fDescription')}><Textarea rows={3} value={block.description} maxLength={600} onChange={(e) => update({ description: e.target.value })} /></Field>
-          <Field label={t('fLabel')}><Input value={block.label} maxLength={80} onChange={(e) => update({ label: e.target.value })} /></Field>
+          <Field label={t('fName')}><Input data-personalize value={block.name} maxLength={120} onChange={(e) => update({ name: e.target.value })} /></Field>
+          <Field label={t('fPrice')}><Input data-personalize value={block.price} maxLength={40} onChange={(e) => update({ price: e.target.value })} /></Field>
+          <Field label={t('fDescription')}><Textarea data-personalize rows={3} value={block.description} maxLength={600} onChange={(e) => update({ description: e.target.value })} /></Field>
+          <Field label={t('fLabel')}><Input data-personalize value={block.label} maxLength={80} onChange={(e) => update({ label: e.target.value })} /></Field>
           <LinkField label={t('fLink')} value={block.href} onChange={(href) => update({ href })} />
         </>
       );
     case 'button':
       return (
         <>
-          <Field label={t('fLabel')}><Input value={block.label} maxLength={80} onChange={(e) => update({ label: e.target.value })} /></Field>
+          <Field label={t('fLabel')}><Input data-personalize value={block.label} maxLength={80} onChange={(e) => update({ label: e.target.value })} /></Field>
           <LinkField label={t('fLink')} value={block.href} onChange={(href) => update({ href })} />
           <AlignField value={block.align} onChange={(align) => update({ align })} />
           <ColorField label={t('styleButton')} value={block.color} fallback={style.buttonColor} optional onChange={(color) => update({ color })} />
@@ -190,7 +190,7 @@ function BlockFields({ block, update, style }: { block: Block; update: (patch: R
     case 'html':
       return (
         <Field label={t('fHtmlCode')}>
-          <Textarea rows={10} value={block.html} spellCheck={false} maxLength={50000} className="font-mono text-xs" onChange={(e) => update({ html: e.target.value })} />
+          <Textarea data-personalize rows={10} value={block.html} spellCheck={false} maxLength={50000} className="font-mono text-xs" onChange={(e) => update({ html: e.target.value })} />
           <p className="text-muted-foreground text-xs">{t('htmlNote')}</p>
         </Field>
       );

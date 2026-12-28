@@ -9,6 +9,7 @@ import { Clapperboard, Code2, Copy, ShoppingBag, GripVertical, Heading1, ImageIc
 import { toast } from 'sonner';
 
 import { AiFineTune } from '@/components/templates/ai-fine-tune';
+import { VariablePicker } from '@/components/templates/variable-picker';
 import { ColorField, Field, Properties } from '@/components/templates/block-fields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -106,6 +107,24 @@ function SortableBlock({ block, style, selected, device, shift, onSelect, onDupl
 
 const FONT_LABEL: Record<FontKey, 'fontSans' | 'fontSerif' | 'fontMono'> = { sans: 'fontSans', serif: 'fontSerif', mono: 'fontMono' };
 
+/** Blocks that hold text a tag can go into; their settings mark those boxes with data-personalize. */
+const WITH_TEXT: readonly BlockType[] = ['title', 'text', 'button', 'product', 'video', 'html'];
+type TextBox = HTMLInputElement | HTMLTextAreaElement;
+
+/** Types into a React-controlled box as a person would, at the cursor or at the end. */
+function typeInto(box: TextBox, text: string, atCursor: boolean) {
+  const at = atCursor ? (box.selectionStart ?? box.value.length) : box.value.length;
+  const end = atCursor ? (box.selectionEnd ?? at) : at;
+  const next = box.value.slice(0, at) + text + box.value.slice(end);
+  if (box.maxLength > 0 && next.length > box.maxLength) return false;
+  const proto = box instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(box, next);
+  box.dispatchEvent(new Event('input', { bubbles: true }));
+  box.focus();
+  box.setSelectionRange(at + text.length, at + text.length);
+  return true;
+}
+
 /** The drag and drop editor: blocks on a canvas, a palette on the left, the chosen block's settings on the right. */
 export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; onChange: (doc: BlocksDoc) => void; disabled?: boolean }) {
   const t = useTranslations('EmailEditor');
@@ -122,6 +141,9 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
   const [past, setPast] = useState<BlocksDoc[]>([]);
   const [future, setFuture] = useState<BlocksDoc[]>([]);
   const last = useRef({ key: '', at: 0 });
+  /** The settings panel, and the text box in it that was used last. */
+  const panel = useRef<HTMLDivElement>(null);
+  const lastBox = useRef<TextBox | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
 
   // `key` merges a burst of typing in one field into one undo step.
@@ -153,6 +175,14 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
 
   const selected = doc.blocks.find((b) => b.id === selectedId) ?? null;
   const st = doc.style;
+  const canPersonalize = selected !== null && WITH_TEXT.includes(selected.type);
+
+  function personalize(tag: string) {
+    const used = lastBox.current?.isConnected ? lastBox.current : null;
+    const box = used ?? panel.current?.querySelector<TextBox>('[data-personalize]');
+    // After the dialog has closed and given focus back.
+    if (box) requestAnimationFrame(() => void (typeInto(box, tag, box === used) || toast.error(t('personalizeTooLong'))));
+  }
 
   /** Puts blocks at `at` (default: after the chosen block, else the end) and chooses the first. */
   function insertBlocks(blocks: Block[], at?: number) {
@@ -311,6 +341,7 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
             <Button type="button" variant="outline" size="icon-sm" aria-label={t('undo')} disabled={!past.length || disabled} onClick={undo}><Undo2 className="size-4" /></Button>
             <Button type="button" variant="outline" size="icon-sm" aria-label={t('redo')} disabled={!future.length || disabled} onClick={redo}><Redo2 className="size-4" /></Button>
             {canEditSettings ? <AiFineTune doc={doc} disabled={disabled} onApply={(next) => commit(next)} /> : null}
+            <VariablePicker disabled={disabled || !canPersonalize} title={canPersonalize ? undefined : t('personalizeSelect')} onPick={personalize} />
           </div>
           <SegmentedControl
             className="w-auto"
@@ -336,7 +367,13 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div
+        ref={panel}
+        className="space-y-3"
+        onFocus={(e) => {
+          if ((e.target as HTMLElement).hasAttribute('data-personalize')) lastBox.current = e.target as unknown as TextBox;
+        }}
+      >
         {selected ? (
           <>
             <p className="text-sm font-medium">{t(PALETTE.find((p) => p.type === selected.type)!.label as 'blockTitle')}</p>

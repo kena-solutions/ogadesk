@@ -2924,9 +2924,6 @@
       "errNoContacts": "Hakuna mtu katika hadhira hii anayeweza kufikiwa kwa sasa.",
       "errUnavailable": "Kutuma kwa njia hii hakupatikani kwenye eneo lako la kazi.",
       "errNoSender": "Kwanza unganisha kikoa chako cha barua pepe na sanduku la barua.",
-      "errNoContacts": "Hakuna mtu katika hadhira hii anayeweza kufikiwa kwa sasa.",
-      "errUnavailable": "Kutuma kwa njia hii hakupatikani kwenye eneo lako la kazi.",
-      "errNoSender": "Kwanza unganisha kikoa chako cha barua pepe na sanduku la barua.",
       "errDateField": "Chagua sehemu ya tarehe.",
       "errNotFound": "Haipo tena.",
       "errInvalid": "Kagua sehemu kisha ujaribu tena.",
@@ -7815,6 +7812,12 @@
     "emptyAllHint": "Tengeneza kiolezo chako cha kwanza ili uitumie tena kwenye kampeni."
   },
   "EmailEditor": {
+    "personalize": "Binafsisha",
+    "personalizeHint": "Chagua kitakachojazwa kwa kila mtu.",
+    "personalizeExample": "Mfano:",
+    "personalizeInsert": "Weka",
+    "personalizeSelect": "Kwanza chagua sehemu yenye maandishi.",
+    "personalizeTooLong": "Kisanduku hicho kimejaa, kwa hivyo hakuna kilichoongezwa.",
     "aiCreate": "Tengeneza kwa AI",
     "aiTitle": "Tengeneza kwa AI",
     "aiStepCategory": "Unataka barua pepe ya aina gani?",

@@ -1740,9 +1740,6 @@
       "errNoContacts": "Nobody in this audience can be reached right now.",
       "errUnavailable": "Sending this way isn't available on your workspace.",
       "errNoSender": "Connect your email domain and a mailbox first.",
-      "errNoContacts": "Nobody in this audience can be reached right now.",
-      "errUnavailable": "Sending this way isn't available on your workspace.",
-      "errNoSender": "Connect your email domain and a mailbox first.",
       "errDateField": "Pick a date field.",
       "errNotFound": "It no longer exists.",
       "errInvalid": "Check the fields and try again.",
@@ -7815,6 +7812,12 @@
     "emptyAllHint": "Create your first template to reuse it in campaigns."
   },
   "EmailEditor": {
+    "personalize": "Personalize",
+    "personalizeHint": "Pick what to fill in for each person.",
+    "personalizeExample": "Example:",
+    "personalizeInsert": "Insert",
+    "personalizeSelect": "Select a block with text first.",
+    "personalizeTooLong": "That box is full, so nothing was added.",
     "aiCreate": "Create with AI",
     "aiTitle": "Create with AI",
     "aiStepCategory": "What kind of email do you want?",

@@ -1,5 +1,6 @@
 import { brandingUrl } from '@/lib/branding-link'
 import { withDeviceCss } from '@/lib/templates/html'
+import { ANY_TAG, parseTag, tagKey } from '@/lib/templates/variable-tags'
 import { VARIABLE_TAG_SOURCE } from '@/lib/templates/variables'
 
 // Turns what a customer typed into the shared email a campaign sends: html + text + subject, written as
@@ -108,15 +109,22 @@ const decode = (s: string) => s.replace(/&#123;/g, '{').replace(/&lt;/g, '<').re
 
 /**
  * Our variable tags become Liquid; every other brace is made harmless, so a template can never inject Liquid
- * of its own. In html the value is escaped on the way out, in text it is not.
+ * of its own. In html the value is escaped on the way out, in text it is not. A rich tag (custom field, date,
+ * rotation...) becomes a plain variable that loadSmartValues fills for each person.
  */
 export function toLiquid(source: string, mode: 'html' | 'text'): string {
   const neutral = (s: string) => (mode === 'html' ? s.replace(/\{/g, '&#123;') : s.replace(/\{([{%#])/g, '{ $1'))
+  const escape = mode === 'html' ? ' | escape' : ''
+  const basic = new RegExp(`^${VARIABLE_TAG_SOURCE}$`)
   let out = ''
   let last = 0
-  for (const m of source.matchAll(new RegExp(VARIABLE_TAG_SOURCE, 'g'))) {
-    out += neutral(source.slice(last, m.index))
-    out += `{{ ${m[1]}${m[2] !== undefined ? ` | default: "${m[2]}"` : ''}${mode === 'html' ? ' | escape' : ''} }}`
+  for (const m of source.matchAll(ANY_TAG)) {
+    const own = m[0].match(basic)
+    let liquid: string
+    if (own) liquid = `{{ ${own[1]}${own[2] !== undefined ? ` | default: "${own[2]}"` : ''}${escape} }}`
+    else if (parseTag(m[1]!)) liquid = `{{ ${tagKey(m[1]!)}${escape} }}`
+    else continue
+    out += neutral(source.slice(last, m.index)) + liquid
     last = m.index + m[0].length
   }
   return out + neutral(source.slice(last))

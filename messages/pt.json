@@ -1740,9 +1740,6 @@
       "errNoContacts": "Não é possível contactar ninguém deste público neste momento.",
       "errUnavailable": "Este tipo de envio não está disponível no seu espaço de trabalho.",
       "errNoSender": "Primeiro ligue o seu domínio de e-mail e uma caixa de correio.",
-      "errNoContacts": "Não é possível contactar ninguém deste público neste momento.",
-      "errUnavailable": "Este tipo de envio não está disponível no seu espaço de trabalho.",
-      "errNoSender": "Primeiro ligue o seu domínio de e-mail e uma caixa de correio.",
       "errDateField": "Escolha um campo de data.",
       "errNotFound": "Não existe mais.",
       "errInvalid": "Verifique os campos e tente de novo.",
@@ -7815,6 +7812,12 @@
     "emptyAllHint": "Crie seu primeiro modelo para reutilizá-lo nas campanhas."
   },
   "EmailEditor": {
+    "personalize": "Personalizar",
+    "personalizeHint": "Escolha o que será preenchido para cada pessoa.",
+    "personalizeExample": "Exemplo:",
+    "personalizeInsert": "Inserir",
+    "personalizeSelect": "Selecione primeiro um bloco com texto.",
+    "personalizeTooLong": "Esse campo está cheio, por isso nada foi adicionado.",
     "aiCreate": "Criar com IA",
     "aiTitle": "Criar com IA",
     "aiStepCategory": "Que tipo de e-mail você quer?",

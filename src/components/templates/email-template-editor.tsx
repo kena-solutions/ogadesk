@@ -205,33 +205,36 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <section className="bg-card space-y-3 rounded-xl border p-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-medium">{t('content')}</h2>
-            {editable && draft.editor ? (
-              <Button type="button" variant="outline" size="sm" onClick={() => setGallery(true)}>
-                {t('changeContent')}
-              </Button>
-            ) : null}
-          </div>
           {draft.editor ? (
-            <div className="space-y-3">
-              <EmailPreview html={draft.html} />
-              {editable ? (
-                <Button type="button" onClick={() => setEditing(true)}>
-                  <Pencil className="size-4" /> {t('editContent')}
-                </Button>
-              ) : null}
-            </div>
+            <EmailPreview
+              html={draft.html}
+              title={<h2 className="font-medium">{t('content')}</h2>}
+              actions={
+                editable ? (
+                  <>
+                    <Button type="button" variant="outline" size="sm" onClick={() => setGallery(true)}>
+                      {t('changeContent')}
+                    </Button>
+                    <Button type="button" size="sm" onClick={() => setEditing(true)}>
+                      <Pencil className="size-4" /> {t('editContent')}
+                    </Button>
+                  </>
+                ) : null
+              }
+            />
           ) : (
-            <div className="rounded-xl border border-dashed p-10 text-center">
-              <p className="text-sm font-medium">{t('noContent')}</p>
-              <p className="text-muted-foreground mt-1 text-xs">{t('noContentHint')}</p>
-              {editable ? (
-                <Button type="button" className="mt-4" onClick={() => setGallery(true)}>
-                  <Plus className="size-4" /> {t('addContent')}
-                </Button>
-              ) : null}
-            </div>
+            <>
+              <h2 className="font-medium">{t('content')}</h2>
+              <div className="rounded-xl border border-dashed p-10 text-center">
+                <p className="text-sm font-medium">{t('noContent')}</p>
+                <p className="text-muted-foreground mt-1 text-xs">{t('noContentHint')}</p>
+                {editable ? (
+                  <Button type="button" className="mt-4" onClick={() => setGallery(true)}>
+                    <Plus className="size-4" /> {t('addContent')}
+                  </Button>
+                ) : null}
+              </div>
+            </>
           )}
         </section>
 
@@ -250,7 +253,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
             <div className="space-y-1 text-sm">
               <div className="flex items-center justify-between">
                 <label htmlFor="email-subject" className="font-medium">{t('subject')}</label>
-                <VariablePicker disabled={!editable} onPick={(tag) => set('subject', `${draft.subject}${tag}`.slice(0, 200))} />
+                <VariablePicker disabled={!editable} onPick={(tag) => (draft.subject.length + tag.length > 200 ? toast.error(t('personalizeTooLong')) : set('subject', `${draft.subject}${tag}`))} />
               </div>
               <Input id="email-subject" value={draft.subject} maxLength={200} disabled={!editable} onChange={(e) => set('subject', e.target.value)} />
             </div>

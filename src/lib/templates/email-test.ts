@@ -12,6 +12,7 @@ import { SITE_URL } from '@/lib/seo'
 
 import { getEmailTemplate } from './email-templates'
 import { withDeviceCss } from './html'
+import { fillSample } from './variable-tags'
 import { fillVariables, SAMPLE_CONTACT, type TemplateVariable } from './variables'
 
 /** A business may send itself this many test emails a day. */
@@ -35,7 +36,7 @@ export async function sendTestEmail(db: SupabaseClient, accountId: string, templ
   const [client, { data: tenantRow }, { data: account }] = await Promise.all([
     platformPostShiba(db),
     db.from('email_tenants').select('postshiba_tenant_id').eq('account_id', accountId).maybeSingle(),
-    db.from('accounts').select('name').eq('id', accountId).maybeSingle(),
+    db.from('accounts').select('name, timezone').eq('id', accountId).maybeSingle(),
   ])
   const tenant = (tenantRow as { postshiba_tenant_id?: string } | null)?.postshiba_tenant_id
   if (!client || !tenant) throw new EmailDomainError('unavailable', 503)
@@ -62,17 +63,20 @@ export async function sendTestEmail(db: SupabaseClient, accountId: string, templ
   const release = () => db.rpc('release_email_send', { p_account: accountId, p_claim: claim })
 
   const values: Partial<Record<TemplateVariable, string>> = { ...SAMPLE_CONTACT, email: to }
+  const business = account as { name?: string; timezone?: string } | null
+  const sample = { contact: { email: to }, businessName: business?.name, timeZone: business?.timezone }
+  const fill = (text: string, escape?: (s: string) => string) => fillVariables(fillSample(text, sample, escape), values)
   const name = (template.sender_name || from.name || (account as { name?: string } | null)?.name || '').replace(/[\p{Cc}<>"]/gu, '').trim()
-  const preheader = template.preview_text ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(fillVariables(template.preview_text, values))}</div>` : ''
+  const preheader = template.preview_text ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(fill(template.preview_text))}</div>` : ''
   const clusterId = (await metaValue('POSTSHIBA_CLUSTER_ID', db)) || null
   const brand = (await showsBranding(db, accountId)) ? brandingFooter(SITE_URL) : { html: '', text: '' }
   const payload: EmailPayload = {
     body: JSON.stringify({
       from: name ? `"${name}" <${from.from}>` : from.from,
       to: [to],
-      subject: `[Test] ${fillVariables(template.subject, values)}`.slice(0, 200),
-      text: `${fillVariables(template.body, values)}${brand.text ? `\n${brand.text}` : ''}`,
-      html: withDeviceCss(`${preheader}${fillVariables(template.html, values)}${brand.html}`),
+      subject: `[Test] ${fill(template.subject)}`.slice(0, 200),
+      text: `${fill(template.body)}${brand.text ? `\n${brand.text}` : ''}`,
+      html: withDeviceCss(`${preheader}${fill(template.html, esc)}${brand.html}`),
       ...(from.replyTo ? { reply_to: from.replyTo } : {}),
       tenant,
     }),

@@ -4,6 +4,7 @@ import { resolveAudienceContacts, type AudienceConfig } from '@/lib/broadcast-au
 import { getEntitlements } from '@/lib/billing/entitlements'
 import { showsBranding } from '@/lib/branding'
 import { buildEmail, buildTemplateEmail, recipientVariables, renderLiquid, type BuiltEmail } from '@/lib/campaigns/content'
+import { loadSmartValues } from '@/lib/campaigns/smart-tags'
 import { recipientToken } from '@/lib/campaigns/tracking'
 import { skipReason, unsubscribeToken } from '@/lib/campaigns/unsubscribe'
 import { loadRates, smsSkip } from '@/lib/channels/sms/rates'
@@ -200,7 +201,7 @@ export async function deliverCampaignChunk(db: SupabaseClient, client: PostShiba
   // The recipients of this chunk were fixed when the campaign started: chunk n is always the same people.
   const n = Number(reference.split(':')[2] ?? 0)
   const { data: rows } = await db.from('campaign_recipients')
-    .select('id, contact_id, claim, contact:contacts(name, email, phone, blocked_at, email_unsubscribed_at, sms_unsubscribed_at)')
+    .select('id, contact_id, claim, contact:contacts(name, email, phone, company, blocked_at, email_unsubscribed_at, sms_unsubscribed_at)')
     .eq('campaign_id', campaign.id).eq('chunk', n).eq('status', 'pending').order('id').limit(CHUNK_SIZE)
   let recipients = (rows ?? []) as unknown as RecipientRow[]
   if (recipients.length === 0) return finish(db, campaign.id, { state: 'sent', providerId: null })
@@ -259,7 +260,8 @@ export async function deliverCampaignChunk(db: SupabaseClient, client: PostShiba
     : buildEmail({ subject: campaign.subject, body: campaign.body, businessName, siteUrl: SITE_URL, branding })
   const name = (campaign.sender_name || sender.name || businessName).replace(/[\p{Cc}<>"]/gu, '').trim()
   const fromHeader = name ? `"${name}" <${sender.from}>` : sender.from
-  if (single) return sendSingly(db, client, row, campaign.id, recipients, { from: fromHeader, replyTo: sender.replyTo, tenant, built })
+  const smart = await loadSmartValues(db, { accountId: row.account_id, campaignId: campaign.id, sources: [campaign.subject, campaign.html ?? '', campaign.body, campaign.preview_text ?? ''], contactIds: recipients.map((r) => r.contact_id) })
+  if (single) return sendSingly(db, client, row, campaign.id, recipients, { from: fromHeader, replyTo: sender.replyTo, tenant, built, smart })
   // Bulk has no tenant field in PostShiba's documentation, so none is sent.
   const bulk = {
     from: fromHeader,
@@ -270,7 +272,7 @@ export async function deliverCampaignChunk(db: SupabaseClient, client: PostShiba
     messages: recipients.map((r) => ({
       to: r.contact!.email!.trim(),
       name: r.contact!.name ?? undefined,
-      variables: recipientVariables(r.contact!, { t: recipientToken(r.id), unsubscribe_url: `${SITE_URL}/api/unsubscribe/${unsubscribeToken(r.contact_id, 'email')}` }),
+      variables: { ...recipientVariables(r.contact!, { t: recipientToken(r.id), unsubscribe_url: `${SITE_URL}/api/unsubscribe/${unsubscribeToken(r.contact_id, 'email')}` }), ...smart(r.contact_id, r.contact!) },
       unique_args: { ogadesk_campaign: campaign.id, ogadesk_recipient: r.id },
     })),
   }
@@ -291,7 +293,7 @@ export async function deliverCampaignChunk(db: SupabaseClient, client: PostShiba
  */
 async function sendSingly(
   db: SupabaseClient, client: PostShibaClient, row: OutboundRow, campaignId: string, recipients: RecipientRow[],
-  ctx: { from: string; replyTo?: string; tenant: string; built: BuiltEmail },
+  ctx: { from: string; replyTo?: string; tenant: string; built: BuiltEmail; smart: Awaited<ReturnType<typeof loadSmartValues>> },
 ): Promise<Outcome> {
   const clusterId = (await metaValue('POSTSHIBA_CLUSTER_ID', db).catch(() => undefined)) || null
   const queue = [...recipients]
@@ -305,7 +307,7 @@ async function sendSingly(
       const r = hold ? undefined : queue.shift()
       if (!r) return
       const unsubscribeUrl = `${SITE_URL}/api/unsubscribe/${unsubscribeToken(r.contact_id, 'email')}`
-      const vars = recipientVariables(r.contact!, { t: recipientToken(r.id), unsubscribe_url: unsubscribeUrl })
+      const vars = { ...recipientVariables(r.contact!, { t: recipientToken(r.id), unsubscribe_url: unsubscribeUrl }), ...ctx.smart(r.contact_id, r.contact!) }
       const email: OutboundEmail = {
         from: ctx.from, to: [r.contact!.email!.trim()], subject: renderLiquid(ctx.built.subject, vars), text: renderLiquid(ctx.built.text, vars), html: renderLiquid(ctx.built.html, vars),
         ...(ctx.replyTo ? { reply_to: ctx.replyTo } : {}),

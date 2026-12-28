@@ -1740,9 +1740,6 @@
       "errNoContacts": "Ahora mismo no se puede contactar a nadie de este público.",
       "errUnavailable": "Este tipo de envío no está disponible en tu espacio de trabajo.",
       "errNoSender": "Primero conecta tu dominio de correo y un buzón.",
-      "errNoContacts": "Ahora mismo no se puede contactar a nadie de este público.",
-      "errUnavailable": "Este tipo de envío no está disponible en tu espacio de trabajo.",
-      "errNoSender": "Primero conecta tu dominio de correo y un buzón.",
       "errDateField": "Elige un campo de fecha.",
       "errNotFound": "Ya no existe.",
       "errInvalid": "Revisa los campos e inténtalo de nuevo.",
@@ -7815,6 +7812,12 @@
     "emptyAllHint": "Crea tu primera plantilla para reutilizarla en campañas."
   },
   "EmailEditor": {
+    "personalize": "Personalizar",
+    "personalizeHint": "Elige qué se rellenará para cada persona.",
+    "personalizeExample": "Ejemplo:",
+    "personalizeInsert": "Insertar",
+    "personalizeSelect": "Primero selecciona un bloque con texto.",
+    "personalizeTooLong": "Ese campo está lleno, así que no se añadió nada.",
     "aiCreate": "Crear con IA",
     "aiTitle": "Crear con IA",
     "aiStepCategory": "¿Qué tipo de correo quieres?",
