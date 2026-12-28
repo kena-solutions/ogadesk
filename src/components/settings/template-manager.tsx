@@ -1,7 +1,7 @@
 'use client';
 
 import { ImagePicker } from '@/components/media/image-picker';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import { toast } from 'sonner';
 import {
   Plus,
@@ -141,7 +141,18 @@ function emptyButton(type: TemplateButton['type']): TemplateButton {
   }
 }
 
-export function TemplateManager({ embedded = false, createSignal = 0 }: { embedded?: boolean; createSignal?: number } = {}) {
+/** What the Templates table can ask of the WhatsApp dialogs when the manager runs without its own list (`headless`). */
+export interface TemplateManagerHandle {
+  openEdit: (id: string) => void;
+  openEditDraft: (id: string) => void;
+  askDelete: (id: string) => void;
+  retry: (id: string) => void;
+  sync: () => void;
+  reload: () => void;
+}
+export interface TemplateManagerState { templates: MessageTemplate[]; loading: boolean; syncing: boolean }
+
+export function TemplateManager({ embedded = false, createSignal = 0, headless = false, handle, onState }: { embedded?: boolean; createSignal?: number; headless?: boolean; handle?: Ref<TemplateManagerHandle>; onState?: (s: TemplateManagerState) => void } = {}) {
   const t = useTranslations('Settings.templates');
   // Meta's category ids (stored as-is) → display label in the UI language.
   const categoryLabel = (category: string) =>
@@ -321,6 +332,20 @@ export function TemplateManager({ embedded = false, createSignal = 0 }: { embedd
     setForm(emptyForm);
     setDialogOpen(true);
   }
+
+  // The Templates table lists the templates itself and asks this component for the dialogs.
+  useImperativeHandle(handle, () => ({
+    openEdit: (id) => { const x = templates.find((y) => y.id === id); if (x) openEdit(x); },
+    openEditDraft: (id) => { const x = templates.find((y) => y.id === id); if (x) openEditDraft(x); },
+    askDelete: (id) => { const x = templates.find((y) => y.id === id); if (x) setTemplateToDelete(x); },
+    retry: (id) => { const x = templates.find((y) => y.id === id); if (x) void handleRetry(x); },
+    sync: () => void handleSyncFromMeta(),
+    reload: () => { if (accountId) void fetchTemplates(accountId); },
+  }));
+  useEffect(() => {
+    onState?.({ templates, loading, syncing });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templates, loading, syncing]);
 
   // The page's "Create template" button asks for a new WhatsApp template by bumping this number.
   useEffect(() => {
@@ -609,6 +634,8 @@ export function TemplateManager({ embedded = false, createSignal = 0 }: { embedd
 
   return (
     <section className="animate-in fade-in-50 space-y-4 duration-200">
+      {!headless && (
+      <>
       {embedded ? (
         <div className="flex justify-end">
           <Button variant="outline" onClick={handleSyncFromMeta} disabled={syncing} title={t('syncTitle')}>
@@ -815,6 +842,9 @@ export function TemplateManager({ embedded = false, createSignal = 0 }: { embedd
             );
           })}
         </div>
+      )}
+
+      </>
       )}
 
       <Dialog

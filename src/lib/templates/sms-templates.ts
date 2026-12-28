@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { smsLength } from '@/lib/channels/sms/segments'
 
+import { categoryOf, type TemplateCategory } from './categories'
 import { checkTemplate, type Verdict } from './safety'
 
 // SMS templates of a workspace. Service-role client, account id already authorised.
@@ -13,6 +14,7 @@ export interface SmsTemplate {
   status: Verdict
   issues: string[]
   review_note: string | null
+  category: TemplateCategory
   updated_at: string
 }
 
@@ -23,16 +25,17 @@ export class SmsTemplateError extends Error {
   }
 }
 
-const COLUMNS = 'id, name, body, status, issues, review_note, updated_at'
+const COLUMNS = 'id, name, body, status, issues, review_note, category, updated_at'
 export const MAX_SMS_TEMPLATES = 100
 /** Ten parts is already a long text; more is almost always a mistake. */
 export const MAX_SMS_PARTS = 10
 
-function clean(input: { name?: unknown; body?: unknown }): { name: string; body: string } {
+function clean(input: { name?: unknown; body?: unknown; category?: unknown }): { name: string; body: string; category?: TemplateCategory } {
   const name = typeof input.name === 'string' ? input.name.replace(/[\r\n\t\u0000]+/g, ' ').trim().slice(0, 80) : ''
   const body = typeof input.body === 'string' ? input.body.replace(/\r\n?/g, '\n').replace(/\u0000/g, '').trim() : ''
   if (!name || !body || body.length > 1600 || smsLength(body).parts > MAX_SMS_PARTS) throw new SmsTemplateError('invalid', 400)
-  return { name, body }
+  const category = categoryOf(input.category)
+  return { name, body, ...(category ? { category } : {}) }
 }
 
 export async function listSmsTemplates(db: SupabaseClient, accountId: string): Promise<SmsTemplate[]> {
@@ -52,7 +55,7 @@ export async function saveSmsTemplate(
   db: SupabaseClient,
   accountId: string,
   id: string | null,
-  input: { name?: unknown; body?: unknown },
+  input: { name?: unknown; body?: unknown; category?: unknown },
   check: typeof checkTemplate = checkTemplate,
 ): Promise<SmsTemplate> {
   const fields = clean(input)
@@ -87,5 +90,5 @@ export async function duplicateSmsTemplate(db: SupabaseClient, accountId: string
   const taken = new Set(((data ?? []) as { name: string }[]).map((r) => r.name))
   let name = `${source.name.slice(0, 70)} copy`
   for (let n = 2; taken.has(name); n += 1) name = `${source.name.slice(0, 66)} copy ${n}`
-  return saveSmsTemplate(db, accountId, null, { name, body: source.body })
+  return saveSmsTemplate(db, accountId, null, { name, body: source.body, category: source.category })
 }

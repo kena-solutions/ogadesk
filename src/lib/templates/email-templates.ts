@@ -10,6 +10,9 @@ import { checkTemplate, type Verdict } from './safety'
 
 export type EmailEditor = 'simple' | 'html' | 'blocks'
 
+export { categoryOf, TEMPLATE_CATEGORIES, type TemplateCategory } from './categories'
+import { categoryOf, type TemplateCategory } from './categories'
+
 export interface EmailTemplateSummary {
   id: string
   name: string
@@ -18,6 +21,9 @@ export interface EmailTemplateSummary {
   issues: string[]
   review_note: string | null
   editor: EmailEditor
+  category: TemplateCategory
+  /** The first words of the message, in the list only. */
+  preview?: string
   updated_at: string
 }
 
@@ -32,7 +38,7 @@ export interface EmailTemplate extends EmailTemplateSummary {
   sender_name: string | null
 }
 
-const SUMMARY_COLUMNS = 'id, name, subject, status, issues, review_note, editor, updated_at'
+const SUMMARY_COLUMNS = 'id, name, subject, status, issues, review_note, editor, category, updated_at'
 const COLUMNS = `${SUMMARY_COLUMNS}, body, html, blocks, preview_text, mailbox_id, email_sender_id, sender_name`
 export const MAX_TEMPLATES = 100
 
@@ -48,6 +54,7 @@ export interface EmailTemplateInput {
   mailbox_id?: unknown
   email_sender_id?: unknown
   sender_name?: unknown
+  category?: unknown
 }
 
 const line = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\r\n\t\u0000]+/g, ' ').trim().slice(0, max) : '')
@@ -97,6 +104,8 @@ export function prepare(input: EmailTemplateInput) {
       mailbox_id: mailbox,
       email_sender_id: sender,
       sender_name: line(input.sender_name, 80) || null,
+      // Left out when not sent, so an older client saving a template does not reset it.
+      ...(categoryOf(input.category) ? { category: categoryOf(input.category) } : {}),
     },
     /** Text plus the links, so a bad link is judged like bad wording. */
     checked: links.length ? `${body}\n\n${links.join('\n')}` : body,
@@ -104,9 +113,9 @@ export function prepare(input: EmailTemplateInput) {
 }
 
 export async function listEmailTemplates(db: SupabaseClient, accountId: string): Promise<EmailTemplateSummary[]> {
-  const { data, error } = await db.from('email_templates').select(SUMMARY_COLUMNS).eq('account_id', accountId).order('updated_at', { ascending: false })
+  const { data, error } = await db.from('email_templates').select(`${SUMMARY_COLUMNS}, body`).eq('account_id', accountId).order('updated_at', { ascending: false })
   if (error) throw new Error(`Could not read the templates: ${error.message}`)
-  return (data ?? []) as EmailTemplateSummary[]
+  return ((data ?? []) as (EmailTemplateSummary & { body?: string })[]).map(({ body, ...rest }) => ({ ...rest, preview: (body ?? '').replace(/\s+/g, ' ').trim().slice(0, 160) }))
 }
 
 export async function getEmailTemplate(db: SupabaseClient, accountId: string, id: string): Promise<EmailTemplate | null> {

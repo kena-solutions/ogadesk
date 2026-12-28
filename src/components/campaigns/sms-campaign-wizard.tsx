@@ -10,7 +10,7 @@ import { toast } from 'sonner';
 
 import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audience';
 import { SmsCreditsBar } from '@/components/campaigns/sms-credits-bar';
-import { STATUS_DOT } from '@/components/templates/sms-templates-list';
+import { STATUS_DOT } from '@/components/templates/status-dot';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { WhenPicker } from '@/components/broadcasts/when-picker';

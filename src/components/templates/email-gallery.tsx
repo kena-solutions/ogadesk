@@ -8,6 +8,7 @@ import { AiEmailCreator } from '@/components/templates/ai-email-creator';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { EmailPreview } from '@/components/templates/email-preview';
+import type { TemplateCategory } from '@/lib/templates/categories';
 import { blocksToHtml, DEFAULT_STYLE, type BlocksDoc } from '@/lib/templates/blocks';
 import { EMAIL_GALLERY } from '@/lib/templates/gallery';
 import type { EmailEditor, EmailTemplate, EmailTemplateSummary } from '@/lib/templates/email-templates';
@@ -19,6 +20,8 @@ export interface PickedContent {
   blocks?: BlocksDoc;
   subject?: string;
   previewText?: string;
+  /** Set by "Create with AI" from the kind of email chosen. */
+  category?: TemplateCategory;
 }
 
 type Group = 'mine' | 'basic' | 'ready';

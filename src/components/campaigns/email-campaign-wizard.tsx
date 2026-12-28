@@ -11,7 +11,7 @@ import { toast } from 'sonner';
 import { AddressCheck } from '@/components/campaigns/address-check';
 import { Step2SelectAudience } from '@/components/broadcasts/step2-select-audience';
 import { EmailPreview } from '@/components/templates/email-preview';
-import { STATUS_DOT } from '@/components/templates/sms-templates-list';
+import { STATUS_DOT } from '@/components/templates/status-dot';
 import { Button } from '@/components/ui/button';
 import { SenderPicker } from '@/components/email/sender-picker';
 import { useAuth } from '@/hooks/use-auth';

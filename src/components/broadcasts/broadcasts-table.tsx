@@ -59,7 +59,7 @@ function RateCell({ value, total, color }: { value: number; total: number; color
 }
 
 /** A "Channel ▾" style button that opens a checkbox list. */
-function CheckFilter<T extends string>({ label, options, value, onChange }: { label: string; options: { value: T; label: string }[]; value: T[]; onChange: (v: T[]) => void }) {
+export function CheckFilter<T extends string>({ label, options, value, onChange }: { label: string; options: { value: T; label: string }[]; value: T[]; onChange: (v: T[]) => void }) {
   return (
     <Popover>
       <PopoverTrigger render={<Button variant="outline" className="border-border text-muted-foreground hover:bg-muted shrink-0" />}>

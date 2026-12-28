@@ -13,14 +13,16 @@ import { BlockEmailEditor } from '@/components/templates/block-email-editor';
 import { EmailPreview } from '@/components/templates/email-preview';
 import { HtmlEmailEditor } from '@/components/templates/html-email-editor';
 import { SimpleEmailEditor } from '@/components/templates/simple-email-editor';
-import { STATUS_DOT } from '@/components/templates/sms-templates-list';
+import { STATUS_DOT } from '@/components/templates/status-dot';
 import { VariablePicker } from '@/components/templates/variable-picker';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { SenderPicker } from '@/components/email/sender-picker';
+import { CategoryPicker } from '@/components/templates/category-picker';
 import { useAuth } from '@/hooks/use-auth';
 import { blocksToHtml, type BlocksDoc } from '@/lib/templates/blocks';
+import type { TemplateCategory } from '@/lib/templates/categories';
 import type { EmailTemplate } from '@/lib/templates/email-templates';
 import { cn } from '@/lib/utils';
 
@@ -33,14 +35,15 @@ interface Draft {
   mailboxId: string;
   emailSenderId: string;
   senderName: string;
+  category: TemplateCategory;
   editor: 'simple' | 'html' | 'blocks' | null;
   html: string;
   blocks: BlocksDoc | null;
 }
-const EMPTY: Draft = { name: '', subject: '', previewText: '', mailboxId: '', emailSenderId: '', senderName: '', editor: null, html: '', blocks: null };
+const EMPTY: Draft = { name: '', subject: '', previewText: '', mailboxId: '', emailSenderId: '', senderName: '', category: 'marketing', editor: null, html: '', blocks: null };
 
 function fromTemplate(x: EmailTemplate): Draft {
-  return { name: x.name, subject: x.subject, previewText: x.preview_text, mailboxId: x.mailbox_id ?? '', emailSenderId: x.email_sender_id ?? '', senderName: x.sender_name ?? '', editor: x.editor, html: x.html, blocks: x.editor === 'blocks' ? (x.blocks as BlocksDoc | null) : null };
+  return { name: x.name, subject: x.subject, previewText: x.preview_text, mailboxId: x.mailbox_id ?? '', emailSenderId: x.email_sender_id ?? '', senderName: x.sender_name ?? '', category: x.category ?? 'marketing', editor: x.editor, html: x.html, blocks: x.editor === 'blocks' ? (x.blocks as BlocksDoc | null) : null };
 }
 
 /** One email template: sender, subject, preview text and the content, written in the Simple or the HTML editor. `id` null = new. */
@@ -90,7 +93,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
 
   function pick(c: PickedContent) {
     setGallery(false);
-    setDraft((d) => ({ ...d, editor: c.editor, html: c.blocks ? blocksToHtml(c.blocks) : c.html, blocks: c.editor === 'blocks' ? (c.blocks ?? null) : null, subject: d.subject.trim() ? d.subject : (c.subject ?? d.subject), previewText: d.previewText.trim() ? d.previewText : (c.previewText ?? d.previewText) }));
+    setDraft((d) => ({ ...d, ...(c.category ? { category: c.category } : {}), editor: c.editor, html: c.blocks ? blocksToHtml(c.blocks) : c.html, blocks: c.editor === 'blocks' ? (c.blocks ?? null) : null, subject: d.subject.trim() ? d.subject : (c.subject ?? d.subject), previewText: d.previewText.trim() ? d.previewText : (c.previewText ?? d.previewText) }));
     setEditorKey((k) => k + 1);
     setEditing(true);
   }
@@ -113,6 +116,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           email_sender_id: draft.emailSenderId || null,
           // A chosen sender carries its own name; an older template keeps the name it was saved with.
           sender_name: draft.emailSenderId ? '' : draft.senderName,
+          category: draft.category,
         }),
       });
       const d = (await r.json().catch(() => null)) as { template?: EmailTemplate; error?: string } | null;
@@ -238,6 +242,9 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
               <span className="font-medium">{t('mailbox')}</span>
               <SenderPicker value={draft.emailSenderId} disabled={!editable} onChange={(id) => setDraft((d) => ({ ...d, emailSenderId: id }))} label={t('mailbox')} />
             </div>
+          </section>
+          <section className="bg-card space-y-3 rounded-xl border p-4">
+            <CategoryPicker value={draft.category} onChange={(c) => set('category', c)} disabled={!editable} />
           </section>
           <section className="bg-card space-y-3 rounded-xl border p-4">
             <div className="space-y-1 text-sm">

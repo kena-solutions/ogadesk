@@ -7,10 +7,12 @@ import { useTranslations } from 'next-intl';
 import { ArrowLeft, Loader2, Smile } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { STATUS_DOT } from '@/components/templates/sms-templates-list';
+import { STATUS_DOT } from '@/components/templates/status-dot';
 import { Button } from '@/components/ui/button';
+import { CategoryPicker } from '@/components/templates/category-picker';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import type { TemplateCategory } from '@/lib/templates/categories';
 import { useAuth } from '@/hooks/use-auth';
 import { smsLength } from '@/lib/channels/sms/segments';
 import { SMS_GALLERY } from '@/lib/templates/sms-gallery';
@@ -35,6 +37,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
   const [templateId, setTemplateId] = useState<string | null>(id);
   const [name, setName] = useState('');
   const [body, setBody] = useState('');
+  const [category, setCategory] = useState<TemplateCategory>('marketing');
   const [saved, setSaved] = useState<SmsTemplate | null>(null);
   const [busy, setBusy] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
@@ -50,6 +53,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
         if (cancelled) return;
         setName(d.template.name);
         setBody(d.template.body);
+        setCategory(d.template.category ?? 'marketing');
         setSaved(d.template);
         setLoaded(true);
       })
@@ -85,7 +89,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
       const r = await fetch('/api/templates/sms', {
         method: templateId ? 'PATCH' : 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ id: templateId, name, body }),
+        body: JSON.stringify({ id: templateId, name, body, category }),
       });
       const d = (await r.json().catch(() => null)) as { template?: SmsTemplate; error?: string } | null;
       if (!r.ok || !d?.template) {
@@ -164,6 +168,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
             {t('nameLabel')}
             <Input value={name} maxLength={80} placeholder={t('namePlaceholder')} onChange={(e) => setName(e.target.value)} disabled={!canEditSettings} />
           </label>
+          <CategoryPicker value={category} onChange={setCategory} disabled={!canEditSettings} />
           <div className="space-y-1">
             <label htmlFor="sms-body" className="text-sm font-medium">{t('messageLabel')}</label>
             <Textarea
