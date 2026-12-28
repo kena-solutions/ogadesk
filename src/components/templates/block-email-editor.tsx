@@ -88,7 +88,8 @@ function SortableBlock({ block, style, selected, device, shift, onSelect, onDupl
       {hiddenHere ? (
         <p className="text-muted-foreground border-muted-foreground/30 mx-6 my-2 rounded border border-dashed px-3 py-2 text-center text-xs">{t(block.show === 'desktop' ? 'hiddenOnMobile' : 'hiddenOnDesktop')}</p>
       ) : (
-        <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} className="pointer-events-none">
+        // The app's base styles make images blocks and clear table margins, which would undo an email's alignment.
+        <table role="presentation" width="100%" cellPadding={0} cellSpacing={0} className="pointer-events-none [&_img]:inline-block [&_table[align=center]]:mx-auto [&_table[align=right]]:ml-auto">
           <tbody dangerouslySetInnerHTML={{ __html: rows || '<tr><td style="padding:12px 24px;color:#9ca3af;font-size:13px;text-align:center">…</td></tr>' }} />
         </table>
       )}
