@@ -1,11 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { getEntitlements } from '@/lib/billing/entitlements'
+import { showsBranding } from '@/lib/branding'
+import { brandingFooter } from '@/lib/campaigns/content'
 import { EmailDomainError } from '@/lib/channels/email/domains'
 import { resolveFrom } from '@/lib/channels/email/from'
 import { platformPostShiba } from '@/lib/channels/email/postshiba'
 import { reserveOutbound, sendQueuedEmail, updateOutbound, type EmailPayload } from '@/lib/outbound/queue'
 import { metaValue } from '@/lib/platform-config'
+import { SITE_URL } from '@/lib/seo'
 
 import { getEmailTemplate } from './email-templates'
 import { withDeviceCss } from './html'
@@ -62,13 +65,14 @@ export async function sendTestEmail(db: SupabaseClient, accountId: string, templ
   const name = (template.sender_name || from.name || (account as { name?: string } | null)?.name || '').replace(/[\p{Cc}<>"]/gu, '').trim()
   const preheader = template.preview_text ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(fillVariables(template.preview_text, values))}</div>` : ''
   const clusterId = (await metaValue('POSTSHIBA_CLUSTER_ID', db)) || null
+  const brand = (await showsBranding(db, accountId)) ? brandingFooter(SITE_URL) : { html: '', text: '' }
   const payload: EmailPayload = {
     body: JSON.stringify({
       from: name ? `"${name}" <${from.from}>` : from.from,
       to: [to],
       subject: `[Test] ${fillVariables(template.subject, values)}`.slice(0, 200),
-      text: fillVariables(template.body, values),
-      html: withDeviceCss(`${preheader}${fillVariables(template.html, values)}`),
+      text: `${fillVariables(template.body, values)}${brand.text ? `\n${brand.text}` : ''}`,
+      html: withDeviceCss(`${preheader}${fillVariables(template.html, values)}${brand.html}`),
       ...(from.replyTo ? { reply_to: from.replyTo } : {}),
       tenant,
     }),

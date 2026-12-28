@@ -112,7 +112,7 @@ export const formSettingsSchema = z
     /** 'auto' = the visitor's country from Cloudflare; otherwise a fixed ISO code. */
     defaultCountry: z.union([z.literal('auto'), z.string().length(2)]).optional(),
     theme: z.enum(['auto', 'light', 'dark']).optional(),
-    /** Hide the "Powered by OgaDesk" badge. Only honoured on plans with forms_advanced. */
+    /** No longer read: the switch is workspace-wide (Settings > Branding). Kept so saved forms still parse. */
     hideBranding: z.boolean().optional(),
     noindex: z.boolean().optional(),
     /** Show example placeholders in the empty fields (default on). */

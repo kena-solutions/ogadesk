@@ -1,7 +1,7 @@
 import { BRANDING_DEFAULTS, type BackgroundFit, type BackgroundOverlay, type BackgroundPosition, type LogoAlign, type LogoSize } from '@/lib/forms/branding'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { assertFeature } from '@/lib/billing/entitlements'
+import { showsBranding } from '@/lib/branding'
 import type { VisibleWhen } from './conditions'
 import { loadFormDefinitions } from './definitions'
 import { effectiveVerifyMode } from './verify'
@@ -67,7 +67,7 @@ export interface PublicFormConfig {
   turnstile: boolean
   /** Visitors must confirm a code (WhatsApp and/or email) before the lead is saved. */
   verify: 'off' | 'whatsapp' | 'email' | 'both'
-  /** Show the "Powered by" line (hidden on plans with forms_advanced). */
+  /** Show the "Powered by" line (the workspace switch in Settings > Branding). */
   showBranding: boolean
   /** Account time zone, for the support button's business hours. */
   timezone?: string
@@ -161,12 +161,7 @@ export async function buildPublicConfig(db: SupabaseClient, form: FormRow): Prom
   }
 
   const { data: acct } = await db.from('accounts').select('timezone').eq('id', form.account_id).maybeSingle()
-  // The badge is on by default; only plans with forms_advanced may switch it off.
-  const advanced = await assertFeature(db, form.account_id, 'forms_advanced').then(
-    () => true,
-    () => false,
-  )
-  const branded = !(settings.hideBranding === true && advanced)
+  const branded = await showsBranding(db, form.account_id)
   const w = settings.widget
   return {
     publicId: form.public_id,

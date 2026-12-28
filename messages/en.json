@@ -2771,7 +2771,8 @@
       "timezone": "Time zone",
       "webhooks": "Webhooks",
       "email": "Email",
-      "sms": "SMS"
+      "sms": "SMS",
+      "branding": "Branding"
     },
     "groups": {
       "account": "Account",
@@ -3252,7 +3253,8 @@
         "channel_web_chat": "Website chat channel",
         "channel_email": "Email channel",
         "broadcast_scheduling": "Schedule broadcasts for later",
-        "broadcast_recurring": "Repeating broadcasts"
+        "broadcast_recurring": "Repeating broadcasts",
+        "remove_branding": "Remove OgaDesk branding"
       },
       "upgradeTo": "Upgrade to {plan} to use {feature}",
       "pickTitle": "Choose a plan",
@@ -3978,6 +3980,18 @@
       "status_pending": "Waiting for payment",
       "status_failed": "Failed",
       "status_refunded": "Refunded"
+    },
+    "branding": {
+      "title": "Branding",
+      "description": "Choose whether your emails, unsubscribe page, forms and website chat show that they are powered by OgaDesk.",
+      "toggle": "Show \"Powered by OgaDesk\"",
+      "previewHidden": "Nothing is added.",
+      "locked": "Turning it off is available on Starter and higher plans.",
+      "upgrade": "Upgrade",
+      "adminOnly": "Only an owner or admin can change this.",
+      "saved": "Saved",
+      "saveFailed": "Could not save",
+      "loadFailed": "Could not load this setting"
     }
   },
   "SignupPage": {
@@ -5919,8 +5933,6 @@
       "themeAuto": "System",
       "themeLight": "Light",
       "themeDark": "Dark",
-      "hideBranding": "Hide the OgaDesk badge",
-      "hideBrandingHint": "The \"Powered by OgaDesk\" line will not be shown.",
       "hideBrandingLocked": "Available on Starter and higher plans.",
       "countryAuto": "Automatic (visitor's location)",
       "notify": "Notify",
@@ -6014,7 +6026,8 @@
       "legacyTags": "Also tagged by name: {names}.",
       "legacyTagsClear": "Clear",
       "welcomeApproved": "Approved",
-      "welcomeNotApproved": "This template is no longer approved, so it will not be sent. Pick another one."
+      "welcomeNotApproved": "This template is no longer approved, so it will not be sent. Pick another one.",
+      "brandingLink": "Manage the \"Powered by OgaDesk\" badge in Settings"
     },
     "support": {
       "askName": "Ask for their name",

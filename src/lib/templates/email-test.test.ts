@@ -6,6 +6,7 @@ const state = vi.hoisted(() => ({ slots: 0, outcome: { state: 'sent' } as { stat
 vi.mock('./email-templates', () => ({
   getEmailTemplate: async () => ({ id: 't', subject: 'Hi {{first_name | default: "there"}}', body: 'Hello {{first_name}}', html: '<p>Hello {{first_name}}</p>', preview_text: 'Peek <b>', mailbox_id: null, email_sender_id: null, sender_name: 'Shop' }),
 }))
+vi.mock('@/lib/branding', () => ({ showsBranding: async () => false }))
 vi.mock('@/lib/billing/entitlements', () => ({ getEntitlements: async () => ({ limits: {}, planName: 'Free' }) }))
 vi.mock('@/lib/channels/email/postshiba', () => ({ platformPostShiba: async () => ({}) }))
 vi.mock('@/lib/platform-config', () => ({ metaValue: async () => 'cluster-1' }))

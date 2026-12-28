@@ -72,6 +72,7 @@ export const featureUseCases = {
   // Channel-specific surfaces; featureChannels below narrows them to workspaces on that channel
   'settings.whatsapp': ALL,
   'settings.email': ALL, // developers send transactional email too
+  'settings.branding': ALL, // the "Powered by OgaDesk" switch: emails, forms and chat
   'setup.whatsapp': ALL,
   'widget.whatsappHealth': ALL,
   'action.automationTemplateStep': NON_DEV, // "Send template" in the automation builder

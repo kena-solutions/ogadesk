@@ -4258,7 +4258,8 @@
       "timezone": "Zona waktu",
       "webhooks": "Webhook",
       "email": "Email",
-      "sms": "SMS"
+      "sms": "SMS",
+      "branding": "Branding"
     },
     "groups": {
       "account": "Akun",
@@ -5028,7 +5029,8 @@
         "channel_web_chat": "Kanal chat situs web",
         "channel_email": "Kanal email",
         "broadcast_scheduling": "Jadwalkan siaran",
-        "broadcast_recurring": "Siaran berulang"
+        "broadcast_recurring": "Siaran berulang",
+        "remove_branding": "Hapus branding OgaDesk"
       },
       "upgradeTo": "Tingkatkan ke {plan} untuk memakai {feature}",
       "pickTitle": "Pilih paket",
@@ -5714,6 +5716,18 @@
       "status_pending": "Menunggu pembayaran",
       "status_failed": "Gagal",
       "status_refunded": "Dikembalikan"
+    },
+    "branding": {
+      "title": "Branding",
+      "description": "Pilih apakah email, halaman berhenti berlangganan, formulir, dan chat situs Anda menampilkan bahwa didukung OgaDesk.",
+      "toggle": "Tampilkan \"Powered by OgaDesk\"",
+      "previewHidden": "Tidak ada yang ditambahkan.",
+      "locked": "Mematikannya tersedia di paket Starter ke atas.",
+      "upgrade": "Tingkatkan paket",
+      "adminOnly": "Hanya pemilik atau admin yang bisa mengubah ini.",
+      "saved": "Tersimpan",
+      "saveFailed": "Gagal menyimpan",
+      "loadFailed": "Gagal memuat pengaturan ini"
     }
   },
   "Validation": {
@@ -6925,8 +6939,6 @@
       "themeAuto": "Sistem",
       "themeLight": "Terang",
       "themeDark": "Gelap",
-      "hideBranding": "Sembunyikan lencana OgaDesk",
-      "hideBrandingHint": "Baris \"Powered by OgaDesk\" tidak akan ditampilkan.",
       "hideBrandingLocked": "Tersedia di paket Starter ke atas.",
       "countryAuto": "Otomatis (lokasi pengunjung)",
       "notify": "Beri tahu",
@@ -7020,7 +7032,8 @@
       "legacyTags": "Also tagged by name: {names}.",
       "legacyTagsClear": "Clear",
       "welcomeApproved": "Disetujui",
-      "welcomeNotApproved": "Template ini tidak lagi disetujui dan tidak akan dikirim. Pilih yang lain."
+      "welcomeNotApproved": "Template ini tidak lagi disetujui dan tidak akan dikirim. Pilih yang lain.",
+      "brandingLink": "Kelola lencana \"Powered by OgaDesk\" di Pengaturan"
     },
     "support": {
       "askName": "Tanyakan nama",

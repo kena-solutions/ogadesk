@@ -40,7 +40,7 @@ interface Props {
   settings: FormSettings;
   data: FormEditorData;
   canEdit: boolean;
-  /** Plan has forms_advanced: may hide the OgaDesk badge. */
+  /** Plan has forms_advanced. */
   advanced: boolean;
   /** Which verification codes can work for this account (null while loading). */
   verifyAvailability?: VerifyAvailability | null;
@@ -438,7 +438,7 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
           {/* Design */}
           {!lead && (
             <TabsContent value="design" className={panel}>
-              <DesignPanel kind={kind} settings={s} canEdit={canEdit} advanced={advanced} liveChat={liveChat} patch={patch} />
+              <DesignPanel kind={kind} settings={s} canEdit={canEdit} liveChat={liveChat} patch={patch} />
             </TabsContent>
           )}
 

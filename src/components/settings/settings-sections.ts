@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   Clock,
   Coins,
   CreditCard,
@@ -39,6 +40,7 @@ export const SETTINGS_SECTIONS = [
   'whatsapp',
   'email',
   'sms',
+  'branding',
   'quick-replies',
   'inbox',
   'fields',
@@ -72,6 +74,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   whatsapp: { id: 'whatsapp', label: 'WhatsApp', icon: PlugZap, group: 'workspace' },
   email: { id: 'email', label: 'Email', icon: Mail, group: 'workspace' },
   sms: { id: 'sms', label: 'SMS', icon: MessageSquare, group: 'workspace' },
+  branding: { id: 'branding', label: 'Branding', icon: BadgeCheck, group: 'workspace' },
   'quick-replies': { id: 'quick-replies', label: 'Quick replies', icon: Zap, group: 'workspace' },
   inbox: { id: 'inbox', label: 'Inbox', icon: Inbox, group: 'workspace' },
   fields: { id: 'fields', label: 'Fields & tags', icon: Tags, group: 'workspace' },

@@ -1,12 +1,12 @@
 'use client';
 
 import { AlignCenter, AlignLeft, AlignRight } from 'lucide-react';
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
 import { ImagePicker } from '@/components/media/image-picker';
 import { Input } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { COUNTRIES } from '@/lib/forms/countries';
 import type { FormKind, FormSettings } from '@/lib/forms/types';
@@ -17,14 +17,12 @@ export function DesignPanel({
   kind,
   settings: s,
   canEdit,
-  advanced,
   liveChat = false,
   patch,
 }: {
   kind: FormKind;
   settings: FormSettings;
   canEdit: boolean;
-  advanced: boolean;
   liveChat?: boolean;
   patch: (p: Record<string, unknown>) => void;
 }) {
@@ -157,13 +155,7 @@ export function DesignPanel({
                     <option value="dark">{t('themeDark')}</option>
                   </select>
                 </Row>
-                <div className="space-y-1">
-                  <label className="flex items-center gap-2 text-sm">
-                    <Switch disabled={!canEdit || !advanced} checked={advanced && s.hideBranding === true} onCheckedChange={(on) => patch({ hideBranding: on })} />
-                    {t('hideBranding')}
-                  </label>
-                  <p className="text-xs text-muted-foreground">{advanced ? t('hideBrandingHint') : t('hideBrandingLocked')}</p>
-                </div>
+                <Link href="/settings?tab=branding" className="text-primary block text-xs underline">{t('brandingLink')}</Link>
                 <Row label={t('defaultCountry')} hint={t('defaultCountryHint')}>
                   <select className={selectCls} disabled={!canEdit} value={(s.defaultCountry ?? 'auto') === 'auto' ? 'auto' : (s.defaultCountry as string).toUpperCase()} onChange={(e) => patch({ defaultCountry: e.target.value })}>
                     <option value="auto">{t('countryAuto')}</option>

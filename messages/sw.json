@@ -4258,7 +4258,8 @@
       "timezone": "Saa za eneo",
       "webhooks": "Webhook",
       "email": "Barua pepe",
-      "sms": "SMS"
+      "sms": "SMS",
+      "branding": "Chapa"
     },
     "groups": {
       "account": "Akaunti",
@@ -5028,7 +5029,8 @@
         "channel_web_chat": "Kituo cha gumzo la tovuti",
         "channel_email": "Kituo cha barua pepe",
         "broadcast_scheduling": "Panga matangazo ya baadaye",
-        "broadcast_recurring": "Matangazo yanayorudia"
+        "broadcast_recurring": "Matangazo yanayorudia",
+        "remove_branding": "Ondoa chapa ya OgaDesk"
       },
       "upgradeTo": "Pandisha hadi {plan} ili utumie {feature}",
       "pickTitle": "Chagua mpango",
@@ -5714,6 +5716,18 @@
       "status_pending": "Inasubiri malipo",
       "status_failed": "Imeshindwa",
       "status_refunded": "Imerudishwa"
+    },
+    "branding": {
+      "title": "Chapa",
+      "description": "Chagua kama barua pepe zako, ukurasa wa kujiondoa, fomu na gumzo la tovuti vinaonyesha kuwa vinaendeshwa na OgaDesk.",
+      "toggle": "Onyesha \"Powered by OgaDesk\"",
+      "previewHidden": "Hakuna kinachoongezwa.",
+      "locked": "Kuizima kunapatikana kwenye mpango wa Starter na zaidi.",
+      "upgrade": "Boresha mpango",
+      "adminOnly": "Ni mmiliki au msimamizi tu anayeweza kubadilisha hili.",
+      "saved": "Imehifadhiwa",
+      "saveFailed": "Imeshindikana kuhifadhi",
+      "loadFailed": "Imeshindikana kupakia mpangilio huu"
     }
   },
   "Validation": {
@@ -6925,8 +6939,6 @@
       "themeAuto": "Mfumo",
       "themeLight": "Mwanga",
       "themeDark": "Giza",
-      "hideBranding": "Ficha beji ya OgaDesk",
-      "hideBrandingHint": "Mstari wa \"Powered by OgaDesk\" hautaonyeshwa.",
       "hideBrandingLocked": "Inapatikana kwenye mpango wa Starter na ya juu zaidi.",
       "countryAuto": "Kiotomatiki (mahali alipo mgeni)",
       "notify": "Arifu",
@@ -7020,7 +7032,8 @@
       "legacyTags": "Also tagged by name: {names}.",
       "legacyTagsClear": "Clear",
       "welcomeApproved": "Imeidhinishwa",
-      "welcomeNotApproved": "Kiolezo hiki hakijaidhinishwa tena, hakitatumwa. Chagua kingine."
+      "welcomeNotApproved": "Kiolezo hiki hakijaidhinishwa tena, hakitatumwa. Chagua kingine.",
+      "brandingLink": "Dhibiti alama ya \"Powered by OgaDesk\" katika Mipangilio"
     },
     "support": {
       "askName": "Uliza jina lao",

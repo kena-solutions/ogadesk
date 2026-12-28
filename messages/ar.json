@@ -4258,7 +4258,8 @@
       "timezone": "المنطقة الزمنية",
       "webhooks": "خطافات الويب",
       "email": "البريد الإلكتروني",
-      "sms": "SMS"
+      "sms": "SMS",
+      "branding": "العلامة التجارية"
     },
     "groups": {
       "account": "الحساب",
@@ -5028,7 +5029,8 @@
         "channel_web_chat": "قناة دردشة الموقع",
         "channel_email": "قناة البريد الإلكتروني",
         "broadcast_scheduling": "جدولة الرسائل الجماعية",
-        "broadcast_recurring": "رسائل جماعية متكررة"
+        "broadcast_recurring": "رسائل جماعية متكررة",
+        "remove_branding": "إزالة علامة OgaDesk"
       },
       "upgradeTo": "ارتقِ إلى {plan} لاستخدام {feature}",
       "pickTitle": "اختر باقة",
@@ -5714,6 +5716,18 @@
       "status_pending": "بانتظار الدفع",
       "status_failed": "فشل",
       "status_refunded": "تم الاسترداد"
+    },
+    "branding": {
+      "title": "العلامة التجارية",
+      "description": "اختر ما إذا كانت رسائلك وصفحة إلغاء الاشتراك والنماذج ودردشة الموقع تُظهر أنها مدعومة من OgaDesk.",
+      "toggle": "إظهار \"Powered by OgaDesk\"",
+      "previewHidden": "لا يُضاف أي شيء.",
+      "locked": "إيقافها متاح في خطة Starter وما فوقها.",
+      "upgrade": "ترقية",
+      "adminOnly": "يمكن للمالك أو المسؤول فقط تغيير هذا.",
+      "saved": "تم الحفظ",
+      "saveFailed": "تعذر الحفظ",
+      "loadFailed": "تعذر تحميل هذا الإعداد"
     }
   },
   "Validation": {
@@ -6925,8 +6939,6 @@
       "themeAuto": "النظام",
       "themeLight": "فاتح",
       "themeDark": "داكن",
-      "hideBranding": "إخفاء شارة OgaDesk",
-      "hideBrandingHint": "لن يظهر سطر \"Powered by OgaDesk\".",
       "hideBrandingLocked": "متاح في باقة Starter وما فوقها.",
       "countryAuto": "تلقائي (موقع الزائر)",
       "notify": "الإشعار",
@@ -7020,7 +7032,8 @@
       "legacyTags": "Also tagged by name: {names}.",
       "legacyTagsClear": "Clear",
       "welcomeApproved": "معتمد",
-      "welcomeNotApproved": "لم يعد هذا القالب معتمدًا ولن يُرسل. اختر قالبًا آخر."
+      "welcomeNotApproved": "لم يعد هذا القالب معتمدًا ولن يُرسل. اختر قالبًا آخر.",
+      "brandingLink": "إدارة شارة \"Powered by OgaDesk\" من الإعدادات"
     },
     "support": {
       "askName": "اطلب اسمه",

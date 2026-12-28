@@ -55,17 +55,19 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [advanced, setAdvanced] = useState(false);
+  const [branded, setBranded] = useState(true);
   const [verifyAvail, setVerifyAvail] = useState<VerifyAvailability | null>(null);
   const [usageTick, setUsageTick] = useState(0);
   const [playTick, setPlayTick] = useState(0);
   const searchParams = useSearchParams();
 
-  // Plan: only forms_advanced plans may hide the OgaDesk badge.
+  // Plan features, and whether the workspace shows the OgaDesk badge.
   useEffect(() => {
     void fetch("/api/forms/usage")
       .then((r) => (r.ok ? r.json() : null))
-      .then((u: { advanced?: boolean; verify?: VerifyAvailability } | null) => {
+      .then((u: { advanced?: boolean; branded?: boolean; verify?: VerifyAvailability } | null) => {
         setAdvanced(!!u?.advanced);
+        setBranded(u?.branded !== false);
         setVerifyAvail(u?.verify ?? null);
       })
       .catch(() => undefined);
@@ -120,8 +122,8 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
   );
 
   const config = useMemo(
-    () => (meta ? buildPreviewConfig(meta.public_id, meta.kind, state.name, state.fields, state.settings, data, advanced) : null),
-    [meta, state.name, state.fields, state.settings, data, advanced],
+    () => (meta ? buildPreviewConfig(meta.public_id, meta.kind, state.name, state.fields, state.settings, data, branded) : null),
+    [meta, state.name, state.fields, state.settings, data, branded],
   );
 
   if (!meta || !config) {
@@ -187,7 +189,7 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
               <SupportEditor fields={state.fields} settings={state.settings} canEdit={canEdit} dispatch={dispatch} onPlaySound={() => setPlayTick((n) => n + 1)} pipelines={data.pipelines} />
             ) : tab === "design" ? (
               <div className="space-y-4">
-                <DesignPanel kind={meta.kind} settings={state.settings} canEdit={canEdit} advanced={advanced} patch={(p) => dispatch({ type: "settings", patch: p })} />
+                <DesignPanel kind={meta.kind} settings={state.settings} canEdit={canEdit} patch={(p) => dispatch({ type: "settings", patch: p })} />
               </div>
             ) : null}
             {!isSupport && tab !== "design" && (

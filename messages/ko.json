@@ -2771,7 +2771,8 @@
       "timezone": "시간대",
       "webhooks": "웹훅",
       "email": "이메일",
-      "sms": "SMS"
+      "sms": "SMS",
+      "branding": "브랜딩"
     },
     "groups": {
       "account": "계정",
@@ -3252,7 +3253,8 @@
         "channel_web_chat": "웹사이트 채팅 채널",
         "channel_email": "이메일 채널",
         "broadcast_scheduling": "브로드캐스트 예약 전송",
-        "broadcast_recurring": "반복 브로드캐스트"
+        "broadcast_recurring": "반복 브로드캐스트",
+        "remove_branding": "OgaDesk 브랜딩 제거"
       },
       "upgradeTo": "{feature}을(를) 사용하려면 {plan}(으)로 업그레이드",
       "pickTitle": "요금제 선택",
@@ -3978,6 +3980,18 @@
       "status_pending": "결제 대기 중",
       "status_failed": "실패",
       "status_refunded": "환불됨"
+    },
+    "branding": {
+      "title": "브랜딩",
+      "description": "이메일, 수신 거부 페이지, 양식, 웹사이트 채팅에 OgaDesk 제공 문구를 표시할지 선택하세요.",
+      "toggle": "\"Powered by OgaDesk\" 표시",
+      "previewHidden": "아무것도 추가되지 않습니다.",
+      "locked": "끄기는 Starter 이상 요금제에서 가능합니다.",
+      "upgrade": "업그레이드",
+      "adminOnly": "소유자 또는 관리자만 변경할 수 있습니다.",
+      "saved": "저장됨",
+      "saveFailed": "저장하지 못했습니다",
+      "loadFailed": "설정을 불러오지 못했습니다"
     }
   },
   "SignupPage": {
@@ -5919,8 +5933,6 @@
       "themeAuto": "시스템",
       "themeLight": "라이트",
       "themeDark": "다크",
-      "hideBranding": "OgaDesk 배지 숨기기",
-      "hideBrandingHint": "\"OgaDesk 제공\" 문구가 표시되지 않습니다.",
       "hideBrandingLocked": "Starter 이상 요금제에서 사용할 수 있습니다.",
       "countryAuto": "자동 (방문자 위치)",
       "notify": "알림",
@@ -6014,7 +6026,8 @@
       "legacyTags": "Also tagged by name: {names}.",
       "legacyTagsClear": "Clear",
       "welcomeApproved": "승인됨",
-      "welcomeNotApproved": "이 템플릿은 더 이상 승인 상태가 아니어서 전송되지 않습니다. 다른 것을 고르세요."
+      "welcomeNotApproved": "이 템플릿은 더 이상 승인 상태가 아니어서 전송되지 않습니다. 다른 것을 고르세요.",
+      "brandingLink": "설정에서 \"Powered by OgaDesk\" 배지 관리"
     },
     "support": {
       "askName": "이름 묻기",

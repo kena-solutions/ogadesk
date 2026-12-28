@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { resolveAudienceContacts, type AudienceConfig } from '@/lib/broadcast-audience'
 import { getEntitlements } from '@/lib/billing/entitlements'
+import { showsBranding } from '@/lib/branding'
 import { buildEmail, buildTemplateEmail, recipientVariables, renderLiquid, type BuiltEmail } from '@/lib/campaigns/content'
 import { recipientToken } from '@/lib/campaigns/tracking'
 import { skipReason, unsubscribeToken } from '@/lib/campaigns/unsubscribe'
@@ -252,9 +253,10 @@ export async function deliverCampaignChunk(db: SupabaseClient, client: PostShiba
 
   const { data: account } = await db.from('accounts').select('name').eq('id', row.account_id).maybeSingle()
   const businessName = (account as { name?: string } | null)?.name ?? ''
+  const branding = await showsBranding(db, row.account_id)
   const built = campaign.html
-    ? buildTemplateEmail({ subject: campaign.subject, html: campaign.html, text: campaign.body, previewText: campaign.preview_text ?? '', businessName, siteUrl: SITE_URL })
-    : buildEmail({ subject: campaign.subject, body: campaign.body, businessName, siteUrl: SITE_URL })
+    ? buildTemplateEmail({ subject: campaign.subject, html: campaign.html, text: campaign.body, previewText: campaign.preview_text ?? '', businessName, siteUrl: SITE_URL, branding })
+    : buildEmail({ subject: campaign.subject, body: campaign.body, businessName, siteUrl: SITE_URL, branding })
   const name = (campaign.sender_name || sender.name || businessName).replace(/[\p{Cc}<>"]/gu, '').trim()
   const fromHeader = name ? `"${name}" <${sender.from}>` : sender.from
   if (single) return sendSingly(db, client, row, campaign.id, recipients, { from: fromHeader, replyTo: sender.replyTo, tenant, built })

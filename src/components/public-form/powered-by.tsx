@@ -1,3 +1,4 @@
+import { brandingUrl } from '@/lib/branding-link';
 import { stringsFor } from '@/lib/forms/public-strings';
 
 // The OgaDesk mark + wordmark for the public form footer. Built from the brand kit
@@ -10,7 +11,7 @@ export function PoweredBy({ lang, origin }: { lang?: string; origin?: string }) 
   const base = origin ?? '';
   return (
     <a
-      href={`${base}/?utm_source=form&utm_medium=powered_by`}
+      href={brandingUrl('form', base)}
       target="_blank"
       rel="noopener noreferrer"
       className="mx-auto flex w-fit items-center gap-1.5 pt-1 text-[11px] no-underline"

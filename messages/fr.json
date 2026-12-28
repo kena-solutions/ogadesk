@@ -2771,7 +2771,8 @@
       "timezone": "Fuseau horaire",
       "webhooks": "Webhooks",
       "email": "E-mail",
-      "sms": "SMS"
+      "sms": "SMS",
+      "branding": "Image de marque"
     },
     "groups": {
       "account": "Compte",
@@ -3252,7 +3253,8 @@
         "channel_web_chat": "Canal chat du site web",
         "channel_email": "Canal e-mail",
         "broadcast_scheduling": "Programmer des diffusions",
-        "broadcast_recurring": "Diffusions répétées"
+        "broadcast_recurring": "Diffusions répétées",
+        "remove_branding": "Retirer la marque OgaDesk"
       },
       "upgradeTo": "Passez à {plan} pour utiliser {feature}",
       "pickTitle": "Choisissez une formule",
@@ -3978,6 +3980,18 @@
       "status_pending": "En attente de paiement",
       "status_failed": "Échoué",
       "status_refunded": "Remboursé"
+    },
+    "branding": {
+      "title": "Image de marque",
+      "description": "Choisissez si vos e-mails, la page de désabonnement, les formulaires et le chat du site indiquent qu’ils sont propulsés par OgaDesk.",
+      "toggle": "Afficher « Powered by OgaDesk »",
+      "previewHidden": "Rien n’est ajouté.",
+      "locked": "La désactivation est disponible à partir de l’offre Starter.",
+      "upgrade": "Changer d’offre",
+      "adminOnly": "Seul un propriétaire ou un administrateur peut modifier ce réglage.",
+      "saved": "Enregistré",
+      "saveFailed": "Impossible d’enregistrer",
+      "loadFailed": "Impossible de charger ce réglage"
     }
   },
   "SignupPage": {
@@ -5919,8 +5933,6 @@
       "themeAuto": "Système",
       "themeLight": "Clair",
       "themeDark": "Sombre",
-      "hideBranding": "Masquer le badge OgaDesk",
-      "hideBrandingHint": "La mention « Propulsé par OgaDesk » ne sera pas affichée.",
       "hideBrandingLocked": "Disponible à partir du plan Starter.",
       "countryAuto": "Automatique (position du visiteur)",
       "notify": "Notifier",
@@ -6014,7 +6026,8 @@
       "legacyTags": "Aussi étiquetés par nom : {names}.",
       "legacyTagsClear": "Effacer",
       "welcomeApproved": "Approuvé",
-      "welcomeNotApproved": "Ce modèle n'est plus approuvé et ne sera pas envoyé. Choisissez-en un autre."
+      "welcomeNotApproved": "Ce modèle n'est plus approuvé et ne sera pas envoyé. Choisissez-en un autre.",
+      "brandingLink": "Gérer la mention « Powered by OgaDesk » dans les Paramètres"
     },
     "support": {
       "askName": "Demander leur nom",

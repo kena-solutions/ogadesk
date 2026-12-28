@@ -52,7 +52,7 @@ const PLANS = [
       broadcasts: false, broadcast_scheduling: true, broadcast_recurring: true, automations: true, flows: true, ai_assistant: false,
       public_api: true, mcp: false, outbound_webhooks: true, csv_import: true,
       coexistence: false, custom_connection: false, priority_support: false,
-      custom_fields: true, forms: true, forms_advanced: false, ai_tools: false,
+      custom_fields: true, forms: true, forms_advanced: false, ai_tools: false, remove_branding: false,
     },
   },
   {
@@ -96,7 +96,7 @@ const PLANS = [
       broadcasts: true, broadcast_scheduling: true, broadcast_recurring: true, automations: true, flows: true, ai_assistant: true,
       public_api: true, mcp: true, outbound_webhooks: true, csv_import: true,
       coexistence: true, custom_connection: false, priority_support: false,
-      custom_fields: true, forms: true, forms_advanced: true, ai_tools: true,
+      custom_fields: true, forms: true, forms_advanced: true, ai_tools: true, remove_branding: true,
     },
   },
   {
@@ -140,7 +140,7 @@ const PLANS = [
       broadcasts: true, broadcast_scheduling: true, broadcast_recurring: true, automations: true, flows: true, ai_assistant: true,
       public_api: true, mcp: true, outbound_webhooks: true, csv_import: true,
       coexistence: true, custom_connection: true, priority_support: true,
-      custom_fields: true, forms: true, forms_advanced: true, ai_tools: true,
+      custom_fields: true, forms: true, forms_advanced: true, ai_tools: true, remove_branding: true,
     },
   },
 ]

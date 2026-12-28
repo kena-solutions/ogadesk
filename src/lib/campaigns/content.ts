@@ -1,3 +1,4 @@
+import { brandingUrl } from '@/lib/branding-link'
 import { withDeviceCss } from '@/lib/templates/html'
 import { VARIABLE_TAG_SOURCE } from '@/lib/templates/variables'
 
@@ -65,7 +66,17 @@ function paragraphHtml(text: string, trackBase: string, links: string[]): string
   return out.replace(/\n/g, '<br>')
 }
 
-export function buildEmail(input: { subject: string; body: string; businessName: string; siteUrl: string }): BuiltEmail {
+/** "Powered by OgaDesk", under the unsubscribe line. Its link is not one of the campaign's tracked links. */
+export function brandingFooter(siteUrl: string): { html: string; text: string } {
+  const url = brandingUrl('email', siteUrl)
+  return {
+    html: `<p style="margin:8px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#999;text-align:center">Powered by <a href="${escapeHtml(url)}" style="color:#999;font-weight:bold">OgaDesk</a></p>`,
+    text: `\nPowered by OgaDesk: ${url}`,
+  }
+}
+
+export function buildEmail(input: { subject: string; body: string; businessName: string; siteUrl: string; branding?: boolean }): BuiltEmail {
+  const brand = input.branding ? brandingFooter(input.siteUrl) : { html: '', text: '' }
   const body = input.body.replace(/\r\n?/g, '\n').trim()
   const links = findLinks(body)
   const trackBase = `${input.siteUrl}/api/channels/email/c/{{ t }}`
@@ -75,11 +86,12 @@ export function buildEmail(input: { subject: string; body: string; businessName:
     '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222">',
     ...paragraphs.map((p) => `<p style="margin:0 0 14px">${paragraphHtml(p, trackBase, links)}</p>`),
     `<p style="margin:24px 0 0;font-size:12px;color:#777">${defang(escapeHtml(input.businessName))} &middot; <a href="{{ unsubscribe_url }}" style="color:#777">Unsubscribe</a></p>`,
+    brand.html,
     `<img src="${input.siteUrl}/api/channels/email/o/{{ t }}" width="1" height="1" alt="" style="display:none">`,
     '</div>',
   ].join('')
 
-  const text = `${defangText(body)}\n\n--\n${defangText(input.businessName)}\nUnsubscribe: {{ unsubscribe_url }}`
+  const text = `${defangText(body)}\n\n--\n${defangText(input.businessName)}\nUnsubscribe: {{ unsubscribe_url }}${brand.text}`
   const subject = defangText(input.subject.replace(/[\r\n]+/g, ' ').trim()).slice(0, 200)
   return { subject, html, text, links }
 }
@@ -116,7 +128,8 @@ const hiddenPreheader = (text: string) => (text ? `<div style="display:none;max-
  * The shared email of a campaign made from a template: the template's html with tracked links, the unsubscribe
  * footer and the open pixel added, as Liquid. `links` is the tracked list, in the order the links appear.
  */
-export function buildTemplateEmail(input: { subject: string; html: string; text: string; previewText?: string; businessName: string; siteUrl: string }): BuiltEmail {
+export function buildTemplateEmail(input: { subject: string; html: string; text: string; previewText?: string; businessName: string; siteUrl: string; branding?: boolean }): BuiltEmail {
+  const brand = input.branding ? brandingFooter(input.siteUrl) : { html: '', text: '' }
   const links: string[] = []
   const trackBase = `${input.siteUrl}/api/channels/email/c/{{ t }}`
   const body = toLiquid(input.html, 'html').replace(/(<a\b[^>]*?\shref=")([^"]*)(")/gi, (whole, open: string, href: string, close: string) => {
@@ -128,8 +141,8 @@ export function buildTemplateEmail(input: { subject: string; html: string; text:
   })
   const footer = `<p style="margin:24px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#777;text-align:center">${toLiquid(escapeHtml(input.businessName), 'html')} &middot; <a href="{{ unsubscribe_url }}" style="color:#777">Unsubscribe</a></p>`
   const pixel = `<img src="${input.siteUrl}/api/channels/email/o/{{ t }}" width="1" height="1" alt="" style="display:none">`
-  const html = withDeviceCss(`${hiddenPreheader(input.previewText ?? '')}${body}${footer}${pixel}`)
-  const text = `${toLiquid(input.text, 'text')}\n\n--\n${defangText(input.businessName)}\nUnsubscribe: {{ unsubscribe_url }}`
+  const html = withDeviceCss(`${hiddenPreheader(input.previewText ?? '')}${body}${footer}${brand.html}${pixel}`)
+  const text = `${toLiquid(input.text, 'text')}\n\n--\n${defangText(input.businessName)}\nUnsubscribe: {{ unsubscribe_url }}${brand.text}`
   const subject = toLiquid(input.subject.replace(/[\r\n]+/g, ' ').trim(), 'text').slice(0, 300)
   return { subject, html, text, links }
 }

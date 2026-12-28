@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 
 import { requireRole } from '@/lib/auth/account'
+import { showsBranding } from '@/lib/branding'
 import { supabaseAdmin } from '@/lib/automations/admin-client'
 import { assertFeature, getLimit } from '@/lib/billing/entitlements'
 import { monthStartUtc } from '@/lib/billing/usage'
@@ -24,6 +25,7 @@ export async function GET() {
     )
     return NextResponse.json({
       advanced,
+      branded: await showsBranding(ctx.supabase, ctx.accountId),
       // Which verification codes can work for this account (WhatsApp needs a connection + approved code template).
       verify: await verifyAvailability(ctx.supabase, ctx.accountId),
       planName: formsLimit.planName,

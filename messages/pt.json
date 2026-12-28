@@ -2771,7 +2771,8 @@
       "timezone": "Fuso horário",
       "webhooks": "Webhooks",
       "email": "E-mail",
-      "sms": "SMS"
+      "sms": "SMS",
+      "branding": "Marca"
     },
     "groups": {
       "account": "Conta",
@@ -3252,7 +3253,8 @@
         "channel_web_chat": "Canal de chat do site",
         "channel_email": "Canal de e-mail",
         "broadcast_scheduling": "Agendar transmissões",
-        "broadcast_recurring": "Transmissões recorrentes"
+        "broadcast_recurring": "Transmissões recorrentes",
+        "remove_branding": "Remover a marca OgaDesk"
       },
       "upgradeTo": "Faça upgrade para {plan} para usar {feature}",
       "pickTitle": "Escolha um plano",
@@ -3978,6 +3980,18 @@
       "status_pending": "Aguardando pagamento",
       "status_failed": "Falhou",
       "status_refunded": "Reembolsado"
+    },
+    "branding": {
+      "title": "Marca",
+      "description": "Escolha se os seus e-mails, a página de cancelamento, os formulários e o chat do site mostram que funcionam com OgaDesk.",
+      "toggle": "Mostrar «Powered by OgaDesk»",
+      "previewHidden": "Nada é adicionado.",
+      "locked": "Desativar está disponível a partir do plano Starter.",
+      "upgrade": "Mudar de plano",
+      "adminOnly": "Apenas um proprietário ou administrador pode alterar isto.",
+      "saved": "Guardado",
+      "saveFailed": "Não foi possível guardar",
+      "loadFailed": "Não foi possível carregar esta definição"
     }
   },
   "SignupPage": {
@@ -5919,8 +5933,6 @@
       "themeAuto": "Sistema",
       "themeLight": "Claro",
       "themeDark": "Escuro",
-      "hideBranding": "Ocultar o selo da OgaDesk",
-      "hideBrandingHint": "A linha \"Feito com OgaDesk\" não será exibida.",
       "hideBrandingLocked": "Disponível nos planos Starter e superiores.",
       "countryAuto": "Automático (localização do visitante)",
       "notify": "Notificar",
@@ -6014,7 +6026,8 @@
       "legacyTags": "Também com tags por nome: {names}.",
       "legacyTagsClear": "Limpar",
       "welcomeApproved": "Aprovado",
-      "welcomeNotApproved": "Este modelo não está mais aprovado e não será enviado. Escolha outro."
+      "welcomeNotApproved": "Este modelo não está mais aprovado e não será enviado. Escolha outro.",
+      "brandingLink": "Gerir a menção «Powered by OgaDesk» nas Definições"
     },
     "support": {
       "askName": "Pedir o nome",

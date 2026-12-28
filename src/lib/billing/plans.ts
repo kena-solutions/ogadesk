@@ -59,6 +59,7 @@ export const FEATURE_DEFS = {
   forms: 'Lead forms and support button',
   forms_advanced: 'Form scoring, round-robin and welcome message',
   ai_tools: 'AI tools and integrations (MCP, HTTP, Calendar, Paystack)',
+  remove_branding: 'Remove OgaDesk branding',
 } as const
 
 /**
