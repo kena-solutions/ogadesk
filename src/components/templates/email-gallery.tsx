@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Code2, FileText, LayoutTemplate, Loader2 } from 'lucide-react';
+import { Code2, FileText, LayoutTemplate, Loader2, Sparkles } from 'lucide-react';
 
+import { AiEmailCreator } from '@/components/templates/ai-email-creator';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { EmailPreview } from '@/components/templates/email-preview';
@@ -30,6 +31,7 @@ export function EmailGallery({ open, onClose, onPick, currentId }: { open: boole
   const [mine, setMine] = useState<EmailTemplateSummary[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<Record<string, EmailTemplate>>({});
+  const [ai, setAi] = useState(false);
 
   useEffect(() => {
     if (!open || mine) return;
@@ -69,12 +71,17 @@ export function EmailGallery({ open, onClose, onPick, currentId }: { open: boole
   ];
 
   return (
-    <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
+    <>
+    {ai && open ? <AiEmailCreator onBack={() => setAi(false)} onDone={(c) => (setAi(false), onPick(c))} /> : null}
+    <Dialog open={open && !ai} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-5xl">
         <DialogHeader>
           <DialogTitle>{t('addContent')}</DialogTitle>
         </DialogHeader>
         <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" onClick={() => setAi(true)}>
+            <Sparkles className="size-4" /> {t('aiCreate')}
+          </Button>
           <span className="text-muted-foreground text-sm">{t('fromScratch')}</span>
           <Button variant="outline" size="sm" onClick={() => onPick({ editor: 'blocks', html: '', blocks: { style: DEFAULT_STYLE, blocks: [] } })}>
             <LayoutTemplate className="size-4" /> {t('blocksEditor')}
@@ -132,5 +139,6 @@ export function EmailGallery({ open, onClose, onPick, currentId }: { open: boole
         </div>
       </DialogContent>
     </Dialog>
+    </>
   );
 }

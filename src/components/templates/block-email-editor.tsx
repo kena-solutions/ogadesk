@@ -8,6 +8,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { Clapperboard, Code2, Copy, ShoppingBag, GripVertical, Heading1, ImageIcon, Loader2, Menu, Minus, MoveVertical, MousePointerClick, Redo2, Share2, Star, Trash2, Type, Undo2, Monitor, Smartphone, X } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { AiFineTune } from '@/components/templates/ai-fine-tune';
 import { ColorField, Field, Properties } from '@/components/templates/block-fields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -308,6 +309,7 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
           <div className="flex gap-1">
             <Button type="button" variant="outline" size="icon-sm" aria-label={t('undo')} disabled={!past.length || disabled} onClick={undo}><Undo2 className="size-4" /></Button>
             <Button type="button" variant="outline" size="icon-sm" aria-label={t('redo')} disabled={!future.length || disabled} onClick={redo}><Redo2 className="size-4" /></Button>
+            {canEditSettings ? <AiFineTune doc={doc} disabled={disabled} onApply={(next) => commit(next)} /> : null}
           </div>
           <SegmentedControl
             className="w-auto"
@@ -316,7 +318,7 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
             options={[{ value: 'desktop', label: t('desktop'), icon: <Monitor className="size-4" />, iconOnly: true }, { value: 'mobile', label: t('mobile'), icon: <Smartphone className="size-4" />, iconOnly: true }]}
           />
         </div>
-        <div className="max-h-[70vh] overflow-auto rounded-lg border p-4" style={{ backgroundColor: st.background }} onClick={() => setSelectedId(null)}>
+        <div className="max-h-[calc(100vh-11rem)] overflow-auto rounded-lg border p-4" style={{ backgroundColor: st.background }} onClick={() => setSelectedId(null)}>
           <div className="mx-auto" style={{ width: '100%', maxWidth: device === 'mobile' ? 375 : st.width, backgroundColor: st.contentBackground, borderRadius: 8, padding: '16px 0' }}>
             <SortableContext items={doc.blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
               {doc.blocks.map((b, i) => (

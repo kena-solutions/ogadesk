@@ -200,6 +200,9 @@ export const RATE_LIMITS = {
    *  key past the provider's own rate limit. 60/min ≈ three busy agents
    *  drafting flat-out. */
   aiDraftAccount: { limit: 60, windowMs: 60_000 },
+  /** The AI email writer (create and fine-tune): each call is a long, paid generation. */
+  aiEmailTemplate: { limit: 10, windowMs: 60_000 },
+  aiEmailTemplateAccount: { limit: 30, windowMs: 60_000 },
   /** In-app assistant messages, per person and per workspace (each can fan out into many tool calls). */
   /** Anonymous OAuth endpoints (client registration, token exchange), per address. */
   oauthPublic: { limit: 30, windowMs: 60_000 },

@@ -4,9 +4,10 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, Eye, Loader2, Plus } from 'lucide-react';
+import { ArrowLeft, Eye, Loader2, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
+import { FullScreenEditor } from '@/components/templates/full-screen-editor';
 import { EmailGallery, type PickedContent } from '@/components/templates/email-gallery';
 import { BlockEmailEditor } from '@/components/templates/block-email-editor';
 import { EmailPreview } from '@/components/templates/email-preview';
@@ -55,6 +56,8 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
   const [baseline, setBaseline] = useState<Draft>(EMPTY);
   const [busy, setBusy] = useState(false);
   const [gallery, setGallery] = useState(false);
+  // The editors open full screen; the page keeps the sender, subject and a preview of the content.
+  const [editing, setEditing] = useState(false);
   const [preview, setPreview] = useState(false);
   const [testing, setTesting] = useState(false);
   // A new key re-creates the editor when the content is replaced from the gallery.
@@ -89,9 +92,10 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
     setGallery(false);
     setDraft((d) => ({ ...d, editor: c.editor, html: c.blocks ? blocksToHtml(c.blocks) : c.html, blocks: c.editor === 'blocks' ? (c.blocks ?? null) : null, subject: d.subject.trim() ? d.subject : (c.subject ?? d.subject), previewText: d.previewText.trim() ? d.previewText : (c.previewText ?? d.previewText) }));
     setEditorKey((k) => k + 1);
+    setEditing(true);
   }
 
-  async function save() {
+  async function save(): Promise<boolean> {
     setBusy(true);
     try {
       const r = await fetch('/api/templates/email', {
@@ -114,7 +118,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
       const d = (await r.json().catch(() => null)) as { template?: EmailTemplate; error?: string } | null;
       if (!r.ok || !d?.template) {
         toast.error(d?.error && ERRORS[d.error] ? t(ERRORS[d.error]) : th('actionFailed'));
-        return;
+        return false;
       }
       setSaved(d.template);
       setBaseline(draft);
@@ -123,9 +127,21 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
         setTemplateId(d.template.id);
         router.replace(`/message-templates/email/${d.template.id}`);
       }
+      return true;
     } finally {
       setBusy(false);
     }
+  }
+
+  /** Save and go back to the page. Without a subject nothing can be saved yet, so go back and point at it. */
+  async function saveAndQuit() {
+    if (!draft.name.trim() || !draft.subject.trim()) {
+      setEditing(false);
+      toast.error(t('fsNeedSubject'));
+      requestAnimationFrame(() => document.getElementById('email-subject')?.focus());
+      return;
+    }
+    if (!dirty || (await save())) setEditing(false);
   }
 
   async function sendTest() {
@@ -146,11 +162,9 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline) || !saved;
   const canSave = canEditSettings && !busy && dirty && draft.name.trim() && draft.subject.trim() && draft.html.trim();
   const editable = canEditSettings;
-  // The block editor needs the whole width; sender and subject move above it.
-  const wide = draft.editor === 'blocks';
 
   return (
-    <div className={cn('mx-auto space-y-6', wide ? 'max-w-7xl' : 'max-w-6xl')}>
+    <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <Link href="/message-templates" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
           <ArrowLeft className="size-4" /> {th('back')}
@@ -185,7 +199,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
         ) : null}
       </div>
 
-      <div className={cn('grid gap-6', !wide && 'lg:grid-cols-[1fr_340px]')}>
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <section className="bg-card space-y-3 rounded-xl border p-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-medium">{t('content')}</h2>
@@ -195,12 +209,15 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
               </Button>
             ) : null}
           </div>
-          {draft.editor === 'simple' ? (
-            <SimpleEmailEditor key={editorKey} html={draft.html} disabled={!editable} onChange={(html) => set('html', html)} />
-          ) : draft.editor === 'blocks' && draft.blocks ? (
-            <BlockEmailEditor key={editorKey} doc={draft.blocks} disabled={!editable} onChange={(blocks) => setDraft((d) => ({ ...d, blocks, html: blocksToHtml(blocks) }))} />
-          ) : draft.editor === 'html' ? (
-            <HtmlEmailEditor key={editorKey} html={draft.html} disabled={!editable} onChange={(html) => set('html', html)} />
+          {draft.editor ? (
+            <div className="space-y-3">
+              <EmailPreview html={draft.html} />
+              {editable ? (
+                <Button type="button" onClick={() => setEditing(true)}>
+                  <Pencil className="size-4" /> {t('editContent')}
+                </Button>
+              ) : null}
+            </div>
           ) : (
             <div className="rounded-xl border border-dashed p-10 text-center">
               <p className="text-sm font-medium">{t('noContent')}</p>
@@ -214,7 +231,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           )}
         </section>
 
-        <aside className={cn(wide ? 'order-first grid gap-4 md:grid-cols-2' : 'space-y-4')}>
+        <aside className="space-y-4">
           <section className="bg-card space-y-3 rounded-xl border p-4">
             <h2 className="font-medium">{t('sender')}</h2>
             <div className="block space-y-1 text-sm">
@@ -238,6 +255,22 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           </section>
         </aside>
       </div>
+
+      {editing && draft.editor ? (
+        <FullScreenEditor
+          name={draft.name} onName={(v) => set('name', v)} dirty={dirty} saving={busy} editable={editable}
+          onBack={() => setEditing(false)} onPreview={() => setPreview(true)} previewDisabled={!draft.html.trim()}
+          onSaveQuit={() => void saveAndQuit()} className={draft.editor === 'blocks' ? '' : 'mx-auto w-full max-w-6xl'}
+        >
+          {draft.editor === 'simple' ? (
+            <SimpleEmailEditor key={editorKey} html={draft.html} disabled={!editable} onChange={(html) => set('html', html)} />
+          ) : draft.editor === 'blocks' && draft.blocks ? (
+            <BlockEmailEditor key={editorKey} doc={draft.blocks} disabled={!editable} onChange={(blocks) => setDraft((d) => ({ ...d, blocks, html: blocksToHtml(blocks) }))} />
+          ) : (
+            <HtmlEmailEditor key={editorKey} html={draft.html} disabled={!editable} onChange={(html) => set('html', html)} />
+          )}
+        </FullScreenEditor>
+      ) : null}
 
       <EmailGallery open={gallery} onClose={() => setGallery(false)} onPick={pick} currentId={templateId} />
       <Dialog open={preview} onOpenChange={setPreview}>
