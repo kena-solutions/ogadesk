@@ -36,6 +36,8 @@ export const featureUseCases = {
   'widget.aiResults': NON_DEV,
   'widget.team': NON_DEV,
   'widget.activity': NON_DEV,
+  'widget.sms': ALL, // SMS card: developers send texts through the API (shown only while the platform offers SMS)
+  'widget.email': ALL, // Email card: developers send email through the API and SMTP
   'tile.inbox': NON_DEV, // attention tiles: waiting, unassigned, reply windows closing
   'setup.generic': NON_DEV, // contacts/template/teammate setup steps (WhatsApp is shown to everyone)
   'kpi.dealsWon': ['sales'],
@@ -98,6 +100,7 @@ export const featureChannels: Partial<Record<FeatureId, readonly ChannelId[]>> =
   'nav.templates': ['whatsapp', 'email'],
   'nav.broadcasts': ['whatsapp', 'email'],
   'widget.campaigns': ['whatsapp'],
+  'widget.email': ['email'],
   'kpi.broadcasts': ['whatsapp'],
   'action.sendTemplate': ['whatsapp'],
   'action.createBroadcast': ['whatsapp'],

@@ -1575,7 +1575,9 @@
           "team": "Timu",
           "campaigns": "Kampeni",
           "activity": "Shughuli za hivi karibuni",
-          "aiResults": "Matokeo ya AI"
+          "aiResults": "Matokeo ya AI",
+          "sms": "SMS",
+          "email": "Barua pepe"
         }
       },
       "aiResults": {
@@ -1592,6 +1594,41 @@
         "chipDefault": "Jaribio la {plan} (chaguo-msingi) · siku {days} zimebaki",
         "titleChosen": "Jaribio lako la bure linaisha {date}. Bofya kuchagua mpango.",
         "titleDefault": "Hakuna mpango uliochaguliwa, kwa hiyo jaribio la chaguo-msingi limetumika. Linaisha {date}. Bofya kuchagua mpango."
+      },
+      "messaging": {
+        "title_sms": "SMS",
+        "title_email": "Barua pepe",
+        "today": "Leo",
+        "lastDays": "Siku {days} zilizopita",
+        "manage": "Dhibiti",
+        "loadFailed": "Imeshindikana kupakia kadi hii.",
+        "retry": "Jaribu tena",
+        "left_sms": "salio la SMS",
+        "left_email": "barua pepe zilizobaki",
+        "smsFree": "{count} za bure",
+        "emailSplit": "{plan} za mpango, {bought} ulizonunua",
+        "emailSentMonth": "{count} zimetumwa mwezi huu",
+        "emailToday": "leo {used} kati ya {max}",
+        "unlimited": "Bila kikomo",
+        "claim": "Pata salio {count} la bure",
+        "claimed": "Salio {count} la bure limeongezwa",
+        "claimFailed": "Haikufanikiwa. Jaribu tena.",
+        "topUp": "Ongeza salio",
+        "empty": "Hakuna kilichotumwa katika kipindi hiki.",
+        "connectHint": "Unganisha kikoa chako cha barua pepe ili uanze kutuma.",
+        "connect": "Sanidi barua pepe",
+        "sent": "zimetumwa",
+        "source_campaigns": "Kampeni",
+        "source_api": "API",
+        "source_replies": "Majibu",
+        "source_smtp": "SMTP",
+        "results": "Matokeo ya kampeni",
+        "delivered": "Zimefika",
+        "failed": "Zimeshindikana",
+        "opened": "Zimefunguliwa",
+        "clicked": "Zimebofywa",
+        "latest": "Kampeni ya karibuni",
+        "latestResult": "{sent} zimetumwa · {delivered} zimefika · {failed} zimeshindikana"
       }
     }
   },

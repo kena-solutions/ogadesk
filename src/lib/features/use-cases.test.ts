@@ -50,3 +50,16 @@ describe('repeating email and SMS broadcasts', () => {
     expect(isFeatureEnabled('action.recurringSmsCampaign', ['developer'], ['email'])).toBe(false)
   })
 })
+
+describe('the SMS and Email dashboard cards', () => {
+  it('show for every use case', () => {
+    for (const useCase of ['developer', 'support', 'sales', 'marketing']) {
+      expect(isFeatureEnabled('widget.sms', [useCase])).toBe(true)
+      expect(isFeatureEnabled('widget.email', [useCase])).toBe(true)
+    }
+  })
+  it('hides the email card without the email channel', () => {
+    expect(isFeatureEnabled('widget.email', ['sales'], ['whatsapp'])).toBe(false)
+    expect(isFeatureEnabled('widget.email', ['sales'], ['email'])).toBe(true)
+  })
+})

@@ -391,7 +391,9 @@
           "team": "Équipe",
           "campaigns": "Campagnes",
           "activity": "Activité récente",
-          "aiResults": "Résultats de l’IA"
+          "aiResults": "Résultats de l’IA",
+          "sms": "SMS",
+          "email": "E-mail"
         }
       },
       "aiResults": {
@@ -408,6 +410,41 @@
         "chipDefault": "Essai {plan} (par défaut) · {days, plural, one {# jour restant} other {# jours restants}}",
         "titleChosen": "Votre essai gratuit se termine le {date}. Cliquez pour choisir une formule.",
         "titleDefault": "Aucune formule n'a été choisie, l'essai par défaut a donc été appliqué. Il se termine le {date}. Cliquez pour choisir une formule."
+      },
+      "messaging": {
+        "title_sms": "SMS",
+        "title_email": "E-mail",
+        "today": "Aujourd'hui",
+        "lastDays": "{days} derniers jours",
+        "manage": "Gérer",
+        "loadFailed": "Impossible de charger cette carte.",
+        "retry": "Réessayer",
+        "left_sms": "crédits SMS restants",
+        "left_email": "e-mails restants",
+        "smsFree": "{count} gratuits",
+        "emailSplit": "{plan} du forfait, {bought} achetés",
+        "emailSentMonth": "{count} envoyés ce mois-ci",
+        "emailToday": "aujourd'hui {used} sur {max}",
+        "unlimited": "Illimité",
+        "claim": "Obtenir {count} crédits gratuits",
+        "claimed": "{count} crédits gratuits ajoutés",
+        "claimFailed": "Cela n'a pas fonctionné. Réessayez.",
+        "topUp": "Recharger",
+        "empty": "Aucun envoi sur cette période.",
+        "connectHint": "Connectez votre domaine e-mail pour commencer à envoyer.",
+        "connect": "Configurer l'e-mail",
+        "sent": "envoyés",
+        "source_campaigns": "Campagnes",
+        "source_api": "API",
+        "source_replies": "Réponses",
+        "source_smtp": "SMTP",
+        "results": "Résultats des campagnes",
+        "delivered": "Distribués",
+        "failed": "Échecs",
+        "opened": "Ouverts",
+        "clicked": "Cliqués",
+        "latest": "Dernière campagne",
+        "latestResult": "{sent} envoyés · {delivered} distribués · {failed} échecs"
       }
     }
   },

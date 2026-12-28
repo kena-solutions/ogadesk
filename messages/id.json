@@ -1575,7 +1575,9 @@
           "team": "Tim",
           "campaigns": "Kampanye",
           "activity": "Aktivitas terbaru",
-          "aiResults": "Hasil AI"
+          "aiResults": "Hasil AI",
+          "sms": "SMS",
+          "email": "Email"
         }
       },
       "aiResults": {
@@ -1592,6 +1594,41 @@
         "chipDefault": "Uji coba {plan} (default) · sisa {days} hari",
         "titleChosen": "Uji coba gratis Anda berakhir {date}. Klik untuk memilih paket.",
         "titleDefault": "Tidak ada paket yang dipilih, jadi uji coba default diterapkan. Berakhir {date}. Klik untuk memilih paket."
+      },
+      "messaging": {
+        "title_sms": "SMS",
+        "title_email": "Email",
+        "today": "Hari ini",
+        "lastDays": "{days} hari terakhir",
+        "manage": "Kelola",
+        "loadFailed": "Kartu ini gagal dimuat.",
+        "retry": "Coba lagi",
+        "left_sms": "sisa kredit SMS",
+        "left_email": "sisa email",
+        "smsFree": "{count} gratis",
+        "emailSplit": "{plan} dari paket, {bought} dibeli",
+        "emailSentMonth": "{count} terkirim bulan ini",
+        "emailToday": "hari ini {used} dari {max}",
+        "unlimited": "Tanpa batas",
+        "claim": "Klaim {count} kredit gratis",
+        "claimed": "{count} kredit gratis ditambahkan",
+        "claimFailed": "Tidak berhasil. Coba lagi.",
+        "topUp": "Isi ulang",
+        "empty": "Tidak ada pengiriman pada periode ini.",
+        "connectHint": "Hubungkan domain email Anda untuk mulai mengirim.",
+        "connect": "Siapkan email",
+        "sent": "terkirim",
+        "source_campaigns": "Kampanye",
+        "source_api": "API",
+        "source_replies": "Balasan",
+        "source_smtp": "SMTP",
+        "results": "Hasil kampanye",
+        "delivered": "Sampai",
+        "failed": "Gagal",
+        "opened": "Dibuka",
+        "clicked": "Diklik",
+        "latest": "Kampanye terbaru",
+        "latestResult": "{sent} terkirim · {delivered} sampai · {failed} gagal"
       }
     }
   },

@@ -1575,7 +1575,9 @@
           "team": "टीम",
           "campaigns": "कैंपेन",
           "activity": "हाल की गतिविधि",
-          "aiResults": "AI परिणाम"
+          "aiResults": "AI परिणाम",
+          "sms": "SMS",
+          "email": "ईमेल"
         }
       },
       "aiResults": {
@@ -1592,6 +1594,41 @@
         "chipDefault": "{plan} ट्रायल (डिफ़ॉल्ट) · {days} दिन बाकी",
         "titleChosen": "आपका मुफ़्त ट्रायल {date} को खत्म होगा। प्लान चुनने के लिए क्लिक करें।",
         "titleDefault": "कोई प्लान नहीं चुना गया, इसलिए डिफ़ॉल्ट ट्रायल लागू हुआ। यह {date} को खत्म होगा। प्लान चुनने के लिए क्लिक करें।"
+      },
+      "messaging": {
+        "title_sms": "SMS",
+        "title_email": "ईमेल",
+        "today": "आज",
+        "lastDays": "पिछले {days} दिन",
+        "manage": "प्रबंधित करें",
+        "loadFailed": "यह कार्ड लोड नहीं हो सका।",
+        "retry": "फिर कोशिश करें",
+        "left_sms": "SMS क्रेडिट बाकी",
+        "left_email": "ईमेल बाकी",
+        "smsFree": "{count} मुफ़्त",
+        "emailSplit": "{plan} प्लान से, {bought} खरीदे हुए",
+        "emailSentMonth": "इस महीने {count} भेजे गए",
+        "emailToday": "आज {max} में से {used}",
+        "unlimited": "असीमित",
+        "claim": "{count} मुफ़्त क्रेडिट पाएँ",
+        "claimed": "{count} मुफ़्त क्रेडिट जोड़े गए",
+        "claimFailed": "यह नहीं हो सका। फिर कोशिश करें।",
+        "topUp": "टॉप अप",
+        "empty": "इस अवधि में कुछ नहीं भेजा गया।",
+        "connectHint": "भेजना शुरू करने के लिए अपना ईमेल डोमेन जोड़ें।",
+        "connect": "ईमेल सेट अप करें",
+        "sent": "भेजे गए",
+        "source_campaigns": "कैंपेन",
+        "source_api": "API",
+        "source_replies": "जवाब",
+        "source_smtp": "SMTP",
+        "results": "कैंपेन के नतीजे",
+        "delivered": "पहुँचे",
+        "failed": "विफल",
+        "opened": "खोले गए",
+        "clicked": "क्लिक किए गए",
+        "latest": "नवीनतम कैंपेन",
+        "latestResult": "{sent} भेजे · {delivered} पहुँचे · {failed} विफल"
       }
     }
   },

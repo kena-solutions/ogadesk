@@ -41,6 +41,7 @@ import { AttentionRow } from '@/components/dashboard/attention-row'
 import { AiResultsCard } from '@/components/dashboard/ai-results-card'
 import { CampaignsCard } from '@/components/dashboard/campaigns-card'
 import { KpiRow } from '@/components/dashboard/kpi-row'
+import { MessagingCard } from '@/components/dashboard/messaging-card'
 import { MessageVolumeCard } from '@/components/dashboard/message-volume-card'
 import { OverviewHeader } from '@/components/dashboard/overview-header'
 import { PipelineCard } from '@/components/dashboard/pipeline-card'
@@ -65,7 +66,7 @@ function DashboardPageInner() {
   const searchParams = useSearchParams()
   const range = parseOverviewRange(searchParams.get('range'))
   const tl = useTranslations('Dashboard.overview.layout')
-  const { defaultCurrency, profile, user, useCases, channels } = useAuth()
+  const { defaultCurrency, profile, user, useCases, channels, smsAvailable } = useAuth()
   const { layout, move, hide, show, reset } = useDashboardLayout(user?.id)
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -165,7 +166,8 @@ function DashboardPageInner() {
   // (developer-only) keep their dashboard, with the checklist above it until its steps are done.
   const showLayout = !(data && needsSetup(data.setup) && isFeatureEnabled('setup.generic', useCases))
   const developerOnlySetup = data && !isFeatureEnabled('setup.generic', useCases)
-  const enabled = (id: WidgetId) => isFeatureEnabled(WIDGET_FEATURE[id], useCases, channels)
+  // SMS is not a channel: it shows only where the platform offers it.
+  const enabled = (id: WidgetId) => (id !== 'sms' || smsAvailable === true) && isFeatureEnabled(WIDGET_FEATURE[id], useCases, channels)
   const visible = visibleWidgets(layout).filter(enabled)
   const widgets: Record<WidgetId, () => ReactNode> = {
     attention: () => <AttentionRow data={data} now={now} onlineCount={onlineCount} />,
@@ -176,6 +178,8 @@ function DashboardPageInner() {
     team: () => <TeamCard data={data} now={now} />,
     campaigns: () => <CampaignsCard data={data} />,
     aiResults: () => <AiResultsCard />,
+    sms: () => <MessagingCard channel="sms" days={range} />,
+    email: () => <MessagingCard channel="email" days={range} />,
     activity: () => <ActivityFeed items={activity} loading={activityLoading} />,
   }
 

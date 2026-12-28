@@ -391,7 +391,9 @@
           "team": "Team",
           "campaigns": "Campaigns",
           "activity": "Recent activity",
-          "aiResults": "AI results"
+          "aiResults": "AI results",
+          "sms": "SMS",
+          "email": "Email"
         }
       },
       "aiResults": {
@@ -408,6 +410,41 @@
         "chipDefault": "{plan} trial (default) · {days, plural, one {# day} other {# days}} left",
         "titleChosen": "Your free trial ends {date}. Click to choose a plan.",
         "titleDefault": "No plan was chosen, so the default trial was applied. It ends {date}. Click to choose a plan."
+      },
+      "messaging": {
+        "title_sms": "SMS",
+        "title_email": "Email",
+        "today": "Today",
+        "lastDays": "Last {days} days",
+        "manage": "Manage",
+        "loadFailed": "Couldn't load this card.",
+        "retry": "Try again",
+        "left_sms": "SMS credits left",
+        "left_email": "emails left",
+        "smsFree": "{count} free",
+        "emailSplit": "{plan} from plan, {bought} bought",
+        "emailSentMonth": "{count} sent this month",
+        "emailToday": "today {used} of {max}",
+        "unlimited": "Unlimited",
+        "claim": "Claim {count} free credits",
+        "claimed": "{count} free credits added",
+        "claimFailed": "That didn't work. Try again.",
+        "topUp": "Top up",
+        "empty": "Nothing sent in this period.",
+        "connectHint": "Connect your email domain to start sending.",
+        "connect": "Set up email",
+        "sent": "sent",
+        "source_campaigns": "Campaigns",
+        "source_api": "API",
+        "source_replies": "Replies",
+        "source_smtp": "SMTP",
+        "results": "Campaign results",
+        "delivered": "Delivered",
+        "failed": "Failed",
+        "opened": "Opened",
+        "clicked": "Clicked",
+        "latest": "Latest campaign",
+        "latestResult": "{sent} sent · {delivered} delivered · {failed} failed"
       }
     }
   },

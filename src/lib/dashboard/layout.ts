@@ -15,6 +15,8 @@ export const WIDGET_IDS = [
   'team',
   'campaigns',
   'aiResults',
+  'sms',
+  'email',
   'activity',
 ] as const
 export type WidgetId = (typeof WIDGET_IDS)[number]
@@ -28,6 +30,8 @@ export const WIDGET_FEATURE: Partial<Record<WidgetId, FeatureId>> = {
   kpis: 'widget.kpis',
   team: 'widget.team',
   activity: 'widget.activity',
+  sms: 'widget.sms',
+  email: 'widget.email',
 }
 
 /** Width on the 6-column xl grid; narrower screens collapse (see WIDGET_SPAN). */
@@ -42,6 +46,8 @@ export const WIDGET_SIZE: Record<WidgetId, WidgetSize> = {
   team: 'third',
   campaigns: 'third',
   aiResults: 'third',
+  sms: 'third',
+  email: 'third',
   activity: 'full',
 }
 
@@ -69,7 +75,8 @@ export function isWidgetId(v: unknown): v is WidgetId {
 
 /**
  * Read a stored layout. Unknown ids and duplicates are dropped, widgets
- * added in a later release are appended, junk falls back to the default.
+ * added in a later release go after the card they follow by default (else last),
+ * junk falls back to the default.
  */
 export function parseLayout(raw: string | null | undefined): DashboardLayout {
   if (!raw) return DEFAULT_LAYOUT
@@ -78,7 +85,11 @@ export function parseLayout(raw: string | null | undefined): DashboardLayout {
     if (!v || typeof v !== 'object' || !Array.isArray(v.order)) return DEFAULT_LAYOUT
     const order: WidgetId[] = []
     for (const id of v.order) if (isWidgetId(id) && !order.includes(id)) order.push(id)
-    for (const id of WIDGET_IDS) if (!order.includes(id)) order.push(id)
+    WIDGET_IDS.forEach((id, i) => {
+      if (order.includes(id)) return
+      const after = i > 0 ? order.indexOf(WIDGET_IDS[i - 1]) : -1
+      order.splice(after < 0 ? order.length : after + 1, 0, id)
+    })
     const hidden: WidgetId[] = []
     if (Array.isArray(v.hidden)) {
       for (const id of v.hidden) if (isWidgetId(id) && !hidden.includes(id)) hidden.push(id)

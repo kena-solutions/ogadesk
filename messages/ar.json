@@ -1575,7 +1575,9 @@
           "team": "الفريق",
           "campaigns": "الحملات",
           "activity": "النشاط الأخير",
-          "aiResults": "نتائج الذكاء الاصطناعي"
+          "aiResults": "نتائج الذكاء الاصطناعي",
+          "sms": "الرسائل النصية",
+          "email": "البريد الإلكتروني"
         }
       },
       "aiResults": {
@@ -1592,6 +1594,41 @@
         "chipDefault": "تجربة {plan} (افتراضية) · متبقي {days} يوم",
         "titleChosen": "تنتهي تجربتك المجانية في {date}. انقر لاختيار باقة.",
         "titleDefault": "لم تُختر باقة، لذلك طُبقت التجربة الافتراضية. تنتهي في {date}. انقر لاختيار باقة."
+      },
+      "messaging": {
+        "title_sms": "الرسائل النصية",
+        "title_email": "البريد الإلكتروني",
+        "today": "اليوم",
+        "lastDays": "آخر {days} يومًا",
+        "manage": "إدارة",
+        "loadFailed": "تعذّر تحميل هذه البطاقة.",
+        "retry": "إعادة المحاولة",
+        "left_sms": "رصيد الرسائل النصية المتبقي",
+        "left_email": "رسائل بريد متبقية",
+        "smsFree": "{count} مجانية",
+        "emailSplit": "{plan} من الباقة، {bought} مشتراة",
+        "emailSentMonth": "أُرسلت {count} هذا الشهر",
+        "emailToday": "اليوم {used} من {max}",
+        "unlimited": "غير محدود",
+        "claim": "احصل على {count} رصيدًا مجانيًا",
+        "claimed": "أُضيف {count} رصيدًا مجانيًا",
+        "claimFailed": "لم تنجح العملية. حاول مجددًا.",
+        "topUp": "شحن الرصيد",
+        "empty": "لم يُرسل شيء في هذه الفترة.",
+        "connectHint": "اربط نطاق بريدك لبدء الإرسال.",
+        "connect": "إعداد البريد",
+        "sent": "مُرسلة",
+        "source_campaigns": "الحملات",
+        "source_api": "API",
+        "source_replies": "الردود",
+        "source_smtp": "SMTP",
+        "results": "نتائج الحملات",
+        "delivered": "تم التسليم",
+        "failed": "فشلت",
+        "opened": "فُتحت",
+        "clicked": "نُقرت",
+        "latest": "أحدث حملة",
+        "latestResult": "أُرسلت {sent} · سُلّمت {delivered} · فشلت {failed}"
       }
     }
   },

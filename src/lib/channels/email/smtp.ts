@@ -154,7 +154,7 @@ export async function countSmtpSend(db: SupabaseClient, client: PostShibaClient 
 
 /** Cron: switch logins off after a downgrade or suspension, and back on when a new period (or a top-up) allows. */
 export async function syncSmtp(db: SupabaseClient, client: PostShibaClient): Promise<number> {
-  await db.from('email_smtp_events').delete().lt('created_at', new Date(Date.now() - 45 * 86_400_000).toISOString())
+  await db.from('email_smtp_events').delete().lt('created_at', new Date(Date.now() - 95 * 86_400_000).toISOString())
   const { data } = await db.from('email_smtp_credentials').select(COLUMNS).not('postshiba_id', 'is', null).limit(500)
   let changed = 0
   for (const row of (data ?? []) as Row[]) {

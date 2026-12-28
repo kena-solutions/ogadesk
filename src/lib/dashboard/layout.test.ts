@@ -16,13 +16,18 @@ describe('parseLayout', () => {
     expect(parseLayout('{"order":"x"}')).toEqual(DEFAULT_LAYOUT)
   })
 
-  it('keeps a saved order, drops unknown/duplicate ids, appends new widgets', () => {
+  it('keeps a saved order, drops unknown/duplicate ids, adds new widgets', () => {
     const l = parseLayout(
       JSON.stringify({ order: ['team', 'team', 'ghost', 'kpis'], hidden: ['activity', 'ghost'] }),
     )
-    expect(l.order.slice(0, 2)).toEqual(['team', 'kpis'])
+    expect(l.order.filter((id) => id === 'team' || id === 'kpis')).toEqual(['team', 'kpis'])
     expect([...l.order].sort()).toEqual([...WIDGET_IDS].sort())
     expect(l.hidden).toEqual(['activity'])
+  })
+
+  it('puts a card added later at its default place in a saved layout', () => {
+    const saved = DEFAULT_LAYOUT.order.filter((id) => id !== 'sms' && id !== 'email')
+    expect(parseLayout(JSON.stringify({ order: saved })).order).toEqual(DEFAULT_LAYOUT.order)
   })
 })
 

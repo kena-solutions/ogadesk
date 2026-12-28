@@ -391,7 +391,9 @@
           "team": "팀",
           "campaigns": "캠페인",
           "activity": "최근 활동",
-          "aiResults": "AI 성과"
+          "aiResults": "AI 성과",
+          "sms": "SMS",
+          "email": "이메일"
         }
       },
       "aiResults": {
@@ -408,6 +410,41 @@
         "chipDefault": "{plan} 체험(기본) · {days}일 남음",
         "titleChosen": "무료 체험이 {date}에 끝납니다. 클릭해 플랜을 선택하세요.",
         "titleDefault": "선택한 플랜이 없어 기본 체험이 적용되었습니다. {date}에 끝납니다. 클릭해 플랜을 선택하세요."
+      },
+      "messaging": {
+        "title_sms": "SMS",
+        "title_email": "이메일",
+        "today": "오늘",
+        "lastDays": "최근 {days}일",
+        "manage": "관리",
+        "loadFailed": "이 카드를 불러오지 못했습니다.",
+        "retry": "다시 시도",
+        "left_sms": "남은 SMS 크레딧",
+        "left_email": "남은 이메일",
+        "smsFree": "무료 {count}",
+        "emailSplit": "요금제 {plan}, 구매 {bought}",
+        "emailSentMonth": "이번 달 {count}건 발송",
+        "emailToday": "오늘 {max} 중 {used}",
+        "unlimited": "무제한",
+        "claim": "무료 크레딧 {count}개 받기",
+        "claimed": "무료 크레딧 {count}개가 추가되었습니다",
+        "claimFailed": "처리하지 못했습니다. 다시 시도해 주세요.",
+        "topUp": "충전",
+        "empty": "이 기간에 보낸 내역이 없습니다.",
+        "connectHint": "발송을 시작하려면 이메일 도메인을 연결하세요.",
+        "connect": "이메일 설정",
+        "sent": "발송",
+        "source_campaigns": "캠페인",
+        "source_api": "API",
+        "source_replies": "답장",
+        "source_smtp": "SMTP",
+        "results": "캠페인 결과",
+        "delivered": "전달됨",
+        "failed": "실패",
+        "opened": "열람",
+        "clicked": "클릭",
+        "latest": "최근 캠페인",
+        "latestResult": "발송 {sent} · 전달 {delivered} · 실패 {failed}"
       }
     }
   },

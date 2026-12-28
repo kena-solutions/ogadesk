@@ -391,7 +391,9 @@
           "team": "Equipo",
           "campaigns": "Campañas",
           "activity": "Actividad reciente",
-          "aiResults": "Resultados de la IA"
+          "aiResults": "Resultados de la IA",
+          "sms": "SMS",
+          "email": "Correo"
         }
       },
       "aiResults": {
@@ -408,6 +410,41 @@
         "chipDefault": "Prueba de {plan} (predeterminada) · {days, plural, one {queda # día} other {quedan # días}}",
         "titleChosen": "Tu prueba gratuita termina el {date}. Haz clic para elegir un plan.",
         "titleDefault": "No se eligió ningún plan, así que se aplicó la prueba predeterminada. Termina el {date}. Haz clic para elegir un plan."
+      },
+      "messaging": {
+        "title_sms": "SMS",
+        "title_email": "Correo",
+        "today": "Hoy",
+        "lastDays": "Últimos {days} días",
+        "manage": "Gestionar",
+        "loadFailed": "No se pudo cargar esta tarjeta.",
+        "retry": "Reintentar",
+        "left_sms": "créditos SMS disponibles",
+        "left_email": "correos disponibles",
+        "smsFree": "{count} gratis",
+        "emailSplit": "{plan} del plan, {bought} comprados",
+        "emailSentMonth": "{count} enviados este mes",
+        "emailToday": "hoy {used} de {max}",
+        "unlimited": "Ilimitado",
+        "claim": "Obtener {count} créditos gratis",
+        "claimed": "{count} créditos gratis añadidos",
+        "claimFailed": "No ha funcionado. Inténtalo de nuevo.",
+        "topUp": "Recargar",
+        "empty": "No se envió nada en este periodo.",
+        "connectHint": "Conecta tu dominio de correo para empezar a enviar.",
+        "connect": "Configurar correo",
+        "sent": "enviados",
+        "source_campaigns": "Campañas",
+        "source_api": "API",
+        "source_replies": "Respuestas",
+        "source_smtp": "SMTP",
+        "results": "Resultados de campañas",
+        "delivered": "Entregados",
+        "failed": "Fallidos",
+        "opened": "Abiertos",
+        "clicked": "Con clic",
+        "latest": "Última campaña",
+        "latestResult": "{sent} enviados · {delivered} entregados · {failed} fallidos"
       }
     }
   },
