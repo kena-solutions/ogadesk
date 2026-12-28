@@ -54,7 +54,7 @@ export function fromCampaign(c: CampaignSummary, channel: 'email' | 'sms'): Broa
 
 export function fromSchedule(s: ScheduleRow): BroadcastRow {
   return {
-    key: `r:${s.id}`, source: 'repeat', id: s.id, name: s.name, channel: 'whatsapp', type: 'repeating', template: s.template_name ?? '',
+    key: `r:${s.id}`, source: 'repeat', id: s.id, name: s.name, channel: s.channel ?? 'whatsapp', type: 'repeating', template: s.template_name ?? '',
     status: s.status === 'active' && !s.next_run_at ? 'ended' : s.status, recipients: 0, delivered: 0, read: null,
     date: s.next_run_at ?? s.last_run_at ?? new Date(0).toISOString(), href: null, schedule: s,
   }

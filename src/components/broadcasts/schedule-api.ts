@@ -23,6 +23,9 @@ const MESSAGES: Record<string, string> = {
   date_field: 'errDateField',
   not_found: 'errNotFound',
   invalid: 'errInvalid',
+  no_contacts: 'errNoContacts',
+  unavailable: 'errUnavailable',
+  no_sender: 'errNoSender',
 };
 
 /** Plan refusals open the upgrade dialog; everything else is a toast in plain words. */

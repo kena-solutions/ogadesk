@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server'
 
 import { requireRole, toErrorResponse } from '@/lib/auth/account'
 import type { AccountRole } from '@/lib/auth/roles'
+import { FeatureLockedError } from '@/lib/billing/entitlements'
+import { scheduleErrorResponse } from '@/lib/broadcasts/http'
+import { ScheduleError } from '@/lib/broadcasts/manage'
 import { channelState } from '@/lib/channels/access'
 import { CampaignError } from '@/lib/channels/email/campaign'
 import { EmailDomainError } from '@/lib/channels/email/domains'
@@ -28,6 +31,7 @@ export async function withCampaigns(
     return NextResponse.json(await run(accountId, userId))
   } catch (err) {
     if (err instanceof CampaignError) return NextResponse.json({ error: err.code }, { status: CAMPAIGN_STATUS[err.code] })
+    if (err instanceof ScheduleError || err instanceof FeatureLockedError) return scheduleErrorResponse(err)
     if (err instanceof EmailDomainError) return NextResponse.json({ error: err.code }, { status: err.status })
     return toErrorResponse(err)
   }

@@ -2,7 +2,7 @@
 // client, so every query here scopes by account itself.
 //
 //   1. warn the creator an hour before a send
-//   2. turn a due repeat into an ordinary 'scheduled' broadcast
+//   2. turn a due repeat into an ordinary 'scheduled' broadcast (WhatsApp), or start its campaign (email, SMS)
 //   3. start due broadcasts: pick the audience now, write the recipients, mark 'sending'
 //   4. send pending recipients within a time budget; what is left goes on the next tick
 
@@ -12,6 +12,7 @@ import { assertAccountNotSuspended, AccountSuspendedError } from '@/lib/auth/sus
 import { assertFeature, FeatureLockedError } from '@/lib/billing/entitlements'
 import { parseStoredAudience, resolveAudienceContacts, type AudienceConfig } from '@/lib/broadcast-audience'
 import { zonedDayKey } from '@/lib/ai/usage-days'
+import { runCampaignRepeat } from '@/lib/broadcasts/campaign-run'
 import { loadResolveData, resolveVariables, type VariableMapping } from '@/lib/broadcasts/params'
 import { addDays, monthDaysFor, nextRun, type Frequency, type RepeatRule } from '@/lib/broadcasts/schedule'
 import { chunk, fetchAllPages } from '@/lib/supabase/paged-query'
@@ -34,6 +35,12 @@ export interface ScheduleRow {
   account_id: string
   user_id: string
   name: string
+  /** Missing = WhatsApp. */
+  channel?: 'whatsapp' | 'email' | 'sms'
+  email_template_id?: string | null
+  sms_template_id?: string | null
+  email_sender_id?: string | null
+  sms_sender_id?: string | null
   template_name: string
   template_language: string
   template_variables: Record<string, VariableMapping> | null
@@ -150,7 +157,8 @@ export async function scheduledAudience(db: SupabaseClient, row: AudienceSource,
   const { data: account } = await db.from('accounts').select('broadcast_skip_unreachable').eq('id', row.account_id).maybeSingle()
   const contacts = await resolveAudienceContacts(db, audience, async () => [], {
     accountId: row.account_id,
-    skipUnreachable: (account as { broadcast_skip_unreachable?: boolean } | null)?.broadcast_skip_unreachable === true,
+    // "Unreachable" is what WhatsApp told us; it says nothing about email or SMS.
+    skipUnreachable: (schedule?.channel ?? 'whatsapp') === 'whatsapp' && (account as { broadcast_skip_unreachable?: boolean } | null)?.broadcast_skip_unreachable === true,
     skipRecentDays: row.skip_recent_days,
   })
   return schedule?.frequency === 'contact_date' ? contactsOnDate(db, schedule, runAt, contacts) : contacts
@@ -234,6 +242,17 @@ export async function materializeRepeats(db: SupabaseClient, now: Date): Promise
     if (!won?.length) continue
     if (now.getTime() - Date.parse(due) > REPEAT_GRACE_MS) {
       await notify(db, s.account_id, s.user_id, 'broadcast_skipped', 'A broadcast was not sent', s.name)
+      continue
+    }
+    if (s.channel === 'email' || s.channel === 'sms') {
+      try {
+        const outcome = await runCampaignRepeat(db, { ...s, run_count: s.run_count + 1 }, new Date(due))
+        if (outcome === 'sent') created++
+        else if (outcome !== 'no_dates') await notify(db, s.account_id, s.user_id, 'broadcast_skipped', 'A broadcast was not sent', s.name)
+      } catch (err) {
+        console.error('[broadcasts] could not run', s.id, err instanceof Error ? err.message : err)
+        await notify(db, s.account_id, s.user_id, 'broadcast_skipped', 'A broadcast was not sent', s.name)
+      }
       continue
     }
     const { error } = await db.from('broadcasts').insert(broadcastFromSchedule(s, due))

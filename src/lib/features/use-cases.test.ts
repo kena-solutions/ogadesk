@@ -41,3 +41,12 @@ describe('pipelineKindsFor', () => {
     expect(pipelineKindsFor(['marketing'])).toBeNull()
   })
 })
+
+describe('repeating email and SMS broadcasts', () => {
+  it('shows for marketing and sales, without needing WhatsApp', () => {
+    expect(isFeatureEnabled('action.recurringEmailCampaign', ['marketing'], ['email'])).toBe(true)
+    expect(isFeatureEnabled('action.recurringSmsCampaign', ['sales'], ['web_chat'])).toBe(true)
+    expect(isFeatureEnabled('action.recurringEmailCampaign', ['marketing'], ['whatsapp'])).toBe(false)
+    expect(isFeatureEnabled('action.recurringSmsCampaign', ['developer'], ['email'])).toBe(false)
+  })
+})

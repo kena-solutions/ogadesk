@@ -18,10 +18,12 @@ interface Props {
   /** Run after a change, to reload. */
   onDone: () => void;
   canSkip?: boolean;
+  /** Which wizard "Edit" opens. */
+  channel?: 'whatsapp' | 'email' | 'sms';
 }
 
 /** Edit, send now, skip, delete: for one scheduled broadcast or one repeating one. */
-export function ScheduleActions({ kind, id, name, onDone, canSkip }: Props) {
+export function ScheduleActions({ kind, id, name, onDone, canSkip, channel = 'whatsapp' }: Props) {
   const t = useTranslations('Broadcasts.schedule');
   const router = useRouter();
   const showError = useScheduleError();
@@ -51,7 +53,7 @@ export function ScheduleActions({ kind, id, name, onDone, canSkip }: Props) {
           <MoreHorizontal className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
-          <DropdownMenuItem onClick={() => router.push(`/broadcasts/new?edit=${id}&kind=${kind}`)}>
+          <DropdownMenuItem onClick={() => router.push(channel === 'whatsapp' ? `/broadcasts/new?edit=${id}&kind=${kind}` : `/broadcasts/${channel}/new?edit=${id}`)}>
             <Pencil className="size-4" />
             {t('edit')}
           </DropdownMenuItem>

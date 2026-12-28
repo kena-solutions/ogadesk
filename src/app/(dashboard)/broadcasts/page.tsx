@@ -45,7 +45,10 @@ export default function BroadcastsPage() {
   const showWhatsApp = channels === null || channels.includes('whatsapp');
   const showEmail = channels !== null && channels.includes('email') && gate('action.emailCampaign');
   const showSms = smsAvailable === true && gate('action.smsCampaign');
-  const showRepeats = showWhatsApp && gate('action.recurringBroadcast');
+  const repeatWhatsApp = showWhatsApp && gate('action.recurringBroadcast');
+  const repeatEmail = showEmail && gate('action.recurringEmailCampaign');
+  const repeatSms = showSms && gate('action.recurringSmsCampaign');
+  const showRepeats = repeatWhatsApp || repeatEmail || repeatSms;
 
   const load = useCallback(async () => {
     // Wait for the channels answer, so the first load already knows which sources to read.
@@ -72,7 +75,7 @@ export default function BroadcastsPage() {
         fieldNames = Object.fromEntries((f ?? []).map((x) => [x.id as string, x.field_name as string]));
       }
       setData({
-        rows: mergeRows(broadcasts.map(fromBroadcast), email.map((c) => fromCampaign(c, 'email')), sms.map((c) => fromCampaign(c, 'sms')), repeats.map(fromSchedule)),
+        rows: mergeRows(broadcasts.map(fromBroadcast), email.map((c) => fromCampaign(c, 'email')), sms.map((c) => fromCampaign(c, 'sms')), repeats.map(fromSchedule).filter((r) => ({ whatsapp: repeatWhatsApp, email: repeatEmail, sms: repeatSms })[r.channel])),
         fieldNames,
       });
       setError(null);
@@ -80,7 +83,7 @@ export default function BroadcastsPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : t('errorLoad'));
     }
-  }, [accountId, channels, smsAvailable, showWhatsApp, showEmail, showSms, showRepeats, t]);
+  }, [accountId, channels, smsAvailable, showWhatsApp, showEmail, showSms, showRepeats, repeatWhatsApp, repeatEmail, repeatSms, t]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect

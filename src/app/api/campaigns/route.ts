@@ -4,10 +4,12 @@
 //   GET ?channel=email|sms                → list                         (any member)
 //   POST { channel?, name, templateId, audience, permissionConfirmed, mailboxId? | emailSenderId? | senderId?, scheduledAt?, skipBadAddresses? }
 //                                         → create and start sending, or park until scheduledAt   (agent+)
+//        … with repeat (the "when" of a repeating broadcast) instead: sets up a repeat
 // ============================================================
 
 import { CampaignError, createCampaign, startCampaign } from '@/lib/channels/email/campaign'
 import { createSmsCampaign } from '@/lib/channels/sms/campaign'
+import { createCampaignRepeat, type When } from '@/lib/broadcasts/manage'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { cleanAudience, listCampaigns } from '@/lib/campaigns/queries'
 import { parseScheduledAt, scheduleCampaign } from '@/lib/campaigns/schedule'
@@ -19,7 +21,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as { channel?: unknown; name?: unknown; templateId?: unknown; audience?: unknown; permissionConfirmed?: unknown; mailboxId?: unknown; emailSenderId?: unknown; senderId?: unknown; scheduledAt?: unknown; skipBadAddresses?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { channel?: unknown; name?: unknown; templateId?: unknown; audience?: unknown; permissionConfirmed?: unknown; mailboxId?: unknown; emailSenderId?: unknown; senderId?: unknown; scheduledAt?: unknown; repeat?: When; skipBadAddresses?: unknown } | null
   const channel = body?.channel === 'sms' ? 'sms' : 'email'
   return withCampaigns('agent', channel, async (accountId, userId) => {
     const when = body?.scheduledAt ? parseScheduledAt(body.scheduledAt) : null // checked before anything is saved
@@ -30,6 +32,17 @@ export async function POST(request: Request) {
       permissionConfirmed: body?.permissionConfirmed === true,
     }
     const templateId = typeof body?.templateId === 'string' ? body.templateId : undefined
+    if (body?.repeat) {
+      return createCampaignRepeat(db, accountId, userId, {
+        ...common,
+        channel,
+        templateId: templateId ?? '',
+        senderId: typeof body.senderId === 'string' ? body.senderId : null,
+        emailSenderId: typeof body.emailSenderId === 'string' ? body.emailSenderId : null,
+        skipBadAddresses: body.skipBadAddresses === true,
+        when: body.repeat,
+      })
+    }
     const { id } =
       channel === 'sms'
         ? await createSmsCampaign(db, accountId, userId, { ...common, templateId: templateId ?? '', senderId: typeof body?.senderId === 'string' && body.senderId ? body.senderId : null })

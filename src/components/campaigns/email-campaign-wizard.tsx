@@ -16,12 +16,16 @@ import { Button } from '@/components/ui/button';
 import { SenderPicker } from '@/components/email/sender-picker';
 import { useAuth } from '@/hooks/use-auth';
 import { WhenPicker } from '@/components/broadcasts/when-picker';
-import { defaultWhen, scheduledAtOf, whenProblem, type WhenState } from '@/lib/broadcasts/when';
+import { scheduleRequest, useScheduleError } from '@/components/broadcasts/schedule-api';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { defaultWhen, scheduledAtOf, whenFromSchedule, whenPayload, whenProblem, type WhenState } from '@/lib/broadcasts/when';
+import type { ScheduleRow } from '@/lib/broadcasts/scheduler';
+import { createClient } from '@/lib/supabase/client';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
-import { serializeAudience, type AudienceConfig } from '@/lib/broadcast-audience';
+import { parseStoredAudience, serializeAudience, type AudienceConfig } from '@/lib/broadcast-audience';
 import { isFeatureEnabled } from '@/lib/features/use-cases';
 import type { EmailTemplate, EmailTemplateSummary } from '@/lib/templates/email-templates';
 import { cn } from '@/lib/utils';
@@ -34,7 +38,12 @@ const today = () => new Date().toISOString().slice(0, 10);
 /** Three steps: pick a ready template, pick who gets it, check and send. */
 export function EmailCampaignWizard() {
   const t = useTranslations('EmailCampaigns');
+  const ts = useTranslations('Broadcasts.schedule');
   const router = useRouter();
+  const gate = useFeatureGate();
+  const scheduleError = useScheduleError();
+  /** The repeat being changed (?edit=<id>). */
+  const [editing, setEditing] = useState<string | null>(null);
   const { resolveAudience } = useBroadcastSending();
   const [step, setStep] = useState(0);
   const [templates, setTemplates] = useState<EmailTemplateSummary[] | null>(null);
@@ -46,11 +55,13 @@ export function EmailCampaignWizard() {
   const [name, setName] = useState('');
   const [emailSenderId, setEmailSenderId] = useState('');
   const [permission, setPermission] = useState(false);
-  const { accountTimezone, useCases } = useAuth();
+  const { accountId, accountTimezone, useCases } = useAuth();
   const checksAddresses = isFeatureEnabled('action.emailAddressCheck', useCases);
   const [skipBad, setSkipBad] = useState(true);
   const [when, setWhen] = useState<WhenState>(() => defaultWhen(accountTimezone));
   const whenBad = whenProblem(when, accountTimezone, new Date(), 5) !== null;
+  const repeating = when.mode === 'repeat';
+  const modes: WhenState['mode'][] = editing ? ['repeat'] : ['now', 'later', ...(gate('action.recurringEmailCampaign') ? (['repeat'] as const) : [])];
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -111,12 +122,57 @@ export function EmailCampaignWizard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templates !== null]);
 
+  // Editing a repeat reopens the last step with everything filled in.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('edit');
+    if (!id || !templates || !accountId) return;
+    let cancelled = false;
+    void createClient().from('broadcast_schedules').select('*').eq('id', id).eq('channel', 'email').maybeSingle().then(async ({ data }) => {
+      if (cancelled) return;
+      const row = data as ScheduleRow | null;
+      if (!row) {
+        toast.error(ts('errNotFound'));
+        return router.replace('/broadcasts');
+      }
+      setEditing(id);
+      setName(row.name);
+      setAudience({ ...parseStoredAudience(row.audience_filter), contactIds: row.audience_contact_ids ?? undefined });
+      setSkipBad((row.audience_filter as { skipBadEmails?: boolean } | null)?.skipBadEmails === true);
+      setPermission(true); // given when the repeat was set up
+      setWhen(whenFromSchedule(row, accountTimezone));
+      const tpl = templates.find((x) => x.id === row.email_template_id && x.status === 'ready');
+      if (!tpl) return void toast.error(ts('errTemplate'));
+      await pick(tpl);
+      setEmailSenderId(row.email_sender_id ?? '');
+      setStep(2);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templates !== null, accountId]);
+
   async function send() {
     if (!template) return;
     setBusy(true);
     try {
       // A list pasted from a CSV only lives in this tab: save it as contacts and send to those.
       const chosen: AudienceConfig = audience.type === 'csv' ? { type: 'contacts', contactIds: (await resolveAudience(audience)).map((c) => c.id), excludeTagIds: audience.excludeTagIds } : audience;
+      if (repeating) {
+        const body = {
+          channel: 'email', name, templateId: template.id, permissionConfirmed: true, audience: chosen,
+          emailSenderId: emailSenderId || null, skipBadAddresses: checksAddresses && skipBad,
+        };
+        try {
+          if (editing) await scheduleRequest(`/api/broadcasts/repeats/${editing}`, 'PATCH', { ...body, when: whenPayload(when) });
+          else await scheduleRequest('/api/campaigns', 'POST', { ...body, repeat: whenPayload(when) });
+        } catch (err) {
+          setConfirm(false);
+          return void scheduleError(err);
+        }
+        toast.success(ts(editing ? 'toastSaved' : 'toastRepeating'));
+        return void router.push('/broadcasts?tab=repeating');
+      }
       const r = await fetch('/api/campaigns', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -142,7 +198,7 @@ export function EmailCampaignWizard() {
         <Link href="/broadcasts" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
           <ArrowLeft className="size-4" /> {t('back')}
         </Link>
-        <h1 className="text-2xl font-semibold">{t('wizardTitle')}</h1>
+        <h1 className="text-2xl font-semibold">{editing ? ts('editTitle') : t('wizardTitle')}</h1>
         <ol className="flex items-center gap-2 text-sm">
           {steps.map((label, i) => (
             <li key={label} className="flex items-center gap-2">
@@ -229,7 +285,7 @@ export function EmailCampaignWizard() {
               </label>
             </div>
             {checksAddresses ? <AddressCheck audience={audience} skip={skipBad} onSkipChange={setSkipBad} /> : null}
-            <WhenPicker value={when} onChange={setWhen} modes={['now', 'later']} timeZone={accountTimezone} minLeadMinutes={5} />
+            <WhenPicker value={when} onChange={setWhen} modes={modes} timeZone={accountTimezone} minLeadMinutes={5} />
           </section>
           <p className="text-muted-foreground text-xs">{t('footerNote')}</p>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -238,7 +294,9 @@ export function EmailCampaignWizard() {
               <Button variant="outline" disabled={testing} onClick={() => void sendTest()}>
                 {testing ? <Loader2 className="size-4 animate-spin" /> : null} {t('sendTest')}
               </Button>
-              <Button disabled={!permission || !name.trim() || whenBad} onClick={() => setConfirm(true)}>{when.mode === 'later' ? t('scheduleBtn') : t('sendNow')}</Button>
+              <Button disabled={busy || !permission || !name.trim() || whenBad} onClick={() => (repeating ? void send() : setConfirm(true))}>
+                {busy && repeating ? <Loader2 className="size-4 animate-spin" /> : null} {repeating ? ts(editing ? 'save' : 'startRepeat') : when.mode === 'later' ? t('scheduleBtn') : t('sendNow')}
+              </Button>
             </div>
           </div>
         </div>

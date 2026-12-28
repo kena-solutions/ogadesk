@@ -53,6 +53,8 @@ export const featureUseCases = {
   'action.smsCampaign': ['marketing', 'sales'], // SMS campaigns: the SMS tab on Broadcasts and its wizard (shown only while the platform offers SMS)
   'action.scheduleBroadcast': ['marketing', 'sales'], // "Later" in the broadcast wizard, the Scheduled tab
   'action.recurringBroadcast': ['marketing', 'sales'], // "Repeat" in the broadcast wizard, the Repeating tab
+  'action.recurringEmailCampaign': ['marketing', 'sales'], // "Repeat" in the email campaign wizard
+  'action.recurringSmsCampaign': ['marketing', 'sales'], // "Repeat" in the SMS campaign wizard
   'action.smartVariables': ['marketing', 'sales'], // Date & time, business and rotating values, first name and "If empty, use" in the broadcast wizard
   'action.aiTools': NON_DEV, // AI agents tagging, ticketing and creating deals in chats
   'action.aiFollowups': NON_DEV, // AI agents nudging quiet customers
@@ -101,6 +103,7 @@ export const featureChannels: Partial<Record<FeatureId, readonly ChannelId[]>> =
   'action.emailAddressCheck': ['email'],
   'action.scheduleBroadcast': ['whatsapp'],
   'action.recurringBroadcast': ['whatsapp'],
+  'action.recurringEmailCampaign': ['email'],
   'action.smartVariables': ['whatsapp'],
   'action.automationTemplateStep': ['whatsapp'],
   'settings.whatsapp': ['whatsapp'],

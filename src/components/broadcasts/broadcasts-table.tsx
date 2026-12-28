@@ -141,7 +141,7 @@ export function BroadcastsTable({ rows, initialFilters, fieldNames, onChanged, o
   const present = useMemo(
     () => ({
       channels: ROW_CHANNELS.filter((c) => sendable.includes(c) || rows.some((r) => r.channel === c)),
-      types: ROW_TYPES.filter((c) => c === 'now' || (c === 'later' && gate('action.scheduleBroadcast')) || (c === 'repeating' && gate('action.recurringBroadcast')) || rows.some((r) => r.type === c)),
+      types: ROW_TYPES.filter((c) => c === 'now' || (c === 'later' && gate('action.scheduleBroadcast')) || (c === 'repeating' && (gate('action.recurringBroadcast') || gate('action.recurringEmailCampaign') || gate('action.recurringSmsCampaign'))) || rows.some((r) => r.type === c)),
       statuses: distinct(rows, (r) => r.status),
       templates: distinct(rows, (r) => r.template),
     }),
@@ -317,7 +317,7 @@ export function BroadcastsTable({ rows, initialFilters, fieldNames, onChanged, o
                             {canSend && repeat && (
                               <div className="flex items-center justify-end gap-2">
                                 <Switch checked={r.status === 'active'} disabled={r.status === 'ended'} onCheckedChange={(on) => void toggleRepeat(r.id, on)} aria-label={ts(r.status === 'active' ? 'pause' : 'resume')} />
-                                <ScheduleActions kind="repeat" id={r.id} name={r.name} onDone={onChanged} canSkip={r.status === 'active'} />
+                                <ScheduleActions kind="repeat" id={r.id} name={r.name} onDone={onChanged} canSkip={r.status === 'active'} channel={r.channel} />
                               </div>
                             )}
                             {canSend && r.source === 'broadcast' && r.type === 'later' && (

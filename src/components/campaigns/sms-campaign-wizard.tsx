@@ -14,11 +14,14 @@ import { STATUS_DOT } from '@/components/templates/status-dot';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/use-auth';
 import { WhenPicker } from '@/components/broadcasts/when-picker';
-import { defaultWhen, scheduledAtOf, whenProblem, type WhenState } from '@/lib/broadcasts/when';
+import { scheduleRequest, useScheduleError } from '@/components/broadcasts/schedule-api';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { defaultWhen, scheduledAtOf, whenFromSchedule, whenPayload, whenProblem, type WhenState } from '@/lib/broadcasts/when';
+import type { ScheduleRow } from '@/lib/broadcasts/scheduler';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
-import { countAudience, serializeAudience, type AudienceConfig } from '@/lib/broadcast-audience';
+import { countAudience, parseStoredAudience, serializeAudience, type AudienceConfig } from '@/lib/broadcast-audience';
 import { estimate } from '@/lib/channels/sms/estimate';
 import type { SmsTemplate } from '@/lib/templates/sms-templates';
 import { createClient } from '@/lib/supabase/client';
@@ -30,14 +33,19 @@ const ERRORS: Record<string, 'errNoRecipients' | 'errInvalid' | 'errNotFound' | 
 };
 const DRAFT_KEY = 'ogadesk:sms-draft';
 const RESUME_PATH = '/broadcasts/sms/new?resume=1';
-type Draft = { templateId: string; name: string; audience: AudienceConfig; when: WhenState };
+type Draft = { templateId: string; name: string; audience: AudienceConfig; when: WhenState; editing?: string | null };
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Three steps: pick a ready SMS template, pick who gets it, check and send. */
 export function SmsCampaignWizard() {
   const t = useTranslations('EmailCampaigns');
   const tw = useTranslations('Broadcasts.wizard.scheduleSend');
+  const ts = useTranslations('Broadcasts.schedule');
   const router = useRouter();
+  const gate = useFeatureGate();
+  const scheduleError = useScheduleError();
+  /** The repeat being changed (?edit=<id>). */
+  const [editing, setEditing] = useState<string | null>(null);
   const { resolveAudience } = useBroadcastSending();
   const [step, setStep] = useState(0);
   const [templates, setTemplates] = useState<SmsTemplate[] | null>(null);
@@ -48,9 +56,11 @@ export function SmsCampaignWizard() {
   useHandedOverContacts((ids) => setAudience({ type: 'contacts', contactIds: ids }));
   const [name, setName] = useState('');
   const [reach, setReach] = useState<number | null>(null);
-  const { accountTimezone } = useAuth();
+  const { accountId, accountTimezone } = useAuth();
   const [when, setWhen] = useState<WhenState>(() => defaultWhen(accountTimezone));
   const whenBad = whenProblem(when, accountTimezone, new Date(), 5) !== null;
+  const repeating = when.mode === 'repeat';
+  const modes: WhenState['mode'][] = editing ? ['repeat'] : ['now', 'later', ...(gate('action.recurringSmsCampaign') ? (['repeat'] as const) : [])];
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
 
@@ -89,11 +99,38 @@ export function SmsCampaignWizard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [templates !== null]);
 
+  // Editing a repeat reopens the last step with everything filled in.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('edit');
+    if (!id || !templates || !accountId) return;
+    let cancelled = false;
+    void createClient().from('broadcast_schedules').select('*').eq('id', id).eq('channel', 'sms').maybeSingle().then(({ data }) => {
+      if (cancelled) return;
+      const row = data as ScheduleRow | null;
+      if (!row) {
+        toast.error(ts('errNotFound'));
+        return router.replace('/broadcasts');
+      }
+      setEditing(id);
+      setName(row.name);
+      setAudience({ ...parseStoredAudience(row.audience_filter), contactIds: row.audience_contact_ids ?? undefined });
+      setWhen(whenFromSchedule(row, accountTimezone));
+      const tpl = templates.find((x) => x.id === row.sms_template_id && x.status === 'ready');
+      if (!tpl) return void toast.error(ts('errTemplate'));
+      setTemplate(tpl);
+      setStep(2);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [templates !== null, accountId]);
+
   // Buying credits leaves this page: the choices so far are kept for the way back (?resume=1) and put back here.
   function saveDraft() {
     if (!template) return;
     try {
-      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ templateId: template.id, name, audience, when } satisfies Draft));
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ templateId: template.id, name, audience, when, editing } satisfies Draft));
     } catch {
       /* storage is off: the person starts the steps again */
     }
@@ -107,7 +144,7 @@ export function SmsCampaignWizard() {
       const tpl = d ? templates.find((x) => x.id === d.templateId) : null;
       if (!d || !tpl) return;
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setTemplate(tpl); setName(d.name); setAudience(d.audience); if (typeof d.when === 'object' && d.when) setWhen(d.when); setStep(2);
+      setTemplate(tpl); setName(d.name); setAudience(d.audience); if (typeof d.when === 'object' && d.when) setWhen(d.when); setEditing(d.editing ?? null); setStep(2);
     } catch {
       /* unreadable draft: start from the first step */
     }
@@ -133,6 +170,20 @@ export function SmsCampaignWizard() {
     try {
       // A list pasted from a CSV only lives in this tab: save it as contacts and send to those.
       const chosen: AudienceConfig = audience.type === 'csv' ? { type: 'contacts', contactIds: (await resolveAudience(audience)).map((c) => c.id), excludeTagIds: audience.excludeTagIds } : audience;
+      if (repeating) {
+        const body = {
+          channel: 'sms', name, templateId: template.id, permissionConfirmed: true, audience: chosen,
+        };
+        try {
+          if (editing) await scheduleRequest(`/api/broadcasts/repeats/${editing}`, 'PATCH', { ...body, when: whenPayload(when) });
+          else await scheduleRequest('/api/campaigns', 'POST', { ...body, repeat: whenPayload(when) });
+        } catch (err) {
+          setConfirm(false);
+          return void scheduleError(err);
+        }
+        toast.success(ts(editing ? 'toastSaved' : 'toastRepeating'));
+        return void router.push('/broadcasts?tab=repeating');
+      }
       const r = await fetch('/api/campaigns', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -165,7 +216,7 @@ export function SmsCampaignWizard() {
         <Link href="/broadcasts?channel=sms" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
           <ArrowLeft className="size-4" /> {t('back')}
         </Link>
-        <h1 className="text-2xl font-semibold">{t('smsWizardTitle')}</h1>
+        <h1 className="text-2xl font-semibold">{editing ? ts('editTitle') : t('smsWizardTitle')}</h1>
         <ol className="flex items-center gap-2 text-sm">
           {steps.map((label, i) => (
             <li key={label} className="flex items-center gap-2">
@@ -283,12 +334,12 @@ export function SmsCampaignWizard() {
             <p className="text-muted-foreground text-xs">{t('smsLowCreditsHint')}</p>
           </div>
 
-          <WhenPicker value={when} onChange={setWhen} modes={['now', 'later']} timeZone={accountTimezone} minLeadMinutes={5} />
+          <WhenPicker value={when} onChange={setWhen} modes={modes} timeZone={accountTimezone} minLeadMinutes={5} />
 
           <div className="border-border flex flex-wrap items-center justify-between gap-2 border-t pt-4">
             <Button variant="outline" onClick={() => setStep(1)} className="border-border text-muted-foreground"><ArrowLeft className="size-4" /> {t('backStep')}</Button>
-            <Button disabled={!name.trim() || !info?.sender || whenBad} onClick={() => setConfirm(true)}>
-              <Send className="size-4" /> {when.mode === 'later' ? t('scheduleBtn') : t('sendNow')}
+            <Button disabled={busy || !name.trim() || !info?.sender || whenBad} onClick={() => (repeating ? void send() : setConfirm(true))}>
+              {busy && repeating ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />} {repeating ? ts(editing ? 'save' : 'startRepeat') : when.mode === 'later' ? t('scheduleBtn') : t('sendNow')}
             </Button>
           </div>
           <p className="text-muted-foreground text-xs">{t('smsConsentNote')} {t('smsFooterNote')}</p>
