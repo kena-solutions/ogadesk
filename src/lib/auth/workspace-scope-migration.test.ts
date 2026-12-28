@@ -51,6 +51,7 @@ const exempt = new Map<string, string>([
   ["campaign_events", "service-only (counted delivery and click events)"],
   ["sms_templates", "service-only (every save must pass the safety check)"],
   ["sms_credits", "service-only (spent and given back by the send path)"],
+  ["report_sends", "service-only (which performance emails have gone; staff read it in the admin console)"],
   ["google_contact_links", "service-only (Google Contacts sync bookkeeping)"],
 ]);
 

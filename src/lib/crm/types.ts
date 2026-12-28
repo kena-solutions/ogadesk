@@ -33,6 +33,8 @@ export interface EmailMessage {
   html: string
   text: string
   tags?: string[]
+  /** Extra mail headers, e.g. List-Unsubscribe. */
+  headers?: Record<string, string>
 }
 
 /**

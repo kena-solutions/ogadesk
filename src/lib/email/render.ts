@@ -10,6 +10,7 @@ import { isLocale, type Locale } from '@/i18n/locales'
 import { parsePlanLimit } from '@/lib/billing/plan-limit'
 import { BRAND_NAME, COMPANY_NAME } from '@/lib/brand'
 import { skipKey } from '@/lib/campaigns/failures'
+import { STEP_PATHS, type Line, type NextStep, type Section } from '@/lib/reports/content'
 import { SITE_URL } from '@/lib/seo'
 import { layout as themedLayout, type EmailLayout } from './layout'
 
@@ -25,7 +26,7 @@ const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }
   sw: () => import('../../../messages/sw.json'),
 }
 
-export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'ai_handoff' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected' | 'email_domain_ready' | 'email_mailbox_ready' | 'email_forward_confirm' | 'confirm_code' | 'channel_template' | 'send_results'
+export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'ai_handoff' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected' | 'email_domain_ready' | 'email_mailbox_ready' | 'email_forward_confirm' | 'confirm_code' | 'channel_template' | 'send_results' | 'performance_report'
 
 export interface RenderedEmail {
   subject: string
@@ -181,6 +182,23 @@ export interface LeadDigestVars {
   path: string
 }
 
+export interface PerformanceVars {
+  name: string
+  workspace: string
+  period: 'weekly' | 'monthly'
+  /** First and last instant of the period (ISO), shown as days in the workspace's time zone. */
+  from: string
+  to: string
+  timeZone: string
+  currency: string
+  /** A note from the OgaDesk team, set in the admin console. */
+  intro: string
+  quiet: boolean
+  sections: Section[]
+  nextSteps: NextStep[]
+  unsubscribeUrl: string
+}
+
 export async function renderEmail(
   kind: 'whatsapp_connected',
   locale: string | null | undefined,
@@ -262,9 +280,14 @@ export async function renderEmail(
   vars: QuotaVars,
 ): Promise<RenderedEmail>
 export async function renderEmail(
+  kind: 'performance_report',
+  locale: string | null | undefined,
+  vars: PerformanceVars,
+): Promise<RenderedEmail>
+export async function renderEmail(
   kind: EmailKind,
   locale: string | null | undefined,
-  vars: WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | AiHandoffVars | LeadDigestVars | WhatsAppConnectedVars | AdsConnectedVars | EmailDomainReadyVars | EmailMailboxReadyVars | EmailForwardConfirmVars | ConfirmCodeVars | ChannelTemplateVars | SendResultsVars,
+  vars: PerformanceVars | WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | AiHandoffVars | LeadDigestVars | WhatsAppConnectedVars | AdsConnectedVars | EmailDomainReadyVars | EmailMailboxReadyVars | EmailForwardConfirmVars | ConfirmCodeVars | ChannelTemplateVars | SendResultsVars,
 ): Promise<RenderedEmail> {
   const t = await translator(locale)
 
@@ -294,6 +317,8 @@ export async function renderEmail(
       text: plain(heading, [...paragraphs, ...v.leads.map((l) => `- ${l}`)], cta, footer),
     }
   }
+
+  if (kind === 'performance_report') return performanceReport(t, locale, vars as PerformanceVars)
 
   const footer = t('footer')
   const name = (vars as WelcomeVars | QuotaVars | TrialVars | TemplateStatusVars | PromiseDueVars | AiHandoffVars).name || t('fallbackName')
@@ -463,4 +488,53 @@ export async function renderEmail(
   const cta = { label: t(`quota${level}.cta`), url: `${SITE_URL}/settings?tab=billing` }
   const heading = t(`quota${level}.heading`)
   return { subject: t(`quota${level}.subject`), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
+}
+
+type Translate = Awaited<ReturnType<typeof translator>>
+
+function performanceReport(t: Translate, locale: string | null | undefined, v: PerformanceVars): RenderedEmail {
+  const l = isLocale(locale) ? locale : 'en'
+  const number = new Intl.NumberFormat(l, { maximumFractionDigits: 1 })
+  const format = (line: Line, n: number) => {
+    if (line.format === 'minutes') return t('performance.minutes', { count: number.format(n) })
+    if (line.format === 'percent') return `${number.format(n)}%`
+    if (line.format !== 'money') return number.format(n)
+    try {
+      return new Intl.NumberFormat(l, { style: 'currency', currency: v.currency, maximumFractionDigits: 0 }).format(n)
+    } catch {
+      return `${v.currency} ${number.format(n)}`
+    }
+  }
+  /** The change from the period before; nothing when it is the same. */
+  const change = (line: Line) => {
+    if (line.previous === undefined || line.value === line.previous) return undefined
+    return `${line.value > line.previous ? '▲' : '▼'} ${format(line, Math.round(Math.abs(line.value - line.previous) * 10) / 10)}`
+  }
+  const day = new Intl.DateTimeFormat(l, { day: 'numeric', month: 'short', timeZone: v.timeZone })
+  const values = { name: v.name || t('fallbackName'), workspace: v.workspace, from: day.format(new Date(v.from)), to: day.format(new Date(v.to)) }
+
+  const subject = t(`performance.${v.period}.subject`, values)
+  const heading = t(`performance.${v.period}.heading`, values)
+  const paragraphs = [
+    ...(v.intro.trim() ? [v.intro.trim()] : []),
+    t(v.quiet ? 'performance.quiet' : 'performance.summary', values),
+  ]
+  const sections = [
+    ...v.sections.map((s) => ({
+      title: t(`performance.sections.${s.id}`),
+      rows: s.lines.map((line) => ({ label: t(`performance.rows.${line.key}`, { name: line.name ?? '' }), value: format(line, line.value), note: change(line) })),
+    })),
+    ...(v.nextSteps.length
+      ? [{ title: t('performance.next'), rows: v.nextSteps.map((step) => ({ label: t(`performance.steps.${step}`), url: `${SITE_URL}${STEP_PATHS[step]}` })) }]
+      : []),
+  ]
+  const cta = { label: t('performance.cta'), url: `${SITE_URL}/dashboard` }
+  const footer = t('performance.footer', values)
+  const unsubscribe = { label: t('performance.unsubscribe'), url: v.unsubscribeUrl }
+  const lines = sections.flatMap((s) => ['', s.title, ...s.rows.map((r: { label: string; value?: string; note?: string; url?: string }) => `- ${r.label}${r.value === undefined ? '' : `: ${r.value}`}${r.note ? ` (${r.note})` : ''}${r.url ? ` ${r.url}` : ''}`)])
+  return {
+    subject,
+    html: layout({ heading, paragraphs, sections, cta, footer, unsubscribe }),
+    text: plain(heading, [...paragraphs, ...lines], cta, `${footer}\n${unsubscribe.label}: ${unsubscribe.url}`),
+  }
 }

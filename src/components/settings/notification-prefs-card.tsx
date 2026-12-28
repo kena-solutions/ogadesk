@@ -31,7 +31,11 @@ export function NotificationPrefsCard({ className }: { className?: string }) {
 
   if (prefs === null || !isFeatureEnabled('card.notificationPrefs', useCases)) return null;
 
-  const events: NotifyEvent[] = ['ai_handoff', ...(isFeatureEnabled('action.customerPromises', useCases) ? (['customer_promise_due'] as const) : [])];
+  const events: NotifyEvent[] = [
+    ...(isFeatureEnabled('nav.aiAgents', useCases) ? (['ai_handoff'] as const) : []),
+    ...(isFeatureEnabled('action.customerPromises', useCases) ? (['customer_promise_due'] as const) : []),
+    ...(isFeatureEnabled('email.performanceReport', useCases) ? (['performance_report'] as const) : []),
+  ];
 
   async function change(event: NotifyEvent, channel: NotifyChannel, value: boolean) {
     const before = prefs;
@@ -59,7 +63,7 @@ export function NotificationPrefsCard({ className }: { className?: string }) {
             <div key={event} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
               <p className="text-foreground text-sm">{t(`ev.${event}`)}</p>
               <div className="flex items-center gap-4">
-                {(['inapp', 'email'] as const).map((channel) => (
+                {(event === 'performance_report' ? (['email'] as const) : (['inapp', 'email'] as const)).map((channel) => (
                   <label key={channel} className="text-muted-foreground flex items-center gap-2 text-xs">
                     <Switch checked={wants(prefs, event, channel)} onCheckedChange={(v) => void change(event, channel, Boolean(v))} aria-label={`${t(`ev.${event}`)}: ${t(channel)}`} />
                     {t(channel)}

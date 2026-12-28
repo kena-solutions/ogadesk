@@ -1,6 +1,6 @@
 // Which alerts a person wants, and where. Stored in profiles.notification_prefs; a missing entry means "on".
 
-export const NOTIFY_EVENTS = ['ai_handoff', 'customer_promise_due'] as const
+export const NOTIFY_EVENTS = ['ai_handoff', 'customer_promise_due', 'performance_report'] as const
 export type NotifyEvent = (typeof NOTIFY_EVENTS)[number]
 export type NotifyChannel = 'inapp' | 'email'
 export type NotificationPrefs = Partial<Record<NotifyEvent, Partial<Record<NotifyChannel, boolean>>>>

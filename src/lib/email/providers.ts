@@ -97,6 +97,8 @@ export interface PlatformEmail {
   html: string
   text: string
   tags?: string[]
+  /** Extra mail headers, e.g. List-Unsubscribe. */
+  headers?: Record<string, string>
 }
 
 export interface EmailInstance {
@@ -162,6 +164,8 @@ export async function sendVia(inst: EmailInstance, msg: PlatformEmail, f: Fetch 
   if (!from.email) throw new EmailSendError(`${label}: no sender address (set the default sender in Platform settings → Email)`, false)
   const tags = (msg.tags ?? []).filter(Boolean).slice(0, 5)
   const json = { 'content-type': 'application/json', accept: 'application/json' }
+  const extra = Object.entries(msg.headers ?? {})
+  const pairs = extra.map(([Name, Value]) => ({ Name, Value }))
 
   switch (t.kind) {
     case 'brevo': {
@@ -171,7 +175,7 @@ export async function sendVia(inst: EmailInstance, msg: PlatformEmail, f: Fetch 
           sender: { email: from.email, ...(cleanName(from.name) ? { name: cleanName(from.name) } : {}) },
           to: [{ email: msg.to.email, ...(cleanName(msg.to.name) ? { name: cleanName(msg.to.name) } : {}) }],
           subject: msg.subject, htmlContent: msg.html || msg.text, textContent: msg.text,
-          ...(msg.replyTo ? { replyTo: { email: msg.replyTo } } : {}), ...(tags.length ? { tags } : {}),
+          ...(msg.replyTo ? { replyTo: { email: msg.replyTo } } : {}), ...(tags.length ? { tags } : {}), ...(extra.length ? { headers: msg.headers } : {}),
         }),
       })
       return { id: body?.messageId }
@@ -181,7 +185,7 @@ export async function sendVia(inst: EmailInstance, msg: PlatformEmail, f: Fetch 
         method: 'POST', headers: { ...json, authorization: `Bearer ${need(inst.secrets, 'api_key', label)}` },
         body: JSON.stringify({
           from: formatAddress(from), to: [msg.to.email], subject: msg.subject, html: msg.html || undefined, text: msg.text,
-          ...(msg.replyTo ? { reply_to: msg.replyTo } : {}), ...(tags.length ? { tags: tags.map((v, i) => ({ name: `tag${i}`, value: tagValue(v) })) } : {}),
+          ...(msg.replyTo ? { reply_to: msg.replyTo } : {}), ...(tags.length ? { tags: tags.map((v, i) => ({ name: `tag${i}`, value: tagValue(v) })) } : {}), ...(extra.length ? { headers: msg.headers } : {}),
         }),
       })
       return { id: body?.id }
@@ -196,7 +200,7 @@ export async function sendVia(inst: EmailInstance, msg: PlatformEmail, f: Fetch 
           ...(msg.replyTo ? { reply_to: { email: msg.replyTo } } : {}),
           subject: msg.subject,
           content: [{ type: 'text/plain', value: msg.text || ' ' }, ...(msg.html ? [{ type: 'text/html', value: msg.html }] : [])],
-          ...(tags.length ? { categories: tags.map(tagValue) } : {}),
+          ...(tags.length ? { categories: tags.map(tagValue) } : {}), ...(extra.length ? { headers: msg.headers } : {}),
         }),
       })
       return { id: headers.get('x-message-id') ?? undefined }
@@ -206,7 +210,7 @@ export async function sendVia(inst: EmailInstance, msg: PlatformEmail, f: Fetch 
         method: 'POST', headers: { ...json, 'x-postmark-server-token': need(inst.secrets, 'server_token', label) },
         body: JSON.stringify({
           From: formatAddress(from), To: formatAddress(msg.to), Subject: msg.subject, HtmlBody: msg.html || undefined, TextBody: msg.text,
-          MessageStream: str(c.message_stream) || 'outbound', ...(msg.replyTo ? { ReplyTo: msg.replyTo } : {}), ...(tags[0] ? { Tag: tagValue(tags[0]) } : {}),
+          MessageStream: str(c.message_stream) || 'outbound', ...(msg.replyTo ? { ReplyTo: msg.replyTo } : {}), ...(tags[0] ? { Tag: tagValue(tags[0]) } : {}), ...(pairs.length ? { Headers: pairs } : {}),
         }),
       })
       return { id: body?.MessageID }
@@ -219,6 +223,7 @@ export async function sendVia(inst: EmailInstance, msg: PlatformEmail, f: Fetch 
       if (msg.html) form.set('html', msg.html)
       if (msg.replyTo) form.set('h:Reply-To', msg.replyTo)
       for (const tg of tags) form.append('o:tag', tagValue(tg))
+      for (const [name, value] of extra) form.set(`h:${name}`, value)
       const { body } = await call(f, label, `${host}/v3/${encodeURIComponent(domain)}/messages`, {
         method: 'POST',
         headers: { 'content-type': 'application/x-www-form-urlencoded', accept: 'application/json', authorization: `Basic ${btoa(`api:${need(inst.secrets, 'api_key', label)}`)}` },
@@ -238,6 +243,7 @@ export async function sendVia(inst: EmailInstance, msg: PlatformEmail, f: Fetch 
         Content: { Simple: {
           Subject: { Data: msg.subject, Charset: 'UTF-8' },
           Body: { Text: { Data: msg.text, Charset: 'UTF-8' }, ...(msg.html ? { Html: { Data: msg.html, Charset: 'UTF-8' } } : {}) },
+          ...(pairs.length ? { Headers: pairs } : {}),
         } },
         ...(tags.length ? { EmailTags: tags.map((v, i) => ({ Name: `tag${i}`, Value: tagValue(v) })) } : {}),
         ...(str(c.configuration_set) ? { ConfigurationSetName: str(c.configuration_set) } : {}),

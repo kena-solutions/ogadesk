@@ -7,6 +7,10 @@ export interface EmailLayout {
   paragraphs: string[]
   /** Short lines shown as a list, e.g. the latest leads. */
   list?: string[]
+  /** Titled tables of figures or links (performance reports). */
+  sections?: { title: string; rows: { label: string; value?: string; note?: string; url?: string }[] }[]
+  /** A link under the footer, e.g. to stop these emails. */
+  unsubscribe?: { label: string; url: string }
   /** A big one-time code. */
   code?: string
   cta?: { label: string; url: string }
@@ -50,13 +54,28 @@ export function layout(opts: EmailLayout): string {
     ...(opts.list?.length
       ? [row(opts.list.map((l) => `<div style="padding:8px 12px;margin-bottom:6px;background:#f1f7f4;border-radius:8px">${esc(l)}</div>`).join(''), 'font-size:14px;line-height:1.5;padding-bottom:8px')]
       : []),
+    ...(opts.sections ?? []).map((s) =>
+      row(
+        `<div style="font-size:15px;font-weight:700;color:#104D3C;padding-bottom:4px">${esc(s.title)}</div><table role="presentation" width="100%" cellpadding="0" cellspacing="0">` +
+          s.rows
+            .map((r) => {
+              const label = r.url ? `<a href="${esc(r.url)}" style="color:${green}">${esc(r.label)}</a>` : esc(r.label)
+              const note = r.note ? ` <span style="font-weight:400;font-size:12px;color:#6b7a76">${esc(r.note)}</span>` : ''
+              const value = r.value === undefined ? '' : `<td align="right" style="padding:6px 0;border-bottom:1px solid #eef3f1;font-weight:600;white-space:nowrap">${esc(r.value)}${note}</td>`
+              return `<tr><td style="padding:6px 8px 6px 0;border-bottom:1px solid #eef3f1">${label}</td>${value}</tr>`
+            })
+            .join('') +
+          '</table>',
+        'font-size:14px;line-height:1.5;padding-bottom:16px',
+      ),
+    ),
     ...(opts.code
       ? [row(`<div style="display:inline-block;font:700 30px/1 'SFMono-Regular',Menlo,Consolas,monospace;letter-spacing:6px;color:#104D3C;background:#f1f7f4;border-radius:10px;padding:14px 20px">${esc(opts.code)}</div>`, 'padding:4px 0 16px')]
       : []),
     ...(opts.cta
       ? [row(`<a href="${esc(opts.cta.url)}" style="display:inline-block;background:${green};color:#ffffff;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px">${esc(opts.cta.label)}</a>`, 'padding:8px 0 20px')]
       : []),
-    row(`${esc(opts.footer)}<br>${esc(company)}`, 'font-size:12px;line-height:1.5;color:#6b7a76;border-top:1px solid #e3ebe8;padding-top:16px'),
+    row(`${esc(opts.footer)}<br>${esc(company)}${opts.unsubscribe ? `<br><a href="${esc(opts.unsubscribe.url)}" style="color:#6b7a76">${esc(opts.unsubscribe.label)}</a>` : ''}`, 'font-size:12px;line-height:1.5;color:#6b7a76;border-top:1px solid #e3ebe8;padding-top:16px'),
     '</table></td></tr></table></body></html>',
   ].join('\n')
 }
