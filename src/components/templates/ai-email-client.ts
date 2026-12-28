@@ -15,6 +15,18 @@ export async function askAiEmail(body: { mode: 'create'; kind: string | null; pr
   }
 }
 
+/** One text of the email rewritten by an instruction; never throws. */
+export async function askAiText(body: { text: string; instruction: string }): Promise<{ ok: true; text: string } | { ok: false; error: string }> {
+  try {
+    const r = await fetch('/api/templates/email/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ mode: 'rewrite', ...body }) });
+    const d = (await r.json().catch(() => null)) as { text?: string; error?: string } | null;
+    if (r.ok && typeof d?.text === 'string' && d.text) return { ok: true, text: d.text };
+    return { ok: false, error: d?.error ?? (r.status === 429 ? 'rate_limited' : 'failed') };
+  } catch {
+    return { ok: false, error: 'network' };
+  }
+}
+
 /** The EmailEditor translation key that explains an error code. */
 export const AI_ERROR_KEY: Record<string, 'aiErrPlan' | 'aiErrCredits' | 'aiErrUnavailable' | 'aiErrBad' | 'aiErrRate' | 'aiErrLong' | 'aiErrBig' | 'aiErrGeneric'> = {
   ai_plan_feature: 'aiErrPlan', ai_credits_exhausted: 'aiErrCredits', ai_unavailable: 'aiErrUnavailable', ai_bad_output: 'aiErrBad',

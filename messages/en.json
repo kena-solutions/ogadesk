@@ -3951,7 +3951,8 @@
       "error": "Could not save. Try again.",
       "ev": {
         "ai_handoff": "The AI needs a person",
-        "customer_promise_due": "A customer promise is due"
+        "customer_promise_due": "A customer promise is due",
+        "performance_report": "Weekly and monthly performance"
       }
     },
     "sms": {
@@ -6632,6 +6633,73 @@
         "clicked": "Clicked: {count}",
         "failed": "Failed: {count}"
       }
+    },
+    "performance": {
+      "weekly": {
+        "subject": "Your week on OgaDesk: {workspace}",
+        "heading": "{workspace}: {from} to {to}"
+      },
+      "monthly": {
+        "subject": "Your month on OgaDesk: {workspace}",
+        "heading": "{workspace}: {from} to {to}"
+      },
+      "summary": "Hi {name}, here is what happened from {from} to {to}. The arrows compare with the period before.",
+      "quiet": "Hi {name}, it was quiet in {workspace} from {from} to {to}. Here is what you can do next to bring customers in.",
+      "minutes": "{count} min",
+      "sections": {
+        "contacts": "Contacts",
+        "inbox": "Inbox and support",
+        "forms": "Forms",
+        "broadcasts": "Broadcasts",
+        "sales": "Sales",
+        "ai": "AI and automation"
+      },
+      "rows": {
+        "contactsAdded": "New contacts",
+        "contactsFrom": "From {name}",
+        "received": "Messages received",
+        "sent": "Messages sent",
+        "answered": "Conversations answered",
+        "replyTime": "Typical first reply time",
+        "resolved": "Conversations closed",
+        "ticketsResolved": "Tickets resolved",
+        "waiting": "Waiting for a reply now",
+        "formViews": "Form views",
+        "formLeads": "Leads from forms",
+        "topForm": "Best form: {name}",
+        "waSent": "WhatsApp messages sent",
+        "waDelivered": "WhatsApp delivered",
+        "waRead": "WhatsApp read",
+        "waReplied": "WhatsApp replies",
+        "emailSent": "Emails sent",
+        "emailOpened": "Emails opened",
+        "emailClicked": "Emails clicked",
+        "smsSent": "SMS sent",
+        "smsDelivered": "SMS delivered",
+        "dealsCreated": "Deals created",
+        "dealsWon": "Deals won",
+        "wonValue": "Value won",
+        "aiReplies": "Replies written by AI",
+        "handoffs": "Handed to a person",
+        "automationRuns": "Automations run",
+        "flowRuns": "Flows run",
+        "formConversion": "Views that became leads",
+        "emailDelivered": "Emails delivered"
+      },
+      "next": "What to do next",
+      "steps": {
+        "contacts": "Add or import your contacts",
+        "whatsapp": "Connect your WhatsApp number",
+        "forms": "Create a form to collect leads",
+        "broadcasts": "Send your first broadcast",
+        "deals": "Track a sale in a pipeline",
+        "ai": "Set up an AI agent to answer customers",
+        "automations": "Automate a task you repeat",
+        "team": "Invite your team"
+      },
+      "cta": "Open OgaDesk",
+      "footer": "You get this because you are an owner or admin of {workspace}.",
+      "unsubscribe": "Stop these emails"
     }
   },
   "Partner": {
@@ -7782,8 +7850,8 @@
     "catLabel": "Category",
     "catTransactional": "Transactional",
     "catMarketing": "Marketing",
-    "catTransactionalHint": "Order updates, receipts, codes and other messages a customer is expecting.",
-    "catMarketingHint": "Promotions, news and offers.",
+    "catTransactionalHint": "Orders, receipts and codes.",
+    "catMarketingHint": "Promotions and news.",
     "filterCategory": "Category",
     "col_channel": "Channel",
     "col_category": "Category",
@@ -7977,9 +8045,6 @@
     "showDesktop": "Only on desktop",
     "showMobile": "Only on mobile",
     "padding": "Padding",
-    "groupSides": "Group sides",
-    "padVertical": "Up and down",
-    "padHorizontal": "Left and right",
     "padTop": "Top",
     "padRight": "Right",
     "padBottom": "Bottom",
@@ -8046,7 +8111,30 @@
     "saveFirst": "Save your changes to send a test email.",
     "errNotReady": "Connect your email domain and a mailbox before sending a test.",
     "errProvider": "The test could not be sent. Try again in a moment.",
-    "errTestLimit": "You have used today’s test emails, or your sending limit is reached."
+    "errTestLimit": "You have used today’s test emails, or your sending limit is reached.",
+    "aiUse": "Use AI",
+    "aiTextPlaceholder": "Type how you want to refine your text or pick an option",
+    "aiTextRephrase": "Rephrase",
+    "aiTextFix": "Fix mistakes",
+    "aiTextShorter": "Shorter",
+    "aiTextTranslate": "Translate",
+    "aiTextTranslateTo": "Translate to ",
+    "aiTextGenerate": "Generate new text",
+    "aiTextWriteAbout": "Write a new text about ",
+    "aiTextDone": "Text updated. Use Undo to go back.",
+    "textFormatted": "This text has formatting. Edit it by double-clicking it on the canvas; typing here removes the formatting.",
+    "buttonNeedsLink": "Add a link, or the button is left out of the email.",
+    "socialNeedsLink": "Icons without a link are left out of the email.",
+    "htmlFormat": "Format",
+    "padLink": "Change all sides together",
+    "editVariable": "Edit variable",
+    "basicSettings": "Basic settings",
+    "advancedSettings": "Advanced settings",
+    "editSyntaxWarning": "If you edit the syntax of the variable, you will no longer be able to use basic settings.",
+    "variableSyntax": "Variable syntax",
+    "syntaxInvalid": "Write the whole variable between double curly brackets.",
+    "saveAndSendTest": "Save & send test email",
+    "testSavesFirst": "Your changes are saved first, then the test is sent to your own address."
   },
   "EmailCampaigns": {
     "checkSkip": "Skip addresses that look undeliverable",

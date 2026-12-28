@@ -5687,7 +5687,8 @@
       "error": "تعذّر الحفظ. حاول مرة أخرى.",
       "ev": {
         "ai_handoff": "الذكاء الاصطناعي يحتاج إلى شخص",
-        "customer_promise_due": "حان موعد وعد من عميل"
+        "customer_promise_due": "حان موعد وعد من عميل",
+        "performance_report": "الأداء الأسبوعي والشهري"
       }
     },
     "sms": {
@@ -6261,6 +6262,73 @@
         "clicked": "النقرات: {count}",
         "failed": "الفاشلة: {count}"
       }
+    },
+    "performance": {
+      "weekly": {
+        "subject": "أسبوعك على OgaDesk: ‏{workspace}",
+        "heading": "{workspace}: من {from} إلى {to}"
+      },
+      "monthly": {
+        "subject": "شهرك على OgaDesk: ‏{workspace}",
+        "heading": "{workspace}: من {from} إلى {to}"
+      },
+      "summary": "مرحبًا {name}، إليك ما حدث من {from} إلى {to}. تقارن الأسهم بالفترة السابقة.",
+      "quiet": "مرحبًا {name}، كانت الفترة من {from} إلى {to} هادئة في {workspace}. إليك ما يمكنك فعله لجذب العملاء.",
+      "minutes": "{count} دقيقة",
+      "sections": {
+        "contacts": "جهات الاتصال",
+        "inbox": "صندوق الوارد والدعم",
+        "forms": "النماذج",
+        "broadcasts": "الرسائل الجماعية",
+        "sales": "المبيعات",
+        "ai": "الذكاء الاصطناعي والأتمتة"
+      },
+      "rows": {
+        "contactsAdded": "جهات اتصال جديدة",
+        "contactsFrom": "من {name}",
+        "received": "الرسائل المستلمة",
+        "sent": "الرسائل المرسلة",
+        "answered": "المحادثات التي تم الرد عليها",
+        "replyTime": "المدة المعتادة للرد الأول",
+        "resolved": "المحادثات المغلقة",
+        "ticketsResolved": "التذاكر المحلولة",
+        "waiting": "بانتظار الرد الآن",
+        "formViews": "مشاهدات النماذج",
+        "formLeads": "العملاء المحتملون من النماذج",
+        "topForm": "أفضل نموذج: {name}",
+        "waSent": "رسائل واتساب المرسلة",
+        "waDelivered": "واتساب: تم التسليم",
+        "waRead": "واتساب: تمت القراءة",
+        "waReplied": "ردود واتساب",
+        "emailSent": "رسائل البريد المرسلة",
+        "emailOpened": "رسائل البريد المفتوحة",
+        "emailClicked": "رسائل البريد المنقورة",
+        "smsSent": "رسائل SMS المرسلة",
+        "smsDelivered": "رسائل SMS المسلَّمة",
+        "dealsCreated": "الصفقات المنشأة",
+        "dealsWon": "الصفقات الرابحة",
+        "wonValue": "قيمة الصفقات الرابحة",
+        "aiReplies": "ردود كتبها الذكاء الاصطناعي",
+        "handoffs": "محوَّلة إلى موظف",
+        "automationRuns": "عمليات الأتمتة المنفذة",
+        "flowRuns": "التدفقات المنفذة",
+        "formConversion": "نسبة المشاهدات التي أصبحت عملاء محتملين",
+        "emailDelivered": "رسائل البريد المسلَّمة"
+      },
+      "next": "ماذا تفعل بعد ذلك",
+      "steps": {
+        "contacts": "أضف جهات اتصالك أو استوردها",
+        "whatsapp": "اربط رقم واتساب الخاص بك",
+        "forms": "أنشئ نموذجًا لجمع العملاء المحتملين",
+        "broadcasts": "أرسل أول رسالة جماعية",
+        "deals": "تابع عملية بيع في مسار المبيعات",
+        "ai": "جهّز وكيل ذكاء اصطناعي للرد على العملاء",
+        "automations": "أتمت مهمة تتكرر",
+        "team": "ادعُ فريقك"
+      },
+      "cta": "فتح OgaDesk",
+      "footer": "تصلك هذه الرسالة لأنك مالك أو مشرف في {workspace}.",
+      "unsubscribe": "إيقاف هذه الرسائل"
     }
   },
   "EmailSenderPicker": {
@@ -7782,8 +7850,8 @@
     "catLabel": "الفئة",
     "catTransactional": "معاملات",
     "catMarketing": "تسويق",
-    "catTransactionalHint": "تحديثات الطلبات والإيصالات والرموز وغيرها من الرسائل التي ينتظرها العميل.",
-    "catMarketingHint": "العروض والأخبار والتخفيضات.",
+    "catTransactionalHint": "الطلبات والإيصالات والرموز.",
+    "catMarketingHint": "العروض والأخبار.",
     "filterCategory": "الفئة",
     "col_channel": "القناة",
     "col_category": "الفئة",
@@ -7977,9 +8045,6 @@
     "showDesktop": "على الحاسوب فقط",
     "showMobile": "على الجوال فقط",
     "padding": "الحشو",
-    "groupSides": "تجميع الجوانب",
-    "padVertical": "أعلى وأسفل",
-    "padHorizontal": "يسار ويمين",
     "padTop": "أعلى",
     "padRight": "يمين",
     "padBottom": "أسفل",
@@ -8046,7 +8111,30 @@
     "saveFirst": "احفظ تغييراتك لإرسال رسالة تجريبية.",
     "errNotReady": "اربط نطاق البريد وصندوقاً قبل إرسال تجربة.",
     "errProvider": "تعذّر إرسال التجربة. حاول مجدداً بعد قليل.",
-    "errTestLimit": "استخدمت رسائل التجربة لهذا اليوم، أو بلغت حد الإرسال."
+    "errTestLimit": "استخدمت رسائل التجربة لهذا اليوم، أو بلغت حد الإرسال.",
+    "aiUse": "استخدم الذكاء الاصطناعي",
+    "aiTextPlaceholder": "اكتب كيف تريد تحسين النص أو اختر خيارًا",
+    "aiTextRephrase": "إعادة صياغة",
+    "aiTextFix": "تصحيح الأخطاء",
+    "aiTextShorter": "أقصر",
+    "aiTextTranslate": "ترجمة",
+    "aiTextTranslateTo": "ترجم إلى ",
+    "aiTextGenerate": "إنشاء نص جديد",
+    "aiTextWriteAbout": "اكتب نصًا جديدًا عن ",
+    "aiTextDone": "تم تحديث النص. استخدم تراجع للعودة.",
+    "textFormatted": "هذا النص منسّق. عدّله بالنقر المزدوج عليه في اللوحة؛ الكتابة هنا تزيل التنسيق.",
+    "buttonNeedsLink": "أضف رابطًا وإلا سيُحذف الزر من البريد.",
+    "socialNeedsLink": "الأيقونات بلا رابط تُحذف من البريد.",
+    "htmlFormat": "تنسيق",
+    "padLink": "تغيير كل الجوانب معًا",
+    "editVariable": "تعديل المتغيّر",
+    "basicSettings": "الإعدادات الأساسية",
+    "advancedSettings": "الإعدادات المتقدمة",
+    "editSyntaxWarning": "إذا عدّلت صيغة المتغيّر فلن تتمكن بعد ذلك من استخدام الإعدادات الأساسية.",
+    "variableSyntax": "صيغة المتغيّر",
+    "syntaxInvalid": "اكتب المتغيّر كاملًا بين قوسين معقوفين مزدوجين.",
+    "saveAndSendTest": "حفظ وإرسال بريد تجريبي",
+    "testSavesFirst": "تُحفظ تغييراتك أولًا ثم يُرسل الاختبار إلى عنوانك."
   },
   "EmailCampaigns": {
     "checkSkip": "تخطي العناوين التي يبدو أنه لا يمكن التسليم إليها",

@@ -5687,7 +5687,8 @@
       "error": "Tidak dapat menyimpan. Coba lagi.",
       "ev": {
         "ai_handoff": "AI membutuhkan orang",
-        "customer_promise_due": "Janji pelanggan jatuh tempo"
+        "customer_promise_due": "Janji pelanggan jatuh tempo",
+        "performance_report": "Performa mingguan dan bulanan"
       }
     },
     "sms": {
@@ -6261,6 +6262,73 @@
         "clicked": "Diklik: {count}",
         "failed": "Gagal: {count}"
       }
+    },
+    "performance": {
+      "weekly": {
+        "subject": "Minggu Anda di OgaDesk: {workspace}",
+        "heading": "{workspace}: {from} sampai {to}"
+      },
+      "monthly": {
+        "subject": "Bulan Anda di OgaDesk: {workspace}",
+        "heading": "{workspace}: {from} sampai {to}"
+      },
+      "summary": "Halo {name}, ini yang terjadi dari {from} sampai {to}. Panah membandingkan dengan periode sebelumnya.",
+      "quiet": "Halo {name}, {workspace} sedang sepi dari {from} sampai {to}. Berikut yang bisa Anda lakukan untuk mendatangkan pelanggan.",
+      "minutes": "{count} mnt",
+      "sections": {
+        "contacts": "Kontak",
+        "inbox": "Kotak masuk dan dukungan",
+        "forms": "Formulir",
+        "broadcasts": "Siaran",
+        "sales": "Penjualan",
+        "ai": "AI dan otomatisasi"
+      },
+      "rows": {
+        "contactsAdded": "Kontak baru",
+        "contactsFrom": "Dari {name}",
+        "received": "Pesan diterima",
+        "sent": "Pesan dikirim",
+        "answered": "Percakapan dijawab",
+        "replyTime": "Waktu balasan pertama pada umumnya",
+        "resolved": "Percakapan ditutup",
+        "ticketsResolved": "Tiket diselesaikan",
+        "waiting": "Menunggu balasan sekarang",
+        "formViews": "Tampilan formulir",
+        "formLeads": "Prospek dari formulir",
+        "topForm": "Formulir terbaik: {name}",
+        "waSent": "Pesan WhatsApp dikirim",
+        "waDelivered": "WhatsApp terkirim",
+        "waRead": "WhatsApp dibaca",
+        "waReplied": "Balasan WhatsApp",
+        "emailSent": "Email dikirim",
+        "emailOpened": "Email dibuka",
+        "emailClicked": "Email diklik",
+        "smsSent": "SMS dikirim",
+        "smsDelivered": "SMS terkirim",
+        "dealsCreated": "Transaksi dibuat",
+        "dealsWon": "Transaksi dimenangkan",
+        "wonValue": "Nilai dimenangkan",
+        "aiReplies": "Balasan ditulis AI",
+        "handoffs": "Diteruskan ke orang",
+        "automationRuns": "Otomatisasi dijalankan",
+        "flowRuns": "Alur dijalankan",
+        "formConversion": "Tampilan yang menjadi prospek",
+        "emailDelivered": "Email sampai"
+      },
+      "next": "Langkah selanjutnya",
+      "steps": {
+        "contacts": "Tambahkan atau impor kontak Anda",
+        "whatsapp": "Hubungkan nomor WhatsApp Anda",
+        "forms": "Buat formulir untuk mengumpulkan prospek",
+        "broadcasts": "Kirim siaran pertama Anda",
+        "deals": "Lacak penjualan di pipeline",
+        "ai": "Siapkan agen AI untuk menjawab pelanggan",
+        "automations": "Otomatiskan tugas berulang",
+        "team": "Undang tim Anda"
+      },
+      "cta": "Buka OgaDesk",
+      "footer": "Anda menerima ini karena Anda pemilik atau admin {workspace}.",
+      "unsubscribe": "Berhenti menerima email ini"
     }
   },
   "EmailSenderPicker": {
@@ -7782,8 +7850,8 @@
     "catLabel": "Kategori",
     "catTransactional": "Transaksional",
     "catMarketing": "Pemasaran",
-    "catTransactionalHint": "Pembaruan pesanan, tanda terima, kode, dan pesan lain yang ditunggu pelanggan.",
-    "catMarketingHint": "Promosi, kabar, dan penawaran.",
+    "catTransactionalHint": "Pesanan, tanda terima, dan kode.",
+    "catMarketingHint": "Promosi dan kabar.",
     "filterCategory": "Kategori",
     "col_channel": "Saluran",
     "col_category": "Kategori",
@@ -7977,9 +8045,6 @@
     "showDesktop": "Hanya di desktop",
     "showMobile": "Hanya di ponsel",
     "padding": "Padding",
-    "groupSides": "Gabungkan sisi",
-    "padVertical": "Atas dan bawah",
-    "padHorizontal": "Kiri dan kanan",
     "padTop": "Atas",
     "padRight": "Kanan",
     "padBottom": "Bawah",
@@ -8046,7 +8111,30 @@
     "saveFirst": "Simpan perubahan untuk mengirim email uji.",
     "errNotReady": "Hubungkan domain email dan kotak surat sebelum mengirim uji.",
     "errProvider": "Uji tidak dapat dikirim. Coba lagi sebentar lagi.",
-    "errTestLimit": "Email uji hari ini sudah terpakai, atau batas pengiriman tercapai."
+    "errTestLimit": "Email uji hari ini sudah terpakai, atau batas pengiriman tercapai.",
+    "aiUse": "Pakai AI",
+    "aiTextPlaceholder": "Ketik cara memperbaiki teks atau pilih opsi",
+    "aiTextRephrase": "Tulis ulang",
+    "aiTextFix": "Perbaiki kesalahan",
+    "aiTextShorter": "Lebih singkat",
+    "aiTextTranslate": "Terjemahkan",
+    "aiTextTranslateTo": "Terjemahkan ke ",
+    "aiTextGenerate": "Buat teks baru",
+    "aiTextWriteAbout": "Tulis teks baru tentang ",
+    "aiTextDone": "Teks diperbarui. Gunakan Urungkan untuk kembali.",
+    "textFormatted": "Teks ini berformat. Ubah dengan klik ganda di kanvas; mengetik di sini menghapus format.",
+    "buttonNeedsLink": "Tambahkan tautan, atau tombol tidak disertakan di email.",
+    "socialNeedsLink": "Ikon tanpa tautan tidak disertakan di email.",
+    "htmlFormat": "Rapikan",
+    "padLink": "Ubah semua sisi bersamaan",
+    "editVariable": "Ubah variabel",
+    "basicSettings": "Pengaturan dasar",
+    "advancedSettings": "Pengaturan lanjutan",
+    "editSyntaxWarning": "Jika Anda mengubah sintaks variabel, Anda tidak bisa lagi memakai pengaturan dasar.",
+    "variableSyntax": "Sintaks variabel",
+    "syntaxInvalid": "Tulis seluruh variabel di antara kurung kurawal ganda.",
+    "saveAndSendTest": "Simpan & kirim email uji",
+    "testSavesFirst": "Perubahan Anda disimpan dulu, lalu uji dikirim ke alamat Anda sendiri."
   },
   "EmailCampaigns": {
     "checkSkip": "Lewati alamat yang tampaknya tidak bisa dikirimi",

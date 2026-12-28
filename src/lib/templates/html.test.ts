@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { htmlToText, sanitizeEmailHtml, textToHtml } from './html'
+import { formatHtml, htmlToText, sanitizeEmailHtml, textToHtml } from './html'
 
 describe('sanitizeEmailHtml', () => {
   it('removes scripts, frames, forms and their content', () => {
@@ -49,5 +49,26 @@ describe('htmlToText', () => {
 describe('textToHtml', () => {
   it('escapes and wraps paragraphs', () => {
     expect(textToHtml('a <b>\nc\n\nd')).toBe('<p>a &lt;b&gt;<br>c</p><p>d</p>')
+  })
+})
+
+describe('formatHtml', () => {
+  const sample = '<p>This is an <span style="color: green;">HTML block</span> where you can add custom code. <br> <u>Edit the content directly</u> to include your own HTML.</p>'
+  it('puts block tags on their own lines and keeps inline tags with their text', () => {
+    expect(formatHtml(sample)).toBe(
+      ['<p>', '  This is an <span style="color: green;">HTML block</span> where you can add custom code.', '  <br>', '  <u>Edit the content directly</u> to include your own HTML.', '</p>'].join('\n'),
+    )
+  })
+  it('indents nested blocks', () => {
+    expect(formatHtml('<table><tr><td>A</td></tr></table>')).toBe(['<table>', '  <tr>', '    <td>', '      A', '    </td>', '  </tr>', '</table>'].join('\n'))
+  })
+  it('gives the same result when formatted again', () => {
+    const once = formatHtml(sample + '<ul><li>One</li><li><a href="https://x.test/?a=1&b=2">Two</a></li></ul>')
+    expect(formatHtml(once)).toBe(once)
+  })
+  it('leaves pre content and attributes alone', () => {
+    const out = formatHtml('<div><pre>a\n  b</pre><a href="https://x.test/a  b" title="x   y">go</a></div>')
+    expect(out).toContain('<pre>a\n  b</pre>')
+    expect(out).toContain('<a href="https://x.test/a  b" title="x   y">go</a>')
   })
 })

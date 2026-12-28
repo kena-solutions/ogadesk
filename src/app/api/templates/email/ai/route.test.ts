@@ -4,8 +4,9 @@ import { AiError } from '@/lib/ai/types'
 
 const gen = vi.hoisted(() => vi.fn())
 const refine = vi.hoisted(() => vi.fn())
+const rewrite = vi.hoisted(() => vi.fn())
 const role = vi.hoisted(() => vi.fn())
-vi.mock('@/lib/templates/ai-email', async (orig) => ({ ...(await orig<typeof import('@/lib/templates/ai-email')>()), generateEmail: gen, refineEmail: refine }))
+vi.mock('@/lib/templates/ai-email', async (orig) => ({ ...(await orig<typeof import('@/lib/templates/ai-email')>()), generateEmail: gen, refineEmail: refine, rewriteText: rewrite }))
 vi.mock('@/lib/auth/account', () => ({ requireRole: role, toErrorResponse: () => new Response(JSON.stringify({ error: 'forbidden' }), { status: 403 }) }))
 vi.mock('@/lib/channels/access', () => ({ channelState: async () => ({ visible: ['email'] }) }))
 vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { name: 'Acme' } }) }) }) }) }) }))
@@ -17,7 +18,7 @@ const email = { subject: 's', previewText: 'p', doc: { style: {}, blocks: [] } }
 let n = 0
 
 beforeEach(() => {
-  gen.mockReset(); refine.mockReset(); role.mockReset()
+  gen.mockReset(); refine.mockReset(); rewrite.mockReset(); role.mockReset()
   role.mockResolvedValue({ accountId: 'a', userId: `u${n++}` }) // a new person each time, so the rate limit does not interfere
 })
 
@@ -34,6 +35,14 @@ describe('POST /api/templates/email/ai', () => {
     const res = await post({ mode: 'refine', blocks: { blocks: [1] }, instruction: 'shorter' })
     expect(res.status).toBe(200)
     expect(refine).toHaveBeenCalledWith(expect.anything(), 'a', { doc: { blocks: [1] }, instruction: 'shorter', brand: 'Acme' })
+  })
+  it('rewrites one text', async () => {
+    rewrite.mockResolvedValue('Shorter text')
+    const res = await post({ mode: 'rewrite', text: 'A long text', instruction: 'shorter' })
+    expect(await res.json()).toEqual({ text: 'Shorter text' })
+    expect(rewrite).toHaveBeenCalledWith(expect.anything(), 'a', { text: 'A long text', instruction: 'shorter', brand: 'Acme' })
+    expect((await post({ mode: 'rewrite', text: 'x', instruction: ' ' })).status).toBe(400)
+    expect((await post({ mode: 'rewrite', text: 'x'.repeat(5001), instruction: 'shorter' })).status).toBe(400)
   })
   it('refuses an empty or over-long request without calling the model', async () => {
     expect((await post({ mode: 'create', prompt: '   ' })).status).toBe(400)

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import { useTranslations } from 'next-intl';
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragOverEvent, type DragStartEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
@@ -9,15 +10,19 @@ import { Clapperboard, Code2, Copy, ShoppingBag, GripVertical, Heading1, ImageIc
 import { toast } from 'sonner';
 
 import { AiFineTune } from '@/components/templates/ai-fine-tune';
+import { AiTextAssist } from '@/components/templates/ai-text-assist';
+import { VariableDialog } from '@/components/templates/variable-picker';
+import { editorExtensions, Toolbar } from '@/components/templates/simple-email-editor';
 import { VariablePicker } from '@/components/templates/variable-picker';
 import { ColorField, Field, Properties } from '@/components/templates/block-fields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useAuth } from '@/hooks/use-auth';
-import { blockRows, MAX_BLOCKS, newBlock, type Block, type BlocksDoc, type BlockType, type FontKey, type PageStyle } from '@/lib/templates/blocks';
+import { blockRows, defaultPad, FONTS, MAX_BLOCKS, newBlock, type Block, type BlocksDoc, type BlockType, type FontKey, type PageStyle } from '@/lib/templates/blocks';
 import { dropIndex } from '@/lib/templates/drop-index';
-import { sanitizeEmailHtml } from '@/lib/templates/html';
+import { htmlToText, sanitizeEmailHtml, textToHtml } from '@/lib/templates/html';
+import { chipsForDisplay, chipsFromHtml, chipsToTags } from '@/lib/templates/variable-chips';
 import { SECTIONS, withNewIds } from '@/lib/templates/sections';
 import type { SavedBlocks } from '@/lib/templates/saved-blocks';
 import { cn } from '@/lib/utils';
@@ -71,11 +76,47 @@ function CanvasEnd({ children, show }: { children: React.ReactNode; show: boolea
   );
 }
 
-function SortableBlock({ block, style, selected, device, shift, onSelect, onDuplicate, onDelete, disabled }: { block: Block; style: PageStyle; selected: boolean; device: 'desktop' | 'mobile'; shift: boolean; onSelect: () => void; onDuplicate: () => void; onDelete: () => void; disabled?: boolean }) {
+type TextBlock = Extract<Block, { type: 'text' }>;
+
+/** A text block while it is being written: the real editor, set in the block's own font, size, colour and padding. */
+function InlineTextEditor({ block, style, onHtml, onReady, onDone, onEditVariable }: { block: TextBlock; style: PageStyle; onHtml: (html: string) => void; onReady: (e: Editor | null) => void; onDone: () => void; onEditVariable: (pos: number, tag: string) => void }) {
+  const p = block.pad ?? defaultPad('text');
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: editorExtensions({ variables: true }),
+    content: chipsFromHtml(block.html ?? textToHtml(block.text)),
+    autofocus: 'end',
+    editorProps: {
+      attributes: { class: 'outline-none [&_p]:mt-0 [&_p]:mb-3 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:text-xl [&_h2]:font-bold [&_h3]:text-lg [&_h3]:font-semibold [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:underline [&_mark]:px-0.5' },
+      handleClickOn: (_view, _pos, node, nodePos) => {
+        if (node.type.name !== 'variable') return false;
+        onEditVariable(nodePos, node.attrs.tag as string);
+        return true;
+      },
+      handleKeyDown: (_view, e) => {
+        if (e.key !== 'Escape') return false;
+        onDone();
+        return true;
+      },
+    },
+    onUpdate: ({ editor: e }) => onHtml(e.isEmpty ? '' : chipsToTags(e.getHTML())),
+  });
+  useEffect(() => {
+    onReady(editor);
+    return () => onReady(null);
+  }, [editor, onReady]);
+  return (
+    <div data-inline-editor onPointerDown={(e) => e.stopPropagation()} style={{ padding: `${p.top}px ${p.right}px ${p.bottom}px ${p.left}px`, fontFamily: FONTS[style.font], fontSize: block.size, lineHeight: 1.55, color: block.color || style.textColor, textAlign: block.align, cursor: 'text' }}>
+      <EditorContent editor={editor} />
+    </div>
+  );
+}
+
+function SortableBlock({ block, style, selected, device, shift, editing, onSelect, onEdit, onEditHtml, onEditorReady, onEditDone, onEditVariable, onAiText, onDuplicate, onDelete, disabled }: { block: Block; style: PageStyle; selected: boolean; device: 'desktop' | 'mobile'; shift: boolean; editing: boolean; onSelect: () => void; onEdit: () => void; onEditHtml: (html: string) => void; onEditorReady: (e: Editor | null) => void; onEditDone: () => void; onEditVariable: (pos: number, tag: string) => void; onAiText: (text: string) => void; onDuplicate: () => void; onDelete: () => void; disabled?: boolean }) {
   const t = useTranslations('EmailEditor');
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: block.id, disabled });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: block.id, disabled: disabled || editing });
   // The same writer that makes the sent email draws the canvas, so what you see is what is sent.
-  const rows = useMemo(() => sanitizeEmailHtml(blockRows(block, style, { preview: true })).html, [block, style]);
+  const rows = useMemo(() => chipsForDisplay(sanitizeEmailHtml(blockRows(block, style, { preview: true })).html), [block, style]);
   const hiddenHere = block.show !== undefined && block.show !== device;
   return (
     <div
@@ -83,10 +124,13 @@ function SortableBlock({ block, style, selected, device, shift, onSelect, onDupl
       style={{ transform: shift ? CSS.Transform.toString(transform) : undefined, transition: shift ? transition : undefined }}
       className={cn('group relative border-2', disabled ? 'cursor-default' : 'cursor-grab touch-none', selected ? 'border-primary' : 'hover:border-primary/40 border-transparent', isDragging && 'z-10 opacity-60')}
       onClick={onSelect}
+      onDoubleClick={block.type === 'text' && !disabled ? onEdit : undefined}
       {...(disabled ? {} : attributes)}
       {...(disabled ? {} : listeners)}
     >
-      {hiddenHere ? (
+      {editing && block.type === 'text' ? (
+        <InlineTextEditor block={block} style={style} onHtml={onEditHtml} onReady={onEditorReady} onDone={onEditDone} onEditVariable={onEditVariable} />
+      ) : hiddenHere ? (
         <p className="text-muted-foreground border-muted-foreground/30 mx-6 my-2 rounded border border-dashed px-3 py-2 text-center text-xs">{t(block.show === 'desktop' ? 'hiddenOnMobile' : 'hiddenOnDesktop')}</p>
       ) : (
         // The app's base styles make images blocks and clear table margins, which would undo an email's alignment.
@@ -94,9 +138,10 @@ function SortableBlock({ block, style, selected, device, shift, onSelect, onDupl
           <tbody dangerouslySetInnerHTML={{ __html: rows || '<tr><td style="padding:12px 24px;color:#9ca3af;font-size:13px;text-align:center">…</td></tr>' }} />
         </table>
       )}
-      {selected && !disabled ? (
+      {selected && !disabled && !editing ? (
         <div className="bg-primary text-primary-foreground absolute -top-3 right-2 z-10 flex items-center gap-0.5 rounded-md px-1 py-0.5 shadow" onPointerDown={(e) => e.stopPropagation()}>
           <span aria-hidden className="p-1"><GripVertical className="size-3.5" /></span>
+          {block.type === 'text' || block.type === 'title' ? <AiTextAssist className="text-primary-foreground" getText={() => block.text} onApply={onAiText} /> : null}
           <button type="button" aria-label={t('duplicate')} className="p-1" onClick={(e) => (e.stopPropagation(), onDuplicate())}><Copy className="size-3.5" /></button>
           <button type="button" aria-label={t('delete')} className="p-1" onClick={(e) => (e.stopPropagation(), onDelete())}><Trash2 className="size-3.5" /></button>
         </div>
@@ -137,6 +182,12 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
   const [dropAt, setDropAt] = useState<number | null>(null);
   const { canEditSettings } = useAuth();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** The text block being written in place, and its editor (the toolbar above the canvas drives it). */
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editor, setEditor] = useState<Editor | null>(null);
+  /** The chip being edited: where it sits in the text, and its tag. */
+  const [varEdit, setVarEdit] = useState<{ pos: number; tag: string } | null>(null);
+  const root = useRef<HTMLDivElement>(null);
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [past, setPast] = useState<BlocksDoc[]>([]);
   const [future, setFuture] = useState<BlocksDoc[]>([]);
@@ -172,6 +223,31 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
     setPast([...past, doc]);
     onChange(next);
   };
+
+  const latest = useRef({ doc, commit });
+  useEffect(() => {
+    latest.current = { doc, commit };
+  });
+  // A click anywhere in the editor but the text being written ends the writing (dialogs and menus sit outside it).
+  useEffect(() => {
+    if (!editingId) return;
+    const down = (e: PointerEvent) => {
+      const el = e.target as HTMLElement;
+      if (!root.current?.contains(el) || el.closest('[data-inline-editor],[data-inline-toolbar]')) return;
+      setEditingId(null);
+    };
+    document.addEventListener('pointerdown', down, true);
+    return () => document.removeEventListener('pointerdown', down, true);
+  }, [editingId]);
+  /** Keeps the formatted text and its plain text together, one undo step per burst of typing. */
+  function writeHtml(id: string, html: string) {
+    const { doc: d, commit: c } = latest.current;
+    c({ ...d, blocks: d.blocks.map((b) => (b.id === id && b.type === 'text' ? { ...b, html: html || undefined, text: html ? htmlToText(html).slice(0, 5000) : '' } : b)) }, `${id}:html`);
+  }
+  /** The AI's new words for a block replace its text (formatting goes with the old words). */
+  function writeText(b: Block, text: string) {
+    commit({ ...doc, blocks: doc.blocks.map((x) => (x.id === b.id && (x.type === 'text' || x.type === 'title') ? ({ ...x, text: x.type === 'title' ? text.replace(/\s+/g, ' ').slice(0, 300) : text.slice(0, 5000), html: undefined } as Block) : x)) });
+  }
 
   const selected = doc.blocks.find((b) => b.id === selectedId) ?? null;
   const st = doc.style;
@@ -271,7 +347,7 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={dragStart} onDragOver={dragOver} onDragEnd={dragEnd} onDragCancel={() => setDropAt(null)}>
-    <div className="grid gap-4 lg:grid-cols-[220px_1fr_280px]">
+    <div ref={root} className="grid gap-4 lg:grid-cols-[220px_1fr_280px]">
       <div className="space-y-3">
         <SegmentedControl value={tab} onChange={setTab} options={[{ value: 'content', label: t('tabContent') }, { value: 'style', label: t('tabStyle') }]} />
         {tab === 'content' ? (
@@ -350,13 +426,18 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
             options={[{ value: 'desktop', label: t('desktop'), icon: <Monitor className="size-4" />, iconOnly: true }, { value: 'mobile', label: t('mobile'), icon: <Smartphone className="size-4" />, iconOnly: true }]}
           />
         </div>
+        {editingId && editor ? (
+          <div data-inline-toolbar className="bg-background rounded-lg border">
+            <Toolbar editor={editor} compact extra={<AiTextAssist getText={() => editor.getText({ blockSeparator: '\n\n' })} onApply={(text) => editor.commands.setContent(textToHtml(text), { emitUpdate: true })} />} />
+          </div>
+        ) : null}
         <div className="max-h-[calc(100vh-11rem)] overflow-auto rounded-lg border p-4" style={{ backgroundColor: st.background }} onClick={() => setSelectedId(null)}>
           <div className="mx-auto" style={{ width: '100%', maxWidth: device === 'mobile' ? 375 : st.width, backgroundColor: st.contentBackground, borderRadius: 8, padding: '16px 0' }}>
             <SortableContext items={doc.blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
               {doc.blocks.map((b, i) => (
                 <div key={b.id} onClick={(e) => e.stopPropagation()}>
                   {dropAt === i ? <div className="bg-primary mx-4 h-0.5 rounded" /> : null}
-                  <SortableBlock block={b} style={st} device={device} shift={dropAt === null} selected={b.id === selectedId} disabled={disabled} onSelect={() => setSelectedId(b.id)} onDuplicate={() => duplicate(b)} onDelete={() => remove(b.id)} />
+                  <SortableBlock block={b} style={st} device={device} shift={dropAt === null} selected={b.id === selectedId} editing={b.id === editingId} disabled={disabled} onSelect={() => setSelectedId(b.id)} onEdit={() => (setSelectedId(b.id), setEditingId(b.id))} onEditHtml={(html) => writeHtml(b.id, html)} onEditorReady={setEditor} onEditDone={() => setEditingId(null)} onEditVariable={(pos, tag) => setVarEdit({ pos, tag })} onAiText={(text) => writeText(b, text)} onDuplicate={() => duplicate(b)} onDelete={() => remove(b.id)} />
                 </div>
               ))}
             </SortableContext>
@@ -397,6 +478,18 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
         )}
       </div>
     </div>
+    <VariableDialog
+      open={varEdit !== null}
+      onOpenChange={(o) => !o && setVarEdit(null)}
+      initialTag={varEdit?.tag ?? ''}
+      title={t('editVariable')}
+      saveLabel={t('save')}
+      onSave={(tag) => {
+        const at = varEdit?.pos;
+        if (editor && at !== undefined) editor.chain().focus().command(({ tr }) => (tr.setNodeMarkup(at, undefined, { tag: tag.slice(2, -2).trim() }), true)).run();
+        setVarEdit(null);
+      }}
+    />
     </DndContext>
   );
 }

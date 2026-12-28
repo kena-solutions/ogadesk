@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { BLOCK_TYPES, blockRows, defaultPad, blocksToCleanHtml, blocksToHtml, DEFAULT_STYLE, newBlock, normalizeDoc, type BlocksDoc } from './blocks'
+import { BLOCK_TYPES, blockRows, defaultPad, blocksToCleanHtml, blocksToHtml, DEFAULT_STYLE, newBlock, normalizeDoc, type Block, type BlocksDoc } from './blocks'
 import { sanitizeEmailHtml } from './html'
 
 const doc = (blocks: BlocksDoc['blocks']): BlocksDoc => ({ style: DEFAULT_STYLE, blocks })
@@ -131,3 +131,31 @@ describe('social block', () => {
     expect(blockRows(newBlock('social'), DEFAULT_STYLE, { preview: true })).toContain('facebook.png')
   })
 })
+
+describe('editor polish', () => {
+  it('shows a button without a link on the canvas, but a sent email leaves it out', () => {
+    const b = { ...newBlock('button'), href: '' } as Block
+    expect(blockRows(b, DEFAULT_STYLE, { preview: true })).toContain('Click here')
+    expect(blockRows(b, DEFAULT_STYLE)).toBe('')
+    expect(blockRows({ ...b, href: 'https://x.test' } as Block, DEFAULT_STYLE)).toContain('href="https://x.test"')
+  })
+  it('starts a social block with every network and no addresses', () => {
+    const b = newBlock('social')
+    expect(b.type === 'social' && b.items.map((i) => i.network)).toEqual(['facebook', 'instagram', 'x', 'linkedin', 'youtube', 'tiktok', 'whatsapp'])
+    expect(blocksToCleanHtml(doc([b]))).not.toContain('.png')
+  })
+  it('writes formatted text and cleans it, keeping plain text beside it', () => {
+    const d = normalizeDoc({ blocks: [{ id: 'a', type: 'text', text: 'old', html: '<p>Hi <strong onclick="x()">there</strong><script>bad()</script></p>' }] })!
+    const t = d.blocks[0]!
+    expect(t.type === 'text' && t.html).toBe('<p>Hi <strong>there</strong></p>')
+    expect(t.type === 'text' && t.text).toBe('Hi there')
+    const out = blocksToCleanHtml(d)
+    expect(out).toContain('<strong>there</strong>')
+    expect(out).not.toContain('script')
+  })
+  it('writes plain text blocks exactly as before', () => {
+    const rows = blockRows({ ...newBlock('text'), text: 'a\nb' } as never, DEFAULT_STYLE)
+    expect(rows).toContain('a<br>b')
+  })
+})
+

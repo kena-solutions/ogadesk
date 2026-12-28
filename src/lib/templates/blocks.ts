@@ -1,4 +1,4 @@
-import { escapeAttr, escapeText, safeHref, safeSrc, sanitizeEmailHtml } from './html'
+import { escapeAttr, escapeText, htmlToText, safeHref, safeSrc, sanitizeEmailHtml } from './html'
 
 // The drag-and-drop email editor's document, and the one function that turns it into email html.
 // Output is table-based with inline styles (what Outlook and Gmail handle) and is built only from
@@ -34,7 +34,7 @@ export interface BlockCommon { pad?: Pad; show?: Show }
 
 type BlockBase =
   | { id: string; type: 'title'; text: string; level: 1 | 2 | 3; align: Align; color: string }
-  | { id: string; type: 'text'; text: string; align: Align; color: string; size: number }
+  | { id: string; type: 'text'; text: string; html?: string; align: Align; color: string; size: number }
   | { id: string; type: 'image' | 'logo'; src: string; alt: string; href: string; width: number; align: Align }
   | { id: string; type: 'video'; src: string; alt: string; href: string; caption: string; width: number; align: Align }
   | { id: string; type: 'product'; src: string; name: string; price: string; description: string; label: string; href: string }
@@ -91,9 +91,9 @@ export function newBlock(type: BlockType): Block {
     case 'video': return { id, type, src: '', alt: '', href: 'https://', caption: 'Watch the video', width: 100, align: 'center' }
     case 'product': return { id, type, src: '', name: 'Product name', price: '', description: 'A short description.', label: 'Buy now', href: 'https://' }
     case 'button': return { id, type, label: 'Click here', href: 'https://', align: 'left', color: '', textColor: '' }
-    case 'social': return { id, type, align: 'center', items: [{ network: 'facebook', url: 'https://' }] }
+    case 'social': return { id, type, align: 'center', items: SOCIAL.map((network) => ({ network, url: '' })) }
     case 'navigation': return { id, type, align: 'center', items: [{ label: 'Home', url: 'https://' }] }
-    case 'html': return { id, type, html: '<p>Your HTML</p>' }
+    case 'html': return { id, type, html: '<p>\n  Your HTML\n</p>' }
     case 'divider': return { id, type, color: '#e5e7eb' }
     case 'spacer': return { id, type, height: 24 }
   }
@@ -140,7 +140,12 @@ export function normalizeDoc(input: unknown): BlocksDoc | null {
     const before = blocks.length
     switch (b.type) {
       case 'title': blocks.push({ id, type: 'title', text: str(b.text, 300), level: b.level === 2 ? 2 : b.level === 3 ? 3 : 1, align: align(b.align), color: color(b.color, '') }); break
-      case 'text': blocks.push({ id, type: 'text', text: str(b.text, 5000), align: align(b.align), color: color(b.color, ''), size: num(b.size, 12, 24, 16) }); break
+      case 'text': {
+        // Formatted text: the cleaned html is the content, and the plain text beside it is always read back from it.
+        const html = b.html ? sanitizeEmailHtml(str(b.html, 20_000)).html : ''
+        blocks.push({ id, type: 'text', text: html ? htmlToText(html).slice(0, 5000) : str(b.text, 5000), ...(html ? { html } : {}), align: align(b.align), color: color(b.color, ''), size: num(b.size, 12, 24, 16) })
+        break
+      }
       case 'image':
       case 'logo': blocks.push({ id, type: b.type, src: str(b.src, 500), alt: str(b.alt, 200), href: str(b.href, 500), width: num(b.width, 10, 100, b.type === 'logo' ? 30 : 100), align: align(b.align) }); break
       case 'video': blocks.push({ id, type: 'video', src: str(b.src, 500), alt: str(b.alt, 200), href: str(b.href, 500), caption: str(b.caption, 80), width: num(b.width, 10, 100, 100), align: align(b.align) }); break
@@ -189,8 +194,13 @@ function rawRows(b: Block, st: PageStyle, preview: boolean): string {
       const size = b.level === 1 ? 28 : b.level === 2 ? 22 : 18
       return cell(`<h${b.level} style="margin:0;font-family:${font};font-size:${size}px;line-height:1.25;font-weight:bold;color:${b.color || st.textColor};text-align:${b.align}">${text(b.text)}</h${b.level}>`)
     }
-    case 'text':
+    case 'text': {
+      if (b.html) {
+        const body = sanitizeEmailHtml(b.html).html.replace(/<p style="/g, '<p style="margin:0 0 12px;').replace(/<p>/g, '<p style="margin:0 0 12px">')
+        return cell(`<div style="font-family:${font};font-size:${b.size}px;line-height:1.55;color:${b.color || st.textColor};text-align:${b.align}">${body}</div>`)
+      }
       return cell(`<p style="margin:0;font-family:${font};font-size:${b.size}px;line-height:1.55;color:${b.color || st.textColor};text-align:${b.align}">${text(b.text)}</p>`)
+    }
     case 'image':
     case 'logo': {
       const src = b.src ? safeSrc(b.src) : null
@@ -222,9 +232,10 @@ function rawRows(b: Block, st: PageStyle, preview: boolean): string {
     }
     case 'button': {
       const href = b.href && safeHref(b.href)
-      if (!href || !b.label.trim()) return ''
+      // A button without a link is left out of a sent email, but the canvas shows it so a new one is not invisible.
+      if ((!href && !preview) || !b.label.trim()) return ''
       const bg = b.color || st.buttonColor
-      return `<tr><td align="${b.align}" style="padding:12px 24px"><table align="${b.align}" role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${bg}" style="background-color:${bg};border-radius:6px;padding:12px 24px"><a href="${escapeAttr(href)}" style="font-family:${font};font-size:16px;font-weight:bold;color:${b.textColor || st.buttonTextColor};text-decoration:none">${text(b.label)}</a></td></tr></table></td></tr>`
+      return `<tr><td align="${b.align}" style="padding:12px 24px"><table align="${b.align}" role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${bg}" style="background-color:${bg};border-radius:6px;padding:12px 24px"><a ${href ? `href="${escapeAttr(href)}"` : ''} style="font-family:${font};font-size:16px;font-weight:bold;color:${b.textColor || st.buttonTextColor};text-decoration:none">${text(b.label)}</a></td></tr></table></td></tr>`
     }
     case 'social': {
       // Round PNG icons from our own site (mail apps do not show SVG), each linking to its address.

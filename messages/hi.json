@@ -5687,7 +5687,8 @@
       "error": "सहेजा नहीं जा सका। फिर कोशिश करें।",
       "ev": {
         "ai_handoff": "AI को किसी व्यक्ति की ज़रूरत है",
-        "customer_promise_due": "ग्राहक के वादे की तारीख़ आ गई"
+        "customer_promise_due": "ग्राहक के वादे की तारीख़ आ गई",
+        "performance_report": "साप्ताहिक और मासिक प्रदर्शन"
       }
     },
     "sms": {
@@ -6261,6 +6262,73 @@
         "clicked": "क्लिक: {count}",
         "failed": "विफल: {count}"
       }
+    },
+    "performance": {
+      "weekly": {
+        "subject": "OgaDesk पर आपका सप्ताह: {workspace}",
+        "heading": "{workspace}: {from} से {to}"
+      },
+      "monthly": {
+        "subject": "OgaDesk पर आपका महीना: {workspace}",
+        "heading": "{workspace}: {from} से {to}"
+      },
+      "summary": "नमस्ते {name}, {from} से {to} तक का हाल यह रहा। तीर पिछली अवधि से तुलना दिखाते हैं।",
+      "quiet": "नमस्ते {name}, {from} से {to} तक {workspace} में कोई खास गतिविधि नहीं रही। ग्राहक लाने के लिए आप आगे यह कर सकते हैं।",
+      "minutes": "{count} मिनट",
+      "sections": {
+        "contacts": "संपर्क",
+        "inbox": "इनबॉक्स और सहायता",
+        "forms": "फ़ॉर्म",
+        "broadcasts": "ब्रॉडकास्ट",
+        "sales": "बिक्री",
+        "ai": "AI और ऑटोमेशन"
+      },
+      "rows": {
+        "contactsAdded": "नए संपर्क",
+        "contactsFrom": "{name} से",
+        "received": "मिले संदेश",
+        "sent": "भेजे गए संदेश",
+        "answered": "जवाब दी गई बातचीत",
+        "replyTime": "पहले जवाब में आम तौर पर लगा समय",
+        "resolved": "बंद की गई बातचीत",
+        "ticketsResolved": "हल किए गए टिकट",
+        "waiting": "अभी जवाब का इंतज़ार",
+        "formViews": "फ़ॉर्म व्यू",
+        "formLeads": "फ़ॉर्म से लीड",
+        "topForm": "सबसे अच्छा फ़ॉर्म: {name}",
+        "waSent": "भेजे गए WhatsApp संदेश",
+        "waDelivered": "WhatsApp पहुँचे",
+        "waRead": "WhatsApp पढ़े गए",
+        "waReplied": "WhatsApp जवाब",
+        "emailSent": "भेजे गए ईमेल",
+        "emailOpened": "खोले गए ईमेल",
+        "emailClicked": "क्लिक किए गए ईमेल",
+        "smsSent": "भेजे गए SMS",
+        "smsDelivered": "पहुँचे SMS",
+        "dealsCreated": "बनाई गई डील",
+        "dealsWon": "जीती गई डील",
+        "wonValue": "जीती गई राशि",
+        "aiReplies": "AI के लिखे जवाब",
+        "handoffs": "किसी व्यक्ति को सौंपे गए",
+        "automationRuns": "चलाए गए ऑटोमेशन",
+        "flowRuns": "चलाए गए फ़्लो",
+        "formConversion": "लीड बने व्यू",
+        "emailDelivered": "पहुँचे ईमेल"
+      },
+      "next": "आगे क्या करें",
+      "steps": {
+        "contacts": "अपने संपर्क जोड़ें या इम्पोर्ट करें",
+        "whatsapp": "अपना WhatsApp नंबर जोड़ें",
+        "forms": "लीड पाने के लिए फ़ॉर्म बनाएँ",
+        "broadcasts": "अपना पहला ब्रॉडकास्ट भेजें",
+        "deals": "पाइपलाइन में बिक्री ट्रैक करें",
+        "ai": "ग्राहकों को जवाब देने के लिए AI एजेंट सेट करें",
+        "automations": "बार-बार होने वाले काम को स्वचालित करें",
+        "team": "अपनी टीम को बुलाएँ"
+      },
+      "cta": "OgaDesk खोलें",
+      "footer": "आपको यह इसलिए मिला है क्योंकि आप {workspace} के मालिक या एडमिन हैं।",
+      "unsubscribe": "ये ईमेल बंद करें"
     }
   },
   "EmailSenderPicker": {
@@ -7782,8 +7850,8 @@
     "catLabel": "श्रेणी",
     "catTransactional": "लेन-देन",
     "catMarketing": "मार्केटिंग",
-    "catTransactionalHint": "ऑर्डर अपडेट, रसीदें, कोड और ग्राहक के इंतज़ार वाले अन्य संदेश।",
-    "catMarketingHint": "प्रमोशन, समाचार और ऑफ़र।",
+    "catTransactionalHint": "ऑर्डर, रसीदें और कोड।",
+    "catMarketingHint": "प्रमोशन और समाचार।",
     "filterCategory": "श्रेणी",
     "col_channel": "चैनल",
     "col_category": "श्रेणी",
@@ -7977,9 +8045,6 @@
     "showDesktop": "केवल डेस्कटॉप पर",
     "showMobile": "केवल मोबाइल पर",
     "padding": "पैडिंग",
-    "groupSides": "किनारे एक साथ",
-    "padVertical": "ऊपर और नीचे",
-    "padHorizontal": "बाएँ और दाएँ",
     "padTop": "ऊपर",
     "padRight": "दाएँ",
     "padBottom": "नीचे",
@@ -8046,7 +8111,30 @@
     "saveFirst": "टेस्ट ईमेल भेजने के लिए बदलाव सहेजें।",
     "errNotReady": "टेस्ट भेजने से पहले अपना ईमेल डोमेन और मेलबॉक्स जोड़ें।",
     "errProvider": "टेस्ट नहीं भेजा जा सका। थोड़ी देर बाद फिर कोशिश करें।",
-    "errTestLimit": "आज के टेस्ट ईमेल इस्तेमाल हो चुके हैं, या आपकी भेजने की सीमा पूरी हो गई है।"
+    "errTestLimit": "आज के टेस्ट ईमेल इस्तेमाल हो चुके हैं, या आपकी भेजने की सीमा पूरी हो गई है।",
+    "aiUse": "AI का उपयोग करें",
+    "aiTextPlaceholder": "बताएँ कि टेक्स्ट को कैसे सुधारना है, या कोई विकल्प चुनें",
+    "aiTextRephrase": "दोबारा लिखें",
+    "aiTextFix": "गलतियाँ ठीक करें",
+    "aiTextShorter": "छोटा करें",
+    "aiTextTranslate": "अनुवाद करें",
+    "aiTextTranslateTo": "इसमें अनुवाद करें: ",
+    "aiTextGenerate": "नया टेक्स्ट बनाएँ",
+    "aiTextWriteAbout": "नया टेक्स्ट लिखें, विषय: ",
+    "aiTextDone": "टेक्स्ट अपडेट हो गया। वापस जाने के लिए पूर्ववत करें दबाएँ।",
+    "textFormatted": "इस टेक्स्ट में फ़ॉर्मैटिंग है। कैनवास पर डबल-क्लिक करके बदलें; यहाँ लिखने से फ़ॉर्मैटिंग हट जाती है।",
+    "buttonNeedsLink": "लिंक जोड़ें, वरना बटन ईमेल में नहीं जाएगा।",
+    "socialNeedsLink": "बिना लिंक वाले आइकन ईमेल में नहीं जाते।",
+    "htmlFormat": "फ़ॉर्मैट करें",
+    "padLink": "सभी किनारे एक साथ बदलें",
+    "editVariable": "वेरिएबल संपादित करें",
+    "basicSettings": "बेसिक सेटिंग्स",
+    "advancedSettings": "एडवांस्ड सेटिंग्स",
+    "editSyntaxWarning": "अगर आप वेरिएबल का सिंटैक्स बदलते हैं, तो आप बेसिक सेटिंग्स का उपयोग नहीं कर पाएँगे।",
+    "variableSyntax": "वेरिएबल सिंटैक्स",
+    "syntaxInvalid": "पूरा वेरिएबल दोहरे कर्ली ब्रैकेट के बीच लिखें।",
+    "saveAndSendTest": "सेव करें और टेस्ट ईमेल भेजें",
+    "testSavesFirst": "पहले आपके बदलाव सेव होते हैं, फिर टेस्ट आपके अपने पते पर भेजा जाता है।"
   },
   "EmailCampaigns": {
     "checkSkip": "जो पते डिलीवर न होने वाले लगें उन्हें छोड़ें",

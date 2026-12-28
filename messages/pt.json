@@ -3951,7 +3951,8 @@
       "error": "Não foi possível salvar. Tente novamente.",
       "ev": {
         "ai_handoff": "A IA precisa de uma pessoa",
-        "customer_promise_due": "Uma promessa de cliente venceu"
+        "customer_promise_due": "Uma promessa de cliente venceu",
+        "performance_report": "Desempenho semanal e mensal"
       }
     },
     "sms": {
@@ -6632,6 +6633,73 @@
         "clicked": "Cliques: {count}",
         "failed": "Falhas: {count}"
       }
+    },
+    "performance": {
+      "weekly": {
+        "subject": "A sua semana no OgaDesk: {workspace}",
+        "heading": "{workspace}: de {from} a {to}"
+      },
+      "monthly": {
+        "subject": "O seu mês no OgaDesk: {workspace}",
+        "heading": "{workspace}: de {from} a {to}"
+      },
+      "summary": "Olá {name}, veja o que aconteceu de {from} a {to}. As setas comparam com o período anterior.",
+      "quiet": "Olá {name}, {workspace} esteve parado de {from} a {to}. Veja o que pode fazer para atrair clientes.",
+      "minutes": "{count} min",
+      "sections": {
+        "contacts": "Contactos",
+        "inbox": "Caixa de entrada e suporte",
+        "forms": "Formulários",
+        "broadcasts": "Transmissões",
+        "sales": "Vendas",
+        "ai": "IA e automação"
+      },
+      "rows": {
+        "contactsAdded": "Novos contactos",
+        "contactsFrom": "De {name}",
+        "received": "Mensagens recebidas",
+        "sent": "Mensagens enviadas",
+        "answered": "Conversas respondidas",
+        "replyTime": "Tempo habitual da primeira resposta",
+        "resolved": "Conversas fechadas",
+        "ticketsResolved": "Tickets resolvidos",
+        "waiting": "A aguardar resposta agora",
+        "formViews": "Visualizações de formulários",
+        "formLeads": "Leads de formulários",
+        "topForm": "Melhor formulário: {name}",
+        "waSent": "Mensagens de WhatsApp enviadas",
+        "waDelivered": "WhatsApp entregues",
+        "waRead": "WhatsApp lidas",
+        "waReplied": "Respostas no WhatsApp",
+        "emailSent": "E-mails enviados",
+        "emailOpened": "E-mails abertos",
+        "emailClicked": "E-mails com clique",
+        "smsSent": "SMS enviados",
+        "smsDelivered": "SMS entregues",
+        "dealsCreated": "Negócios criados",
+        "dealsWon": "Negócios ganhos",
+        "wonValue": "Valor ganho",
+        "aiReplies": "Respostas escritas pela IA",
+        "handoffs": "Passadas a uma pessoa",
+        "automationRuns": "Automações executadas",
+        "flowRuns": "Fluxos executados",
+        "formConversion": "Visualizações que viraram leads",
+        "emailDelivered": "E-mails entregues"
+      },
+      "next": "O que fazer a seguir",
+      "steps": {
+        "contacts": "Adicione ou importe os seus contactos",
+        "whatsapp": "Ligue o seu número de WhatsApp",
+        "forms": "Crie um formulário para captar leads",
+        "broadcasts": "Envie a sua primeira transmissão",
+        "deals": "Acompanhe uma venda num funil",
+        "ai": "Configure um agente de IA para responder a clientes",
+        "automations": "Automatize uma tarefa repetitiva",
+        "team": "Convide a sua equipa"
+      },
+      "cta": "Abrir o OgaDesk",
+      "footer": "Recebe isto porque é proprietário ou administrador de {workspace}.",
+      "unsubscribe": "Deixar de receber estes e-mails"
     }
   },
   "Partner": {
@@ -7782,8 +7850,8 @@
     "catLabel": "Categoria",
     "catTransactional": "Transacional",
     "catMarketing": "Marketing",
-    "catTransactionalHint": "Atualizações de pedidos, recibos, códigos e outras mensagens que o cliente espera.",
-    "catMarketingHint": "Promoções, novidades e ofertas.",
+    "catTransactionalHint": "Pedidos, recibos e códigos.",
+    "catMarketingHint": "Promoções e novidades.",
     "filterCategory": "Categoria",
     "col_channel": "Canal",
     "col_category": "Categoria",
@@ -7977,9 +8045,6 @@
     "showDesktop": "Só no computador",
     "showMobile": "Só no celular",
     "padding": "Espaçamento interno",
-    "groupSides": "Agrupar lados",
-    "padVertical": "Cima e baixo",
-    "padHorizontal": "Esquerda e direita",
     "padTop": "Cima",
     "padRight": "Direita",
     "padBottom": "Baixo",
@@ -8046,7 +8111,30 @@
     "saveFirst": "Guarde as alterações para enviar um e-mail de teste.",
     "errNotReady": "Ligue o seu domínio de e-mail e uma caixa antes de enviar um teste.",
     "errProvider": "Não foi possível enviar o teste. Tente novamente daqui a pouco.",
-    "errTestLimit": "Usou os e-mails de teste de hoje, ou o seu limite de envio foi atingido."
+    "errTestLimit": "Usou os e-mails de teste de hoje, ou o seu limite de envio foi atingido.",
+    "aiUse": "Usar IA",
+    "aiTextPlaceholder": "Escreva como quer melhorar o texto ou escolha uma opção",
+    "aiTextRephrase": "Reformular",
+    "aiTextFix": "Corrigir erros",
+    "aiTextShorter": "Mais curto",
+    "aiTextTranslate": "Traduzir",
+    "aiTextTranslateTo": "Traduzir para ",
+    "aiTextGenerate": "Gerar novo texto",
+    "aiTextWriteAbout": "Escreva um novo texto sobre ",
+    "aiTextDone": "Texto atualizado. Use Desfazer para voltar.",
+    "textFormatted": "Este texto tem formatação. Edite com duplo clique na tela; digitar aqui remove a formatação.",
+    "buttonNeedsLink": "Adicione um link ou o botão fica de fora do e-mail.",
+    "socialNeedsLink": "Ícones sem link ficam de fora do e-mail.",
+    "htmlFormat": "Formatar",
+    "padLink": "Alterar todos os lados juntos",
+    "editVariable": "Editar variável",
+    "basicSettings": "Configurações básicas",
+    "advancedSettings": "Configurações avançadas",
+    "editSyntaxWarning": "Se você editar a sintaxe da variável, não poderá mais usar as configurações básicas.",
+    "variableSyntax": "Sintaxe da variável",
+    "syntaxInvalid": "Escreva a variável inteira entre chaves duplas.",
+    "saveAndSendTest": "Salvar e enviar e-mail de teste",
+    "testSavesFirst": "Suas alterações são salvas primeiro e o teste é enviado ao seu próprio endereço."
   },
   "EmailCampaigns": {
     "checkSkip": "Ignorar endereços que parecem não entregáveis",

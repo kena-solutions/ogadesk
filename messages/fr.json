@@ -3951,7 +3951,8 @@
       "error": "Échec de l’enregistrement. Réessayez.",
       "ev": {
         "ai_handoff": "L’IA a besoin d’une personne",
-        "customer_promise_due": "Une promesse client arrive à échéance"
+        "customer_promise_due": "Une promesse client arrive à échéance",
+        "performance_report": "Performances hebdomadaires et mensuelles"
       }
     },
     "sms": {
@@ -6632,6 +6633,73 @@
         "clicked": "Clics : {count}",
         "failed": "Échecs : {count}"
       }
+    },
+    "performance": {
+      "weekly": {
+        "subject": "Votre semaine sur OgaDesk : {workspace}",
+        "heading": "{workspace} : du {from} au {to}"
+      },
+      "monthly": {
+        "subject": "Votre mois sur OgaDesk : {workspace}",
+        "heading": "{workspace} : du {from} au {to}"
+      },
+      "summary": "Bonjour {name}, voici ce qui s’est passé du {from} au {to}. Les flèches comparent avec la période précédente.",
+      "quiet": "Bonjour {name}, la période du {from} au {to} a été calme pour {workspace}. Voici ce que vous pouvez faire pour attirer des clients.",
+      "minutes": "{count} min",
+      "sections": {
+        "contacts": "Contacts",
+        "inbox": "Boîte de réception et support",
+        "forms": "Formulaires",
+        "broadcasts": "Diffusions",
+        "sales": "Ventes",
+        "ai": "IA et automatisation"
+      },
+      "rows": {
+        "contactsAdded": "Nouveaux contacts",
+        "contactsFrom": "Via {name}",
+        "received": "Messages reçus",
+        "sent": "Messages envoyés",
+        "answered": "Conversations traitées",
+        "replyTime": "Délai habituel de première réponse",
+        "resolved": "Conversations clôturées",
+        "ticketsResolved": "Tickets résolus",
+        "waiting": "En attente de réponse",
+        "formViews": "Vues des formulaires",
+        "formLeads": "Prospects des formulaires",
+        "topForm": "Meilleur formulaire : {name}",
+        "waSent": "Messages WhatsApp envoyés",
+        "waDelivered": "WhatsApp distribués",
+        "waRead": "WhatsApp lus",
+        "waReplied": "Réponses WhatsApp",
+        "emailSent": "E-mails envoyés",
+        "emailOpened": "E-mails ouverts",
+        "emailClicked": "E-mails cliqués",
+        "smsSent": "SMS envoyés",
+        "smsDelivered": "SMS distribués",
+        "dealsCreated": "Affaires créées",
+        "dealsWon": "Affaires gagnées",
+        "wonValue": "Montant gagné",
+        "aiReplies": "Réponses rédigées par l’IA",
+        "handoffs": "Transmises à une personne",
+        "automationRuns": "Automatisations exécutées",
+        "flowRuns": "Parcours exécutés",
+        "formConversion": "Vues devenues prospects",
+        "emailDelivered": "E-mails distribués"
+      },
+      "next": "Que faire ensuite",
+      "steps": {
+        "contacts": "Ajoutez ou importez vos contacts",
+        "whatsapp": "Connectez votre numéro WhatsApp",
+        "forms": "Créez un formulaire pour recueillir des prospects",
+        "broadcasts": "Envoyez votre première diffusion",
+        "deals": "Suivez une vente dans un pipeline",
+        "ai": "Configurez un agent IA pour répondre aux clients",
+        "automations": "Automatisez une tâche répétitive",
+        "team": "Invitez votre équipe"
+      },
+      "cta": "Ouvrir OgaDesk",
+      "footer": "Vous recevez ce message car vous êtes propriétaire ou admin de {workspace}.",
+      "unsubscribe": "Ne plus recevoir ces e-mails"
     }
   },
   "Partner": {
@@ -7782,8 +7850,8 @@
     "catLabel": "Catégorie",
     "catTransactional": "Transactionnel",
     "catMarketing": "Marketing",
-    "catTransactionalHint": "Suivis de commande, reçus, codes et autres messages attendus par le client.",
-    "catMarketingHint": "Promotions, actualités et offres.",
+    "catTransactionalHint": "Commandes, reçus et codes.",
+    "catMarketingHint": "Promotions et actualités.",
     "filterCategory": "Catégorie",
     "col_channel": "Canal",
     "col_category": "Catégorie",
@@ -7977,9 +8045,6 @@
     "showDesktop": "Ordinateur seulement",
     "showMobile": "Mobile seulement",
     "padding": "Marge intérieure",
-    "groupSides": "Grouper les côtés",
-    "padVertical": "Haut et bas",
-    "padHorizontal": "Gauche et droite",
     "padTop": "Haut",
     "padRight": "Droite",
     "padBottom": "Bas",
@@ -8046,7 +8111,30 @@
     "saveFirst": "Enregistrez vos modifications pour envoyer un e-mail de test.",
     "errNotReady": "Connectez votre domaine e-mail et une boîte avant d’envoyer un test.",
     "errProvider": "Le test n’a pas pu être envoyé. Réessayez dans un instant.",
-    "errTestLimit": "Vous avez utilisé les e-mails de test du jour, ou votre limite d’envoi est atteinte."
+    "errTestLimit": "Vous avez utilisé les e-mails de test du jour, ou votre limite d’envoi est atteinte.",
+    "aiUse": "Utiliser l'IA",
+    "aiTextPlaceholder": "Dites comment affiner votre texte ou choisissez une option",
+    "aiTextRephrase": "Reformuler",
+    "aiTextFix": "Corriger les fautes",
+    "aiTextShorter": "Plus court",
+    "aiTextTranslate": "Traduire",
+    "aiTextTranslateTo": "Traduire en ",
+    "aiTextGenerate": "Générer un nouveau texte",
+    "aiTextWriteAbout": "Écrire un nouveau texte sur ",
+    "aiTextDone": "Texte mis à jour. Utilisez Annuler pour revenir en arrière.",
+    "textFormatted": "Ce texte est mis en forme. Modifiez-le en double-cliquant dessus ; écrire ici supprime la mise en forme.",
+    "buttonNeedsLink": "Ajoutez un lien, sinon le bouton est retiré de l'e-mail.",
+    "socialNeedsLink": "Les icônes sans lien sont retirées de l'e-mail.",
+    "htmlFormat": "Mettre en forme",
+    "padLink": "Modifier tous les côtés ensemble",
+    "editVariable": "Modifier la variable",
+    "basicSettings": "Paramètres de base",
+    "advancedSettings": "Paramètres avancés",
+    "editSyntaxWarning": "Si vous modifiez la syntaxe de la variable, vous ne pourrez plus utiliser les paramètres de base.",
+    "variableSyntax": "Syntaxe de la variable",
+    "syntaxInvalid": "Écrivez toute la variable entre doubles accolades.",
+    "saveAndSendTest": "Enregistrer et envoyer un e-mail test",
+    "testSavesFirst": "Vos modifications sont d'abord enregistrées, puis le test est envoyé à votre adresse."
   },
   "EmailCampaigns": {
     "checkSkip": "Ignorer les adresses qui semblent non distribuables",

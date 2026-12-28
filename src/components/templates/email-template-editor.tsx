@@ -98,7 +98,8 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
     setEditing(true);
   }
 
-  async function save(): Promise<boolean> {
+  /** Saves the draft; the template's id, or false when it could not be saved. */
+  async function save(): Promise<string | false> {
     setBusy(true);
     try {
       const r = await fetch('/api/templates/email', {
@@ -131,7 +132,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
         setTemplateId(d.template.id);
         router.replace(`/message-templates/email/${d.template.id}`);
       }
-      return true;
+      return d.template.id;
     } finally {
       setBusy(false);
     }
@@ -148,11 +149,24 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
     if (!dirty || (await save())) setEditing(false);
   }
 
+  /** A test is always of the saved template (it was safety-checked), so unsaved changes are saved first. */
   async function sendTest() {
-    if (!templateId) return;
+    let id = templateId;
+    if (!id || dirty) {
+      if (!draft.name.trim() || !draft.subject.trim()) {
+        setPreview(false);
+        setEditing(false);
+        toast.error(t('fsNeedSubject'));
+        requestAnimationFrame(() => document.getElementById('email-subject')?.focus());
+        return;
+      }
+      const savedId = await save();
+      if (!savedId) return;
+      id = savedId;
+    }
     setTesting(true);
     try {
-      const r = await fetch('/api/templates/email/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: templateId }) });
+      const r = await fetch('/api/templates/email/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id }) });
       const d = (await r.json().catch(() => null)) as { sentTo?: string; error?: string } | null;
       if (!r.ok || !d?.sentTo) toast.error(d?.error === 'limit' ? t('errTestLimit') : d?.error && ERRORS[d.error] ? t(ERRORS[d.error]) : th('actionFailed'));
       else toast.success(t('testSent', { email: d.sentTo }));
@@ -294,10 +308,10 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           </div>
           <EmailPreview html={draft.html} />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-muted-foreground text-xs">{!saved || dirty ? t('saveFirst') : t('previewNote')}</p>
+            <p className="text-muted-foreground text-xs">{!saved || dirty ? t('testSavesFirst') : t('previewNote')}</p>
             {editable ? (
-              <Button type="button" variant="outline" disabled={testing || !saved || dirty} onClick={() => void sendTest()}>
-                {testing ? <Loader2 className="size-4 animate-spin" /> : null} {testing ? t('sendingTest') : t('sendTest')}
+              <Button type="button" variant="outline" disabled={testing || busy || !draft.html.trim()} onClick={() => void sendTest()}>
+                {testing || busy ? <Loader2 className="size-4 animate-spin" /> : null} {testing ? t('sendingTest') : !saved || dirty ? t('saveAndSendTest') : t('sendTest')}
               </Button>
             ) : null}
           </div>

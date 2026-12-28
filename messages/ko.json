@@ -3951,7 +3951,8 @@
       "error": "저장하지 못했습니다. 다시 시도하세요.",
       "ev": {
         "ai_handoff": "AI가 사람의 도움을 필요로 할 때",
-        "customer_promise_due": "고객의 약속 기한이 되었을 때"
+        "customer_promise_due": "고객의 약속 기한이 되었을 때",
+        "performance_report": "주간 및 월간 성과"
       }
     },
     "sms": {
@@ -6632,6 +6633,73 @@
         "clicked": "클릭: {count}",
         "failed": "실패: {count}"
       }
+    },
+    "performance": {
+      "weekly": {
+        "subject": "OgaDesk 주간 리포트: {workspace}",
+        "heading": "{workspace}: {from} – {to}"
+      },
+      "monthly": {
+        "subject": "OgaDesk 월간 리포트: {workspace}",
+        "heading": "{workspace}: {from} – {to}"
+      },
+      "summary": "{name}님, {from}부터 {to}까지의 결과입니다. 화살표는 이전 기간과의 비교입니다.",
+      "quiet": "{name}님, {from}부터 {to}까지 {workspace}에는 활동이 없었습니다. 고객을 모으기 위해 다음을 해 보세요.",
+      "minutes": "{count}분",
+      "sections": {
+        "contacts": "연락처",
+        "inbox": "받은편지함 및 지원",
+        "forms": "양식",
+        "broadcasts": "일괄 발송",
+        "sales": "영업",
+        "ai": "AI 및 자동화"
+      },
+      "rows": {
+        "contactsAdded": "새 연락처",
+        "contactsFrom": "{name} 경로",
+        "received": "받은 메시지",
+        "sent": "보낸 메시지",
+        "answered": "응답한 대화",
+        "replyTime": "일반적인 첫 응답 시간",
+        "resolved": "종료한 대화",
+        "ticketsResolved": "해결한 티켓",
+        "waiting": "현재 답변 대기",
+        "formViews": "양식 조회수",
+        "formLeads": "양식 리드",
+        "topForm": "최고 성과 양식: {name}",
+        "waSent": "보낸 WhatsApp 메시지",
+        "waDelivered": "WhatsApp 전달됨",
+        "waRead": "WhatsApp 읽음",
+        "waReplied": "WhatsApp 답장",
+        "emailSent": "보낸 이메일",
+        "emailOpened": "열어본 이메일",
+        "emailClicked": "클릭한 이메일",
+        "smsSent": "보낸 SMS",
+        "smsDelivered": "전달된 SMS",
+        "dealsCreated": "생성한 거래",
+        "dealsWon": "성사된 거래",
+        "wonValue": "성사 금액",
+        "aiReplies": "AI가 작성한 답변",
+        "handoffs": "담당자에게 전달",
+        "automationRuns": "실행한 자동화",
+        "flowRuns": "실행한 플로우",
+        "formConversion": "리드 전환율",
+        "emailDelivered": "전달된 이메일"
+      },
+      "next": "다음에 할 일",
+      "steps": {
+        "contacts": "연락처 추가 또는 가져오기",
+        "whatsapp": "WhatsApp 번호 연결하기",
+        "forms": "리드를 모을 양식 만들기",
+        "broadcasts": "첫 일괄 발송 보내기",
+        "deals": "파이프라인에서 거래 관리하기",
+        "ai": "고객에게 답하는 AI 에이전트 설정하기",
+        "automations": "반복 작업 자동화하기",
+        "team": "팀원 초대하기"
+      },
+      "cta": "OgaDesk 열기",
+      "footer": "{workspace}의 소유자 또는 관리자이므로 이 메일을 받습니다.",
+      "unsubscribe": "이 메일 수신 거부"
     }
   },
   "Partner": {
@@ -7782,8 +7850,8 @@
     "catLabel": "카테고리",
     "catTransactional": "트랜잭션",
     "catMarketing": "마케팅",
-    "catTransactionalHint": "주문 알림, 영수증, 인증 코드 등 고객이 기다리는 메시지.",
-    "catMarketingHint": "프로모션, 소식, 혜택.",
+    "catTransactionalHint": "주문, 영수증, 인증 코드.",
+    "catMarketingHint": "프로모션과 소식.",
     "filterCategory": "카테고리",
     "col_channel": "채널",
     "col_category": "카테고리",
@@ -7977,9 +8045,6 @@
     "showDesktop": "데스크톱에서만",
     "showMobile": "모바일에서만",
     "padding": "안쪽 여백",
-    "groupSides": "면 묶기",
-    "padVertical": "위아래",
-    "padHorizontal": "좌우",
     "padTop": "위",
     "padRight": "오른쪽",
     "padBottom": "아래",
@@ -8046,7 +8111,30 @@
     "saveFirst": "변경 사항을 저장해야 테스트 이메일을 보낼 수 있습니다.",
     "errNotReady": "테스트를 보내기 전에 이메일 도메인과 메일함을 연결하세요.",
     "errProvider": "테스트를 보내지 못했습니다. 잠시 후 다시 시도하세요.",
-    "errTestLimit": "오늘의 테스트 이메일을 모두 사용했거나 발송 한도에 도달했습니다."
+    "errTestLimit": "오늘의 테스트 이메일을 모두 사용했거나 발송 한도에 도달했습니다.",
+    "aiUse": "AI 사용",
+    "aiTextPlaceholder": "텍스트를 어떻게 다듬을지 입력하거나 옵션을 선택하세요",
+    "aiTextRephrase": "다시 쓰기",
+    "aiTextFix": "오류 수정",
+    "aiTextShorter": "더 짧게",
+    "aiTextTranslate": "번역",
+    "aiTextTranslateTo": "번역할 언어: ",
+    "aiTextGenerate": "새 텍스트 생성",
+    "aiTextWriteAbout": "새 텍스트 주제: ",
+    "aiTextDone": "텍스트를 바꿨습니다. 되돌리려면 실행 취소를 누르세요.",
+    "textFormatted": "서식이 있는 텍스트입니다. 캔버스에서 더블클릭해 수정하세요. 여기에 입력하면 서식이 사라집니다.",
+    "buttonNeedsLink": "링크를 추가하세요. 없으면 버튼은 이메일에서 빠집니다.",
+    "socialNeedsLink": "링크가 없는 아이콘은 이메일에서 빠집니다.",
+    "htmlFormat": "정리",
+    "padLink": "모든 면을 함께 변경",
+    "editVariable": "변수 편집",
+    "basicSettings": "기본 설정",
+    "advancedSettings": "고급 설정",
+    "editSyntaxWarning": "변수 구문을 직접 편집하면 더 이상 기본 설정을 사용할 수 없습니다.",
+    "variableSyntax": "변수 구문",
+    "syntaxInvalid": "변수 전체를 이중 중괄호 안에 쓰세요.",
+    "saveAndSendTest": "저장 후 테스트 이메일 보내기",
+    "testSavesFirst": "변경 내용을 먼저 저장한 뒤 테스트를 내 주소로 보냅니다."
   },
   "EmailCampaigns": {
     "checkSkip": "전달되지 않을 것 같은 주소 제외",

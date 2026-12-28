@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { createPrompt, EMAIL_KINDS, generateEmail, kindOf, readAiEmail, refinePrompt, refineEmail } from './ai-email'
+import { createPrompt, EMAIL_KINDS, generateEmail, kindOf, readAiEmail, refinePrompt, refineEmail, readAiText, rewriteText } from './ai-email'
 import { newBlock, type BlocksDoc } from './blocks'
 
 vi.mock('@/lib/ai/run', () => ({ runGeneration: vi.fn() }))
@@ -76,3 +76,27 @@ describe('generate and refine', () => {
     await expect(refineEmail(db, 'a', { doc: { style: {}, blocks: [] }, instruction: 'x' }, call)).rejects.toMatchObject({ code: 'ai_bad_input' })
   })
 })
+
+describe('rewriting one text', () => {
+  it('reads the answer as plain text: fences, markup and wrapping quotes go', () => {
+    expect(readAiText('```\n"Hello <b>there</b>"\n```')).toBe('Hello there')
+    expect(readAiText('<script>x()</script>')).toBeNull()
+    expect(readAiText('   ')).toBeNull()
+    expect(readAiText('Keep {{first_name | default: "there"}}')).toBe('Keep {{first_name | default: "there"}}')
+  })
+  it('asks again once when the first answer is empty, then gives up', async () => {
+    const call = vi.fn().mockResolvedValueOnce('  ').mockResolvedValueOnce('Better')
+    expect(await rewriteText(db, 'a', { text: 'Old', instruction: 'rephrase' }, call)).toBe('Better')
+    const bad = vi.fn().mockResolvedValue('')
+    await expect(rewriteText(db, 'a', { text: 'Old', instruction: 'rephrase' }, bad)).rejects.toMatchObject({ code: 'ai_bad_output' })
+    expect(bad).toHaveBeenCalledTimes(2)
+  })
+  it('keeps a text block\'s formatting when the AI left its words alone', () => {
+    const original: BlocksDoc = { style: newDocStyle(), blocks: [{ ...newBlock('text'), id: 't1', text: 'Hi', html: '<p><strong>Hi</strong></p>' } as never] }
+    const out = readAiEmail(JSON.stringify({ blocks: [{ id: 't1', type: 'text', text: 'Hi' }] }), { original })
+    expect(out?.doc.blocks[0]).toMatchObject({ html: '<p><strong>Hi</strong></p>' })
+    const changed = readAiEmail(JSON.stringify({ blocks: [{ id: 't1', type: 'text', text: 'Hello' }] }), { original })
+    expect((changed?.doc.blocks[0] as { html?: string }).html).toBeUndefined()
+  })
+})
+function newDocStyle() { return { background: '#f3f4f6', contentBackground: '#ffffff', width: 600, font: 'sans' as const, textColor: '#222222', linkColor: '#2563eb', buttonColor: '#2563eb', buttonTextColor: '#ffffff' } }

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 
 import { VariablePicker } from '@/components/templates/variable-picker';
+import { Variable } from '@/components/templates/variable-node';
 import { cn } from '@/lib/utils';
 
 const EMOJI = ['😀', '😊', '👍', '🙏', '🎉', '❤️', '🔥', '✅', '📦', '🚚', '📅', '💳', '🎁', '⭐', '👋', '🛒'];
@@ -37,7 +38,8 @@ function Tool({ label, active, onClick, children, disabled }: { label: string; a
   );
 }
 
-function Toolbar({ editor }: { editor: Editor }) {
+/** The formatting bar. `compact` (the block editor's in-place text) leaves out pictures, tables, quotes and rules; `extra` is put at the end. */
+export function Toolbar({ editor, compact, extra }: { editor: Editor; compact?: boolean; extra?: React.ReactNode }) {
   const t = useTranslations('EmailEditor');
   const [menu, setMenu] = useState<'color' | 'highlight' | 'emoji' | null>(null);
   const [, force] = useState(0);
@@ -86,7 +88,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       <Tool label={t('textColor')} onClick={() => setMenu(menu === 'color' ? null : 'color')}><Palette className="size-4" /></Tool>
       <Tool label={t('highlight')} active={editor.isActive('highlight')} onClick={() => setMenu(menu === 'highlight' ? null : 'highlight')}><Highlighter className="size-4" /></Tool>
       <Tool label={t('link')} active={editor.isActive('link')} onClick={link}><Link2 className="size-4" /></Tool>
-      <Tool label={t('image')} onClick={image}><ImageIcon className="size-4" /></Tool>
+      {compact ? null : <Tool label={t('image')} onClick={image}><ImageIcon className="size-4" /></Tool>}
       <Tool label={t('emoji')} onClick={() => setMenu(menu === 'emoji' ? null : 'emoji')}><Smile className="size-4" /></Tool>
       <span className="bg-border mx-1 h-5 w-px" />
       <Tool label={t('alignLeft')} active={editor.isActive({ textAlign: 'left' })} onClick={() => chain().setTextAlign('left').run()}><AlignLeft className="size-4" /></Tool>
@@ -94,15 +96,20 @@ function Toolbar({ editor }: { editor: Editor }) {
       <Tool label={t('alignRight')} active={editor.isActive({ textAlign: 'right' })} onClick={() => chain().setTextAlign('right').run()}><AlignRight className="size-4" /></Tool>
       <Tool label={t('bulletList')} active={editor.isActive('bulletList')} onClick={() => chain().toggleBulletList().run()}><List className="size-4" /></Tool>
       <Tool label={t('numberedList')} active={editor.isActive('orderedList')} onClick={() => chain().toggleOrderedList().run()}><ListOrdered className="size-4" /></Tool>
-      <Tool label={t('quote')} active={editor.isActive('blockquote')} onClick={() => chain().toggleBlockquote().run()}><Quote className="size-4" /></Tool>
-      <Tool label={t('divider')} onClick={() => chain().setHorizontalRule().run()}><Minus className="size-4" /></Tool>
-      <Tool label={t('table')} onClick={() => chain().insertTable({ rows: 2, cols: 2, withHeaderRow: false }).run()}><Table2 className="size-4" /></Tool>
+      {compact ? null : (
+        <>
+          <Tool label={t('quote')} active={editor.isActive('blockquote')} onClick={() => chain().toggleBlockquote().run()}><Quote className="size-4" /></Tool>
+          <Tool label={t('divider')} onClick={() => chain().setHorizontalRule().run()}><Minus className="size-4" /></Tool>
+          <Tool label={t('table')} onClick={() => chain().insertTable({ rows: 2, cols: 2, withHeaderRow: false }).run()}><Table2 className="size-4" /></Tool>
+        </>
+      )}
       <Tool label={t('clearFormatting')} onClick={() => chain().unsetAllMarks().clearNodes().run()}><Eraser className="size-4" /></Tool>
       <span className="bg-border mx-1 h-5 w-px" />
       <Tool label={t('undo')} disabled={!editor.can().undo()} onClick={() => chain().undo().run()}><Undo2 className="size-4" /></Tool>
       <Tool label={t('redo')} disabled={!editor.can().redo()} onClick={() => chain().redo().run()}><Redo2 className="size-4" /></Tool>
-      <span className="ml-auto">
-        <VariablePicker onPick={(tag) => chain().insertContent(tag).run()} />
+      <span className="ml-auto flex items-center gap-1">
+        {extra}
+        <VariablePicker onPick={(tag) => (editor.schema.nodes.variable ? chain().insertContent({ type: 'variable', attrs: { tag: tag.replace(/^\{\{\s*|\s*\}\}$/g, '') } }).run() : chain().insertContent(tag).run())} />
       </span>
       {menu === 'emoji' ? (
         <div className="bg-popover absolute top-11 left-2 z-10 grid grid-cols-8 gap-1 rounded-lg border p-2 shadow-md">
@@ -136,24 +143,28 @@ function Toolbar({ editor }: { editor: Editor }) {
   );
 }
 
+/** What the editors understand; also used for the block editor's in-place text. */
+export const editorExtensions = ({ variables = false }: { variables?: boolean } = {}) => [
+  StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
+  Image,
+  TextStyle,
+  Color,
+  Highlight.configure({ multicolor: true }),
+  TextAlign.configure({ types: ['heading', 'paragraph'] }),
+  Table,
+  TableRow,
+  TableHeader,
+  TableCell,
+  ...(variables ? [Variable] : []),
+];
+
 /** The Simple editor: write like in a document. Reports html on every change; the server cleans it again on save. */
 export function SimpleEmailEditor({ html, onChange, disabled }: { html: string; onChange: (html: string) => void; disabled?: boolean }) {
   const editor = useEditor({
     immediatelyRender: false,
     editable: !disabled,
     content: html,
-    extensions: [
-      StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
-      Image,
-      TextStyle,
-      Color,
-      Highlight.configure({ multicolor: true }),
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
-      Table,
-      TableRow,
-      TableHeader,
-      TableCell,
-    ],
+    extensions: editorExtensions(),
     editorProps: { attributes: { class: 'min-h-[320px] p-4 text-[15px] leading-relaxed outline-none [&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-bold [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-bold [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_p]:mb-3 [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-blue-600 [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_hr]:my-4 [&_img]:max-w-full [&_table]:border-collapse [&_td]:min-w-12 [&_td]:border [&_td]:p-2 [&_th]:border [&_th]:p-2 [&_mark]:px-0.5' } },
     onUpdate: ({ editor: e }) => onChange(e.isEmpty ? '' : e.getHTML()),
   });

@@ -5687,7 +5687,8 @@
       "error": "Imeshindwa kuhifadhi. Jaribu tena.",
       "ev": {
         "ai_handoff": "AI inahitaji mtu",
-        "customer_promise_due": "Ahadi ya mteja imefika"
+        "customer_promise_due": "Ahadi ya mteja imefika",
+        "performance_report": "Utendaji wa wiki na mwezi"
       }
     },
     "sms": {
@@ -6261,6 +6262,73 @@
         "clicked": "Waliobofya: {count}",
         "failed": "Zilizoshindikana: {count}"
       }
+    },
+    "performance": {
+      "weekly": {
+        "subject": "Wiki yako kwenye OgaDesk: {workspace}",
+        "heading": "{workspace}: {from} hadi {to}"
+      },
+      "monthly": {
+        "subject": "Mwezi wako kwenye OgaDesk: {workspace}",
+        "heading": "{workspace}: {from} hadi {to}"
+      },
+      "summary": "Habari {name}, haya ndiyo yaliyotokea kuanzia {from} hadi {to}. Mishale inalinganisha na kipindi kilichopita.",
+      "quiet": "Habari {name}, {workspace} ilikuwa kimya kuanzia {from} hadi {to}. Haya ndiyo unayoweza kufanya ili kuleta wateja.",
+      "minutes": "dakika {count}",
+      "sections": {
+        "contacts": "Anwani",
+        "inbox": "Kikasha na usaidizi",
+        "forms": "Fomu",
+        "broadcasts": "Matangazo",
+        "sales": "Mauzo",
+        "ai": "AI na otomatiki"
+      },
+      "rows": {
+        "contactsAdded": "Anwani mpya",
+        "contactsFrom": "Kutoka {name}",
+        "received": "Ujumbe uliopokelewa",
+        "sent": "Ujumbe uliotumwa",
+        "answered": "Mazungumzo yaliyojibiwa",
+        "replyTime": "Muda wa kawaida wa jibu la kwanza",
+        "resolved": "Mazungumzo yaliyofungwa",
+        "ticketsResolved": "Tiketi zilizotatuliwa",
+        "waiting": "Wanaosubiri jibu sasa",
+        "formViews": "Mitazamo ya fomu",
+        "formLeads": "Wateja watarajiwa kutoka fomu",
+        "topForm": "Fomu bora: {name}",
+        "waSent": "Ujumbe wa WhatsApp uliotumwa",
+        "waDelivered": "WhatsApp uliofika",
+        "waRead": "WhatsApp uliosomwa",
+        "waReplied": "Majibu ya WhatsApp",
+        "emailSent": "Barua pepe zilizotumwa",
+        "emailOpened": "Barua pepe zilizofunguliwa",
+        "emailClicked": "Barua pepe zilizobofywa",
+        "smsSent": "SMS zilizotumwa",
+        "smsDelivered": "SMS zilizofika",
+        "dealsCreated": "Mikataba iliyoundwa",
+        "dealsWon": "Mikataba iliyofanikiwa",
+        "wonValue": "Thamani iliyopatikana",
+        "aiReplies": "Majibu yaliyoandikwa na AI",
+        "handoffs": "Yaliyokabidhiwa kwa mtu",
+        "automationRuns": "Otomatiki zilizoendeshwa",
+        "flowRuns": "Mitiririko iliyoendeshwa",
+        "formConversion": "Mitazamo iliyokuwa wateja watarajiwa",
+        "emailDelivered": "Barua pepe zilizofika"
+      },
+      "next": "Cha kufanya baadaye",
+      "steps": {
+        "contacts": "Ongeza au ingiza anwani zako",
+        "whatsapp": "Unganisha nambari yako ya WhatsApp",
+        "forms": "Unda fomu ya kukusanya wateja watarajiwa",
+        "broadcasts": "Tuma tangazo lako la kwanza",
+        "deals": "Fuatilia mauzo kwenye pipeline",
+        "ai": "Sanidi wakala wa AI kujibu wateja",
+        "automations": "Weka kazi inayojirudia iwe otomatiki",
+        "team": "Alika timu yako"
+      },
+      "cta": "Fungua OgaDesk",
+      "footer": "Unapata hii kwa sababu wewe ni mmiliki au msimamizi wa {workspace}.",
+      "unsubscribe": "Acha kupokea barua pepe hizi"
     }
   },
   "EmailSenderPicker": {
@@ -7782,8 +7850,8 @@
     "catLabel": "Aina",
     "catTransactional": "Miamala",
     "catMarketing": "Masoko",
-    "catTransactionalHint": "Taarifa za oda, risiti, misimbo na ujumbe mwingine anaotarajia mteja.",
-    "catMarketingHint": "Matangazo, habari na ofa.",
+    "catTransactionalHint": "Oda, risiti na misimbo.",
+    "catMarketingHint": "Matangazo na habari.",
     "filterCategory": "Aina",
     "col_channel": "Chaneli",
     "col_category": "Aina",
@@ -7977,9 +8045,6 @@
     "showDesktop": "Kwenye kompyuta tu",
     "showMobile": "Kwenye simu tu",
     "padding": "Nafasi ya ndani",
-    "groupSides": "Unganisha pande",
-    "padVertical": "Juu na chini",
-    "padHorizontal": "Kushoto na kulia",
     "padTop": "Juu",
     "padRight": "Kulia",
     "padBottom": "Chini",
@@ -8046,7 +8111,30 @@
     "saveFirst": "Hifadhi mabadiliko ili utume barua pepe ya majaribio.",
     "errNotReady": "Unganisha kikoa cha barua pepe na sanduku kabla ya kutuma jaribio.",
     "errProvider": "Jaribio halikuweza kutumwa. Jaribu tena baada ya muda.",
-    "errTestLimit": "Umetumia barua pepe za majaribio za leo, au kikomo cha kutuma kimefikiwa."
+    "errTestLimit": "Umetumia barua pepe za majaribio za leo, au kikomo cha kutuma kimefikiwa.",
+    "aiUse": "Tumia AI",
+    "aiTextPlaceholder": "Andika jinsi unavyotaka kuboresha maandishi au chagua chaguo",
+    "aiTextRephrase": "Andika upya",
+    "aiTextFix": "Sahihisha makosa",
+    "aiTextShorter": "Fupi zaidi",
+    "aiTextTranslate": "Tafsiri",
+    "aiTextTranslateTo": "Tafsiri kwa ",
+    "aiTextGenerate": "Tengeneza maandishi mapya",
+    "aiTextWriteAbout": "Andika maandishi mapya kuhusu ",
+    "aiTextDone": "Maandishi yamesasishwa. Tumia Tendua kurudi nyuma.",
+    "textFormatted": "Maandishi haya yana muundo. Yahariri kwa kubofya mara mbili kwenye turubai; kuandika hapa kunaondoa muundo.",
+    "buttonNeedsLink": "Ongeza kiungo, vinginevyo kitufe kitaachwa nje ya barua pepe.",
+    "socialNeedsLink": "Aikoni zisizo na kiungo huachwa nje ya barua pepe.",
+    "htmlFormat": "Pangilia",
+    "padLink": "Badilisha pande zote kwa pamoja",
+    "editVariable": "Hariri kigeu",
+    "basicSettings": "Mipangilio ya msingi",
+    "advancedSettings": "Mipangilio ya hali ya juu",
+    "editSyntaxWarning": "Ukihariri sintaksia ya kigeu, hutaweza tena kutumia mipangilio ya msingi.",
+    "variableSyntax": "Sintaksia ya kigeu",
+    "syntaxInvalid": "Andika kigeu chote ndani ya mabano mawili ya mviringo.",
+    "saveAndSendTest": "Hifadhi na utume barua pepe ya majaribio",
+    "testSavesFirst": "Mabadiliko yako yanahifadhiwa kwanza, kisha jaribio hutumwa kwa anwani yako mwenyewe."
   },
   "EmailCampaigns": {
     "checkSkip": "Ruka anwani zinazoonekana haziwezi kufikiwa",

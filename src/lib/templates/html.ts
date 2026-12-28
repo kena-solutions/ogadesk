@@ -181,3 +181,87 @@ export function textToHtml(text: string): string {
     .map((p) => `<p>${escapeText(p).replace(/\n/g, '<br>')}</p>`)
     .join('')
 }
+
+const FORMAT_BLOCK = new Set(['p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'blockquote', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'caption', 'colgroup', 'col', 'center', 'section', 'header', 'footer', 'article', 'body', 'head', 'html', 'hr', 'br'])
+const FORMAT_RAW = new Set(['pre', 'script', 'style', 'textarea'])
+const FORMAT_VOID = new Set(['br', 'hr', 'img', 'col', 'input', 'meta', 'link', 'area', 'base', 'wbr'])
+
+/**
+ * Lays html out for reading: one block tag per line, two spaces per level, inline tags kept with their text.
+ * Tags are copied as written (attributes untouched); only the whitespace between things changes, and `<pre>`,
+ * `<script>`, `<style>` content is left alone. Formatting twice gives the same result.
+ */
+export function formatHtml(input: string): string {
+  const lines: string[] = []
+  let cur = ''
+  let depth = 0
+  let raw: { tag: string; depth: number } | null = null
+  const pad = () => '  '.repeat(Math.max(0, depth))
+  const flush = () => {
+    const t = cur.trim()
+    if (t) lines.push(pad() + t)
+    cur = ''
+  }
+  const parser = new Parser(
+    {
+      onopentag(name) {
+        const tag = input.slice(parser.startIndex, parser.endIndex + 1)
+        if (raw) {
+          cur += tag
+          if (name === raw.tag) raw.depth++
+          return
+        }
+        if (FORMAT_RAW.has(name)) {
+          flush()
+          raw = { tag: name, depth: 1 }
+          cur = tag
+          return
+        }
+        if (FORMAT_BLOCK.has(name)) {
+          flush()
+          lines.push(pad() + tag)
+          if (!FORMAT_VOID.has(name)) depth++
+          return
+        }
+        cur += tag
+      },
+      ontext(text) {
+        cur += raw ? text : text.replace(/\s+/g, ' ')
+      },
+      onclosetag(name, implied) {
+        // An end tag the writer left out is not written either.
+        if (implied) return
+        const tag = input.slice(parser.startIndex, parser.endIndex + 1)
+        if (raw) {
+          cur += tag
+          if (name === raw.tag && --raw.depth === 0) {
+            lines.push(pad() + cur)
+            cur = ''
+            raw = null
+          }
+          return
+        }
+        if (FORMAT_BLOCK.has(name) && !FORMAT_VOID.has(name)) {
+          flush()
+          depth--
+          lines.push(pad() + tag)
+          return
+        }
+        if (!FORMAT_VOID.has(name)) cur += tag
+      },
+      oncomment(data) {
+        if (raw) cur += `<!--${data}-->`
+        else {
+          flush()
+          lines.push(`${pad()}<!--${data}-->`)
+        }
+      },
+    },
+    { decodeEntities: false, lowerCaseTags: true, lowerCaseAttributeNames: false },
+  )
+  parser.write(input)
+  parser.end()
+  if (raw) lines.push(pad() + cur)
+  else flush()
+  return lines.join('\n')
+}

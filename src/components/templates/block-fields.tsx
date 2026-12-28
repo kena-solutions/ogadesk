@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVertical, Monitor, Plus, Smartphone, MonitorSmartphone, Trash2 } from 'lucide-react';
+import { AlignJustify, GripVertical, Link2, Link2Off, Monitor, Plus, Smartphone, MonitorSmartphone, Trash2 } from 'lucide-react';
 
 import { ImagePicker } from '@/components/media/image-picker';
 import { VariablePicker } from '@/components/templates/variable-picker';
@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Textarea } from '@/components/ui/textarea';
 import { UrlInput } from '@/components/ui/url-input';
+import { formatHtml, safeHref } from '@/lib/templates/html';
 import { defaultPad, SOCIAL, type Align, type Block, type Pad, type PageStyle, type Show, type SocialNetwork } from '@/lib/templates/blocks';
 import { cn } from '@/lib/utils';
 
@@ -130,7 +131,8 @@ function BlockFields({ block, update, style }: { block: Block; update: (patch: R
       return (
         <>
           <Field label={t('fText')}>
-            <Textarea data-personalize rows={6} value={block.text} maxLength={5000} onChange={(e) => update({ text: e.target.value })} />
+            <Textarea data-personalize rows={6} value={block.text} maxLength={5000} onChange={(e) => update({ text: e.target.value, html: undefined })} />
+            {block.html ? <p className="text-muted-foreground text-xs">{t('textFormatted')}</p> : null}
             <div className="flex justify-end"><VariablePicker onPick={(tag) => update({ text: `${block.text}${tag}` })} /></div>
           </Field>
           <Field label={`${t('fSize')}: ${block.size}px`}><input type="range" min={12} max={24} value={block.size} onChange={(e) => update({ size: Number(e.target.value) })} className="w-full" /></Field>
@@ -158,6 +160,7 @@ function BlockFields({ block, update, style }: { block: Block; update: (patch: R
         <>
           <Field label={t('fLabel')}><Input data-personalize value={block.label} maxLength={80} onChange={(e) => update({ label: e.target.value })} /></Field>
           <LinkField label={t('fLink')} value={block.href} onChange={(href) => update({ href })} />
+          {!safeHref(block.href) ? <p className="text-muted-foreground -mt-1 text-xs">{t('buttonNeedsLink')}</p> : null}
           <AlignField value={block.align} onChange={(align) => update({ align })} />
           <ColorField label={t('styleButton')} value={block.color} fallback={style.buttonColor} optional onChange={(color) => update({ color })} />
           <ColorField label={t('styleButtonText')} value={block.textColor} fallback={style.buttonTextColor} optional onChange={(textColor) => update({ textColor })} />
@@ -167,6 +170,7 @@ function BlockFields({ block, update, style }: { block: Block; update: (patch: R
       return (
         <>
           <SocialList items={block.items} onChange={(items) => update({ items })} />
+          <p className="text-muted-foreground -mt-1 text-xs">{t('socialNeedsLink')}</p>
           <AlignField value={block.align} onChange={(align) => update({ align })} />
         </>
       );
@@ -190,8 +194,35 @@ function BlockFields({ block, update, style }: { block: Block; update: (patch: R
     case 'html':
       return (
         <Field label={t('fHtmlCode')}>
-          <Textarea data-personalize rows={10} value={block.html} spellCheck={false} maxLength={50000} className="font-mono text-xs" onChange={(e) => update({ html: e.target.value })} />
-          <p className="text-muted-foreground text-xs">{t('htmlNote')}</p>
+          <Textarea
+            data-personalize
+            rows={12}
+            value={block.html}
+            spellCheck={false}
+            wrap="off"
+            maxLength={50000}
+            className="overflow-x-auto font-mono text-xs leading-5 whitespace-pre"
+            onChange={(e) => update({ html: e.target.value })}
+            onBlur={(e) => { const f = formatHtml(e.target.value); if (f !== e.target.value) update({ html: f }); }}
+            onPaste={(e) => {
+              // One long pasted line is laid out at once.
+              const pasted = e.clipboardData.getData('text');
+              if (pasted && !pasted.includes('\n') && pasted.length > 80) { e.preventDefault(); update({ html: formatHtml(pasted) }); }
+            }}
+            onKeyDown={(e) => {
+              // Tab indents by two spaces instead of leaving the box.
+              if (e.key !== 'Tab') return;
+              e.preventDefault();
+              const box = e.currentTarget;
+              const at = box.selectionStart;
+              update({ html: `${box.value.slice(0, at)}  ${box.value.slice(box.selectionEnd)}` });
+              requestAnimationFrame(() => box.setSelectionRange(at + 2, at + 2));
+            }}
+          />
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-muted-foreground text-xs">{t('htmlNote')}</p>
+            <Button type="button" variant="outline" size="sm" onClick={() => update({ html: formatHtml(block.html) })}><AlignJustify className="size-4" /> {t('htmlFormat')}</Button>
+          </div>
         </Field>
       );
     case 'divider':
@@ -257,13 +288,18 @@ function SocialList({ items, onChange }: { items: SocialItem[]; onChange: (items
 const PAD_MAX = 80;
 const clampPad = (v: string) => Math.min(PAD_MAX, Math.max(0, Math.round(Number(v) || 0)));
 
-function PadBox({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
+function PadBox({ label, value, onChange, className }: { label: string; value: number; onChange: (v: number) => void; className?: string }) {
   return (
-    <label className="flex items-center gap-1.5 text-xs">
-      <span className="text-muted-foreground w-12 shrink-0">{label}</span>
-      <Input type="number" min={0} max={PAD_MAX} value={value} onChange={(e) => onChange(clampPad(e.target.value))} className="h-8 w-full" />
-      <span className="text-muted-foreground">px</span>
-    </label>
+    <input
+      type="number"
+      min={0}
+      max={PAD_MAX}
+      value={value}
+      aria-label={label}
+      title={label}
+      onChange={(e) => onChange(clampPad(e.target.value))}
+      className={cn('border-input bg-background h-8 w-14 rounded-md border px-1 text-center text-sm outline-none focus-visible:ring-2', className)}
+    />
   );
 }
 
@@ -272,8 +308,10 @@ function CommonFields({ block, update }: { block: Block; update: (patch: Record<
   const t = useTranslations('EmailEditor');
   const base = defaultPad(block.type);
   const pad: Pad = block.pad ?? base;
-  const [grouped, setGrouped] = useState(() => pad.top === pad.bottom && pad.left === pad.right);
+  const [grouped, setGrouped] = useState(() => pad.top === pad.bottom && pad.left === pad.right && pad.top === pad.left);
   const setPad = (patch: Partial<Pad>) => update({ pad: { ...pad, ...patch } });
+  // Linked: one number sets all four sides.
+  const setSide = (patch: Partial<Pad>) => setPad(grouped ? (() => { const v = Object.values(patch)[0] ?? 0; return { top: v, right: v, bottom: v, left: v }; })() : patch);
   const show = block.show ?? 'all';
   const pills: { value: Show | 'all'; label: string; icon: React.ReactNode }[] = [
     { value: 'all', label: t('showAll'), icon: <MonitorSmartphone className="size-3.5" /> },
@@ -286,24 +324,29 @@ function CommonFields({ block, update }: { block: Block; update: (patch: Record<
         <div className="space-y-2 border-t pt-3">
           <div className="flex items-center justify-between">
             <p className="text-sm font-medium">{t('padding')}</p>
-            <label className="flex items-center gap-1.5 text-xs">
-              <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} />
-              {t('groupSides')}
-            </label>
+            <button
+              type="button"
+              aria-pressed={grouped}
+              aria-label={t('padLink')}
+              title={t('padLink')}
+              onClick={() => setGrouped(!grouped)}
+              className={cn('inline-flex size-7 items-center justify-center rounded-md border', grouped ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-muted')}
+            >
+              {grouped ? <Link2 className="size-4" /> : <Link2Off className="size-4" />}
+            </button>
           </div>
-          {grouped ? (
-            <div className="grid grid-cols-2 gap-2">
-              <PadBox label={t('padVertical')} value={pad.top} onChange={(v) => setPad({ top: v, bottom: v })} />
-              <PadBox label={t('padHorizontal')} value={pad.left} onChange={(v) => setPad({ left: v, right: v })} />
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-2">
-              <PadBox label={t('padTop')} value={pad.top} onChange={(v) => setPad({ top: v })} />
-              <PadBox label={t('padRight')} value={pad.right} onChange={(v) => setPad({ right: v })} />
-              <PadBox label={t('padBottom')} value={pad.bottom} onChange={(v) => setPad({ bottom: v })} />
-              <PadBox label={t('padLeft')} value={pad.left} onChange={(v) => setPad({ left: v })} />
-            </div>
-          )}
+          {/* The box is the block: a number on each side says how far the content sits from that edge. */}
+          <div className="mx-auto grid w-fit grid-cols-[auto_auto_auto] items-center justify-items-center gap-1.5">
+            <span />
+            <PadBox label={t('padTop')} value={pad.top} onChange={(v) => setSide({ top: v })} />
+            <span />
+            <PadBox label={t('padLeft')} value={pad.left} onChange={(v) => setSide({ left: v })} />
+            <span aria-hidden className="border-primary/40 bg-primary/5 h-10 w-24 rounded-md border-2 border-dashed" />
+            <PadBox label={t('padRight')} value={pad.right} onChange={(v) => setSide({ right: v })} />
+            <span />
+            <PadBox label={t('padBottom')} value={pad.bottom} onChange={(v) => setSide({ bottom: v })} />
+            <span />
+          </div>
           {block.pad ? <button type="button" className="text-muted-foreground text-xs underline" onClick={() => update({ pad: undefined })}>{t('useDefault')}</button> : null}
         </div>
       )}
@@ -327,7 +370,7 @@ export function Properties({ block, update, style }: { block: Block; update: (pa
   return (
     <>
       <BlockFields block={block} update={update} style={style} />
-      <CommonFields block={block} update={update} />
+      <CommonFields key={block.id} block={block} update={update} />
     </>
   );
 }
