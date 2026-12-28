@@ -38,21 +38,31 @@ export function TemplatesHub() {
 
   return (
     <div className="space-y-6">
-      {canEditSettings ? (
-        <div className="flex flex-wrap items-center justify-end gap-2">
-          {whatsappOn ? (
-            <Button variant="outline" disabled={wa.syncing} onClick={() => handle.current?.sync()}>
-              {wa.syncing ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} {tw('syncFromMeta')}
-            </Button>
-          ) : null}
-          <Button onClick={() => setDialog(true)}>
-            <Plus className="size-4" /> {t('create')}
-          </Button>
-        </div>
-      ) : null}
-
+      <TemplatesTable
+        whatsapp={wa.loading ? null : wa.templates}
+        whatsappOn={whatsappOn}
+        emailOn={emailOn}
+        smsOn={smsOn}
+        onSmsUnavailable={() => setForcedOff(true)}
+        handle={handle}
+        reloadSignal={0}
+        actions={
+          canEditSettings ? (
+            <>
+              {whatsappOn ? (
+                <Button variant="outline" disabled={wa.syncing} onClick={() => handle.current?.sync()}>
+                  {wa.syncing ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} {tw('syncFromMeta')}
+                </Button>
+              ) : null}
+              <Button onClick={() => setDialog(true)}>
+                <Plus className="size-4" /> {t('create')}
+              </Button>
+            </>
+          ) : null
+        }
+      />
+      {/* After the table, so its empty box adds no space above the toolbar. */}
       {whatsappOn ? <TemplateManager embedded headless handle={handle} onState={setWa} createSignal={signal} /> : null}
-      <TemplatesTable whatsapp={wa.loading ? null : wa.templates} whatsappOn={whatsappOn} emailOn={emailOn} smsOn={smsOn} onSmsUnavailable={() => setForcedOff(true)} handle={handle} reloadSignal={0} />
 
       <Dialog open={dialog} onOpenChange={setDialog}>
         <DialogContent className="sm:max-w-lg">

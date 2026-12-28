@@ -36,7 +36,7 @@ const CHANNEL_TONE: Record<TemplateChannel, string> = { whatsapp: 'text-[#25D366
 
 /** Every template of the workspace in one table: search, filters, columns, and actions on one or many. */
 export function TemplatesTable({
-  whatsapp, whatsappOn, emailOn, smsOn, onSmsUnavailable, handle, reloadSignal,
+  whatsapp, whatsappOn, emailOn, smsOn, onSmsUnavailable, handle, reloadSignal, actions,
 }: {
   /** The WhatsApp templates (loaded by the dialogs' component), null while loading. */
   whatsapp: MessageTemplate[] | null;
@@ -47,6 +47,8 @@ export function TemplatesTable({
   handle: RefObject<TemplateManagerHandle | null>;
   /** Bumped by the page to reload email and SMS after something changed. */
   reloadSignal: number;
+  /** The page's buttons (sync, create), at the end of the toolbar row. */
+  actions?: React.ReactNode;
 }) {
   const t = useTranslations('TemplatesHub');
   const tl = useTranslations('Broadcasts.list');
@@ -221,70 +223,73 @@ export function TemplatesTable({
 
   return (
     <div className="space-y-4">
-      {live.length > 0 && canEditSettings ? (
-        <div className="bg-primary/5 flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2">
-          <span className="text-sm font-medium">{t('selectedCount', { count: live.length })}</span>
-          <Button variant="outline" size="sm" disabled={bulkBusy || counts.duplicate === 0} onClick={() => void bulkDuplicate()}><Copy className="size-4" /> {t('duplicate')}{counts.duplicate ? ` (${counts.duplicate})` : ''}</Button>
-          <DropdownMenu>
-            <DropdownMenuTrigger disabled={bulkBusy || counts.category === 0} className="hover:bg-muted inline-flex h-7 items-center gap-1 rounded-lg border px-2.5 text-sm outline-none disabled:opacity-50"><Tag className="size-4" /> {t('catLabel')}{counts.category ? ` (${counts.category})` : ''}</DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem onClick={() => void bulkCategory('transactional')}>{t('catTransactional')}</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => void bulkCategory('marketing')}>{t('catMarketing')}</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button variant="outline" size="sm" disabled={bulkBusy || counts.retry === 0} onClick={() => void bulkRetry()}><RotateCcw className="size-4" /> {t('bulkRetry')}{counts.retry ? ` (${counts.retry})` : ''}</Button>
-          <Button variant="outline" size="sm" disabled={bulkBusy} onClick={() => setConfirm({ rows: live })} className="text-destructive"><Trash2 className="size-4" /> {t('delete')} ({counts.delete})</Button>
-          {bulkBusy ? <Loader2 className="text-muted-foreground size-4 animate-spin" /> : null}
-          <Button variant="ghost" size="sm" disabled={bulkBusy} onClick={() => setSelected(new Set())} className="text-muted-foreground ml-auto"><X className="size-4" /> {t('bulkClear')}</Button>
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative w-full max-w-sm">
-            <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
-            <Input value={filters.search} onChange={(e) => set({ search: e.target.value })} placeholder={t('search')} aria-label={t('search')} className="bg-card border-border pl-8" />
+      <div className="flex flex-wrap items-center gap-2">
+        {live.length > 0 && canEditSettings ? (
+          <div className="bg-primary/5 flex min-w-0 flex-1 flex-wrap items-center gap-2 rounded-xl border px-3 py-2">
+            <span className="text-sm font-medium">{t('selectedCount', { count: live.length })}</span>
+            <Button variant="outline" size="sm" disabled={bulkBusy || counts.duplicate === 0} onClick={() => void bulkDuplicate()}><Copy className="size-4" /> {t('duplicate')}{counts.duplicate ? ` (${counts.duplicate})` : ''}</Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger disabled={bulkBusy || counts.category === 0} className="hover:bg-muted inline-flex h-7 items-center gap-1 rounded-lg border px-2.5 text-sm outline-none disabled:opacity-50"><Tag className="size-4" /> {t('catLabel')}{counts.category ? ` (${counts.category})` : ''}</DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuItem onClick={() => void bulkCategory('transactional')}>{t('catTransactional')}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => void bulkCategory('marketing')}>{t('catMarketing')}</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button variant="outline" size="sm" disabled={bulkBusy || counts.retry === 0} onClick={() => void bulkRetry()}><RotateCcw className="size-4" /> {t('bulkRetry')}{counts.retry ? ` (${counts.retry})` : ''}</Button>
+            <Button variant="outline" size="sm" disabled={bulkBusy} onClick={() => setConfirm({ rows: live })} className="text-destructive"><Trash2 className="size-4" /> {t('delete')} ({counts.delete})</Button>
+            {bulkBusy ? <Loader2 className="text-muted-foreground size-4 animate-spin" /> : null}
+            <Button variant="ghost" size="sm" disabled={bulkBusy} onClick={() => setSelected(new Set())} className="text-muted-foreground ml-auto"><X className="size-4" /> {t('bulkClear')}</Button>
           </div>
-          {channels.length > 1 && <CheckFilter label={tl('filterChannel')} value={filters.channels} onChange={(c) => set({ channels: c })} options={channels.map((c) => ({ value: c, label: tl(`channel_${c}`) }))} />}
-          <CheckFilter label={t('filterCategory')} value={filters.categories} onChange={(categories) => set({ categories })} options={distinctValues(rows, (r) => r.category).map((c) => ({ value: c, label: categoryLabel(c) }))} />
-          <CheckFilter label={tl('filterStatus')} value={filters.statuses} onChange={(statuses) => set({ statuses })} options={distinctValues(rows, (r) => r.status).map((s) => ({ value: s, label: statusLabel(rows.find((r) => r.status === s)!) }))} />
-          <Popover>
-            <PopoverTrigger render={<Button variant="outline" className="border-border text-muted-foreground hover:bg-muted shrink-0" />}>
-              {tl('filterDate')}
-              {filters.date !== 'any' && <span className="bg-primary text-primary-foreground ml-1 inline-flex items-center justify-center rounded-full px-1.5 text-[10px] font-semibold">1</span>}
-            </PopoverTrigger>
-            <PopoverContent align="start" className="w-64 p-1">
-              {DATE_PRESETS.map((d) => (
-                <button key={d} type="button" onClick={() => set({ date: d })} className={cn('hover:bg-muted block w-full rounded-md px-3 py-1.5 text-left text-sm', filters.date === d && 'text-primary font-medium')}>{tl(`date_${d}`)}</button>
-              ))}
-              {filters.date === 'custom' && (
-                <div className="flex items-center gap-2 px-3 pt-2 pb-2">
-                  <Input type="date" aria-label={tl('dateFrom')} value={filters.from} onChange={(e) => set({ from: e.target.value })} className="h-8 px-2 text-xs" />
-                  <span className="text-muted-foreground text-xs">-</span>
-                  <Input type="date" aria-label={tl('dateTo')} value={filters.to} onChange={(e) => set({ to: e.target.value })} className="h-8 px-2 text-xs" />
-                </div>
-              )}
-            </PopoverContent>
-          </Popover>
-          {active && (
-            <Button variant="ghost" size="sm" onClick={() => set({ ...NO_TEMPLATE_FILTERS })} className="text-muted-foreground"><X className="size-4" /> {tl('clear', { count: templateFilterCount(filters) })}</Button>
-          )}
-          <Popover>
-            <PopoverTrigger render={<Button variant="outline" size="icon" className="border-border text-muted-foreground hover:bg-muted ml-auto shrink-0" aria-label={tl('columns')} title={tl('columns')} />}>
-              <Columns3 className="size-4" />
-            </PopoverTrigger>
-            <PopoverContent align="end" className="w-56 p-0">
-              <div className="border-border text-popover-foreground border-b px-3 py-2 text-sm font-medium">{tl('columns')}</div>
-              <div className="py-1">
-                {offered.map((c) => (
-                  <label key={c} className="hover:bg-muted flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm">
-                    <Checkbox checked={shows(c)} onCheckedChange={(on) => toggleColumn(c, Boolean(on))} />
-                    {t(`col_${c}`)}
-                  </label>
+        ) : (
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+            <div className="relative min-w-48 max-w-sm flex-1">
+              <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />
+              <Input value={filters.search} onChange={(e) => set({ search: e.target.value })} placeholder={t('search')} aria-label={t('search')} className="bg-card border-border pl-8" />
+            </div>
+            {channels.length > 1 && <CheckFilter label={tl('filterChannel')} value={filters.channels} onChange={(c) => set({ channels: c })} options={channels.map((c) => ({ value: c, label: tl(`channel_${c}`) }))} />}
+            <CheckFilter label={t('filterCategory')} value={filters.categories} onChange={(categories) => set({ categories })} options={distinctValues(rows, (r) => r.category).map((c) => ({ value: c, label: categoryLabel(c) }))} />
+            <CheckFilter label={tl('filterStatus')} value={filters.statuses} onChange={(statuses) => set({ statuses })} options={distinctValues(rows, (r) => r.status).map((s) => ({ value: s, label: statusLabel(rows.find((r) => r.status === s)!) }))} />
+            <Popover>
+              <PopoverTrigger render={<Button variant="outline" className="border-border text-muted-foreground hover:bg-muted shrink-0" />}>
+                {tl('filterDate')}
+                {filters.date !== 'any' && <span className="bg-primary text-primary-foreground ml-1 inline-flex items-center justify-center rounded-full px-1.5 text-[10px] font-semibold">1</span>}
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-64 p-1">
+                {DATE_PRESETS.map((d) => (
+                  <button key={d} type="button" onClick={() => set({ date: d })} className={cn('hover:bg-muted block w-full rounded-md px-3 py-1.5 text-left text-sm', filters.date === d && 'text-primary font-medium')}>{tl(`date_${d}`)}</button>
                 ))}
-              </div>
-            </PopoverContent>
-          </Popover>
-        </div>
-      )}
+                {filters.date === 'custom' && (
+                  <div className="flex items-center gap-2 px-3 pt-2 pb-2">
+                    <Input type="date" aria-label={tl('dateFrom')} value={filters.from} onChange={(e) => set({ from: e.target.value })} className="h-8 px-2 text-xs" />
+                    <span className="text-muted-foreground text-xs">-</span>
+                    <Input type="date" aria-label={tl('dateTo')} value={filters.to} onChange={(e) => set({ to: e.target.value })} className="h-8 px-2 text-xs" />
+                  </div>
+                )}
+              </PopoverContent>
+            </Popover>
+            {active && (
+              <Button variant="ghost" size="sm" onClick={() => set({ ...NO_TEMPLATE_FILTERS })} className="text-muted-foreground"><X className="size-4" /> {tl('clear', { count: templateFilterCount(filters) })}</Button>
+            )}
+            <Popover>
+              <PopoverTrigger render={<Button variant="outline" size="icon" className="border-border text-muted-foreground hover:bg-muted ml-auto shrink-0" aria-label={tl('columns')} title={tl('columns')} />}>
+                <Columns3 className="size-4" />
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-56 p-0">
+                <div className="border-border text-popover-foreground border-b px-3 py-2 text-sm font-medium">{tl('columns')}</div>
+                <div className="py-1">
+                  {offered.map((c) => (
+                    <label key={c} className="hover:bg-muted flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm">
+                      <Checkbox checked={shows(c)} onCheckedChange={(on) => toggleColumn(c, Boolean(on))} />
+                      {t(`col_${c}`)}
+                    </label>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
+        )}
+        {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
+      </div>
 
       {loading ? (
         <Loader2 className="text-muted-foreground size-5 animate-spin" />
