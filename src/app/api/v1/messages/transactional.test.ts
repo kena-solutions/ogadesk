@@ -48,6 +48,16 @@ describe('POST /api/v1/messages with channel email or sms', () => {
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: { code: 'missing_params', message: 'Missing parameters: order_id' } });
   });
+  it('passes from on, and a bad one is a 400 invalid_from', async () => {
+    mocks.email.mockResolvedValue({ channel: 'email', status: 'sent', to: 'a@b.test' });
+    await call({ channel: 'email', from: 'hi@shop.com', to: 'a@b.test', template: { id: 't' } });
+    expect(mocks.email).toHaveBeenCalledWith(expect.anything(), 'account-1', expect.objectContaining({ from: 'hi@shop.com' }));
+    mocks.sms.mockRejectedValue(new TransactionalError('invalid_from', "'from' must be one of: ACME", 400));
+    const res = await call({ channel: 'sms', from: 'NOPE', to: '+2348012345678', template: { id: 't' } });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe('invalid_from');
+    expect((await call({ channel: 'sms', from: 42, to: '+2348012345678', template: { id: 't' } })).status).toBe(400);
+  });
   it('rejects an unknown channel', async () => {
     const res = await call({ channel: 'fax', to: 'x', template: {} });
     expect(res.status).toBe(400);

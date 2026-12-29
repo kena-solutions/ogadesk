@@ -52,3 +52,35 @@ export async function resolveFrom(db: SupabaseClient, accountId: string, pick: {
   const from = box.host === box.domain.domain ? box.address : `${box.local_part}@${box.domain.domain}`
   return { from, replyTo: from === box.address ? undefined : box.address, name: box.sender_name }
 }
+
+/** An address the workspace can send from, and which row it is. */
+export interface FromOption {
+  address: string
+  name: string | null
+  senderId: string | null
+  mailboxId: string | null
+}
+
+/** Every address that can be used as From: verified senders first, then mailboxes, oldest first. The first is the default. */
+export async function listFromOptions(db: SupabaseClient, accountId: string): Promise<FromOption[]> {
+  const [senders, boxes] = await Promise.all([
+    db.from('email_senders').select('id, local_part, name, domain:email_sending_domains!inner(domain, sending_allowed)').eq('account_id', accountId).eq('domain.sending_allowed', true).order('created_at'),
+    db.from('email_mailboxes').select('id, local_part, host, address, sender_name, domain:email_sending_domains!inner(domain, sending_allowed)').eq('account_id', accountId).eq('domain.sending_allowed', true).order('created_at'),
+  ])
+  const out: FromOption[] = []
+  for (const s of (senders.data ?? []) as unknown as { id: string; local_part: string; name: string; domain: { domain: string; sending_allowed: boolean } }[]) {
+    if (s.domain.sending_allowed) out.push({ address: `${s.local_part}@${s.domain.domain}`, name: s.name, senderId: s.id, mailboxId: null })
+  }
+  for (const b of (boxes.data ?? []) as unknown as { id: string; local_part: string; host: string; address: string; sender_name: string | null; domain: { domain: string; sending_allowed: boolean } }[]) {
+    if (!b.domain.sending_allowed) continue
+    out.push({ address: b.host === b.domain.domain ? b.address : `${b.local_part}@${b.domain.domain}`, name: b.sender_name, senderId: null, mailboxId: b.id })
+  }
+  return out
+}
+
+/** The option for an address someone typed (case does not matter), or null when it is not one of the workspace's. */
+export async function pickFrom(db: SupabaseClient, accountId: string, address: string): Promise<{ option: FromOption | null; options: FromOption[] }> {
+  const options = await listFromOptions(db, accountId)
+  const want = address.trim().toLowerCase()
+  return { option: options.find((o) => o.address.toLowerCase() === want) ?? null, options }
+}

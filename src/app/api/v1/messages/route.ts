@@ -29,7 +29,9 @@
 //     "channel": "whatsapp",                // whatsapp (default) | email | sms. email and sms send a transactional
 //                                          // template: { "to": "<email or +number>", "channel": "sms",
 //                                          //   "template": { "id": "<uuid>", "params": { "order_id": "A123" } } }
-//     "from": "+2348127216323",             // optional; the WhatsApp number to send from. Needed with several numbers
+//     "from": "+2348127216323",             // optional. WhatsApp: the number to send from (needed with several numbers).
+//                                          // email: one of your sender addresses; sms: one of the sender IDs offered.
+//                                          // Left out, email and sms use the first one. A wrong one is 400 invalid_from.
 //     "whatsapp_config_id": "<uuid>",       // optional alternative to `from`
 //     "name": "Jane Doe"                     // optional, names a newly-created contact
 //   }
@@ -89,7 +91,8 @@ export async function POST(request: Request) {
       const key = request.headers.get('idempotency-key')?.trim();
       if (key && key.length > 200) return fail('bad_request', 'Idempotency-Key is limited to 200 characters', 400);
       try {
-        const result = await send(ctx.supabase, ctx.accountId, { to, template: body.template, idempotencyKey: key || undefined });
+        if (body.from !== undefined && (typeof body.from !== 'string' || body.from.length > 120)) return fail('bad_request', "'from' must be a text of at most 120 characters", 400);
+        const result = await send(ctx.supabase, ctx.accountId, { to, template: body.template, from: typeof body.from === 'string' ? body.from : undefined, idempotencyKey: key || undefined });
         return ok(result, result.duplicate ? 200 : 201);
       } catch (err) {
         if (err instanceof TransactionalError) return fail(err.code, err.message, err.status);

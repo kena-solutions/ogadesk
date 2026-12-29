@@ -152,7 +152,10 @@ export const schemas: Record<string, OpenApiObject> = {
         },
       },
       reply_to_message_id: { ...uuid, description: 'Quote an earlier message in the same conversation (its `id`).' },
-      from: FROM_NUMBER,
+      from: {
+        ...FROM_NUMBER,
+        description: FROM_NUMBER.description + ' With `channel` `email`: one of your sender or mailbox addresses; with `sms`: one of the sender IDs offered to you. Optional for both (the first one is used); one that is not yours is refused with `invalid_from`.',
+      },
       whatsapp_config_id: {
         ...uuid,
         description: 'Alternative to `from`: the number\'s `id` from `GET /channels`. Use one of the two, not both.',

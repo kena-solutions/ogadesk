@@ -2,11 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { loadRates, rateFor, smsNumber } from '@/lib/channels/sms/rates'
 import { AtError, platformAt, verdictFor } from '@/lib/channels/sms/africastalking'
-import { pickSender } from '@/lib/channels/sms/campaign'
+import { listSmsSenders, senderFor } from '@/lib/channels/sms/campaign'
 import { smsAccess } from '@/lib/channels/sms/access'
 import { sendGate } from '@/lib/channels/sms/limits'
 import { smsLength } from '@/lib/channels/sms/segments'
 import { EmailDomainError } from '@/lib/channels/email/domains'
+import { listFromOptions, pickFrom } from '@/lib/channels/email/from'
 import { reserveOutbound, updateOutbound } from '@/lib/outbound/queue'
 
 import { deliverTemplateEmail } from './email-test'
@@ -60,7 +61,7 @@ function check(params: { key: string; sample: string }[], given: Record<string, 
 
 const ledgerKey = (channel: string, idempotencyKey?: string) => `txn:${channel}:${idempotencyKey ?? crypto.randomUUID()}`
 
-export async function sendTransactionalEmail(db: SupabaseClient, accountId: string, input: { to: string; template: unknown; idempotencyKey?: string }): Promise<TransactionalResult> {
+export async function sendTransactionalEmail(db: SupabaseClient, accountId: string, input: { to: string; template: unknown; from?: string; idempotencyKey?: string }): Promise<TransactionalResult> {
   const to = input.to.trim()
   if (!EMAIL.test(to) || to.length > 254) throw new TransactionalError('bad_request', "'to' must be an email address", 400)
   const { id, params: given } = readTemplate(input.template)
@@ -70,13 +71,24 @@ export async function sendTransactionalEmail(db: SupabaseClient, accountId: stri
   if (template.status !== 'ready') throw new TransactionalError('template_not_approved', 'This template is not ready to send yet', 409)
   const params = check(template.params ?? [], given)
 
+  // The sender: the request's `from`, else the template's own, else the first address the workspace can send from.
+  let from: { senderId?: string | null; mailboxId?: string | null } | undefined
+  if (input.from?.trim()) {
+    const { option, options } = await pickFrom(db, accountId, input.from)
+    if (!option) throw new TransactionalError('invalid_from', `'from' must be one of: ${options.map((o) => o.address).join(', ') || '(no verified sender yet)'}`, 400)
+    from = { senderId: option.senderId, mailboxId: option.mailboxId }
+  } else if (!template.email_sender_id && !template.mailbox_id) {
+    const first = (await listFromOptions(db, accountId))[0]
+    if (first) from = { senderId: first.senderId, mailboxId: first.mailboxId }
+  }
+
   const { data } = await db.from('contacts').select('id, name, blocked_at').eq('account_id', accountId).ilike('email', to).limit(1).maybeSingle()
   const contact = data as { id: string; name: string | null; blocked_at: string | null } | null
   if (contact?.blocked_at) throw new TransactionalError('recipient_blocked', 'This contact is blocked', 422)
   const name = contact?.name?.trim() ?? ''
   const values: Partial<Record<TemplateVariable, string>> = name ? { name, first_name: name.split(/\s+/)[0] ?? '' } : { name: '', first_name: '' }
   try {
-    const out = await deliverTemplateEmail(db, accountId, template, to, { keys: [ledgerKey('email', input.idempotencyKey)], subjectPrefix: '', params, contact: values })
+    const out = await deliverTemplateEmail(db, accountId, template, to, { keys: [ledgerKey('email', input.idempotencyKey)], subjectPrefix: '', params, contact: values, from })
     if (out.duplicate) return { channel: 'email', status: 'sent', to, duplicate: true }
     const messageId = await recordTransactionalSend(db, { accountId, channel: 'email', providerId: out.providerId ?? null, recipient: to, templateId: template.id })
     return { channel: 'email', status: 'sent', ...(messageId ? { message_id: messageId } : {}), to }
@@ -91,7 +103,7 @@ export async function sendTransactionalEmail(db: SupabaseClient, accountId: stri
   }
 }
 
-export async function sendTransactionalSms(db: SupabaseClient, accountId: string, input: { to: string; template: unknown; idempotencyKey?: string }): Promise<TransactionalResult> {
+export async function sendTransactionalSms(db: SupabaseClient, accountId: string, input: { to: string; template: unknown; from?: string; idempotencyKey?: string }): Promise<TransactionalResult> {
   const number = smsNumber(input.to)
   if (!number) throw new TransactionalError('bad_request', "'to' must be a phone number with its country code, like +2348012345678", 400)
   const { id, params: given } = readTemplate(input.template)
@@ -104,8 +116,16 @@ export async function sendTransactionalSms(db: SupabaseClient, accountId: string
   if (!(await smsAccess(db, accountId)).available) throw new TransactionalError('unavailable', 'SMS is not available for this workspace', 503)
   const rate = rateFor(await loadRates(db), number)
   if (!rate?.allowed) throw new TransactionalError('number_not_supported', 'We do not send texts to this country yet', 422)
-  const sender = await pickSender(db, null)
-  if (!sender || (sender.countries.length > 0 && !sender.countries.includes(rate.country))) throw new TransactionalError('unavailable', 'No SMS sender ID is available yet', 503)
+  // The sender ID: the request's `from`, else the default or first one that can send to this country.
+  let sender: Awaited<ReturnType<typeof senderFor>>['sender']
+  if (input.from?.trim()) {
+    const found = await senderFor(db, input.from, rate.country)
+    if (!found.sender) throw new TransactionalError('invalid_from', `'from' must be one of: ${found.options.map((o) => o.value).join(', ') || '(no sender ID for this country yet)'}`, 400)
+    sender = found.sender
+  } else {
+    sender = (await listSmsSenders(db, rate.country))[0] ?? null
+  }
+  if (!sender) throw new TransactionalError('unavailable', 'No SMS sender ID is available yet', 503)
   const at = await platformAt(db)
   if (!at) throw new TransactionalError('unavailable', 'SMS is not available right now', 503)
   const gate = await sendGate(db, accountId)

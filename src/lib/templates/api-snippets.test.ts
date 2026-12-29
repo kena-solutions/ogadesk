@@ -6,14 +6,18 @@ describe('apiSnippets', () => {
   it('an SMS template: channel, id and its own parameters', () => {
     const s = apiSnippets({ origin: 'https://app.test/', channel: 'sms', templateId: 'abc', params: ['order_id', 'shop_name'] })
     expect(s.endpoint).toBe('https://app.test/api/v1/messages')
-    expect(JSON.parse(s.body)).toEqual({ channel: 'sms', to: '+2348012345678', template: { id: 'abc', params: { order_id: 'A1042', shop_name: 'your shop name' } } })
+    expect(JSON.parse(s.body)).toEqual({ channel: 'sms', from: 'YourBrand', to: '+2348012345678', template: { id: 'abc', params: { order_id: 'A1042', shop_name: 'your shop name' } } })
     expect(s.curl).toContain('https://app.test/api/v1/messages')
     expect(s.curl).toContain('Authorization: Bearer YOUR_API_KEY')
     expect(s.javascript).toContain("'Idempotency-Key'")
     expect(s.python).toContain('requests.post')
   })
   it('a template without parameters has no params', () => {
-    expect(exampleBody({ origin: 'x', channel: 'email', templateId: 'e1', params: [] })).toEqual({ channel: 'email', to: 'amina@example.com', template: { id: 'e1' } })
+    expect(exampleBody({ origin: 'x', channel: 'email', templateId: 'e1', params: [] })).toEqual({ channel: 'email', from: 'hello@yourdomain.com', to: 'amina@example.com', template: { id: 'e1' } })
+  })
+  it('uses the first sender as from, in every snippet', () => {
+    const s = apiSnippets({ origin: 'https://app.test', channel: 'email', templateId: 'e1', params: [], from: 'orders@shop.com' })
+    for (const code of [s.curl, s.javascript, s.python]) expect(code).toContain('orders@shop.com')
   })
   it('a WhatsApp utility template uses the template call', () => {
     expect(exampleBody({ origin: 'x', channel: 'whatsapp', templateName: 'order_update', language: 'en_US', params: [], positional: 2 })).toEqual({

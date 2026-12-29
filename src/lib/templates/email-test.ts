@@ -29,6 +29,8 @@ export interface DeliverOptions {
   params: Record<string, string>
   /** The recipient's own details for {{first_name}} and the like. */
   contact?: Partial<Record<TemplateVariable, string>>
+  /** Send from this sender or mailbox instead of the template's own (the API's `from`). */
+  from?: { senderId?: string | null; mailboxId?: string | null }
 }
 
 /**
@@ -39,7 +41,7 @@ export interface DeliverOptions {
 export async function deliverTemplateEmail(db: SupabaseClient, accountId: string, template: EmailTemplate, to: string, opts: DeliverOptions): Promise<{ sentTo: string; duplicate?: boolean; providerId?: string | null }> {
   if (!template.html.trim()) throw new EmailDomainError('invalid', 400)
 
-  const from = await resolveFrom(db, accountId, { senderId: template.email_sender_id, mailboxId: template.mailbox_id })
+  const from = await resolveFrom(db, accountId, opts.from ? { senderId: opts.from.senderId, mailboxId: opts.from.mailboxId } : { senderId: template.email_sender_id, mailboxId: template.mailbox_id })
   if (!from) throw new EmailDomainError('not_ready', 409)
 
   const [client, { data: tenantRow }, { data: account }] = await Promise.all([

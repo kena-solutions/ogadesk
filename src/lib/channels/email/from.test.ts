@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { describe, expect, it } from 'vitest'
 
-import { resolveFrom } from './from'
+import { listFromOptions, pickFrom, resolveFrom } from './from'
 
 /** Answers a select with what was set up for its table, whatever filters it carries. */
 function fakeDb(tables: Record<string, unknown>): SupabaseClient {
@@ -48,5 +48,25 @@ describe('resolveFrom', () => {
 
   it('is null when there is nothing to send from', async () => {
     expect(await resolveFrom(fakeDb({ email_mailboxes: [] }), 'a', {})).toBeNull()
+  })
+})
+
+describe('listFromOptions / pickFrom', () => {
+  const rows = {
+    email_senders: [{ id: 's1', local_part: 'hi', name: 'Shop', domain: { domain: 'shop.com', sending_allowed: true } }, { id: 's2', local_part: 'x', name: 'X', domain: { domain: 'bad.com', sending_allowed: false } }],
+    email_mailboxes: [{ id: 'm1', local_part: 'help', host: 'mail.shop.com', address: 'help@mail.shop.com', sender_name: 'Help', domain: { domain: 'shop.com', sending_allowed: true } }],
+  }
+  it('lists verified senders first, then mailboxes, and leaves out a domain that cannot send', async () => {
+    const o = await listFromOptions(fakeDb(rows), 'a')
+    expect(o.map((x) => x.address)).toEqual(['hi@shop.com', 'help@shop.com'])
+    expect(o[0]).toMatchObject({ senderId: 's1', mailboxId: null })
+    expect(o[1]).toMatchObject({ senderId: null, mailboxId: 'm1' })
+  })
+  it('finds an address whatever its case, and refuses one that is not the workspace\'s', async () => {
+    const db = fakeDb(rows)
+    expect((await pickFrom(db, 'a', ' HI@Shop.com ')).option?.senderId).toBe('s1')
+    const none = await pickFrom(db, 'a', 'evil@x.com')
+    expect(none.option).toBeNull()
+    expect(none.options).toHaveLength(2)
   })
 })

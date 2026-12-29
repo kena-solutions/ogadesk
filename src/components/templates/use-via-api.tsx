@@ -31,6 +31,7 @@ export function UseViaApi({ template, open, onOpenChange }: { template: ApiTempl
   const t = useTranslations('TemplatesHub');
   const [lang, setLang] = useState<'curl' | 'javascript' | 'python'>('curl');
   const [params, setParams] = useState<TemplateParam[] | null>(null);
+  const [senders, setSenders] = useState<{ value: string; name?: string }[] | null>(null);
   const channel = template?.channel;
   const id = template?.id;
 
@@ -39,10 +40,16 @@ export function UseViaApi({ template, open, onOpenChange }: { template: ApiTempl
     if (channel === 'whatsapp') {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setParams([]);
+      setSenders([]);
       return;
     }
     let cancelled = false;
     setParams(null);
+    setSenders(null);
+    void fetch(`/api/templates/senders?channel=${channel}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<{ senders: { value: string; name?: string }[] }>) : null))
+      .catch(() => null)
+      .then((d) => !cancelled && setSenders(d?.senders ?? []));
     void fetch(`/api/templates/${channel}?id=${id}`, { cache: 'no-store' })
       .then((r) => (r.ok ? (r.json() as Promise<{ template: { params?: TemplateParam[] } }>) : null))
       .catch(() => null)
@@ -53,10 +60,10 @@ export function UseViaApi({ template, open, onOpenChange }: { template: ApiTempl
   }, [open, channel, id]);
 
   const snippets = useMemo(() => {
-    if (!template || params === null) return null;
+    if (!template || params === null || senders === null) return null;
     const origin = typeof window === 'undefined' ? '' : window.location.origin;
-    return apiSnippets({ origin, channel: template.channel, templateId: template.id, templateName: template.name, language: template.language, params: params.map((p) => p.key), positional: positional(template.body) });
-  }, [template, params]);
+    return apiSnippets({ origin, channel: template.channel, templateId: template.id, templateName: template.name, language: template.language, from: senders[0]?.value, params: params.map((p) => p.key), positional: positional(template.body) });
+  }, [template, params, senders]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -80,6 +87,23 @@ export function UseViaApi({ template, open, onOpenChange }: { template: ApiTempl
               <div className="space-y-1">
                 <p className="font-medium">{t('apiTemplateId')}</p>
                 <CopyBox value={template.id} />
+              </div>
+            ) : null}
+            {template.channel !== 'whatsapp' ? (
+              <div className="space-y-1">
+                <p className="font-medium">{t('apiFrom')}</p>
+                {senders && senders.length > 0 ? (
+                  <>
+                    <ul className="flex flex-wrap gap-1.5">
+                      {senders.map((s) => (
+                        <li key={s.value} className="bg-muted rounded-md px-2 py-0.5 font-mono text-xs">{s.value}</li>
+                      ))}
+                    </ul>
+                    <p className="text-muted-foreground text-xs">{t('apiFromHint', { first: senders[0].value })}</p>
+                  </>
+                ) : (
+                  <p className="text-muted-foreground text-xs">{t('apiFromNone')}</p>
+                )}
               </div>
             ) : null}
             <div className="space-y-1">

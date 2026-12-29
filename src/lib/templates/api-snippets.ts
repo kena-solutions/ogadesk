@@ -14,7 +14,11 @@ export interface SnippetInput {
   params: string[]
   /** How many positional variables a WhatsApp body has. */
   positional?: number
+  /** Email and SMS: the sender the call comes from (the first one the workspace has); a placeholder when none yet. */
+  from?: string
 }
+
+export const FROM_PLACEHOLDER = { email: 'hello@yourdomain.com', sms: 'YourBrand' } as const
 
 export interface Snippets {
   endpoint: string
@@ -41,6 +45,7 @@ export function exampleBody(i: SnippetInput): Record<string, unknown> {
   }
   return {
     channel: i.channel,
+    from: i.from || FROM_PLACEHOLDER[i.channel],
     to: i.channel === 'email' ? 'amina@example.com' : '+2348012345678',
     template: { id: i.templateId ?? '<template id>', ...(i.params.length ? { params: Object.fromEntries(i.params.map((k) => [k, example(k)])) } : {}) },
   }

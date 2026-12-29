@@ -2,18 +2,20 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./email-templates', () => ({ getEmailTemplate: vi.fn() }))
 vi.mock('./sms-templates', () => ({ getSmsTemplate: vi.fn() }))
+vi.mock('@/lib/channels/email/from', () => ({ listFromOptions: vi.fn(), pickFrom: vi.fn() }))
 vi.mock('./email-test', () => ({ deliverTemplateEmail: vi.fn() }))
 vi.mock('@/lib/channels/sms/access', () => ({ smsAccess: vi.fn() }))
 vi.mock('@/lib/channels/sms/rates', async (orig) => ({ ...(await orig<typeof import('@/lib/channels/sms/rates')>()), loadRates: vi.fn() }))
-vi.mock('@/lib/channels/sms/campaign', () => ({ pickSender: vi.fn() }))
+vi.mock('@/lib/channels/sms/campaign', () => ({ listSmsSenders: vi.fn(), senderFor: vi.fn() }))
 vi.mock('@/lib/channels/sms/limits', () => ({ sendGate: vi.fn() }))
 vi.mock('@/lib/channels/sms/africastalking', async (orig) => ({ ...(await orig<typeof import('@/lib/channels/sms/africastalking')>()), platformAt: vi.fn() }))
 vi.mock('@/lib/outbound/queue', () => ({ reserveOutbound: vi.fn(), updateOutbound: vi.fn() }))
 vi.mock('./transactional-events', () => ({ recordTransactionalSend: vi.fn() }))
 
+import { listFromOptions, pickFrom } from '@/lib/channels/email/from'
 import { loadRates } from '@/lib/channels/sms/rates'
 import { smsAccess } from '@/lib/channels/sms/access'
-import { pickSender } from '@/lib/channels/sms/campaign'
+import { listSmsSenders, senderFor } from '@/lib/channels/sms/campaign'
 import { sendGate } from '@/lib/channels/sms/limits'
 import { platformAt } from '@/lib/channels/sms/africastalking'
 import { reserveOutbound } from '@/lib/outbound/queue'
@@ -41,6 +43,11 @@ beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(reserveOutbound).mockResolvedValue({ id: 'slot' })
   vi.mocked(recordTransactionalSend).mockResolvedValue('send-1')
+  vi.mocked(listFromOptions).mockResolvedValue([{ address: 'first@shop.com', name: 'Shop', senderId: 's1', mailboxId: null }, { address: 'box@shop.com', name: null, senderId: null, mailboxId: 'm1' }])
+  vi.mocked(pickFrom).mockImplementation((async (_d: unknown, _a: string, addr: string) => {
+    const options = await vi.mocked(listFromOptions)({} as never, 'a')
+    return { option: options.find((o) => o.address === addr.toLowerCase()) ?? null, options }
+  }) as never)
 })
 
 describe('transactional email', () => {
@@ -69,6 +76,21 @@ describe('transactional email', () => {
     expect(recordTransactionalSend).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ channel: 'email', providerId: 'pm1', recipient: 'x@y.test' }))
     expect(deliverTemplateEmail).toHaveBeenCalledWith(expect.anything(), 'a', email, 'x@y.test', expect.objectContaining({ keys: ['txn:email:k1'], subjectPrefix: '', params: { order_id: 'B7', amount: '9' } }))
   })
+  it('sends from the address asked for, else the first one, and refuses a foreign address', async () => {
+    vi.mocked(getEmailTemplate).mockResolvedValue({ ...email, params: [] } as never)
+    vi.mocked(deliverTemplateEmail).mockResolvedValue({ sentTo: 'x@y.test', providerId: 'p' })
+    await sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', from: 'BOX@shop.com', template: { id: TPL } })
+    expect(deliverTemplateEmail).toHaveBeenLastCalledWith(expect.anything(), 'a', expect.anything(), 'x@y.test', expect.objectContaining({ from: { senderId: null, mailboxId: 'm1' } }))
+    await sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', template: { id: TPL } })
+    expect(deliverTemplateEmail).toHaveBeenLastCalledWith(expect.anything(), 'a', expect.anything(), 'x@y.test', expect.objectContaining({ from: { senderId: 's1', mailboxId: null } }))
+    await expect(sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', from: 'evil@other.com', template: { id: TPL } })).rejects.toMatchObject({ code: 'invalid_from', status: 400, message: expect.stringContaining('first@shop.com') })
+  })
+  it('keeps the template\'s own sender when no from is given', async () => {
+    vi.mocked(getEmailTemplate).mockResolvedValue({ ...email, params: [], email_sender_id: 'own' } as never)
+    vi.mocked(deliverTemplateEmail).mockResolvedValue({ sentTo: 'x@y.test', providerId: 'p' })
+    await sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', template: { id: TPL } })
+    expect(deliverTemplateEmail).toHaveBeenLastCalledWith(expect.anything(), 'a', expect.anything(), 'x@y.test', expect.objectContaining({ from: undefined }))
+  })
   it('says so when the same key was used before', async () => {
     vi.mocked(getEmailTemplate).mockResolvedValue({ ...email, params: [] } as never)
     vi.mocked(deliverTemplateEmail).mockResolvedValue({ sentTo: 'x@y.test', duplicate: true })
@@ -84,7 +106,11 @@ describe('transactional sms', () => {
     vi.mocked(getSmsTemplate).mockResolvedValue(sms as never)
     vi.mocked(smsAccess).mockResolvedValue({ available: true } as never)
     vi.mocked(loadRates).mockResolvedValue([{ country: 'NG', dial_code: '234', credits_per_part: 2, cost_usd_per_part: null, allowed: true }])
-    vi.mocked(pickSender).mockResolvedValue({ id: 's', value: 'ACME', countries: [] } as never)
+    vi.mocked(listSmsSenders).mockResolvedValue([{ id: 's', value: 'ACME', countries: [] }, { id: 's2', value: 'OTHER', countries: [] }] as never)
+    vi.mocked(senderFor).mockImplementation((async (_d: unknown, v: string) => {
+      const options = [{ id: 's', value: 'ACME', countries: [] }, { id: 's2', value: 'OTHER', countries: [] }]
+      return { sender: options.find((o) => o.value.toLowerCase() === v.toLowerCase()) ?? null, options }
+    }) as never)
     vi.mocked(platformAt).mockResolvedValue({ send } as never)
     vi.mocked(sendGate).mockResolvedValue(null)
     return send
@@ -96,6 +122,14 @@ describe('transactional sms', () => {
     expect(out).toMatchObject({ channel: 'sms', status: 'sent', message_id: 'send-1', to: '+2348012345678', parts: 1, credits: 2 })
     expect(recordTransactionalSend).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ channel: 'sms', providerId: 'm1', recipient: '+2348012345678' }))
     expect(send).toHaveBeenCalledWith({ message: 'Order A9 of 100 is paid.', senderId: 'ACME', to: ['+2348012345678'] })
+    expect(calls).toEqual(['claim_sms_credits'])
+  })
+  it('sends from the sender ID asked for, and refuses one that is not offered', async () => {
+    const send = ready()
+    const { db, calls } = fakeDb()
+    await sendTransactionalSms(db, 'a', { to: '+2348012345678', from: 'other', template: { id: TPL, params: ok } })
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ senderId: 'OTHER' }))
+    await expect(sendTransactionalSms(db, 'a', { to: '+2348012345678', from: 'NOPE', template: { id: TPL, params: ok } })).rejects.toMatchObject({ code: 'invalid_from', status: 400, message: expect.stringContaining('ACME') })
     expect(calls).toEqual(['claim_sms_credits'])
   })
   it('refuses a missing parameter, a bad number and an unsupported country before taking anything', async () => {

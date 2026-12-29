@@ -37,9 +37,21 @@ interface SenderRow { id: string; value: string; kind: 'alphanumeric' | 'shortco
 
 /** The sender a campaign uses: the one chosen, else the default, else any that is switched on. */
 export async function pickSender(db: SupabaseClient, senderId?: string | null): Promise<SenderRow | null> {
-  const { data } = await db.from('sms_sender_ids').select('id, value, kind, countries, is_default').eq('enabled', true).order('is_default', { ascending: false }).order('created_at')
-  const all = (data ?? []) as SenderRow[]
+  const all = await listSmsSenders(db)
   return (senderId ? all.find((s) => s.id === senderId) : undefined) ?? (senderId ? null : all[0] ?? null)
+}
+
+/** The sender IDs that can send to a country (an empty country list means everywhere): the default first, then oldest first. */
+export async function listSmsSenders(db: SupabaseClient, country?: string): Promise<SenderRow[]> {
+  const { data } = await db.from('sms_sender_ids').select('id, value, kind, countries, is_default').eq('enabled', true).order('is_default', { ascending: false }).order('created_at')
+  return ((data ?? []) as SenderRow[]).filter((s) => !country || s.countries.length === 0 || s.countries.includes(country))
+}
+
+/** The sender ID with this text (case does not matter) among those valid for the country, or null. */
+export async function senderFor(db: SupabaseClient, value: string, country?: string): Promise<{ sender: SenderRow | null; options: SenderRow[] }> {
+  const options = await listSmsSenders(db, country)
+  const want = value.trim().toLowerCase()
+  return { sender: options.find((s) => s.value.toLowerCase() === want) ?? null, options }
 }
 
 /** Saves a draft from a ready SMS template. The template's text is copied, so editing it later changes nothing here. */
