@@ -91,4 +91,15 @@ describe('OpenAPI spec', () => {
     expect(description).toContain(`${BASE}/api/mcp`)
     expect(description).not.toContain('{{BASE_URL}}')
   })
+
+  it('documents sending a transactional email or SMS: from, contact_id, the response and every error code', () => {
+    const json = JSON.stringify(spec)
+    const request = (spec.components as { schemas: Record<string, { properties: Record<string, unknown> }> }).schemas.SendMessageRequest!
+    expect(Object.keys(request.properties)).toEqual(expect.arrayContaining(['channel', 'from', 'contact_id', 'template']))
+    expect((spec.components as { schemas: Record<string, unknown> }).schemas.TransactionalSendResponse).toBeDefined()
+    for (const code of ['missing_params', 'missing_contact', 'invalid_from', 'contact_not_found', 'template_not_found', 'not_transactional', 'template_not_approved', 'no_sms_credits', 'quota_exceeded', 'number_not_supported', 'recipient_blocked', 'provider_error']) {
+      expect(json).toContain(code)
+    }
+    expect((spec.info as { description: string }).description).toContain('## Transactional email and SMS')
+  })
 })

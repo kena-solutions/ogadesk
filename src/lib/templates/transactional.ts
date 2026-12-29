@@ -15,8 +15,10 @@ import { getEmailTemplate } from './email-templates'
 import { fillParams, missingParams } from './params'
 import { recordTransactionalSend } from './transactional-events'
 import { getSmsTemplate } from './sms-templates'
-import { fillSample } from './variable-tags'
+import { loadTagValues } from './tag-values'
 import { fillVariables, type TemplateVariable } from './variables'
+import { fillTags, usesContact } from './variable-tags'
+import type { Contact } from '@/types'
 
 // Sending a transactional email or SMS template to one person, for the public API. The caller's own parameter
 // values fill the {{param.x}} tags. Nothing here adds an unsubscribe line: transactional messages (codes, receipts)
@@ -59,9 +61,40 @@ function check(params: { key: string; sample: string }[], given: Record<string, 
   return Object.fromEntries(params.map((p) => [p.key, String(given[p.key])]))
 }
 
+
+type Known = { id: string; name: string | null; email: string | null; phone: string | null; blocked_at: string | null }
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * The saved contact a send is for. Details read from a contact need `contact_id` (the caller says who, we never guess
+ * from the address); without them the address alone is only checked against the blocked list.
+ */
+async function contactFor(db: SupabaseClient, accountId: string, input: { contactId?: string; needs: boolean; channel: 'email' | 'sms'; to: string; alt?: string[] }): Promise<Known | null> {
+  const cols = 'id, name, email, phone, blocked_at'
+  if (input.contactId !== undefined && input.contactId !== '') {
+    if (!UUID.test(input.contactId)) throw new TransactionalError('bad_request', "'contact_id' must be a contact id", 400)
+    const { data } = await db.from('contacts').select(cols).eq('account_id', accountId).eq('id', input.contactId).limit(1).maybeSingle()
+    if (!data) throw new TransactionalError('contact_not_found', 'No contact with this contact_id in your workspace', 404)
+    return data as Known
+  }
+  if (input.needs) throw new TransactionalError('missing_contact', 'This template uses contact details (such as the name or a custom field). Send contact_id with the contact to use.', 400)
+  const q = db.from('contacts').select(cols).eq('account_id', accountId)
+  const { data } = await (input.channel === 'email' ? q.ilike('email', input.to) : q.in('phone', input.alt ?? [input.to])).limit(1).maybeSingle()
+  return (data as Known | null) ?? null
+}
+
+/** The values for every tag: the four basic ones and each rich one, for this contact (or for nobody, when no details are needed). */
+async function valuesFor(db: SupabaseClient, accountId: string, contact: Known | null, to: string, channel: 'email' | 'sms', sources: string[]) {
+  const name = contact?.name?.trim() ?? ''
+  const person = { id: contact?.id ?? '', name, email: channel === 'email' ? to : (contact?.email ?? ''), phone: channel === 'sms' ? to : (contact?.phone ?? '') }
+  const tagValues = await loadTagValues(db, { accountId, contact: person as unknown as Contact, sources })
+  const basic: Partial<Record<TemplateVariable, string>> = { name, first_name: name.split(/\s+/)[0] ?? '', email: person.email, phone: person.phone }
+  return { tagValues, basic }
+}
+
 const ledgerKey = (channel: string, idempotencyKey?: string) => `txn:${channel}:${idempotencyKey ?? crypto.randomUUID()}`
 
-export async function sendTransactionalEmail(db: SupabaseClient, accountId: string, input: { to: string; template: unknown; from?: string; idempotencyKey?: string }): Promise<TransactionalResult> {
+export async function sendTransactionalEmail(db: SupabaseClient, accountId: string, input: { to: string; template: unknown; from?: string; contactId?: string; idempotencyKey?: string }): Promise<TransactionalResult> {
   const to = input.to.trim()
   if (!EMAIL.test(to) || to.length > 254) throw new TransactionalError('bad_request', "'to' must be an email address", 400)
   const { id, params: given } = readTemplate(input.template)
@@ -82,13 +115,12 @@ export async function sendTransactionalEmail(db: SupabaseClient, accountId: stri
     if (first) from = { senderId: first.senderId, mailboxId: first.mailboxId }
   }
 
-  const { data } = await db.from('contacts').select('id, name, blocked_at').eq('account_id', accountId).ilike('email', to).limit(1).maybeSingle()
-  const contact = data as { id: string; name: string | null; blocked_at: string | null } | null
+  const needs = usesContact('email', template.subject, template.preview_text ?? '', template.body, template.html)
+  const contact = await contactFor(db, accountId, { contactId: input.contactId, needs, channel: 'email', to })
   if (contact?.blocked_at) throw new TransactionalError('recipient_blocked', 'This contact is blocked', 422)
-  const name = contact?.name?.trim() ?? ''
-  const values: Partial<Record<TemplateVariable, string>> = name ? { name, first_name: name.split(/\s+/)[0] ?? '' } : { name: '', first_name: '' }
+  const { tagValues, basic: values } = await valuesFor(db, accountId, contact, to, 'email', [template.subject, template.preview_text ?? '', template.body, template.html])
   try {
-    const out = await deliverTemplateEmail(db, accountId, template, to, { keys: [ledgerKey('email', input.idempotencyKey)], subjectPrefix: '', params, contact: values, from })
+    const out = await deliverTemplateEmail(db, accountId, template, to, { keys: [ledgerKey('email', input.idempotencyKey)], subjectPrefix: '', params, contact: values, tagValues, from })
     if (out.duplicate) return { channel: 'email', status: 'sent', to, duplicate: true }
     const messageId = await recordTransactionalSend(db, { accountId, channel: 'email', providerId: out.providerId ?? null, recipient: to, templateId: template.id })
     return { channel: 'email', status: 'sent', ...(messageId ? { message_id: messageId } : {}), to }
@@ -103,7 +135,7 @@ export async function sendTransactionalEmail(db: SupabaseClient, accountId: stri
   }
 }
 
-export async function sendTransactionalSms(db: SupabaseClient, accountId: string, input: { to: string; template: unknown; from?: string; idempotencyKey?: string }): Promise<TransactionalResult> {
+export async function sendTransactionalSms(db: SupabaseClient, accountId: string, input: { to: string; template: unknown; from?: string; contactId?: string; idempotencyKey?: string }): Promise<TransactionalResult> {
   const number = smsNumber(input.to)
   if (!number) throw new TransactionalError('bad_request', "'to' must be a phone number with its country code, like +2348012345678", 400)
   const { id, params: given } = readTemplate(input.template)
@@ -131,13 +163,11 @@ export async function sendTransactionalSms(db: SupabaseClient, accountId: string
   const gate = await sendGate(db, accountId)
   if (gate && gate.room === 0) throw new TransactionalError('unavailable', 'SMS sending is paused for a moment. Try again shortly.', 503)
 
-  const { data } = await db.from('contacts').select('id, name, email, phone, blocked_at').eq('account_id', accountId).in('phone', [number, number.slice(1)]).limit(1).maybeSingle()
-  const contact = data as { id: string; name: string | null; email: string | null; phone: string | null; blocked_at: string | null } | null
+  const needs = usesContact('sms', template.body)
+  const contact = await contactFor(db, accountId, { contactId: input.contactId, needs, channel: 'sms', to: number, alt: [number, number.slice(1)] })
   if (contact?.blocked_at) throw new TransactionalError('recipient_blocked', 'This contact is blocked', 422)
-  const name = contact?.name?.trim() ?? ''
-  const text = fillVariables(fillSample(fillParams(template.body, params), { contact: { name, email: contact?.email ?? '', phone: number } }), {
-    name, first_name: name.split(/\s+/)[0] ?? '', email: contact?.email ?? '', phone: number,
-  }).trim()
+  const { tagValues, basic } = await valuesFor(db, accountId, contact, number, 'sms', [template.body])
+  const text = fillVariables(fillTags(fillParams(template.body, params), tagValues), basic).trim()
   const { parts } = smsLength(text)
   const credits = parts * rate.credits_per_part
 

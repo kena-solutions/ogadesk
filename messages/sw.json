@@ -2860,7 +2860,8 @@
         "wording": "Maneno {number}",
         "addWording": "Ongeza maneno",
         "removeWording": "Ondoa maneno",
-        "calculatedAtSend": "Hukokotolewa ujumbe unapotumwa."
+        "calculatedAtSend": "Hukokotolewa ujumbe unapotumwa.",
+        "typeParameter": "Kigezo"
       },
       "scheduleSend": {
         "title": "Kagua na tuma",
@@ -3196,7 +3197,8 @@
         "saved": "Otomatiki imehifadhiwa",
         "created": "Otomatiki imeundwa",
         "saveFailed": "Kuhifadhi kumeshindwa",
-        "issueAt": "kwenye {path}"
+        "issueAt": "kwenye {path}",
+        "updatedElsewhere": "Imesasishwa kwa mabadiliko mapya"
       },
       "tags": {
         "select": "Chagua lebo…"
@@ -3365,6 +3367,41 @@
         "platformDefault": "Chaguo-msingi: {name}",
         "default": "Mtumaji chaguo-msingi",
         "noSms": "Bado hakuna mtumaji wa SMS."
+      },
+      "buildWithAi": "Jenga kwa AI",
+      "elsewhere": {
+        "message": "Otomatiki hii ilibadilishwa mahali pengine. Kuhifadhi sasa kutafuta mabadiliko hayo.",
+        "load": "Pakia mpya",
+        "keep": "Baki na yangu"
+      }
+    },
+    "ai": {
+      "title": "Jenga kwa AI",
+      "close": "Funga",
+      "intro": "Sema kinachopaswa kutokea au cha kubadilisha. Nitaweka kichochezi, hatua na masharti kwenye turubai. Hakuna kinachohifadhiwa hadi ubonyeze Hifadhi.",
+      "examples": {
+        "welcome": "Mtu akituandikia kwa mara ya kwanza, mkaribishe, subiri siku moja kisha fuatilia",
+        "followUp": "Ujumbe ukitaja bei, mpe lebo ya mteja mtarajiwa na umkabidhi kwa timu",
+        "tag": "Kila Jumatatu saa 3 asubuhi, tuma kiolezo kwa anwani zenye lebo"
+      },
+      "placeholderNew": "Eleza otomatiki…",
+      "placeholderChange": "Omba mabadiliko…",
+      "send": "Tuma",
+      "working": "Inafanyiwa kazi…",
+      "done": "Imekamilika.",
+      "stillNeeded": "Bado yanahitajika kabla ya kuiwasha:",
+      "notSaved": "Bado haijahifadhiwa. Kagua hatua kisha ubonyeze Hifadhi.",
+      "notSavedLive": "Bado haijahifadhiwa. Otomatiki hii inafanya kazi, hivyo Hifadhi itatumia mabadiliko mara moja.",
+      "undo": "Tendua",
+      "errors": {
+        "ai_plan_feature": "AI haimo kwenye mpango wako.",
+        "ai_credits_exhausted": "Umetumia salio lote la AI.",
+        "ai_unavailable": "AI haipatikani sasa. Jaribu tena.",
+        "ai_bad_output": "Jibu halikuweza kutumika. Jaribu kusema kwa njia nyingine.",
+        "ai_too_big": "Otomatiki hii ni kubwa mno kubadilishwa kwa AI.",
+        "too_long": "Ni ndefu mno. Ifupishe.",
+        "rate_limited": "Maombi mengi mno. Subiri dakika moja kisha ujaribu tena.",
+        "generic": "Hitilafu imetokea. Jaribu tena."
       }
     }
   },
@@ -7977,7 +8014,10 @@
     "brandLibrary": "Maktaba ya chapa",
     "apiFrom": "Mtumaji",
     "apiFromHint": "Si lazima. Ukiiacha, {first} itatumika. Tumia mojawapo ya hizi.",
-    "apiFromNone": "Hakuna mtumaji aliyewekwa bado. Ongeza kwanza; hadi hapo mfano unaonyesha thamani ya kielelezo."
+    "apiFromNone": "Hakuna mtumaji aliyewekwa bado. Ongeza kwanza; hadi hapo mfano unaonyesha thamani ya kielelezo.",
+    "apiContact": "Mwasiliani",
+    "apiContactHint": "Lazima: kiolezo hiki kinatumia maelezo ya mwasiliani. Pitisha kitambulisho cha mwasiliani kama contact_id.",
+    "updating": "Inasasisha…"
   },
   "EmailEditor": {
     "personalize": "Binafsisha",
@@ -8271,7 +8311,8 @@
     "brandApply": "Tumia kwa barua pepe hii",
     "brandEdit": "Hariri kwenye maktaba ya chapa",
     "brandSetUp": "Weka chapa yako",
-    "styleHeadingFont": "Fonti ya vichwa"
+    "styleHeadingFont": "Fonti ya vichwa",
+    "contactIdHint": "Kutuma kupitia API kunahitaji contact_id ili kujua maelezo ya mwasiliani yupi yatumike."
   },
   "EmailCampaigns": {
     "checkSkip": "Ruka anwani zinazoonekana haziwezi kufikiwa",

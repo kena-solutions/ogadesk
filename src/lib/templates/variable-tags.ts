@@ -190,3 +190,38 @@ export function fillSample(text: string, sample: Sample = {}, escape: (s: string
     return mapping ? escape(sampleValue(mapping, sample)) : tag
   })
 }
+
+/**
+ * Whether these texts read something from a saved contact, so a send must say which contact. The name always does;
+ * the address you send to does not (an email's `{{email}}`, an SMS's `{{phone}}`), the other one does. Custom fields,
+ * last name, company, a rotation by tag and the teammate's name do. Dates, the business name, parameters and turn or
+ * weekday rotations do not.
+ */
+export function usesContact(channel: 'email' | 'sms', ...texts: string[]): boolean {
+  const own = channel === 'email' ? 'email' : 'phone'
+  for (const text of texts) {
+    for (const [tag, inner] of text.matchAll(ANY_TAG)) {
+      const m = tag.match(BASIC_TAG)
+      if (m) {
+        if (m[1] !== own) return true
+        continue
+      }
+      const mapping = parseTag(inner!)
+      if (!mapping) continue
+      if (mapping.type === 'custom_field') return true
+      if (mapping.type === 'field' && mapping.value !== own) return true
+      if (mapping.type === 'business' && mapping.value === 'teammate') return true
+      if (mapping.type === 'rotate' && mapping.value === 'tag') return true
+    }
+  }
+  return false
+}
+
+/** Fills the rich tags with each tag's real value (by its tagKey); a tag with no value is left as it is. */
+export function fillTags(text: string, values: Record<string, string>, escape: (s: string) => string = (s) => s): string {
+  return text.replace(ANY_TAG, (tag, inner: string) => {
+    if (isBasicTag(tag)) return tag
+    const value = values[tagKey(inner)]
+    return value === undefined ? tag : escape(value)
+  })
+}

@@ -60,6 +60,10 @@ export const schemas: Record<string, OpenApiObject> = {
         default: 'whatsapp',
         description: 'With `email` or `sms`, send a **transactional** template: `to` is an email address or a phone number, and `template` is `{ "id": "<template id>", "params": { "<name>": "<value>" } }`. Every parameter the template declares is required.',
       },
+      contact_id: {
+        ...uuid,
+        description: 'With `channel` `email` or `sms`: the saved contact the message is for. **Required when the template uses contact details** (name, first name, last name, company, a custom field, the teammate\'s name or a rotation by tag): their values come from this contact. Not needed when the template only uses `params`, dates or the business name. Missing: `400 missing_contact`. Not in your workspace: `404 contact_not_found`.',
+      },
       type: {
         type: 'string',
         enum: ['text', 'template', 'interactive', 'image', 'video', 'document', 'audio'],
@@ -161,6 +165,24 @@ export const schemas: Record<string, OpenApiObject> = {
         description: 'Alternative to `from`: the number\'s `id` from `GET /channels`. Use one of the two, not both.',
       },
       name: { type: 'string', description: 'Name for the contact, used only if the contact is created by this call.' },
+    },
+  },
+  TransactionalSendResponse: {
+    type: 'object',
+    description: 'The answer for `channel` `email` or `sms`.',
+    properties: {
+      data: {
+        type: 'object',
+        properties: {
+          channel: { type: 'string', enum: ['email', 'sms'] },
+          status: { type: 'string', enum: ['sent', 'unconfirmed'], description: '`sent`: handed to the email or SMS service. `unconfirmed` (SMS only): the service did not answer, so it may have gone; it is never sent twice. The final result arrives by webhook.' },
+          message_id: { ...uuid, description: 'The id the `message.status_updated` webhook carries for this message. Not given when the same `Idempotency-Key` was used before.' },
+          to: { type: 'string', description: 'The address or number it went to, as we cleaned it.' },
+          parts: { type: 'integer', description: 'SMS only: how many text parts the message took.' },
+          credits: { type: 'integer', description: 'SMS only: the SMS credits used (refunded if the text cannot be sent).' },
+          duplicate: { type: 'boolean', description: 'True when the same `Idempotency-Key` was used before: nothing was sent again.' },
+        },
+      },
     },
   },
   SendMessageResponse: {

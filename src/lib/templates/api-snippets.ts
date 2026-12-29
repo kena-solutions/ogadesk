@@ -16,6 +16,8 @@ export interface SnippetInput {
   positional?: number
   /** Email and SMS: the sender the call comes from (the first one the workspace has); a placeholder when none yet. */
   from?: string
+  /** Email and SMS: the template reads contact details, so the call must carry `contact_id`. */
+  needsContact?: boolean
 }
 
 export const FROM_PLACEHOLDER = { email: 'hello@yourdomain.com', sms: 'YourBrand' } as const
@@ -47,6 +49,7 @@ export function exampleBody(i: SnippetInput): Record<string, unknown> {
     channel: i.channel,
     from: i.from || FROM_PLACEHOLDER[i.channel],
     to: i.channel === 'email' ? 'amina@example.com' : '+2348012345678',
+    ...(i.needsContact ? { contact_id: '<contact id>' } : {}),
     template: { id: i.templateId ?? '<template id>', ...(i.params.length ? { params: Object.fromEntries(i.params.map((k) => [k, example(k)])) } : {}) },
   }
 }

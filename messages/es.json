@@ -1675,7 +1675,8 @@
         "wording": "Redacción {number}",
         "addWording": "Añadir redacción",
         "removeWording": "Quitar redacción",
-        "calculatedAtSend": "Se calcula en el momento del envío."
+        "calculatedAtSend": "Se calcula en el momento del envío.",
+        "typeParameter": "Parámetro"
       },
       "scheduleSend": {
         "title": "Revisar y enviar",
@@ -2011,7 +2012,8 @@
         "saved": "Automatización guardada",
         "created": "Automatización creada",
         "saveFailed": "Error al guardar",
-        "issueAt": "en {path}"
+        "issueAt": "en {path}",
+        "updatedElsewhere": "Actualizada con los últimos cambios"
       },
       "tags": {
         "select": "Selecciona una etiqueta…"
@@ -2180,6 +2182,41 @@
         "platformDefault": "Predeterminado: {name}",
         "default": "El remitente predeterminado",
         "noSms": "Aún no hay ningún remitente SMS disponible."
+      },
+      "buildWithAi": "Crear con IA",
+      "elsewhere": {
+        "message": "Esta automatización se cambió en otro lugar. Si guardas ahora, reemplazarás esos cambios.",
+        "load": "Cargar la última",
+        "keep": "Mantener la mía"
+      }
+    },
+    "ai": {
+      "title": "Crear con IA",
+      "close": "Cerrar",
+      "intro": "Di qué debe pasar o qué cambiar. Coloco el disparador, los pasos y las condiciones en el lienzo. No se guarda nada hasta que pulses Guardar.",
+      "examples": {
+        "welcome": "Cuando alguien nos escriba por primera vez, dale la bienvenida, espera un día y haz seguimiento",
+        "followUp": "Si un mensaje menciona el precio, etiqueta el contacto como lead y asígnalo al equipo",
+        "tag": "Cada lunes a las 9, envía una plantilla a los contactos con una etiqueta"
+      },
+      "placeholderNew": "Describe la automatización…",
+      "placeholderChange": "Pide un cambio…",
+      "send": "Enviar",
+      "working": "Trabajando…",
+      "done": "Listo.",
+      "stillNeeded": "Falta antes de poder activarla:",
+      "notSaved": "Aún sin guardar. Revisa los pasos y pulsa Guardar.",
+      "notSavedLive": "Aún sin guardar. Esta automatización está activa: Guardar aplica los cambios de inmediato.",
+      "undo": "Deshacer",
+      "errors": {
+        "ai_plan_feature": "La IA no está incluida en tu plan.",
+        "ai_credits_exhausted": "Has usado todos tus créditos de IA.",
+        "ai_unavailable": "La IA no está disponible ahora. Inténtalo de nuevo.",
+        "ai_bad_output": "No se pudo usar la respuesta. Prueba a decirlo de otra forma.",
+        "ai_too_big": "Esta automatización es demasiado grande para cambiarla con IA.",
+        "too_long": "Es demasiado largo. Acórtalo.",
+        "rate_limited": "Demasiadas solicitudes. Espera un minuto e inténtalo de nuevo.",
+        "generic": "Algo salió mal. Inténtalo de nuevo."
       }
     }
   },
@@ -7977,7 +8014,10 @@
     "brandLibrary": "Biblioteca de marca",
     "apiFrom": "Remitente",
     "apiFromHint": "Opcional. Si lo omite se usa {first}. Use uno de estos.",
-    "apiFromNone": "Aún no hay remitente. Añada uno; mientras tanto el ejemplo muestra un valor de muestra."
+    "apiFromNone": "Aún no hay remitente. Añada uno; mientras tanto el ejemplo muestra un valor de muestra.",
+    "apiContact": "Contacto",
+    "apiContactHint": "Obligatorio: esta plantilla usa datos del contacto. Pasa el id del contacto en contact_id.",
+    "updating": "Actualizando…"
   },
   "EmailEditor": {
     "personalize": "Personalizar",
@@ -8271,7 +8311,8 @@
     "brandApply": "Aplicar a este correo",
     "brandEdit": "Editar en la biblioteca de marca",
     "brandSetUp": "Configura tu marca",
-    "styleHeadingFont": "Fuente de los títulos"
+    "styleHeadingFont": "Fuente de los títulos",
+    "contactIdHint": "Enviarlo por la API requiere un contact_id, para saber qué datos usar."
   },
   "EmailCampaigns": {
     "checkSkip": "Omitir direcciones que parecen no entregables",

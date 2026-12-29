@@ -1675,7 +1675,8 @@
         "wording": "Formulation {number}",
         "addWording": "Ajouter une formulation",
         "removeWording": "Supprimer la formulation",
-        "calculatedAtSend": "Calculé au moment de l’envoi."
+        "calculatedAtSend": "Calculé au moment de l’envoi.",
+        "typeParameter": "Paramètre"
       },
       "scheduleSend": {
         "title": "Vérifier et envoyer",
@@ -2011,7 +2012,8 @@
         "saved": "Automatisation enregistrée",
         "created": "Automatisation créée",
         "saveFailed": "Échec de l'enregistrement",
-        "issueAt": "à {path}"
+        "issueAt": "à {path}",
+        "updatedElsewhere": "Mise à jour avec les derniers changements"
       },
       "tags": {
         "select": "Sélectionner une étiquette…"
@@ -2180,6 +2182,41 @@
         "platformDefault": "Par défaut : {name}",
         "default": "L’expéditeur par défaut",
         "noSms": "Aucun expéditeur SMS disponible pour le moment."
+      },
+      "buildWithAi": "Créer avec l’IA",
+      "elsewhere": {
+        "message": "Cette automatisation a été modifiée ailleurs. Enregistrer maintenant remplacerait ces changements.",
+        "load": "Charger la dernière version",
+        "keep": "Garder la mienne"
+      }
+    },
+    "ai": {
+      "title": "Créer avec l’IA",
+      "close": "Fermer",
+      "intro": "Décrivez ce qui doit se passer ou ce qu’il faut changer. Je place le déclencheur, les étapes et les conditions sur le canevas. Rien n’est enregistré tant que vous n’avez pas cliqué sur Enregistrer.",
+      "examples": {
+        "welcome": "Quand quelqu’un nous écrit pour la première fois, souhaitez-lui la bienvenue, attendez un jour puis relancez",
+        "followUp": "Si un message parle de prix, ajoutez le tag prospect et assignez à l’équipe",
+        "tag": "Chaque lundi à 9 h, envoyez un modèle aux contacts avec un tag"
+      },
+      "placeholderNew": "Décrivez l’automatisation…",
+      "placeholderChange": "Demandez une modification…",
+      "send": "Envoyer",
+      "working": "En cours…",
+      "done": "C’est fait.",
+      "stillNeeded": "Encore nécessaire avant de l’activer :",
+      "notSaved": "Pas encore enregistré. Vérifiez les étapes puis cliquez sur Enregistrer.",
+      "notSavedLive": "Pas encore enregistré. Cette automatisation est active : Enregistrer applique les changements immédiatement.",
+      "undo": "Annuler",
+      "errors": {
+        "ai_plan_feature": "L’IA n’est pas incluse dans votre offre.",
+        "ai_credits_exhausted": "Vous avez utilisé tous vos crédits IA.",
+        "ai_unavailable": "L’IA est indisponible pour le moment. Réessayez.",
+        "ai_bad_output": "La réponse était inutilisable. Essayez de reformuler.",
+        "ai_too_big": "Cette automatisation est trop grande pour être modifiée avec l’IA.",
+        "too_long": "C’est trop long. Raccourcissez.",
+        "rate_limited": "Trop de demandes. Attendez une minute puis réessayez.",
+        "generic": "Une erreur est survenue. Réessayez."
       }
     }
   },
@@ -7977,7 +8014,10 @@
     "brandLibrary": "Bibliothèque de marque",
     "apiFrom": "Expéditeur",
     "apiFromHint": "Facultatif. Sans ce champ, {first} est utilisé. Choisissez l’un de ceux-ci.",
-    "apiFromNone": "Aucun expéditeur configuré. Ajoutez-en un ; en attendant, l’exemple affiche un exemple fictif."
+    "apiFromNone": "Aucun expéditeur configuré. Ajoutez-en un ; en attendant, l’exemple affiche un exemple fictif.",
+    "apiContact": "Contact",
+    "apiContactHint": "Obligatoire : ce modèle utilise des détails du contact. Passez l’identifiant du contact dans contact_id.",
+    "updating": "Mise à jour…"
   },
   "EmailEditor": {
     "personalize": "Personnaliser",
@@ -8271,7 +8311,8 @@
     "brandApply": "Appliquer à cet e-mail",
     "brandEdit": "Modifier dans la bibliothèque de marque",
     "brandSetUp": "Configurer votre marque",
-    "styleHeadingFont": "Police des titres"
+    "styleHeadingFont": "Police des titres",
+    "contactIdHint": "L’envoi par l’API demande un contact_id, pour savoir quels détails utiliser."
   },
   "EmailCampaigns": {
     "checkSkip": "Ignorer les adresses qui semblent non distribuables",

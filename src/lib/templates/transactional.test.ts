@@ -10,6 +10,7 @@ vi.mock('@/lib/channels/sms/campaign', () => ({ listSmsSenders: vi.fn(), senderF
 vi.mock('@/lib/channels/sms/limits', () => ({ sendGate: vi.fn() }))
 vi.mock('@/lib/channels/sms/africastalking', async (orig) => ({ ...(await orig<typeof import('@/lib/channels/sms/africastalking')>()), platformAt: vi.fn() }))
 vi.mock('@/lib/outbound/queue', () => ({ reserveOutbound: vi.fn(), updateOutbound: vi.fn() }))
+vi.mock('./tag-values', () => ({ loadTagValues: vi.fn(async () => ({})) }))
 vi.mock('./transactional-events', () => ({ recordTransactionalSend: vi.fn() }))
 
 import { listFromOptions, pickFrom } from '@/lib/channels/email/from'
@@ -21,16 +22,18 @@ import { platformAt } from '@/lib/channels/sms/africastalking'
 import { reserveOutbound } from '@/lib/outbound/queue'
 
 import { recordTransactionalSend } from './transactional-events'
+import { loadTagValues } from './tag-values'
 
 import { deliverTemplateEmail } from './email-test'
 import { getEmailTemplate } from './email-templates'
 import { getSmsTemplate } from './sms-templates'
+import { tagKey } from './variable-tags'
 import { sendTransactionalEmail, sendTransactionalSms, TransactionalError } from './transactional'
 
-function fakeDb(rpc: (name: string) => unknown = () => ({ data: { free: 0, paid: 1 }, error: null })) {
+function fakeDb(rpc: (name: string) => unknown = () => ({ data: { free: 0, paid: 1 }, error: null }), contact: unknown = null) {
   const chain: Record<string, unknown> = {}
   for (const m of ['select', 'eq', 'ilike', 'in', 'limit']) chain[m] = () => chain
-  chain.maybeSingle = async () => ({ data: null })
+  chain.maybeSingle = async () => ({ data: contact })
   const calls: string[] = []
   return { db: { from: () => chain, rpc: async (name: string) => (calls.push(name), rpc(name)) } as never, calls }
 }
@@ -91,6 +94,27 @@ describe('transactional email', () => {
     await sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', template: { id: TPL } })
     expect(deliverTemplateEmail).toHaveBeenLastCalledWith(expect.anything(), 'a', expect.anything(), 'x@y.test', expect.objectContaining({ from: undefined }))
   })
+  it('needs contact_id when the template reads contact details, and sends nothing without it', async () => {
+    vi.mocked(getEmailTemplate).mockResolvedValue({ ...email, params: [], html: '<p>Hi {{first_name}}</p>' } as never)
+    await expect(sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', template: { id: TPL } })).rejects.toMatchObject({ code: 'missing_contact', status: 400 })
+    expect(deliverTemplateEmail).not.toHaveBeenCalled()
+    await expect(sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', contactId: 'nope', template: { id: TPL } })).rejects.toMatchObject({ code: 'bad_request' })
+    await expect(sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', contactId: '3f1c9a52-8b1e-4d6e-9a41-2b7e5c0d1f22', template: { id: TPL } })).rejects.toMatchObject({ code: 'contact_not_found', status: 404 })
+  })
+  it('fills contact details from the contact asked for, never from samples', async () => {
+    vi.mocked(getEmailTemplate).mockResolvedValue({ ...email, params: [], html: '<p>Hi {{first_name}}</p>' } as never)
+    vi.mocked(deliverTemplateEmail).mockResolvedValue({ sentTo: 'x@y.test', providerId: 'p' })
+    vi.mocked(loadTagValues).mockResolvedValue({ sv_a: 'Rust' })
+    const contact = { id: '3f1c9a52-8b1e-4d6e-9a41-2b7e5c0d1f22', name: 'Ada Obi', email: 'ada@y.test', phone: null, blocked_at: null }
+    await sendTransactionalEmail(fakeDb(undefined, contact).db, 'a', { to: 'x@y.test', contactId: '3f1c9a52-8b1e-4d6e-9a41-2b7e5c0d1f22', template: { id: TPL } })
+    expect(deliverTemplateEmail).toHaveBeenLastCalledWith(expect.anything(), 'a', expect.anything(), 'x@y.test', expect.objectContaining({ tagValues: { sv_a: 'Rust' }, contact: expect.objectContaining({ name: 'Ada Obi', first_name: 'Ada', phone: '' }) }))
+    await expect(sendTransactionalEmail(fakeDb(undefined, { ...contact, blocked_at: 'x' }).db, 'a', { to: 'x@y.test', contactId: '3f1c9a52-8b1e-4d6e-9a41-2b7e5c0d1f22', template: { id: TPL } })).rejects.toMatchObject({ code: 'recipient_blocked' })
+  })
+  it('a template with only parameters needs no contact_id', async () => {
+    vi.mocked(getEmailTemplate).mockResolvedValue({ ...email, params: [] } as never)
+    vi.mocked(deliverTemplateEmail).mockResolvedValue({ sentTo: 'x@y.test', providerId: 'p' })
+    await expect(sendTransactionalEmail(fakeDb().db, 'a', { to: 'x@y.test', template: { id: TPL } })).resolves.toMatchObject({ status: 'sent' })
+  })
   it('says so when the same key was used before', async () => {
     vi.mocked(getEmailTemplate).mockResolvedValue({ ...email, params: [] } as never)
     vi.mocked(deliverTemplateEmail).mockResolvedValue({ sentTo: 'x@y.test', duplicate: true })
@@ -131,6 +155,17 @@ describe('transactional sms', () => {
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ senderId: 'OTHER' }))
     await expect(sendTransactionalSms(db, 'a', { to: '+2348012345678', from: 'NOPE', template: { id: TPL, params: ok } })).rejects.toMatchObject({ code: 'invalid_from', status: 400, message: expect.stringContaining('ACME') })
     expect(calls).toEqual(['claim_sms_credits'])
+  })
+  it('needs contact_id for contact details and fills them from that contact', async () => {
+    const send = ready()
+    vi.mocked(getSmsTemplate).mockResolvedValue({ ...sms, params: [], body: 'Hi {{first_name}}, {{custom: "Course"}}' } as never)
+    const none = fakeDb()
+    await expect(sendTransactionalSms(none.db, 'a', { to: '+2348012345678', template: { id: TPL } })).rejects.toMatchObject({ code: 'missing_contact', status: 400 })
+    expect(none.calls).toEqual([])
+    vi.mocked(loadTagValues).mockImplementation((async () => ({ [tagKey('custom: "Course"')]: 'Rust' })) as never)
+    const { db } = fakeDb(undefined, { id: '3f1c9a52-8b1e-4d6e-9a41-2b7e5c0d1f22', name: 'Ada Obi', email: null, phone: '+2348012345678', blocked_at: null })
+    await sendTransactionalSms(db, 'a', { to: '+2348012345678', contactId: '3f1c9a52-8b1e-4d6e-9a41-2b7e5c0d1f22', template: { id: TPL } })
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ message: 'Hi Ada, Rust' }))
   })
   it('refuses a missing parameter, a bad number and an unsupported country before taking anything', async () => {
     ready()

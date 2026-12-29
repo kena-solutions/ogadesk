@@ -1675,7 +1675,8 @@
         "wording": "Texto {number}",
         "addWording": "Adicionar texto",
         "removeWording": "Remover texto",
-        "calculatedAtSend": "Calculado no momento do envio."
+        "calculatedAtSend": "Calculado no momento do envio.",
+        "typeParameter": "Parâmetro"
       },
       "scheduleSend": {
         "title": "Revisar e enviar",
@@ -2011,7 +2012,8 @@
         "saved": "Automação salva",
         "created": "Automação criada",
         "saveFailed": "Falha ao salvar",
-        "issueAt": "em {path}"
+        "issueAt": "em {path}",
+        "updatedElsewhere": "Atualizada com as últimas mudanças"
       },
       "tags": {
         "select": "Selecione uma tag…"
@@ -2180,6 +2182,41 @@
         "platformDefault": "Padrão: {name}",
         "default": "O remetente padrão",
         "noSms": "Ainda não há remetente de SMS disponível."
+      },
+      "buildWithAi": "Criar com IA",
+      "elsewhere": {
+        "message": "Esta automação foi alterada em outro lugar. Salvar agora substituiria essas mudanças.",
+        "load": "Carregar a mais recente",
+        "keep": "Manter a minha"
+      }
+    },
+    "ai": {
+      "title": "Criar com IA",
+      "close": "Fechar",
+      "intro": "Diga o que deve acontecer ou o que mudar. Eu monto o gatilho, os passos e as condições na tela. Nada é salvo até você clicar em Salvar.",
+      "examples": {
+        "welcome": "Quando alguém nos escrever pela primeira vez, dê as boas-vindas, espere um dia e faça um acompanhamento",
+        "followUp": "Se uma mensagem falar em preço, marque o contato como lead e atribua à equipe",
+        "tag": "Toda segunda às 9h, envie um modelo aos contatos com uma etiqueta"
+      },
+      "placeholderNew": "Descreva a automação…",
+      "placeholderChange": "Peça uma alteração…",
+      "send": "Enviar",
+      "working": "Trabalhando…",
+      "done": "Pronto.",
+      "stillNeeded": "Ainda falta antes de ativar:",
+      "notSaved": "Ainda não salvo. Revise os passos e clique em Salvar.",
+      "notSavedLive": "Ainda não salvo. Esta automação está ativa: Salvar aplica as mudanças na hora.",
+      "undo": "Desfazer",
+      "errors": {
+        "ai_plan_feature": "A IA não faz parte do seu plano.",
+        "ai_credits_exhausted": "Você usou todos os créditos de IA.",
+        "ai_unavailable": "A IA está indisponível agora. Tente novamente.",
+        "ai_bad_output": "Não foi possível usar a resposta. Tente dizer de outra forma.",
+        "ai_too_big": "Esta automação é grande demais para alterar com IA.",
+        "too_long": "Está longo demais. Encurte.",
+        "rate_limited": "Muitas solicitações. Aguarde um minuto e tente novamente.",
+        "generic": "Algo deu errado. Tente novamente."
       }
     }
   },
@@ -7977,7 +8014,10 @@
     "brandLibrary": "Biblioteca de marca",
     "apiFrom": "Remetente",
     "apiFromHint": "Opcional. Se omitir, usa {first}. Use um destes.",
-    "apiFromNone": "Nenhum remetente configurado. Adicione um; até lá, o exemplo mostra um valor de exemplo."
+    "apiFromNone": "Nenhum remetente configurado. Adicione um; até lá, o exemplo mostra um valor de exemplo.",
+    "apiContact": "Contato",
+    "apiContactHint": "Obrigatório: este modelo usa dados do contato. Envie o id do contato em contact_id.",
+    "updating": "Atualizando…"
   },
   "EmailEditor": {
     "personalize": "Personalizar",
@@ -8271,7 +8311,8 @@
     "brandApply": "Aplicar a este e-mail",
     "brandEdit": "Editar na biblioteca de marca",
     "brandSetUp": "Configure sua marca",
-    "styleHeadingFont": "Fonte dos títulos"
+    "styleHeadingFont": "Fonte dos títulos",
+    "contactIdHint": "Enviar pela API exige um contact_id, para saber quais dados usar."
   },
   "EmailCampaigns": {
     "checkSkip": "Ignorar endereços que parecem não entregáveis",

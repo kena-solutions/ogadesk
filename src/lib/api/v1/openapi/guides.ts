@@ -8,7 +8,7 @@ import { buildSetup } from '@/lib/api-keys/setup'
 export const INTRODUCTION = `
 # Introduction
 
-The OgaDesk API lets your backend send WhatsApp messages and templates, read delivery status and receive events, using your own WhatsApp Business number.
+The OgaDesk API lets your backend send WhatsApp messages and templates, transactional emails and SMS, read delivery status and receive events, using your own WhatsApp Business number, sending domain and sender IDs.
 
 **Base URL:** \`{{BASE_URL}}/api/v1\`
 
@@ -95,6 +95,27 @@ curl -X POST {{BASE_URL}}/api/v1/messages \\
 - **Replies stay on the same number.** Sending to a customer who already wrote to one of your numbers uses that number unless you pass \`from\`.
 - **Errors.** No \`from\` with several numbers, to a customer who has not written to any of them yet, returns \`400 ambiguous_connection\`; a \`from\` that is not one of your numbers returns \`400 bad_request\` and lists the numbers you have.
 - **Prefer ids?** \`whatsapp_config_id\` (the \`id\` from \`/channels\`) still works everywhere. Pass one of the two, not both.
+
+## Transactional email and SMS
+
+Send a **transactional** email or SMS template (one marked Transactional in **Templates**, and ready) with the same \`POST /messages\` call. Open a template's **Use via API** panel to copy a ready example.
+
+\`\`\`bash
+curl -X POST {{BASE_URL}}/api/v1/messages \\
+  -H "Authorization: Bearer $OGADESK_API_KEY" -H "Content-Type: application/json" \\
+  -H "Idempotency-Key: order-A1042" \\
+  -d '{ "channel": "email", "from": "hello@yourdomain.com", "to": "amina@example.com",
+        "template": { "id": "<template id>", "params": { "order_id": "A1042" } } }'
+# -> { "data": { "channel": "email", "status": "sent", "message_id": "5c1c...", "to": "amina@example.com" } }
+\`\`\`
+
+- **Parameters.** Values you type in the template as \`{{param.order_id}}\` come from \`template.params\`. Every parameter the template declares is required (\`400 missing_params\`).
+- **Contact details.** A template that uses the contact's name, custom fields and similar needs \`contact_id\` (the saved contact's id): \`400 missing_contact\` without it, \`404 contact_not_found\` for an unknown one. Templates that only use parameters never need it. \`to\` is always the recipient.
+- **Who it comes from.** \`from\` is optional. Email: one of your sender or mailbox addresses. SMS: one of the sender IDs offered for the recipient's country. Left out, the first one is used. A \`from\` that is not yours is \`400 invalid_from\` and the error lists the ones you can use.
+- **Safe retries.** Send an \`Idempotency-Key\`; a repeat answers \`200\` with \`duplicate: true\` and sends nothing.
+- **Delivery.** \`data.message_id\` is the id the \`message.status_updated\` webhook carries, with \`channel\`, \`to\` and \`status\` (\`delivered\`, \`failed\`, \`bounced\` or \`complained\`). Opens and clicks are not reported for these sends.
+- **Costs.** An SMS uses SMS credits, returned if it cannot be sent (\`402 no_sms_credits\` when you have none). An email counts toward your email allowance (\`402 quota_exceeded\`).
+- **Not for the assistant tools.** The MCP \`send_message\` tool sends WhatsApp only.
 
 ## Authentication
 

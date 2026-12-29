@@ -58,6 +58,16 @@ describe('POST /api/v1/messages with channel email or sms', () => {
     expect((await res.json()).error.code).toBe('invalid_from');
     expect((await call({ channel: 'sms', from: 42, to: '+2348012345678', template: { id: 't' } })).status).toBe(400);
   });
+  it('passes contact_id on, and maps its errors', async () => {
+    mocks.email.mockResolvedValue({ channel: 'email', status: 'sent', to: 'a@b.test' });
+    await call({ channel: 'email', to: 'a@b.test', contact_id: 'c-1', template: { id: 't' } });
+    expect(mocks.email).toHaveBeenCalledWith(expect.anything(), 'account-1', expect.objectContaining({ contactId: 'c-1' }));
+    mocks.email.mockRejectedValue(new TransactionalError('missing_contact', 'needs contact_id', 400));
+    expect((await call({ channel: 'email', to: 'a@b.test', template: { id: 't' } })).status).toBe(400);
+    mocks.sms.mockRejectedValue(new TransactionalError('contact_not_found', 'none', 404));
+    expect((await call({ channel: 'sms', to: '+2348012345678', contact_id: 'x', template: { id: 't' } })).status).toBe(404);
+    expect((await call({ channel: 'sms', to: '+2348012345678', contact_id: 5, template: { id: 't' } })).status).toBe(400);
+  });
   it('rejects an unknown channel', async () => {
     const res = await call({ channel: 'fax', to: 'x', template: {} });
     expect(res.status).toBe(400);

@@ -8,6 +8,7 @@ import { Loader2 } from 'lucide-react';
 import { CopyBox, Disclosure } from '@/components/forms/copy-box';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { usesContact } from '@/lib/templates/variable-tags';
 import { apiSnippets } from '@/lib/templates/api-snippets';
 import type { TemplateParam } from '@/lib/templates/params';
 
@@ -31,6 +32,7 @@ export function UseViaApi({ template, open, onOpenChange }: { template: ApiTempl
   const t = useTranslations('TemplatesHub');
   const [lang, setLang] = useState<'curl' | 'javascript' | 'python'>('curl');
   const [params, setParams] = useState<TemplateParam[] | null>(null);
+  const [needsContact, setNeedsContact] = useState(false);
   const [senders, setSenders] = useState<{ value: string; name?: string }[] | null>(null);
   const channel = template?.channel;
   const id = template?.id;
@@ -51,9 +53,14 @@ export function UseViaApi({ template, open, onOpenChange }: { template: ApiTempl
       .catch(() => null)
       .then((d) => !cancelled && setSenders(d?.senders ?? []));
     void fetch(`/api/templates/${channel}?id=${id}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? (r.json() as Promise<{ template: { params?: TemplateParam[] } }>) : null))
+      .then((r) => (r.ok ? (r.json() as Promise<{ template: { params?: TemplateParam[]; subject?: string; preview_text?: string; body?: string; html?: string } }>) : null))
       .catch(() => null)
-      .then((d) => !cancelled && setParams(d?.template.params ?? []));
+      .then((d) => {
+        if (cancelled) return;
+        setParams(d?.template.params ?? []);
+        const x = d?.template;
+        setNeedsContact(x ? usesContact(channel, x.subject ?? '', x.preview_text ?? '', x.body ?? '', x.html ?? '') : false);
+      });
     return () => {
       cancelled = true;
     };
@@ -62,8 +69,8 @@ export function UseViaApi({ template, open, onOpenChange }: { template: ApiTempl
   const snippets = useMemo(() => {
     if (!template || params === null || senders === null) return null;
     const origin = typeof window === 'undefined' ? '' : window.location.origin;
-    return apiSnippets({ origin, channel: template.channel, templateId: template.id, templateName: template.name, language: template.language, from: senders[0]?.value, params: params.map((p) => p.key), positional: positional(template.body) });
-  }, [template, params, senders]);
+    return apiSnippets({ origin, channel: template.channel, templateId: template.id, templateName: template.name, language: template.language, from: senders[0]?.value, needsContact, params: params.map((p) => p.key), positional: positional(template.body) });
+  }, [template, params, senders, needsContact]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -104,6 +111,12 @@ export function UseViaApi({ template, open, onOpenChange }: { template: ApiTempl
                 ) : (
                   <p className="text-muted-foreground text-xs">{t('apiFromNone')}</p>
                 )}
+              </div>
+            ) : null}
+            {needsContact ? (
+              <div className="space-y-1">
+                <p className="font-medium">{t('apiContact')}</p>
+                <p className="text-muted-foreground text-xs">{t('apiContactHint')}</p>
               </div>
             ) : null}
             <div className="space-y-1">

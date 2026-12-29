@@ -19,6 +19,12 @@ describe('apiSnippets', () => {
     const s = apiSnippets({ origin: 'https://app.test', channel: 'email', templateId: 'e1', params: [], from: 'orders@shop.com' })
     for (const code of [s.curl, s.javascript, s.python]) expect(code).toContain('orders@shop.com')
   })
+  it('adds contact_id only when the template reads contact details', () => {
+    const base = { origin: 'https://app.test', channel: 'email' as const, templateId: 'e1', params: [] }
+    expect(exampleBody(base)).not.toHaveProperty('contact_id')
+    expect(exampleBody({ ...base, needsContact: true })).toMatchObject({ contact_id: '<contact id>' })
+    expect(apiSnippets({ ...base, needsContact: true }).curl).toContain('contact_id')
+  })
   it('a WhatsApp utility template uses the template call', () => {
     expect(exampleBody({ origin: 'x', channel: 'whatsapp', templateName: 'order_update', language: 'en_US', params: [], positional: 2 })).toEqual({
       to: '+2348012345678', type: 'template', template: { name: 'order_update', language: 'en_US', params: ['value 1', 'value 2'] },

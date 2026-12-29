@@ -5,7 +5,7 @@ import { loadSmartValues } from '@/lib/campaigns/smart-tags'
 import { buildSms } from '@/lib/channels/sms/estimate'
 import type { VariableMapping } from '@/lib/broadcasts/params'
 
-import { ANY_TAG, bindTag, fillSample, mappingToTag, parseTag, smartTags, tagKey } from './variable-tags'
+import { ANY_TAG, bindTag, fillSample, mappingToTag, parseTag, smartTags, tagKey, fillTags, usesContact } from './variable-tags'
 
 const refs = { customFields: [{ id: 'f1', field_name: 'Course' }], tags: [{ id: 't1', name: 'VIP' }] }
 const inner = (tag: string) => [...tag.matchAll(ANY_TAG)][0]![1]!
@@ -66,5 +66,36 @@ describe('variable tags', () => {
   it('looks nothing up for a campaign without rich tags', async () => {
     const values = await loadSmartValues(null as never, { accountId: 'a', campaignId: 'c', sources: ['Hi {{name}}'], contactIds: ['1'] })
     expect(values('1', {})).toEqual({})
+  })
+})
+
+describe('usesContact', () => {
+  it('is true for details read from a saved contact', () => {
+    expect(usesContact('email', 'Hi {{first_name}}')).toBe(true)
+    expect(usesContact('email', '{{name | default: "friend"}}')).toBe(true)
+    expect(usesContact('email', '{{custom: "Course"}}')).toBe(true)
+    expect(usesContact('email', '{{company}}')).toBe(true)
+    expect(usesContact('email', '{{teammate_name}}')).toBe(true)
+    expect(usesContact('sms', '{{rotate: tag "VIP" | "a" | "b"}}')).toBe(true)
+  })
+  it('is false for the address sent to, parameters, dates and the business', () => {
+    expect(usesContact('email', 'Code {{param.code}} for {{email}} on {{date: today}} from {{business_name}}')).toBe(false)
+    expect(usesContact('sms', 'Call {{phone}}')).toBe(false)
+    expect(usesContact('email', '{{rotate: turns | "a" | "b"}}')).toBe(false)
+  })
+  it('counts the other address as a contact detail', () => {
+    expect(usesContact('email', '{{phone}}')).toBe(true)
+    expect(usesContact('sms', '{{email}}')).toBe(true)
+  })
+  it('looks in every text it is given', () => {
+    expect(usesContact('email', 'plain', '<p>Hi {{first_name}}</p>')).toBe(true)
+  })
+})
+
+describe('fillTags', () => {
+  it('fills rich tags from the map, escapes, and leaves basic and unknown tags', () => {
+    const tag = '{{custom: "Course"}}'
+    const key = tagKey(inner(tag))
+    expect(fillTags(`A ${tag} B {{first_name}} {{date: nope}}`, { [key]: 'Rust <3' }, (v) => v.replace(/</g, '&lt;'))).toBe('A Rust &lt;3 B {{first_name}} {{date: nope}}')
   })
 })

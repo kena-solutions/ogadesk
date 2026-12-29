@@ -33,6 +33,8 @@
 //                                          // email: one of your sender addresses; sms: one of the sender IDs offered.
 //                                          // Left out, email and sms use the first one. A wrong one is 400 invalid_from.
 //     "whatsapp_config_id": "<uuid>",       // optional alternative to `from`
+//     "contact_id": "<uuid>",               // email and sms: required when the template uses contact details (name, custom fields…);
+//                                          // otherwise 400 missing_contact, or 404 contact_not_found for an unknown id.
 //     "name": "Jane Doe"                     // optional, names a newly-created contact
 //   }
 //
@@ -92,7 +94,8 @@ export async function POST(request: Request) {
       if (key && key.length > 200) return fail('bad_request', 'Idempotency-Key is limited to 200 characters', 400);
       try {
         if (body.from !== undefined && (typeof body.from !== 'string' || body.from.length > 120)) return fail('bad_request', "'from' must be a text of at most 120 characters", 400);
-        const result = await send(ctx.supabase, ctx.accountId, { to, template: body.template, from: typeof body.from === 'string' ? body.from : undefined, idempotencyKey: key || undefined });
+        if (body.contact_id !== undefined && typeof body.contact_id !== 'string') return fail('bad_request', "'contact_id' must be a contact id", 400);
+        const result = await send(ctx.supabase, ctx.accountId, { to, template: body.template, from: typeof body.from === 'string' ? body.from : undefined, contactId: typeof body.contact_id === 'string' ? body.contact_id : undefined, idempotencyKey: key || undefined });
         return ok(result, result.duplicate ? 200 : 201);
       } catch (err) {
         if (err instanceof TransactionalError) return fail(err.code, err.message, err.status);

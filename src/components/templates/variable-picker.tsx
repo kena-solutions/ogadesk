@@ -15,7 +15,7 @@ import { isComplete, type VariableMapping } from '@/lib/broadcasts/params';
 import { createClient } from '@/lib/supabase/client';
 import { useTemplateParams } from '@/components/templates/params-context';
 import { PARAM_KEY, paramTag, parseParamTag } from '@/lib/templates/params';
-import { bindTag, mappingToTag, parseTag, sampleValue } from '@/lib/templates/variable-tags';
+import { bindTag, mappingToTag, parseTag, sampleValue, usesContact } from '@/lib/templates/variable-tags';
 import { Input } from '@/components/ui/input';
 import type { CustomField, Tag } from '@/types';
 
@@ -143,6 +143,9 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
                 </label>
                 {paramTagText ? <p className="bg-muted text-muted-foreground rounded-lg p-3 font-mono text-xs break-all">{paramTagText}</p> : null}
               </div>
+            ) : null}
+            {!paramSel && basicTag && paramsOn && usesContact('email', basicTag) && usesContact('sms', basicTag) ? (
+              <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900">{t('contactIdHint')}</p>
             ) : null}
             {!paramSel && basicTag ? (
               <div className="bg-muted space-y-1 rounded-lg p-3 text-sm">

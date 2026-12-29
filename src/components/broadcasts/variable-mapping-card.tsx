@@ -64,7 +64,7 @@ interface Props {
   smart: boolean;
   /** An email or SMS template: no static value (it is just typed), and every contact field with an optional fallback. */
   template?: boolean;
-  /** A transactional template's parameters, listed first in the contact field list ('param:key', and 'param:+' for a new one). */
+  /** A transactional template's parameters: their own Type, listing 'param:+' (a new one) then 'param:key' for each. */
   paramOptions?: Option[];
   /** The chosen one of those, or ''. */
   paramSelected?: string;
@@ -82,6 +82,7 @@ export function VariableMappingCard({ placeholder, mapping, onChange, language, 
   const full = smart || template;
 
   const types: Option[] = [
+    ...(paramOptions ? [{ value: 'param', label: t('typeParameter') }] : []),
     ...(template ? [] : [{ value: 'static', label: t('typeStatic') }]),
     { value: 'field', label: t('typeContact') },
     { value: 'custom_field', label: t('typeCustom') },
@@ -174,16 +175,24 @@ export function VariableMappingCard({ placeholder, mapping, onChange, language, 
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label={t('type')}>
-          <Picker value={mapping.type} options={types} onChange={(type) => onChange({ type: type as VariableMapping['type'], value: '' })} />
+          <Picker
+            value={paramSelected ? 'param' : mapping.type}
+            options={types}
+            onChange={(type) => {
+              if (type === 'param') return onParamPick?.(paramOptions?.[1]?.value ?? 'param:+');
+              onParamPick?.('');
+              onChange({ type: type as VariableMapping['type'], value: '' });
+            }}
+          />
         </Field>
 
-        <Field label={mapping.type === 'static' ? t('staticValue') : mapping.type === 'field' ? t('contactField') : mapping.type === 'custom_field' ? t('customField') : t('value')}>
-          {mapping.type === 'static' ? (
+        <Field label={paramSelected ? t('typeParameter') : mapping.type === 'static' ? t('staticValue') : mapping.type === 'field' ? t('contactField') : mapping.type === 'custom_field' ? t('customField') : t('value')}>
+          {mapping.type === 'static' && !paramSelected ? (
             <Input value={mapping.value} onChange={(e) => onChange({ type: 'static', value: e.target.value })} placeholder={t('enterValue')} className={inputClass} />
           ) : (
             <Picker
-              value={mapping.type === 'field' && paramSelected ? paramSelected : mapping.value}
-              options={mapping.type === 'field' && paramOptions ? [...paramOptions, ...valueOptions] : valueOptions}
+              value={paramSelected || mapping.value}
+              options={paramSelected && paramOptions ? paramOptions : valueOptions}
               placeholder={valuePlaceholder}
               onChange={(v) => {
                 if (v.startsWith('param:')) return onParamPick?.(v);

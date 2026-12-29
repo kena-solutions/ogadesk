@@ -2860,7 +2860,8 @@
         "wording": "Kalimat {number}",
         "addWording": "Tambah kalimat",
         "removeWording": "Hapus kalimat",
-        "calculatedAtSend": "Dihitung saat pesan dikirim."
+        "calculatedAtSend": "Dihitung saat pesan dikirim.",
+        "typeParameter": "Parameter"
       },
       "scheduleSend": {
         "title": "Tinjau dan kirim",
@@ -3196,7 +3197,8 @@
         "saved": "Otomatisasi disimpan",
         "created": "Otomatisasi dibuat",
         "saveFailed": "Gagal menyimpan",
-        "issueAt": "di {path}"
+        "issueAt": "di {path}",
+        "updatedElsewhere": "Diperbarui dengan perubahan terbaru"
       },
       "tags": {
         "select": "Pilih tag…"
@@ -3365,6 +3367,41 @@
         "platformDefault": "Bawaan: {name}",
         "default": "Pengirim bawaan",
         "noSms": "Belum ada pengirim SMS yang tersedia."
+      },
+      "buildWithAi": "Buat dengan AI",
+      "elsewhere": {
+        "message": "Otomatisasi ini diubah di tempat lain. Menyimpan sekarang akan menimpa perubahan itu.",
+        "load": "Muat yang terbaru",
+        "keep": "Pertahankan milik saya"
+      }
+    },
+    "ai": {
+      "title": "Buat dengan AI",
+      "close": "Tutup",
+      "intro": "Katakan apa yang harus terjadi atau apa yang diubah. Saya akan menyusun pemicu, langkah, dan kondisi di kanvas. Tidak ada yang disimpan sampai Anda menekan Simpan.",
+      "examples": {
+        "welcome": "Saat seseorang pertama kali mengirim pesan, sambut, tunggu sehari, lalu tindak lanjuti",
+        "followUp": "Jika pesan menyebut harga, beri tag prospek dan tugaskan ke tim",
+        "tag": "Setiap Senin pukul 9 pagi, kirim templat ke kontak dengan tag tertentu"
+      },
+      "placeholderNew": "Jelaskan otomatisasinya…",
+      "placeholderChange": "Minta perubahan…",
+      "send": "Kirim",
+      "working": "Sedang dikerjakan…",
+      "done": "Selesai.",
+      "stillNeeded": "Masih diperlukan sebelum bisa diaktifkan:",
+      "notSaved": "Belum disimpan. Periksa langkahnya lalu tekan Simpan.",
+      "notSavedLive": "Belum disimpan. Otomatisasi ini aktif, jadi Simpan langsung menerapkan perubahan.",
+      "undo": "Urungkan",
+      "errors": {
+        "ai_plan_feature": "AI tidak termasuk dalam paket Anda.",
+        "ai_credits_exhausted": "Kredit AI Anda sudah habis.",
+        "ai_unavailable": "AI sedang tidak tersedia. Coba lagi.",
+        "ai_bad_output": "Jawaban tidak dapat dipakai. Coba ungkapkan dengan cara lain.",
+        "ai_too_big": "Otomatisasi ini terlalu besar untuk diubah dengan AI.",
+        "too_long": "Terlalu panjang. Persingkat.",
+        "rate_limited": "Terlalu banyak permintaan. Tunggu semenit lalu coba lagi.",
+        "generic": "Terjadi kesalahan. Coba lagi."
       }
     }
   },
@@ -7977,7 +8014,10 @@
     "brandLibrary": "Pustaka merek",
     "apiFrom": "Pengirim",
     "apiFromHint": "Opsional. Jika dikosongkan, {first} dipakai. Gunakan salah satu dari ini.",
-    "apiFromNone": "Belum ada pengirim. Tambahkan dulu; sementara itu contoh memakai nilai placeholder."
+    "apiFromNone": "Belum ada pengirim. Tambahkan dulu; sementara itu contoh memakai nilai placeholder.",
+    "apiContact": "Kontak",
+    "apiContactHint": "Wajib: templat ini memakai detail kontak. Kirim id kontak sebagai contact_id.",
+    "updating": "Memperbarui…"
   },
   "EmailEditor": {
     "personalize": "Personalisasi",
@@ -8271,7 +8311,8 @@
     "brandApply": "Terapkan ke email ini",
     "brandEdit": "Ubah di pustaka merek",
     "brandSetUp": "Atur merek Anda",
-    "styleHeadingFont": "Font judul"
+    "styleHeadingFont": "Font judul",
+    "contactIdHint": "Pengiriman lewat API memerlukan contact_id agar diketahui detail kontak mana yang dipakai."
   },
   "EmailCampaigns": {
     "checkSkip": "Lewati alamat yang tampaknya tidak bisa dikirimi",

@@ -218,7 +218,14 @@ export const paths: PathItems = {
       description:
         'Sends a WhatsApp message to a phone number. The contact and conversation are created automatically if they do not exist.\n\n' +
         'Outside the 24-hour customer-service window only an approved **template** can be sent. With several WhatsApp numbers, say which one sends with `from`. Requires the `messages:send` scope.\n\n' +
-        '**Email and SMS.** Set `channel` to `email` or `sms` and send a transactional template by id with your own `params` (the parameters you defined on the template). `from` says who it comes from: for email one of your sender addresses (or mailbox addresses), for SMS one of the sender IDs offered to you. Leave it out and the first one is used; one that is not yours is refused with `invalid_from` (400). Only templates marked Transactional and ready can be sent this way. They ignore marketing unsubscribes and carry no unsubscribe line. An SMS uses SMS credits (refunded when it cannot be sent); an email counts toward the email allowance. Errors: `missing_params`, `invalid_from`, `not_transactional`, `template_not_approved`, `template_not_found`, `no_sms_credits` (402), `quota_exceeded` (402), `number_not_supported`, `recipient_blocked`, `rejected`, `provider_error`. `data.message_id` is the id the `message.status_updated` webhook carries (`channel`, `message_id`, `to`, `status` delivered, failed, bounced or complained) once the network reports. A `201` with `status` `unconfirmed` means the SMS service did not answer; it may have gone and is never sent twice.\n\n' +
+        '**Email and SMS.** Set `channel` to `email` or `sms` and send a **transactional** template by id. Only templates marked Transactional and ready can be sent this way; they ignore marketing unsubscribes and carry no unsubscribe line. An SMS uses SMS credits (refunded when it cannot be sent); an email counts toward the email allowance.\n\n' +
+        '- `to`: an email address, or a phone number with its country code.\n' +
+        '- `template`: `{ "id": "<template id>", "params": { "<name>": "<value>" } }`. **Every parameter the template declares is required** (`missing_params`); extra ones are ignored.\n' +
+        '- `from` (optional): who it comes from. Email: one of your sender addresses or mailbox addresses. SMS: one of the sender IDs offered to you for that country. Leave it out and the first one is used. One that is not yours is refused with `400 invalid_from`, and the message lists the ones you can use.\n' +
+        '- `contact_id` (required only for some templates): when the template uses contact details (name, custom fields and so on), say which saved contact with `contact_id`; their values come from that contact. Missing: `400 missing_contact`. Unknown: `404 contact_not_found`. Templates that only use `params` never need it. `to` is always required and is where the message goes.\n' +
+        '- `Idempotency-Key` header: a repeat with the same key answers `200` with `duplicate: true` and sends nothing.\n\n' +
+        'The `201` answer carries `data.message_id`, the id the `message.status_updated` webhook sends back with `channel`, `to` and `status` (`delivered`, `failed`, `bounced` or `complained`; no opens or clicks) once the network reports. A `201` with `status` `unconfirmed` means the SMS service did not answer; it may have gone and is never sent twice.\n\n' +
+        'Errors for these sends: `bad_request` (400), `missing_params` (400), `missing_contact` (400), `invalid_from` (400), `contact_not_found` (404), `template_not_found` (404), `not_transactional` (409), `template_not_approved` (409), `channel_not_ready` (409), `no_sms_credits` (402), `quota_exceeded` (402), `number_not_supported` (422), `recipient_blocked` (422), `rejected` (422), `provider_error` (502), `unavailable` (503). Branch on `code`.\n\n' +
         'Delivery is asynchronous: a `201` means WhatsApp accepted the message. Track `sent`, `delivered`, `read` and `failed` with the `message.status_updated` webhook or by listing the conversation messages. When WhatsApp is limiting the number, `data.status` is `queued` and it is sent shortly after.',
       requestBody: {
         required: true,
@@ -233,6 +240,7 @@ export const paths: PathItems = {
               },
               sms: { summary: 'Transactional SMS template', value: { channel: 'sms', from: 'YourBrand', to: '+2348012345678', template: { id: '<template id>', params: { order_id: 'A1042' } } } },
               email: { summary: 'Transactional email template', value: { channel: 'email', from: 'hello@yourdomain.com', to: 'amina@example.com', template: { id: '<template id>', params: { order_id: 'A1042' } } } },
+              emailContact: { summary: 'Transactional email that uses contact details', value: { channel: 'email', from: 'hello@yourdomain.com', to: 'amina@example.com', contact_id: '<contact id>', template: { id: '<template id>', params: { order_id: 'A1042' } } } },
               image: { summary: 'Image with caption', value: { to: '+2348012345678', type: 'image', media_url: 'https://example.com/receipt.png', text: 'Your receipt' } },
               buttons: {
                 summary: 'Reply buttons',
@@ -247,8 +255,14 @@ export const paths: PathItems = {
         },
       },
       responses: {
-        '201': { description: 'Accepted by WhatsApp.', content: json(ref('SendMessageResponse')) },
-        '400': { description: 'Invalid input, or no WhatsApp number is connected (`whatsapp_not_configured`).', content: json(ref('Error')) },
+        '201': { description: 'Accepted by WhatsApp (the `data` of a WhatsApp message), or handed to the email or SMS service (`TransactionalSendResponse`).', content: json({ oneOf: [ref('SendMessageResponse'), ref('TransactionalSendResponse')] }) },
+        '200': { description: 'Email or SMS: the same `Idempotency-Key` was used before; nothing was sent again.', content: json(ref('TransactionalSendResponse')) },
+        '404': { description: 'Email or SMS: the template (`template_not_found`) or the `contact_id` (`contact_not_found`) does not exist in your workspace.', content: json(ref('Error')) },
+        '409': { description: 'Email or SMS: the template is not transactional (`not_transactional`) or not ready (`template_not_approved`), or the channel is not set up (`channel_not_ready`).', content: json(ref('Error')) },
+        '422': { description: 'Email or SMS: the number is not supported (`number_not_supported`), the contact is blocked (`recipient_blocked`) or the number was refused (`rejected`).', content: json(ref('Error')) },
+        '502': { description: 'Email or SMS: the sending service could not take it (`provider_error`). Nothing was charged.', content: json(ref('Error')) },
+        '503': { description: 'Email or SMS: not available right now (`unavailable`).', content: json(ref('Error')) },
+        '400': { description: 'Invalid input, or no WhatsApp number is connected (`whatsapp_not_configured`). For email and SMS also `missing_params`, `missing_contact` and `invalid_from`.', content: json(ref('Error')) },
         '402': res('PlanLimit'),
         ...errors('Unauthorized', 'Forbidden', 'RateLimited', 'MetaError'),
       },

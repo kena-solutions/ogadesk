@@ -1675,7 +1675,8 @@
         "wording": "Wording {number}",
         "addWording": "Add wording",
         "removeWording": "Remove wording",
-        "calculatedAtSend": "Calculated when the message is sent."
+        "calculatedAtSend": "Calculated when the message is sent.",
+        "typeParameter": "Parameter"
       },
       "scheduleSend": {
         "title": "Review & Send",
@@ -2011,7 +2012,8 @@
         "saved": "Automation saved",
         "created": "Automation created",
         "saveFailed": "Save failed",
-        "issueAt": "at {path}"
+        "issueAt": "at {path}",
+        "updatedElsewhere": "Updated with the latest changes"
       },
       "tags": {
         "select": "Select a tag…"
@@ -2180,6 +2182,41 @@
         "platformDefault": "Default: {name}",
         "default": "The default sender",
         "noSms": "No SMS sender is available yet."
+      },
+      "buildWithAi": "Build with AI",
+      "elsewhere": {
+        "message": "This automation was changed somewhere else. Saving now would replace those changes.",
+        "load": "Load latest",
+        "keep": "Keep mine"
+      }
+    },
+    "ai": {
+      "title": "Build with AI",
+      "close": "Close",
+      "intro": "Say what should happen, or what to change. I set up the trigger, steps and conditions on the canvas. Nothing is saved until you press Save.",
+      "examples": {
+        "welcome": "When someone first messages us, welcome them, wait a day and follow up",
+        "followUp": "If a message mentions price, tag the contact as a lead and assign it to the team",
+        "tag": "Every Monday at 9am, send a template to contacts with a tag"
+      },
+      "placeholderNew": "Describe the automation…",
+      "placeholderChange": "Ask for a change…",
+      "send": "Send",
+      "working": "Working on it…",
+      "done": "Done.",
+      "stillNeeded": "Still needed before it can be switched on:",
+      "notSaved": "Not saved yet. Review the steps and press Save.",
+      "notSavedLive": "Not saved yet. This automation is live, so Save applies the changes straight away.",
+      "undo": "Undo",
+      "errors": {
+        "ai_plan_feature": "AI is not part of your plan.",
+        "ai_credits_exhausted": "You have used all your AI credits.",
+        "ai_unavailable": "AI is unavailable right now. Please try again.",
+        "ai_bad_output": "The answer could not be used. Try saying it another way.",
+        "ai_too_big": "This automation is too large to change with AI.",
+        "too_long": "That is too long. Please shorten it.",
+        "rate_limited": "Too many requests. Wait a minute and try again.",
+        "generic": "Something went wrong. Please try again."
       }
     }
   },
@@ -7977,7 +8014,10 @@
     "brandLibrary": "Brand library",
     "apiFrom": "From",
     "apiFromHint": "Optional. Leave it out to use {first}. Use one of these.",
-    "apiFromNone": "No sender is set up yet. Add one first; until then the example shows a placeholder."
+    "apiFromNone": "No sender is set up yet. Add one first; until then the example shows a placeholder.",
+    "apiContact": "Contact",
+    "apiContactHint": "Required: this template uses contact details. Pass the contact’s id as contact_id.",
+    "updating": "Updating…"
   },
   "EmailEditor": {
     "personalize": "Personalize",
@@ -8271,7 +8311,8 @@
     "brandApply": "Apply to this email",
     "brandEdit": "Edit in brand library",
     "brandSetUp": "Set up your brand",
-    "styleHeadingFont": "Headings font"
+    "styleHeadingFont": "Headings font",
+    "contactIdHint": "Sending this through the API needs a contact_id, so we know whose details to use."
   },
   "EmailCampaigns": {
     "checkSkip": "Skip addresses that look undeliverable",

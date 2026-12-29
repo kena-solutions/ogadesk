@@ -13,7 +13,7 @@ import { SITE_URL } from '@/lib/seo'
 import { getEmailTemplate, type EmailTemplate } from './email-templates'
 import { withDeviceCss } from './html'
 import { fillParams, sampleParams } from './params'
-import { fillSample } from './variable-tags'
+import { fillSample, fillTags } from './variable-tags'
 import { fillVariables, SAMPLE_CONTACT, type TemplateVariable } from './variables'
 
 /** A business may send itself this many test emails a day. */
@@ -29,6 +29,8 @@ export interface DeliverOptions {
   params: Record<string, string>
   /** The recipient's own details for {{first_name}} and the like. */
   contact?: Partial<Record<TemplateVariable, string>>
+  /** Real values for the rich tags (a saved contact's custom fields and the like), by tag key. A test send leaves it out and shows samples. */
+  tagValues?: Record<string, string>
   /** Send from this sender or mailbox instead of the template's own (the API's `from`). */
   from?: { senderId?: string | null; mailboxId?: string | null }
 }
@@ -82,7 +84,7 @@ export async function deliverTemplateEmail(db: SupabaseClient, accountId: string
   const values: Partial<Record<TemplateVariable, string>> = { ...SAMPLE_CONTACT, ...opts.contact, email: to }
   const business = account as { name?: string; timezone?: string } | null
   const sample = { contact: { email: to }, businessName: business?.name, timeZone: business?.timezone }
-  const fill = (text: string, escape?: (s: string) => string) => fillVariables(fillSample(fillParams(text, opts.params, { html: Boolean(escape) }), sample, escape), values)
+  const fill = (text: string, escape?: (s: string) => string) => fillVariables((opts.tagValues ? fillTags(fillParams(text, opts.params, { html: Boolean(escape) }), opts.tagValues, escape) : fillSample(fillParams(text, opts.params, { html: Boolean(escape) }), sample, escape)), values)
   const name = (template.sender_name || from.name || (account as { name?: string } | null)?.name || '').replace(/[\p{Cc}<>"]/gu, '').trim()
   const preheader = template.preview_text ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(fill(template.preview_text))}</div>` : ''
   const clusterId = (await metaValue('POSTSHIBA_CLUSTER_ID', db)) || null
