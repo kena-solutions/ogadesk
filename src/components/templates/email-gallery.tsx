@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { EmailPreview } from '@/components/templates/email-preview';
 import type { TemplateCategory } from '@/lib/templates/categories';
 import { useBrand } from '@/components/brand/use-brand';
-import { blockWithBrand, brandStyle } from '@/lib/brand/apply';
+import { blockWithBrand, brandStyle, withBrandButton } from '@/lib/brand/apply';
 import { blocksToHtml, DEFAULT_STYLE, newBlock, type BlocksDoc } from '@/lib/templates/blocks';
 import { EMAIL_GALLERY } from '@/lib/templates/gallery';
 import type { EmailEditor, EmailTemplate, EmailTemplateSummary } from '@/lib/templates/email-templates';
@@ -137,7 +137,7 @@ export function EmailGallery({ open, onClose, onPick, currentId }: { open: boole
                       {t('useInSimple')}
                     </Button>
                   ) : null}
-                  <Button disabled={current.html === null} onClick={() => onPick({ editor: current.editor, html: current.html ?? '', blocks: current.blocks, subject: current.subject, previewText: current.previewText })}>
+                  <Button disabled={current.html === null} onClick={() => onPick({ editor: current.editor, html: current.html ?? '', blocks: current.blocks && withBrandButton(current.blocks, brand), subject: current.subject, previewText: current.previewText })}>
                     {t('useTemplate')}
                   </Button>
                 </div>

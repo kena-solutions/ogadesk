@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { CheckFilter } from '@/components/broadcasts/broadcasts-table';
 import type { TemplateManagerHandle } from '@/components/settings/template-manager';
 import { STATUS_DOT } from '@/components/templates/status-dot';
+import { cachedTemplates, fetchTemplates } from '@/components/templates/template-lists';
 import { TemplatesTableSkeleton } from '@/components/templates/editor-skeleton';
 import { UseViaApi, usableViaApi } from '@/components/templates/use-via-api';
 import { Button } from '@/components/ui/button';
@@ -60,8 +61,10 @@ export function TemplatesTable({
   const { accountId, canEditSettings } = useAuth();
   const { connections: waNumbers, multiple: hasManyNumbers } = useWhatsAppConnections();
 
-  const [emails, setEmails] = useState<EmailTemplateSummary[] | null>(null);
-  const [smsList, setSmsList] = useState<SmsTemplate[] | null>(null);
+  // What we saw last time shows at once; the fresh copy replaces it when it arrives.
+  const [emails, setEmails] = useState<EmailTemplateSummary[] | null>(() => cachedTemplates<EmailTemplateSummary>(accountId, 'email'));
+  const [smsList, setSmsList] = useState<SmsTemplate[] | null>(() => cachedTemplates<SmsTemplate>(accountId, 'sms'));
+  const [refreshing, setRefreshing] = useState(0);
   const [filters, setFilters] = useState<TemplateFilters>(NO_TEMPLATE_FILTERS);
   const [page, setPage] = useState(0);
   const [hidden, setHidden] = useState<ColumnId[]>(() => parseColumnPrefs(null));
@@ -71,27 +74,29 @@ export function TemplatesTable({
   const [working, setWorking] = useState<BulkAction | null>(null);
   const set = (patch: Partial<TemplateFilters>) => (setFilters((f) => ({ ...f, ...patch })), setPage(0));
 
-  // ---- loading (email and SMS here; WhatsApp comes from the dialogs' component)
-  const load = useCallback(async () => {
-    const get = async <T,>(url: string, key: 'templates', onForbidden?: () => void): Promise<T[]> => {
-      try {
-        const r = await fetch(url, { cache: 'no-store' });
-        if (r.status === 403) return onForbidden?.(), [];
-        if (!r.ok) throw new Error(String(r.status));
-        return ((await r.json()) as { [k in typeof key]: T[] })[key];
-      } catch {
-        toast.error(t('loadFailed'));
-        return [];
+  // ---- loading (email and SMS here; WhatsApp comes from the dialogs' component). The two load independently.
+  const load = useCallback(() => {
+    if (!accountId) return;
+    const run = async <T,>(channel: 'email' | 'sms', set: (rows: T[]) => void, onForbidden?: () => void) => {
+      setRefreshing((n) => n + 1);
+      const res = await fetchTemplates<T>(accountId, channel);
+      setRefreshing((n) => n - 1);
+      if (res.ok) return set(res.rows);
+      if (res.status === 403) {
+        onForbidden?.();
+        return set([]);
       }
+      toast.error(t('loadFailed'));
+      // A failed refresh keeps what was shown; with nothing shown there is just an empty list.
+      set(cachedTemplates<T>(accountId, channel) ?? []);
     };
-    const [e, s] = await Promise.all([emailOn ? get<EmailTemplateSummary>('/api/templates/email', 'templates') : [], smsOn ? get<SmsTemplate>('/api/templates/sms', 'templates', onSmsUnavailable) : []]);
-    setEmails(e);
-    setSmsList(s);
+    if (emailOn) void run<EmailTemplateSummary>('email', setEmails);
+    if (smsOn) void run<SmsTemplate>('sms', setSmsList, onSmsUnavailable);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [emailOn, smsOn]);
+  }, [accountId, emailOn, smsOn]);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load();
+    load();
   }, [load, reloadSignal]);
 
   // Which columns show is a per-browser choice, like Broadcasts and Contacts.
@@ -144,7 +149,7 @@ export function TemplatesTable({
       return { ok: false, status: 0, data: null };
     }
   };
-  const refresh = () => { handle.current?.reload(); void load(); };
+  const refresh = () => { handle.current?.reload(); load(); };
   const summary = (parts: [string, number][], failed: number) => {
     const text = [...parts.filter(([, n]) => n > 0).map(([l, n]) => `${l}: ${n}`), ...(failed ? [`${t('bulkFailed')}: ${failed}`] : [])].join(' · ');
     (failed ? toast.error : toast.success)(text || t('actionFailed'));
@@ -291,7 +296,8 @@ export function TemplatesTable({
             </Popover>
           </div>
         )}
-        {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
+        {refreshing > 0 && rows.length > 0 ? <Loader2 aria-label={t('updating')} className="text-muted-foreground ml-auto size-4 animate-spin" /> : null}
+        {actions ? <div className={cn('flex items-center gap-2', refreshing > 0 && rows.length > 0 ? '' : 'ml-auto')}>{actions}</div> : null}
       </div>
 
       {loading && rows.length === 0 ? (

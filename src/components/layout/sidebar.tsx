@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { prefetchTemplates } from "@/components/templates/template-lists";
 import { useAuth } from "@/hooks/use-auth";
 import { isFeatureEnabled } from "@/lib/features/use-cases";
 import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher";
@@ -114,7 +115,9 @@ import { useTranslations } from "next-intl";
 export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps) {
   const t = useTranslations("Sidebar");
   const pathname = usePathname();
-  const { profileLoading, accountRole, useCases, channels } = useAuth();
+  const { profileLoading, accountRole, useCases, channels, accountId, smsAvailable } = useAuth();
+  // Start loading the email and SMS template lists when the Templates link is approached, so the page opens with them.
+  const warmTemplates = () => prefetchTemplates(accountId, { email: Boolean(channels?.includes("email")), sms: smsAvailable === true });
 
   // Sub-links open on hover only after the pointer rests on the row for a moment, so sweeping the mouse down the
   // sidebar doesn't pop menus open by accident. Leaving closes at once; keyboard focus opens at once (CSS).
@@ -226,6 +229,8 @@ export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps
                 >
                   <Link
                     href={item.href}
+                    onMouseEnter={item.href === "/message-templates" ? warmTemplates : undefined}
+                    onFocus={item.href === "/message-templates" ? warmTemplates : undefined}
                     className={cn(
                       // Taller on mobile so fingers can hit the row reliably (≥44px).
                       "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:py-2",

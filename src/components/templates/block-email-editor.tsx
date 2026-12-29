@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useAuth } from '@/hooks/use-auth';
-import { ColumnsBody, parseCellId, type ColumnsBlock } from '@/components/templates/columns-canvas';
+import { ColumnsBody, PALETTE, parseCellId, type ColumnsBlock } from '@/components/templates/columns-canvas';
 import { cloneWithIds, countBlocks, findBlock, insertAt, isColumns, mapBlocks, moveBlock, placeOf, removeBlock, updateBlock, type Place } from '@/lib/templates/block-tree';
 import { blockRows, COLUMN_LAYOUTS, defaultPad, FONTS, MAX_BLOCKS, newBlock, type Block, type BlocksDoc, type BlockType, type FontKey, type ColumnLayout, type PageStyle } from '@/lib/templates/blocks';
 import { dropIndex } from '@/lib/templates/drop-index';
@@ -33,20 +33,6 @@ import { SECTION_GROUPS, SECTIONS, withNewIds, type SectionDef } from '@/lib/tem
 import type { SavedBlocks } from '@/lib/templates/saved-blocks';
 import { cn } from '@/lib/utils';
 
-const PALETTE: { type: BlockType; icon: typeof Type; label: string }[] = [
-  { type: 'title', icon: Heading1, label: 'blockTitle' },
-  { type: 'text', icon: Type, label: 'blockText' },
-  { type: 'image', icon: ImageIcon, label: 'blockImage' },
-  { type: 'video', icon: Clapperboard, label: 'blockVideo' },
-  { type: 'product', icon: ShoppingBag, label: 'blockProduct' },
-  { type: 'button', icon: MousePointerClick, label: 'blockButton' },
-  { type: 'logo', icon: Star, label: 'blockLogo' },
-  { type: 'social', icon: Share2, label: 'blockSocial' },
-  { type: 'navigation', icon: Menu, label: 'blockNavigation' },
-  { type: 'html', icon: Code2, label: 'blockHtml' },
-  { type: 'divider', icon: Minus, label: 'blockDivider' },
-  { type: 'spacer', icon: MoveVertical, label: 'blockSpacer' },
-];
 
 
 /** What a palette item carries while it is dragged: the blocks it will drop. */
@@ -128,7 +114,8 @@ function SortableBlock({ body, block, style, selected, device, shift, editing, o
     <div
       ref={setNodeRef}
       style={{ transform: shift ? CSS.Transform.toString(transform) : undefined, transition: shift ? transition : undefined }}
-      className={cn('group relative border-2', disabled ? 'cursor-default' : 'cursor-grab touch-none', selected ? 'border-primary' : 'hover:border-primary/40 border-transparent', isDragging && 'z-10 opacity-60')}
+      data-sb
+      className={cn('group/block relative border-2', disabled ? 'cursor-default' : 'cursor-grab touch-none', selected ? 'border-primary' : 'hover:border-primary/40 border-transparent', isDragging && 'z-10 opacity-60')}
       onClick={(e) => {
         onSelect();
         // One click on a variable chip opens its settings; the block does not go into writing.
@@ -156,8 +143,9 @@ function SortableBlock({ body, block, style, selected, device, shift, editing, o
           <tbody dangerouslySetInnerHTML={{ __html: rows || '<tr><td style="padding:12px 24px;color:#9ca3af;font-size:13px;text-align:center">…</td></tr>' }} />
         </table>
       )}
-      {selected && !disabled && !editing ? (
-        <div className="bg-primary text-primary-foreground absolute -top-3 right-2 z-10 flex items-center gap-0.5 rounded-md px-1 py-0.5 shadow" onPointerDown={(e) => e.stopPropagation()}>
+      {!disabled && !editing ? (
+        // Shown while the block is selected or the mouse is over it; with blocks inside a column, the innermost one under the mouse owns it.
+        <div className={cn('bg-primary text-primary-foreground absolute -top-3 right-2 z-10 items-center gap-0.5 rounded-md px-1 py-0.5 shadow', selected ? 'flex' : 'hidden group-hover/block:flex', 'group-has-[[data-sb]:hover]/block:hidden')} onPointerDown={(e) => e.stopPropagation()}>
           <span aria-hidden className="p-1"><GripVertical className="size-3.5" /></span>
           {block.type === 'text' || block.type === 'title' ? <AiTextAssist className="text-primary-foreground" getText={() => block.text} onApply={onAiText} /> : null}
           <button type="button" aria-label={t('duplicate')} className="p-1" onClick={(e) => (e.stopPropagation(), onDuplicate())}><Copy className="size-3.5" /></button>
@@ -414,7 +402,7 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
     return (
       <SortableBlock
         block={b} style={st} device={device} shift={dropAt === null} selected={b.id === selectedId} editing={b.id === editingId} disabled={disabled}
-        body={isColumns(b) ? <ColumnsBody col={b} device={device} dropAt={dropAt} renderBlock={renderBlock} onQuickAdd={quickAdd} disabled={disabled} /> : undefined}
+        body={isColumns(b) ? <ColumnsBody col={b} device={device} dropAt={dropAt} renderBlock={renderBlock} onQuickAdd={quickAdd} disabled={disabled} selected={b.id === selectedId} /> : undefined}
         onSelect={() => setSelectedId(b.id)} onChip={(tag, nth) => setVarEdit({ blockId: b.id, tag, nth })} onEdit={() => (setSelectedId(b.id), setEditingId(b.id))}
         onEditHtml={(html) => writeHtml(b.id, html)} onEditorReady={setEditor} onEditDone={() => setEditingId(null)} onEditVariable={(pos, tag) => setVarEdit({ pos, tag })}
         onAiText={(text) => writeText(b, text)} onDuplicate={() => duplicate(b)} onDelete={() => remove(b.id)}

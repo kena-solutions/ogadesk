@@ -13,6 +13,17 @@ export function brandStyle(base: PageStyle, brand: Brand): PageStyle {
   return polishDoc({ style, blocks: [] }).style
 }
 
+/**
+ * A template that is just being started takes the brand's main colour for its buttons (their text colour is chosen so it
+ * stays readable). A button with its own colour keeps it; with no brand, or no colour in it, nothing changes.
+ */
+export function withBrandButton(doc: BlocksDoc, brand: Brand | null | undefined): BlocksDoc {
+  const main = brand?.colors[0]
+  if (!main) return doc
+  const { style } = polishDoc({ style: { ...doc.style, buttonColor: main }, blocks: [] })
+  return { ...doc, style: { ...doc.style, buttonColor: style.buttonColor, buttonTextColor: style.buttonTextColor } }
+}
+
 /** A new block started from the brand: the logo's picture, the social icons' links. Other blocks come back unchanged. */
 export function blockWithBrand(block: Block, brand: Brand | null | undefined): Block {
   if (!brand) return block

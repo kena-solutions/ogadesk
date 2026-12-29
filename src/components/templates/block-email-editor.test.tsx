@@ -28,4 +28,13 @@ describe('BlockEmailEditor', () => {
   it('shows a hint when there are no blocks', () => {
     expect(render([])).toContain('Add a block from the left to start.')
   })
+  it('has the block toolbar and a full add row in each column ready for the mouse, without selecting first', () => {
+    const cols = newBlock('columns') as Extract<ReturnType<typeof newBlock>, { type: 'columns' }>
+    const html = render([{ ...cols, cells: [[newBlock('text')], []] }])
+    expect(html).toContain('group-hover/block:flex')
+    expect(html).toContain('group-hover/cell:flex')
+    // the empty cell offers every block type, not three
+    expect(html).toContain('aria-label="Social links"')
+    expect(html).toContain('aria-label="Spacer"')
+  })
 })
