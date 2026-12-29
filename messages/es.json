@@ -2749,7 +2749,11 @@
       "variableRemove": "Quitar",
       "variableEditTitle": "Cambiar {var}",
       "variableSave": "Guardar",
-      "variableN": "Variable {n}"
+      "variableN": "Variable {n}",
+      "view": "Ver",
+      "dialogViewTitle": "Ver plantilla de mensaje",
+      "pendingReviewNote": "Meta está revisando esta plantilla. Podrás cambiarla cuando sea aprobada o rechazada.",
+      "close": "Cerrar"
     },
     "roles": {
       "admin": "Administrador",

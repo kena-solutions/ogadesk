@@ -4789,7 +4789,11 @@
       "variableRemove": "Ondoa",
       "variableEditTitle": "Badilisha {var}",
       "variableSave": "Hifadhi",
-      "variableN": "Kigeuzo {n}"
+      "variableN": "Kigeuzo {n}",
+      "view": "Tazama",
+      "dialogViewTitle": "Tazama kiolezo cha ujumbe",
+      "pendingReviewNote": "Meta inakagua kiolezo hiki. Unaweza kukibadilisha kikishaidhinishwa au kikikataliwa.",
+      "close": "Funga"
     },
     "whatsapp": {
       "title": "Muunganisho wa WhatsApp",

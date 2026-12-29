@@ -14,7 +14,7 @@ export type TemplateChannel = 'whatsapp' | 'email' | 'sms'
 export const TEMPLATE_CHANNELS: TemplateChannel[] = ['whatsapp', 'email', 'sms']
 
 /** What the edit button of a WhatsApp row does (the same rules the old cards used). */
-export type WhatsAppEdit = 'edit' | 'draft' | 'resubmit' | null
+export type WhatsAppEdit = 'edit' | 'draft' | 'resubmit' | 'view' | null
 
 export interface TemplateRow {
   key: string
@@ -40,6 +40,8 @@ const oneLine = (s: string | null | undefined, max = 400) => (s ?? '').replace(/
 export function waEdit(t: Pick<MessageTemplate, 'status' | 'meta_template_id' | 'category'>): WhatsAppEdit {
   const status = t.status ?? 'DRAFT'
   const retry = canRetryTemplate(t)
+  // Meta is reviewing it: it opens to read, nothing can be changed until the answer comes.
+  if (status === 'PENDING') return 'view'
   if (status === 'APPROVED' && t.category !== 'Authentication') return 'edit'
   if (retry && !t.meta_template_id) return 'draft'
   if ((status === 'REJECTED' || status === 'PAUSED') && !retry) return 'resubmit'

@@ -28,7 +28,7 @@ describe('row mapping', () => {
     expect(waEdit({ status: 'APPROVED', category: 'Authentication', meta_template_id: 'm' })).toBeNull()
     expect(waEdit({ status: 'DRAFT', category: 'Utility', meta_template_id: undefined })).toBe('draft')
     expect(waEdit({ status: 'REJECTED', category: 'Utility', meta_template_id: 'm' })).toBe('resubmit')
-    expect(waEdit({ status: 'PENDING', category: 'Utility', meta_template_id: 'm' })).toBeNull()
+    expect(waEdit({ status: 'PENDING', category: 'Utility', meta_template_id: 'm' })).toBe('view')
   })
   it('newest change first', () => {
     expect(sortRows([fromEmail(em()), fromSms(sm()), fromWhatsApp(wa())]).map((r) => r.channel)).toEqual(['sms', 'email', 'whatsapp'])

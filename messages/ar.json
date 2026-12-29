@@ -4789,7 +4789,11 @@
       "variableRemove": "إزالة",
       "variableEditTitle": "تغيير {var}",
       "variableSave": "حفظ",
-      "variableN": "المتغير {n}"
+      "variableN": "المتغير {n}",
+      "view": "عرض",
+      "dialogViewTitle": "عرض قالب الرسالة",
+      "pendingReviewNote": "تقوم Meta بمراجعة هذا القالب. يمكنك تعديله بعد الموافقة عليه أو رفضه.",
+      "close": "إغلاق"
     },
     "whatsapp": {
       "title": "ربط واتساب",

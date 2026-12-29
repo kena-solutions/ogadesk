@@ -2749,7 +2749,11 @@
       "variableRemove": "제거",
       "variableEditTitle": "{var} 변경",
       "variableSave": "저장",
-      "variableN": "변수 {n}"
+      "variableN": "변수 {n}",
+      "view": "보기",
+      "dialogViewTitle": "메시지 템플릿 보기",
+      "pendingReviewNote": "Meta가 이 템플릿을 검토 중입니다. 승인되거나 거부된 후에 수정할 수 있습니다.",
+      "close": "닫기"
     },
     "roles": {
       "admin": "관리자",

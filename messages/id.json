@@ -4789,7 +4789,11 @@
       "variableRemove": "Hapus",
       "variableEditTitle": "Ubah {var}",
       "variableSave": "Simpan",
-      "variableN": "Variabel {n}"
+      "variableN": "Variabel {n}",
+      "view": "Lihat",
+      "dialogViewTitle": "Lihat templat pesan",
+      "pendingReviewNote": "Meta sedang meninjau templat ini. Anda dapat mengubahnya setelah disetujui atau ditolak.",
+      "close": "Tutup"
     },
     "whatsapp": {
       "title": "Koneksi WhatsApp",

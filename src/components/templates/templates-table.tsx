@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Code2, Columns3, Copy, Loader2, Mail, MessageCircle, MessageSquare, MoreVertical, Pencil, RotateCcw, Search, Tag, Trash2, X } from 'lucide-react';
+import { Code2, Columns3, Copy, Loader2, Mail, MessageCircle, MessageSquare, Eye, MoreVertical, Pencil, RotateCcw, Search, Tag, Trash2, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
@@ -367,7 +367,7 @@ export function TemplatesTable({
                           <DropdownMenuContent align="end">
                             {canOpen(r) && (
                               <DropdownMenuItem onClick={() => open(r)}>
-                                {r.wa?.edit === 'resubmit' ? <RotateCcw className="size-4" /> : <Pencil className="size-4" />} {r.wa?.edit === 'resubmit' ? tw('resubmit') : t('edit')}
+                                {r.wa?.edit === 'resubmit' ? <RotateCcw className="size-4" /> : r.wa?.edit === 'view' ? <Eye className="size-4" /> : <Pencil className="size-4" />} {r.wa?.edit === 'resubmit' ? tw('resubmit') : r.wa?.edit === 'view' ? tw('view') : t('edit')}
                               </DropdownMenuItem>
                             )}
                             {r.wa?.retry && <DropdownMenuItem onClick={() => handle.current?.retry(r.id)}><RotateCcw className="size-4" /> {tw('retry')}</DropdownMenuItem>}

@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Upload,
   Code2,
+  Eye,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -215,6 +216,8 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
     return n ? connectionName(n) : null;
   };
   const editingTemplate = templates.find((template) => template.id === editingId);
+  // A template Meta is reviewing opens to read only.
+  const readOnly = editingTemplate?.status === 'PENDING';
   const categoryLocked =
     editingTemplate !== undefined && !canEditTemplateCategory(editingTemplate.status);
   // Template selected for the confirm-delete dialog. The destructive
@@ -454,6 +457,7 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
   }, [createSignal]);
 
   async function handleSubmit() {
+    if (readOnly) return;
     // AUTHENTICATION is blocked by the persistent banner + disabled
     // submit button; this is a defensive second line of defense.
     try {
@@ -870,6 +874,17 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
                         {t('edit')}
                       </Button>
                     )}
+                    {statusKey === 'PENDING' && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openEdit(template)}
+                        className="text-muted-foreground hover:text-primary hover:bg-primary/10 h-8 px-2"
+                      >
+                        <Eye className="size-3.5" />
+                        {t('view')}
+                      </Button>
+                    )}
                     {canRetryTemplate(template) && !template.meta_template_id && (
                       <Button
                         variant="ghost"
@@ -961,21 +976,23 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
         <DialogContent className="bg-popover border-border sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-popover-foreground">
-              {editingId || draftEditId ? t('dialogEditTitle') : t('dialogNewTitle')}
+              {readOnly ? t('dialogViewTitle') : editingId || draftEditId ? t('dialogEditTitle') : t('dialogNewTitle')}
             </DialogTitle>
-            {showApi ? (
+            {showApi && !readOnly ? (
               <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => setApiOpen(true)}>
                 <Code2 className="size-4" /> {tHub('useViaApi')}
               </Button>
             ) : null}
             <DialogDescription className="text-muted-foreground">
-              {editingId
+              {readOnly
+                ? t('pendingReviewNote')
+                : editingId
                 ? t('dialogEditDesc')
                 : t('dialogNewDesc')}
             </DialogDescription>
           </DialogHeader>
 
-          {form.category !== 'Authentication' && (
+          {form.category !== 'Authentication' && !readOnly && (
             <AiDraftBox
               hasContent={form.body_text.trim().length > 0}
               placeholder={form.body_text.trim() ? tAi('aiEditPlaceholder') : tAi('aiWhatsappPlaceholder')}
@@ -1003,6 +1020,7 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
             </div>
           )}
 
+          <fieldset disabled={readOnly} className="m-0 min-w-0 border-0 p-0">
           <div className="space-y-4 py-2">
             <div className="space-y-2">
               <Label className="text-muted-foreground">{t('templateName')}</Label>
@@ -1447,6 +1465,7 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
               </>
             )}
           </div>
+          </fieldset>
 
           <DialogFooter className="sticky -bottom-4 z-10 bg-popover border-border">
             <Button
@@ -1454,9 +1473,9 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
               onClick={() => setDialogOpen(false)}
               className="border-border text-muted-foreground hover:bg-muted"
             >
-              {t('cancel')}
+              {readOnly ? t('close') : t('cancel')}
             </Button>
-            <Button
+            {readOnly ? null : <Button
               onClick={handleSubmit}
               disabled={submitting || (hasManyNumbers && !editingId && !createOnNumber)}
               className="bg-primary hover:bg-primary/90 text-primary-foreground"
@@ -1471,7 +1490,7 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
               ) : (
                 t('submitApproval')
               )}
-            </Button>
+            </Button>}
           </DialogFooter>
         </DialogContent>
       </Dialog>

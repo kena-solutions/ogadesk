@@ -4789,7 +4789,11 @@
       "variableRemove": "हटाएं",
       "variableEditTitle": "{var} बदलें",
       "variableSave": "सेव करें",
-      "variableN": "वेरिएबल {n}"
+      "variableN": "वेरिएबल {n}",
+      "view": "देखें",
+      "dialogViewTitle": "संदेश टेम्पलेट देखें",
+      "pendingReviewNote": "Meta इस टेम्पलेट की समीक्षा कर रहा है। स्वीकृत या अस्वीकृत होने के बाद आप इसे बदल सकेंगे।",
+      "close": "बंद करें"
     },
     "whatsapp": {
       "title": "WhatsApp कनेक्शन",

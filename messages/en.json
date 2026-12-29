@@ -2749,7 +2749,11 @@
       "variableRemove": "Remove",
       "variableEditTitle": "Change {var}",
       "variableSave": "Save",
-      "variableN": "Variable {n}"
+      "variableN": "Variable {n}",
+      "view": "View",
+      "dialogViewTitle": "View Message Template",
+      "pendingReviewNote": "Meta is reviewing this template. You can change it once it is approved or rejected.",
+      "close": "Close"
     },
     "roles": {
       "admin": "Admin",

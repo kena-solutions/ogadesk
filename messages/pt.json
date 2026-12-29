@@ -2749,7 +2749,11 @@
       "variableRemove": "Remover",
       "variableEditTitle": "Alterar {var}",
       "variableSave": "Guardar",
-      "variableN": "Variável {n}"
+      "variableN": "Variável {n}",
+      "view": "Ver",
+      "dialogViewTitle": "Ver modelo de mensagem",
+      "pendingReviewNote": "A Meta está analisando este modelo. Você poderá alterá-lo quando for aprovado ou rejeitado.",
+      "close": "Fechar"
     },
     "roles": {
       "admin": "Administrador",
