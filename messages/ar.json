@@ -5875,7 +5875,8 @@
       "ev": {
         "ai_handoff": "الذكاء الاصطناعي يحتاج إلى شخص",
         "customer_promise_due": "حان موعد وعد من عميل",
-        "performance_report": "الأداء الأسبوعي والشهري"
+        "performance_report": "الأداء الأسبوعي والشهري",
+        "chat_unseen": "رسالة دردشة لم يكن أحد متصلًا ليراها"
       }
     },
     "sms": {
@@ -6527,6 +6528,15 @@
       "cta": "فتح OgaDesk",
       "footer": "تصلك هذه الرسالة لأنك مالك أو مشرف في {workspace}.",
       "unsubscribe": "إيقاف هذه الرسائل"
+    },
+    "chatUnseen": {
+      "subject": "{contact} كتب في الدردشة المباشرة",
+      "heading": "شخص ما ينتظر في الدردشة",
+      "body": "مرحبًا {name}، {count, plural, one {كتب {contact} ولم يكن أحد متصلًا ليراها.} other {أرسل {contact} {count} رسائل ولم يكن أحد متصلًا ليراها.}}",
+      "preview": "آخر رسالة: \"{preview}\"",
+      "advice": "ردّ قريبًا: قد يغادر إن انتظر طويلًا.",
+      "cta": "فتح الدردشة",
+      "someone": "زائر"
     }
   },
   "EmailSenderPicker": {

@@ -254,6 +254,28 @@ export async function queueAiHandoffEmail(
   )
 }
 
+/** A chat message nobody saw: sent at once, then as reminders. One email per person, chat and step. */
+export async function queueChatUnseenEmail(
+  db: SupabaseClient,
+  accountId: string,
+  userId: string,
+  info: { conversationId: string; step: number; contact: string; preview: string; count: number },
+): Promise<boolean> {
+  const from = await sender()
+  if (!(await isEmailEnabled()) || !from) return false
+  const who = await person(db, userId)
+  if (!who) return false
+  const rendered = await renderEmail('chat_unseen', who.locale, {
+    name: who.name, contact: info.contact, preview: info.preview, count: info.count, chatPath: `/inbox?c=${info.conversationId}`,
+  })
+  return queue(
+    db,
+    { to: { email: who.email, name: who.name || undefined }, from, subject: rendered.subject, html: rendered.html, text: rendered.text, tags: ['chat_unseen'] },
+    `once:email_chat_unseen:${info.conversationId}:${info.step}:${userId}`,
+    { userId, accountId },
+  )
+}
+
 /** The 6-digit code that lets someone without a password confirm it is them. Never repeated: each code has its own key. */
 export async function queueConfirmCodeEmail(db: SupabaseClient, userId: string, email: string, code: string, minutes: number): Promise<boolean> {
   const from = await sender()

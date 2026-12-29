@@ -53,6 +53,7 @@ const exempt = new Map<string, string>([
   ["sms_credits", "service-only (spent and given back by the send path)"],
   ["report_sends", "service-only (which performance emails have gone; staff read it in the admin console)"],
   ["google_contact_links", "service-only (Google Contacts sync bookkeeping)"],
+  ["chat_offline_alerts", "service-only (where a live-chat email reminder streak stands)"],
 ]);
 
 function accountScopedTables(): Set<string> {

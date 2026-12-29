@@ -13,7 +13,7 @@ import { wants, type NotificationPrefs, type NotifyChannel, type NotifyEvent } f
 /** Your profile > notifications: for each alert, whether it reaches you in the app and by email. Everything starts on. */
 export function NotificationPrefsCard({ className }: { className?: string }) {
   const t = useTranslations('Settings.notificationPrefs');
-  const { useCases } = useAuth();
+  const { useCases, channels } = useAuth();
   const [prefs, setPrefs] = useState<NotificationPrefs | null>(null);
 
   useEffect(() => {
@@ -35,6 +35,7 @@ export function NotificationPrefsCard({ className }: { className?: string }) {
     ...(isFeatureEnabled('nav.aiAgents', useCases) ? (['ai_handoff'] as const) : []),
     ...(isFeatureEnabled('action.customerPromises', useCases) ? (['customer_promise_due'] as const) : []),
     ...(isFeatureEnabled('email.performanceReport', useCases) ? (['performance_report'] as const) : []),
+    ...(isFeatureEnabled('form.liveChat', useCases, channels) ? (['chat_unseen'] as const) : []),
   ];
 
   async function change(event: NotifyEvent, channel: NotifyChannel, value: boolean) {
@@ -63,7 +64,7 @@ export function NotificationPrefsCard({ className }: { className?: string }) {
             <div key={event} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
               <p className="text-foreground text-sm">{t(`ev.${event}`)}</p>
               <div className="flex items-center gap-4">
-                {(event === 'performance_report' ? (['email'] as const) : (['inapp', 'email'] as const)).map((channel) => (
+                {(event === 'performance_report' || event === 'chat_unseen' ? (['email'] as const) : (['inapp', 'email'] as const)).map((channel) => (
                   <label key={channel} className="text-muted-foreground flex items-center gap-2 text-xs">
                     <Switch checked={wants(prefs, event, channel)} onCheckedChange={(v) => void change(event, channel, Boolean(v))} aria-label={`${t(`ev.${event}`)}: ${t(channel)}`} />
                     {t(channel)}

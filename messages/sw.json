@@ -5875,7 +5875,8 @@
       "ev": {
         "ai_handoff": "AI inahitaji mtu",
         "customer_promise_due": "Ahadi ya mteja imefika",
-        "performance_report": "Utendaji wa wiki na mwezi"
+        "performance_report": "Utendaji wa wiki na mwezi",
+        "chat_unseen": "Ujumbe wa gumzo ambao hakuna aliyekuwa mtandaoni kuuona"
       }
     },
     "sms": {
@@ -6527,6 +6528,15 @@
       "cta": "Fungua OgaDesk",
       "footer": "Unapata hii kwa sababu wewe ni mmiliki au msimamizi wa {workspace}.",
       "unsubscribe": "Acha kupokea barua pepe hizi"
+    },
+    "chatUnseen": {
+      "subject": "{contact} ameandika kwenye gumzo lako la moja kwa moja",
+      "heading": "Mtu anakusubiri kwenye gumzo lako",
+      "body": "Habari {name}, {count, plural, one {{contact} ameandika na hakuna aliyekuwa mtandaoni kuona.} other {{contact} ametuma ujumbe {count} na hakuna aliyekuwa mtandaoni kuona.}}",
+      "preview": "Ujumbe wa hivi karibuni: \"{preview}\"",
+      "advice": "Jibu hivi karibuni: wanaweza kuondoka wakisubiri kwa muda mrefu.",
+      "cta": "Fungua gumzo",
+      "someone": "Mgeni"
     }
   },
   "EmailSenderPicker": {

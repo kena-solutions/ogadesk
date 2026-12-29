@@ -2,6 +2,18 @@ import { describe, expect, it } from 'vitest'
 import { renderEmail } from './render'
 
 describe('renderEmail', () => {
+  it('renders the unseen chat alert in every language, once and as a reminder', async () => {
+    for (const l of ['en', 'fr', 'es', 'pt', 'ko', 'ar', 'hi', 'id', 'sw']) {
+      const one = await renderEmail('chat_unseen', l, { name: 'Jide', contact: 'Ada', preview: 'Need help', count: 1, chatPath: '/inbox?c=1' })
+      expect(one.subject).toContain('Ada')
+      expect(one.html).toContain('Need help')
+      expect(one.html).toContain('/inbox?c=1')
+      expect(one.html).not.toMatch(/\{(count|contact|name|preview)/)
+    }
+    const many = await renderEmail('chat_unseen', 'en', { name: 'Jide', contact: '', preview: 'hi', count: 3, chatPath: '/inbox?c=1' })
+    expect(many.html).toContain('A visitor sent 3 messages')
+  })
+
   it('renders the welcome email for the first picked use case, listing the rest', async () => {
     const r = await renderEmail('welcome', 'en', { name: 'Jane', useCases: ['sales', 'developer'] })
     expect(r.subject).toBe('Welcome to OgaDesk')

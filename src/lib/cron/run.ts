@@ -56,6 +56,8 @@ export const CRON_JOBS: readonly CronJob[] = [
   { name: 'ai-auto-tag', path: '/api/ai/auto-tag/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Customer promises that have come due: remind the assigned agent (else the owner) once.
   { name: 'promise-reminders', path: '/api/promises/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
+  // Live chat: remind the team (or a visitor) about messages nobody was online to see, with a growing gap between emails.
+  { name: 'chat-offline-alerts', path: '/api/chat/offline-alerts/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Ads: pull the latest Meta / TikTok spend for connected ad accounts (each is synced at most hourly).
   { name: 'ads-sync', path: '/api/ads/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Conversions: send queued Meta / TikTok lead + purchase events (with retries).

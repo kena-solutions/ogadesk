@@ -5875,7 +5875,8 @@
       "ev": {
         "ai_handoff": "AI membutuhkan orang",
         "customer_promise_due": "Janji pelanggan jatuh tempo",
-        "performance_report": "Performa mingguan dan bulanan"
+        "performance_report": "Performa mingguan dan bulanan",
+        "chat_unseen": "Pesan chat yang tidak ada yang online untuk melihatnya"
       }
     },
     "sms": {
@@ -6527,6 +6528,15 @@
       "cta": "Buka OgaDesk",
       "footer": "Anda menerima ini karena Anda pemilik atau admin {workspace}.",
       "unsubscribe": "Berhenti menerima email ini"
+    },
+    "chatUnseen": {
+      "subject": "{contact} menulis di live chat Anda",
+      "heading": "Seseorang menunggu di chat Anda",
+      "body": "Hai {name}, {count, plural, one {{contact} menulis dan tidak ada yang online untuk melihatnya.} other {{contact} mengirim {count} pesan dan tidak ada yang online untuk melihatnya.}}",
+      "preview": "Pesan terbaru: \"{preview}\"",
+      "advice": "Segera balas: mereka bisa pergi jika menunggu terlalu lama.",
+      "cta": "Buka chat",
+      "someone": "Pengunjung"
     }
   },
   "EmailSenderPicker": {

@@ -4079,7 +4079,8 @@
       "ev": {
         "ai_handoff": "La IA necesita a una persona",
         "customer_promise_due": "Vence una promesa de un cliente",
-        "performance_report": "Rendimiento semanal y mensual"
+        "performance_report": "Rendimiento semanal y mensual",
+        "chat_unseen": "Un mensaje de chat que nadie estaba para ver"
       }
     },
     "sms": {
@@ -6876,6 +6877,15 @@
       "cta": "Abrir OgaDesk",
       "footer": "Recibes esto porque eres propietario o administrador de {workspace}.",
       "unsubscribe": "No recibir más estos correos"
+    },
+    "chatUnseen": {
+      "subject": "{contact} escribió en tu chat en vivo",
+      "heading": "Alguien espera en tu chat",
+      "body": "Hola {name}, {count, plural, one {{contact} escribió y nadie estaba en línea para verlo.} other {{contact} envió {count} mensajes y nadie estaba en línea para verlos.}}",
+      "preview": "Último mensaje: «{preview}»",
+      "advice": "Responde pronto: puede irse si espera demasiado.",
+      "cta": "Abrir el chat",
+      "someone": "Un visitante"
     }
   },
   "Partner": {

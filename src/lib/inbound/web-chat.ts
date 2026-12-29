@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { onVisitorMessage } from '@/lib/chat/offline-alerts'
+
 import { resolveAuditUserId } from '@/lib/api/v1/contacts'
 import { isBlocked } from '@/lib/contacts/block-guard'
 import { findExistingContact, isUniqueViolation } from '@/lib/contacts/dedupe'
@@ -336,6 +338,8 @@ export async function recordVisitorMessage(
   const { data: blockedRow } = await db.from('contacts').select('blocked_at').eq('id', contactId).eq('account_id', accountId).maybeSingle()
   const blocked = isBlocked(blockedRow)
   if (!blocked) {
+    // Nobody online to see it: email the team (at once, then reminders).
+    await onVisitorMessage(db, { accountId, conversationId, contactId, text })
     await dispatchWebhookEvent(db, accountId, 'message.received', {
       conversation_id: conversationId,
       contact_id: contactId,

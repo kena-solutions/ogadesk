@@ -4079,7 +4079,8 @@
       "ev": {
         "ai_handoff": "L’IA a besoin d’une personne",
         "customer_promise_due": "Une promesse client arrive à échéance",
-        "performance_report": "Performances hebdomadaires et mensuelles"
+        "performance_report": "Performances hebdomadaires et mensuelles",
+        "chat_unseen": "Un message de chat que personne n’était là pour voir"
       }
     },
     "sms": {
@@ -6876,6 +6877,15 @@
       "cta": "Ouvrir OgaDesk",
       "footer": "Vous recevez ce message car vous êtes propriétaire ou admin de {workspace}.",
       "unsubscribe": "Ne plus recevoir ces e-mails"
+    },
+    "chatUnseen": {
+      "subject": "{contact} a écrit sur votre chat en direct",
+      "heading": "Quelqu’un attend dans votre chat",
+      "body": "Bonjour {name}, {count, plural, one {{contact} a écrit et personne n’était en ligne pour le voir.} other {{contact} a envoyé {count} messages et personne n’était en ligne pour les voir.}}",
+      "preview": "Dernier message : « {preview} »",
+      "advice": "Répondez vite : la personne risque de partir si elle attend trop.",
+      "cta": "Ouvrir le chat",
+      "someone": "Un visiteur"
     }
   },
   "Partner": {

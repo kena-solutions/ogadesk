@@ -26,7 +26,7 @@ const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }
   sw: () => import('../../../messages/sw.json'),
 }
 
-export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'ai_handoff' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected' | 'email_domain_ready' | 'email_mailbox_ready' | 'email_forward_confirm' | 'confirm_code' | 'channel_template' | 'send_results' | 'performance_report'
+export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'ai_handoff' | 'chat_unseen' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected' | 'email_domain_ready' | 'email_mailbox_ready' | 'email_forward_confirm' | 'confirm_code' | 'channel_template' | 'send_results' | 'performance_report'
 
 export interface RenderedEmail {
   subject: string
@@ -103,6 +103,16 @@ export interface PromiseDueVars {
   what: string
   /** Already formatted in the reader's time zone. */
   when: string
+  chatPath: string
+}
+
+export interface ChatUnseenVars {
+  name: string
+  /** Who wrote (the visitor). */
+  contact: string
+  preview: string
+  /** Messages since the last email (1 on the first). */
+  count: number
   chatPath: string
 }
 
@@ -245,6 +255,11 @@ export async function renderEmail(
   vars: AiHandoffVars,
 ): Promise<RenderedEmail>
 export async function renderEmail(
+  kind: 'chat_unseen',
+  locale: string | null | undefined,
+  vars: ChatUnseenVars,
+): Promise<RenderedEmail>
+export async function renderEmail(
   kind: 'channel_template',
   locale: string | null | undefined,
   vars: ChannelTemplateVars,
@@ -287,7 +302,7 @@ export async function renderEmail(
 export async function renderEmail(
   kind: EmailKind,
   locale: string | null | undefined,
-  vars: PerformanceVars | WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | AiHandoffVars | LeadDigestVars | WhatsAppConnectedVars | AdsConnectedVars | EmailDomainReadyVars | EmailMailboxReadyVars | EmailForwardConfirmVars | ConfirmCodeVars | ChannelTemplateVars | SendResultsVars,
+  vars: PerformanceVars | WelcomeVars | QuotaVars | FormCodeVars | TrialVars | TemplateStatusVars | PromiseDueVars | AiHandoffVars | ChatUnseenVars | LeadDigestVars | WhatsAppConnectedVars | AdsConnectedVars | EmailDomainReadyVars | EmailMailboxReadyVars | EmailForwardConfirmVars | ConfirmCodeVars | ChannelTemplateVars | SendResultsVars,
 ): Promise<RenderedEmail> {
   const t = await translator(locale)
 
@@ -393,6 +408,15 @@ export async function renderEmail(
     const cta = { label: t('aiHandoff.cta'), url: `${SITE_URL}${v.chatPath}` }
     const heading = t('aiHandoff.heading', values)
     return { subject: t('aiHandoff.subject', values), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
+  }
+
+  if (kind === 'chat_unseen') {
+    const v = vars as ChatUnseenVars
+    const values = { name, contact: v.contact || t('chatUnseen.someone'), preview: v.preview, count: v.count }
+    const paragraphs = [t('chatUnseen.body', values), t('chatUnseen.preview', values), t('chatUnseen.advice')]
+    const cta = { label: t('chatUnseen.cta'), url: `${SITE_URL}${v.chatPath}` }
+    const heading = t('chatUnseen.heading', values)
+    return { subject: t('chatUnseen.subject', values), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
   }
 
   if (kind === 'channel_template') {

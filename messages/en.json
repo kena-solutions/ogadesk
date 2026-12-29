@@ -4079,7 +4079,8 @@
       "ev": {
         "ai_handoff": "The AI needs a person",
         "customer_promise_due": "A customer promise is due",
-        "performance_report": "Weekly and monthly performance"
+        "performance_report": "Weekly and monthly performance",
+        "chat_unseen": "A chat message nobody was online to see"
       }
     },
     "sms": {
@@ -6876,6 +6877,15 @@
       "cta": "Open OgaDesk",
       "footer": "You get this because you are an owner or admin of {workspace}.",
       "unsubscribe": "Stop these emails"
+    },
+    "chatUnseen": {
+      "subject": "{contact} wrote on your live chat",
+      "heading": "Someone is waiting on your chat",
+      "body": "Hi {name}, {count, plural, one {{contact} wrote and nobody was online to see it.} other {{contact} sent {count} messages and nobody was online to see them.}}",
+      "preview": "Latest message: \"{preview}\"",
+      "advice": "Reply soon: they may leave if they wait too long.",
+      "cta": "Open the chat",
+      "someone": "A visitor"
     }
   },
   "Partner": {

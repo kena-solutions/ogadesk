@@ -1,5 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { onTeammateReply } from '@/lib/chat/offline-alerts'
+
 import { getEntitlements } from '@/lib/billing/entitlements'
 import { sendMarker } from '@/lib/channels/email/marker'
 import { platformPostShiba } from '@/lib/channels/email/postshiba'
@@ -101,7 +103,9 @@ export async function sendWebChatMessage(
     .eq('account_id', accountId)
 
   const names = await loadSenderNames(db, accountId, [row])
-  await pushToRoom(conversationId, { type: 'message', message: toChatMessageView(row, row.sender_id ? names.get(row.sender_id) : null) }, 'visitor')
+  const delivered = await pushToRoom(conversationId, { type: 'message', message: toChatMessageView(row, row.sender_id ? names.get(row.sender_id) : null) }, 'visitor')
+  // A teammate's reply the visitor is not there to read is emailed to them (at once, then reminders).
+  if (!params.bot && params.senderId) await onTeammateReply(db, { accountId, conversationId, teammateId: params.senderId, text, delivered })
   return { messageId: row.id, externalId: row.message_id }
 }
 

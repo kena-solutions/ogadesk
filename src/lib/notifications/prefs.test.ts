@@ -12,6 +12,8 @@ describe('wants', () => {
     const p = { ai_handoff: { email: false } }
     expect(wants(p, 'ai_handoff', 'email')).toBe(false)
     expect(wants(p, 'ai_handoff', 'inapp')).toBe(true)
+    expect(wants({ chat_unseen: { email: false } }, 'chat_unseen', 'email')).toBe(false)
+    expect(wants(null, 'chat_unseen', 'email')).toBe(true)
     expect(wants(p, 'customer_promise_due', 'email')).toBe(true)
   })
 })
