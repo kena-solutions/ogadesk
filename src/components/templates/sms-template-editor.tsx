@@ -88,15 +88,16 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
     setEmojiOpen(false);
   }
 
-  // "Draft with AI" / "Edit with AI": the whole message, and (for a transactional one) its parameters' examples.
+  // "Draft with AI" / "Edit with AI": the whole message, its category and examples, and a name when there is none yet.
   async function draft(instruction: string): Promise<{ ok: true } | { ok: false; error: string }> {
-    const transactional = category === 'transactional';
-    const out = await askAiTemplate<{ body: string; params: TemplateParam[] }>(
+    const out = await askAiTemplate<{ name: string; category: TemplateCategory; body: string; params: TemplateParam[] }>(
       '/api/templates/sms/ai',
-      body.trim() ? { mode: 'refine', body, instruction, transactional } : { mode: 'create', prompt: instruction, transactional },
+      body.trim() ? { mode: 'refine', body, instruction, category } : { mode: 'create', prompt: instruction, category },
     );
     if (!out.ok) return out;
     setBody(out.data.body);
+    setCategory(out.data.category);
+    setName((n) => (n.trim() ? n : out.data.name));
     setSamples((m) => ({ ...m, ...Object.fromEntries((out.data.params ?? []).map((p) => [p.key, p.sample])) }));
     return { ok: true };
   }

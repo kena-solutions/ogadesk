@@ -1,8 +1,9 @@
 // ============================================================
 // POST /api/templates/sms/ai   (admin+)
 //
-//   { mode: 'create', prompt, transactional? }              → { body, params }   a new message from a description
-//   { mode: 'refine', body, instruction, transactional? }   → { body, params }   the current message, changed
+//   { mode: 'create', prompt, category? }              → { name, category, body, params }   a new message from a description
+//   { mode: 'refine', body, instruction, category? }   → { name, category, body, params }   the current message, changed
+//   `category` is the picker's current one (a hint): the writer decides the real one and the editor applies it.
 //   { mode: 'rewrite', text, instruction }                  → { text }           the message (or part of it), rewritten
 //
 // Errors come back as { error: <code> } like the email writer's.
@@ -17,6 +18,7 @@ import { smsAccess } from '@/lib/channels/sms/access'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { MAX_PROMPT, MAX_TEXT, rewriteText } from '@/lib/templates/ai-email'
+import { categoryOf } from '@/lib/templates/categories'
 import { loadPersonalizeCatalog } from '@/lib/templates/personalize-catalog'
 import { generateSms, refineSms } from '@/lib/templates/ai-sms'
 
@@ -31,7 +33,7 @@ export async function POST(request: Request) {
     const db = supabaseAdmin()
     if (!(await cachedGate(`sms:${accountId}`, async () => (await smsAccess(db, accountId)).enabled))) return NextResponse.json({ error: 'unavailable' }, { status: 403 })
 
-    const body = (await request.json().catch(() => null)) as { mode?: unknown; prompt?: unknown; body?: unknown; instruction?: unknown; text?: unknown; transactional?: unknown } | null
+    const body = (await request.json().catch(() => null)) as { mode?: unknown; prompt?: unknown; body?: unknown; instruction?: unknown; text?: unknown; category?: unknown; transactional?: unknown } | null
     const text = body?.mode === 'refine' || body?.mode === 'rewrite' ? body.instruction : body?.prompt
     if (typeof text !== 'string' || !text.trim()) return NextResponse.json({ error: 'invalid' }, { status: 400 })
     if (text.length > MAX_PROMPT) return NextResponse.json({ error: 'too_long' }, { status: 400 })
@@ -45,11 +47,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ text: await rewriteText(db, accountId, { text: original, instruction: text, brand, what: 'an SMS message', extra }) })
     }
     const catalog = await loadPersonalizeCatalog(db, accountId)
-    const transactional = body?.transactional === true
+    const category = categoryOf(body?.category) ?? (body?.transactional === true ? 'transactional' : 'marketing')
     const out = body?.mode === 'refine'
-      ? await refineSms(db, accountId, { body: typeof body.body === 'string' ? body.body : '', instruction: text, transactional, brand, catalog })
-      : await generateSms(db, accountId, { prompt: text, transactional, brand, catalog })
-    return NextResponse.json({ body: out.body, params: out.params })
+      ? await refineSms(db, accountId, { body: typeof body.body === 'string' ? body.body : '', instruction: text, category, brand, catalog })
+      : await generateSms(db, accountId, { prompt: text, category, brand, catalog })
+    return NextResponse.json({ name: out.name, category: out.category, body: out.body, params: out.params })
   } catch (err) {
     if (err instanceof AiError) return NextResponse.json({ error: err.code }, { status: err.status >= 400 && err.status < 600 ? err.status : 502 })
     return toErrorResponse(err)

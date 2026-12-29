@@ -8,6 +8,12 @@ import { catalogPrompt, fixTags, whatsappSourcesPrompt, type PersonalizeCatalog 
 const catalog: PersonalizeCatalog = { customFields: [{ name: 'Course' }, { name: 'Start date', type: 'date' }], tags: ['VIP'] }
 
 describe('catalogPrompt', () => {
+  it('auto gives both the transactional and the marketing rule', () => {
+    const p = catalogPrompt(catalog, { transactional: 'auto' })
+    expect(p).toContain('If you choose the transactional category')
+    expect(p).toContain('{{param.otp_code}}')
+    expect(p).toContain('If you choose the marketing category')
+  })
   it('lists the real contact fields, custom fields, tags and date tags', () => {
     const p = catalogPrompt(catalog, { transactional: false })
     for (const f of ['{{first_name}}', '{{last_name}}', '{{company}}', '{{business_name}}', '"Course"', '"Start date" (a date: add | as: date)', '"VIP"', '{{date: greeting}}', '{{date: weekend}}']) expect(p).toContain(f)
@@ -25,8 +31,8 @@ describe('catalogPrompt', () => {
     expect(catalogPrompt({ customFields: [], tags: [] }, { transactional: false })).toContain('no custom fields')
   })
   it('is what the SMS and WhatsApp writers are told too', () => {
-    expect(smsPrompt('Acme', true, catalog)).toContain('{{param.otp_code}}')
-    expect(smsPrompt('Acme', true, catalog)).toContain('"Course"')
+    expect(smsPrompt('Acme', 'transactional', catalog)).toContain('{{param.otp_code}}')
+    expect(smsPrompt('Acme', 'transactional', catalog)).toContain('"Course"')
     const wa = whatsappPrompt('Acme', catalog)
     expect(wa).toContain('"Course"')
     expect(wa).toContain('"param"')

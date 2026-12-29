@@ -27,17 +27,17 @@ beforeEach(() => {
 })
 
 describe('POST /api/templates/sms/ai', () => {
-  it('drafts a message and tells the writer when it is transactional', async () => {
-    gen.mockResolvedValue({ body: 'Your code {{param.code}}', params: [{ key: 'code', sample: '1' }] })
-    const res = await post({ mode: 'create', prompt: 'a login code', transactional: true })
-    expect(await res.json()).toEqual({ body: 'Your code {{param.code}}', params: [{ key: 'code', sample: '1' }] })
-    expect(gen).toHaveBeenCalledWith(expect.anything(), 'a', { prompt: 'a login code', transactional: true, brand: 'Acme', catalog: { customFields: [{ name: 'Plan' }], tags: [] } })
+  it('drafts a message and returns the name and category the writer chose', async () => {
+    gen.mockResolvedValue({ name: 'Login code', category: 'transactional', body: 'Your code {{param.code}}', params: [{ key: 'code', sample: '1' }] })
+    const res = await post({ mode: 'create', prompt: 'a login code', category: 'marketing' })
+    expect(await res.json()).toEqual({ name: 'Login code', category: 'transactional', body: 'Your code {{param.code}}', params: [{ key: 'code', sample: '1' }] })
+    expect(gen).toHaveBeenCalledWith(expect.anything(), 'a', { prompt: 'a login code', category: 'marketing', brand: 'Acme', catalog: { customFields: [{ name: 'Plan' }], tags: [] } })
   })
   it('refines the current message', async () => {
-    refine.mockResolvedValue({ body: 'Short', params: [] })
+    refine.mockResolvedValue({ name: '', category: 'marketing', body: 'Short', params: [] })
     const res = await post({ mode: 'refine', body: 'A long message', instruction: 'shorter' })
     expect(res.status).toBe(200)
-    expect(refine).toHaveBeenCalledWith(expect.anything(), 'a', { body: 'A long message', instruction: 'shorter', transactional: false, brand: 'Acme', catalog: { customFields: [{ name: 'Plan' }], tags: [] } })
+    expect(refine).toHaveBeenCalledWith(expect.anything(), 'a', { body: 'A long message', instruction: 'shorter', category: 'marketing', brand: 'Acme', catalog: { customFields: [{ name: 'Plan' }], tags: [] } })
   })
   it('rewrites a text as an SMS', async () => {
     rewrite.mockResolvedValue('Shorter')

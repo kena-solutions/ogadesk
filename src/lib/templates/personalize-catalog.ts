@@ -31,7 +31,7 @@ export async function loadPersonalizeCatalog(db: SupabaseClient, accountId: stri
 }
 
 /** The one block of personalisation instructions the email and SMS writers embed. */
-export function catalogPrompt(c: PersonalizeCatalog, opts: { transactional: boolean; knownParams?: string[] }): string {
+export function catalogPrompt(c: PersonalizeCatalog, opts: { transactional: boolean | 'auto'; knownParams?: string[] }): string {
   const dates = DATE_TIME_KEYS.filter((k) => !['date_in', 'days_until'].includes(k)).map((k) => `{{date: ${k}}}`).join(', ')
   const lines = [
     'Personalisation. Tags are written exactly like these and may sit inside any text, title, button label, subject or preview text. These are the ONLY tags that exist:',
@@ -43,12 +43,14 @@ export function catalogPrompt(c: PersonalizeCatalog, opts: { transactional: bool
     '- Rotating text: {{rotate: turns | "first" | "second"}} (a different one each run)' + (c.tags.length ? `, or by contact tag: {{rotate: tag "TagName" | "for tagged" | "for the rest"}} using only these tags: ${c.tags.map((t) => `"${t}"`).join(', ')}.` : '.'),
   ]
   if (opts.transactional) {
+    const auto = opts.transactional === 'auto'
     const known = opts.knownParams?.length ? ` The template already uses: ${opts.knownParams.map((k) => `{{param.${k}}}`).join(', ')}; reuse those names.` : ''
     lines.push(
-      '- This message is sent by the owner\'s own system through an API. Anything the sending system passes per message (a code, order number, amount, tracking link, expiry time, name on the order) is a PARAMETER, written exactly {{param.snake_case_name}}, for example {{param.otp_code}} or {{param.order_id | default: "your order"}}. A parameter is ALWAYS written with the param. prefix and lowercase letters, digits and _ (max 32): never {{otp_code}}, {{code}} or {{ OTP }}. Never use a [PLACEHOLDER]. A button link that changes per message is a parameter too, written exactly like {{param.reset_link}}.' +
+      (auto ? '- If you choose the transactional category: ' : '- ') + 'This message is sent by the owner\'s own system through an API. Anything the sending system passes per message (a code, order number, amount, tracking link, expiry time, name on the order) is a PARAMETER, written exactly {{param.snake_case_name}}, for example {{param.otp_code}} or {{param.order_id | default: "your order"}}. A parameter is ALWAYS written with the param. prefix and lowercase letters, digits and _ (max 32): never {{otp_code}}, {{code}} or {{ OTP }}. Never use a [PLACEHOLDER]. A button link that changes per message is a parameter too, written exactly like {{param.reset_link}}.' +
         known +
         ' List every parameter you used in the answer\'s "params" with a realistic example, for example "params":[{"key":"otp_code","sample":"482910"}] (at most 8).',
       '- Everything about the person (their name, email, phone, company, a field) is NOT a parameter: use the contact tags above, which are filled from the contact the owner\'s system names.',
+      ...(auto ? ['- If you choose the marketing category: this message is sent to many contacts. Never use {{param.*}} tags, and leave "params" empty.'] : []),
     )
   } else {
     lines.push('- This message is sent to many contacts. Never use {{param.*}} tags; for a detail you cannot know, write around it instead of using a placeholder.')
