@@ -7,6 +7,7 @@ describe('parseAgentInput', () => {
     expect(parseAgentInput({ name: ' Sales ' }, { partial: false })).toEqual({
       data: {
         name: 'Sales',
+        kind: 'agent',
         description: null,
         is_active: true,
         model: null,

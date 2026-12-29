@@ -31,13 +31,13 @@ export async function GET() {
         .eq('account_id', accountId)
         .order('created_at', { ascending: false }),
       supabase.from('ai_agent_knowledge').select('agent_id, source_id').eq('account_id', accountId),
-      supabase.from('ai_agents').select('id, name, knowledge_mode').eq('account_id', accountId),
+      supabase.from('ai_agents').select('id, name, knowledge_mode, kind').eq('account_id', accountId),
     ])
     if (sources.error) {
       console.error('[ai/knowledge/sources GET] error:', sources.error)
       return NextResponse.json({ error: t('ai.library.loadFailed') }, { status: 500 })
     }
-    const agentRows = (agents.data ?? []) as { id: string; name: string; knowledge_mode: string }[]
+    const agentRows = ((agents.data ?? []) as { id: string; name: string; knowledge_mode: string; kind?: string }[]).filter((a) => a.kind !== 'router')
     const names = new Map(agentRows.map((a) => [a.id, a.name]))
     const bySource = new Map<string, { id: string; name: string }[]>()
     for (const l of (links.data ?? []) as { agent_id: string; source_id: string }[]) {

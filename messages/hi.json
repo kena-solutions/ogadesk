@@ -3721,7 +3721,8 @@
       "saveAsCheck": "जाँच के रूप में सेव करें",
       "checkSaved": "जाँच के रूप में सेव हुआ",
       "checkSavedShort": "सेव हुआ",
-      "checkFailed": "जाँच सेव नहीं हो सकी।"
+      "checkFailed": "जाँच सेव नहीं हो सकी।",
+      "routedTo": "{name} को भेजा गया"
     },
     "usage": {
       "title": "टोकन उपयोग",
@@ -3764,7 +3765,11 @@
       "wholeLibrary": "पूरी लाइब्रेरी",
       "sources": "{count, plural, =0 {कोई नॉलेज नहीं} =1 {# स्रोत} other {# स्रोत}}",
       "test": "टेस्ट",
-      "selectAll": "सभी चुनें"
+      "selectAll": "सभी चुनें",
+      "router": "राउटर",
+      "makeDefault": "डिफ़ॉल्ट बनाएँ",
+      "madeDefault": "{name} अब डिफ़ॉल्ट एजेंट है",
+      "makeDefaultFailed": "डिफ़ॉल्ट एजेंट बदला नहीं जा सका।"
     },
     "editor": {
       "nameRequired": "एजेंट को नाम दें।",
@@ -3852,7 +3857,17 @@
       "followupOff": "बंद",
       "followupAfter": "{hours} घंटे बाद",
       "followupTag": "केवल इस टैग वाली चैट",
-      "followupAnyChat": "कोई भी चैट"
+      "followupAnyChat": "कोई भी चैट",
+      "newRouter": "नया राउटर",
+      "routerRules": "छँटाई के नियम",
+      "routerRulesPlaceholder": "जैसे: कीमत और ऑर्डर सेल्स को। खराबी और शिकायतें सपोर्ट को।",
+      "routerNotDefault": "यह राउटर चैट तभी छाँटता है जब वह डिफ़ॉल्ट एजेंट हो।",
+      "routerChoices": "जिन एजेंटों में से वह चुन सकता है",
+      "routerChoicesHint": "कोई न चुनने का मतलब है कोई भी एजेंट।",
+      "routerFallback": "पक्का न हो तो यह इस्तेमाल करें",
+      "routerFallbackAuto": "सबसे अधिक प्राथमिकता वाला एजेंट",
+      "aiDraftPlaceholder": "यह एजेंट क्या करे?",
+      "aiEditPlaceholder": "क्या बदलना है?"
     },
     "tools": {
       "title": "इंटीग्रेशन जिन्हें यह एजेंट इस्तेमाल कर सकता है",
@@ -4031,7 +4046,13 @@
         "name": "एडमिन एजेंट",
         "description": "बिलिंग, बुकिंग, अकाउंट और ऑर्डर स्टेटस के लिए फ्रंट डेस्क; जानकारी जुटाता है और हर बदलाव आपकी टीम को सौंपता है।",
         "agentName": "एडमिन एजेंट"
-      }
+      },
+      "router": {
+        "name": "राउटर",
+        "description": "हर नई चैट पढ़कर चुनता है कि आपका कौन सा एजेंट जवाब दे। AI क्रेडिट लगते हैं।",
+        "agentName": "राउटर"
+      },
+      "aiPlaceholder": "बताइए आपको कैसा एजेंट चाहिए"
     },
     "rules": {
       "tags": "संपर्क के पास टैग है",
@@ -4075,7 +4096,8 @@
         "rules": "इसके नियम मेल खाते हैं",
         "channel": "इस चैनल को संभालता है",
         "default": "डिफ़ॉल्ट एजेंट",
-        "none": "कोई नहीं"
+        "none": "कोई नहीं",
+        "router": "राउटर"
       }
     },
     "tabInsights": "इनसाइट्स",
@@ -7633,7 +7655,8 @@
         "sourceIdsRequired": "source_ids (ऐरे) ज़रूरी है",
         "unknownSources": "कुछ स्रोत इस लाइब्रेरी में नहीं हैं",
         "linkFailed": "एजेंट की नॉलेज अपडेट नहीं हो सकी",
-        "personaTooLong": "व्यक्तित्व का कोई एक फ़ील्ड बहुत लंबा है।"
+        "personaTooLong": "व्यक्तित्व का कोई एक फ़ील्ड बहुत लंबा है।",
+        "defaultInactive": "डिफ़ॉल्ट बनाने से पहले एजेंट चालू करें।"
       },
       "library": {
         "loadFailed": "नॉलेज लाइब्रेरी लोड नहीं हो सकी",

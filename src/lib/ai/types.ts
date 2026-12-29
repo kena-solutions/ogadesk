@@ -46,6 +46,8 @@ export interface AiConfig {
    *  Absent/null for the legacy single-config path. */
   agentId?: string | null
   agentName?: string | null
+  /** The router that chose this agent, when one did. */
+  routedBy?: string | null
   /** 'platform' = powered by the admin-configured provider chain and counted against plan credits (no key of
    *  the business's own); 'own' (or absent) = the business's key. */
   source?: 'own' | 'platform'

@@ -46,6 +46,7 @@ export function agentServiceErrorResponse(
     agent_limit: 'ai.agents.limitReached',
     not_found: 'ai.agents.notFound',
     default_undeletable: 'ai.agents.defaultUndeletable',
+    default_inactive: 'ai.agents.defaultInactive',
     empty_update: 'common.invalidRequestBody',
     source_ids_required: 'ai.agents.sourceIdsRequired',
     unknown_sources: 'ai.agents.unknownSources',

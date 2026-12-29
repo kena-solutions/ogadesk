@@ -4258,7 +4258,8 @@
       "saveAsCheck": "Enregistrer comme vérification",
       "checkSaved": "Enregistrée comme vérification",
       "checkSavedShort": "Enregistrée",
-      "checkFailed": "Impossible d'enregistrer la vérification."
+      "checkFailed": "Impossible d'enregistrer la vérification.",
+      "routedTo": "Orienté vers {name}"
     },
     "usage": {
       "title": "Utilisation des jetons",
@@ -4301,7 +4302,11 @@
       "wholeLibrary": "Toute la bibliothèque",
       "sources": "{count, plural, =0 {Aucune connaissance} =1 {# source} other {# sources}}",
       "test": "Tester",
-      "selectAll": "Tout sélectionner"
+      "selectAll": "Tout sélectionner",
+      "router": "Routeur",
+      "makeDefault": "Définir par défaut",
+      "madeDefault": "{name} est maintenant l’agent par défaut",
+      "makeDefaultFailed": "Impossible de changer l’agent par défaut."
     },
     "editor": {
       "nameRequired": "Donnez un nom à l'agent.",
@@ -4389,7 +4394,17 @@
       "followupOff": "Désactivé",
       "followupAfter": "Après {hours, plural, =1 {# heure} other {# heures}}",
       "followupTag": "Seulement les discussions avec le tag",
-      "followupAnyChat": "Toute discussion"
+      "followupAnyChat": "Toute discussion",
+      "newRouter": "Nouveau routeur",
+      "routerRules": "Règles de tri",
+      "routerRulesPlaceholder": "ex. Les prix et commandes vont aux Ventes. Les pannes et réclamations vont au Support.",
+      "routerNotDefault": "Ce routeur ne trie les discussions que s’il est l’agent par défaut.",
+      "routerChoices": "Agents qu’il peut choisir",
+      "routerChoicesHint": "Aucun coché signifie tous les agents.",
+      "routerFallback": "En cas de doute, utiliser",
+      "routerFallbackAuto": "Agent le plus prioritaire",
+      "aiDraftPlaceholder": "Que doit faire cet agent ?",
+      "aiEditPlaceholder": "Que faut-il changer ?"
     },
     "tools": {
       "title": "Intégrations que cet agent peut utiliser",
@@ -4568,7 +4583,13 @@
         "name": "Agent administratif",
         "description": "Accueil pour la facturation, les réservations, les comptes et le suivi des commandes ; recueille les détails et transmet toute modification à votre équipe.",
         "agentName": "Agent administratif"
-      }
+      },
+      "router": {
+        "name": "Routeur",
+        "description": "Lit chaque nouvelle discussion et choisit lequel de vos agents répond. Utilise des crédits IA.",
+        "agentName": "Routeur"
+      },
+      "aiPlaceholder": "Décrivez l’agent souhaité"
     },
     "rules": {
       "tags": "Le contact a une étiquette",
@@ -4612,7 +4633,8 @@
         "rules": "ses règles correspondent",
         "channel": "couvre ce canal",
         "default": "agent par défaut",
-        "none": "aucun"
+        "none": "aucun",
+        "router": "routeur"
       }
     },
     "tabInsights": "Analyses",
@@ -5300,7 +5322,8 @@
         "sourceIdsRequired": "source_ids (tableau) est obligatoire",
         "unknownSources": "Certaines sources ne sont pas dans cette bibliothèque",
         "linkFailed": "Impossible de mettre à jour les connaissances de l'agent",
-        "personaTooLong": "Un des champs de personnalité est trop long."
+        "personaTooLong": "Un des champs de personnalité est trop long.",
+        "defaultInactive": "Activez l’agent avant d’en faire l’agent par défaut."
       },
       "library": {
         "loadFailed": "Impossible de charger la bibliothèque de connaissances",

@@ -65,7 +65,11 @@ export async function POST(request: Request) {
     const config = await loadAgentConfig(
       supabase,
       accountId,
-      agentId ? { agentId } : { defaultAgent: true },
+      {
+        ...(agentId ? { agentId } : { defaultAgent: true }),
+        // What a router reads when the agent under test is one: the customer's side, newest first.
+        context: { tagIds: [], text: messages.filter((m) => m.role === 'user').map((m) => m.content).reverse().join('\n'), now: new Date(), timezone: 'UTC' },
+      },
       { requireActive: false },
     ).catch((err) => {
       console.error('[ai/playground] loadAgentConfig error:', err)
@@ -121,6 +125,7 @@ export async function POST(request: Request) {
       handoff,
       toolCalls,
       agent: config.agentName ?? null,
+      routedBy: config.routedBy ?? null,
       sources: knowledge.map((k) => ({
         title: k.title,
         snippet: k.content.slice(0, 280),

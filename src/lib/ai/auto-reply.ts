@@ -83,19 +83,7 @@ export async function dispatchInboundToAiReply(
     // A new message starts clean: an old "did not reply" note must not outlive it.
     if (conv.ai_skip_reason) await noteAiSkip(db, conversationId, null)
 
-    // The agent for this thread: the inbox override, else the agent that
-    // covers its channel, else the default agent.
-    const config = await loadAgentConfig(db, accountId, {
-      conversationAgentId: conv.ai_agent_id ?? null,
-      channel: conv.channel ?? 'whatsapp',
-      contextLoader: () => loadRoutingContext(db, { accountId, conversationId, contactId }),
-    })
-    if (!config || !config.autoReplyEnabled) {
-      await noteAiSkip(db, conversationId, 'agent_off')
-      return
-    }
-    errorContext = { accountId, agentId: config.agentId ?? null, conversationId }
-    // Blocked contacts, and contacts a lower plan archived, get no AI reply (and no LLM spend / typing indicator).
+    // Blocked contacts, and contacts a lower plan archived, get no AI reply (and no LLM spend, routing included, / typing indicator).
     const { data: blockedRow } = await db
       .from('contacts')
       .select('blocked_at, plan_archived_at')
@@ -107,6 +95,20 @@ export async function dispatchInboundToAiReply(
       return
     }
 
+    // The agent for this thread: the inbox override, else the agent that
+    // covers its channel, else the default agent.
+    const config = await loadAgentConfig(db, accountId, {
+      conversationAgentId: conv.ai_agent_id ?? null,
+      channel: conv.channel ?? 'whatsapp',
+      conversationId,
+      persistRoute: true,
+      contextLoader: () => loadRoutingContext(db, { accountId, conversationId, contactId }),
+    })
+    if (!config || !config.autoReplyEnabled) {
+      await noteAiSkip(db, conversationId, 'agent_off')
+      return
+    }
+    errorContext = { accountId, agentId: config.agentId ?? null, conversationId }
     // The AI is a fallback: flows, then automations, already ran for this
     // message (the caller excludes ones a Flow consumed), so if any of them
     // - or a teammate - already replied to it, stay silent rather than

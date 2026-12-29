@@ -5,10 +5,13 @@
 // ============================================================
 
 import { parseActions, type AgentActions } from './tools/crm-actions'
-import { normalizeChannels, type AgentRouting, type AgentChannel, type KnowledgeMode, type ReplyMode } from './agents'
+import { normalizeChannels, type AgentRouting, type AgentChannel, type KnowledgeMode, type ReplyMode, type AgentKind, type RouterSettings } from './agents'
 
 export interface AgentWrite {
   name?: string
+  /** Set when the agent is created; it can't change afterwards. */
+  kind?: AgentKind
+  router?: RouterSettings | null
   description?: string | null
   is_active?: boolean
   model?: string | null
@@ -65,6 +68,17 @@ export function parseRouting(input: unknown): AgentRouting | null {
   if (kw.length > 0) out.keywords = Array.from(new Set(kw)).slice(0, MAX_ROUTING_KEYWORDS)
   return Object.keys(out).length > 0 ? out : null
 }
+/** Clean a router body: real ids only; null = any agent, no chosen fallback. */
+export function parseRouter(input: unknown): RouterSettings | null {
+  if (!input || typeof input !== 'object') return null
+  const b = input as Record<string, unknown>
+  const out: RouterSettings = {}
+  const ids = Array.isArray(b.agent_ids) ? b.agent_ids.filter((v): v is string => typeof v === 'string' && UUID_RE.test(v)) : []
+  if (ids.length > 0) out.agent_ids = Array.from(new Set(ids)).slice(0, 20)
+  if (typeof b.fallback_agent_id === 'string' && UUID_RE.test(b.fallback_agent_id)) out.fallback_agent_id = b.fallback_agent_id
+  return Object.keys(out).length > 0 ? out : null
+}
+
 export const AGENT_NAME_MAX = 80
 export const AGENT_PROMPT_MAX = 20_000
 /** Max lengths of the persona fields (mirrored by CHECKs in migration 115). */
@@ -91,6 +105,8 @@ export function parseAgentInput(
     if (name.length > AGENT_NAME_MAX) return { error: 'name_too_long' }
     out.name = name
   }
+  if (!partial) out.kind = b.kind === 'router' ? 'router' : 'agent'
+  if (has('router')) out.router = parseRouter(b.router)
   if (!partial || has('description')) out.description = optionalText(b.description)
   if (!partial || has('is_active')) out.is_active = partial ? b.is_active === true : b.is_active !== false
   if (!partial || has('model')) out.model = optionalText(b.model)

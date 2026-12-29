@@ -4258,7 +4258,8 @@
       "saveAsCheck": "Salvar como verificação",
       "checkSaved": "Salva como verificação",
       "checkSavedShort": "Salva",
-      "checkFailed": "Não foi possível salvar a verificação."
+      "checkFailed": "Não foi possível salvar a verificação.",
+      "routedTo": "Encaminhado para {name}"
     },
     "usage": {
       "title": "Uso de tokens",
@@ -4301,7 +4302,11 @@
       "wholeLibrary": "Biblioteca inteira",
       "sources": "{count, plural, =0 {Sem conhecimento} =1 {# fonte} other {# fontes}}",
       "test": "Testar",
-      "selectAll": "Selecionar tudo"
+      "selectAll": "Selecionar tudo",
+      "router": "Roteador",
+      "makeDefault": "Tornar padrão",
+      "madeDefault": "{name} agora é o agente padrão",
+      "makeDefaultFailed": "Não foi possível mudar o agente padrão."
     },
     "editor": {
       "nameRequired": "Dê um nome ao agente.",
@@ -4389,7 +4394,17 @@
       "followupOff": "Desativado",
       "followupAfter": "Após {hours, plural, =1 {# hora} other {# horas}}",
       "followupTag": "Somente chats com a etiqueta",
-      "followupAnyChat": "Qualquer chat"
+      "followupAnyChat": "Qualquer chat",
+      "newRouter": "Novo roteador",
+      "routerRules": "Regras de triagem",
+      "routerRulesPlaceholder": "ex.: Preços e pedidos vão para Vendas. Falhas e reclamações vão para Suporte.",
+      "routerNotDefault": "Este roteador só faz a triagem enquanto for o agente padrão.",
+      "routerChoices": "Agentes que ele pode escolher",
+      "routerChoicesHint": "Nenhum marcado significa qualquer agente.",
+      "routerFallback": "Na dúvida, usar",
+      "routerFallbackAuto": "Agente de maior prioridade",
+      "aiDraftPlaceholder": "O que este agente deve fazer?",
+      "aiEditPlaceholder": "O que deve mudar?"
     },
     "tools": {
       "title": "Integrações que este agente pode usar",
@@ -4568,7 +4583,13 @@
         "name": "Agente administrativo",
         "description": "Recepção para cobrança, reservas, contas e status de pedidos; coleta os detalhes e passa qualquer alteração para a equipe.",
         "agentName": "Agente administrativo"
-      }
+      },
+      "router": {
+        "name": "Roteador",
+        "description": "Lê cada conversa nova e escolhe qual dos seus agentes responde. Usa créditos de IA.",
+        "agentName": "Roteador"
+      },
+      "aiPlaceholder": "Descreva o agente que você quer"
     },
     "rules": {
       "tags": "O contato tem uma etiqueta",
@@ -4612,7 +4633,8 @@
         "rules": "as regras dele combinam",
         "channel": "cobre este canal",
         "default": "agente padrão",
-        "none": "nenhum"
+        "none": "nenhum",
+        "router": "roteador"
       }
     },
     "tabInsights": "Análises",
@@ -5326,7 +5348,8 @@
         "sourceIdsRequired": "source_ids (lista) é obrigatório",
         "unknownSources": "Algumas fontes não estão nesta biblioteca",
         "linkFailed": "Não foi possível atualizar o conhecimento do agente",
-        "personaTooLong": "Um dos campos de personalidade é longo demais."
+        "personaTooLong": "Um dos campos de personalidade é longo demais.",
+        "defaultInactive": "Ative o agente antes de torná-lo padrão."
       },
       "library": {
         "loadFailed": "Não foi possível carregar a biblioteca de conhecimento",

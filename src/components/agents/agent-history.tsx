@@ -40,6 +40,7 @@ const GROUPS: Record<string, string> = {
   source_ids: 'knowledge',
   channels: 'channels',
   routing: 'routing',
+  router: 'routing',
 };
 
 export function AgentHistory({

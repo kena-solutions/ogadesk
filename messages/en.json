@@ -4258,7 +4258,8 @@
       "saveAsCheck": "Save as check",
       "checkSaved": "Saved as a check",
       "checkSavedShort": "Saved as check",
-      "checkFailed": "Couldn't save the check."
+      "checkFailed": "Couldn't save the check.",
+      "routedTo": "Routed to {name}"
     },
     "usage": {
       "title": "Token usage",
@@ -4301,7 +4302,11 @@
       "wholeLibrary": "Whole library",
       "sources": "{count, plural, =0 {No knowledge} =1 {# source} other {# sources}}",
       "test": "Test",
-      "selectAll": "Select all"
+      "selectAll": "Select all",
+      "router": "Router",
+      "makeDefault": "Make default",
+      "madeDefault": "{name} is now the default agent",
+      "makeDefaultFailed": "Couldn’t change the default agent."
     },
     "editor": {
       "nameRequired": "Give the agent a name.",
@@ -4389,7 +4394,17 @@
       "followupOff": "Off",
       "followupAfter": "After {hours, plural, =1 {# hour} other {# hours}}",
       "followupTag": "Only chats tagged",
-      "followupAnyChat": "Any chat"
+      "followupAnyChat": "Any chat",
+      "newRouter": "New router",
+      "routerRules": "Sorting rules",
+      "routerRulesPlaceholder": "e.g. Prices and orders go to Sales. Faults and complaints go to Support.",
+      "routerNotDefault": "This router only sorts chats while it is the default agent.",
+      "routerChoices": "Agents it can choose from",
+      "routerChoicesHint": "None ticked means any agent.",
+      "routerFallback": "When unsure, use",
+      "routerFallbackAuto": "Highest priority agent",
+      "aiDraftPlaceholder": "What should this agent do?",
+      "aiEditPlaceholder": "What should change?"
     },
     "tools": {
       "title": "Integrations this agent can use",
@@ -4568,7 +4583,13 @@
         "name": "Admin agent",
         "description": "Front desk for billing, bookings, accounts and order status; collects details and hands any change to your team.",
         "agentName": "Admin agent"
-      }
+      },
+      "router": {
+        "name": "Router",
+        "description": "Reads each new chat and picks which of your agents answers it. Uses AI credits.",
+        "agentName": "Router"
+      },
+      "aiPlaceholder": "Describe the agent you want"
     },
     "rules": {
       "tags": "Contact has a tag",
@@ -4612,7 +4633,8 @@
         "rules": "its rules match",
         "channel": "covers this channel",
         "default": "default agent",
-        "none": "none"
+        "none": "none",
+        "router": "router"
       }
     },
     "tabInsights": "Insights",
@@ -5326,7 +5348,8 @@
         "sourceIdsRequired": "source_ids (array) is required",
         "unknownSources": "Some sources are not in this library",
         "linkFailed": "Failed to update the agent's knowledge",
-        "personaTooLong": "One of the personality fields is too long."
+        "personaTooLong": "One of the personality fields is too long.",
+        "defaultInactive": "Turn the agent on before making it the default."
       },
       "library": {
         "loadFailed": "Failed to load the knowledge library",

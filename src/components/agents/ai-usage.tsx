@@ -1,5 +1,6 @@
 'use client';
 
+import { TabActions } from '@/components/layout/tab-actions';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useLocale, useTranslations } from 'next-intl';
@@ -121,14 +122,8 @@ export function AiUsageCard() {
   const hasSpend = (data?.totals.total_tokens ?? 0) > 0;
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <BarChart3 className="h-4 w-4 text-primary" /> {t('title')}
-            </CardTitle>
-          </div>
+    <>
+    <TabActions>
           <Select
             value={String(days)}
             onValueChange={(v) => setDays(Number(v))}
@@ -144,6 +139,15 @@ export function AiUsageCard() {
               ))}
             </SelectContent>
           </Select>
+    </TabActions>
+    <Card>
+      <CardHeader>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <CardTitle className="flex items-center gap-2 text-base">
+              <BarChart3 className="h-4 w-4 text-primary" /> {t('title')}
+            </CardTitle>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -264,6 +268,7 @@ export function AiUsageCard() {
         )}
       </CardContent>
     </Card>
+    </>
   );
 }
 

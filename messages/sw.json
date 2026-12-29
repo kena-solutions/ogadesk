@@ -3721,7 +3721,8 @@
       "saveAsCheck": "Hifadhi kama ukaguzi",
       "checkSaved": "Imehifadhiwa kama ukaguzi",
       "checkSavedShort": "Imehifadhiwa",
-      "checkFailed": "Imeshindwa kuhifadhi ukaguzi."
+      "checkFailed": "Imeshindwa kuhifadhi ukaguzi.",
+      "routedTo": "Imeelekezwa kwa {name}"
     },
     "usage": {
       "title": "Matumizi ya tokeni",
@@ -3764,7 +3765,11 @@
       "wholeLibrary": "Maktaba yote",
       "sources": "{count, plural, =0 {Hakuna maarifa} =1 {Chanzo #} other {Vyanzo #}}",
       "test": "Jaribu",
-      "selectAll": "Chagua zote"
+      "selectAll": "Chagua zote",
+      "router": "Kipanga njia",
+      "makeDefault": "Fanya chaguo-msingi",
+      "madeDefault": "{name} sasa ni wakala chaguo-msingi",
+      "makeDefaultFailed": "Imeshindwa kubadilisha wakala chaguo-msingi."
     },
     "editor": {
       "nameRequired": "Mpe wakala jina.",
@@ -3852,7 +3857,17 @@
       "followupOff": "Imezimwa",
       "followupAfter": "Baada ya saa {hours}",
       "followupTag": "Mazungumzo yenye tagi pekee",
-      "followupAnyChat": "Mazungumzo yoyote"
+      "followupAnyChat": "Mazungumzo yoyote",
+      "newRouter": "Kipanga njia kipya",
+      "routerRules": "Kanuni za kupanga",
+      "routerRulesPlaceholder": "mf. Bei na oda ziende kwa Mauzo. Hitilafu na malalamiko kwa Usaidizi.",
+      "routerNotDefault": "Kipanga njia hiki hupanga gumzo tu kikiwa wakala chaguo-msingi.",
+      "routerChoices": "Mawakala kinachoweza kuchagua",
+      "routerChoicesHint": "Usipoweka alama, wakala yeyote anafaa.",
+      "routerFallback": "Kikiwa na shaka, tumia",
+      "routerFallbackAuto": "Wakala wa kipaumbele cha juu",
+      "aiDraftPlaceholder": "Wakala huyu afanye nini?",
+      "aiEditPlaceholder": "Nini kibadilike?"
     },
     "tools": {
       "title": "Miunganisho ambayo wakala huyu anaweza kutumia",
@@ -4031,7 +4046,13 @@
         "name": "Wakala wa utawala",
         "description": "Mapokezi kwa malipo, uhifadhi, akaunti na hali ya oda; hukusanya maelezo na kupeleka mabadiliko yoyote kwa timu yako.",
         "agentName": "Wakala wa utawala"
-      }
+      },
+      "router": {
+        "name": "Kipanga njia",
+        "description": "Husoma kila gumzo jipya na kuchagua wakala wako atakayejibu. Hutumia salio la AI.",
+        "agentName": "Kipanga njia"
+      },
+      "aiPlaceholder": "Eleza wakala unayemtaka"
     },
     "rules": {
       "tags": "Mwasiliani ana lebo",
@@ -4075,7 +4096,8 @@
         "rules": "sheria zake zinalingana",
         "channel": "inashughulikia kituo hiki",
         "default": "wakala chaguo-msingi",
-        "none": "hakuna"
+        "none": "hakuna",
+        "router": "kipanga njia"
       }
     },
     "tabInsights": "Maarifa",
@@ -7633,7 +7655,8 @@
         "sourceIdsRequired": "source_ids (safu) inahitajika",
         "unknownSources": "Baadhi ya vyanzo havipo kwenye maktaba hii",
         "linkFailed": "Imeshindwa kusasisha maarifa ya wakala",
-        "personaTooLong": "Moja ya sehemu za haiba ni ndefu mno."
+        "personaTooLong": "Moja ya sehemu za haiba ni ndefu mno.",
+        "defaultInactive": "Washa wakala kabla ya kumfanya chaguo-msingi."
       },
       "library": {
         "loadFailed": "Imeshindwa kupakia maktaba ya maarifa",

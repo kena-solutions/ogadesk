@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, BookOpen, Bot, Globe, LifeBuoy, Loader2, Megaphone, MessageCircle, Plus, ShieldCheck, Star, TrendingUp, FileText } from 'lucide-react';
+import { ArrowRight, BookOpen, Bot, Globe, LifeBuoy, Loader2, Megaphone, MessageCircle, Plus, ShieldCheck, Star, TrendingUp, FileText, Split } from 'lucide-react';
+import { toast } from 'sonner';
+import { TabActions } from '@/components/layout/tab-actions';
+import { AiDraftBox } from '@/components/templates/ai-draft-box';
+import { isFeatureEnabled } from '@/lib/features/use-cases';
+import { makeDefaultAgent, requestAgentDraft } from './agent-actions';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { canEditSettings } from '@/lib/auth/roles';
@@ -37,7 +42,7 @@ export function AgentsPanel({ configured, workspaceModel, usesPlatform = false, 
   onDetailChange?: (open: boolean) => void;
 }) {
   const t = useTranslations('Agents.list');
-  const { accountId, accountRole } = useAuth();
+  const { accountId, accountRole, useCases } = useAuth();
   const canEdit = accountRole ? canEditSettings(accountRole) : false;
   const [agents, setAgents] = useState<AgentDto[] | null>(null);
   const [members, setMembers] = useState<AccountMember[]>([]);
@@ -61,6 +66,24 @@ export function AgentsPanel({ configured, workspaceModel, usesPlatform = false, 
     setEditing(null);
   };
 
+  const canDraft = canEdit && isFeatureEnabled('action.aiAgentDraft', useCases);
+  const canAddRouter = isFeatureEnabled('action.aiRouter', useCases) && (agents ?? []).some((a) => a.kind !== 'router');
+  const openNew = (next: AgentPreset) => {
+    setPreset(next);
+    setPicking(false);
+    setEditorTab('setup');
+    setEditing(null);
+  };
+  const pickRouter = () =>
+    openNew({ kind: 'router', name: tt('router.agentName'), description: tt('router.description'), system_prompt: '', channels: ['whatsapp', 'web_chat', 'email'], auto_reply_max_per_conversation: null });
+  const draftNew = async (instruction: string) => {
+    const out = await requestAgentDraft(instruction, null, 'agent');
+    if (!out.ok) return out;
+    const { keywords, ...d } = out.draft;
+    openNew({ ...AGENT_TEMPLATES.blank, ...d, routing: keywords.length > 0 ? { keywords } : {} });
+    return { ok: true as const };
+  };
+
   const load = useCallback(async () => {
     if (!accountId) return;
     setAgents(await fetchAgents(accountId, true));
@@ -81,12 +104,25 @@ export function AgentsPanel({ configured, workspaceModel, usesPlatform = false, 
     invalidateAiAccountStatus();
   };
 
+  const madeDefault = (id: string) => {
+    changed();
+    setAgents((list) => (list ?? []).map((a) => ({ ...a, is_default: a.id === id })));
+  };
+  const makeDefault = async (a: AgentDto) => {
+    const error = await makeDefaultAgent(a.id);
+    if (error !== null) return void toast.error(error || t('makeDefaultFailed'));
+    toast.success(t('madeDefault', { name: a.name }));
+    madeDefault(a.id);
+  };
+
   if (editing !== undefined) {
     const agent = editing ? (agents ?? []).find((a) => a.id === editing) ?? null : null;
     return (
       <AgentEditor
         key={editing ?? 'new'}
         agent={agent}
+        agents={agents ?? []}
+        onMadeDefault={madeDefault}
         members={members}
         canEdit={canEdit}
         workspaceModel={workspaceModel}
@@ -115,6 +151,9 @@ export function AgentsPanel({ configured, workspaceModel, usesPlatform = false, 
     return (
       <div className="space-y-4">
         <HeaderBack onClick={() => setPicking(false)} label={tt('back')} />
+        {canDraft && (
+          <AiDraftBox hasContent={false} defaultOpen placeholder={tt('aiPlaceholder')} run={draftNew} />
+        )}
         <h2 className="text-base font-semibold text-foreground">{tt('title')}</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {AGENT_TEMPLATE_IDS.map((id) => {
@@ -134,6 +173,19 @@ export function AgentsPanel({ configured, workspaceModel, usesPlatform = false, 
               </button>
             );
           })}
+          {canAddRouter && (
+            <button
+              type="button"
+              onClick={pickRouter}
+              className="flex flex-col items-start gap-2 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/50 hover:bg-muted/50"
+            >
+              <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <Split className="size-4" />
+              </span>
+              <span className="font-medium text-foreground">{tt('router.name')}</span>
+              <span className="text-xs text-muted-foreground">{tt('router.description')}</span>
+            </button>
+          )}
         </div>
       </div>
     );
@@ -151,9 +203,9 @@ export function AgentsPanel({ configured, workspaceModel, usesPlatform = false, 
       )}
 
       {agents !== null && agents.length > 0 && (
-        <div className="flex items-center justify-end gap-2">
+        <TabActions>
           {canEdit && agents.length > 1 && (
-            <label className="mr-auto flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
+            <label className="mr-1 flex cursor-pointer items-center gap-2 text-sm text-muted-foreground">
               <Checkbox
                 checked={selected.size === agents.length}
                 onCheckedChange={(v) => setSelected(v === true ? new Set(agents.map((a) => a.id)) : new Set())}
@@ -167,7 +219,7 @@ export function AgentsPanel({ configured, workspaceModel, usesPlatform = false, 
               <Plus className="mr-1.5 h-4 w-4" /> {t('newAgent')}
             </Button>
           )}
-        </div>
+        </TabActions>
       )}
 
       {canEdit && selected.size > 0 && (
@@ -227,6 +279,11 @@ export function AgentsPanel({ configured, workspaceModel, usesPlatform = false, 
               <button type="button" onClick={() => { setEditorTab('setup'); setEditing(a.id); }} className="min-w-0 flex-1 text-left">
                 <div className="flex items-center gap-2">
                   <span className="truncate font-medium text-foreground hover:underline">{a.name}</span>
+                  {a.kind === 'router' && (
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                      <Split className="h-2.5 w-2.5" /> {t('router')}
+                    </span>
+                  )}
                   {a.is_default && (
                     <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
                       <Star className="h-2.5 w-2.5" /> {t('default')}
@@ -248,14 +305,24 @@ export function AgentsPanel({ configured, workspaceModel, usesPlatform = false, 
                 )}
               </div>
               <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs">
-                <button
-                  type="button"
-                  onClick={() => { setEditorTab('knowledge'); setEditing(a.id); }}
-                  className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  {a.knowledge_mode === 'all' ? t('wholeLibrary') : t('sources', { count: a.source_count })}
-                </button>
+                {a.kind === 'router' ? (
+                  <span />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => { setEditorTab('knowledge'); setEditing(a.id); }}
+                    className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    {a.knowledge_mode === 'all' ? t('wholeLibrary') : t('sources', { count: a.source_count })}
+                  </button>
+                )}
+                <span className="flex items-center gap-3">
+                {canEdit && !a.is_default && a.is_active && agents.length > 1 && (
+                  <button type="button" onClick={() => void makeDefault(a)} className="text-muted-foreground hover:text-foreground">
+                    {t('makeDefault')}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => { setEditorTab('playground'); setEditing(a.id); }}
@@ -263,6 +330,7 @@ export function AgentsPanel({ configured, workspaceModel, usesPlatform = false, 
                 >
                   {t('test')}
                 </button>
+                </span>
               </div>
             </div>
           ))}

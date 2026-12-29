@@ -1,5 +1,6 @@
 'use client';
 
+import { TabActions } from '@/components/layout/tab-actions';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { BookOpen, Loader2, Plus, ThumbsDown, ThumbsUp } from 'lucide-react';
@@ -107,7 +108,7 @@ export function AiInsights() {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
+      <TabActions>
         <Select value={String(days)} onValueChange={(v) => v && setDays(Number(v))}>
           <SelectTrigger className="w-40">
             <SelectValue>{t('lastDays', { days })}</SelectValue>
@@ -120,7 +121,7 @@ export function AiInsights() {
             ))}
           </SelectContent>
         </Select>
-      </div>
+      </TabActions>
 
       {data === null ? (
         <div className="flex justify-center py-16 text-muted-foreground">

@@ -3721,7 +3721,8 @@
       "saveAsCheck": "Simpan sebagai pemeriksaan",
       "checkSaved": "Disimpan sebagai pemeriksaan",
       "checkSavedShort": "Tersimpan",
-      "checkFailed": "Gagal menyimpan pemeriksaan."
+      "checkFailed": "Gagal menyimpan pemeriksaan.",
+      "routedTo": "Diarahkan ke {name}"
     },
     "usage": {
       "title": "Penggunaan token",
@@ -3764,7 +3765,11 @@
       "wholeLibrary": "Seluruh pustaka",
       "sources": "{count, plural, =0 {Tanpa pengetahuan} other {# sumber}}",
       "test": "Uji",
-      "selectAll": "Pilih semua"
+      "selectAll": "Pilih semua",
+      "router": "Router",
+      "makeDefault": "Jadikan bawaan",
+      "madeDefault": "{name} sekarang agen bawaan",
+      "makeDefaultFailed": "Gagal mengganti agen bawaan."
     },
     "editor": {
       "nameRequired": "Beri nama agen.",
@@ -3852,7 +3857,17 @@
       "followupOff": "Mati",
       "followupAfter": "Setelah {hours} jam",
       "followupTag": "Hanya obrolan bertag",
-      "followupAnyChat": "Semua obrolan"
+      "followupAnyChat": "Semua obrolan",
+      "newRouter": "Router baru",
+      "routerRules": "Aturan pemilahan",
+      "routerRulesPlaceholder": "mis. Harga dan pesanan ke Penjualan. Kerusakan dan keluhan ke Dukungan.",
+      "routerNotDefault": "Router ini hanya memilah chat selama menjadi agen bawaan.",
+      "routerChoices": "Agen yang bisa dipilih",
+      "routerChoicesHint": "Tanpa centang berarti agen mana pun.",
+      "routerFallback": "Jika ragu, gunakan",
+      "routerFallbackAuto": "Agen prioritas tertinggi",
+      "aiDraftPlaceholder": "Apa tugas agen ini?",
+      "aiEditPlaceholder": "Apa yang perlu diubah?"
     },
     "tools": {
       "title": "Integrasi yang boleh dipakai agen ini",
@@ -4031,7 +4046,13 @@
         "name": "Agen admin",
         "description": "Meja depan untuk tagihan, pemesanan, akun, dan status pesanan; mengumpulkan detail dan menyerahkan setiap perubahan ke tim.",
         "agentName": "Agen admin"
-      }
+      },
+      "router": {
+        "name": "Router",
+        "description": "Membaca setiap chat baru dan memilih agen mana yang menjawab. Memakai kredit AI.",
+        "agentName": "Router"
+      },
+      "aiPlaceholder": "Jelaskan agen yang Anda inginkan"
     },
     "rules": {
       "tags": "Kontak punya tag",
@@ -4075,7 +4096,8 @@
         "rules": "aturannya cocok",
         "channel": "menangani kanal ini",
         "default": "agen default",
-        "none": "tidak ada"
+        "none": "tidak ada",
+        "router": "router"
       }
     },
     "tabInsights": "Wawasan",
@@ -7633,7 +7655,8 @@
         "sourceIdsRequired": "source_ids (array) wajib diisi",
         "unknownSources": "Beberapa sumber tidak ada di pustaka ini",
         "linkFailed": "Gagal memperbarui pengetahuan agen",
-        "personaTooLong": "Salah satu kolom kepribadian terlalu panjang."
+        "personaTooLong": "Salah satu kolom kepribadian terlalu panjang.",
+        "defaultInactive": "Aktifkan agen sebelum menjadikannya bawaan."
       },
       "library": {
         "loadFailed": "Gagal memuat pustaka pengetahuan",

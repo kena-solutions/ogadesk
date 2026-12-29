@@ -3721,7 +3721,8 @@
       "saveAsCheck": "حفظ كفحص",
       "checkSaved": "تم الحفظ كفحص",
       "checkSavedShort": "تم الحفظ",
-      "checkFailed": "تعذر حفظ الفحص."
+      "checkFailed": "تعذر حفظ الفحص.",
+      "routedTo": "حُوِّلت إلى {name}"
     },
     "usage": {
       "title": "استهلاك الرموز",
@@ -3764,7 +3765,11 @@
       "wholeLibrary": "المكتبة كاملة",
       "sources": "{count, plural, =0 {لا معرفة} =1 {مصدر واحد} other {# مصادر}}",
       "test": "اختبار",
-      "selectAll": "تحديد الكل"
+      "selectAll": "تحديد الكل",
+      "router": "موجّه",
+      "makeDefault": "تعيين كافتراضي",
+      "madeDefault": "{name} هو الآن الوكيل الافتراضي",
+      "makeDefaultFailed": "تعذّر تغيير الوكيل الافتراضي."
     },
     "editor": {
       "nameRequired": "سمِّ الوكيل.",
@@ -3852,7 +3857,17 @@
       "followupOff": "متوقف",
       "followupAfter": "بعد {hours} ساعات",
       "followupTag": "المحادثات الموسومة فقط",
-      "followupAnyChat": "أي محادثة"
+      "followupAnyChat": "أي محادثة",
+      "newRouter": "موجّه جديد",
+      "routerRules": "قواعد الفرز",
+      "routerRulesPlaceholder": "مثال: الأسعار والطلبات إلى المبيعات. الأعطال والشكاوى إلى الدعم.",
+      "routerNotDefault": "لا يفرز هذا الموجّه المحادثات إلا عندما يكون الوكيل الافتراضي.",
+      "routerChoices": "الوكلاء الذين يمكنه الاختيار منهم",
+      "routerChoicesHint": "عدم تحديد أي وكيل يعني أي وكيل.",
+      "routerFallback": "عند الشك، استخدم",
+      "routerFallbackAuto": "الوكيل الأعلى أولوية",
+      "aiDraftPlaceholder": "ماذا يجب أن يفعل هذا الوكيل؟",
+      "aiEditPlaceholder": "ما الذي تريد تغييره؟"
     },
     "tools": {
       "title": "التكاملات التي يمكن لهذا الوكيل استخدامها",
@@ -4031,7 +4046,13 @@
         "name": "الوكيل الإداري",
         "description": "مكتب استقبال للفواتير والحجوزات والحسابات وحالة الطلبات؛ يجمع التفاصيل ويحيل أي تغيير إلى فريقك.",
         "agentName": "الوكيل الإداري"
-      }
+      },
+      "router": {
+        "name": "موجّه",
+        "description": "يقرأ كل محادثة جديدة ويختار أي وكلائك يرد عليها. يستهلك أرصدة الذكاء الاصطناعي.",
+        "agentName": "موجّه"
+      },
+      "aiPlaceholder": "صف الوكيل الذي تريده"
     },
     "rules": {
       "tags": "لدى جهة الاتصال وسم",
@@ -4075,7 +4096,8 @@
         "rules": "تطابق قواعده",
         "channel": "يغطي هذه القناة",
         "default": "الوكيل الافتراضي",
-        "none": "لا أحد"
+        "none": "لا أحد",
+        "router": "الموجّه"
       }
     },
     "tabInsights": "التحليلات",
@@ -7633,7 +7655,8 @@
         "sourceIdsRequired": "source_ids (مصفوفة) مطلوب",
         "unknownSources": "بعض المصادر ليست في هذه المكتبة",
         "linkFailed": "فشل تحديث معرفة الوكيل",
-        "personaTooLong": "أحد حقول الشخصية طويل جدًا."
+        "personaTooLong": "أحد حقول الشخصية طويل جدًا.",
+        "defaultInactive": "شغّل الوكيل قبل جعله افتراضيًا."
       },
       "library": {
         "loadFailed": "فشل تحميل مكتبة المعرفة",

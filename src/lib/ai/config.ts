@@ -2,8 +2,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import type { AiConfig } from './types'
 import { platformEmbedder } from './embedder'
-import { AGENT_COLUMNS, hasRouting, pickAgent, type AgentTarget, type AiAgentRow } from './agents'
+import { AGENT_COLUMNS, hasRouting, isRouter, pickAgent, type AgentTarget, type AiAgentRow } from './agents'
 import { checkAiAdminGate } from './admin-gate'
+import { resolveRouter } from './router'
 
 interface AiConfigRow {
   provider: 'openai' | 'anthropic' | 'openai_compatible'
@@ -128,14 +129,19 @@ export async function loadAgentConfig(
 
   const agentRows = rows as AiAgentRow[]
   let routed = target
-  if (!target.context && target.contextLoader && agentRows.some((a) => a.is_active && hasRouting(a.routing))) {
+  if (!target.context && target.contextLoader && agentRows.some((a) => isRouter(a) || (a.is_active && hasRouting(a.routing)))) {
     try {
       routed = { ...target, context: await target.contextLoader() }
     } catch (err) {
       console.error('[ai config] routing context failed, ignoring agent rules:', err)
     }
   }
-  const agent = pickAgent(agentRows, routed)
+  let agent = pickAgent(agentRows, routed)
+  let routedBy: string | null = null
+  if (agent && isRouter(agent)) {
+    routedBy = agent.name
+    agent = await resolveRouter(db, { accountId, workspace, router: agent, agents: agentRows, target: routed })
+  }
   if (!agent) return null
 
   let knowledgeSourceIds: string[] | null = null
@@ -161,6 +167,7 @@ export async function loadAgentConfig(
     handoffAgentId: agent.handoff_agent_id,
     agentId: agent.id,
     agentName: agent.name,
+    routedBy,
     knowledgeSourceIds,
     toolIntegrations: Array.isArray(agent.tool_integrations) ? agent.tool_integrations : null,
     persona: {

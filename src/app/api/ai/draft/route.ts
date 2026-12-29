@@ -69,6 +69,7 @@ export async function POST(request: Request) {
     const config = await loadAgentConfig(supabase, accountId, {
       conversationAgentId: conversation.ai_agent_id ?? null,
       channel: conversation.channel ?? 'whatsapp',
+      conversationId,
       contextLoader: () => loadRoutingContext(supabase, { accountId, conversationId }),
     }).catch((err) => {
       // Decrypt failure - surface distinctly from "not configured".

@@ -11,6 +11,7 @@ import { AiUsageCard } from '@/components/agents/ai-usage';
 import { AiConfig } from '@/components/settings/ai-config';
 import { useAuth } from '@/hooks/use-auth';
 import { canEditSettings } from '@/lib/auth/roles';
+import { TabActionsProvider, TabRow } from '@/components/layout/tab-actions';
 
 type Tab = 'agents' | 'knowledge' | 'insights' | 'settings' | 'usage';
 
@@ -53,10 +54,11 @@ export default function AgentsPage() {
   }, [loadConfig]);
 
   return (
-    <div>
+    <TabActionsProvider>
       {decided && (
         <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
           {!(tab === 'agents' && detailOpen) && (
+          <TabRow>
           <TabsList>
             <TabsTrigger value="agents">
               <Bot className="mr-1.5 h-4 w-4" /> {t('tabAgents')}
@@ -78,6 +80,7 @@ export default function AgentsPage() {
               </TabsTrigger>
             )}
           </TabsList>
+          </TabRow>
           )}
 
           <TabsContent value="agents" className={detailOpen ? '' : 'mt-4'}>
@@ -111,6 +114,6 @@ export default function AgentsPage() {
           )}
         </Tabs>
       )}
-    </div>
+    </TabActionsProvider>
   );
 }

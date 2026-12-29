@@ -7,14 +7,15 @@ import { toast } from 'sonner';
 
 import { aiErrorKey } from '@/components/templates/ai-email-client';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 /**
  * "Draft with AI" (nothing written yet) or "Edit with AI" (there is a message): say what you want and the whole
  * template is filled in. `run` does the work and says whether it worked; nothing is submitted or sent.
  */
-export function AiDraftBox({ hasContent, disabled, placeholder, run }: { hasContent: boolean; disabled?: boolean; placeholder: string; run: (instruction: string) => Promise<{ ok: true } | { ok: false; error: string }> }) {
+export function AiDraftBox({ hasContent, disabled, placeholder, successText, defaultOpen = false, className, run }: { hasContent: boolean; disabled?: boolean; placeholder: string; successText?: string; defaultOpen?: boolean; className?: string; run: (instruction: string) => Promise<{ ok: true } | { ok: false; error: string }> }) {
   const t = useTranslations('EmailEditor');
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -25,7 +26,7 @@ export function AiDraftBox({ hasContent, disabled, placeholder, run }: { hasCont
     const out = await run(instruction);
     setBusy(false);
     if (!out.ok) return void toast.error(t(aiErrorKey(out.error)));
-    toast.success(t('aiDrafted'));
+    toast.success(successText ?? t('aiDrafted'));
     setText('');
     setOpen(false);
   }
@@ -38,10 +39,10 @@ export function AiDraftBox({ hasContent, disabled, placeholder, run }: { hasCont
     );
   }
   return (
-    <div className="bg-muted/50 flex items-center gap-1.5 rounded-lg border p-1.5">
+    <div className={cn('bg-muted/50 flex items-center gap-1.5 rounded-lg border p-1.5', className)}>
       <Sparkles className="text-primary ml-1.5 size-4 shrink-0" />
       <input
-        autoFocus
+        autoFocus={!defaultOpen}
         value={text}
         maxLength={500}
         disabled={busy}

@@ -23,7 +23,7 @@ export interface AgentTemplate {
   auto_reply_max_per_conversation: number | null
 }
 
-const SHARED_RULES = `
+export const SHARED_RULES = `
 General rules:
 - Answer only from the knowledge you have been given and the conversation. Never invent prices, policies, dates or stock levels.
 - Keep replies short and friendly, suitable for a chat: a few sentences, plain language, no long lists unless asked.

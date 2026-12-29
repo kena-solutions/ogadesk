@@ -4258,7 +4258,8 @@
       "saveAsCheck": "Guardar como comprobación",
       "checkSaved": "Guardada como comprobación",
       "checkSavedShort": "Guardada",
-      "checkFailed": "No se pudo guardar la comprobación."
+      "checkFailed": "No se pudo guardar la comprobación.",
+      "routedTo": "Enviado a {name}"
     },
     "usage": {
       "title": "Uso de tokens",
@@ -4301,7 +4302,11 @@
       "wholeLibrary": "Toda la biblioteca",
       "sources": "{count, plural, =0 {Sin conocimiento} =1 {# fuente} other {# fuentes}}",
       "test": "Probar",
-      "selectAll": "Seleccionar todo"
+      "selectAll": "Seleccionar todo",
+      "router": "Enrutador",
+      "makeDefault": "Usar por defecto",
+      "madeDefault": "{name} es ahora el agente por defecto",
+      "makeDefaultFailed": "No se pudo cambiar el agente por defecto."
     },
     "editor": {
       "nameRequired": "Ponle un nombre al agente.",
@@ -4389,7 +4394,17 @@
       "followupOff": "Desactivado",
       "followupAfter": "Tras {hours, plural, =1 {# hora} other {# horas}}",
       "followupTag": "Solo chats con la etiqueta",
-      "followupAnyChat": "Cualquier chat"
+      "followupAnyChat": "Cualquier chat",
+      "newRouter": "Nuevo enrutador",
+      "routerRules": "Reglas de reparto",
+      "routerRulesPlaceholder": "p. ej. Precios y pedidos van a Ventas. Fallos y quejas van a Soporte.",
+      "routerNotDefault": "Este enrutador solo reparte chats mientras sea el agente por defecto.",
+      "routerChoices": "Agentes que puede elegir",
+      "routerChoicesHint": "Sin marcar ninguno, vale cualquiera.",
+      "routerFallback": "En caso de duda, usar",
+      "routerFallbackAuto": "Agente con más prioridad",
+      "aiDraftPlaceholder": "¿Qué debe hacer este agente?",
+      "aiEditPlaceholder": "¿Qué hay que cambiar?"
     },
     "tools": {
       "title": "Integraciones que puede usar este agente",
@@ -4568,7 +4583,13 @@
         "name": "Agente administrativo",
         "description": "Recepción para facturación, reservas, cuentas y estado de pedidos; recoge los datos y pasa cualquier cambio a tu equipo.",
         "agentName": "Agente administrativo"
-      }
+      },
+      "router": {
+        "name": "Enrutador",
+        "description": "Lee cada chat nuevo y elige cuál de tus agentes responde. Usa créditos de IA.",
+        "agentName": "Enrutador"
+      },
+      "aiPlaceholder": "Describe el agente que quieres"
     },
     "rules": {
       "tags": "El contacto tiene una etiqueta",
@@ -4612,7 +4633,8 @@
         "rules": "sus reglas coinciden",
         "channel": "cubre este canal",
         "default": "agente predeterminado",
-        "none": "ninguno"
+        "none": "ninguno",
+        "router": "enrutador"
       }
     },
     "tabInsights": "Análisis",
@@ -5326,7 +5348,8 @@
         "sourceIdsRequired": "source_ids (lista) es obligatorio",
         "unknownSources": "Algunas fuentes no están en esta biblioteca",
         "linkFailed": "No se pudo actualizar el conocimiento del agente",
-        "personaTooLong": "Uno de los campos de personalidad es demasiado largo."
+        "personaTooLong": "Uno de los campos de personalidad es demasiado largo.",
+        "defaultInactive": "Activa el agente antes de ponerlo por defecto."
       },
       "library": {
         "loadFailed": "No se pudo cargar la biblioteca de conocimiento",

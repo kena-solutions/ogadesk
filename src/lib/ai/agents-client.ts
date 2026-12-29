@@ -4,7 +4,7 @@
 // ============================================================
 
 import type { AgentActions } from './tools/crm-actions';
-import type { AgentChannel, AgentRouting, KnowledgeMode, ReplyMode } from './agents'
+import type { AgentChannel, AgentKind, AgentRouting, KnowledgeMode, ReplyMode, RouterSettings } from './agents'
 
 export interface AgentDto {
   id: string
@@ -12,6 +12,8 @@ export interface AgentDto {
   description: string | null
   is_active: boolean
   is_default: boolean
+  kind?: AgentKind
+  router?: RouterSettings | null
   model: string | null
   system_prompt: string | null
   auto_reply_enabled: boolean

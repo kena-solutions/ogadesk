@@ -12,6 +12,8 @@ interface Turn {
   content: string;
   /** assistant-only: the agent signalled a human handoff on this turn. */
   handoff?: boolean;
+  /** assistant-only: the agent a router picked for this reply. */
+  routedTo?: string;
   /** assistant-only: the knowledge excerpts the reply was grounded in. */
   sources?: PlaygroundSource[];
   /** assistant-only: tools the AI called for this reply (read tools ran; actions were only described). */
@@ -120,6 +122,7 @@ export function AiPlayground({
               ? data.reply
               : '',
           handoff: Boolean(data.handoff),
+          routedTo: data.routedBy && typeof data.agent === 'string' ? data.agent : undefined,
           sources: Array.isArray(data.sources) ? data.sources : [],
           toolCalls: Array.isArray(data.toolCalls) ? data.toolCalls : [],
         },
@@ -203,6 +206,7 @@ export function AiPlayground({
                   : 'rounded-bl-sm bg-muted text-foreground',
               )}
             >
+              {turn.routedTo && <p className="mb-1 text-[11px] font-medium text-primary">{t('routedTo', { name: turn.routedTo })}</p>}
               {turn.content && <p className="whitespace-pre-wrap">{turn.content}</p>}
               {turn.role === 'assistant' && turn.handoff && (
                 <p

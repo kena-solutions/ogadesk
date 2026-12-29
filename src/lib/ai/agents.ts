@@ -14,9 +14,22 @@ export type KnowledgeMode = 'all' | 'selected'
 /** 'fallback' = reply only when no flow or automation already replied; 'always' = reply regardless. */
 export type ReplyMode = 'fallback' | 'always'
 
+export type AgentKind = 'agent' | 'router'
+
+/** What a router may pick from. Empty/absent = any agent. */
+export interface RouterSettings {
+  agent_ids?: string[]
+  /** Used when the router can't decide; absent = the best-priority candidate. */
+  fallback_agent_id?: string | null
+}
+
 export interface AiAgentRow {
   id: string
   name: string
+  /** 'router' never answers: it picks which agent does. Absent = 'agent'. */
+  kind?: AgentKind | null
+  router?: RouterSettings | null
+  description?: string | null
   is_active: boolean
   is_default: boolean
   model: string | null
@@ -49,7 +62,7 @@ export interface AiAgentRow {
 }
 
 export const AGENT_COLUMNS =
-  'id, name, is_active, is_default, model, system_prompt, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, channels, priority, knowledge_mode, reply_mode, routing, created_at, persona_gender, persona_tone, persona_behaviour, persona_avoid, persona_never, tool_integrations, monthly_token_cap, actions, followup_after_hours, followup_tag_id'
+  'id, name, is_active, is_default, model, system_prompt, auto_reply_enabled, auto_reply_max_per_conversation, handoff_agent_id, channels, priority, knowledge_mode, reply_mode, routing, created_at, persona_gender, persona_tone, persona_behaviour, persona_avoid, persona_never, tool_integrations, monthly_token_cap, actions, followup_after_hours, followup_tag_id, kind, router, description'
 
 export const AGENT_CHANNELS: readonly AgentChannel[] = ['whatsapp', 'web_chat', 'email']
 
@@ -87,9 +100,13 @@ export interface AgentTarget {
   context?: RoutingContext
   /** Loads the context on demand; only called when some active agent has rules. */
   contextLoader?: () => Promise<RoutingContext>
+  /** The chat, so a router can reuse the pick it already made for it. */
+  conversationId?: string | null
+  /** Save the router's pick on the chat (only where the AI actually answers). */
+  persistRoute?: boolean
 }
 
-export type RouteReason = 'pinned' | 'default_requested' | 'override' | 'rules' | 'channel' | 'default' | 'none'
+export type RouteReason = 'pinned' | 'default_requested' | 'override' | 'rules' | 'router' | 'channel' | 'default' | 'none'
 
 export interface RouteDecision {
   agent: AiAgentRow | null
@@ -121,7 +138,9 @@ export function matchRouting(routing: AgentRouting, ctx: RoutingContext | undefi
   return matched
 }
 
-const byPriority = (a: AiAgentRow, b: AiAgentRow) =>
+export const isRouter = (a: Pick<AiAgentRow, 'kind'>): boolean => a.kind === 'router'
+
+export const byPriority = (a: AiAgentRow, b: AiAgentRow) =>
   b.priority - a.priority || Number(b.is_default) - Number(a.is_default) || a.created_at.localeCompare(b.created_at)
 
 /**
@@ -129,8 +148,10 @@ const byPriority = (a: AiAgentRow, b: AiAgentRow) =>
  *   1. the pinned `agentId` (any state);
  *   2. the conversation's override, if active;
  *   3. active agents whose rules match (tag / keyword / hours), best priority first;
- *   4. active agents with no rules that cover the channel, best priority first;
- *   5. the default agent, if active (its own rules are ignored: it is the catch-all).
+ *   4. the default, when it is a router (it then picks an agent, see ./router);
+ *   5. active agents with no rules that cover the channel, best priority first;
+ *   6. the default agent, if active (its own rules are ignored: it is the catch-all).
+ * Routers are never chosen by steps 3 and 5: one takes chats only as the default.
  * An agent whose rules don't match is skipped. Returns agent null when nothing qualifies (AI off for this chat).
  */
 export function routeAgent(agents: AiAgentRow[], target: AgentTarget): RouteDecision {
@@ -147,20 +168,22 @@ export function routeAgent(agents: AiAgentRow[], target: AgentTarget): RouteDeci
   const covers = (a: AiAgentRow) => !target.channel || (a.channels ?? []).includes(target.channel)
 
   const ruled = active
-    .filter((a) => hasRouting(a.routing) && covers(a))
+    .filter((a) => !isRouter(a) && hasRouting(a.routing) && covers(a))
     .map((a) => ({ a, matched: matchRouting(a.routing as AgentRouting, target.context) }))
     .filter((x): x is { a: AiAgentRow; matched: ('tags' | 'keywords' | 'hours')[] } => x.matched !== null)
     .sort((x, y) => byPriority(x.a, y.a))
   if (ruled.length > 0) return { agent: ruled[0].a, reason: 'rules', matched: ruled[0].matched }
 
-  if (target.channel) {
-    const covering = active.filter((a) => !hasRouting(a.routing) && covers(a)).sort(byPriority)
-    if (covering.length > 0) return { agent: covering[0], reason: 'channel' }
-  }
-
   // The catch-all default covers the older channels. Email is answered only by agents that list it: a reply
   // to an email can start a loop with someone else's auto-responder, so it is never a surprise.
   const fallback = active.find((a) => a.is_default && (target.channel !== 'email' || covers(a))) ?? null
+  if (fallback && isRouter(fallback)) return { agent: fallback, reason: 'router' }
+
+  if (target.channel) {
+    const covering = active.filter((a) => !isRouter(a) && !hasRouting(a.routing) && covers(a)).sort(byPriority)
+    if (covering.length > 0) return { agent: covering[0], reason: 'channel' }
+  }
+
   return { agent: fallback, reason: fallback ? 'default' : 'none' }
 }
 
@@ -193,7 +216,8 @@ export function normalizeChannels(input: unknown): AgentChannel[] {
  * channels it lists; the default agent is also the catch-all for the older channels (but not for email, see
  * routeAgent). Routing rules can still hold an agent back for a particular chat, so this is "can answer here".
  */
-export function aiReplyChannels(agents: Pick<AiAgentRow, 'is_active' | 'auto_reply_enabled' | 'is_default' | 'channels'>[]): AgentChannel[] {
-  const live = agents.filter((a) => a.is_active && a.auto_reply_enabled)
+export function aiReplyChannels(agents: Pick<AiAgentRow, 'is_active' | 'auto_reply_enabled' | 'is_default' | 'channels' | 'kind'>[]): AgentChannel[] {
+  // A router that isn't the default takes no chats, so it covers nothing.
+  const live = agents.filter((a) => a.is_active && a.auto_reply_enabled && (!isRouter(a) || a.is_default))
   return AGENT_CHANNELS.filter((c) => live.some((a) => (a.channels ?? []).includes(c) || (a.is_default && c !== 'email')))
 }

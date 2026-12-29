@@ -17,7 +17,7 @@ import { changesVersionedFields, saveVersion, type AgentSnapshot } from './versi
 
 /** Most agents a workspace may have; keeps routing and the UI sane. */
 export const MAX_AGENTS = 20
-export const AGENT_SELECT = `${AGENT_COLUMNS}, description, updated_at`
+export const AGENT_SELECT = `${AGENT_COLUMNS}, updated_at`
 const MAX_QUERY = 1000
 
 export type ServiceError =
@@ -27,6 +27,7 @@ export type ServiceError =
   | 'handoff_not_member'
   | 'agent_limit'
   | 'default_undeletable'
+  | 'default_inactive'
   | 'source_ids_required'
   | 'unknown_sources'
   | 'source_limit'
@@ -123,10 +124,10 @@ export async function createAgent(db: SupabaseClient, accountId: string, actorId
   if (!(await allMembers(db, accountId, [...(pool ?? []), ...(columns.handoff_agent_id ? [columns.handoff_agent_id] : [])]))) return no(400, 'handoff_not_member')
   const { count } = await db.from('ai_agents').select('id', { count: 'exact', head: true }).eq('account_id', accountId)
   if ((count ?? 0) >= MAX_AGENTS) return no(400, 'agent_limit')
-  // The first agent in a workspace becomes its default.
+  // The first agent in a workspace becomes its default. Not a router: it would have nothing to route to.
   const { data, error } = await db
     .from('ai_agents')
-    .insert({ ...columns, account_id: accountId, created_by: actorId, is_default: (count ?? 0) === 0 })
+    .insert({ ...columns, account_id: accountId, created_by: actorId, is_default: (count ?? 0) === 0 && columns.kind !== 'router' })
     .select(AGENT_SELECT)
     .single()
   if (error || !data) return no(500, 'failed')
@@ -167,6 +168,16 @@ export async function updateAgent(db: SupabaseClient, accountId: string, id: str
     row = { ...row, handoff_agent_id: pool[0] ?? null, handoff_member_ids: pool }
   }
   return ok(row)
+}
+
+/** Make this agent the catch-all (or, for a router, the one that sorts new chats). It must be on. */
+export async function setDefaultAgent(db: SupabaseClient, accountId: string, id: string): Promise<Result<{ id: string }>> {
+  const { data: agent } = await db.from('ai_agents').select('id, is_active').eq('id', id).eq('account_id', accountId).maybeSingle()
+  if (!agent) return no(404, 'not_found')
+  if (!agent.is_active) return no(400, 'default_inactive')
+  const { data, error } = await db.rpc('set_default_ai_agent', { p_account: accountId, p_agent: id })
+  if (error || data !== true) return no(500, 'failed')
+  return ok({ id })
 }
 
 /** The default agent can't be deleted. */

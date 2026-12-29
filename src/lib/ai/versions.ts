@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 export const VERSION_FIELDS = [
   'name', 'description', 'system_prompt', 'model',
   'persona_gender', 'persona_tone', 'persona_behaviour', 'persona_avoid', 'persona_never',
-  'reply_mode', 'auto_reply_max_per_conversation', 'monthly_token_cap', 'knowledge_mode', 'channels', 'routing',
+  'reply_mode', 'auto_reply_max_per_conversation', 'monthly_token_cap', 'knowledge_mode', 'channels', 'routing', 'router',
 ] as const
 export type VersionField = (typeof VERSION_FIELDS)[number]
 

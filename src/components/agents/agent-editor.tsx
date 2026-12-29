@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { AgentTools } from './agent-tools';
-import { Blocks, BookOpen, Loader2, Plus, Search, Settings2, Sparkles, Trash2 } from 'lucide-react';
+import { Blocks, BookOpen, Loader2, Plus, Search, Settings2, Sparkles, Star, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,7 +24,10 @@ import { AgentHistory } from './agent-history';
 import { AgentSaveCheck, type TrialCase } from './agent-save-check';
 import type { AccountMember } from '@/types';
 import type { AgentDto } from '@/lib/ai/agents-client';
-import type { AgentChannel, AgentRouting, KnowledgeMode } from '@/lib/ai/agents';
+import type { AgentChannel, AgentKind, AgentRouting, KnowledgeMode, RouterSettings } from '@/lib/ai/agents';
+import type { AgentDraft } from '@/lib/ai/agent-draft';
+import { AiDraftBox } from '@/components/templates/ai-draft-box';
+import { makeDefaultAgent, requestAgentDraft } from './agent-actions';
 import { RoutingRules } from './routing-rules';
 import { useAuth } from '@/hooks/use-auth';
 import { createClient } from '@/lib/supabase/client';
@@ -40,6 +43,8 @@ const CHANNELS: AgentChannel[] = ['whatsapp', 'web_chat', 'email'];
 type SubTab = 'setup' | 'knowledge' | 'tools' | 'playground';
 
 interface Form {
+  kind: AgentKind;
+  router: RouterSettings;
   name: string;
   description: string;
   is_active: boolean;
@@ -74,10 +79,14 @@ interface PersonaDefaults {
 }
 
 /** A template pre-fills a NEW agent; its name/description are already translated. */
-export type AgentPreset = AgentTemplate & { name: string; description: string };
+export type AgentPreset = Omit<AgentTemplate, 'id'> & { name: string; description: string; kind?: AgentKind; routing?: AgentRouting } & Partial<
+    Pick<Form, 'persona_tone' | 'persona_behaviour' | 'persona_avoid' | 'persona_never'>
+  >;
 
 function toForm(a: AgentDto | null, preset?: AgentPreset | null): Form {
   return {
+    kind: a?.kind ?? preset?.kind ?? 'agent',
+    router: a?.router ?? {},
     name: a?.name ?? preset?.name ?? '',
     description: a?.description ?? preset?.description ?? '',
     is_active: a?.is_active ?? true,
@@ -91,17 +100,19 @@ function toForm(a: AgentDto | null, preset?: AgentPreset | null): Form {
     auto_reply_max_per_conversation: a ? a.auto_reply_max_per_conversation : (preset?.auto_reply_max_per_conversation ?? null),
     handoff_member_ids: a?.handoff_member_ids ?? (a?.handoff_agent_id ? [a.handoff_agent_id] : []),
     channels: a?.channels ?? preset?.channels ?? ['whatsapp', 'web_chat', 'email'],
-    routing: a?.routing ?? {},
+    routing: a?.routing ?? preset?.routing ?? {},
     persona_gender: a?.persona_gender ?? '',
-    persona_tone: a?.persona_tone ?? '',
-    persona_behaviour: a?.persona_behaviour ?? '',
-    persona_avoid: a?.persona_avoid ?? '',
-    persona_never: a?.persona_never ?? '',
+    persona_tone: a?.persona_tone ?? preset?.persona_tone ?? '',
+    persona_behaviour: a?.persona_behaviour ?? preset?.persona_behaviour ?? '',
+    persona_avoid: a?.persona_avoid ?? preset?.persona_avoid ?? '',
+    persona_never: a?.persona_never ?? preset?.persona_never ?? '',
   };
 }
 
 export function AgentEditor({
   agent,
+  agents,
+  onMadeDefault,
   members,
   canEdit,
   workspaceModel,
@@ -114,6 +125,9 @@ export function AgentEditor({
 }: {
   /** null = creating a new agent. */
   agent: AgentDto | null;
+  /** The workspace's agents, for a router to choose from. */
+  agents: AgentDto[];
+  onMadeDefault: (id: string) => void;
   members: AccountMember[];
   canEdit: boolean;
   /** The workspace model, shown as the default. */
@@ -161,6 +175,57 @@ export function AgentEditor({
     };
   }, []);
   const [deleting, setDeleting] = useState(false);
+  const [defaulting, setDefaulting] = useState(false);
+  // Bumped when the AI rewrites the form, so fields that keep their own text start over.
+  const [drafted, setDrafted] = useState(0);
+  const tl = useTranslations('Agents.list');
+  const router = form.kind === 'router';
+  const choices = agents.filter((a) => a.kind !== 'router');
+
+  const makeDefault = async () => {
+    if (!agent) return;
+    setDefaulting(true);
+    try {
+      const error = await makeDefaultAgent(agent.id);
+      if (error !== null) return void toast.error(error || tl('makeDefaultFailed'));
+      toast.success(tl('madeDefault', { name: agent.name }));
+      onMadeDefault(agent.id);
+    } finally {
+      setDefaulting(false);
+    }
+  };
+
+  const draft = async (instruction: string) => {
+    const current = form.system_prompt.trim()
+      ? {
+          name: form.name,
+          description: form.description,
+          system_prompt: form.system_prompt,
+          persona_tone: form.persona_tone,
+          persona_behaviour: form.persona_behaviour,
+          persona_avoid: form.persona_avoid,
+          persona_never: form.persona_never,
+        }
+      : null;
+    const out = await requestAgentDraft(instruction, current, form.kind);
+    if (!out.ok) return out;
+    const d: AgentDraft = out.draft;
+    setForm((f) => ({
+      ...f,
+      // An edit keeps what the answer left empty; the name is only replaced when there was none or it changed.
+      name: d.name || f.name,
+      description: d.description || f.description,
+      system_prompt: d.system_prompt,
+      persona_tone: d.persona_tone || f.persona_tone,
+      persona_behaviour: d.persona_behaviour || f.persona_behaviour,
+      persona_avoid: d.persona_avoid || f.persona_avoid,
+      persona_never: d.persona_never || f.persona_never,
+      routing: d.keywords.length > 0 ? { ...f.routing, keywords: d.keywords } : f.routing,
+    }));
+    setDrafted((n) => n + 1);
+    setTab('setup');
+    return { ok: true as const };
+  };
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const disabled = !canEdit || saving;
@@ -194,6 +259,7 @@ export function AgentEditor({
         body: JSON.stringify({
           ...form,
           model: form.model.trim() || null,
+          router: router ? form.router : undefined,
           handoff_agent_id: undefined,
         }),
       });
@@ -225,31 +291,11 @@ export function AgentEditor({
 
   return (
     <div className="space-y-4">
-      {/* History and delete; a new agent has neither, so the row goes. */}
-      <div className="flex flex-wrap items-center justify-between gap-2 has-[>div:empty]:hidden">
-        <HeaderBack onClick={onBack} label={t('allAgents')} />
-        <div className="ml-auto flex items-center gap-1">
-          {agent && canEdit && (
-            <AgentHistory
-              agent={agent}
-              members={members}
-              onRestored={(restored) => {
-                setForm(toForm(restored));
-                onSaved(restored);
-              }}
-            />
-          )}
-          {agent && !agent.is_default && canEdit && (
-            <Button variant="ghost" size="sm" onClick={remove} disabled={deleting} className="text-destructive hover:text-destructive">
-              {deleting ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1.5 h-4 w-4" />}
-              {t('delete')}
-            </Button>
-          )}
-        </div>
-      </div>
+      <HeaderBack onClick={onBack} label={t('allAgents')} />
 
       <h2 className="flex items-center gap-2 text-lg font-semibold text-foreground">
-        {agent ? agent.name : t('newAgent')}
+        {agent ? agent.name : router ? t('newRouter') : t('newAgent')}
+        {router && <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{tl('router')}</span>}
         {agent?.is_default && (
           <span
             className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary"
@@ -261,20 +307,60 @@ export function AgentEditor({
       </h2>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as SubTab)}>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <TabsList>
           <TabsTrigger value="setup">
             <Settings2 className="mr-1.5 h-4 w-4" /> {t('tabSetup')}
           </TabsTrigger>
-          <TabsTrigger value="knowledge" disabled={!agent}>
-            <BookOpen className="mr-1.5 h-4 w-4" /> {t('tabKnowledge')}
-          </TabsTrigger>
-          <TabsTrigger value="tools" disabled={!agent}>
-            <Blocks className="mr-1.5 h-4 w-4" /> {t('tabTools')}
-          </TabsTrigger>
+          {!router && (
+            <>
+              <TabsTrigger value="knowledge" disabled={!agent}>
+                <BookOpen className="mr-1.5 h-4 w-4" /> {t('tabKnowledge')}
+              </TabsTrigger>
+              <TabsTrigger value="tools" disabled={!agent}>
+                <Blocks className="mr-1.5 h-4 w-4" /> {t('tabTools')}
+              </TabsTrigger>
+            </>
+          )}
           <TabsTrigger value="playground" disabled={!agent}>
             <Sparkles className="mr-1.5 h-4 w-4" /> {t('tabPlayground')}
           </TabsTrigger>
         </TabsList>
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
+            {canEdit && isFeatureEnabled('action.aiAgentDraft', useCases) && (
+              <AiDraftBox
+                hasContent={!!form.system_prompt.trim()}
+                disabled={saving}
+                placeholder={form.system_prompt.trim() ? t('aiEditPlaceholder') : t('aiDraftPlaceholder')}
+                className="w-full sm:w-96"
+                run={draft}
+              />
+            )}
+            {agent && canEdit && !agent.is_default && agent.is_active && (
+              <Button variant="ghost" size="sm" onClick={makeDefault} disabled={defaulting}>
+                {defaulting ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Star className="mr-1.5 h-4 w-4" />}
+                {tl('makeDefault')}
+              </Button>
+            )}
+            {agent && canEdit && (
+              <AgentHistory
+                agent={agent}
+                members={members}
+                onRestored={(restored) => {
+                  setForm(toForm(restored));
+                  setDrafted((n) => n + 1);
+                  onSaved(restored);
+                }}
+              />
+            )}
+            {agent && !agent.is_default && canEdit && (
+              <Button variant="ghost" size="sm" onClick={remove} disabled={deleting} className="text-destructive hover:text-destructive">
+                {deleting ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1.5 h-4 w-4" />}
+                {t('delete')}
+              </Button>
+            )}
+          </div>
+        </div>
 
         <TabsContent value="setup" className="mt-4 space-y-4">
           <Card>
@@ -309,12 +395,12 @@ export function AgentEditor({
                 <Input id="ag-desc" value={form.description} onChange={(e) => set('description', e.target.value)} placeholder={t('descriptionPlaceholder')} disabled={disabled} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="ag-prompt">{t('instructions')}</Label>
+                <Label htmlFor="ag-prompt">{router ? t('routerRules') : t('instructions')}</Label>
                 <Textarea
                   id="ag-prompt"
                   value={form.system_prompt}
                   onChange={(e) => set('system_prompt', e.target.value)}
-                  placeholder={t('instructionsPlaceholder')}
+                  placeholder={router ? t('routerRulesPlaceholder') : t('instructionsPlaceholder')}
                   rows={7}
                   disabled={disabled}
                 />
@@ -334,6 +420,7 @@ export function AgentEditor({
 
           {form.is_active && (
           <>
+          {!router && (
           <Card>
             <CardHeader>
               <CardTitle className="text-base">{t('personaTitle')}</CardTitle>
@@ -363,6 +450,7 @@ export function AgentEditor({
               <p className="text-xs text-muted-foreground">{t('personaInheritHint')}</p>
             </CardContent>
           </Card>
+          )}
 
           <Card>
             <CardHeader>
@@ -377,13 +465,18 @@ export function AgentEditor({
                   </label>
                 ))}
               </div>
-              <div className="space-y-2 border-t border-border pt-4">
-                <p className="text-sm font-medium text-foreground">{t('useWhen')}</p>
-                <RoutingRules value={form.routing} onChange={(r) => set('routing', r)} disabled={disabled} />
-              </div>
+              {router ? (
+                <RouterChoices value={form.router} onChange={(r) => set('router', r)} choices={choices} isDefault={!!agent?.is_default} disabled={disabled} />
+              ) : (
+                <div className="space-y-2 border-t border-border pt-4">
+                  <p className="text-sm font-medium text-foreground">{t('useWhen')}</p>
+                  <RoutingRules key={drafted} value={form.routing} onChange={(r) => set('routing', r)} disabled={disabled} />
+                </div>
+              )}
             </CardContent>
           </Card>
 
+          {!router && (
           <Card>
             <CardHeader>
               <CardTitle className="text-base">{t('repliesTitle')}</CardTitle>
@@ -523,6 +616,7 @@ export function AgentEditor({
               </div>
             </CardContent>
           </Card>
+          )}
           </>
           )}
 
@@ -536,13 +630,13 @@ export function AgentEditor({
           )}
         </TabsContent>
 
-        {agent && (
+        {agent && !router && (
           <TabsContent value="knowledge" className="mt-4">
             <AgentKnowledge agent={agent} canEdit={canEdit} onSaved={onSaved} />
           </TabsContent>
         )}
 
-        {agent && (
+        {agent && !router && (
           <TabsContent value="tools" className="mt-4">
             <AgentTools agent={agent} canEdit={canEdit} onSaved={onSaved} />
           </TabsContent>
@@ -550,8 +644,8 @@ export function AgentEditor({
 
         {agent && (
           <TabsContent value="playground" className="mt-4">
-            <AiPlayground agentId={agent.id} onCheckSaved={canEdit ? () => setChecksVersion((v) => v + 1) : undefined} />
-            <AgentChecks agentId={agent.id} canEdit={canEdit} refreshKey={checksVersion} />
+            <AiPlayground agentId={agent.id} onCheckSaved={canEdit && !router ? () => setChecksVersion((v) => v + 1) : undefined} />
+            {!router && <AgentChecks agentId={agent.id} canEdit={canEdit} refreshKey={checksVersion} />}
           </TabsContent>
         )}
       </Tabs>
@@ -563,6 +657,66 @@ export function AgentEditor({
           onCancel={() => setTrial(null)}
         />
       )}
+    </div>
+  );
+}
+
+/** Which agents a router may pick from, and which one to use when it can't tell. */
+function RouterChoices({
+  value,
+  onChange,
+  choices,
+  isDefault,
+  disabled,
+}: {
+  value: RouterSettings;
+  onChange: (next: RouterSettings) => void;
+  choices: AgentDto[];
+  isDefault: boolean;
+  disabled: boolean;
+}) {
+  const t = useTranslations('Agents.editor');
+  const picked = value.agent_ids ?? [];
+  const fallback = choices.find((a) => a.id === value.fallback_agent_id);
+  return (
+    <div className="space-y-4 border-t border-border pt-4">
+      {!isDefault && <p className="rounded-md border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-xs text-foreground">{t('routerNotDefault')}</p>}
+      <div className="space-y-1.5">
+        <p className="text-sm font-medium text-foreground">{t('routerChoices')}</p>
+        <div className="flex flex-wrap gap-4">
+          {choices.map((a) => (
+            <label key={a.id} className="flex items-center gap-2 text-sm text-foreground">
+              <Checkbox
+                checked={picked.includes(a.id)}
+                onCheckedChange={(v) => onChange({ ...value, agent_ids: v === true ? [...picked, a.id] : picked.filter((id) => id !== a.id) })}
+                disabled={disabled}
+              />
+              {a.name}
+            </label>
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">{t('routerChoicesHint')}</p>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Label htmlFor="ag-fallback">{t('routerFallback')}</Label>
+        <Select
+          value={value.fallback_agent_id ?? 'auto'}
+          onValueChange={(v) => onChange({ ...value, fallback_agent_id: v && v !== 'auto' ? v : null })}
+          disabled={disabled}
+        >
+          <SelectTrigger id="ag-fallback" className="min-w-56">
+            <SelectValue>{fallback?.name ?? t('routerFallbackAuto')}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="auto">{t('routerFallbackAuto')}</SelectItem>
+            {choices.map((a) => (
+              <SelectItem key={a.id} value={a.id}>
+                {a.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
     </div>
   );
 }

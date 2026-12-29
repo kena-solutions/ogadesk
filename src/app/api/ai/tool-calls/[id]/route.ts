@@ -52,7 +52,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 async function sendFollowUp(db: ReturnType<typeof supabaseAdmin>, accountId: string, userId: string, conversationId: string, instruction: string): Promise<boolean> {
   const { data: conv } = await db.from('conversations').select('contact_id, channel, ai_agent_id').eq('id', conversationId).eq('account_id', accountId).maybeSingle()
   if (!conv) return false
-  const config = await loadAgentConfig(db, accountId, { conversationAgentId: conv.ai_agent_id ?? null, channel: conv.channel ?? 'whatsapp' })
+  const config = await loadAgentConfig(db, accountId, { conversationAgentId: conv.ai_agent_id ?? null, channel: conv.channel ?? 'whatsapp', conversationId })
   if (!config) return false
   const messages = await buildConversationContext(db, conversationId)
   if (messages.length === 0) return false

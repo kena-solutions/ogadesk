@@ -17,6 +17,7 @@ import type { Tag } from '@/types';
 
 interface Result {
   agent: { id: string; name: string } | null;
+  router?: string | null;
   reason: string;
   matched: string[];
   considered: { id: string; status: AgentStatus }[];

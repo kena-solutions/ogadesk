@@ -65,6 +65,8 @@ export const featureUseCases = {
   'action.templateApi': ['developer'], // the Use via API button inside the WhatsApp and SMS template editors (the Templates list shows it to everyone)
   'action.aiTools': NON_DEV, // AI agents tagging, ticketing and creating deals in chats
   'action.aiFollowups': NON_DEV, // AI agents nudging quiet customers
+  'action.aiRouter': NON_DEV, // the Router (classifier) agent on the new-agent screen
+  'action.aiAgentDraft': NON_DEV, // "Draft with AI" / "Edit with AI" for AI agents
   'action.integrationActions': ['support', 'sales'], // Book now / Send payment link in the contact panel
   'action.aiAssistant': ALL, // the floating assistant button and Ctrl/Cmd+J
 

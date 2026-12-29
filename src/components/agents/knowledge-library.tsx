@@ -1,5 +1,6 @@
 'use client';
 
+import { TabActions } from '@/components/layout/tab-actions';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useLocale, useTranslations } from 'next-intl';
@@ -186,8 +187,7 @@ export function KnowledgeLibrary() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <div className="flex gap-2">
+      <TabActions>
           {isAdmin && (sources ?? []).length > 0 && (
             <Button variant="outline" size="sm" onClick={reindexAll} disabled={reindexing}>
               {reindexing ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1.5 h-4 w-4" />}
@@ -199,8 +199,7 @@ export function KnowledgeLibrary() {
               <Plus className="mr-1.5 h-4 w-4" /> {t('addSource')}
             </Button>
           )}
-        </div>
-      </div>
+      </TabActions>
 
       {isAdmin && (sources ?? []).length > 0 && <KnowledgeHealth refreshKey={sources} onReindex={reindexAll} reindexing={reindexing} />}
 
