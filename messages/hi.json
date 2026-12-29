@@ -1019,7 +1019,8 @@
     "pages": {
       "notifications": "नोटिफ़िकेशन",
       "integrations": "इंटीग्रेशन",
-      "assistant": "AI असिस्टेंट"
+      "assistant": "AI असिस्टेंट",
+      "brandLibrary": "ब्रांड लाइब्रेरी"
     },
     "actions": {
       "newContact": "नया संपर्क",
@@ -3198,42 +3199,33 @@
         "issueAt": "{path} पर"
       },
       "tags": {
-        "select": "टैग चुनें…",
-        "placeholder": "टैग id",
-        "unknown": "{id} (अज्ञात टैग)"
+        "select": "टैग चुनें…"
       },
       "fields": {
         "name": "नाम",
         "email": "ईमेल",
         "company": "कंपनी",
-        "customFields": "कस्टम फ़ील्ड",
-        "unknown": "{id} (अज्ञात फ़ील्ड)"
+        "customFields": "कस्टम फ़ील्ड"
       },
       "agents": {
-        "select": "एजेंट चुनें…",
-        "placeholder": "एजेंट id",
-        "unknown": "{id} (अज्ञात एजेंट)"
+        "select": "एजेंट चुनें…"
       },
       "pipelines": {
         "pipelineLabel": "पाइपलाइन",
-        "pipelineIdLabel": "पाइपलाइन id",
         "stageLabel": "चरण",
-        "stageIdLabel": "चरण id",
         "selectPipeline": "पाइपलाइन चुनें…",
         "selectStage": "चरण चुनें…",
-        "selectPipelineFirst": "पहले पाइपलाइन चुनें…",
-        "unknownPipeline": "{id} (अज्ञात पाइपलाइन)",
-        "unknownStage": "{id} (अज्ञात चरण)"
+        "selectPipelineFirst": "पहले पाइपलाइन चुनें…"
       },
       "templates": {
         "templateLabel": "टेम्पलेट",
-        "templateNameLabel": "टेम्पलेट का नाम",
-        "languageLabel": "भाषा",
         "select": "टेम्पलेट चुनें…",
-        "unknown": "{name} ({lang}), स्वीकृत सूची में नहीं",
-        "unknownLang": "अज्ञात",
         "emailStepHint": "आपके जुड़े मेलबॉक्स से ईमेल के रूप में भेजा जाता है। सदस्यता रद्द करने वाले छोड़ दिए जाते हैं, और यह आपके ईमेल कोटा या क्रेडिट का उपयोग करता है।",
-        "smsStepHint": "टेक्स्ट संदेश के रूप में भेजा जाता है और आपके SMS क्रेडिट का उपयोग करता है। सदस्यता रद्द करने वाले छोड़ दिए जाते हैं।"
+        "smsStepHint": "टेक्स्ट संदेश के रूप में भेजा जाता है और आपके SMS क्रेडिट का उपयोग करता है। सदस्यता रद्द करने वाले छोड़ दिए जाते हैं।",
+        "variables": "टेम्पलेट वेरिएबल",
+        "headerVariable": "हेडर {variable}",
+        "buttonVariable": "लिंक बटन “{button}”",
+        "valueHint": "टाइप किए गए मान में आप मिले संदेश के लिए {{message.text}} और फ़ॉर्म के जवाब के लिए {{vars.name}} इस्तेमाल कर सकते हैं।"
       },
       "branches": {
         "yes": "हाँ",
@@ -3278,8 +3270,6 @@
         "operandLabel": "ऑपरेंड",
         "placeholderTime": "HH:mm-HH:mm",
         "timezoneLabel": "समय क्षेत्र",
-        "placeholderContact": "name / email / company",
-        "placeholderTag": "टैग id",
         "urlLabel": "URL",
         "headersLabel": "हेडर",
         "bodyTemplateLabel": "बॉडी टेम्पलेट",
@@ -3304,7 +3294,8 @@
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
         "placeholderValue": "Text or {{ vars.x }} / {{ message.text }}",
         "aiAgentLabel": "AI एजेंट",
-        "aiAgentSelect": "एजेंट चुनें…"
+        "aiAgentSelect": "एजेंट चुनें…",
+        "fieldSelect": "फ़ील्ड चुनें…"
       },
       "preview": {
         "noText": "अभी कोई टेक्स्ट नहीं",
@@ -3364,6 +3355,31 @@
         "warnEmailButtons": "बटन और सूची ईमेल से नहीं भेजे जा सकते। ईमेल बातचीत में ये चरण विफल होंगे।",
         "warnTemplate": "WhatsApp टेम्पलेट केवल WhatsApp चैट पर भेजे जाते हैं।",
         "warnWindow": "WhatsApp ग्राहक के आखिरी संदेश के 24 घंटे के भीतर ही मुक्त संदेश भेजने देता है। उसके बाद टेम्पलेट का उपयोग करें।"
+      },
+      "resource": {
+        "loading": "लोड हो रहा है…",
+        "refresh": "सूची रीफ़्रेश करें",
+        "failed": "सूची लोड नहीं हो सकी। दोबारा कोशिश के लिए रीफ़्रेश करें।",
+        "unknown": "अब उपलब्ध नहीं",
+        "create": "बनाएँ",
+        "noEmailTemplates": "अभी कोई तैयार ईमेल टेम्पलेट नहीं है।",
+        "noSmsTemplates": "अभी कोई तैयार SMS टेम्पलेट नहीं है।",
+        "noWhatsAppTemplates": "अभी कोई स्वीकृत WhatsApp टेम्पलेट नहीं है।",
+        "noMembers": "अभी कोई टीम सदस्य नहीं है।",
+        "noAiAgents": "अभी कोई AI एजेंट नहीं है।",
+        "noPipelines": "अभी कोई पाइपलाइन नहीं है।",
+        "noForms": "अभी कोई फ़ॉर्म नहीं है।"
+      },
+      "from": {
+        "label": "प्रेषक",
+        "templateDefault": "टेम्पलेट का प्रेषक: {from}",
+        "templateSender": "टेम्पलेट का प्रेषक",
+        "senders": "प्रेषक",
+        "mailboxes": "मेलबॉक्स",
+        "noEmail": "अभी भेजने का कोई पता नहीं है। पहले अपना ईमेल डोमेन जोड़ें।",
+        "platformDefault": "डिफ़ॉल्ट: {name}",
+        "default": "डिफ़ॉल्ट प्रेषक",
+        "noSms": "अभी कोई SMS प्रेषक उपलब्ध नहीं है।"
       }
     }
   },
@@ -5897,7 +5913,8 @@
       "replyIdsEmpty": "जवाब id ख़ाली नहीं हो सकते",
       "aiAgentRequired": "AI एजेंट ज़रूरी है।",
       "audienceRequired": "चुनें कि शेड्यूल किनके लिए चले",
-      "channelsInvalid": "चैनल इनमें से होने चाहिए: {channels}"
+      "channelsInvalid": "चैनल इनमें से होने चाहिए: {channels}",
+      "templateVariableRequired": "टेम्पलेट में {variable} का मान भरें"
     },
     "templates": {
       "nameRequired": "टेम्पलेट का नाम ज़रूरी है।",
@@ -7975,7 +7992,11 @@
     "selectPage": "इस पेज पर सब चुनें",
     "selectRow": "{name} चुनें",
     "emptyAll": "अभी कोई टेम्पलेट नहीं",
-    "emptyAllHint": "पहला टेम्पलेट बनाएँ और उसे कैंपेन में दोबारा उपयोग करें।"
+    "emptyAllHint": "पहला टेम्पलेट बनाएँ और उसे कैंपेन में दोबारा उपयोग करें।",
+    "brandLibrary": "ब्रांड लाइब्रेरी",
+    "apiFrom": "प्रेषक",
+    "apiFromHint": "वैकल्पिक। छोड़ने पर {first} उपयोग होगा। इनमें से एक चुनें।",
+    "apiFromNone": "अभी कोई प्रेषक सेट नहीं है। पहले जोड़ें; तब तक उदाहरण में नमूना मान दिखता है।"
   },
   "EmailEditor": {
     "personalize": "निजीकरण",
@@ -8154,11 +8175,6 @@
     "paletteBlocks": "ब्लॉक",
     "paletteSections": "सेक्शन",
     "paletteSaved": "सहेजे गए",
-    "sectionHeader": "हेडर",
-    "sectionHero": "हीरो",
-    "sectionProduct": "चुना हुआ प्रोडक्ट",
-    "sectionAnnouncement": "घोषणा",
-    "sectionFooter": "फ़ुटर",
     "sectionBlocks": "{count, plural, one {# ब्लॉक} other {# ब्लॉक}}",
     "savedEmpty": "अभी कुछ सहेजा नहीं गया। कोई ब्लॉक चुनें और ब्लॉक सहेजें।",
     "saveBlock": "यह ब्लॉक सहेजें",
@@ -8242,7 +8258,39 @@
     "paramNameHint": "वह नाम जो आपका सिस्टम API में भेजता है, जैसे code या order_id।",
     "paramExample": "उदाहरण मान",
     "paramExamplePlaceholder": "482910",
-    "paramExampleHint": "प्रीव्यू और टेस्ट में दिखता है। असली मान आपका सिस्टम भेजता है।"
+    "paramExampleHint": "प्रीव्यू और टेस्ट में दिखता है। असली मान आपका सिस्टम भेजता है।",
+    "blockColumns": "कॉलम",
+    "colLayout": "लेआउट",
+    "colGap": "कॉलम के बीच जगह",
+    "colBackground": "पृष्ठभूमि",
+    "colColumnColor": "कॉलम {n} की पृष्ठभूमि",
+    "colHint": "हर कॉलम में ब्लॉक खींचें। फ़ोन पर कॉलम ऊपर-नीचे दिखते हैं।",
+    "colSelectType": "सामग्री का प्रकार चुनें:",
+    "colDropHere": "या सामग्री यहाँ छोड़ें",
+    "secGroup_headers": "हेडर",
+    "secGroup_textImages": "टेक्स्ट और इमेज",
+    "secGroup_text": "टेक्स्ट",
+    "secGroup_footers": "फ़ुटर और सिग्नेचर",
+    "secGroup_columns": "खाली कॉलम",
+    "sec_header_center": "केंद्र में लोगो",
+    "sec_header_social": "लोगो और सोशल आइकन",
+    "sec_header_menu": "लोगो और मेनू",
+    "sec_hero": "इमेज, शीर्षक और बटन",
+    "sec_image_left": "बाएँ इमेज, दाएँ टेक्स्ट",
+    "sec_image_right": "बाएँ टेक्स्ट, दाएँ इमेज",
+    "sec_three_cards": "तीन कार्ड",
+    "sec_panel": "हाइलाइट किया संदेश",
+    "sec_price": "शीर्षक, कीमत और टेक्स्ट",
+    "sec_two_panels": "दो टेक्स्ट पैनल",
+    "sec_footer_social": "सोशल आइकन और पता",
+    "sec_footer_split": "पता और लिंक",
+    "sec_signature": "सिग्नेचर",
+    "brandTitle": "ब्रांड लाइब्रेरी",
+    "brandNone": "अभी कोई ब्रांड नहीं है। एक मिनट में अपनी वेबसाइट से पढ़ें।",
+    "brandApply": "इस ईमेल पर लागू करें",
+    "brandEdit": "ब्रांड लाइब्रेरी में बदलें",
+    "brandSetUp": "अपना ब्रांड सेट करें",
+    "styleHeadingFont": "शीर्षक फ़ॉन्ट"
   },
   "EmailCampaigns": {
     "checkSkip": "जो पते डिलीवर न होने वाले लगें उन्हें छोड़ें",
@@ -8407,5 +8455,41 @@
     "smsCreditsNeeded": "प्रति व्यक्ति क्रेडिट",
     "smsConsentNote": "भेजकर आप पुष्टि करते हैं कि इन लोगों ने आपसे टेक्स्ट संदेश पाने की सहमति दी है।",
     "smsReturnToCampaign": "अपने अभियान पर वापस जाएँ"
+  },
+  "BrandLibrary": {
+    "title": "ब्रांड लाइब्रेरी",
+    "back": "टेम्पलेट पर वापस",
+    "save": "सहेजें",
+    "saving": "सहेज रहे हैं…",
+    "saved": "ब्रांड सहेजा गया। नए ईमेल इसी से शुरू होंगे।",
+    "saveFailed": "ब्रांड सहेजा नहीं जा सका। फिर कोशिश करें।",
+    "website": "वेबसाइट",
+    "detect": "ब्रांड पहचानें",
+    "detecting": "आपकी वेबसाइट पढ़ रहे हैं…",
+    "detectHint": "हम आपकी वेबसाइट से लोगो, रंग, फ़ॉन्ट और सोशल लिंक पढ़ते हैं। बाद में आप सब बदल सकते हैं।",
+    "detected": "यह आपकी वेबसाइट से पढ़ा गया है। जाँचें, जो चाहें बदलें, फिर सहेजें।",
+    "name": "व्यवसाय का नाम",
+    "logo": "लोगो",
+    "noLogo": "अभी कोई लोगो नहीं",
+    "uploadLogo": "लोगो अपलोड करें",
+    "removeLogo": "हटाएँ",
+    "logoFailed": "लोगो अपलोड नहीं हो सका। 5 MB से छोटा PNG, JPG, GIF या WebP इस्तेमाल करें।",
+    "colors": "रंग",
+    "colorsHint": "पहला रंग आपका मुख्य ब्रांड रंग है। सहेजे रंग एडिटर में रंग चुनते समय दिखते हैं।",
+    "addColor": "रंग जोड़ें",
+    "removeColor": "रंग हटाएँ",
+    "fonts": "फ़ॉन्ट",
+    "fontsHint": "ईमेल केवल वही फ़ॉन्ट इस्तेमाल कर सकते हैं जो हर इनबॉक्स में हों, इसलिए हम सबसे करीबी चुनते हैं: सैन्स-सेरिफ़, सेरिफ़ या मोनोस्पेस।",
+    "headings": "शीर्षक",
+    "paragraphs": "पैराग्राफ",
+    "social": "सोशल मीडिया लिंक",
+    "addLink": "लिंक जोड़ें",
+    "preview": "पूर्वावलोकन",
+    "err_invalid": "यह वेबसाइट का पता नहीं लगता।",
+    "err_blocked": "हम केवल https वाली सार्वजनिक वेबसाइट पढ़ सकते हैं।",
+    "err_unreachable": "यह वेबसाइट नहीं खुली। पता जाँचकर फिर कोशिश करें।",
+    "err_too_large": "यह पेज पढ़ने के लिए बहुत बड़ा है।",
+    "err_limit": "बहुत ज़्यादा कोशिशें। एक मिनट रुकें।",
+    "err_failed": "कुछ गड़बड़ हुई। फिर कोशिश करें।"
   }
 }

@@ -1019,7 +1019,8 @@
     "pages": {
       "notifications": "Notifikasi",
       "integrations": "Integrasi",
-      "assistant": "Asisten AI"
+      "assistant": "Asisten AI",
+      "brandLibrary": "Pustaka merek"
     },
     "actions": {
       "newContact": "Kontak baru",
@@ -3198,42 +3199,33 @@
         "issueAt": "di {path}"
       },
       "tags": {
-        "select": "Pilih tag…",
-        "placeholder": "ID tag",
-        "unknown": "{id} (tag tidak dikenal)"
+        "select": "Pilih tag…"
       },
       "fields": {
         "name": "Nama",
         "email": "Email",
         "company": "Perusahaan",
-        "customFields": "Kolom khusus",
-        "unknown": "{id} (kolom tidak dikenal)"
+        "customFields": "Kolom khusus"
       },
       "agents": {
-        "select": "Pilih agen…",
-        "placeholder": "ID agen",
-        "unknown": "{id} (agen tidak dikenal)"
+        "select": "Pilih agen…"
       },
       "pipelines": {
         "pipelineLabel": "Pipeline",
-        "pipelineIdLabel": "ID pipeline",
         "stageLabel": "Tahap",
-        "stageIdLabel": "ID tahap",
         "selectPipeline": "Pilih pipeline…",
         "selectStage": "Pilih tahap…",
-        "selectPipelineFirst": "Pilih pipeline terlebih dahulu…",
-        "unknownPipeline": "{id} (pipeline tidak dikenal)",
-        "unknownStage": "{id} (tahap tidak dikenal)"
+        "selectPipelineFirst": "Pilih pipeline terlebih dahulu…"
       },
       "templates": {
         "templateLabel": "Templat",
-        "templateNameLabel": "Nama templat",
-        "languageLabel": "Bahasa",
         "select": "Pilih templat…",
-        "unknown": "{name} ({lang}), tidak ada di daftar yang disetujui",
-        "unknownLang": "tidak diketahui",
         "emailStepHint": "Dikirim sebagai email dari kotak surat Anda. Yang berhenti dilewati, dan memakai kuota atau kredit email Anda.",
-        "smsStepHint": "Dikirim sebagai pesan teks dan memakai kredit SMS Anda. Yang berhenti dilewati."
+        "smsStepHint": "Dikirim sebagai pesan teks dan memakai kredit SMS Anda. Yang berhenti dilewati.",
+        "variables": "Variabel templat",
+        "headerVariable": "Header {variable}",
+        "buttonVariable": "Tombol tautan “{button}”",
+        "valueHint": "Dalam nilai yang diketik Anda bisa memakai {{message.text}} untuk pesan yang diterima dan {{vars.name}} untuk jawaban formulir."
       },
       "branches": {
         "yes": "Ya",
@@ -3278,8 +3270,6 @@
         "operandLabel": "Operan",
         "placeholderTime": "HH:mm-HH:mm",
         "timezoneLabel": "Zona waktu",
-        "placeholderContact": "name / email / company",
-        "placeholderTag": "ID tag",
         "urlLabel": "URL",
         "headersLabel": "Header",
         "bodyTemplateLabel": "Templat isi",
@@ -3304,7 +3294,8 @@
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
         "placeholderValue": "Text or {{ vars.x }} / {{ message.text }}",
         "aiAgentLabel": "Agen AI",
-        "aiAgentSelect": "Pilih agen…"
+        "aiAgentSelect": "Pilih agen…",
+        "fieldSelect": "Pilih kolom…"
       },
       "preview": {
         "noText": "belum ada teks",
@@ -3364,6 +3355,31 @@
         "warnEmailButtons": "Tombol dan daftar tidak bisa dikirim lewat email. Langkah itu gagal pada percakapan email.",
         "warnTemplate": "Templat WhatsApp hanya terkirim di chat WhatsApp.",
         "warnWindow": "WhatsApp hanya mengizinkan pesan bebas dalam 24 jam sejak pesan terakhir pelanggan. Setelah itu gunakan templat."
+      },
+      "resource": {
+        "loading": "Memuat…",
+        "refresh": "Muat ulang daftar",
+        "failed": "Daftar gagal dimuat. Muat ulang untuk mencoba lagi.",
+        "unknown": "Tidak lagi tersedia",
+        "create": "Buat",
+        "noEmailTemplates": "Belum ada templat email yang siap.",
+        "noSmsTemplates": "Belum ada templat SMS yang siap.",
+        "noWhatsAppTemplates": "Belum ada templat WhatsApp yang disetujui.",
+        "noMembers": "Belum ada rekan tim.",
+        "noAiAgents": "Belum ada agen AI.",
+        "noPipelines": "Belum ada pipeline.",
+        "noForms": "Belum ada formulir."
+      },
+      "from": {
+        "label": "Dari",
+        "templateDefault": "Pengirim templat: {from}",
+        "templateSender": "Pengirim dari templat",
+        "senders": "Pengirim",
+        "mailboxes": "Kotak surat",
+        "noEmail": "Belum ada alamat pengirim. Hubungkan domain email Anda dulu.",
+        "platformDefault": "Bawaan: {name}",
+        "default": "Pengirim bawaan",
+        "noSms": "Belum ada pengirim SMS yang tersedia."
       }
     }
   },
@@ -5897,7 +5913,8 @@
       "replyIdsEmpty": "ID balasan tidak boleh kosong",
       "aiAgentRequired": "Agen AI wajib dipilih.",
       "audienceRequired": "Pilih untuk siapa jadwal dijalankan",
-      "channelsInvalid": "Saluran harus salah satu dari: {channels}"
+      "channelsInvalid": "Saluran harus salah satu dari: {channels}",
+      "templateVariableRequired": "Isi nilai {variable} di templat"
     },
     "templates": {
       "nameRequired": "Nama templat wajib diisi.",
@@ -7975,7 +7992,11 @@
     "selectPage": "Pilih semua di halaman ini",
     "selectRow": "Pilih {name}",
     "emptyAll": "Belum ada templat",
-    "emptyAllHint": "Buat templat pertama Anda untuk dipakai ulang di kampanye."
+    "emptyAllHint": "Buat templat pertama Anda untuk dipakai ulang di kampanye.",
+    "brandLibrary": "Pustaka merek",
+    "apiFrom": "Pengirim",
+    "apiFromHint": "Opsional. Jika dikosongkan, {first} dipakai. Gunakan salah satu dari ini.",
+    "apiFromNone": "Belum ada pengirim. Tambahkan dulu; sementara itu contoh memakai nilai placeholder."
   },
   "EmailEditor": {
     "personalize": "Personalisasi",
@@ -8154,11 +8175,6 @@
     "paletteBlocks": "Blok",
     "paletteSections": "Bagian",
     "paletteSaved": "Tersimpan",
-    "sectionHeader": "Header",
-    "sectionHero": "Hero",
-    "sectionProduct": "Produk unggulan",
-    "sectionAnnouncement": "Pengumuman",
-    "sectionFooter": "Footer",
     "sectionBlocks": "{count, plural, other {# blok}}",
     "savedEmpty": "Belum ada yang disimpan. Pilih blok lalu gunakan Simpan blok.",
     "saveBlock": "Simpan blok ini",
@@ -8242,7 +8258,39 @@
     "paramNameHint": "Nama yang dikirim sistem Anda di API, seperti code atau order_id.",
     "paramExample": "Nilai contoh",
     "paramExamplePlaceholder": "482910",
-    "paramExampleHint": "Tampil di pratinjau dan uji coba. Sistem Anda mengirim nilai sebenarnya."
+    "paramExampleHint": "Tampil di pratinjau dan uji coba. Sistem Anda mengirim nilai sebenarnya.",
+    "blockColumns": "Kolom",
+    "colLayout": "Tata letak",
+    "colGap": "Jarak antar kolom",
+    "colBackground": "Latar belakang",
+    "colColumnColor": "Latar kolom {n}",
+    "colHint": "Seret blok ke setiap kolom. Di ponsel, kolom ditumpuk.",
+    "colSelectType": "Pilih jenis konten:",
+    "colDropHere": "atau lepas konten di sini",
+    "secGroup_headers": "Header",
+    "secGroup_textImages": "Teks & gambar",
+    "secGroup_text": "Teks",
+    "secGroup_footers": "Footer & tanda tangan",
+    "secGroup_columns": "Kolom kosong",
+    "sec_header_center": "Logo di tengah",
+    "sec_header_social": "Logo dan ikon sosial",
+    "sec_header_menu": "Logo dan menu",
+    "sec_hero": "Gambar, judul, dan tombol",
+    "sec_image_left": "Gambar kiri, teks kanan",
+    "sec_image_right": "Teks kiri, gambar kanan",
+    "sec_three_cards": "Tiga kartu",
+    "sec_panel": "Pesan sorotan",
+    "sec_price": "Judul, harga, dan teks",
+    "sec_two_panels": "Dua panel teks",
+    "sec_footer_social": "Ikon sosial dan alamat",
+    "sec_footer_split": "Alamat dan tautan",
+    "sec_signature": "Tanda tangan",
+    "brandTitle": "Pustaka merek",
+    "brandNone": "Belum ada merek. Baca dari situs web Anda dalam semenit.",
+    "brandApply": "Terapkan ke email ini",
+    "brandEdit": "Ubah di pustaka merek",
+    "brandSetUp": "Atur merek Anda",
+    "styleHeadingFont": "Font judul"
   },
   "EmailCampaigns": {
     "checkSkip": "Lewati alamat yang tampaknya tidak bisa dikirimi",
@@ -8407,5 +8455,41 @@
     "smsCreditsNeeded": "Kredit per orang",
     "smsConsentNote": "Dengan mengirim, Anda menyatakan orang-orang ini setuju menerima SMS dari Anda.",
     "smsReturnToCampaign": "Kembali ke kampanye Anda"
+  },
+  "BrandLibrary": {
+    "title": "Pustaka merek",
+    "back": "Kembali ke templat",
+    "save": "Simpan",
+    "saving": "Menyimpan…",
+    "saved": "Merek disimpan. Email baru dimulai darinya.",
+    "saveFailed": "Tidak dapat menyimpan merek. Coba lagi.",
+    "website": "Situs web",
+    "detect": "Deteksi merek",
+    "detecting": "Membaca situs Anda…",
+    "detectHint": "Kami membaca logo, warna, font, dan tautan sosial dari situs Anda. Anda bisa mengubah semuanya setelahnya.",
+    "detected": "Dibaca dari situs Anda. Periksa, ubah sesukamu, lalu simpan.",
+    "name": "Nama bisnis",
+    "logo": "Logo",
+    "noLogo": "Belum ada logo",
+    "uploadLogo": "Unggah logo",
+    "removeLogo": "Hapus",
+    "logoFailed": "Tidak dapat mengunggah logo. Gunakan PNG, JPG, GIF, atau WebP di bawah 5 MB.",
+    "colors": "Warna",
+    "colorsHint": "Warna pertama adalah warna utama merek. Warna tersimpan muncul saat memilih warna di editor.",
+    "addColor": "Tambah warna",
+    "removeColor": "Hapus warna",
+    "fonts": "Font",
+    "fontsHint": "Email hanya bisa memakai font yang ada di semua kotak masuk, jadi kami pilih yang terdekat: sans-serif, serif, atau monospace.",
+    "headings": "Judul",
+    "paragraphs": "Paragraf",
+    "social": "Tautan media sosial",
+    "addLink": "Tambah tautan",
+    "preview": "Pratinjau",
+    "err_invalid": "Itu tidak terlihat seperti alamat situs web.",
+    "err_blocked": "Kami hanya bisa membaca situs publik yang diawali https.",
+    "err_unreachable": "Kami tidak bisa membuka situs itu. Periksa alamat lalu coba lagi.",
+    "err_too_large": "Halaman itu terlalu besar untuk dibaca.",
+    "err_limit": "Terlalu banyak percobaan. Tunggu semenit.",
+    "err_failed": "Terjadi kesalahan. Coba lagi."
   }
 }

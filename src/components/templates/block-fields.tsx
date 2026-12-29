@@ -7,6 +7,7 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from '@dnd-kit/utilities';
 import { AlignJustify, GripVertical, Link2, Link2Off, Monitor, Plus, Smartphone, MonitorSmartphone, Trash2 } from 'lucide-react';
 
+import { useBrand } from '@/components/brand/use-brand';
 import { ImagePicker } from '@/components/media/image-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +15,8 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Textarea } from '@/components/ui/textarea';
 import { UrlInput } from '@/components/ui/url-input';
 import { formatHtml, safeHref } from '@/lib/templates/html';
-import { defaultPad, SOCIAL, type Align, type Block, type Pad, type PageStyle, type Show, type SocialNetwork } from '@/lib/templates/blocks';
+import { setLayout } from '@/lib/templates/block-tree';
+import { COLUMN_LAYOUT_IDS, COLUMN_LAYOUTS, defaultPad, SOCIAL, type Align, type Block, type Pad, type PageStyle, type Show, type SocialNetwork } from '@/lib/templates/blocks';
 import { cn } from '@/lib/utils';
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -45,15 +47,19 @@ function AlignField({ value, onChange }: { value: Align; onChange: (a: Align) =>
 
 export function ColorField({ label, value, fallback, onChange, optional }: { label: string; value: string; fallback: string; onChange: (c: string) => void; optional?: boolean }) {
   const t = useTranslations('EmailEditor');
+  const brandColors = useBrand()?.colors ?? [];
   return (
     <Field label={label}>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <input type="color" value={value || fallback} onChange={(e) => onChange(e.target.value)} className="h-8 w-12 cursor-pointer rounded border" aria-label={label} />
         {optional && value ? (
           <button type="button" className="text-muted-foreground text-xs underline" onClick={() => onChange('')}>
             {t('useDefault')}
           </button>
         ) : null}
+        {brandColors.slice(0, 6).map((c) => (
+          <button key={c} type="button" title={`${t('brandTitle')}: ${c}`} aria-label={c} onClick={() => onChange(c)} className="size-6 rounded-md border" style={{ backgroundColor: c }} />
+        ))}
       </div>
     </Field>
   );
@@ -219,6 +225,26 @@ function BlockFields({ block, update, style }: { block: Block; update: (patch: R
             <Button type="button" variant="outline" size="sm" onClick={() => update({ html: formatHtml(block.html) })}><AlignJustify className="size-4" /> {t('htmlFormat')}</Button>
           </div>
         </Field>
+      );
+    case 'columns':
+      return (
+        <div className="space-y-3">
+          <Field label={t('colLayout')}>
+            <div className="grid grid-cols-4 gap-1.5">
+              {COLUMN_LAYOUT_IDS.map((id) => (
+                <button key={id} type="button" aria-label={COLUMN_LAYOUTS[id].join(' / ')} aria-pressed={block.layout === id} onClick={() => update({ ...setLayout(block, id, COLUMN_LAYOUTS[id].length) })} className={cn('flex h-9 gap-0.5 rounded-md border p-1', block.layout === id ? 'border-primary bg-primary/10' : 'hover:bg-muted')}>
+                  {COLUMN_LAYOUTS[id].map((w, i) => <span key={i} style={{ width: `${w}%` }} className={cn('rounded-sm', block.layout === id ? 'bg-primary/60' : 'bg-muted-foreground/30')} />)}
+                </button>
+              ))}
+            </div>
+          </Field>
+          <Field label={`${t('colGap')}: ${block.gap}px`}><input type="range" min={0} max={48} step={4} value={block.gap} onChange={(e) => update({ gap: Number(e.target.value) })} className="w-full" /></Field>
+          <ColorField label={t('colBackground')} value={block.background} fallback="#ffffff" optional onChange={(background) => update({ background })} />
+          {block.cells.map((_, i) => (
+            <ColorField key={i} label={t('colColumnColor', { n: i + 1 })} value={block.backgrounds[i] ?? ''} fallback="#f3f4f6" optional onChange={(c) => update({ backgrounds: block.backgrounds.map((x, j) => (j === i ? c : x)) })} />
+          ))}
+          <p className="text-muted-foreground text-xs">{t('colHint')}</p>
+        </div>
       );
     case 'divider':
       return <ColorField label={t('fColor')} value={block.color} fallback="#e5e7eb" onChange={(color) => update({ color })} />;

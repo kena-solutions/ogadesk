@@ -2014,42 +2014,33 @@
         "issueAt": "at {path}"
       },
       "tags": {
-        "select": "Select a tag…",
-        "placeholder": "Tag id",
-        "unknown": "{id} (unknown tag)"
+        "select": "Select a tag…"
       },
       "fields": {
         "name": "Name",
         "email": "Email",
         "company": "Company",
-        "customFields": "Custom fields",
-        "unknown": "{id} (unknown field)"
+        "customFields": "Custom fields"
       },
       "agents": {
-        "select": "Select an agent…",
-        "placeholder": "Agent id",
-        "unknown": "{id} (unknown agent)"
+        "select": "Select an agent…"
       },
       "pipelines": {
         "pipelineLabel": "Pipeline",
-        "pipelineIdLabel": "Pipeline id",
         "stageLabel": "Stage",
-        "stageIdLabel": "Stage id",
         "selectPipeline": "Select a pipeline…",
         "selectStage": "Select a stage…",
-        "selectPipelineFirst": "Select a pipeline first…",
-        "unknownPipeline": "{id} (unknown pipeline)",
-        "unknownStage": "{id} (unknown stage)"
+        "selectPipelineFirst": "Select a pipeline first…"
       },
       "templates": {
         "templateLabel": "Template",
-        "templateNameLabel": "Template name",
-        "languageLabel": "Language",
         "select": "Select a template…",
-        "unknown": "{name} ({lang}), not in approved list",
-        "unknownLang": "unknown",
         "emailStepHint": "Sent as an email from your connected mailbox. People who opted out are skipped, and it uses your email allowance or credits.",
-        "smsStepHint": "Sent as a text and uses your SMS credits. People who opted out are skipped."
+        "smsStepHint": "Sent as a text and uses your SMS credits. People who opted out are skipped.",
+        "variables": "Template variables",
+        "headerVariable": "Header {variable}",
+        "buttonVariable": "Link button “{button}”",
+        "valueHint": "In a typed value you can use {{message.text}} for the message received and {{vars.name}} for a form answer."
       },
       "branches": {
         "yes": "Yes",
@@ -2095,8 +2086,6 @@
         "operandLabel": "Operand",
         "placeholderTime": "HH:mm-HH:mm",
         "timezoneLabel": "Time zone",
-        "placeholderContact": "name / email / company",
-        "placeholderTag": "tag id",
         "urlLabel": "URL",
         "headersLabel": "Headers",
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
@@ -2120,7 +2109,8 @@
         "formLabel": "Form",
         "formAny": "Any form",
         "aiAgentLabel": "AI agent",
-        "aiAgentSelect": "Pick an agent…"
+        "aiAgentSelect": "Pick an agent…",
+        "fieldSelect": "Pick a field…"
       },
       "preview": {
         "noText": "no text yet",
@@ -2180,6 +2170,31 @@
         "warnEmailButtons": "Buttons and lists cannot be sent by email. Those steps fail for email conversations.",
         "warnTemplate": "WhatsApp templates only send on WhatsApp chats.",
         "warnWindow": "WhatsApp only allows a free-form message within 24 hours of the customer’s last one. Use a template to reach people after that."
+      },
+      "resource": {
+        "loading": "Loading…",
+        "refresh": "Refresh list",
+        "failed": "Couldn't load this list. Refresh to try again.",
+        "unknown": "No longer available",
+        "create": "Create one",
+        "noEmailTemplates": "No ready email templates yet.",
+        "noSmsTemplates": "No ready SMS templates yet.",
+        "noWhatsAppTemplates": "No approved WhatsApp templates yet.",
+        "noMembers": "No teammates yet.",
+        "noAiAgents": "No AI agents yet.",
+        "noPipelines": "No pipelines yet.",
+        "noForms": "No forms yet."
+      },
+      "from": {
+        "label": "From",
+        "templateDefault": "Template's sender: {from}",
+        "templateSender": "The template's sender",
+        "senders": "Senders",
+        "mailboxes": "Mailboxes",
+        "noEmail": "No sending address yet. Connect your email domain first.",
+        "platformDefault": "Default: {name}",
+        "default": "The default sender",
+        "noSms": "No SMS sender is available yet."
       }
     }
   },
@@ -5084,7 +5099,8 @@
       "replyIdsEmpty": "reply ids cannot be empty strings",
       "aiAgentRequired": "An AI agent is required.",
       "audienceRequired": "Choose who the schedule runs for",
-      "channelsInvalid": "Channels must be among: {channels}"
+      "channelsInvalid": "Channels must be among: {channels}",
+      "templateVariableRequired": "Fill in the value for {variable} in the template"
     },
     "templates": {
       "nameRequired": "Template name is required.",
@@ -7544,7 +7560,8 @@
     "pages": {
       "notifications": "Notifications",
       "integrations": "Integrations",
-      "assistant": "AI assistant"
+      "assistant": "AI assistant",
+      "brandLibrary": "Brand library"
     },
     "actions": {
       "newContact": "New contact",
@@ -7975,7 +7992,11 @@
     "selectPage": "Select all on this page",
     "selectRow": "Select {name}",
     "emptyAll": "No templates yet",
-    "emptyAllHint": "Create your first template to reuse it in campaigns."
+    "emptyAllHint": "Create your first template to reuse it in campaigns.",
+    "brandLibrary": "Brand library",
+    "apiFrom": "From",
+    "apiFromHint": "Optional. Leave it out to use {first}. Use one of these.",
+    "apiFromNone": "No sender is set up yet. Add one first; until then the example shows a placeholder."
   },
   "EmailEditor": {
     "personalize": "Personalize",
@@ -8154,11 +8175,6 @@
     "paletteBlocks": "Blocks",
     "paletteSections": "Sections",
     "paletteSaved": "Saved",
-    "sectionHeader": "Header",
-    "sectionHero": "Hero",
-    "sectionProduct": "Product highlight",
-    "sectionAnnouncement": "Announcement",
-    "sectionFooter": "Footer",
     "sectionBlocks": "{count, plural, one {# block} other {# blocks}}",
     "savedEmpty": "Nothing saved yet. Select a block and use Save block.",
     "saveBlock": "Save this block",
@@ -8242,7 +8258,39 @@
     "paramNameHint": "The name your system sends in the API, like code or order_id.",
     "paramExample": "Example value",
     "paramExamplePlaceholder": "482910",
-    "paramExampleHint": "Shown in previews and tests. Your system sends the real value."
+    "paramExampleHint": "Shown in previews and tests. Your system sends the real value.",
+    "blockColumns": "Columns",
+    "colLayout": "Layout",
+    "colGap": "Space between columns",
+    "colBackground": "Background",
+    "colColumnColor": "Column {n} background",
+    "colHint": "Drag blocks into each column. On phones the columns stack.",
+    "colSelectType": "Select a content type:",
+    "colDropHere": "or drop content here",
+    "secGroup_headers": "Headers",
+    "secGroup_textImages": "Text & images",
+    "secGroup_text": "Text",
+    "secGroup_footers": "Footer & signatures",
+    "secGroup_columns": "Empty columns",
+    "sec_header_center": "Centred logo",
+    "sec_header_social": "Logo and social icons",
+    "sec_header_menu": "Logo and menu",
+    "sec_hero": "Image, title and button",
+    "sec_image_left": "Image left, text right",
+    "sec_image_right": "Text left, image right",
+    "sec_three_cards": "Three cards",
+    "sec_panel": "Highlighted message",
+    "sec_price": "Title, price and text",
+    "sec_two_panels": "Two text panels",
+    "sec_footer_social": "Social icons and address",
+    "sec_footer_split": "Address and links",
+    "sec_signature": "Signature",
+    "brandTitle": "Brand library",
+    "brandNone": "No brand yet. Read one from your website in a minute.",
+    "brandApply": "Apply to this email",
+    "brandEdit": "Edit in brand library",
+    "brandSetUp": "Set up your brand",
+    "styleHeadingFont": "Headings font"
   },
   "EmailCampaigns": {
     "checkSkip": "Skip addresses that look undeliverable",
@@ -8407,5 +8455,41 @@
     "smsCreditsNeeded": "Credits per person",
     "smsConsentNote": "By sending, you confirm these people agreed to receive text messages from you.",
     "smsReturnToCampaign": "Back to your campaign"
+  },
+  "BrandLibrary": {
+    "title": "Brand library",
+    "back": "Back to templates",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Brand saved. New emails start from it.",
+    "saveFailed": "Could not save the brand. Please try again.",
+    "website": "Website",
+    "detect": "Detect brand",
+    "detecting": "Reading your website…",
+    "detectHint": "We read your logo, colours, fonts and social links from your website. You can change anything after.",
+    "detected": "We read this from your website. Check it, change what you like, then save.",
+    "name": "Business name",
+    "logo": "Logo",
+    "noLogo": "No logo yet",
+    "uploadLogo": "Upload logo",
+    "removeLogo": "Remove",
+    "logoFailed": "Could not upload the logo. Use a PNG, JPG, GIF or WebP under 5 MB.",
+    "colors": "Colours",
+    "colorsHint": "The first colour is your main brand colour. Saved colours appear when you pick a colour in the editor.",
+    "addColor": "Add a colour",
+    "removeColor": "Remove colour",
+    "fonts": "Fonts",
+    "fontsHint": "Emails can only use fonts every inbox has, so we pick the closest: sans-serif, serif or monospace.",
+    "headings": "Headings",
+    "paragraphs": "Paragraphs",
+    "social": "Social media links",
+    "addLink": "Add link",
+    "preview": "Preview",
+    "err_invalid": "That does not look like a website address.",
+    "err_blocked": "We can only read public websites that start with https.",
+    "err_unreachable": "We could not open that website. Check the address and try again.",
+    "err_too_large": "That page is too large to read.",
+    "err_limit": "Too many tries. Wait a minute and try again.",
+    "err_failed": "Something went wrong. Please try again."
   }
 }

@@ -1019,7 +1019,8 @@
     "pages": {
       "notifications": "Arifa",
       "integrations": "Miunganisho",
-      "assistant": "Msaidizi wa AI"
+      "assistant": "Msaidizi wa AI",
+      "brandLibrary": "Maktaba ya chapa"
     },
     "actions": {
       "newContact": "Anwani mpya",
@@ -3198,42 +3199,33 @@
         "issueAt": "kwenye {path}"
       },
       "tags": {
-        "select": "Chagua lebo…",
-        "placeholder": "Kitambulisho cha lebo",
-        "unknown": "{id} (lebo isiyojulikana)"
+        "select": "Chagua lebo…"
       },
       "fields": {
         "name": "Jina",
         "email": "Barua pepe",
         "company": "Kampuni",
-        "customFields": "Sehemu maalum",
-        "unknown": "{id} (sehemu isiyojulikana)"
+        "customFields": "Sehemu maalum"
       },
       "agents": {
-        "select": "Chagua wakala…",
-        "placeholder": "Kitambulisho cha wakala",
-        "unknown": "{id} (wakala asiyejulikana)"
+        "select": "Chagua wakala…"
       },
       "pipelines": {
         "pipelineLabel": "Mkondo wa mauzo",
-        "pipelineIdLabel": "Kitambulisho cha mkondo",
         "stageLabel": "Hatua",
-        "stageIdLabel": "Kitambulisho cha hatua",
         "selectPipeline": "Chagua mkondo wa mauzo…",
         "selectStage": "Chagua hatua…",
-        "selectPipelineFirst": "Chagua mkondo wa mauzo kwanza…",
-        "unknownPipeline": "{id} (mkondo usiojulikana)",
-        "unknownStage": "{id} (hatua isiyojulikana)"
+        "selectPipelineFirst": "Chagua mkondo wa mauzo kwanza…"
       },
       "templates": {
         "templateLabel": "Kiolezo",
-        "templateNameLabel": "Jina la kiolezo",
-        "languageLabel": "Lugha",
         "select": "Chagua kiolezo…",
-        "unknown": "{name} ({lang}), hakimo kwenye orodha iliyoidhinishwa",
-        "unknownLang": "haijulikani",
         "emailStepHint": "Hutumwa kama barua pepe kutoka kisanduku chako. Waliojiondoa huruka, na hutumia kikomo au mikopo yako ya barua pepe.",
-        "smsStepHint": "Hutumwa kama ujumbe mfupi na hutumia mikopo yako ya SMS. Waliojiondoa huruka."
+        "smsStepHint": "Hutumwa kama ujumbe mfupi na hutumia mikopo yako ya SMS. Waliojiondoa huruka.",
+        "variables": "Vigezo vya kiolezo",
+        "headerVariable": "Kichwa {variable}",
+        "buttonVariable": "Kitufe cha kiungo “{button}”",
+        "valueHint": "Katika thamani unayoandika unaweza kutumia {{message.text}} kwa ujumbe uliopokelewa na {{vars.name}} kwa jibu la fomu."
       },
       "branches": {
         "yes": "Ndiyo",
@@ -3278,8 +3270,6 @@
         "operandLabel": "Kiendeshwa",
         "placeholderTime": "HH:mm-HH:mm",
         "timezoneLabel": "Saa za eneo",
-        "placeholderContact": "name / email / company",
-        "placeholderTag": "kitambulisho cha lebo",
         "urlLabel": "URL",
         "headersLabel": "Vichwa",
         "bodyTemplateLabel": "Kiolezo cha mwili",
@@ -3304,7 +3294,8 @@
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
         "placeholderValue": "Text or {{ vars.x }} / {{ message.text }}",
         "aiAgentLabel": "Wakala wa AI",
-        "aiAgentSelect": "Chagua wakala…"
+        "aiAgentSelect": "Chagua wakala…",
+        "fieldSelect": "Chagua sehemu…"
       },
       "preview": {
         "noText": "bado hakuna maandishi",
@@ -3364,6 +3355,31 @@
         "warnEmailButtons": "Vitufe na orodha haviwezi kutumwa kwa barua pepe. Hatua hizo hushindwa kwenye mazungumzo ya barua pepe.",
         "warnTemplate": "Violezo vya WhatsApp hutumwa kwenye magumzo ya WhatsApp pekee.",
         "warnWindow": "WhatsApp inaruhusu ujumbe huru ndani ya saa 24 tu baada ya ujumbe wa mwisho wa mteja. Baada ya hapo tumia kiolezo."
+      },
+      "resource": {
+        "loading": "Inapakia…",
+        "refresh": "Onyesha upya orodha",
+        "failed": "Imeshindikana kupakia orodha. Onyesha upya ujaribu tena.",
+        "unknown": "Haipatikani tena",
+        "create": "Unda",
+        "noEmailTemplates": "Bado hakuna violezo vya barua pepe vilivyo tayari.",
+        "noSmsTemplates": "Bado hakuna violezo vya SMS vilivyo tayari.",
+        "noWhatsAppTemplates": "Bado hakuna violezo vya WhatsApp vilivyoidhinishwa.",
+        "noMembers": "Bado hakuna wenzako.",
+        "noAiAgents": "Bado hakuna mawakala wa AI.",
+        "noPipelines": "Bado hakuna mifereji ya mauzo.",
+        "noForms": "Bado hakuna fomu."
+      },
+      "from": {
+        "label": "Kutoka",
+        "templateDefault": "Mtumaji wa kiolezo: {from}",
+        "templateSender": "Mtumaji wa kiolezo",
+        "senders": "Watumaji",
+        "mailboxes": "Visanduku vya barua",
+        "noEmail": "Bado hakuna anwani ya kutuma. Unganisha kikoa chako cha barua pepe kwanza.",
+        "platformDefault": "Chaguo-msingi: {name}",
+        "default": "Mtumaji chaguo-msingi",
+        "noSms": "Bado hakuna mtumaji wa SMS."
       }
     }
   },
@@ -5897,7 +5913,8 @@
       "replyIdsEmpty": "vitambulisho vya jibu haviwezi kuwa tupu",
       "aiAgentRequired": "Wakala wa AI anahitajika.",
       "audienceRequired": "Chagua ratiba inafanya kazi kwa nani",
-      "channelsInvalid": "Njia lazima ziwe kati ya: {channels}"
+      "channelsInvalid": "Njia lazima ziwe kati ya: {channels}",
+      "templateVariableRequired": "Jaza thamani ya {variable} kwenye kiolezo"
     },
     "templates": {
       "nameRequired": "Jina la kiolezo linahitajika.",
@@ -7975,7 +7992,11 @@
     "selectPage": "Chagua vyote kwenye ukurasa huu",
     "selectRow": "Chagua {name}",
     "emptyAll": "Bado hakuna violezo",
-    "emptyAllHint": "Tengeneza kiolezo chako cha kwanza ili uitumie tena kwenye kampeni."
+    "emptyAllHint": "Tengeneza kiolezo chako cha kwanza ili uitumie tena kwenye kampeni.",
+    "brandLibrary": "Maktaba ya chapa",
+    "apiFrom": "Mtumaji",
+    "apiFromHint": "Si lazima. Ukiiacha, {first} itatumika. Tumia mojawapo ya hizi.",
+    "apiFromNone": "Hakuna mtumaji aliyewekwa bado. Ongeza kwanza; hadi hapo mfano unaonyesha thamani ya kielelezo."
   },
   "EmailEditor": {
     "personalize": "Binafsisha",
@@ -8154,11 +8175,6 @@
     "paletteBlocks": "Vizuizi",
     "paletteSections": "Sehemu",
     "paletteSaved": "Vilivyohifadhiwa",
-    "sectionHeader": "Kichwa",
-    "sectionHero": "Kuu",
-    "sectionProduct": "Bidhaa maalum",
-    "sectionAnnouncement": "Tangazo",
-    "sectionFooter": "Mwisho",
     "sectionBlocks": "{count, plural, one {kizuizi #} other {vizuizi #}}",
     "savedEmpty": "Hakuna kilichohifadhiwa bado. Chagua kizuizi na utumie Hifadhi kizuizi.",
     "saveBlock": "Hifadhi kizuizi hiki",
@@ -8242,7 +8258,39 @@
     "paramNameHint": "Jina ambalo mfumo wako hutuma kwenye API, kama code au order_id.",
     "paramExample": "Thamani ya mfano",
     "paramExamplePlaceholder": "482910",
-    "paramExampleHint": "Huonekana kwenye hakiki na majaribio. Mfumo wako hutuma thamani halisi."
+    "paramExampleHint": "Huonekana kwenye hakiki na majaribio. Mfumo wako hutuma thamani halisi.",
+    "blockColumns": "Safu",
+    "colLayout": "Mpangilio",
+    "colGap": "Nafasi kati ya safu",
+    "colBackground": "Mandharinyuma",
+    "colColumnColor": "Mandharinyuma ya safu {n}",
+    "colHint": "Buruta vizuizi kwenye kila safu. Kwenye simu safu hupangwa juu ya nyingine.",
+    "colSelectType": "Chagua aina ya maudhui:",
+    "colDropHere": "au dondosha maudhui hapa",
+    "secGroup_headers": "Vichwa",
+    "secGroup_textImages": "Maandishi na picha",
+    "secGroup_text": "Maandishi",
+    "secGroup_footers": "Kijachini na sahihi",
+    "secGroup_columns": "Safu tupu",
+    "sec_header_center": "Nembo katikati",
+    "sec_header_social": "Nembo na ikoni za mitandao",
+    "sec_header_menu": "Nembo na menyu",
+    "sec_hero": "Picha, kichwa na kitufe",
+    "sec_image_left": "Picha kushoto, maandishi kulia",
+    "sec_image_right": "Maandishi kushoto, picha kulia",
+    "sec_three_cards": "Kadi tatu",
+    "sec_panel": "Ujumbe unaoangaziwa",
+    "sec_price": "Kichwa, bei na maandishi",
+    "sec_two_panels": "Paneli mbili za maandishi",
+    "sec_footer_social": "Ikoni za mitandao na anwani",
+    "sec_footer_split": "Anwani na viungo",
+    "sec_signature": "Sahihi",
+    "brandTitle": "Maktaba ya chapa",
+    "brandNone": "Bado hakuna chapa. Isome kutoka tovuti yako kwa dakika moja.",
+    "brandApply": "Tumia kwa barua pepe hii",
+    "brandEdit": "Hariri kwenye maktaba ya chapa",
+    "brandSetUp": "Weka chapa yako",
+    "styleHeadingFont": "Fonti ya vichwa"
   },
   "EmailCampaigns": {
     "checkSkip": "Ruka anwani zinazoonekana haziwezi kufikiwa",
@@ -8407,5 +8455,41 @@
     "smsCreditsNeeded": "Mikopo kwa kila mtu",
     "smsConsentNote": "Kwa kutuma, unathibitisha watu hawa walikubali kupokea ujumbe mfupi kutoka kwako.",
     "smsReturnToCampaign": "Rudi kwenye kampeni yako"
+  },
+  "BrandLibrary": {
+    "title": "Maktaba ya chapa",
+    "back": "Rudi kwenye violezo",
+    "save": "Hifadhi",
+    "saving": "Inahifadhi…",
+    "saved": "Chapa imehifadhiwa. Barua pepe mpya zitaanza nayo.",
+    "saveFailed": "Imeshindwa kuhifadhi chapa. Jaribu tena.",
+    "website": "Tovuti",
+    "detect": "Gundua chapa",
+    "detecting": "Inasoma tovuti yako…",
+    "detectHint": "Tunasoma nembo, rangi, fonti na viungo vya mitandao kutoka tovuti yako. Unaweza kubadilisha chochote baadaye.",
+    "detected": "Hii imesomwa kutoka tovuti yako. Kagua, badilisha unachotaka, kisha hifadhi.",
+    "name": "Jina la biashara",
+    "logo": "Nembo",
+    "noLogo": "Bado hakuna nembo",
+    "uploadLogo": "Pakia nembo",
+    "removeLogo": "Ondoa",
+    "logoFailed": "Imeshindwa kupakia nembo. Tumia PNG, JPG, GIF au WebP chini ya MB 5.",
+    "colors": "Rangi",
+    "colorsHint": "Rangi ya kwanza ni rangi kuu ya chapa. Rangi zilizohifadhiwa huonekana unapochagua rangi kwenye kihariri.",
+    "addColor": "Ongeza rangi",
+    "removeColor": "Ondoa rangi",
+    "fonts": "Fonti",
+    "fontsHint": "Barua pepe zinaweza kutumia fonti zilizopo kila mahali tu, kwa hiyo tunachagua iliyo karibu zaidi: sans-serif, serif au monospace.",
+    "headings": "Vichwa",
+    "paragraphs": "Aya",
+    "social": "Viungo vya mitandao ya kijamii",
+    "addLink": "Ongeza kiungo",
+    "preview": "Hakiki",
+    "err_invalid": "Hiyo haionekani kama anwani ya tovuti.",
+    "err_blocked": "Tunaweza kusoma tovuti za umma zinazoanza na https pekee.",
+    "err_unreachable": "Hatukuweza kufungua tovuti hiyo. Angalia anwani na ujaribu tena.",
+    "err_too_large": "Ukurasa huo ni mkubwa mno kusomwa.",
+    "err_limit": "Majaribio mengi mno. Subiri dakika moja.",
+    "err_failed": "Hitilafu imetokea. Jaribu tena."
   }
 }

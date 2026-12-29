@@ -2014,42 +2014,33 @@
         "issueAt": "위치: {path}"
       },
       "tags": {
-        "select": "태그 선택…",
-        "placeholder": "태그 id",
-        "unknown": "{id} (알 수 없는 태그)"
+        "select": "태그 선택…"
       },
       "fields": {
         "name": "이름",
         "email": "이메일",
         "company": "회사",
-        "customFields": "커스텀 필드",
-        "unknown": "{id} (알 수 없는 필드)"
+        "customFields": "커스텀 필드"
       },
       "agents": {
-        "select": "상담원 선택…",
-        "placeholder": "상담원 id",
-        "unknown": "{id} (알 수 없는 상담원)"
+        "select": "상담원 선택…"
       },
       "pipelines": {
         "pipelineLabel": "파이프라인",
-        "pipelineIdLabel": "파이프라인 id",
         "stageLabel": "단계",
-        "stageIdLabel": "단계 id",
         "selectPipeline": "파이프라인 선택…",
         "selectStage": "단계 선택…",
-        "selectPipelineFirst": "먼저 파이프라인을 선택하세요…",
-        "unknownPipeline": "{id} (알 수 없는 파이프라인)",
-        "unknownStage": "{id} (알 수 없는 단계)"
+        "selectPipelineFirst": "먼저 파이프라인을 선택하세요…"
       },
       "templates": {
         "templateLabel": "템플릿",
-        "templateNameLabel": "템플릿 이름",
-        "languageLabel": "언어",
         "select": "템플릿 선택…",
-        "unknown": "{name} ({lang}), 승인 목록에 없음",
-        "unknownLang": "알 수 없음",
         "emailStepHint": "연결된 메일함에서 이메일로 발송됩니다. 수신 거부한 사람은 제외되며 이메일 한도나 크레딧을 사용합니다.",
-        "smsStepHint": "문자로 발송되며 SMS 크레딧을 사용합니다. 수신 거부한 사람은 제외됩니다."
+        "smsStepHint": "문자로 발송되며 SMS 크레딧을 사용합니다. 수신 거부한 사람은 제외됩니다.",
+        "variables": "템플릿 변수",
+        "headerVariable": "헤더 {variable}",
+        "buttonVariable": "링크 버튼 “{button}”",
+        "valueHint": "직접 입력하는 값에는 받은 메시지를 뜻하는 {{message.text}}와 양식 답변을 뜻하는 {{vars.name}}을 사용할 수 있습니다."
       },
       "branches": {
         "yes": "예",
@@ -2095,8 +2086,6 @@
         "operandLabel": "피연산자",
         "placeholderTime": "HH:mm-HH:mm",
         "timezoneLabel": "시간대",
-        "placeholderContact": "이름 / 이메일 / 회사",
-        "placeholderTag": "태그 id",
         "urlLabel": "URL",
         "headersLabel": "헤더",
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
@@ -2120,7 +2109,8 @@
         "formLabel": "양식",
         "formAny": "모든 양식",
         "aiAgentLabel": "AI 에이전트",
-        "aiAgentSelect": "에이전트 선택…"
+        "aiAgentSelect": "에이전트 선택…",
+        "fieldSelect": "필드 선택…"
       },
       "preview": {
         "noText": "아직 텍스트 없음",
@@ -2180,6 +2170,31 @@
         "warnEmailButtons": "버튼과 목록은 이메일로 보낼 수 없어 이메일 대화에서는 해당 단계가 실패합니다.",
         "warnTemplate": "WhatsApp 템플릿은 WhatsApp 대화에서만 전송됩니다.",
         "warnWindow": "WhatsApp은 고객의 마지막 메시지 후 24시간 안에만 자유 형식 메시지를 허용합니다. 이후에는 템플릿을 사용하세요."
+      },
+      "resource": {
+        "loading": "불러오는 중…",
+        "refresh": "목록 새로고침",
+        "failed": "목록을 불러오지 못했습니다. 새로고침해 다시 시도하세요.",
+        "unknown": "더 이상 사용할 수 없음",
+        "create": "만들기",
+        "noEmailTemplates": "준비된 이메일 템플릿이 없습니다.",
+        "noSmsTemplates": "준비된 SMS 템플릿이 없습니다.",
+        "noWhatsAppTemplates": "승인된 WhatsApp 템플릿이 없습니다.",
+        "noMembers": "아직 팀원이 없습니다.",
+        "noAiAgents": "아직 AI 에이전트가 없습니다.",
+        "noPipelines": "아직 파이프라인이 없습니다.",
+        "noForms": "아직 양식이 없습니다."
+      },
+      "from": {
+        "label": "보내는 사람",
+        "templateDefault": "템플릿의 발신자: {from}",
+        "templateSender": "템플릿의 발신자",
+        "senders": "발신자",
+        "mailboxes": "메일함",
+        "noEmail": "발신 주소가 없습니다. 먼저 이메일 도메인을 연결하세요.",
+        "platformDefault": "기본값: {name}",
+        "default": "기본 발신자",
+        "noSms": "사용할 수 있는 SMS 발신자가 아직 없습니다."
       }
     }
   },
@@ -5084,7 +5099,8 @@
       "replyIdsEmpty": "응답 ID는 빈 문자열일 수 없습니다",
       "aiAgentRequired": "AI 에이전트가 필요합니다.",
       "audienceRequired": "일정을 실행할 대상을 선택하세요",
-      "channelsInvalid": "채널은 다음 중에서 선택해야 합니다: {channels}"
+      "channelsInvalid": "채널은 다음 중에서 선택해야 합니다: {channels}",
+      "templateVariableRequired": "템플릿의 {variable} 값을 입력하세요"
     },
     "templates": {
       "nameRequired": "템플릿 이름은 필수입니다.",
@@ -7544,7 +7560,8 @@
     "pages": {
       "notifications": "알림",
       "integrations": "연동",
-      "assistant": "AI 어시스턴트"
+      "assistant": "AI 어시스턴트",
+      "brandLibrary": "브랜드 라이브러리"
     },
     "actions": {
       "newContact": "새 연락처",
@@ -7975,7 +7992,11 @@
     "selectPage": "이 페이지 전체 선택",
     "selectRow": "{name} 선택",
     "emptyAll": "아직 템플릿이 없습니다",
-    "emptyAllHint": "첫 템플릿을 만들어 캠페인에서 재사용하세요."
+    "emptyAllHint": "첫 템플릿을 만들어 캠페인에서 재사용하세요.",
+    "brandLibrary": "브랜드 라이브러리",
+    "apiFrom": "보내는 사람",
+    "apiFromHint": "선택 사항입니다. 생략하면 {first}이(가) 사용됩니다. 이 중 하나를 사용하세요.",
+    "apiFromNone": "설정된 발신자가 없습니다. 먼저 추가하세요. 그때까지 예시에는 자리표시자가 표시됩니다."
   },
   "EmailEditor": {
     "personalize": "개인화",
@@ -8154,11 +8175,6 @@
     "paletteBlocks": "블록",
     "paletteSections": "섹션",
     "paletteSaved": "저장됨",
-    "sectionHeader": "헤더",
-    "sectionHero": "히어로",
-    "sectionProduct": "추천 상품",
-    "sectionAnnouncement": "공지",
-    "sectionFooter": "푸터",
     "sectionBlocks": "블록 {count}개",
     "savedEmpty": "저장된 항목이 없습니다. 블록을 선택하고 블록 저장을 사용하세요.",
     "saveBlock": "이 블록 저장",
@@ -8242,7 +8258,39 @@
     "paramNameHint": "시스템이 API로 보내는 이름이에요. 예: code, order_id",
     "paramExample": "예시 값",
     "paramExamplePlaceholder": "482910",
-    "paramExampleHint": "미리보기와 테스트에 표시돼요. 실제 값은 시스템이 보냅니다."
+    "paramExampleHint": "미리보기와 테스트에 표시돼요. 실제 값은 시스템이 보냅니다.",
+    "blockColumns": "열",
+    "colLayout": "레이아웃",
+    "colGap": "열 사이 간격",
+    "colBackground": "배경",
+    "colColumnColor": "{n}열 배경",
+    "colHint": "블록을 각 열로 끌어다 놓으세요. 휴대폰에서는 열이 세로로 쌓여요.",
+    "colSelectType": "콘텐츠 유형을 선택하세요:",
+    "colDropHere": "또는 여기에 놓으세요",
+    "secGroup_headers": "헤더",
+    "secGroup_textImages": "텍스트 및 이미지",
+    "secGroup_text": "텍스트",
+    "secGroup_footers": "푸터 및 서명",
+    "secGroup_columns": "빈 열",
+    "sec_header_center": "가운데 로고",
+    "sec_header_social": "로고와 소셜 아이콘",
+    "sec_header_menu": "로고와 메뉴",
+    "sec_hero": "이미지, 제목, 버튼",
+    "sec_image_left": "왼쪽 이미지, 오른쪽 텍스트",
+    "sec_image_right": "왼쪽 텍스트, 오른쪽 이미지",
+    "sec_three_cards": "카드 세 개",
+    "sec_panel": "강조 메시지",
+    "sec_price": "제목, 가격, 텍스트",
+    "sec_two_panels": "텍스트 패널 두 개",
+    "sec_footer_social": "소셜 아이콘과 주소",
+    "sec_footer_split": "주소와 링크",
+    "sec_signature": "서명",
+    "brandTitle": "브랜드 라이브러리",
+    "brandNone": "아직 브랜드가 없어요. 웹사이트에서 1분 안에 불러오세요.",
+    "brandApply": "이 이메일에 적용",
+    "brandEdit": "브랜드 라이브러리에서 편집",
+    "brandSetUp": "브랜드 설정",
+    "styleHeadingFont": "제목 글꼴"
   },
   "EmailCampaigns": {
     "checkSkip": "전달되지 않을 것 같은 주소 제외",
@@ -8407,5 +8455,41 @@
     "smsCreditsNeeded": "1인당 크레딧",
     "smsConsentNote": "발송하면 이 사람들이 문자 수신에 동의했음을 확인하는 것입니다.",
     "smsReturnToCampaign": "캠페인으로 돌아가기"
+  },
+  "BrandLibrary": {
+    "title": "브랜드 라이브러리",
+    "back": "템플릿으로 돌아가기",
+    "save": "저장",
+    "saving": "저장 중…",
+    "saved": "브랜드를 저장했어요. 새 이메일이 여기서 시작돼요.",
+    "saveFailed": "브랜드를 저장하지 못했어요. 다시 시도해 주세요.",
+    "website": "웹사이트",
+    "detect": "브랜드 감지",
+    "detecting": "웹사이트를 읽는 중…",
+    "detectHint": "웹사이트에서 로고, 색상, 글꼴, 소셜 링크를 읽어 와요. 이후에 모두 바꿀 수 있어요.",
+    "detected": "웹사이트에서 읽어 온 내용이에요. 확인하고 원하는 대로 바꾼 뒤 저장하세요.",
+    "name": "사업체 이름",
+    "logo": "로고",
+    "noLogo": "아직 로고가 없어요",
+    "uploadLogo": "로고 업로드",
+    "removeLogo": "삭제",
+    "logoFailed": "로고를 업로드하지 못했어요. 5MB 미만의 PNG, JPG, GIF, WebP를 사용하세요.",
+    "colors": "색상",
+    "colorsHint": "첫 번째 색상이 대표 색상이에요. 저장한 색상은 편집기에서 색상을 고를 때 나타나요.",
+    "addColor": "색상 추가",
+    "removeColor": "색상 삭제",
+    "fonts": "글꼴",
+    "fontsHint": "이메일은 모든 받은편지함에 있는 글꼴만 쓸 수 있어서 가장 비슷한 고딕, 명조, 고정폭 중에서 골라요.",
+    "headings": "제목",
+    "paragraphs": "본문",
+    "social": "소셜 미디어 링크",
+    "addLink": "링크 추가",
+    "preview": "미리보기",
+    "err_invalid": "웹사이트 주소처럼 보이지 않아요.",
+    "err_blocked": "https로 시작하는 공개 웹사이트만 읽을 수 있어요.",
+    "err_unreachable": "웹사이트를 열 수 없어요. 주소를 확인하고 다시 시도하세요.",
+    "err_too_large": "페이지가 너무 커서 읽을 수 없어요.",
+    "err_limit": "시도가 너무 많아요. 1분 후 다시 시도하세요.",
+    "err_failed": "문제가 생겼어요. 다시 시도해 주세요."
   }
 }

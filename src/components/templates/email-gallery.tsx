@@ -9,7 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { EmailPreview } from '@/components/templates/email-preview';
 import type { TemplateCategory } from '@/lib/templates/categories';
-import { blocksToHtml, DEFAULT_STYLE, type BlocksDoc } from '@/lib/templates/blocks';
+import { useBrand } from '@/components/brand/use-brand';
+import { blockWithBrand, brandStyle } from '@/lib/brand/apply';
+import { blocksToHtml, DEFAULT_STYLE, newBlock, type BlocksDoc } from '@/lib/templates/blocks';
 import { EMAIL_GALLERY } from '@/lib/templates/gallery';
 import type { EmailEditor, EmailTemplate, EmailTemplateSummary } from '@/lib/templates/email-templates';
 import { cn } from '@/lib/utils';
@@ -31,6 +33,7 @@ interface Entry { id: string; name: string; subject: string; previewText: string
 
 /** "Add content": start from scratch, from a template of your own, or from one we wrote. */
 export function EmailGallery({ open, onClose, onPick, currentId }: { open: boolean; onClose: () => void; onPick: (c: PickedContent) => void; currentId: string | null }) {
+  const brand = useBrand();
   const t = useTranslations('EmailEditor');
   const [group, setGroup] = useState<Group>('basic');
   const [mine, setMine] = useState<EmailTemplateSummary[] | null>(null);
@@ -88,7 +91,7 @@ export function EmailGallery({ open, onClose, onPick, currentId }: { open: boole
             <Sparkles className="size-4" /> {t('aiCreate')}
           </Button>
           <span className="text-muted-foreground text-sm">{t('fromScratch')}</span>
-          <Button variant="outline" size="sm" onClick={() => onPick({ editor: 'blocks', html: '', blocks: { style: DEFAULT_STYLE, blocks: [] } })}>
+          <Button variant="outline" size="sm" onClick={() => onPick({ editor: 'blocks', html: '', blocks: brand ? { style: brandStyle(DEFAULT_STYLE, brand), blocks: brand.logoUrl ? [blockWithBrand(newBlock('logo'), brand)] : [] } : { style: DEFAULT_STYLE, blocks: [] } })}>
             <LayoutTemplate className="size-4" /> {t('blocksEditor')}
           </Button>
           <Button variant="outline" size="sm" onClick={() => onPick({ editor: 'simple', html: '' })}>

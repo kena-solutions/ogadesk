@@ -1,3 +1,4 @@
+import { allBlocks } from './block-tree'
 import { DEFAULT_STYLE, type Align, type Block, type BlocksDoc } from './blocks'
 
 // A deterministic last pass over what the AI wrote, so every generated email looks consistent and readable whatever the
@@ -43,16 +44,17 @@ export function polishDoc(doc: BlocksDoc): BlocksDoc {
   if (!readable(s.buttonTextColor, s.buttonColor)) s.buttonTextColor = bestOn(s.buttonColor)
 
   // One alignment for the copy: the most common one among titles and text.
-  const copy = doc.blocks.filter((b) => b.type === 'title' || b.type === 'text') as Extract<Block, { align: Align }>[]
+  const copy = allBlocks(doc.blocks).filter((b) => b.type === 'title' || b.type === 'text') as Extract<Block, { align: Align }>[]
   const count = new Map<Align, number>()
   for (const b of copy) count.set(b.align, (count.get(b.align) ?? 0) + 1)
   const align = [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]
 
-  const blocks = doc.blocks.map((b): Block => {
+  /** `bg` is what the block sits on (the page card, or a column's own background). */
+  const fix = (b: Block, bg: string): Block => {
     switch (b.type) {
       case 'title':
       case 'text': {
-        const color = b.color && HEX.test(b.color) && b.color.toLowerCase() !== s.textColor && readable(b.color.toLowerCase(), s.contentBackground) ? b.color.toLowerCase() : ''
+        const color = b.color && HEX.test(b.color) && b.color.toLowerCase() !== s.textColor && readable(b.color.toLowerCase(), bg) ? b.color.toLowerCase() : ''
         if (b.type === 'text') return { ...b, color, align: align ?? b.align, size: clamp(Math.round(b.size), 14, 18), text: b.text.replace(/\s+$/, '') }
         return { ...b, color, align: align ?? b.align }
       }
@@ -66,9 +68,16 @@ export function polishDoc(doc: BlocksDoc): BlocksDoc {
         return { ...b, color: valid(b.color, '#e5e7eb') }
       case 'spacer':
         return { ...b, height: clamp(Math.round(b.height), 16, 32) }
+      case 'columns': {
+        const backgrounds = b.backgrounds.map((c) => (HEX.test(c) && readable(s.textColor, c.toLowerCase()) ? c.toLowerCase() : ''))
+        const background = HEX.test(b.background) && readable(s.textColor, b.background.toLowerCase()) ? b.background.toLowerCase() : ''
+        return { ...b, background, backgrounds, gap: clamp(Math.round(b.gap), 0, 32), cells: b.cells.map((cell, i) => cell.map((x) => fix(x, backgrounds[i] || background || s.contentBackground))) }
+      }
       default:
         return b
     }
-  })
+  }
+  // A Columns block with nothing in it adds only empty space: drop it.
+  const blocks = doc.blocks.filter((b) => b.type !== 'columns' || b.cells.some((c) => c.length > 0)).map((b) => fix(b, s.contentBackground))
   return { style: s, blocks }
 }

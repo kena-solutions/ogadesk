@@ -2014,42 +2014,33 @@
         "issueAt": "em {path}"
       },
       "tags": {
-        "select": "Selecione uma tag…",
-        "placeholder": "ID da tag",
-        "unknown": "{id} (tag desconhecida)"
+        "select": "Selecione uma tag…"
       },
       "fields": {
         "name": "Nome",
         "email": "E-mail",
         "company": "Empresa",
-        "customFields": "Campos personalizados",
-        "unknown": "{id} (campo desconhecido)"
+        "customFields": "Campos personalizados"
       },
       "agents": {
-        "select": "Selecione um agente…",
-        "placeholder": "ID do agente",
-        "unknown": "{id} (agente desconhecido)"
+        "select": "Selecione um agente…"
       },
       "pipelines": {
         "pipelineLabel": "Pipeline",
-        "pipelineIdLabel": "ID do pipeline",
         "stageLabel": "Etapa",
-        "stageIdLabel": "ID da etapa",
         "selectPipeline": "Selecione um pipeline…",
         "selectStage": "Selecione uma etapa…",
-        "selectPipelineFirst": "Selecione um pipeline primeiro…",
-        "unknownPipeline": "{id} (pipeline desconhecido)",
-        "unknownStage": "{id} (etapa desconhecida)"
+        "selectPipelineFirst": "Selecione um pipeline primeiro…"
       },
       "templates": {
         "templateLabel": "Modelo",
-        "templateNameLabel": "Nome do modelo",
-        "languageLabel": "Idioma",
         "select": "Selecione um modelo…",
-        "unknown": "{name} ({lang}), não está na lista de aprovados",
-        "unknownLang": "desconhecido",
         "emailStepHint": "Enviado a partir da sua caixa de correio ligada. Quem cancelou é ignorado e usa a sua quota ou créditos de e-mail.",
-        "smsStepHint": "Enviado como mensagem de texto e usa os seus créditos SMS. Quem cancelou é ignorado."
+        "smsStepHint": "Enviado como mensagem de texto e usa os seus créditos SMS. Quem cancelou é ignorado.",
+        "variables": "Variáveis do modelo",
+        "headerVariable": "Cabeçalho {variable}",
+        "buttonVariable": "Botão de link “{button}”",
+        "valueHint": "Em um valor digitado você pode usar {{message.text}} para a mensagem recebida e {{vars.name}} para uma resposta de formulário."
       },
       "branches": {
         "yes": "Sim",
@@ -2095,8 +2086,6 @@
         "operandLabel": "Operando",
         "placeholderTime": "HH:mm-HH:mm",
         "timezoneLabel": "Fuso horário",
-        "placeholderContact": "name / email / company",
-        "placeholderTag": "id da tag",
         "urlLabel": "URL",
         "headersLabel": "Cabeçalhos",
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
@@ -2120,7 +2109,8 @@
         "formLabel": "Formulário",
         "formAny": "Qualquer formulário",
         "aiAgentLabel": "Agente de IA",
-        "aiAgentSelect": "Escolher um agente…"
+        "aiAgentSelect": "Escolher um agente…",
+        "fieldSelect": "Escolha um campo…"
       },
       "preview": {
         "noText": "sem texto ainda",
@@ -2180,6 +2170,31 @@
         "warnEmailButtons": "Botões e listas não podem ser enviados por e-mail. Essas etapas falham em conversas por e-mail.",
         "warnTemplate": "Modelos do WhatsApp só são enviados em conversas do WhatsApp.",
         "warnWindow": "O WhatsApp só permite mensagem livre até 24 h após a última do cliente. Depois disso, use um modelo."
+      },
+      "resource": {
+        "loading": "Carregando…",
+        "refresh": "Atualizar lista",
+        "failed": "Não foi possível carregar a lista. Atualize para tentar de novo.",
+        "unknown": "Não está mais disponível",
+        "create": "Criar",
+        "noEmailTemplates": "Ainda não há modelos de e-mail prontos.",
+        "noSmsTemplates": "Ainda não há modelos de SMS prontos.",
+        "noWhatsAppTemplates": "Ainda não há modelos do WhatsApp aprovados.",
+        "noMembers": "Ainda não há colegas de equipe.",
+        "noAiAgents": "Ainda não há agentes de IA.",
+        "noPipelines": "Ainda não há funis.",
+        "noForms": "Ainda não há formulários."
+      },
+      "from": {
+        "label": "De",
+        "templateDefault": "Remetente do modelo: {from}",
+        "templateSender": "O remetente do modelo",
+        "senders": "Remetentes",
+        "mailboxes": "Caixas de correio",
+        "noEmail": "Ainda não há endereço de envio. Conecte primeiro seu domínio de e-mail.",
+        "platformDefault": "Padrão: {name}",
+        "default": "O remetente padrão",
+        "noSms": "Ainda não há remetente de SMS disponível."
       }
     }
   },
@@ -5084,7 +5099,8 @@
       "replyIdsEmpty": "os IDs de resposta não podem ser vazios",
       "aiAgentRequired": "Um agente de IA é obrigatório.",
       "audienceRequired": "Escolha para quem a agenda é executada",
-      "channelsInvalid": "Os canais devem estar entre: {channels}"
+      "channelsInvalid": "Os canais devem estar entre: {channels}",
+      "templateVariableRequired": "Preencha o valor de {variable} no modelo"
     },
     "templates": {
       "nameRequired": "O nome do modelo é obrigatório.",
@@ -7544,7 +7560,8 @@
     "pages": {
       "notifications": "Notificações",
       "integrations": "Integrações",
-      "assistant": "Assistente de IA"
+      "assistant": "Assistente de IA",
+      "brandLibrary": "Biblioteca de marca"
     },
     "actions": {
       "newContact": "Novo contato",
@@ -7975,7 +7992,11 @@
     "selectPage": "Selecionar tudo nesta página",
     "selectRow": "Selecionar {name}",
     "emptyAll": "Nenhum modelo ainda",
-    "emptyAllHint": "Crie seu primeiro modelo para reutilizá-lo nas campanhas."
+    "emptyAllHint": "Crie seu primeiro modelo para reutilizá-lo nas campanhas.",
+    "brandLibrary": "Biblioteca de marca",
+    "apiFrom": "Remetente",
+    "apiFromHint": "Opcional. Se omitir, usa {first}. Use um destes.",
+    "apiFromNone": "Nenhum remetente configurado. Adicione um; até lá, o exemplo mostra um valor de exemplo."
   },
   "EmailEditor": {
     "personalize": "Personalizar",
@@ -8154,11 +8175,6 @@
     "paletteBlocks": "Blocos",
     "paletteSections": "Seções",
     "paletteSaved": "Salvos",
-    "sectionHeader": "Cabeçalho",
-    "sectionHero": "Destaque",
-    "sectionProduct": "Produto em destaque",
-    "sectionAnnouncement": "Aviso",
-    "sectionFooter": "Rodapé",
     "sectionBlocks": "{count, plural, one {# bloco} other {# blocos}}",
     "savedEmpty": "Nada salvo ainda. Selecione um bloco e use Salvar bloco.",
     "saveBlock": "Salvar este bloco",
@@ -8242,7 +8258,39 @@
     "paramNameHint": "O nome que seu sistema envia na API, como code ou order_id.",
     "paramExample": "Valor de exemplo",
     "paramExamplePlaceholder": "482910",
-    "paramExampleHint": "Aparece nas pré-visualizações e nos testes. Seu sistema envia o valor real."
+    "paramExampleHint": "Aparece nas pré-visualizações e nos testes. Seu sistema envia o valor real.",
+    "blockColumns": "Colunas",
+    "colLayout": "Layout",
+    "colGap": "Espaço entre colunas",
+    "colBackground": "Fundo",
+    "colColumnColor": "Fundo da coluna {n}",
+    "colHint": "Arraste blocos para cada coluna. No celular as colunas ficam empilhadas.",
+    "colSelectType": "Escolha um tipo de conteúdo:",
+    "colDropHere": "ou solte conteúdo aqui",
+    "secGroup_headers": "Cabeçalhos",
+    "secGroup_textImages": "Texto e imagens",
+    "secGroup_text": "Texto",
+    "secGroup_footers": "Rodapé e assinaturas",
+    "secGroup_columns": "Colunas vazias",
+    "sec_header_center": "Logo centralizado",
+    "sec_header_social": "Logo e redes sociais",
+    "sec_header_menu": "Logo e menu",
+    "sec_hero": "Imagem, título e botão",
+    "sec_image_left": "Imagem à esquerda, texto à direita",
+    "sec_image_right": "Texto à esquerda, imagem à direita",
+    "sec_three_cards": "Três cartões",
+    "sec_panel": "Mensagem em destaque",
+    "sec_price": "Título, preço e texto",
+    "sec_two_panels": "Dois painéis de texto",
+    "sec_footer_social": "Redes sociais e endereço",
+    "sec_footer_split": "Endereço e links",
+    "sec_signature": "Assinatura",
+    "brandTitle": "Biblioteca de marca",
+    "brandNone": "Ainda não há marca. Leia uma do seu site em um minuto.",
+    "brandApply": "Aplicar a este e-mail",
+    "brandEdit": "Editar na biblioteca de marca",
+    "brandSetUp": "Configure sua marca",
+    "styleHeadingFont": "Fonte dos títulos"
   },
   "EmailCampaigns": {
     "checkSkip": "Ignorar endereços que parecem não entregáveis",
@@ -8407,5 +8455,41 @@
     "smsCreditsNeeded": "Créditos por pessoa",
     "smsConsentNote": "Ao enviar, você confirma que estas pessoas aceitaram receber SMS seus.",
     "smsReturnToCampaign": "Voltar à sua campanha"
+  },
+  "BrandLibrary": {
+    "title": "Biblioteca de marca",
+    "back": "Voltar aos modelos",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "saved": "Marca salva. Novos e-mails partem dela.",
+    "saveFailed": "Não foi possível salvar a marca. Tente novamente.",
+    "website": "Site",
+    "detect": "Detectar a marca",
+    "detecting": "Lendo seu site…",
+    "detectHint": "Lemos seu logo, cores, fontes e redes sociais do seu site. Depois você pode mudar tudo.",
+    "detected": "Lido do seu site. Confira, mude o que quiser e salve.",
+    "name": "Nome da empresa",
+    "logo": "Logo",
+    "noLogo": "Ainda sem logo",
+    "uploadLogo": "Enviar logo",
+    "removeLogo": "Remover",
+    "logoFailed": "Não foi possível enviar o logo. Use PNG, JPG, GIF ou WebP com menos de 5 MB.",
+    "colors": "Cores",
+    "colorsHint": "A primeira cor é sua cor principal. As cores salvas aparecem ao escolher uma cor no editor.",
+    "addColor": "Adicionar uma cor",
+    "removeColor": "Remover cor",
+    "fonts": "Fontes",
+    "fontsHint": "Os e-mails só podem usar fontes que todas as caixas de entrada têm, então escolhemos a mais próxima: sem serifa, com serifa ou monoespaçada.",
+    "headings": "Títulos",
+    "paragraphs": "Parágrafos",
+    "social": "Links de redes sociais",
+    "addLink": "Adicionar link",
+    "preview": "Pré-visualização",
+    "err_invalid": "Isso não parece um endereço de site.",
+    "err_blocked": "Só podemos ler sites públicos que começam com https.",
+    "err_unreachable": "Não conseguimos abrir esse site. Confira o endereço e tente novamente.",
+    "err_too_large": "Essa página é grande demais para ler.",
+    "err_limit": "Muitas tentativas. Aguarde um minuto.",
+    "err_failed": "Algo deu errado. Tente novamente."
   }
 }

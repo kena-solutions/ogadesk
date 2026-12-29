@@ -78,6 +78,7 @@ export const featureUseCases = {
   // Channel-specific surfaces; featureChannels below narrows them to workspaces on that channel
   'settings.whatsapp': ALL,
   'settings.email': ALL, // developers send transactional email too
+  'settings.brandLibrary': ALL, // Brand Library: logo, colours, fonts and social links that emails start from (developers send email too)
   'settings.branding': ALL, // the "Powered by OgaDesk" switch: emails, forms and chat
   'setup.whatsapp': ALL,
   'widget.whatsappHealth': ALL,
@@ -101,6 +102,7 @@ export const featureChannels: Partial<Record<FeatureId, readonly ChannelId[]>> =
   'nav.broadcasts': ['whatsapp', 'email'],
   'widget.campaigns': ['whatsapp'],
   'widget.email': ['email'],
+  'settings.brandLibrary': ['email'],
   'kpi.broadcasts': ['whatsapp'],
   'action.sendTemplate': ['whatsapp'],
   'action.createBroadcast': ['whatsapp'],

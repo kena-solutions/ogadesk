@@ -3,6 +3,9 @@ import { describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { createPrompt, EMAIL_KINDS, generateEmail, kindOf, readAiEmail, refinePrompt, refineEmail, readAiText, rewriteText } from './ai-email'
+import { EMPTY_BRAND } from '@/lib/brand/types'
+
+import { allBlocks } from './block-tree'
 import { newBlock, type BlocksDoc } from './blocks'
 
 vi.mock('@/lib/ai/run', () => ({ runGeneration: vi.fn() }))
@@ -129,5 +132,47 @@ describe('personalisation', () => {
     const call = vi.fn().mockResolvedValue(otp)
     const out = await generateEmail(db, 'a', { kind: 'otp', prompt: 'login code' }, call)
     expect(out.params).toEqual([{ key: 'code', sample: '482910' }])
+  })
+})
+
+describe('columns and the brand kit', () => {
+  const brand = { ...EMPTY_BRAND, name: 'Acme', logoUrl: 'https://cdn.test/logo.png', colors: ['#d9480f', '#111111'], headingFont: 'serif' as const, social: [{ network: 'instagram' as const, url: 'https://instagram.com/acme' }] }
+  const answer = JSON.stringify({
+    subject: 'News', previewText: '',
+    blocks: [
+      { type: 'logo', src: 'https://evil.test/x.png' },
+      { type: 'columns', layout: '2', cells: [[{ type: 'image', src: 'https://evil.test/i.png' }], [{ type: 'title', text: 'Hi', level: 2 }, { type: 'button', label: 'Go', href: 'https://evil.test/go' }]] },
+      { type: 'social', items: [{ network: 'x', url: 'https://x.com/evil' }, { network: 'instagram', url: 'https://instagram.com/evil' }] },
+    ],
+  })
+  it('tells the model about columns, and about the brand only when there is one', () => {
+    expect(createPrompt(kindOf('newsletter'))).toContain('"type":"columns"')
+    expect(createPrompt(kindOf('newsletter'))).toContain('no brand kit')
+    const p = createPrompt(kindOf('newsletter'), 'Acme', { brandKit: brand })
+    expect(p).toContain('https://cdn.test/logo.png')
+    expect(p).toContain('#d9480f')
+    expect(p).toContain('instagram https://instagram.com/acme')
+  })
+  it('keeps no picture or link the owner never had, inside columns too', () => {
+    const out = readAiEmail(answer)!
+    const json = JSON.stringify(out.doc.blocks)
+    expect(json).not.toContain('evil.test/i.png')
+    expect(json).not.toContain('evil.test/go')
+    expect(allBlocks(out.doc.blocks).some((b) => b.type === 'columns')).toBe(true)
+  })
+  it('uses the brand logo, brand social links and brand colours', () => {
+    const out = readAiEmail(answer, { brand })!
+    const logo = out.doc.blocks.find((b) => b.type === 'logo') as { src: string }
+    expect(logo.src).toBe('https://cdn.test/logo.png')
+    const social = out.doc.blocks.find((b) => b.type === 'social') as { items: { network: string; url: string }[] }
+    expect(social.items).toEqual([{ network: 'instagram', url: 'https://instagram.com/acme' }])
+    expect(out.doc.style.buttonColor).toBe('#d9480f')
+    expect(out.doc.style.headingFont).toBe('serif')
+  })
+  it('adds the brand logo to a new email that has none, but not to a refined one', () => {
+    const none = JSON.stringify({ blocks: [{ type: 'text', text: 'Hello' }] })
+    expect(readAiEmail(none, { brand })!.doc.blocks[0]).toMatchObject({ type: 'logo', src: 'https://cdn.test/logo.png' })
+    const original: BlocksDoc = { style: newDocStyle(), blocks: [{ ...newBlock('text'), id: 't1' } as never] }
+    expect(readAiEmail(none, { brand, original })!.doc.blocks.some((b) => b.type === 'logo')).toBe(false)
   })
 })

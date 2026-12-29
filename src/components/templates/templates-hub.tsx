@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Loader2, Mail, MessageSquare, Plus, RefreshCw } from 'lucide-react';
+import { Loader2, Mail, MessageSquare, Palette, Plus, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { TemplateManager, type TemplateManagerHandle, type TemplateManagerState } from '@/components/settings/template-manager';
@@ -8,6 +9,9 @@ import { TemplatesTable } from '@/components/templates/templates-table';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useAuth } from '@/hooks/use-auth';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 type Kind = 'whatsapp' | 'email' | 'sms';
 
@@ -16,6 +20,7 @@ export function TemplatesHub() {
   const t = useTranslations('TemplatesHub');
   const tw = useTranslations('Settings.templates');
   const router = useRouter();
+  const featureOn = useFeatureGate();
   const { channels, canEditSettings, smsAvailable } = useAuth();
   // SMS shows when the platform offers it here: the list answering 403 (offered, then switched off) hides it for this visit.
   const [forcedOff, setForcedOff] = useState(false);
@@ -53,6 +58,11 @@ export function TemplatesHub() {
                 <Button variant="outline" disabled={wa.syncing} onClick={() => handle.current?.sync()}>
                   {wa.syncing ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />} {tw('syncFromMeta')}
                 </Button>
+              ) : null}
+              {emailOn && featureOn('settings.brandLibrary') ? (
+                <Link href="/message-templates/brand" className={cn(buttonVariants({ variant: 'outline' }))}>
+                  <Palette className="size-4" /> {t('brandLibrary')}
+                </Link>
               ) : null}
               <Button onClick={() => setDialog(true)}>
                 <Plus className="size-4" /> {t('create')}

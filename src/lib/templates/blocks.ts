@@ -30,6 +30,8 @@ export interface PageStyle {
   contentBackground: string
   width: number
   font: FontKey
+  /** Titles' font; the paragraphs' font when not set. */
+  headingFont?: FontKey
   textColor: string
   linkColor: string
   buttonColor: string
@@ -144,6 +146,7 @@ export function normalizeDoc(input: unknown): BlocksDoc | null {
     contentBackground: color(s.contentBackground, DEFAULT_STYLE.contentBackground),
     width: num(s.width, 480, 700, DEFAULT_STYLE.width),
     font: s.font === 'serif' || s.font === 'mono' ? s.font : 'sans',
+    ...(s.headingFont === 'sans' || s.headingFont === 'serif' || s.headingFont === 'mono' ? { headingFont: s.headingFont } : {}),
     textColor: color(s.textColor, DEFAULT_STYLE.textColor),
     linkColor: color(s.linkColor, DEFAULT_STYLE.linkColor),
     buttonColor: color(s.buttonColor, DEFAULT_STYLE.buttonColor),
@@ -163,7 +166,7 @@ function readBlocks(input: unknown, nested: boolean, take: () => boolean): Block
     const b = item as Record<string, unknown>
     const id = str(b.id, 40) || newId()
     const before = blocks.length
-    if (b.type === 'columns' ? nested : false) continue
+    if (nested && b.type === 'columns') continue
     if (!take()) break
     switch (b.type) {
       case 'title': blocks.push({ id, type: 'title', text: str(b.text, 300), level: b.level === 2 ? 2 : b.level === 3 ? 3 : 1, align: align(b.align), color: color(b.color, '') }); break
@@ -231,7 +234,7 @@ function rawRows(b: Block, st: PageStyle, preview: boolean): string {
   switch (b.type) {
     case 'title': {
       const size = b.level === 1 ? 28 : b.level === 2 ? 22 : 18
-      return cell(`<h${b.level} style="margin:0;font-family:${font};font-size:${size}px;line-height:1.25;font-weight:bold;color:${b.color || st.textColor};text-align:${b.align}">${text(b.text)}</h${b.level}>`)
+      return cell(`<h${b.level} style="margin:0;font-family:${FONTS[st.headingFont ?? st.font]};font-size:${size}px;line-height:1.25;font-weight:bold;color:${b.color || st.textColor};text-align:${b.align}">${text(b.text)}</h${b.level}>`)
     }
     case 'text': {
       if (b.html) {

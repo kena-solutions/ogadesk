@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import { useTranslations } from 'next-intl';
-import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent, type DragOverEvent, type DragStartEvent } from '@dnd-kit/core';
-import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { closestCenter, DndContext, KeyboardSensor, PointerSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors, type CollisionDetection, type DragEndEvent, type DragOverEvent, type DragStartEvent } from '@dnd-kit/core';
+import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Clapperboard, Code2, Copy, ShoppingBag, GripVertical, Heading1, ImageIcon, Loader2, Menu, Minus, MoveVertical, MousePointerClick, Redo2, Share2, Star, Trash2, Type, Undo2, Monitor, Smartphone, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -19,11 +19,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useAuth } from '@/hooks/use-auth';
-import { blockRows, defaultPad, FONTS, MAX_BLOCKS, newBlock, type Block, type BlocksDoc, type BlockType, type FontKey, type PageStyle } from '@/lib/templates/blocks';
+import { ColumnsBody, parseCellId, type ColumnsBlock } from '@/components/templates/columns-canvas';
+import { cloneWithIds, countBlocks, findBlock, insertAt, isColumns, mapBlocks, moveBlock, placeOf, removeBlock, updateBlock, type Place } from '@/lib/templates/block-tree';
+import { blockRows, COLUMN_LAYOUTS, defaultPad, FONTS, MAX_BLOCKS, newBlock, type Block, type BlocksDoc, type BlockType, type FontKey, type ColumnLayout, type PageStyle } from '@/lib/templates/blocks';
 import { dropIndex } from '@/lib/templates/drop-index';
 import { htmlToText, sanitizeEmailHtml, textToHtml } from '@/lib/templates/html';
 import { chipsForDisplay, replaceNthTag, chipsFromHtml, chipsToTags } from '@/lib/templates/variable-chips';
-import { SECTIONS, withNewIds } from '@/lib/templates/sections';
+import { BrandCard } from '@/components/brand/brand-card';
+import { blockWithBrand, brandStyle } from '@/lib/brand/apply';
+import { BlocksPreview } from '@/components/templates/blocks-preview';
+import { useBrand } from '@/components/brand/use-brand';
+import { SECTION_GROUPS, SECTIONS, withNewIds, type SectionDef } from '@/lib/templates/sections';
 import type { SavedBlocks } from '@/lib/templates/saved-blocks';
 import { cn } from '@/lib/utils';
 
@@ -112,7 +118,7 @@ function InlineTextEditor({ block, style, onHtml, onReady, onDone, onEditVariabl
   );
 }
 
-function SortableBlock({ block, style, selected, device, shift, editing, onSelect, onChip, onEdit, onEditHtml, onEditorReady, onEditDone, onEditVariable, onAiText, onDuplicate, onDelete, disabled }: { block: Block; style: PageStyle; selected: boolean; device: 'desktop' | 'mobile'; shift: boolean; editing: boolean; onSelect: () => void; onChip: (tag: string, nth: number) => void; onEdit: () => void; onEditHtml: (html: string) => void; onEditorReady: (e: Editor | null) => void; onEditDone: () => void; onEditVariable: (pos: number, tag: string) => void; onAiText: (text: string) => void; onDuplicate: () => void; onDelete: () => void; disabled?: boolean }) {
+function SortableBlock({ body, block, style, selected, device, shift, editing, onSelect, onChip, onEdit, onEditHtml, onEditorReady, onEditDone, onEditVariable, onAiText, onDuplicate, onDelete, disabled }: { body?: React.ReactNode; block: Block; style: PageStyle; selected: boolean; device: 'desktop' | 'mobile'; shift: boolean; editing: boolean; onSelect: () => void; onChip: (tag: string, nth: number) => void; onEdit: () => void; onEditHtml: (html: string) => void; onEditorReady: (e: Editor | null) => void; onEditDone: () => void; onEditVariable: (pos: number, tag: string) => void; onAiText: (text: string) => void; onDuplicate: () => void; onDelete: () => void; disabled?: boolean }) {
   const t = useTranslations('EmailEditor');
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: block.id, disabled: disabled || editing });
   // The same writer that makes the sent email draws the canvas, so what you see is what is sent.
@@ -140,6 +146,8 @@ function SortableBlock({ block, style, selected, device, shift, editing, onSelec
     >
       {editing && block.type === 'text' ? (
         <InlineTextEditor block={block} style={style} onHtml={onEditHtml} onReady={onEditorReady} onDone={onEditDone} onEditVariable={onEditVariable} />
+      ) : body ? (
+        body
       ) : hiddenHere ? (
         <p className="text-muted-foreground border-muted-foreground/30 mx-6 my-2 rounded border border-dashed px-3 py-2 text-center text-xs">{t(block.show === 'desktop' ? 'hiddenOnMobile' : 'hiddenOnDesktop')}</p>
       ) : (
@@ -189,8 +197,12 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
   const [saveName, setSaveName] = useState('');
   const [saving, setSaving] = useState(false);
   /** Where a palette item would land right now (the line on the canvas); null when nothing from the palette is being dragged. */
-  const [dropAt, setDropAt] = useState<number | null>(null);
+  const [dropAt, setDropAt] = useState<Place | null>(null);
   const { canEditSettings } = useAuth();
+  const brand = useBrand() ?? null;
+  /** A section's blocks for its card (rebuilt only when the brand arrives). */
+  const previews = useMemo(() => new Map(SECTIONS.map((sec) => [sec.id, sec.build(brand)])), [brand]);
+  const sectionBlocks = (sec: SectionDef) => previews.get(sec.id) ?? [];
   const [selectedId, setSelectedId] = useState<string | null>(null);
   /** The text block being written in place, and its editor (the toolbar above the canvas drives it). */
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -252,14 +264,14 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
   /** Keeps the formatted text and its plain text together, one undo step per burst of typing. */
   function writeHtml(id: string, html: string) {
     const { doc: d, commit: c } = latest.current;
-    c({ ...d, blocks: d.blocks.map((b) => (b.id === id && b.type === 'text' ? { ...b, html: html || undefined, text: html ? htmlToText(html).slice(0, 5000) : '' } : b)) }, `${id}:html`);
+    c({ ...d, blocks: mapBlocks(d.blocks, (b) => (b.id === id && b.type === 'text' ? { ...b, html: html || undefined, text: html ? htmlToText(html).slice(0, 5000) : '' } : b)) }, `${id}:html`);
   }
   /** The AI's new words for a block replace its text (formatting goes with the old words). */
   function writeText(b: Block, text: string) {
-    commit({ ...doc, blocks: doc.blocks.map((x) => (x.id === b.id && (x.type === 'text' || x.type === 'title') ? ({ ...x, text: x.type === 'title' ? text.replace(/\s+/g, ' ').slice(0, 300) : text.slice(0, 5000), html: undefined } as Block) : x)) });
+    commit({ ...doc, blocks: mapBlocks(doc.blocks, (x) => (x.id === b.id && (x.type === 'text' || x.type === 'title') ? ({ ...x, text: x.type === 'title' ? text.replace(/\s+/g, ' ').slice(0, 300) : text.slice(0, 5000), html: undefined } as Block) : x)) });
   }
 
-  const selected = doc.blocks.find((b) => b.id === selectedId) ?? null;
+  const selected = selectedId ? findBlock(doc.blocks, selectedId) : null;
   const st = doc.style;
   const canPersonalize = selected !== null && WITH_TEXT.includes(selected.type);
 
@@ -289,62 +301,85 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
     if (box) requestAnimationFrame(() => void (typeInto(box, tag, box === used) || toast.error(t('personalizeTooLong'))));
   }
 
-  /** Puts blocks at `at` (default: after the chosen block, else the end) and chooses the first. */
-  function insertBlocks(blocks: Block[], at?: number) {
-    if (!blocks.length || doc.blocks.length + blocks.length > MAX_BLOCKS) return;
-    const index = at ?? (selected ? doc.blocks.findIndex((b) => b.id === selected.id) + 1 : doc.blocks.length);
-    commit({ ...doc, blocks: [...doc.blocks.slice(0, index), ...blocks, ...doc.blocks.slice(index)] });
+  /** Puts blocks at a place (default: after the chosen block, else the end) and chooses the first. Columns never go into a column. */
+  function insertBlocks(blocks: Block[], at?: Place) {
+    if (!blocks.length || countBlocks(doc.blocks) + countBlocks(blocks) > MAX_BLOCKS) return;
+    let place: Place = at ?? (() => {
+      const p = selected ? placeOf(doc.blocks, selected.id) : null;
+      return p ? { ...p, index: p.index + 1 } : { parent: null, cell: 0, index: doc.blocks.length };
+    })();
+    if (place.parent !== null && blocks.some(isColumns)) {
+      const parentIndex = doc.blocks.findIndex((b) => b.id === place.parent);
+      place = { parent: null, cell: 0, index: parentIndex + 1 };
+    }
+    commit({ ...doc, blocks: insertAt(doc.blocks, place, blocks) });
     setSelectedId(blocks[0]!.id);
   }
+  function quickAdd(parent: string, cell: number, type: BlockType) {
+    insertBlocks([newBlock(type)], { parent, cell, index: (findBlock(doc.blocks, parent) as ColumnsBlock | null)?.cells[cell]?.length ?? 0 });
+  }
   function remove(id: string) {
-    commit({ ...doc, blocks: doc.blocks.filter((b) => b.id !== id) });
+    commit({ ...doc, blocks: removeBlock(doc.blocks, id) });
     setSelectedId(null);
   }
   function duplicate(b: Block) {
-    if (doc.blocks.length >= MAX_BLOCKS) return;
-    const copy = { ...structuredClone(b), id: newBlock('spacer').id } as Block;
-    const at = doc.blocks.findIndex((x) => x.id === b.id) + 1;
-    commit({ ...doc, blocks: [...doc.blocks.slice(0, at), copy, ...doc.blocks.slice(at)] });
+    if (countBlocks(doc.blocks) + countBlocks([b]) > MAX_BLOCKS) return;
+    const copy = cloneWithIds(b);
+    const p = placeOf(doc.blocks, b.id);
+    if (!p) return;
+    commit({ ...doc, blocks: insertAt(doc.blocks, { ...p, index: p.index + 1 }, [copy]) });
     setSelectedId(copy.id);
   }
   function update(patch: Record<string, unknown>) {
     if (!selected) return;
-    commit({ ...doc, blocks: doc.blocks.map((b) => (b.id === selected.id ? ({ ...b, ...patch } as Block) : b)) }, `${selected.id}:${Object.keys(patch).join(',')}`);
+    commit({ ...doc, blocks: updateBlock(doc.blocks, selected.id, patch) }, `${selected.id}:${Object.keys(patch).join(',')}`);
   }
   function setStyle(patch: Partial<PageStyle>) {
     commit({ ...doc, style: { ...st, ...patch } }, `style:${Object.keys(patch).join(',')}`);
   }
   const isPalette = (id: unknown) => String(id).startsWith(PALETTE_PREFIX);
 
-  /** The index a palette item would take: before or after the block under it, or the end of the list. */
-  function indexAt(e: DragOverEvent | DragEndEvent): number | null {
+  /** The cell/list and index under the pointer: before or after the block under it, the end of a cell, or the end of the list. */
+  function placeAt(e: DragOverEvent | DragEndEvent): Place | null {
     const over = e.over;
     if (!over) return null;
-    if (over.id === 'canvas-end') return doc.blocks.length;
-    const i = doc.blocks.findIndex((b) => b.id === over.id);
-    if (i < 0) return null;
+    const id = String(over.id);
+    if (id === 'canvas-end') return { parent: null, cell: 0, index: doc.blocks.length };
+    const cell = parseCellId(id);
+    if (cell) return { ...cell, index: (findBlock(doc.blocks, cell.parent) as ColumnsBlock | null)?.cells[cell.cell]?.length ?? 0 };
+    const p = placeOf(doc.blocks, id);
+    if (!p) return null;
     const moved = e.active.rect.current.translated;
-    return moved ? dropIndex(i, over.rect, moved.top + moved.height / 2) : i;
+    return moved ? { ...p, index: dropIndex(p.index, over.rect, moved.top + moved.height / 2) } : p;
   }
+  /** Blocks under the pointer: a block in a cell first, then the cell, then top-level blocks. */
+  const collide: CollisionDetection = (args) => {
+    const hits = pointerWithin(args);
+    if (!hits.length) return closestCenter(args);
+    const rank = (id: string) => (parseCellId(id) ? 1 : id === 'canvas-end' ? 3 : placeOf(doc.blocks, id)?.parent ? 0 : 2);
+    return [...hits].sort((a, b) => rank(String(a.id)) - rank(String(b.id)));
+  };
   function dragStart(e: DragStartEvent) {
     setDropAt(null);
     if (!isPalette(e.active.id)) setSelectedId(String(e.active.id));
   }
   function dragOver(e: DragOverEvent) {
-    if (isPalette(e.active.id)) setDropAt(indexAt(e));
+    if (isPalette(e.active.id)) setDropAt(placeAt(e));
   }
   function dragEnd(e: DragEndEvent) {
     setDropAt(null);
     if (isPalette(e.active.id)) {
-      const at = indexAt(e);
+      const at = placeAt(e);
       const make = (e.active.data.current as { make?: () => Block[] } | undefined)?.make;
       if (at !== null && make) insertBlocks(make(), at);
       return;
     }
     if (!e.over || e.active.id === e.over.id) return;
-    const from = doc.blocks.findIndex((b) => b.id === e.active.id);
-    const to = doc.blocks.findIndex((b) => b.id === e.over!.id);
-    if (from >= 0 && to >= 0) commit({ ...doc, blocks: arrayMove(doc.blocks, from, to) });
+    const id = String(e.active.id);
+    const over = String(e.over.id);
+    const cell = parseCellId(over);
+    const target = cell ? { ...cell, index: (findBlock(doc.blocks, cell.parent) as ColumnsBlock | null)?.cells[cell.cell]?.length ?? 0 } : placeOf(doc.blocks, over);
+    if (target) commit({ ...doc, blocks: moveBlock(doc.blocks, id, target) });
   }
 
   useEffect(() => {
@@ -374,8 +409,21 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
     setSaved((list) => (list ?? []).filter((x) => x.id !== item.id));
   }
 
+  /** One block on the canvas (a Columns block draws its cells, whose blocks come back through here). */
+  function renderBlock(b: Block): React.ReactNode {
+    return (
+      <SortableBlock
+        block={b} style={st} device={device} shift={dropAt === null} selected={b.id === selectedId} editing={b.id === editingId} disabled={disabled}
+        body={isColumns(b) ? <ColumnsBody col={b} device={device} dropAt={dropAt} renderBlock={renderBlock} onQuickAdd={quickAdd} disabled={disabled} /> : undefined}
+        onSelect={() => setSelectedId(b.id)} onChip={(tag, nth) => setVarEdit({ blockId: b.id, tag, nth })} onEdit={() => (setSelectedId(b.id), setEditingId(b.id))}
+        onEditHtml={(html) => writeHtml(b.id, html)} onEditorReady={setEditor} onEditDone={() => setEditingId(null)} onEditVariable={(pos, tag) => setVarEdit({ pos, tag })}
+        onAiText={(text) => writeText(b, text)} onDuplicate={() => duplicate(b)} onDelete={() => remove(b.id)}
+      />
+    );
+  }
+
   return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={dragStart} onDragOver={dragOver} onDragEnd={dragEnd} onDragCancel={() => setDropAt(null)}>
+    <DndContext sensors={sensors} collisionDetection={collide} onDragStart={dragStart} onDragOver={dragOver} onDragEnd={dragEnd} onDragCancel={() => setDropAt(null)}>
     <div ref={root} className="grid gap-4 lg:grid-cols-[220px_1fr_280px]">
       <div className="space-y-3">
         <SegmentedControl value={tab} onChange={setTab} options={[{ value: 'content', label: t('tabContent') }, { value: 'style', label: t('tabStyle') }]} />
@@ -385,19 +433,32 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
             {palette === 'blocks' ? (
               <div className="grid grid-cols-2 gap-2">
                 {PALETTE.map(({ type, icon: Icon, label }) => (
-                  <PaletteItem key={type} dragId={type} make={() => [newBlock(type)]} onAdd={() => insertBlocks([newBlock(type)])} disabled={disabled} className="flex flex-col items-center gap-1 p-2.5">
+                  <PaletteItem key={type} dragId={type} make={() => [blockWithBrand(newBlock(type), brand)]} onAdd={() => insertBlocks([blockWithBrand(newBlock(type), brand)])} disabled={disabled} className="flex flex-col items-center gap-1 p-2.5">
                     <Icon className="size-5" />
                     {t(label as 'blockTitle')}
                   </PaletteItem>
                 ))}
               </div>
             ) : palette === 'sections' ? (
-              <div className="space-y-2">
-                {SECTIONS.map((sec) => (
-                  <PaletteItem key={sec.id} dragId={`section-${sec.id}`} make={() => sec.build()} onAdd={() => insertBlocks(sec.build())} disabled={disabled} className="block w-full p-3 text-left">
-                    {t(sec.label)}
-                    <span className="text-muted-foreground mt-0.5 block text-[11px] font-normal">{t('sectionBlocks', { count: sec.build().length })}</span>
-                  </PaletteItem>
+              <div className="space-y-4">
+                {SECTION_GROUPS.map((group) => (
+                  <div key={group} className="space-y-2">
+                    <p className="text-sm font-semibold">{t(`secGroup_${group}` as 'secGroup_headers')}</p>
+                    {SECTIONS.filter((sec) => sec.group === group).map((sec) => (
+                      <PaletteItem key={sec.id} dragId={`section-${sec.id}`} make={() => sec.build(brand)} onAdd={() => insertBlocks(sec.build(brand))} disabled={disabled} className="block w-full p-2 text-left">
+                        {group === 'columns' ? (
+                          <span className="flex h-12 gap-1" aria-label={COLUMN_LAYOUTS[sec.id.slice(5) as ColumnLayout].join(' / ')}>
+                            {COLUMN_LAYOUTS[sec.id.slice(5) as ColumnLayout].map((w, i) => <span key={i} style={{ width: `${w}%` }} className="border-primary/50 bg-muted rounded border border-dashed" />)}
+                          </span>
+                        ) : (
+                          <>
+                            <BlocksPreview blocks={sectionBlocks(sec)} style={st} width={184} />
+                            <span className="mt-1.5 block px-1">{t(`sec_${sec.id}` as 'sec_hero')}</span>
+                          </>
+                        )}
+                      </PaletteItem>
+                    ))}
+                  </div>
                 ))}
               </div>
             ) : saved === null ? (
@@ -424,11 +485,17 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
           </div>
         ) : (
           <div className="space-y-3">
+            <BrandCard disabled={disabled} onApply={() => commit({ ...doc, style: brandStyle(st, brand!) })} />
             <ColorField label={t('styleBackground')} value={st.background} fallback={st.background} onChange={(background) => setStyle({ background })} />
             <ColorField label={t('styleContent')} value={st.contentBackground} fallback={st.contentBackground} onChange={(contentBackground) => setStyle({ contentBackground })} />
             <Field label={`${t('styleWidth')}: ${st.width}px`}><input type="range" min={480} max={700} step={10} value={st.width} onChange={(e) => setStyle({ width: Number(e.target.value) })} className="w-full" /></Field>
             <Field label={t('styleFont')}>
               <select value={st.font} onChange={(e) => setStyle({ font: e.target.value as FontKey })} className="border-input bg-background h-9 w-full rounded-md border px-2 text-sm">
+                {(Object.keys(FONT_LABEL) as FontKey[]).map((f) => <option key={f} value={f}>{t(FONT_LABEL[f])}</option>)}
+              </select>
+            </Field>
+            <Field label={t('styleHeadingFont')}>
+              <select value={st.headingFont ?? st.font} onChange={(e) => setStyle({ headingFont: e.target.value as FontKey })} className="border-input bg-background h-9 w-full rounded-md border px-2 text-sm">
                 {(Object.keys(FONT_LABEL) as FontKey[]).map((f) => <option key={f} value={f}>{t(FONT_LABEL[f])}</option>)}
               </select>
             </Field>
@@ -465,12 +532,12 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
             <SortableContext items={doc.blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
               {doc.blocks.map((b, i) => (
                 <div key={b.id} onClick={(e) => e.stopPropagation()}>
-                  {dropAt === i ? <div className="bg-primary mx-4 h-0.5 rounded" /> : null}
-                  <SortableBlock block={b} style={st} device={device} shift={dropAt === null} selected={b.id === selectedId} editing={b.id === editingId} disabled={disabled} onSelect={() => setSelectedId(b.id)} onChip={(tag, nth) => setVarEdit({ blockId: b.id, tag, nth })} onEdit={() => (setSelectedId(b.id), setEditingId(b.id))} onEditHtml={(html) => writeHtml(b.id, html)} onEditorReady={setEditor} onEditDone={() => setEditingId(null)} onEditVariable={(pos, tag) => setVarEdit({ pos, tag })} onAiText={(text) => writeText(b, text)} onDuplicate={() => duplicate(b)} onDelete={() => remove(b.id)} />
+                  {dropAt?.parent === null && dropAt.index === i ? <div className="bg-primary mx-4 h-0.5 rounded" /> : null}
+                  {renderBlock(b)}
                 </div>
               ))}
             </SortableContext>
-            <CanvasEnd show={dropAt !== null && dropAt >= doc.blocks.length}>
+            <CanvasEnd show={dropAt !== null && dropAt.parent === null && dropAt.index >= doc.blocks.length}>
               {doc.blocks.length === 0 ? <p className="text-muted-foreground px-6 py-10 text-center text-sm">{t('emptyCanvas')}</p> : null}
             </CanvasEnd>
           </div>
@@ -486,7 +553,7 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
       >
         {selected ? (
           <>
-            <p className="text-sm font-medium">{t(PALETTE.find((p) => p.type === selected.type)!.label as 'blockTitle')}</p>
+            <p className="text-sm font-medium">{t(selected.type === 'columns' ? 'blockColumns' : (PALETTE.find((p) => p.type === selected.type)!.label as 'blockTitle'))}</p>
             <fieldset disabled={disabled} className="space-y-3">
               <Properties block={selected} update={update} style={st} />
             </fieldset>
@@ -516,7 +583,7 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
       onSave={(tag) => {
         if (varEdit && 'blockId' in varEdit) {
           const inner = tag.slice(2, -2).trim();
-          commit({ ...doc, blocks: doc.blocks.map((b) => (b.id === varEdit.blockId ? replaceNthTag(b, varEdit.tag, inner, varEdit.nth) : b)) });
+          commit({ ...doc, blocks: mapBlocks(doc.blocks, (b) => (b.id === varEdit.blockId ? replaceNthTag(b, varEdit.tag, inner, varEdit.nth) : b)) });
           setVarEdit(null);
           return;
         }

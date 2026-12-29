@@ -2014,42 +2014,33 @@
         "issueAt": "à {path}"
       },
       "tags": {
-        "select": "Sélectionner une étiquette…",
-        "placeholder": "ID de l'étiquette",
-        "unknown": "{id} (étiquette inconnue)"
+        "select": "Sélectionner une étiquette…"
       },
       "fields": {
         "name": "Nom",
         "email": "E-mail",
         "company": "Entreprise",
-        "customFields": "Champs personnalisés",
-        "unknown": "{id} (champ inconnu)"
+        "customFields": "Champs personnalisés"
       },
       "agents": {
-        "select": "Sélectionner un agent…",
-        "placeholder": "ID de l'agent",
-        "unknown": "{id} (agent inconnu)"
+        "select": "Sélectionner un agent…"
       },
       "pipelines": {
         "pipelineLabel": "Pipeline",
-        "pipelineIdLabel": "ID du pipeline",
         "stageLabel": "Étape",
-        "stageIdLabel": "ID de l'étape",
         "selectPipeline": "Sélectionner un pipeline…",
         "selectStage": "Sélectionner une étape…",
-        "selectPipelineFirst": "Sélectionnez d'abord un pipeline…",
-        "unknownPipeline": "{id} (pipeline inconnu)",
-        "unknownStage": "{id} (étape inconnue)"
+        "selectPipelineFirst": "Sélectionnez d'abord un pipeline…"
       },
       "templates": {
         "templateLabel": "Modèle",
-        "templateNameLabel": "Nom du modèle",
-        "languageLabel": "Langue",
         "select": "Sélectionner un modèle…",
-        "unknown": "{name} ({lang}), absent de la liste des approuvés",
-        "unknownLang": "inconnue",
         "emailStepHint": "Envoyé depuis votre boîte e-mail connectée. Les personnes désinscrites sont ignorées, et cela utilise votre quota ou vos crédits e-mail.",
-        "smsStepHint": "Envoyé par SMS, cela utilise vos crédits SMS. Les personnes désinscrites sont ignorées."
+        "smsStepHint": "Envoyé par SMS, cela utilise vos crédits SMS. Les personnes désinscrites sont ignorées.",
+        "variables": "Variables du modèle",
+        "headerVariable": "En-tête {variable}",
+        "buttonVariable": "Bouton lien « {button} »",
+        "valueHint": "Dans une valeur saisie, vous pouvez utiliser {{message.text}} pour le message reçu et {{vars.name}} pour une réponse de formulaire."
       },
       "branches": {
         "yes": "Oui",
@@ -2095,8 +2086,6 @@
         "operandLabel": "Opérande",
         "placeholderTime": "HH:mm-HH:mm",
         "timezoneLabel": "Fuseau horaire",
-        "placeholderContact": "nom / e-mail / entreprise",
-        "placeholderTag": "ID de l'étiquette",
         "urlLabel": "URL",
         "headersLabel": "En-têtes",
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
@@ -2120,7 +2109,8 @@
         "formLabel": "Formulaire",
         "formAny": "N'importe quel formulaire",
         "aiAgentLabel": "Agent IA",
-        "aiAgentSelect": "Choisir un agent…"
+        "aiAgentSelect": "Choisir un agent…",
+        "fieldSelect": "Choisir un champ…"
       },
       "preview": {
         "noText": "pas encore de texte",
@@ -2180,6 +2170,31 @@
         "warnEmailButtons": "Les boutons et listes ne peuvent pas être envoyés par e-mail. Ces étapes échouent sur les conversations e-mail.",
         "warnTemplate": "Les modèles WhatsApp ne partent que sur les conversations WhatsApp.",
         "warnWindow": "WhatsApp n’autorise un message libre que dans les 24 h suivant le dernier message du client. Au-delà, utilisez un modèle."
+      },
+      "resource": {
+        "loading": "Chargement…",
+        "refresh": "Actualiser la liste",
+        "failed": "Impossible de charger cette liste. Actualisez pour réessayer.",
+        "unknown": "Plus disponible",
+        "create": "En créer un",
+        "noEmailTemplates": "Aucun modèle d’e-mail prêt.",
+        "noSmsTemplates": "Aucun modèle SMS prêt.",
+        "noWhatsAppTemplates": "Aucun modèle WhatsApp approuvé.",
+        "noMembers": "Aucun coéquipier pour le moment.",
+        "noAiAgents": "Aucun agent IA pour le moment.",
+        "noPipelines": "Aucun pipeline pour le moment.",
+        "noForms": "Aucun formulaire pour le moment."
+      },
+      "from": {
+        "label": "Expéditeur",
+        "templateDefault": "Expéditeur du modèle : {from}",
+        "templateSender": "L’expéditeur du modèle",
+        "senders": "Expéditeurs",
+        "mailboxes": "Boîtes mail",
+        "noEmail": "Aucune adresse d’envoi. Connectez d’abord votre domaine e-mail.",
+        "platformDefault": "Par défaut : {name}",
+        "default": "L’expéditeur par défaut",
+        "noSms": "Aucun expéditeur SMS disponible pour le moment."
       }
     }
   },
@@ -5058,7 +5073,8 @@
       "replyIdsEmpty": "les ID de réponse ne peuvent pas être des chaînes vides",
       "aiAgentRequired": "Un agent IA est requis.",
       "audienceRequired": "Choisissez pour qui le calendrier s’exécute",
-      "channelsInvalid": "Les canaux doivent être parmi : {channels}"
+      "channelsInvalid": "Les canaux doivent être parmi : {channels}",
+      "templateVariableRequired": "Renseignez la valeur de {variable} dans le modèle"
     },
     "templates": {
       "nameRequired": "Le nom du modèle est obligatoire.",
@@ -7544,7 +7560,8 @@
     "pages": {
       "notifications": "Notifications",
       "integrations": "Intégrations",
-      "assistant": "Assistant IA"
+      "assistant": "Assistant IA",
+      "brandLibrary": "Bibliothèque de marque"
     },
     "actions": {
       "newContact": "Nouveau contact",
@@ -7975,7 +7992,11 @@
     "selectPage": "Tout sélectionner sur cette page",
     "selectRow": "Sélectionner {name}",
     "emptyAll": "Aucun modèle pour l'instant",
-    "emptyAllHint": "Créez votre premier modèle pour le réutiliser dans vos campagnes."
+    "emptyAllHint": "Créez votre premier modèle pour le réutiliser dans vos campagnes.",
+    "brandLibrary": "Bibliothèque de marque",
+    "apiFrom": "Expéditeur",
+    "apiFromHint": "Facultatif. Sans ce champ, {first} est utilisé. Choisissez l’un de ceux-ci.",
+    "apiFromNone": "Aucun expéditeur configuré. Ajoutez-en un ; en attendant, l’exemple affiche un exemple fictif."
   },
   "EmailEditor": {
     "personalize": "Personnaliser",
@@ -8154,11 +8175,6 @@
     "paletteBlocks": "Blocs",
     "paletteSections": "Sections",
     "paletteSaved": "Enregistrés",
-    "sectionHeader": "En-tête",
-    "sectionHero": "Bandeau d’accueil",
-    "sectionProduct": "Produit en vedette",
-    "sectionAnnouncement": "Annonce",
-    "sectionFooter": "Pied de page",
     "sectionBlocks": "{count, plural, one {# bloc} other {# blocs}}",
     "savedEmpty": "Rien d’enregistré. Sélectionnez un bloc puis « Enregistrer ce bloc ».",
     "saveBlock": "Enregistrer ce bloc",
@@ -8242,7 +8258,39 @@
     "paramNameHint": "Le nom que votre système envoie dans l'API, comme code ou order_id.",
     "paramExample": "Valeur d'exemple",
     "paramExamplePlaceholder": "482910",
-    "paramExampleHint": "Affichée dans les aperçus et les tests. Votre système envoie la vraie valeur."
+    "paramExampleHint": "Affichée dans les aperçus et les tests. Votre système envoie la vraie valeur.",
+    "blockColumns": "Colonnes",
+    "colLayout": "Disposition",
+    "colGap": "Espace entre les colonnes",
+    "colBackground": "Arrière-plan",
+    "colColumnColor": "Arrière-plan de la colonne {n}",
+    "colHint": "Faites glisser des blocs dans chaque colonne. Sur mobile, les colonnes s’empilent.",
+    "colSelectType": "Choisissez un type de contenu :",
+    "colDropHere": "ou déposez du contenu ici",
+    "secGroup_headers": "En-têtes",
+    "secGroup_textImages": "Texte et images",
+    "secGroup_text": "Texte",
+    "secGroup_footers": "Pied de page et signatures",
+    "secGroup_columns": "Colonnes vides",
+    "sec_header_center": "Logo centré",
+    "sec_header_social": "Logo et réseaux sociaux",
+    "sec_header_menu": "Logo et menu",
+    "sec_hero": "Image, titre et bouton",
+    "sec_image_left": "Image à gauche, texte à droite",
+    "sec_image_right": "Texte à gauche, image à droite",
+    "sec_three_cards": "Trois cartes",
+    "sec_panel": "Message mis en avant",
+    "sec_price": "Titre, prix et texte",
+    "sec_two_panels": "Deux panneaux de texte",
+    "sec_footer_social": "Réseaux sociaux et adresse",
+    "sec_footer_split": "Adresse et liens",
+    "sec_signature": "Signature",
+    "brandTitle": "Bibliothèque de marque",
+    "brandNone": "Pas encore de marque. Lisez-la depuis votre site en une minute.",
+    "brandApply": "Appliquer à cet e-mail",
+    "brandEdit": "Modifier dans la bibliothèque de marque",
+    "brandSetUp": "Configurer votre marque",
+    "styleHeadingFont": "Police des titres"
   },
   "EmailCampaigns": {
     "checkSkip": "Ignorer les adresses qui semblent non distribuables",
@@ -8407,5 +8455,41 @@
     "smsCreditsNeeded": "Crédits par personne",
     "smsConsentNote": "En envoyant, vous confirmez que ces personnes ont accepté de recevoir vos SMS.",
     "smsReturnToCampaign": "Retour à votre campagne"
+  },
+  "BrandLibrary": {
+    "title": "Bibliothèque de marque",
+    "back": "Retour aux modèles",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Marque enregistrée. Les nouveaux e-mails partent de celle-ci.",
+    "saveFailed": "Impossible d’enregistrer la marque. Réessayez.",
+    "website": "Site web",
+    "detect": "Détecter la marque",
+    "detecting": "Lecture de votre site…",
+    "detectHint": "Nous lisons votre logo, vos couleurs, polices et réseaux sociaux sur votre site. Vous pouvez tout modifier ensuite.",
+    "detected": "Lu sur votre site. Vérifiez, modifiez ce que vous voulez, puis enregistrez.",
+    "name": "Nom de l’entreprise",
+    "logo": "Logo",
+    "noLogo": "Pas encore de logo",
+    "uploadLogo": "Importer un logo",
+    "removeLogo": "Retirer",
+    "logoFailed": "Impossible d’importer le logo. Utilisez un PNG, JPG, GIF ou WebP de moins de 5 Mo.",
+    "colors": "Couleurs",
+    "colorsHint": "La première couleur est votre couleur principale. Les couleurs enregistrées apparaissent dans le sélecteur de l’éditeur.",
+    "addColor": "Ajouter une couleur",
+    "removeColor": "Retirer la couleur",
+    "fonts": "Polices",
+    "fontsHint": "Les e-mails ne peuvent utiliser que les polices présentes partout : nous choisissons la plus proche (sans empattement, serif ou monospace).",
+    "headings": "Titres",
+    "paragraphs": "Paragraphes",
+    "social": "Liens réseaux sociaux",
+    "addLink": "Ajouter un lien",
+    "preview": "Aperçu",
+    "err_invalid": "Cela ne ressemble pas à une adresse de site.",
+    "err_blocked": "Nous ne pouvons lire que les sites publics en https.",
+    "err_unreachable": "Impossible d’ouvrir ce site. Vérifiez l’adresse et réessayez.",
+    "err_too_large": "Cette page est trop volumineuse.",
+    "err_limit": "Trop d’essais. Patientez une minute.",
+    "err_failed": "Une erreur s’est produite. Réessayez."
   }
 }

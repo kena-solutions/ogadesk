@@ -1019,7 +1019,8 @@
     "pages": {
       "notifications": "الإشعارات",
       "integrations": "التكاملات",
-      "assistant": "مساعد الذكاء الاصطناعي"
+      "assistant": "مساعد الذكاء الاصطناعي",
+      "brandLibrary": "مكتبة العلامة التجارية"
     },
     "actions": {
       "newContact": "جهة اتصال جديدة",
@@ -3198,42 +3199,33 @@
         "issueAt": "في {path}"
       },
       "tags": {
-        "select": "اختر وسمًا…",
-        "placeholder": "معرّف الوسم",
-        "unknown": "{id} (وسم غير معروف)"
+        "select": "اختر وسمًا…"
       },
       "fields": {
         "name": "الاسم",
         "email": "البريد الإلكتروني",
         "company": "الشركة",
-        "customFields": "الحقول المخصصة",
-        "unknown": "{id} (حقل غير معروف)"
+        "customFields": "الحقول المخصصة"
       },
       "agents": {
-        "select": "اختر وكيلًا…",
-        "placeholder": "معرّف الوكيل",
-        "unknown": "{id} (وكيل غير معروف)"
+        "select": "اختر وكيلًا…"
       },
       "pipelines": {
         "pipelineLabel": "المسار",
-        "pipelineIdLabel": "معرّف المسار",
         "stageLabel": "المرحلة",
-        "stageIdLabel": "معرّف المرحلة",
         "selectPipeline": "اختر مسارًا…",
         "selectStage": "اختر مرحلة…",
-        "selectPipelineFirst": "اختر مسارًا أولًا…",
-        "unknownPipeline": "{id} (مسار غير معروف)",
-        "unknownStage": "{id} (مرحلة غير معروفة)"
+        "selectPipelineFirst": "اختر مسارًا أولًا…"
       },
       "templates": {
         "templateLabel": "القالب",
-        "templateNameLabel": "اسم القالب",
-        "languageLabel": "اللغة",
         "select": "اختر قالبًا…",
-        "unknown": "{name} ({lang})، ليس ضمن القوالب المعتمدة",
-        "unknownLang": "غير معروفة",
         "emailStepHint": "يُرسل كبريد إلكتروني من صندوقك المتصل. يتم تخطي من ألغى اشتراكه ويستهلك حصة البريد أو أرصدته.",
-        "smsStepHint": "يُرسل كرسالة نصية ويستهلك أرصدة الرسائل. يتم تخطي من ألغى اشتراكه."
+        "smsStepHint": "يُرسل كرسالة نصية ويستهلك أرصدة الرسائل. يتم تخطي من ألغى اشتراكه.",
+        "variables": "متغيرات القالب",
+        "headerVariable": "الترويسة {variable}",
+        "buttonVariable": "زر الرابط «{button}»",
+        "valueHint": "في القيمة المكتوبة يمكنك استخدام {{message.text}} للرسالة المستلمة و {{vars.name}} لإجابة نموذج."
       },
       "branches": {
         "yes": "نعم",
@@ -3278,8 +3270,6 @@
         "operandLabel": "المعامل",
         "placeholderTime": "HH:mm-HH:mm",
         "timezoneLabel": "المنطقة الزمنية",
-        "placeholderContact": "name / email / company",
-        "placeholderTag": "معرّف الوسم",
         "urlLabel": "الرابط",
         "headersLabel": "الترويسات",
         "bodyTemplateLabel": "قالب المحتوى",
@@ -3304,7 +3294,8 @@
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
         "placeholderValue": "Text or {{ vars.x }} / {{ message.text }}",
         "aiAgentLabel": "وكيل الذكاء الاصطناعي",
-        "aiAgentSelect": "اختر وكيلًا…"
+        "aiAgentSelect": "اختر وكيلًا…",
+        "fieldSelect": "اختر حقلًا…"
       },
       "preview": {
         "noText": "لا نص بعد",
@@ -3364,6 +3355,31 @@
         "warnEmailButtons": "لا يمكن إرسال الأزرار والقوائم بالبريد. تفشل هذه الخطوات في محادثات البريد.",
         "warnTemplate": "قوالب واتساب تُرسل في محادثات واتساب فقط.",
         "warnWindow": "يسمح واتساب بالرسائل الحرة خلال 24 ساعة من آخر رسالة للعميل فقط. بعد ذلك استخدم قالبًا."
+      },
+      "resource": {
+        "loading": "جارٍ التحميل…",
+        "refresh": "تحديث القائمة",
+        "failed": "تعذّر تحميل القائمة. حدّث للمحاولة مرة أخرى.",
+        "unknown": "لم يعد متاحًا",
+        "create": "إنشاء",
+        "noEmailTemplates": "لا توجد قوالب بريد جاهزة بعد.",
+        "noSmsTemplates": "لا توجد قوالب SMS جاهزة بعد.",
+        "noWhatsAppTemplates": "لا توجد قوالب واتساب معتمدة بعد.",
+        "noMembers": "لا يوجد أعضاء في الفريق بعد.",
+        "noAiAgents": "لا يوجد وكلاء ذكاء اصطناعي بعد.",
+        "noPipelines": "لا توجد مسارات بعد.",
+        "noForms": "لا توجد نماذج بعد."
+      },
+      "from": {
+        "label": "من",
+        "templateDefault": "مُرسِل القالب: {from}",
+        "templateSender": "مُرسِل القالب",
+        "senders": "المرسلون",
+        "mailboxes": "صناديق البريد",
+        "noEmail": "لا يوجد عنوان إرسال بعد. اربط نطاق بريدك أولًا.",
+        "platformDefault": "الافتراضي: {name}",
+        "default": "المُرسِل الافتراضي",
+        "noSms": "لا يتوفر مُرسِل SMS بعد."
       }
     }
   },
@@ -5897,7 +5913,8 @@
       "replyIdsEmpty": "لا يمكن أن تكون معرّفات الرد فارغة",
       "aiAgentRequired": "مطلوب وكيل ذكاء اصطناعي.",
       "audienceRequired": "اختر من يتم تشغيل الجدول لهم",
-      "channelsInvalid": "يجب أن تكون القنوات من: {channels}"
+      "channelsInvalid": "يجب أن تكون القنوات من: {channels}",
+      "templateVariableRequired": "أدخل قيمة {variable} في القالب"
     },
     "templates": {
       "nameRequired": "اسم القالب مطلوب.",
@@ -7975,7 +7992,11 @@
     "selectPage": "تحديد الكل في هذه الصفحة",
     "selectRow": "تحديد {name}",
     "emptyAll": "لا توجد قوالب بعد",
-    "emptyAllHint": "أنشئ أول قالب لإعادة استخدامه في الحملات."
+    "emptyAllHint": "أنشئ أول قالب لإعادة استخدامه في الحملات.",
+    "brandLibrary": "مكتبة العلامة التجارية",
+    "apiFrom": "المرسل",
+    "apiFromHint": "اختياري. إذا تركته فسيُستخدم {first}. استخدم أحد هذه.",
+    "apiFromNone": "لم يتم إعداد مرسل بعد. أضف واحدًا؛ حتى ذلك الحين يعرض المثال قيمة افتراضية."
   },
   "EmailEditor": {
     "personalize": "تخصيص",
@@ -8154,11 +8175,6 @@
     "paletteBlocks": "الكتل",
     "paletteSections": "الأقسام",
     "paletteSaved": "المحفوظة",
-    "sectionHeader": "الترويسة",
-    "sectionHero": "القسم الرئيسي",
-    "sectionProduct": "منتج مميز",
-    "sectionAnnouncement": "إعلان",
-    "sectionFooter": "التذييل",
     "sectionBlocks": "{count, plural, one {كتلة #} other {# كتل}}",
     "savedEmpty": "لا شيء محفوظ بعد. اختر كتلة ثم احفظها.",
     "saveBlock": "حفظ هذه الكتلة",
@@ -8242,7 +8258,39 @@
     "paramNameHint": "الاسم الذي يرسله نظامك في واجهة API، مثل code أو order_id.",
     "paramExample": "قيمة مثال",
     "paramExamplePlaceholder": "482910",
-    "paramExampleHint": "تظهر في المعاينات والاختبارات. يرسل نظامك القيمة الفعلية."
+    "paramExampleHint": "تظهر في المعاينات والاختبارات. يرسل نظامك القيمة الفعلية.",
+    "blockColumns": "أعمدة",
+    "colLayout": "التخطيط",
+    "colGap": "المسافة بين الأعمدة",
+    "colBackground": "الخلفية",
+    "colColumnColor": "خلفية العمود {n}",
+    "colHint": "اسحب العناصر إلى كل عمود. على الهاتف تُرتّب الأعمدة فوق بعضها.",
+    "colSelectType": "اختر نوع المحتوى:",
+    "colDropHere": "أو أفلت المحتوى هنا",
+    "secGroup_headers": "الرؤوس",
+    "secGroup_textImages": "نص وصور",
+    "secGroup_text": "نص",
+    "secGroup_footers": "التذييل والتوقيعات",
+    "secGroup_columns": "أعمدة فارغة",
+    "sec_header_center": "شعار في الوسط",
+    "sec_header_social": "الشعار وأيقونات التواصل",
+    "sec_header_menu": "الشعار والقائمة",
+    "sec_hero": "صورة وعنوان وزر",
+    "sec_image_left": "صورة يسارًا ونص يمينًا",
+    "sec_image_right": "نص يسارًا وصورة يمينًا",
+    "sec_three_cards": "ثلاث بطاقات",
+    "sec_panel": "رسالة مميزة",
+    "sec_price": "عنوان وسعر ونص",
+    "sec_two_panels": "لوحتا نص",
+    "sec_footer_social": "أيقونات التواصل والعنوان",
+    "sec_footer_split": "العنوان والروابط",
+    "sec_signature": "التوقيع",
+    "brandTitle": "مكتبة العلامة التجارية",
+    "brandNone": "لا توجد علامة بعد. اقرأها من موقعك في دقيقة.",
+    "brandApply": "تطبيق على هذا البريد",
+    "brandEdit": "تعديل في مكتبة العلامة",
+    "brandSetUp": "إعداد علامتك التجارية",
+    "styleHeadingFont": "خط العناوين"
   },
   "EmailCampaigns": {
     "checkSkip": "تخطي العناوين التي يبدو أنه لا يمكن التسليم إليها",
@@ -8407,5 +8455,41 @@
     "smsCreditsNeeded": "الرصيد لكل شخص",
     "smsConsentNote": "بالإرسال، تؤكد أن هؤلاء الأشخاص وافقوا على تلقي رسائل نصية منك.",
     "smsReturnToCampaign": "العودة إلى حملتك"
+  },
+  "BrandLibrary": {
+    "title": "مكتبة العلامة التجارية",
+    "back": "العودة إلى القوالب",
+    "save": "حفظ",
+    "saving": "جارٍ الحفظ…",
+    "saved": "تم حفظ العلامة. ستبدأ الرسائل الجديدة منها.",
+    "saveFailed": "تعذّر حفظ العلامة. حاول مرة أخرى.",
+    "website": "الموقع الإلكتروني",
+    "detect": "اكتشاف العلامة",
+    "detecting": "جارٍ قراءة موقعك…",
+    "detectHint": "نقرأ شعارك وألوانك وخطوطك وروابطك الاجتماعية من موقعك. يمكنك تغيير أي شيء بعد ذلك.",
+    "detected": "قرأنا هذا من موقعك. راجعه وغيّر ما تشاء ثم احفظ.",
+    "name": "اسم النشاط",
+    "logo": "الشعار",
+    "noLogo": "لا يوجد شعار بعد",
+    "uploadLogo": "رفع الشعار",
+    "removeLogo": "إزالة",
+    "logoFailed": "تعذّر رفع الشعار. استخدم PNG أو JPG أو GIF أو WebP أقل من 5 ميغابايت.",
+    "colors": "الألوان",
+    "colorsHint": "اللون الأول هو لون علامتك الرئيسي. تظهر الألوان المحفوظة عند اختيار لون في المحرر.",
+    "addColor": "إضافة لون",
+    "removeColor": "إزالة اللون",
+    "fonts": "الخطوط",
+    "fontsHint": "يمكن للرسائل استخدام الخطوط الموجودة في كل صندوق بريد فقط، لذلك نختار الأقرب: بدون زوائد أو بزوائد أو أحادي المسافة.",
+    "headings": "العناوين",
+    "paragraphs": "الفقرات",
+    "social": "روابط التواصل الاجتماعي",
+    "addLink": "إضافة رابط",
+    "preview": "معاينة",
+    "err_invalid": "لا يبدو هذا عنوان موقع.",
+    "err_blocked": "يمكننا قراءة المواقع العامة التي تبدأ بـ https فقط.",
+    "err_unreachable": "تعذّر فتح هذا الموقع. تحقق من العنوان وحاول مرة أخرى.",
+    "err_too_large": "هذه الصفحة كبيرة جدًا للقراءة.",
+    "err_limit": "محاولات كثيرة. انتظر دقيقة.",
+    "err_failed": "حدث خطأ. حاول مرة أخرى."
   }
 }

@@ -13,6 +13,7 @@
 
 import {
   Bell,
+  Palette,
   ClipboardList,
   GitBranch,
   Radio,
@@ -71,6 +72,7 @@ export interface ExtraPage {
 export const EXTRA_PAGES: ExtraPage[] = [
   { href: '/ai', labelKey: 'assistant', icon: Sparkles, keywords: 'ai assistant chat help oga' },
   { href: '/notifications', labelKey: 'notifications', icon: Bell, keywords: 'alerts activity bell' },
+  { href: '/message-templates/brand', labelKey: 'brandLibrary', icon: Palette, keywords: 'brand library logo colors colours fonts website email social' },
 ];
 
 /** Search aliases for settings tabs (English; matched in any locale). */

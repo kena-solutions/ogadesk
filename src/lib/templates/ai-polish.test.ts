@@ -45,3 +45,21 @@ describe('polishDoc', () => {
     expect(contrast(b.textColor || out.style.buttonTextColor, b.color || out.style.buttonColor)).toBeGreaterThanOrEqual(4.5)
   })
 })
+
+describe('polishDoc with columns', () => {
+  const cell = (b: Block[]) => b
+  it('fixes blocks inside columns, drops empty columns and unreadable column backgrounds', () => {
+    const text = { ...newBlock('text'), type: 'text' as const, text: 'Hi  \n', color: '#222222', size: 40, align: 'right' as const }
+    const cols = { ...newBlock('columns'), type: 'columns' as const, layout: '2' as const, cells: [cell([text as Block]), cell([])], backgrounds: ['#111111', '#f3f4f6'], gap: 90 }
+    const empty = { ...newBlock('columns'), type: 'columns' as const, cells: [cell([]), cell([])] }
+    const out = polishDoc(doc([cols as Block, empty as Block]))
+    expect(out.blocks).toHaveLength(1)
+    const c = out.blocks[0] as typeof cols
+    expect(c.backgrounds).toEqual(['', '#f3f4f6'])
+    expect(c.gap).toBe(32)
+    const t = c.cells[0]![0] as typeof text
+    expect(t.size).toBe(18)
+    expect(t.color).toBe('')
+    expect(t.text).toBe('Hi')
+  })
+})
