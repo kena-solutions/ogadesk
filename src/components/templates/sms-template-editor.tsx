@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, Code2, Loader2, Smile } from 'lucide-react';
+import { Code2, Loader2, Smile } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { TemplateEditorSkeleton } from '@/components/templates/editor-skeleton';
@@ -25,6 +24,7 @@ import { cleanParams, fillParams, paramKeysIn, sampleParams, type TemplateParam 
 import { fillSample } from '@/lib/templates/variable-tags';
 import { fillVariables, SAMPLE_CONTACT } from '@/lib/templates/variables';
 import { cn } from '@/lib/utils';
+import { HeaderBack } from '@/components/layout/header-back';
 
 const EMOJI = ['😀', '😊', '👍', '🙏', '🎉', '❤️', '🔥', '✅', '📦', '🚚', '📅', '💳', '🎁', '⭐', '👋', '🛒'];
 const ERRORS: Record<string, 'errInvalid' | 'errTaken' | 'errLimit' | 'errUnavailable'> = { invalid: 'errInvalid', taken: 'errTaken', limit: 'errLimit', unavailable: 'errUnavailable' };
@@ -123,10 +123,8 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
     <TemplateParamsProvider value={{ on: category === 'transactional', params, setSample: (key, sample) => setSamples((m) => ({ ...m, [key]: sample })) }}>
     <form onSubmit={save} className="mx-auto max-w-5xl space-y-6">
       <div>
-        <Link href="/message-templates" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
-          <ArrowLeft className="size-4" /> {t('back')}
-        </Link>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <HeaderBack href="/message-templates" label={t('back')} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold">{templateId ? t('editSms') : t('newSms')}</h1>
             {saved ? (

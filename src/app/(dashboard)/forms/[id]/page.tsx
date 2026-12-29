@@ -4,7 +4,7 @@ import { use, useCallback, useEffect, useMemo, useReducer, useState } from "reac
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Settings2, Share2 } from "lucide-react";
+import { Loader2, Settings2, Share2 } from "lucide-react";
 
 import { PreviewFrame } from "@/components/forms/preview-frame";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useCan } from "@/hooks/use-can";
 import { createClient } from "@/lib/supabase/client";
 import { parseFormFields, parseFormSettings, type FormKind } from "@/lib/forms/types";
+import { HeaderBack } from '@/components/layout/header-back';
 
 interface FormMeta {
   id: string;
@@ -148,9 +149,7 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="ghost" size="icon-sm" aria-label={t("back")} onClick={() => router.push("/forms")}>
-          <ArrowLeft className="size-4" />
-        </Button>
+        <HeaderBack href="/forms" label={t("back")} />
         <Input value={state.name} disabled={!canEdit} onChange={(e) => dispatch({ type: "name", name: e.target.value })} className="h-9 max-w-xs font-medium" maxLength={120} aria-label={t("name")} />
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2 text-sm">

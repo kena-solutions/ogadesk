@@ -25,7 +25,6 @@
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
-  ArrowLeft,
   CircleDot,
   History,
   Loader2,
@@ -42,6 +41,7 @@ import {
   useFlowEditor,
   type BuilderState,
 } from "./flow-editor-state";
+import { HeaderBack } from '@/components/layout/header-back';
 
 export function EditorHeader() {
   const router = useRouter();
@@ -62,16 +62,8 @@ export function EditorHeader() {
   return (
     <div className="flex flex-col gap-1.5 px-6 pt-5">
       <div className="flex flex-wrap items-center gap-3">
-        {/* ---- left: back · icon · name · status · edited ---- */}
-        <button
-          type="button"
-          onClick={() => router.push("/flows")}
-          title={t("backToFlows")}
-          aria-label={t("backToFlows")}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-        </button>
+        {/* ---- left: icon · name · status · edited ---- */}
+        <HeaderBack href="/flows" label={t("backToFlows")} />
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
           <Workflow className="h-[18px] w-[18px]" />
         </span>

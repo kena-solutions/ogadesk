@@ -17,6 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { HeaderBackSlot } from "@/components/layout/header-back";
 import { ModeToggle } from "@/components/layout/mode-toggle";
 import { NotificationsBell } from "@/components/notifications/notifications-bell";
 import { SearchTrigger } from "@/components/command-palette/search-trigger";
@@ -57,7 +58,13 @@ export function Header({ onOpenSidebar }: HeaderProps) {
   const pathname = usePathname();
   const { profile, signOut } = useAuth();
   const featureOn = useFeatureGate();
-  const titleKey = getPageTitleKey(pathname);
+  const tNav = useTranslations("Sidebar");
+  // Flows and AI agents are named by their menu entry.
+  const title = pathname.startsWith("/flows")
+    ? tNav("flows")
+    : pathname.startsWith("/agents")
+      ? tNav("aiAgents")
+      : t(getPageTitleKey(pathname));
 
   const initial =
     profile?.full_name?.charAt(0)?.toUpperCase() ??
@@ -76,8 +83,9 @@ export function Header({ onOpenSidebar }: HeaderProps) {
         >
           <Menu className="h-5 w-5" />
         </button>
+        <HeaderBackSlot />
         <h1 className="truncate text-base font-semibold text-foreground sm:text-lg">
-          {t(titleKey as string)}
+          {title}
         </h1>
       </div>
 

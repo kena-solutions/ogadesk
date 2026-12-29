@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { AgentTools } from './agent-tools';
-import { ArrowLeft, Blocks, BookOpen, Loader2, Plus, Search, Settings2, Sparkles, Trash2 } from 'lucide-react';
+import { Blocks, BookOpen, Loader2, Plus, Search, Settings2, Sparkles, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -32,6 +32,7 @@ import { isFeatureEnabled } from '@/lib/features/use-cases';
 import type { Tag } from '@/types';
 import type { SourceDto } from '@/lib/ai/knowledge-client';
 import type { AgentTemplate } from '@/lib/ai/agent-templates';
+import { HeaderBack } from '@/components/layout/header-back';
 
 // Base UI Select can't use an empty value, so "shared queue" gets a sentinel.
 const CHANNELS: AgentChannel[] = ['whatsapp', 'web_chat', 'email'];
@@ -224,11 +225,10 @@ export function AgentEditor({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2">
-          <ArrowLeft className="mr-1.5 h-4 w-4" /> {t('allAgents')}
-        </Button>
-        <div className="flex items-center gap-1">
+      {/* History and delete; a new agent has neither, so the row goes. */}
+      <div className="flex flex-wrap items-center justify-between gap-2 has-[>div:empty]:hidden">
+        <HeaderBack onClick={onBack} label={t('allAgents')} />
+        <div className="ml-auto flex items-center gap-1">
           {agent && canEdit && (
             <AgentHistory
               agent={agent}

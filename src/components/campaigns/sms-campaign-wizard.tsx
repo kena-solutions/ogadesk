@@ -26,6 +26,7 @@ import { estimate } from '@/lib/channels/sms/estimate';
 import type { SmsTemplate } from '@/lib/templates/sms-templates';
 import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
+import { HeaderBack } from '@/components/layout/header-back';
 
 type Info = { balance: number; free: number; sender: { id: string; value: string; kind: 'alphanumeric' | 'shortcode' } | null; creditsPerPart: number };
 const ERRORS: Record<string, 'errNoRecipients' | 'errInvalid' | 'errNotFound' | 'errUnavailable' | 'smsErrNoSender' | 'errSchedule'> = {
@@ -213,9 +214,7 @@ export function SmsCampaignWizard() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="space-y-3">
-        <Link href="/broadcasts?channel=sms" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
-          <ArrowLeft className="size-4" /> {t('back')}
-        </Link>
+        <HeaderBack href="/broadcasts?channel=sms" label={t('back')} />
         <h1 className="text-2xl font-semibold">{editing ? ts('editTitle') : t('smsWizardTitle')}</h1>
         <ol className="flex items-center gap-2 text-sm">
           {steps.map((label, i) => (

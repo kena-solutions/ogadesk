@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
-  ArrowLeft,
   Loader2,
   CircleCheck,
   CircleAlert,
@@ -23,6 +22,7 @@ import { getDateLocale } from "@/i18n/date-locale";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { HeaderBack } from '@/components/layout/header-back';
 
 /**
  * Run history viewer.
@@ -177,14 +177,7 @@ export default function FlowRunsPage() {
 
   return (
     <div className="mx-auto max-w-4xl p-6">
-      <button
-        type="button"
-        onClick={() => router.push(`/flows/${flow.id}`)}
-        className="mb-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-3 w-3" />
-        {flow.name}
-      </button>
+      <HeaderBack href={`/flows/${flow.id}`} label={flow.name} />
       <h1 className="text-xl font-semibold text-foreground">{t("title")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {t("description")}

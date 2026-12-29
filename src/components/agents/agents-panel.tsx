@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, ArrowRight, BookOpen, Bot, Globe, LifeBuoy, Loader2, Megaphone, MessageCircle, Plus, ShieldCheck, Star, TrendingUp, FileText } from 'lucide-react';
+import { ArrowRight, BookOpen, Bot, Globe, LifeBuoy, Loader2, Megaphone, MessageCircle, Plus, ShieldCheck, Star, TrendingUp, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { canEditSettings } from '@/lib/auth/roles';
@@ -16,6 +16,7 @@ import { fetchAccountMembers } from '@/lib/account/members';
 import { fetchAgents, invalidateAgents, type AgentDto } from '@/lib/ai/agents-client';
 import { invalidateAiAccountStatus } from '@/lib/ai/account-status-cache';
 import type { AccountMember } from '@/types';
+import { HeaderBack } from '@/components/layout/header-back';
 
 const TEMPLATE_ICONS: Record<AgentTemplateId, typeof Bot> = {
   blank: FileText,
@@ -113,11 +114,7 @@ export function AgentsPanel({ configured, workspaceModel, usesPlatform = false, 
   if (picking) {
     return (
       <div className="space-y-4">
-        <div className="flex items-center gap-2">
-          <Button size="sm" variant="ghost" onClick={() => setPicking(false)}>
-            <ArrowLeft className="mr-1 h-4 w-4" /> {tt('back')}
-          </Button>
-        </div>
+        <HeaderBack onClick={() => setPicking(false)} label={tt('back')} />
         <h2 className="text-base font-semibold text-foreground">{tt('title')}</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {AGENT_TEMPLATE_IDS.map((id) => {

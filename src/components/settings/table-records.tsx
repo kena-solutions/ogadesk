@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ArrowLeft, Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,6 +23,7 @@ import { formatFieldValue } from '@/lib/custom-fields/format';
 import type { FieldDef } from '@/lib/custom-fields/types';
 import type { CustomFieldRow, RecordRow, TableSummary } from '@/lib/custom-fields/server';
 import { SettingsPanelHead } from './settings-panel-head';
+import { HeaderBack } from '@/components/layout/header-back';
 
 const PAGE = 25;
 
@@ -103,14 +104,7 @@ export function TableRecords({ table, isAdmin, canEditRows, onBack, onEditShape 
 
   return (
     <div>
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        {tTables('back')}
-      </button>
+      <HeaderBack onClick={onBack} label={tTables('back')} />
       <SettingsPanelHead
         title={table.name}
         description={table.description ?? undefined}

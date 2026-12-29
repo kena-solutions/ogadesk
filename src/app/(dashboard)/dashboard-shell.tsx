@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { Sidebar } from "@/components/layout/sidebar";
+import { HeaderBackProvider } from "@/components/layout/header-back";
 import { Header } from "@/components/layout/header";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
 import { SuspensionGate } from "@/components/layout/suspension-gate";
@@ -91,6 +92,7 @@ function SignedInShell({
   //    the whole document scrollable and the sidebar slides away (seen on Settings → Billing).
   return (
     <AssistantProvider name={assistantName}>
+    <HeaderBackProvider>
     <div className="relative flex h-screen overflow-clip bg-background">
       {/* Reports this tab's online/away presence once we know a user is
           signed in. Headless, renders nothing. */}
@@ -128,6 +130,7 @@ function SignedInShell({
         </main>
       </div>
     </div>
+    </HeaderBackProvider>
     </AssistantProvider>
   );
 }

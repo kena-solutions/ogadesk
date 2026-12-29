@@ -28,6 +28,7 @@ import { parseStoredAudience, serializeAudience, type AudienceConfig } from '@/l
 import { isFeatureEnabled } from '@/lib/features/use-cases';
 import type { EmailTemplate, EmailTemplateSummary } from '@/lib/templates/email-templates';
 import { cn } from '@/lib/utils';
+import { HeaderBack } from '@/components/layout/header-back';
 
 const ERRORS: Record<string, 'errNoRecipients' | 'errNoMailbox' | 'errInvalid' | 'errNotFound' | 'errUnavailable' | 'errLimit' | 'errSchedule'> = {
   no_recipients: 'errNoRecipients', invalid_schedule: 'errSchedule', no_mailbox: 'errNoMailbox', invalid: 'errInvalid', not_found: 'errNotFound', unavailable: 'errUnavailable', limit: 'errLimit',
@@ -192,9 +193,7 @@ export function EmailCampaignWizard() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div className="space-y-3">
-        <Link href="/broadcasts" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
-          <ArrowLeft className="size-4" /> {t('back')}
-        </Link>
+        <HeaderBack href="/broadcasts" label={t('back')} />
         <h1 className="text-2xl font-semibold">{editing ? ts('editTitle') : t('wizardTitle')}</h1>
         <ol className="flex items-center gap-2 text-sm">
           {steps.map((label, i) => (

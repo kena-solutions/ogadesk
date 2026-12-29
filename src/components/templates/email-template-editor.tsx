@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, Code2, Eye, Loader2, Pencil, Plus } from 'lucide-react';
+import { Code2, Eye, Loader2, Pencil, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { FullScreenEditor } from '@/components/templates/full-screen-editor';
@@ -29,6 +28,7 @@ import type { TemplateCategory } from '@/lib/templates/categories';
 import type { EmailTemplate } from '@/lib/templates/email-templates';
 import { cleanParams, paramKeysIn, sampleParams } from '@/lib/templates/params';
 import { cn } from '@/lib/utils';
+import { HeaderBack } from '@/components/layout/header-back';
 
 const ERRORS: Record<string, 'errInvalid' | 'errTaken' | 'errLimit' | 'errUnavailable' | 'errNotReady' | 'errProvider'> = { invalid: 'errInvalid', taken: 'errTaken', limit: 'errLimit', unavailable: 'errUnavailable', not_ready: 'errNotReady', provider: 'errProvider' };
 
@@ -194,10 +194,8 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
     <TemplateParamsProvider value={{ on: draft.category === 'transactional', params: derived, setSample: (key, sample) => setDraft((d) => ({ ...d, samples: { ...d.samples, [key]: sample } })) }}>
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <Link href="/message-templates" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
-          <ArrowLeft className="size-4" /> {th('back')}
-        </Link>
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+        <HeaderBack href="/message-templates" label={th('back')} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-60 flex-1">
             <Input value={draft.name} maxLength={80} placeholder={t('namePlaceholder')} aria-label={th('nameLabel')} disabled={!editable} onChange={(e) => set('name', e.target.value)} className="h-10 max-w-md text-lg font-semibold" />
             {saved ? (

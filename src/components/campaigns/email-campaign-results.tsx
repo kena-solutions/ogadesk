@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { AlertCircle, ArrowLeft, CheckCheck, Copy, Eye, Loader2, MousePointerClick, Send, UserMinus, Users } from 'lucide-react';
+import { AlertCircle, CheckCheck, Copy, Eye, Loader2, MousePointerClick, Send, UserMinus, Users } from 'lucide-react';
 
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -16,6 +16,7 @@ import { useCan } from '@/hooks/use-can';
 import { CAMPAIGN_STATUS_CLASS, CAMPAIGN_STATUS_KEY } from '@/components/campaigns/campaign-status';
 import type { CampaignDetail } from '@/lib/campaigns/queries';
 import { skipKey } from '@/lib/campaigns/failures';
+import { HeaderBack } from '@/components/layout/header-back';
 
 function Stat({ label, value, total, hint, icon, color }: { label: string; value: number; total?: number; hint?: string; icon: React.ReactNode; color: string }) {
   const pct = total ? Math.round((value / total) * 100) : 0;
@@ -95,13 +96,9 @@ export function EmailCampaignResults({ id }: { id: string }) {
     setVersion((v) => v + 1);
   }
 
-  const back = (
-    <Link href="/broadcasts" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
-      <ArrowLeft className="size-4" /> {t('back')}
-    </Link>
-  );
-  if (failed && !campaign) return <div className="space-y-3">{back}<p className="text-sm text-red-500">{t('loadFailed')}</p></div>;
-  if (!campaign) return <Loader2 className="text-muted-foreground size-5 animate-spin" />;
+  const back = <HeaderBack href="/broadcasts" label={t('back')} />;
+  if (failed && !campaign) return <div>{back}<p className="text-sm text-red-500">{t('loadFailed')}</p></div>;
+  if (!campaign) return <>{back}<Loader2 className="text-muted-foreground size-5 animate-spin" /></>;
 
   const { recipients, events, skipped, links } = campaign.stats;
   const total = campaign.total_recipients;
@@ -115,9 +112,7 @@ export function EmailCampaignResults({ id }: { id: string }) {
     <div className="space-y-6">
       <div className="space-y-3">
         <div className="flex items-center gap-4">
-          <Link href="/broadcasts" aria-label={t('back')} className={buttonVariants({ variant: 'outline', size: 'icon' })}>
-            <ArrowLeft className="size-4" />
-          </Link>
+          {back}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-foreground text-2xl font-bold">{campaign.name}</h1>

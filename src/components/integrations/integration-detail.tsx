@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ArrowLeft, ChevronRight, ExternalLink, Loader2 } from 'lucide-react';
+import { ChevronRight, ExternalLink, Loader2 } from 'lucide-react';
 
 import { DeliveryDetailDialog } from '@/components/integrations/delivery-detail-dialog';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,7 @@ import {
   type Summary,
   type WhatsAppConnection,
 } from './catalog-page';
+import { HeaderBack } from '@/components/layout/header-back';
 
 interface ListResponse {
   integrations: Integration[];
@@ -151,13 +152,7 @@ export function IntegrationDetail({ id }: { id: string }) {
   if (!item) {
     return (
       <div className="space-y-4">
-        <Link
-          href="/integrations"
-          className="text-muted-foreground inline-flex items-center gap-2 text-sm hover:underline"
-        >
-          <ArrowLeft className="size-4" />
-          {t('back')}
-        </Link>
+        <HeaderBack href="/integrations" label={t('back')} />
         <p className="text-muted-foreground text-sm">404</p>
       </div>
     );
@@ -205,13 +200,7 @@ export function IntegrationDetail({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/integrations"
-        className="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm"
-      >
-        <ArrowLeft className="size-4" />
-        {t('back')}
-      </Link>
+      <HeaderBack href="/integrations" label={t('back')} />
 
       <header className="flex items-start gap-4">
         <LogoTile item={item} size="lg" />

@@ -21,6 +21,7 @@ import type { VariableMapping } from '@/lib/broadcasts/params';
 import { defaultWhen, whenFromSchedule, whenFromScheduled, whenPayload, type WhenState } from '@/lib/broadcasts/when';
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { HeaderBack } from '@/components/layout/header-back';
 
 const steps = [
   { label: 'template', key: 'template' },
@@ -33,6 +34,7 @@ export default function NewBroadcastPage() {
   const router = useRouter();
   const t = useTranslations('Broadcasts.new');
   const ts = useTranslations('Broadcasts.schedule');
+  const tNav = useTranslations('Sidebar');
   const { accountId, accountTimezone } = useAuth();
   const gate = useFeatureGate();
   const scheduleError = useScheduleError();
@@ -208,6 +210,7 @@ export default function NewBroadcastPage() {
     <div className="mx-auto max-w-3xl space-y-8">
       {/* Header */}
       <div>
+        <HeaderBack href="/broadcasts" label={tNav('broadcasts')} />
         <h1 className="text-2xl font-bold text-foreground">{editing ? ts('editTitle') : t('title')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {t('subtitle')}

@@ -21,7 +21,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
-  ArrowLeft,
   Loader2,
   Users,
   Send,
@@ -45,6 +44,7 @@ import { isBroadcastDeliveryInFlight } from '@/lib/whatsapp/broadcast-delivery-l
 import { useTranslations } from 'next-intl';
 import { ScheduledCard } from '@/components/broadcasts/scheduled-card';
 import { handlePlanLimit, parsePlanLimit } from '@/lib/billing/plan-limit';
+import { HeaderBack } from '@/components/layout/header-back';
 
 interface StatCardProps {
   label: string;
@@ -155,6 +155,7 @@ export default function BroadcastDetailPage() {
   const t = useTranslations('Broadcasts.detail');
   const tStatus = useTranslations('Broadcasts.status');
   const ts = useTranslations('Broadcasts.schedule');
+  const tNav = useTranslations('Sidebar');
   const broadcastId = params.id as string;
 
   const [broadcast, setBroadcast] = useState<Broadcast | null>(null);
@@ -358,15 +359,8 @@ export default function BroadcastDetailPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => router.push('/broadcasts')}
-            className="border-border"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Button>
+        <div>
+          <HeaderBack href="/broadcasts" label={tNav('broadcasts')} />
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-2xl font-bold text-foreground">{broadcast.name}</h1>
