@@ -20,7 +20,6 @@ import { defaultWhen, scheduledAtOf, whenFromSchedule, whenPayload, whenProblem,
 import type { ScheduleRow } from '@/lib/broadcasts/scheduler';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
 import { countAudience, parseStoredAudience, serializeAudience, type AudienceConfig } from '@/lib/broadcast-audience';
 import { estimate } from '@/lib/channels/sms/estimate';
@@ -326,7 +325,11 @@ export function SmsCampaignWizard() {
               <div>
                 <p className="text-muted-foreground text-xs">{t('smsSenderLabel')}</p>
                 {senders.length > 1 && sender ? (
-                  <SegmentedControl className="mt-1" aria-label={t('smsSenderLabel')} value={sender.id} onChange={setSenderId} options={senders.map((x) => ({ value: x.id, label: x.value }))} />
+                  <select className="border-input bg-background mt-1 h-9 w-full rounded-md border px-3 text-sm" aria-label={t('smsSenderLabel')} value={sender.id} onChange={(e) => setSenderId(e.target.value)}>
+                    {senders.map((x) => (
+                      <option key={x.id} value={x.id}>{x.value}</option>
+                    ))}
+                  </select>
                 ) : (
                   <p className="text-foreground">{info?.sender ? info.sender.value : t('smsNoSenderInfo')}</p>
                 )}

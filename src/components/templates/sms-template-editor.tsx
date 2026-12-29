@@ -15,7 +15,6 @@ import { TemplateParamsProvider } from '@/components/templates/params-context';
 import { ChipTextEditor, type ChipTextHandle } from '@/components/templates/chip-text-editor';
 import { VariableDialog, VariablePicker } from '@/components/templates/variable-picker';
 import { Input } from '@/components/ui/input';
-import { SegmentedControl } from '@/components/ui/segmented-control';
 import { AiDraftBox } from '@/components/templates/ai-draft-box';
 import { AiTextAssist } from '@/components/templates/ai-text-assist';
 import { askAiTemplate } from '@/components/templates/ai-email-client';
@@ -258,12 +257,17 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
           {senders.length > 1 && sender ? (
             <div className="mb-4 space-y-1">
               <p className="text-sm font-medium">{tc('smsSenderLabel')}</p>
-              <SegmentedControl
+              <select
+                aria-label={tc('smsSenderLabel')}
                 value={sender.id}
-                onChange={setSenderId}
+                onChange={(e) => setSenderId(e.target.value)}
                 disabled={!canEditSettings}
-                options={senders.map((x) => ({ value: x.id, label: x.value }))}
-              />
+                className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+              >
+                {senders.map((x) => (
+                  <option key={x.id} value={x.id}>{x.value}</option>
+                ))}
+              </select>
             </div>
           ) : null}
           <p className="mb-2 text-sm font-medium">{t('previewTitle')}</p>
