@@ -137,6 +137,10 @@ const nextConfig: NextConfig = {
       : []),
   ],
 
+  async redirects() {
+    // The sales form moved from its own page onto the landing page.
+    return [{ source: "/talk-to-sales", destination: "/#sales", permanent: true }];
+  },
   /**
    * Cache-Control policy.
    *

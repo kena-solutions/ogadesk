@@ -63,7 +63,7 @@ export function appVisitorId(store: Store, userId: string, random: () => string 
 /** The website's pages. Never the app, sign in, or our customers' own forms and chats (/f, /embed). */
 const SITE_SECTIONS = new Set([
   'anti-spam', 'blog', 'case-studies', 'changelog', 'compare', 'data-deletion', 'docs', 'form-templates', 'free-tools', 'help',
-  'industries', 'partners', 'privacy', 'solutions', 'talk-to-sales', 'templates', 'terms', 'tools',
+  'industries', 'partners', 'privacy', 'solutions', 'templates', 'terms', 'tools',
 ])
 
 export function showsSiteChat(pathname: string | null): boolean {

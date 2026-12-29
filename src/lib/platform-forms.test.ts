@@ -22,7 +22,7 @@ describe('our own forms and chat', () => {
   })
 
   it('shows the bubble on the website only', () => {
-    for (const p of ['/', '/fr', '/fr/blog/x', '/pricing'.replace('pricing', 'talk-to-sales'), '/docs/api', '/templates', '/privacy']) expect(showsSiteChat(p), p).toBe(true)
+    for (const p of ['/', '/fr', '/fr/blog/x', '/docs/api', '/templates', '/privacy']) expect(showsSiteChat(p), p).toBe(true)
     for (const p of ['/f/abc', '/embed/chat/x', '/login', '/dashboard', '/inbox', '/forms', '/message-templates', '/join/t', null]) expect(showsSiteChat(p), String(p)).toBe(false)
   })
 

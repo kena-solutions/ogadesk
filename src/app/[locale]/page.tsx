@@ -17,6 +17,7 @@ import { createClient } from '@/lib/supabase/server'
 import { CurrencySwitcher } from '@/components/currency-switcher'
 import { PlanPrice, PricingPeriod } from '@/components/pricing-controls'
 import { SiteFooter } from '@/components/site-footer'
+import { PLATFORM_FORMS } from '@/lib/platform-forms'
 import { availablePeriods, bestPromo, bestSavings, perMonth, periodTotal, type Period } from '@/lib/billing/period-price'
 import { getDisplayCurrency, toDisplay, type DisplayCurrency } from '@/lib/currency/server'
 import { FEATURE_DEFS, UNRELEASED_FEATURES, UPCOMING_LIMITS, type FeatureKey, type LimitKey, type PlanRow } from '@/lib/billing/plans'
@@ -203,10 +204,11 @@ export default async function LandingPage({
     .then(({ data }) => !!data.user)
     .catch(() => false)
 
-  const [plans, rawLocale, t, tb, fx, sms] = await Promise.all([
+  const [plans, rawLocale, t, tSales, tb, fx, sms] = await Promise.all([
     getPublicPlans(),
     getLocale(),
     getTranslations('Landing'),
+    getTranslations('TalkToSales'),
     getTranslations('Settings.billing'),
     getDisplayCurrency(),
     smsPublicOffer(),
@@ -242,9 +244,9 @@ export default async function LandingPage({
             <Link href={localizedPath(locale, '/help')} className={cn(buttonVariants({ variant: 'ghost' }), 'hidden sm:inline-flex')}>
               {t('footer.help')}
             </Link>
-            <Link href="/talk-to-sales" className={cn(buttonVariants({ variant: 'ghost' }), 'hidden lg:inline-flex')}>
+            <a href="#sales" className={cn(buttonVariants({ variant: 'ghost' }), 'hidden lg:inline-flex')}>
               {t('nav.talkToSales')}
-            </Link>
+            </a>
             <LanguageSwitcher mode="path" iconOnly />
             {signedIn ? (
               <Link href="/dashboard" className={buttonVariants()}>
@@ -364,8 +366,17 @@ export default async function LandingPage({
           )}
           </PricingPeriod>
           <p className="mt-8 text-center text-sm text-muted-foreground">
-            {t('pricing.salesQuestion')} <Link href="/talk-to-sales" className="font-medium text-primary underline">{t('pricing.salesLink')}</Link>
+            {t('pricing.salesQuestion')} <a href="#sales" className="font-medium text-primary underline">{t('pricing.salesLink')}</a>
           </p>
+        </section>
+
+        {/* Our own "talk to sales" form, embedded with the code any customer would paste (the script comes from SiteChat). */}
+        <section id="sales" className="mx-auto grid max-w-6xl items-start gap-8 px-4 pb-24 sm:px-6 lg:grid-cols-2 lg:gap-12">
+          <div className="text-center lg:sticky lg:top-24 lg:text-left">
+            <h2 className="text-3xl font-bold">{tSales('title')}</h2>
+            <p className="mt-3 text-muted-foreground">{tSales('subtitle', { brand: BRAND_NAME })}</p>
+          </div>
+          <div className="mx-auto w-full max-w-xl" data-ogadesk-form={PLATFORM_FORMS.sales} />
         </section>
 
         <section id="faq" className="mx-auto max-w-3xl px-4 pb-24 sm:px-6">
