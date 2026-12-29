@@ -115,12 +115,14 @@ export async function buildPublicConfig(db: SupabaseClient, form: FormRow): Prom
   const fields = parseFormFields(form.fields)
   const tagIds = [...new Set(fields.flatMap((f) => (f.kind === 'tag_picker' ? f.tagIds ?? [] : [])))]
   // These reads do not depend on each other: a visitor waits for the slowest, not for all of them in turn.
-  const [defs, tags, { data: acct }, branded, verify] = await Promise.all([
+  const [defs, tags, { data: acct }, branded, verify, brand] = await Promise.all([
     loadFormDefinitions(db, form.account_id, fields),
     tagIds.length > 0 ? db.from('tags').select('id, name').eq('account_id', form.account_id).in('id', tagIds) : null,
     db.from('accounts').select('timezone').eq('id', form.account_id).maybeSingle(),
     showsBranding(db, form.account_id),
     effectiveVerifyMode(db, form, settings),
+    // A brand that cannot be read never breaks the form. Not needed when the form has its own colour.
+    settings.accent ? null : getBrand(db, form.account_id).catch(() => null),
   ])
   const tagNames = new Map<string, string>()
   for (const t of (tags?.data ?? []) as { id: string; name: string }[]) tagNames.set(t.id, t.name)
@@ -166,8 +168,8 @@ export async function buildPublicConfig(db: SupabaseClient, form: FormRow): Prom
   }
 
   const w = settings.widget
-  // A form with no colour of its own takes the brand's. A brand that cannot be read never breaks the form.
-  const chosen = settings.accent ?? brandAccent(await getBrand(db, form.account_id).catch(() => null))
+  // A form with no colour of its own takes the brand's.
+  const chosen = settings.accent ?? brandAccent(brand)
   return {
     publicId: form.public_id,
     kind: form.kind,
