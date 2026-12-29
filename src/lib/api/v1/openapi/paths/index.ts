@@ -287,8 +287,9 @@ export const paths: PathItems = {
       tags: ['Templates'],
       operationId: 'listTemplates',
       summary: 'List templates',
-      description: 'Message templates and their Meta approval status. Requires the `templates:read` scope.',
+      description: 'Message templates and their Meta approval status. With `channel=email` or `channel=sms`, returns `{ templates, senders }`: the ready transactional templates `POST /messages` can send, with their parameter names and whether they need `contact_id`. Requires the `templates:read` scope.',
       parameters: [
+        { name: 'channel', in: 'query', required: false, description: 'whatsapp (default), email or sms.', schema: { type: 'string', enum: ['whatsapp', 'email', 'sms'] } },
         limitParam,
         cursorParam,
         {

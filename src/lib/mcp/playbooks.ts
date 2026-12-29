@@ -26,8 +26,9 @@ How to work:
 3. Read before you write, and build everything as DRAFTS first (forms, automations and flows are created inactive). Show the user a short summary and get a yes before publishing or activating.
 4. Anything that messages customers (send_message, send_broadcast, send_verification) or is hard to undo (deleting) needs the user's explicit go-ahead for that exact action.
 5. Ask the user about missing decisions once, in a single message, instead of guessing or asking one by one.
-6. Give the user real links: form and embed links come back from create_form / get_form already using our public domain.
-7. When a call fails with plan_limit, do not retry: tell the user which limit, suggest a plan (list_plans with limit_key) and give them upgrade_url. Plans are changed only by the user in Billing.`
+6. Automations: read get_automation_reference and list_automation_options first; to change one, get_automation then update_automation with every step, keeping their ids.
+7. Give the user real links: form and embed links come back from create_form / get_form already using our public domain.
+8. When a call fails with plan_limit, do not retry: tell the user which limit, suggest a plan (list_plans with limit_key) and give them upgrade_url. Plans are changed only by the user in Billing.`
 
 export const PLAYBOOKS: Record<PlaybookTopic, Playbook> = {
   project_kickoff: {
@@ -130,7 +131,7 @@ export const PLAYBOOKS: Record<PlaybookTopic, Playbook> = {
       'Get a key for the app: if this connection has the keys:manage scope, create_api_key (fewest scopes the app needs, confirm=true after the user approves the name and scopes; the secret is shown once, so have them store it as an environment variable). Otherwise the user creates it in Settings > API & MCP > New key ("Developer" preset or custom scopes).',
       'Base URL: {{origin}}/api/v1. Send the key as the header X-API-Key: YOUR_KEY (or Authorization: Bearer YOUR_KEY). OpenAPI spec: {{origin}}/api/v1/openapi.json; docs: {{origin}}/docs.',
       'OTP: POST /verifications {to, template?} then POST /verifications/{id}/check {code}. Test the flow with send_verification and check_verification only if the user agrees to message their own phone.',
-      'Messages: POST /messages (template outside 24 hours). Contacts: POST /contacts, PATCH /contacts/{id}.',
+      'Messages: POST /messages (WhatsApp: a template outside 24 hours). Transactional email and SMS use the same endpoint with channel, template {id, params}, optional from and contact_id; find them with list_templates {channel: "email" | "sms"} or GET /templates?channel=. Contacts: POST /contacts, PATCH /contacts/{id}.',
       'Events: create_webhook with the events they need (message.received, message.status_updated, conversation.created, form.submitted). Tell them to store the secret and verify the X-Wacrm-Signature header.',
       'Write a minimal working example (curl and Node fetch) for each call they need, using their real base URL, and note the plan limits from get_usage.',
     ],

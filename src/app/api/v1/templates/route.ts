@@ -2,6 +2,7 @@
 // /api/v1/templates - public API for message templates.
 //
 //   GET  list templates + approval status      (templates:read)
+//        ?channel=email|sms lists the transactional templates POST /messages can send, and the senders
 //   POST create a template and submit it to Meta (templates:write)
 //
 // POST needs the account to have a WhatsApp connection (it is
@@ -16,6 +17,7 @@ import { parseListParams, keysetFilter, buildPage } from '@/lib/api/v1/paginatio
 import { resolveAuditUserId } from '@/lib/api/v1/contacts';
 import { resolveConnectionRef } from '@/lib/whatsapp/connection-ref';
 import { submitTemplateForAccount } from '@/lib/whatsapp/template-submit';
+import { transactionalTemplates } from '@/lib/templates/transactional-list';
 import type { TemplatePayload } from '@/lib/whatsapp/template-validators';
 
 const TEMPLATE_SELECT =
@@ -26,6 +28,11 @@ export async function GET(request: Request) {
     const ctx = await requireApiKey(request, 'templates:read');
     const { limit, cursor } = parseListParams(request);
     const url = new URL(request.url);
+    const channel = url.searchParams.get('channel');
+    if (channel && channel !== 'whatsapp') {
+      if (channel !== 'email' && channel !== 'sms') return fail('bad_request', "'channel' must be whatsapp, email or sms", 400);
+      return ok(await transactionalTemplates(ctx.supabase, ctx.accountId, channel));
+    }
     const status = url.searchParams.get('status');
     // Narrow to one WhatsApp number: ?from=+2348127216323 or ?whatsapp_config_id=<uuid>.
     const ref = await resolveConnectionRef(ctx.supabase, ctx.accountId, {

@@ -162,25 +162,29 @@ export function createWacrmMcpServer(
     server.registerTool(
       'send_message',
       {
-        title: 'Send WhatsApp message',
+        title: 'Send a message',
         description:
-          'Send a WhatsApp message to a phone number (E.164). Contact and conversation are found-or-created. "text" only works inside the 24-hour customer-service window; use "template" (an approved template) to open a conversation. Media types need media_url. This sends a REAL message to a REAL person, confirm recipient and content with the user first.',
+          'Send a message. WhatsApp by default, to a phone number (E.164). With channel "email" or "sms", sends one of the workspace\'s transactional templates: pass template {id, params} and take both from list_templates {channel}. Those need no contact or conversation; pass contact_id when the template uses contact details. WhatsApp: contact and conversation are found-or-created. "text" only works inside the 24-hour customer-service window; use "template" (an approved template) to open a conversation. Media types need media_url. This sends a REAL message to a REAL person, confirm recipient and content with the user first.',
         inputSchema: {
-          to: z.string().describe('Recipient phone number in E.164 format.'),
+          to: z.string().describe('Recipient: phone number in E.164 format, or the email address when channel is "email".'),
+          channel: z.enum(['whatsapp', 'email', 'sms']).optional().describe('Default whatsapp.'),
+          from: z.string().optional().describe('Sender: a WhatsApp number, sender email address or SMS sender ID of this workspace. Left out, the default.'),
+          contact_id: z.string().optional().describe('email/sms: the contact whose details fill the template.'),
           type: z.enum(['text', 'template', 'image', 'video', 'document', 'audio']).default('text'),
           text: z.string().optional().describe('Body for "text", or caption for media.'),
           media_url: z.string().url().optional(),
           filename: z.string().optional().describe('File name for a "document".'),
           template: z
             .object({
-              name: z.string().describe('Approved template name.'),
-              language: z.string().describe('Language code, e.g. "en_US".'),
-              params: z.array(z.string()).optional().describe('Positional body variables.'),
+              id: z.string().optional().describe('email/sms: the template id.'),
+              name: z.string().optional().describe('WhatsApp: approved template name.'),
+              language: z.string().optional().describe('WhatsApp: language code, e.g. "en_US".'),
+              params: z.union([z.array(z.string()), z.record(z.string(), z.string())]).optional().describe('WhatsApp: positional body variables. email/sms: an object by parameter name, e.g. {"order_id":"A123"}.'),
             })
             .optional(),
           reply_to_message_id: z.string().optional(),
         },
-        annotations: { ...WRITE, title: 'Send WhatsApp message' },
+        annotations: { ...WRITE, title: 'Send a message' },
       },
       run(async (a) => api.sendMessage(a)),
     )
@@ -192,9 +196,10 @@ export function createWacrmMcpServer(
       {
         title: 'List message templates',
         description:
-          'List WhatsApp message templates with their Meta approval status (APPROVED, PENDING, REJECTED, DRAFT…). Only APPROVED templates can be sent. Filter by status. Paginated.',
+          'With channel "email" or "sms": the transactional templates send_message can send (id, parameter names, whether contact_id is needed) and the senders. Otherwise: list WhatsApp message templates with their Meta approval status (APPROVED, PENDING, REJECTED, DRAFT…). Only APPROVED templates can be sent. Filter by status. Paginated.',
         inputSchema: {
-          status: z.string().optional().describe('e.g. APPROVED, PENDING, REJECTED, DRAFT.'),
+          channel: z.enum(['whatsapp', 'email', 'sms']).optional().describe('Default whatsapp.'),
+          status: z.string().optional().describe('WhatsApp only: e.g. APPROVED, PENDING, REJECTED, DRAFT.'),
           limit,
           cursor,
         },
