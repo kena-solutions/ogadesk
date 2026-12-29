@@ -4,7 +4,7 @@ import { use, useCallback, useEffect, useMemo, useReducer, useState } from "reac
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Loader2, Settings2, Share2 } from "lucide-react";
+import { Loader2, Monitor, Settings2, Share2, Smartphone } from "lucide-react";
 
 import { PreviewFrame } from "@/components/forms/preview-frame";
 import { Button } from "@/components/ui/button";
@@ -171,13 +171,28 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
         </div>
       </div>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as "edit" | "design" | "results")}>
-        <TabsList>
-          <TabsTrigger value="edit">{isSupport ? t("tabEdit") : t("tabForm")}</TabsTrigger>
-          {!isSupport && <TabsTrigger value="design">{t("tabDesign")}</TabsTrigger>}
-          <TabsTrigger value="results">{t("tabResults")}</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      {/* Tabs and the preview's device switch share a row. */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Tabs value={tab} onValueChange={(v) => setTab(v as "edit" | "design" | "results")}>
+          <TabsList>
+            <TabsTrigger value="edit">{isSupport ? t("tabEdit") : t("tabForm")}</TabsTrigger>
+            {!isSupport && <TabsTrigger value="design">{t("tabDesign")}</TabsTrigger>}
+            <TabsTrigger value="results">{t("tabResults")}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        {!isSupport && tab !== "results" && (
+          <div className="ml-auto flex gap-1">
+            {(["desktop", "mobile"] as const).map((d) => {
+              const Icon = d === "desktop" ? Monitor : Smartphone;
+              return (
+                <Button key={d} size="icon-sm" variant={device === d ? "default" : "outline"} onClick={() => setDevice(d)} aria-label={t(d)} aria-pressed={device === d} title={t(d)}>
+                  <Icon className="size-4" />
+                </Button>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {tab === "results" ? (
         <Results formId={meta.id} fields={state.fields} links={state.settings.shareLinks ?? []} qualification={state.settings.qualification} />
@@ -196,15 +211,6 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
             )}
           </div>
           <div>
-            {!isSupport && (
-              <div className="mb-2 flex justify-end gap-1">
-                {(["desktop", "mobile"] as const).map((d) => (
-                  <Button key={d} size="sm" variant={device === d ? "default" : "outline"} onClick={() => setDevice(d)}>
-                    {t(d)}
-                  </Button>
-                ))}
-              </div>
-            )}
             <PreviewFrame kind={meta.kind} publicId={meta.public_id} config={config} device={device} playTick={playTick} onEdit={canEdit ? (edit) => dispatch(previewEditAction(edit)) : undefined} />
             <p className="mt-2 text-center text-xs text-muted-foreground">{isSupport ? t("previewHintSupport") : t("previewHint")}</p>
           </div>
