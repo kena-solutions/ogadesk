@@ -78,6 +78,7 @@ const ROUTE_TOOLS: Record<string, string> = {
   'POST /forms/import': 'import_form',
   'GET /me': 'whoami',
   'POST /messages': 'send_message',
+  'POST /messages/bulk': 'none', // an assistant sends one message at a time, each confirmed by the person
   'GET /messages/[id]': 'get_message',
   'GET /openapi.json': 'none', // the API spec itself
   'GET /pipelines': 'list_pipelines',

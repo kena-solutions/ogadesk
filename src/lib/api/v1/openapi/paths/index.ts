@@ -207,6 +207,89 @@ export const paths: PathItems = {
       responses: { '201': { description: 'Created.', content: json({ type: 'object', properties: { data: { type: 'object' } } }) }, ...errors('BadRequest', 'Unauthorized', 'PlanLimit', 'Forbidden', 'RateLimited') },
     },
   },
+  '/messages/bulk': {
+    post: {
+      tags: ['Messages'],
+      operationId: 'sendBulkMessages',
+      summary: 'Send an email or SMS to many people',
+      description:
+        'One **transactional** email or SMS template to up to 100 recipients. For WhatsApp in bulk use `POST /broadcasts`. Requires the `messages:send` scope; 10 calls a minute per key.\n\n' +
+        'Each recipient is sent like a single `POST /messages`: the same checks, costs, `message_id` and delivery webhooks. The answer is `200` even when some fail, so read `results`; a failed row has the same `code` a single send would answer with.\n\n' +
+        'With an `Idempotency-Key`, repeating the same request (recipients in the same order) sends nothing again to those already sent and retries the failed ones.',
+      parameters: [
+        { in: 'header', name: 'Idempotency-Key', required: false, schema: { type: 'string', maxLength: 200 }, description: 'One key per batch. Makes retries safe.' },
+      ],
+      requestBody: {
+        required: true,
+        content: {
+          'application/json': {
+            schema: {
+              type: 'object',
+              required: ['channel', 'template', 'recipients'],
+              properties: {
+                channel: { type: 'string', enum: ['email', 'sms'] },
+                template: {
+                  type: 'object',
+                  required: ['id'],
+                  properties: { id: { type: 'string', format: 'uuid' }, params: { type: 'object', additionalProperties: true, description: 'Values used for every recipient.' } },
+                },
+                from: { type: 'string', maxLength: 120, description: 'A sender address (email) or sender ID (SMS). Optional.' },
+                recipients: {
+                  type: 'array',
+                  minItems: 1,
+                  maxItems: 100,
+                  items: {
+                    type: 'object',
+                    required: ['to'],
+                    properties: {
+                      to: { type: 'string', description: 'An email address, or a phone number with its country code.' },
+                      params: { type: 'object', additionalProperties: true, description: 'This recipient\'s values; they win over `template.params`.' },
+                      contact_id: { type: 'string', format: 'uuid', description: 'Needed when the template uses contact details.' },
+                    },
+                  },
+                },
+              },
+            },
+            example: { channel: 'sms', template: { id: '<template id>' }, recipients: [{ to: '+2348012345678', params: { order_id: 'A1042' } }] },
+          },
+        },
+      },
+      responses: {
+        '200': {
+          description: 'One result per recipient.',
+          content: json({
+            type: 'object',
+            properties: {
+              data: {
+                type: 'object',
+                properties: {
+                  summary: { type: 'object', additionalProperties: { type: 'integer' }, description: '`total`, then a count for each status that occurred.' },
+                  results: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      properties: {
+                        row: { type: 'integer', description: 'Position in `recipients`, from 1.' },
+                        to: { type: 'string' },
+                        status: { type: 'string', enum: ['sent', 'unconfirmed', 'duplicate', 'failed'] },
+                        message_id: { type: 'string', format: 'uuid' },
+                        parts: { type: 'integer' },
+                        credits: { type: 'integer' },
+                        code: { type: 'string' },
+                        error: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          }),
+        },
+        '402': res('PlanLimit'),
+        ...errors('BadRequest', 'Unauthorized', 'Forbidden', 'RateLimited'),
+      },
+    },
+  },
   '/messages': {
     post: {
       tags: ['Messages'],
@@ -221,7 +304,7 @@ export const paths: PathItems = {
         '**Email and SMS.** Set `channel` to `email` or `sms` and send a **transactional** template by id. Only templates marked Transactional and ready can be sent this way; they ignore marketing unsubscribes and carry no unsubscribe line. An SMS uses SMS credits (refunded when it cannot be sent); an email counts toward the email allowance.\n\n' +
         '- `to`: an email address, or a phone number with its country code.\n' +
         '- `template`: `{ "id": "<template id>", "params": { "<name>": "<value>" } }`. **Every parameter the template declares is required** (`missing_params`); extra ones are ignored.\n' +
-        '- `from` (optional): who it comes from. Email: one of your sender addresses or mailbox addresses. SMS: one of the sender IDs offered to you for that country. Leave it out and the first one is used. One that is not yours is refused with `400 invalid_from`, and the message lists the ones you can use.\n' +
+        '- `from` (optional): who it comes from. Email: one of your sender addresses or mailbox addresses. SMS: one of the sender IDs offered to you for that country. Leave it out and the first one is used (for SMS, the sender ID chosen on the template, if it can reach that country). One that is not yours is refused with `400 invalid_from`, and the message lists the ones you can use.\n' +
         '- `contact_id` (required only for some templates): when the template uses contact details (name, custom fields and so on), say which saved contact with `contact_id`; their values come from that contact. Missing: `400 missing_contact`. Unknown: `404 contact_not_found`. Templates that only use `params` never need it. `to` is always required and is where the message goes.\n' +
         '- `Idempotency-Key` header: a repeat with the same key answers `200` with `duplicate: true` and sends nothing.\n\n' +
         'The `201` answer carries `data.message_id`, the id the `message.status_updated` webhook sends back with `channel`, `to` and `status` (`delivered`, `failed`, `bounced` or `complained`; no opens or clicks) once the network reports. A `201` with `status` `unconfirmed` means the SMS service did not answer; it may have gone and is never sent twice.\n\n' +

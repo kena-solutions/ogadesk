@@ -33,7 +33,9 @@ export function UseViaApi({ template, open, onOpenChange }: { template: ApiTempl
   const [lang, setLang] = useState<'curl' | 'javascript' | 'python'>('curl');
   const [params, setParams] = useState<TemplateParam[] | null>(null);
   const [needsContact, setNeedsContact] = useState(false);
-  const [senders, setSenders] = useState<{ value: string; name?: string }[] | null>(null);
+  const [senders, setSenders] = useState<{ value: string; name?: string; id?: string }[] | null>(null);
+  /** SMS: the sender ID chosen on the template. */
+  const [templateSender, setTemplateSender] = useState<string | null>(null);
   const channel = template?.channel;
   const id = template?.id;
 
@@ -48,16 +50,18 @@ export function UseViaApi({ template, open, onOpenChange }: { template: ApiTempl
     let cancelled = false;
     setParams(null);
     setSenders(null);
+    setTemplateSender(null);
     void fetch(`/api/templates/senders?channel=${channel}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? (r.json() as Promise<{ senders: { value: string; name?: string }[] }>) : null))
+      .then((r) => (r.ok ? (r.json() as Promise<{ senders: { value: string; name?: string; id?: string }[] }>) : null))
       .catch(() => null)
       .then((d) => !cancelled && setSenders(d?.senders ?? []));
     void fetch(`/api/templates/${channel}?id=${id}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? (r.json() as Promise<{ template: { params?: TemplateParam[]; subject?: string; preview_text?: string; body?: string; html?: string } }>) : null))
+      .then((r) => (r.ok ? (r.json() as Promise<{ template: { params?: TemplateParam[]; subject?: string; preview_text?: string; body?: string; html?: string; sender_id?: string | null } }>) : null))
       .catch(() => null)
       .then((d) => {
         if (cancelled) return;
         setParams(d?.template.params ?? []);
+        setTemplateSender(d?.template.sender_id ?? null);
         const x = d?.template;
         setNeedsContact(x ? usesContact(channel, x.subject ?? '', x.preview_text ?? '', x.body ?? '', x.html ?? '') : false);
       });
@@ -69,8 +73,8 @@ export function UseViaApi({ template, open, onOpenChange }: { template: ApiTempl
   const snippets = useMemo(() => {
     if (!template || params === null || senders === null) return null;
     const origin = typeof window === 'undefined' ? '' : window.location.origin;
-    return apiSnippets({ origin, channel: template.channel, templateId: template.id, templateName: template.name, language: template.language, from: senders[0]?.value, needsContact, params: params.map((p) => p.key), positional: positional(template.body) });
-  }, [template, params, senders, needsContact]);
+    return apiSnippets({ origin, channel: template.channel, templateId: template.id, templateName: template.name, language: template.language, from: (senders.find((s) => s.id && s.id === templateSender) ?? senders[0])?.value, needsContact, params: params.map((p) => p.key), positional: positional(template.body) });
+  }, [template, params, senders, needsContact, templateSender]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -156,6 +160,14 @@ export function UseViaApi({ template, open, onOpenChange }: { template: ApiTempl
               <p className="font-medium">{t('apiResponse')}</p>
               <CopyBox multiline value={snippets.response} />
             </div>
+            {snippets.bulk ? (
+              <Disclosure title={t('apiBulkTitle')}>
+                <div className="space-y-2">
+                  <p className="text-muted-foreground text-xs">{t('apiBulkHint')}</p>
+                  <CopyBox multiline value={snippets.bulk} />
+                </div>
+              </Disclosure>
+            ) : null}
             <Disclosure title={t('apiNotes')}>
               <ul className="text-muted-foreground list-disc space-y-1 pl-4 text-xs">
                 <li>{t('apiNoteKey')}</li>

@@ -111,11 +111,56 @@ curl -X POST {{BASE_URL}}/api/v1/messages \\
 
 - **Parameters.** Values you type in the template as \`{{param.order_id}}\` come from \`template.params\`. Every parameter the template declares is required (\`400 missing_params\`).
 - **Contact details.** A template that uses the contact's name, custom fields and similar needs \`contact_id\` (the saved contact's id): \`400 missing_contact\` without it, \`404 contact_not_found\` for an unknown one. Templates that only use parameters never need it. \`to\` is always the recipient.
-- **Who it comes from.** \`from\` is optional. Email: one of your sender or mailbox addresses. SMS: one of the sender IDs offered for the recipient's country. Left out, the first one is used. A \`from\` that is not yours is \`400 invalid_from\` and the error lists the ones you can use.
+- **Who it comes from.** \`from\` is optional. Email: one of your sender or mailbox addresses. SMS: one of the sender IDs offered for the recipient's country. Left out, the first one is used (for SMS, the sender ID chosen on the template, if it can reach that country). A \`from\` that is not yours is \`400 invalid_from\` and the error lists the ones you can use.
 - **Safe retries.** Send an \`Idempotency-Key\`; a repeat answers \`200\` with \`duplicate: true\` and sends nothing.
 - **Delivery.** \`data.message_id\` is the id the \`message.status_updated\` webhook carries, with \`channel\`, \`to\` and \`status\` (\`delivered\`, \`failed\`, \`bounced\` or \`complained\`). Opens and clicks are not reported for these sends.
 - **Costs.** An SMS uses SMS credits, returned if it cannot be sent (\`402 no_sms_credits\` when you have none). An email counts toward your email allowance (\`402 quota_exceeded\`).
-- **Not for the assistant tools.** The MCP \`send_message\` tool sends WhatsApp only.
+- **To many people.** Use [bulk messaging](#description/bulk-messaging): one call for up to 100 recipients.
+
+## Bulk messaging
+
+Send one message to many people in a single call. Which call depends on the channel.
+
+| Channel | Call | Recipients per call | Scope |
+| --- | --- | --- | --- |
+| WhatsApp (approved template) | \`POST /broadcasts\` | 1,000 | \`broadcasts:send\` |
+| SMS (transactional template) | \`POST /messages/bulk\` | 100 | \`messages:send\` |
+| Email (transactional template) | \`POST /messages/bulk\` | 100 | \`messages:send\` |
+
+**SMS and email**
+
+\`\`\`bash
+curl -X POST {{BASE_URL}}/api/v1/messages/bulk \\
+  -H "Authorization: Bearer $OGADESK_API_KEY" -H "Content-Type: application/json" \\
+  -H "Idempotency-Key: orders-2026-07-01" \\
+  -d '{ "channel": "sms", "template": { "id": "<template id>", "params": { "shop": "Ada Foods" } },
+        "recipients": [
+          { "to": "+2348012345678", "params": { "order_id": "A1042" } },
+          { "to": "+254712345678", "params": { "order_id": "A1043" } }
+        ] }'
+# -> { "data": { "summary": { "total": 2, "sent": 1, "failed": 1 },
+#      "results": [ { "row": 1, "to": "+2348012345678", "status": "sent", "message_id": "5c1c...", "parts": 1, "credits": 1 },
+#                   { "row": 2, "to": "+254712345678", "status": "failed", "code": "number_not_supported", "error": "..." } ] } }
+\`\`\`
+
+- **Parameters.** \`template.params\` applies to everyone; a recipient's own \`params\` win over it.
+- **Each recipient stands alone.** The call answers \`200\` even when some fail, so check \`results\`. \`status\` is \`sent\`, \`unconfirmed\`, \`duplicate\` or \`failed\` (with the same \`code\` a single send gives).
+- **Safe retries.** Send an \`Idempotency-Key\`. Repeating the same request sends nothing again to those already sent (\`duplicate\`) and tries the failed ones again. Keep the recipients in the same order.
+- **Same rules as a single send.** Only transactional templates, the same \`from\` and \`contact_id\` rules, the same credits, allowance and delivery webhooks.
+- **Limits.** 10 bulk calls a minute per key. For more than 100 people, send several calls.
+
+**WhatsApp**
+
+\`\`\`bash
+curl -X POST {{BASE_URL}}/api/v1/broadcasts \\
+  -H "Authorization: Bearer $OGADESK_API_KEY" -H "Content-Type: application/json" \\
+  -d '{ "name": "July promo", "template_name": "promo_july",
+        "recipients": [ { "to": "+2348012345678", "params": ["Ada"] }, { "to": "+254712345678", "params": ["Juma"] } ] }'
+\`\`\`
+
+It answers \`202\` at once and sends in the background: follow it with \`GET /broadcasts/{id}\`. Instead of \`recipients\` you can pass \`segment_id\` or \`filter\`. Recipients count toward your monthly template messages.
+
+**Marketing by SMS or email** is not sent through the API: create the broadcast in the dashboard, where unsubscribes and sending hours are applied.
 
 ## Authentication
 

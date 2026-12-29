@@ -118,6 +118,23 @@ cursor back verbatim — don't parse it. `next_cursor: null` means the
 last page. A malformed or tampered cursor is ignored and the first page
 is returned.
 
+## Bulk messaging
+
+| Channel | Endpoint | Per call |
+| --- | --- | --- |
+| WhatsApp | `POST /api/v1/broadcasts` (scope `broadcasts:send`) | 1,000 recipients |
+| SMS, email (transactional templates) | `POST /api/v1/messages/bulk` (scope `messages:send`) | 100 recipients, 10 calls a minute |
+
+```bash
+curl -X POST https://your-host/api/v1/messages/bulk \
+  -H "Authorization: Bearer $OGADESK_API_KEY" -H "Content-Type: application/json" \
+  -H "Idempotency-Key: orders-2026-07-01" \
+  -d '{ "channel": "sms", "template": { "id": "<template id>" },
+        "recipients": [ { "to": "+2348012345678", "params": { "order_id": "A1042" } } ] }'
+```
+
+The answer is `200` with a `summary` and one result per recipient (`sent`, `unconfirmed`, `duplicate` or `failed`).
+
 ## Webhooks
 
 Rather than polling, register an endpoint and wacrm will POST to it when

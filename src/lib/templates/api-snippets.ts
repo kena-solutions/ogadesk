@@ -30,6 +30,8 @@ export interface Snippets {
   javascript: string
   python: string
   response: string
+  /** Email and SMS: the same message to several people (POST /messages/bulk). */
+  bulk?: string
 }
 
 const EXAMPLE: Record<string, string> = { order_id: 'A1042', amount: '12,500', code: '482910', name: 'Amina', link: 'https://example.com/track/A1042' }
@@ -89,5 +91,14 @@ print(res.json())`
       : i.channel === 'email'
         ? '{ "data": { "channel": "email", "status": "sent", "message_id": "…", "to": "amina@example.com" } }'
         : '{ "data": { "channel": "sms", "status": "sent", "message_id": "…", "to": "+2348012345678", "parts": 1, "credits": 1 } }'
-  return { endpoint, body, curl, javascript, python, response }
+  if (i.channel === 'whatsapp') return { endpoint, body, curl, javascript, python, response }
+  const { to, params, contact_id, ...shared } = exampleBody(i) as { to: string; params?: never; contact_id?: string; template: { id: string; params?: Record<string, string> }; channel: string; from: string }
+  void params
+  const person = { to, ...(contact_id ? { contact_id } : {}), ...(shared.template.params ? { params: shared.template.params } : {}) }
+  const bulk = `curl -X POST ${endpoint}/bulk \\
+  -H "Authorization: Bearer YOUR_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -H "Idempotency-Key: batch-1" \\
+  -d '${JSON.stringify({ channel: shared.channel, from: shared.from, template: { id: shared.template.id }, recipients: [person] }, null, 2)}'`
+  return { endpoint, body, curl, javascript, python, response, bulk }
 }
