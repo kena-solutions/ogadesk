@@ -16,7 +16,7 @@ vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => ({ from: () =>
 import { POST } from './route'
 
 const post = (body: unknown) => POST(new Request('http://x/api/templates/email/ai', { method: 'POST', body: JSON.stringify(body) }))
-const email = { subject: 's', previewText: 'p', doc: { style: {}, blocks: [] }, params: [{ key: 'code', sample: '1' }] }
+const email = { name: 'Code', category: 'transactional', subject: 's', previewText: 'p', doc: { style: {}, blocks: [] }, params: [{ key: 'code', sample: '1' }] }
 let n = 0
 
 beforeEach(() => {
@@ -29,14 +29,14 @@ describe('POST /api/templates/email/ai', () => {
     gen.mockResolvedValue(email)
     const res = await post({ mode: 'create', kind: 'otp', prompt: 'a code for Acme' })
     expect(res.status).toBe(200)
-    expect(await res.json()).toMatchObject({ subject: 's', blocks: { blocks: [] }, params: [{ key: 'code', sample: '1' }] })
-    expect(gen).toHaveBeenCalledWith(expect.anything(), 'a', { kind: 'otp', prompt: 'a code for Acme', brand: 'Acme', catalog: { customFields: [{ name: 'Plan' }], tags: ['VIP'] }, brandKit: null })
+    expect(await res.json()).toMatchObject({ name: 'Code', category: 'transactional', subject: 's', blocks: { blocks: [] }, params: [{ key: 'code', sample: '1' }] })
+    expect(gen).toHaveBeenCalledWith(expect.anything(), 'a', { kind: 'otp', prompt: 'a code for Acme', brand: 'Acme', catalog: { customFields: [{ name: 'Plan' }], tags: ['VIP'] }, brandKit: null, category: 'marketing' })
   })
   it('refines the document it is given', async () => {
     refine.mockResolvedValue(email)
     const res = await post({ mode: 'refine', blocks: { blocks: [1] }, instruction: 'shorter' })
     expect(res.status).toBe(200)
-    expect(refine).toHaveBeenCalledWith(expect.anything(), 'a', { doc: { blocks: [1] }, instruction: 'shorter', brand: 'Acme', catalog: { customFields: [{ name: 'Plan' }], tags: ['VIP'] }, brandKit: null, transactional: false })
+    expect(refine).toHaveBeenCalledWith(expect.anything(), 'a', { doc: { blocks: [1] }, instruction: 'shorter', brand: 'Acme', catalog: { customFields: [{ name: 'Plan' }], tags: ['VIP'] }, brandKit: null, transactional: false, category: 'marketing' })
   })
   it('rewrites one text', async () => {
     rewrite.mockResolvedValue('Shorter text')

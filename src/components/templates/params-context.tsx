@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from 'react';
 
+import type { TemplateCategory } from '@/lib/templates/categories';
 import type { TemplateParam } from '@/lib/templates/params';
 
 export interface TemplateParamsValue {
@@ -11,6 +12,8 @@ export interface TemplateParamsValue {
   params: TemplateParam[];
   /** Keeps the example value of a parameter (the dialog calls it when one is chosen or made). */
   setSample: (key: string, sample: string) => void;
+  /** Applies what the AI decided about the template itself: its category, and its name when it has none yet. */
+  applyAi?: (a: { name: string; category: TemplateCategory }) => void;
 }
 
 const OFF: TemplateParamsValue = { on: false, params: [], setSample: () => undefined };

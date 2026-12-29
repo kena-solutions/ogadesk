@@ -31,6 +31,31 @@ describe('prompts', () => {
   })
 })
 
+describe('the writer decides the category when asked to', () => {
+  const body = (extra: object) => JSON.stringify({ name: 'Login code', subject: 'Code', previewText: '', blocks: [{ type: 'text', text: 'Hi', align: 'left', size: 16 }], ...extra })
+  it('keeps the chosen kind\'s category and still names the email', () => {
+    const out = readAiEmail(body({ category: 'marketing' }), { transactional: true })!
+    expect(out.category).toBe('transactional')
+    expect(out.name).toBe('Login code')
+  })
+  it('takes the category the model gives when it was left to it', () => {
+    expect(readAiEmail(body({ category: 'transactional' }), { auto: true, transactional: false })!.category).toBe('transactional')
+    expect(readAiEmail(body({ category: 'marketing' }), { auto: true, transactional: true })!.category).toBe('marketing')
+  })
+  it('keeps the current category when the model says nothing, and makes parameters transactional', () => {
+    expect(readAiEmail(body({}), { auto: true, transactional: true })!.category).toBe('transactional')
+    expect(readAiEmail(body({}), { auto: true, transactional: false })!.category).toBe('marketing')
+    const out = readAiEmail(body({ category: 'marketing', subject: 'Code {{param.code}}', params: [{ key: 'code', sample: '1' }] }), { auto: true })!
+    expect(out.category).toBe('transactional')
+    expect(out.params).toEqual([{ key: 'code', sample: '1' }])
+  })
+  it('asks for the category only when it is left to the writer', () => {
+    expect(createPrompt(null)).toContain('"category":"transactional|marketing"')
+    expect(createPrompt(kindOf('otp'))).not.toContain('"category"')
+    expect(refinePrompt('', { transactional: 'auto', category: 'transactional' })).toContain('currently set to transactional')
+  })
+})
+
 describe('readAiEmail', () => {
   it('reads JSON in prose or a fence, drops html and unknown blocks, and removes links nobody gave', () => {
     const out = readAiEmail('Sure!\n```json\n' + good() + '\n```')!

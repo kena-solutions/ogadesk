@@ -36,12 +36,12 @@ export function AiEmailCreator({ onBack, onDone }: { onBack: () => void; onDone:
   async function generate() {
     if (!prompt.trim()) return;
     setStep('working');
-    const out = await askAiEmail({ mode: 'create', kind, prompt: prompt.trim() });
+    const out = await askAiEmail({ mode: 'create', kind, prompt: prompt.trim(), category: category === 'transactional' ? 'transactional' : 'marketing' });
     if (!out.ok) {
       toast.error(t(aiErrorKey(out.error)));
       return setStep('prompt'); // the description stays, nothing is lost
     }
-    onDone({ editor: 'blocks', html: '', blocks: out.email.blocks, subject: out.email.subject, previewText: out.email.previewText, category: category === 'transactional' ? 'transactional' : 'marketing', params: out.email.params });
+    onDone({ editor: 'blocks', html: '', blocks: out.email.blocks, name: out.email.name, subject: out.email.subject, previewText: out.email.previewText, category: out.email.category, params: out.email.params });
   }
 
   return (

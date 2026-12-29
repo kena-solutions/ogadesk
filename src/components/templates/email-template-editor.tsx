@@ -100,7 +100,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
 
   function pick(c: PickedContent) {
     setGallery(false);
-    setDraft((d) => ({ ...d, ...(c.category ? { category: c.category } : {}), editor: c.editor, html: c.blocks ? blocksToHtml(c.blocks) : c.html, blocks: c.editor === 'blocks' ? (c.blocks ?? null) : null, samples: c.params?.length ? { ...d.samples, ...Object.fromEntries(c.params.map((p) => [p.key, p.sample])) } : d.samples, subject: d.subject.trim() ? d.subject : (c.subject ?? d.subject), previewText: d.previewText.trim() ? d.previewText : (c.previewText ?? d.previewText) }));
+    setDraft((d) => ({ ...d, ...(c.category ? { category: c.category } : {}), name: d.name.trim() ? d.name : (c.name ?? d.name), editor: c.editor, html: c.blocks ? blocksToHtml(c.blocks) : c.html, blocks: c.editor === 'blocks' ? (c.blocks ?? null) : null, samples: c.params?.length ? { ...d.samples, ...Object.fromEntries(c.params.map((p) => [p.key, p.sample])) } : d.samples, subject: d.subject.trim() ? d.subject : (c.subject ?? d.subject), previewText: d.previewText.trim() ? d.previewText : (c.previewText ?? d.previewText) }));
     setEditorKey((k) => k + 1);
     setEditing(true);
   }
@@ -191,7 +191,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
   const editable = canEditSettings;
 
   return (
-    <TemplateParamsProvider value={{ on: draft.category === 'transactional', params: derived, setSample: (key, sample) => setDraft((d) => ({ ...d, samples: { ...d.samples, [key]: sample } })) }}>
+    <TemplateParamsProvider value={{ on: draft.category === 'transactional', params: derived, setSample: (key, sample) => setDraft((d) => ({ ...d, samples: { ...d.samples, [key]: sample } })), applyAi: (a) => setDraft((d) => ({ ...d, category: a.category, name: d.name.trim() ? d.name : (a.name || d.name) })) }}>
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <HeaderBack href="/message-templates" label={th('back')} />

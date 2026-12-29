@@ -20,9 +20,11 @@ export interface PickedContent {
   editor: EmailEditor;
   html: string;
   blocks?: BlocksDoc;
+  /** The name the AI gave it; used only when the template has none yet. */
+  name?: string;
   subject?: string;
   previewText?: string;
-  /** Set by "Create with AI" from the kind of email chosen. */
+  /** Set by "Create with AI": the kind's category, or the one the AI decided. */
   category?: TemplateCategory;
   /** Parameters the AI used (transactional), with example values. */
   params?: { key: string; sample: string }[];

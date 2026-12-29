@@ -20,16 +20,17 @@ export function AiFineTune({ doc, onApply, disabled }: { doc: BlocksDoc; onApply
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
-  const { on, params, setSample } = useTemplateParams();
+  const { on, params, setSample, applyAi } = useTemplateParams();
   const empty = doc.blocks.length === 0;
 
   async function run() {
     if (!text.trim() || busy) return;
     setBusy(true);
-    const out = await askAiEmail({ mode: 'refine', blocks: doc, instruction: text.trim(), transactional: on });
+    const out = await askAiEmail({ mode: 'refine', blocks: doc, instruction: text.trim(), category: on ? 'transactional' : 'marketing' });
     setBusy(false);
     if (!out.ok) return void toast.error(t(aiErrorKey(out.error)));
     for (const p of out.email.params) if (!params.some((x) => x.key === p.key)) setSample(p.key, p.sample);
+    applyAi?.({ name: out.email.name, category: out.email.category });
     onApply(out.email.blocks);
     toast.success(t('aiFineDone'));
     setText('');
