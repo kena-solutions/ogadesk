@@ -14,6 +14,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { editorReducer, initialState, isDirty } from "@/components/forms/editor-state";
 import { FieldList } from "@/components/forms/field-list";
 import { buildPreviewConfig } from "@/components/forms/preview-config";
+import { useBrand } from "@/components/brand/use-brand";
+import { brandAccent } from "@/lib/brand/apply";
 import { Results } from "@/components/forms/results";
 import { SettingsSheet } from "@/components/forms/settings-sheet";
 import { DesignPanel } from "@/components/forms/design-panel";
@@ -122,9 +124,10 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
     [id, state.name, state.status, state.fields, state.settings, t],
   );
 
+  const brandColor = brandAccent(useBrand());
   const config = useMemo(
-    () => (meta ? buildPreviewConfig(meta.public_id, meta.kind, state.name, state.fields, state.settings, data, branded) : null),
-    [meta, state.name, state.fields, state.settings, data, branded],
+    () => (meta ? buildPreviewConfig(meta.public_id, meta.kind, state.name, state.fields, state.settings, data, branded, brandColor) : null),
+    [meta, state.name, state.fields, state.settings, data, branded, brandColor],
   );
 
   if (!meta || !config) {

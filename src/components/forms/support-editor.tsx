@@ -3,6 +3,8 @@
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useBrand } from '@/components/brand/use-brand';
+import { brandAccent } from '@/lib/brand/apply';
 
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -40,6 +42,7 @@ export function SupportEditor({
   onPlaySound?: () => void;
 }) {
   const t = useTranslations('Forms.support');
+  const brandColor = brandAccent(useBrand());
   const featureOn = useFeatureGate();
   const [tab, setTab] = useState('setup');
   // Defaults come from the schema so the editor and the saved form agree.
@@ -170,7 +173,7 @@ export function SupportEditor({
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label className="text-xs text-muted-foreground">{t('color')}</Label>
-          <input type="color" disabled={!canEdit} value={w.color ?? settings.accent ?? '#16a34a'} onChange={(e) => { patchW({ color: e.target.value }); dispatch({ type: 'settings', patch: { accent: e.target.value } }); }} className="h-9 w-full rounded-lg border border-border bg-muted" />
+          <input type="color" disabled={!canEdit} value={w.color ?? settings.accent ?? brandColor ?? '#16a34a'} onChange={(e) => { patchW({ color: e.target.value }); dispatch({ type: 'settings', patch: { accent: e.target.value } }); }} className="h-9 w-full rounded-lg border border-border bg-muted" />
         </div>
         <div className="space-y-1.5">
           <Label className="text-xs text-muted-foreground">{t('corner')}</Label>

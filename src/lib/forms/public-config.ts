@@ -2,6 +2,8 @@ import { BRANDING_DEFAULTS, type BackgroundFit, type BackgroundOverlay, type Bac
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { showsBranding } from '@/lib/branding'
+import { brandAccent } from '@/lib/brand/apply'
+import { getBrand } from '@/lib/brand/store'
 import type { VisibleWhen } from './conditions'
 import { loadFormDefinitions } from './definitions'
 import { effectiveVerifyMode } from './verify'
@@ -164,6 +166,8 @@ export async function buildPublicConfig(db: SupabaseClient, form: FormRow): Prom
   }
 
   const w = settings.widget
+  // A form with no colour of its own takes the brand's. A brand that cannot be read never breaks the form.
+  const chosen = settings.accent ?? brandAccent(await getBrand(db, form.account_id).catch(() => null))
   return {
     publicId: form.public_id,
     kind: form.kind,
@@ -172,7 +176,7 @@ export async function buildPublicConfig(db: SupabaseClient, form: FormRow): Prom
     description: settings.description,
     buttonText: settings.buttonText,
     placeholders: settings.placeholders !== false,
-    accent: settings.accent ?? '#10b981',
+    accent: chosen ?? '#10b981',
     logoUrl: settings.logoUrl,
     backgroundImage: settings.backgroundImage,
     logoAlign: settings.logoAlign ?? BRANDING_DEFAULTS.logoAlign,
@@ -202,7 +206,7 @@ export async function buildPublicConfig(db: SupabaseClient, form: FormRow): Prom
             offsetX: w.offsetX,
             offsetY: w.offsetY,
             label: w.label,
-            color: w.color ?? settings.accent,
+            color: w.color ?? chosen,
             icon: w.icon,
             mode: w.mode,
             greeting: w.greeting,
@@ -217,7 +221,7 @@ export async function buildPublicConfig(db: SupabaseClient, form: FormRow): Prom
             hours: w.hours,
           }
         : form.kind === 'support'
-          ? { corner: 'bottom-left', offsetX: 20, offsetY: 20, icon: 'whatsapp', mode: 'whatsapp', animation: 'pulse', sound: 'none', preMessageDelay: 4, preMessageRepeat: 'session', showOn: 'all', devices: 'all', color: settings.accent }
+          ? { corner: 'bottom-left', offsetX: 20, offsetY: 20, icon: 'whatsapp', mode: 'whatsapp', animation: 'pulse', sound: 'none', preMessageDelay: 4, preMessageRepeat: 'session', showOn: 'all', devices: 'all', color: chosen }
           : undefined,
     chat:
       form.kind === 'support' && w?.mode === 'live_chat'

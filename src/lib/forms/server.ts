@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { assertFeature, assertWithinLimit } from '@/lib/billing/entitlements'
+import { getBrand } from '@/lib/brand/store'
 import { FORM_COLUMNS } from './public-config'
 import { getFormTemplate } from './templates'
 import { formFieldsSchema, formSettingsSchema, parseFormSettings, type FormRow } from './types'
@@ -58,6 +59,8 @@ export async function createFormFromTemplate(
   await assertCanCreateForm(db, accountId)
   await assertLiveChatAllowed(accountId, tpl.settings)
   const name = (input.name ?? '').trim() || tpl.name
+  // A new form starts with the brand's logo. Its colour is not stored: it follows the brand until one is picked.
+  const logoUrl = await brandLogo(accountId)
   const { data, error } = await db
     .from('forms')
     .insert({
@@ -67,13 +70,21 @@ export async function createFormFromTemplate(
       name: name.slice(0, 120),
       status: 'draft',
       fields: tpl.fields,
-      settings: tpl.settings,
+      settings: logoUrl ? { ...tpl.settings, logoUrl } : tpl.settings,
       created_by: userId,
     })
     .select(FORM_COLUMNS)
     .single()
   if (error || !data) throw new FormError(error?.message ?? 'Could not create the form', 500)
   return data as FormRow
+}
+
+async function brandLogo(accountId: string): Promise<string | undefined> {
+  try {
+    return (await getBrand(supabaseAdmin(), accountId))?.logoUrl || undefined
+  } catch {
+    return undefined
+  }
 }
 
 /** Settings that need the `forms_advanced` plan feature. */

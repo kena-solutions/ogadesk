@@ -8,8 +8,8 @@ import { buttonVariants } from '@/components/ui/button';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { cn } from '@/lib/utils';
 
-/** The editor's Style tab: the workspace's logo and colours, a way to put them on this email, and a link to edit them. */
-export function BrandCard({ onApply, disabled }: { onApply: () => void; disabled?: boolean }) {
+/** The workspace's logo and colours, a way to put them on an email or a form, and a link to edit them. */
+export function BrandCard({ onApply, disabled, applyLabel }: { onApply: () => void; disabled?: boolean; applyLabel?: string }) {
   const t = useTranslations('EmailEditor');
   const brand = useBrand();
   const featureOn = useFeatureGate();
@@ -31,7 +31,7 @@ export function BrandCard({ onApply, disabled }: { onApply: () => void; disabled
       <div className="flex flex-wrap gap-1.5">
         {brand && !disabled ? (
           <button type="button" onClick={onApply} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}>
-            <Wand2 className="size-4" /> {t('brandApply')}
+            <Wand2 className="size-4" /> {applyLabel ?? t('brandApply')}
           </button>
         ) : null}
         <a href="/message-templates/brand" target="_blank" rel="noopener" className={cn(buttonVariants({ variant: 'outline', size: 'sm' }))}>

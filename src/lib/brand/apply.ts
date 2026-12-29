@@ -24,6 +24,19 @@ export function withBrandButton(doc: BlocksDoc, brand: Brand | null | undefined)
   return { ...doc, style: { ...doc.style, buttonColor: style.buttonColor, buttonTextColor: style.buttonTextColor } }
 }
 
+/** A template still on the stock blue takes the brand's colour; a colour someone chose stays. */
+export function withDefaultBrandButton(doc: BlocksDoc, brand: Brand | null | undefined): BlocksDoc {
+  return doc.style.buttonColor === DEFAULT_STYLE.buttonColor ? withBrandButton(doc, brand) : doc
+}
+
+/**
+ * The colour a form takes from the brand: the first one that white button text can be read on (a pale brand colour
+ * is skipped). Undefined with no brand or no such colour.
+ */
+export function brandAccent(brand: Brand | null | undefined): string | undefined {
+  return brand?.colors.find((c) => contrast('#ffffff', c) >= 2.5)
+}
+
 /** A new block started from the brand: the logo's picture, the social icons' links. Other blocks come back unchanged. */
 export function blockWithBrand(block: Block, brand: Brand | null | undefined): Block {
   if (!brand) return block

@@ -4,10 +4,14 @@ import { AlignCenter, AlignLeft, AlignRight } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
+import { BrandCard } from '@/components/brand/brand-card';
+import { useBrand } from '@/components/brand/use-brand';
 import { ImagePicker } from '@/components/media/image-picker';
 import { Input } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Textarea } from '@/components/ui/textarea';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { brandAccent } from '@/lib/brand/apply';
 import { COUNTRIES } from '@/lib/forms/countries';
 import type { FormKind, FormSettings } from '@/lib/forms/types';
 import { Row, selectCls } from './settings-row';
@@ -27,8 +31,14 @@ export function DesignPanel({
   patch: (p: Record<string, unknown>) => void;
 }) {
   const t = useTranslations('Forms.settings');
+  const brand = useBrand();
+  const featureOn = useFeatureGate();
+  const swatches = featureOn('settings.brandLibrary') ? brand?.colors ?? [] : [];
   return (
     <>
+                {!liveChat && (
+                  <BrandCard disabled={!canEdit} applyLabel={t('brandApply')} onApply={() => patch({ accent: undefined, ...(brand?.logoUrl ? { logoUrl: brand.logoUrl } : {}) })} />
+                )}
                 {!liveChat && (
                   <>
                 <Row label={t('formTitle')}>
@@ -45,7 +55,14 @@ export function DesignPanel({
                 <div className="grid grid-cols-2 gap-3">
                   {!liveChat && (
                   <Row label={t('accent')}>
-                    <input type="color" disabled={!canEdit} value={s.accent ?? '#10b981'} onChange={(e) => patch({ accent: e.target.value })} className="h-9 w-full rounded-lg border border-border bg-muted" />
+                    <input type="color" disabled={!canEdit} value={s.accent ?? brandAccent(brand) ?? '#10b981'} onChange={(e) => patch({ accent: e.target.value })} className="h-9 w-full rounded-lg border border-border bg-muted" />
+                    {swatches.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1.5">
+                        {swatches.map((c) => (
+                          <button key={c} type="button" title={c} aria-label={c} aria-pressed={s.accent === c} disabled={!canEdit} onClick={() => patch({ accent: c })} className={`size-6 rounded-md border ${s.accent === c ? 'ring-2 ring-primary ring-offset-1' : ''}`} style={{ backgroundColor: c }} />
+                        ))}
+                      </div>
+                    )}
                   </Row>
                   )}
                   <Row label={t('language')}>

@@ -26,7 +26,7 @@ import { dropIndex } from '@/lib/templates/drop-index';
 import { htmlToText, sanitizeEmailHtml, textToHtml } from '@/lib/templates/html';
 import { chipsForDisplay, replaceNthTag, chipsFromHtml, chipsToTags } from '@/lib/templates/variable-chips';
 import { BrandCard } from '@/components/brand/brand-card';
-import { blockWithBrand, brandStyle } from '@/lib/brand/apply';
+import { blockWithBrand, brandStyle, withDefaultBrandButton } from '@/lib/brand/apply';
 import { BlocksPreview } from '@/components/templates/blocks-preview';
 import { useBrand } from '@/components/brand/use-brand';
 import { SECTION_GROUPS, SECTIONS, withNewIds, type SectionDef } from '@/lib/templates/sections';
@@ -187,7 +187,17 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
   /** Where a palette item would land right now (the line on the canvas); null when nothing from the palette is being dragged. */
   const [dropAt, setDropAt] = useState<Place | null>(null);
   const { canEditSettings } = useAuth();
-  const brand = useBrand() ?? null;
+  const loadedBrand = useBrand();
+  const brand = loadedBrand ?? null;
+  // Once, when the brand arrives: a template still on the stock blue button takes the brand's colour. Not an undo
+  // step, and never again, so picking that blue by hand afterwards sticks.
+  const brandApplied = useRef(false);
+  useEffect(() => {
+    if (brandApplied.current || loadedBrand === undefined || disabled) return;
+    brandApplied.current = true;
+    const next = withDefaultBrandButton(doc, loadedBrand);
+    if (next.style.buttonColor !== doc.style.buttonColor) onChange(next);
+  }, [loadedBrand, disabled, doc, onChange]);
   /** A section's blocks for its card (rebuilt only when the brand arrives). */
   const previews = useMemo(() => new Map(SECTIONS.map((sec) => [sec.id, sec.build(brand)])), [brand]);
   const sectionBlocks = (sec: SectionDef) => previews.get(sec.id) ?? [];

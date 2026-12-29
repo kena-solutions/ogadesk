@@ -12,6 +12,8 @@ export function buildPreviewConfig(
   settings: FormSettings,
   data: FormEditorData,
   branded = true,
+  /** The brand's colour, used while the form has none of its own. */
+  brandColor?: string,
 ): PublicFormConfig {
   const out: PublicField[] = [];
   for (const f of fields) {
@@ -64,7 +66,7 @@ export function buildPreviewConfig(
     description: settings.description,
     buttonText: settings.buttonText,
     placeholders: settings.placeholders !== false,
-    accent: settings.accent ?? '#10b981',
+    accent: settings.accent ?? brandColor ?? '#10b981',
     logoUrl: settings.logoUrl,
     backgroundImage: settings.backgroundImage,
     logoAlign: settings.logoAlign ?? BRANDING_DEFAULTS.logoAlign,
@@ -82,7 +84,7 @@ export function buildPreviewConfig(
     verify: kind === 'lead' ? (settings.rules.verify ?? 'off') : 'off',
     // The editor passes the workspace's setting in.
     showBranding: branded,
-    widget: kind === 'support' ? { corner: w?.corner ?? 'bottom-left', offsetX: w?.offsetX ?? 20, offsetY: w?.offsetY ?? 20, icon: w?.icon ?? 'whatsapp', mode: w?.mode ?? 'whatsapp', label: w?.label, color: w?.color ?? settings.accent, greeting: w?.greeting, animation: w?.animation ?? 'pulse', sound: w?.sound ?? 'none', preMessage: w?.preMessage, preMessageDelay: w?.preMessageDelay ?? 4, preMessageRepeat: w?.preMessageRepeat ?? 'session', showOn: w?.showOn ?? 'all', devices: w?.devices ?? 'all', hours: w?.hours } : undefined,
+    widget: kind === 'support' ? { corner: w?.corner ?? 'bottom-left', offsetX: w?.offsetX ?? 20, offsetY: w?.offsetY ?? 20, icon: w?.icon ?? 'whatsapp', mode: w?.mode ?? 'whatsapp', label: w?.label, color: w?.color ?? settings.accent ?? brandColor, greeting: w?.greeting, animation: w?.animation ?? 'pulse', sound: w?.sound ?? 'none', preMessage: w?.preMessage, preMessageDelay: w?.preMessageDelay ?? 4, preMessageRepeat: w?.preMessageRepeat ?? 'session', showOn: w?.showOn ?? 'all', devices: w?.devices ?? 'all', hours: w?.hours } : undefined,
     chat:
       kind === 'support' && w?.mode === 'live_chat'
         ? { greeting: settings.chat?.greeting, offlineText: settings.chat?.offlineText, showOnlineBadge: settings.chat?.showOnlineBadge !== false, onlineMode: settings.chat?.onlineMode ?? 'auto', showTyping: settings.chat?.showTyping !== false, allowSkip: settings.chat?.allowSkip === true, faqs: settings.chat?.showFaq === false ? [] : (settings.chat?.faqs ?? []).filter((f) => f.question.trim() && f.answer.trim()), showFaq: settings.chat?.showFaq !== false }
