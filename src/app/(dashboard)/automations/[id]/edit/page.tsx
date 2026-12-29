@@ -7,11 +7,9 @@ import { useTranslations } from "next-intl"
 
 import {
   AutomationBuilder,
-  fromServerSteps,
+  fromServer,
   type BuilderInitial,
-  type ServerStepNode,
 } from "@/components/automations/automation-builder"
-import type { AutomationTriggerType } from "@/types"
 
 export default function EditAutomationPage({
   params,
@@ -34,15 +32,7 @@ export default function EditAutomationPage({
       }
       const body = await res.json()
       if (cancelled) return
-      setInitial({
-        id: body.automation.id,
-        name: body.automation.name ?? "",
-        description: body.automation.description ?? "",
-        trigger_type: body.automation.trigger_type as AutomationTriggerType,
-        trigger_config: body.automation.trigger_config ?? {},
-        is_active: !!body.automation.is_active,
-        steps: fromServerSteps((body.steps ?? []) as ServerStepNode[]),
-      })
+      setInitial(fromServer(body))
     }
     load()
     return () => {

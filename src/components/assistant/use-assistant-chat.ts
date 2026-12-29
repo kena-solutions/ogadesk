@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { createClient } from '@/lib/supabase/client'
 import type { ServerEvent } from '@/lib/assistant/chat'
+import { AUTOMATIONS_CHANGED } from '@/lib/automations/changed-event'
 
 // Client state for one assistant chat: sends a turn and reads the server-sent events back into message parts, loads and
 // switches saved chats (own rows only, via RLS), and decides approvals.
@@ -78,7 +79,7 @@ export function useAssistantChat(opts: { pathname: string; locale: string }) {
     switch (e.type) {
       case 'conversation': setConversationId(e.id); void refreshChats(); break
       case 'tool_start': patchLast((p) => [...p, { type: 'tool', name: e.name, label: e.label, state: 'running', summary: '', link: null }]); break
-      case 'tool_result': patchLast((p) => {
+      case 'tool_result': if (e.ok && e.name.endsWith('_automation')) window.dispatchEvent(new Event(AUTOMATIONS_CHANGED)); patchLast((p) => {
         const idx = [...p].reverse().findIndex((x) => x.type === 'tool' && x.name === e.name && x.state === 'running')
         const at = idx === -1 ? -1 : p.length - 1 - idx
         const done: UiPart = { type: 'tool', name: e.name, label: e.label, state: e.ok ? 'done' : 'failed', summary: e.summary, link: e.link, verified: e.verified }
@@ -156,6 +157,7 @@ export function useAssistantChat(opts: { pathname: string; locale: string }) {
       const r = (await res.json().catch(() => null)) as { ok?: boolean; message?: string; link?: string | null; verified?: boolean | null } | null
       if (!approve && r?.ok) setState('cancelled')
       else setState(r?.ok ? 'done' : 'failed', r?.message, r?.link, r?.verified)
+      if (approve && r?.ok) window.dispatchEvent(new Event(AUTOMATIONS_CHANGED))
     } catch { setState('failed') }
     // Once nothing is left waiting, the assistant reports the outcome and carries on with the task by itself:
     // the person never has to ask "are you done?".

@@ -21,6 +21,7 @@ const ROUTE_TOOLS: Record<string, string> = {
   'PATCH /automations/[id]': 'update_automation',
   'DELETE /automations/[id]': 'delete_automation',
   'POST /automations/validate': 'validate_automation',
+  'GET /automations/options': 'list_automation_options',
   'GET /broadcasts': 'list_broadcasts',
   'POST /broadcasts': 'send_broadcast',
   'GET /broadcasts/[id]': 'get_broadcast',

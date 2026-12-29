@@ -13,6 +13,8 @@ export interface ProviderArgs {
   systemPrompt: string
   messages: ChatMessage[]
   timeoutMs: number
+  /** Longest answer; unset = MAX_OUTPUT_TOKENS (a chat reply). */
+  maxTokens?: number
   /** Custom OpenAI-compatible base URL; omitted for native providers. */
   baseUrl?: string | null
 }

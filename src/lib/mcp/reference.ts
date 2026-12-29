@@ -16,8 +16,9 @@ export const AUTOMATION_REFERENCE = {
   overview:
     'An automation = ONE trigger + an ordered list of steps that run top to bottom. Create it with create_automation (saved as an inactive DRAFT), check `activation_issues` in the response (must be empty before it can go live), then call update_automation with is_active=true. Use validate_automation to dry-run a definition without saving.',
   build_order: [
-    '1. Gather ids first: list_tags / create_tag (tag steps & triggers), list_pipelines (create_deal needs pipeline_id AND stage_id), list_team_members (assign_conversation), list_templates (send_template must name an APPROVED template).',
+    '1. Gather ids first with list_automation_options (tags, team, pipelines and stages, templates, senders, WhatsApp numbers, segments, forms, AI agents, custom fields); create_tag makes a missing tag. send_template must name an APPROVED template.',
     '2. create_automation as a draft. 3. Fix everything in activation_issues. 4. update_automation {is_active:true}.',
+    'To CHANGE an existing automation: get_automation first, then update_automation with the whole step list (it replaces the old one). Keep each kept step\'s id so pending waits carry on.',
   ],
   channels:
     'Message triggers (new_message_received, first_inbound_message, keyword_match, new_contact_created, interactive_reply) take an optional trigger_config.channels: any of "whatsapp", "web_chat", "email" (no email for interactive_reply). Unset = whatsapp + web_chat; email must be listed. On email only text replies can be sent (at most 3 automatic replies per conversation a day); automatic and no-reply mail never triggers.',
@@ -49,7 +50,7 @@ export const AUTOMATION_REFERENCE = {
     },
   },
   steps: {
-    send_message: { config: { text: 'Hi {{vars.name}}!' }, note: 'Free-form text. WhatsApp only allows this within 24h of the customer\'s last message — use send_template outside that window.' },
+    send_message: { config: { text: 'Hi {{vars.name}}!' }, note: 'Free-form text. WhatsApp only allows this within 24h of the customer\'s last message — use send_template outside that window. Optional whatsapp_config_id picks the number to send from (also on send_buttons / send_list).' },
     send_buttons: {
       config: { kind: 'buttons', body: 'Choose one', header: 'optional ≤60', footer: 'optional ≤60', buttons: [{ id: 'btn_yes', title: 'Yes (≤20 chars)' }], wait_for_reply: 'optional boolean — pause until the customer answers' },
       limits: '1–3 buttons, unique ids, body ≤1024. Use an interactive_reply trigger on the button id to branch into another automation.',

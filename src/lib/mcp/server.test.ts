@@ -140,7 +140,7 @@ describe('hosted MCP server', () => {
     it('offers automation tools only with automations scopes (read vs write)', async () => {
       const read = await names(await connect(['automations:read']))
       expect(read).toEqual(
-        ['get_automation', 'get_automation_reference', 'list_automations', 'list_tags', 'list_team_members', 'validate_automation', 'whoami'].sort(),
+        ['get_automation', 'get_automation_reference', 'list_automation_options', 'list_automations', 'list_tags', 'list_team_members', 'validate_automation', 'whoami'].sort(),
       )
       const write = await names(await connect(['automations:read', 'automations:write']))
       for (const t of ['create_automation', 'update_automation', 'delete_automation', 'create_tag']) {

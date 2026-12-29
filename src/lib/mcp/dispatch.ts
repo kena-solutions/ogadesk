@@ -57,6 +57,7 @@ import {
   DELETE as automationDelete,
 } from '@/app/api/v1/automations/[id]/route'
 import { POST as automationValidate } from '@/app/api/v1/automations/validate/route'
+import { GET as automationOptions } from '@/app/api/v1/automations/options/route'
 import { GET as flowsGet, POST as flowsPost } from '@/app/api/v1/flows/route'
 import { GET as flowGet, PUT as flowPut, DELETE as flowDelete } from '@/app/api/v1/flows/[id]/route'
 import { POST as flowStatus } from '@/app/api/v1/flows/[id]/status/route'
@@ -268,6 +269,7 @@ export function createApiClient(authorization: string) {
       call(authorization, automationPatch as Handler, 'PATCH', `/automations/${enc(id)}`, { id, body }),
     deleteAutomation: (id: string) =>
       call(authorization, automationDelete as Handler, 'DELETE', `/automations/${enc(id)}`, { id }),
+    listAutomationOptions: () => call(authorization, automationOptions as Handler, 'GET', '/automations/options'),
     validateAutomation: (body: unknown) =>
       call(authorization, automationValidate as Handler, 'POST', '/automations/validate', { body }),
     listFlows: (q: Record<string, string | number | undefined>) =>

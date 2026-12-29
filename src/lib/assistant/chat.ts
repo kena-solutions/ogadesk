@@ -121,6 +121,9 @@ export function continuationMessage(items: Array<{ summary: string; status: stri
   return `[App update, not typed by the person] They pressed Approve. What happened:\n${lines.join('\n')}\nTell them the outcome in one or two plain sentences, including whether it was verified. If this completes what they originally asked, say it is complete. If steps of their request remain, carry on with them now by calling the tools. If something failed, say why and what you suggest.`
 }
 
+/** A tool call can carry a whole automation or form, far longer than a chat reply. */
+const ASSISTANT_MAX_TOKENS = 4096
+
 export async function runAssistantTurn(db: SupabaseClient, input: TurnInput): Promise<void> {
   const { accountId, userId, role, emit } = input
 
@@ -191,7 +194,7 @@ export async function runAssistantTurn(db: SupabaseClient, input: TurnInput): Pr
     const stream = { delta: (text: string) => emit({ type: 'text_delta', text }), reset: () => emit({ type: 'text_reset' }) }
     const generate = async (prompt: string) => {
       const before = approvalsThisTurn
-      const r = await runGeneration(db, { config: PLATFORM_CONFIG, systemPrompt: prompt, messages: history, accountId, conversationId: null, mode: 'assistant', tools: runtime, stream })
+      const r = await runGeneration(db, { config: PLATFORM_CONFIG, systemPrompt: prompt, messages: history, accountId, conversationId: null, mode: 'assistant', tools: runtime, stream, maxTokens: ASSISTANT_MAX_TOKENS, minTimeoutMs: 60_000 })
       // In a continuation the outcome facts came from the app, so describing them is not a made-up claim.
       return { text: r.text.trim(), toolsRan: (r.toolsExecuted ?? 0) + reportable.length, approvals: approvalsThisTurn - before }
     }

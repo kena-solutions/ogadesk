@@ -202,6 +202,9 @@ export const RATE_LIMITS = {
   aiDraftAccount: { limit: 60, windowMs: 60_000 },
   /** The AI email writer (create and fine-tune): each call is a long, paid generation. */
   aiEmailTemplate: { limit: 10, windowMs: 60_000 },
+  /** The AI inside the automation builder: each call is a long, paid generation. */
+  aiAutomation: { limit: 10, windowMs: 60_000 },
+  aiAutomationAccount: { limit: 30, windowMs: 60_000 },
   brandDetect: { limit: 5, windowMs: 60_000 },
   aiEmailTemplateAccount: { limit: 30, windowMs: 60_000 },
   /** In-app assistant messages, per person and per workspace (each can fan out into many tool calls). */

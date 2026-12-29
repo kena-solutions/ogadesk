@@ -14,6 +14,7 @@ export interface ToolCallArgs {
   model: string
   baseUrl: string | null
   timeoutMs: number
+  maxTokens?: number
   systemPrompt: string
   messages: ChatMessage[]
   turns: ToolTurn[]
@@ -55,7 +56,7 @@ export function openAiBody(a: ToolCallArgs, maxField: 'max_completion_tokens' | 
   return {
     model: a.model,
     messages: msgs,
-    [maxField]: MAX_OUTPUT_TOKENS,
+    [maxField]: a.maxTokens ?? MAX_OUTPUT_TOKENS,
     ...(a.tools.length ? { tools: a.tools.map((s) => ({ type: 'function', function: { name: s.name, description: s.description, parameters: s.inputSchema } })), tool_choice: a.noTools ? 'none' : 'auto' } : {}),
   }
 }
@@ -137,7 +138,7 @@ export function anthropicBody(a: ToolCallArgs) {
   return {
     model: a.model,
     system: a.systemPrompt,
-    max_tokens: MAX_OUTPUT_TOKENS,
+    max_tokens: a.maxTokens ?? MAX_OUTPUT_TOKENS,
     messages: msgs,
     ...(a.tools.length ? { tools: a.tools.map((s) => ({ name: s.name, description: s.description, input_schema: s.inputSchema })), tool_choice: { type: a.noTools ? 'none' : 'auto' } } : {}),
   }

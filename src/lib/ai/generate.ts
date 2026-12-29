@@ -17,6 +17,9 @@ export interface GenerateArgs {
   systemPrompt: string
   /** Recent conversation turns, oldest first. */
   messages: ChatMessage[]
+  /** For long answers (writing a whole automation); unset = a chat reply. */
+  maxTokens?: number
+  minTimeoutMs?: number
 }
 
 /**
@@ -26,13 +29,14 @@ export interface GenerateArgs {
  */
 export async function generateReply(args: GenerateArgs): Promise<GenerateResult> {
   const { config, systemPrompt, messages } = args
-  const timeoutMs = aiRequestTimeoutMs()
+  const timeoutMs = Math.max(aiRequestTimeoutMs(), args.minTimeoutMs ?? 0)
   const providerArgs = {
     apiKey: config.apiKey,
     model: config.model,
     systemPrompt,
     messages,
     timeoutMs,
+    maxTokens: args.maxTokens,
     baseUrl: config.baseUrl,
   }
 

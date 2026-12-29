@@ -88,6 +88,9 @@ export const morePaths: PathItems = {
     patch: op({ tag: 'Automations and flows', id: 'updateAutomation', scope: 'automations:write', summary: 'Edit, turn on or off', params: [id('Automation')], body: automation }),
     delete: op({ tag: 'Automations and flows', id: 'deleteAutomation', scope: 'automations:write', summary: 'Delete an automation', params: [id('Automation')] }),
   },
+  '/automations/options': {
+    get: op({ tag: 'Automations and flows', id: 'listAutomationOptions', scope: 'automations:read', summary: 'List what automations can use', description: 'Tags, team, pipelines, templates, senders, numbers, segments, forms, AI agents and custom fields, with their ids.' }),
+  },
   '/automations/validate': {
     post: op({ tag: 'Automations and flows', id: 'validateAutomation', scope: 'automations:read', summary: 'Check an automation without saving', body: automation }),
   },

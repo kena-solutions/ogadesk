@@ -41,6 +41,9 @@ export interface RunArgs {
   accountId: string
   conversationId: string | null
   mode: RunMode
+  /** For long answers (writing a whole automation); unset = a chat reply. */
+  maxTokens?: number
+  minTimeoutMs?: number
   agentId?: string | null
   /** Tools the model may call (integrations). Absent = plain text generation, exactly as before. */
   tools?: ToolRuntime | null
@@ -115,13 +118,13 @@ export async function runGeneration(db: SupabaseClient, args: RunArgs, deps: Run
   const { config, accountId, mode } = args
   const loop = newLoopState()
   if (config.source !== 'platform') {
-    const plain = () => generateReply({ config, systemPrompt: args.systemPrompt, messages: args.messages })
+    const plain = () => generateReply({ config, systemPrompt: args.systemPrompt, messages: args.messages, maxTokens: args.maxTokens, minTimeoutMs: args.minTimeoutMs })
     let out: Awaited<ReturnType<typeof plain>>
     const tools = args.tools
     if (tools?.specs.length) {
       try {
         const r = await runToolLoop((turns, noTools) => deps.callTools(config.provider as AiAdapter, {
-          apiKey: config.apiKey, model: config.model, baseUrl: config.baseUrl, timeoutMs: aiRequestTimeoutMs(), systemPrompt: args.systemPrompt,
+          apiKey: config.apiKey, model: config.model, baseUrl: config.baseUrl, timeoutMs: Math.max(aiRequestTimeoutMs(), args.minTimeoutMs ?? 0), maxTokens: args.maxTokens, systemPrompt: args.systemPrompt,
           messages: args.messages, turns, tools: tools.specs, noTools, stream: args.stream,
         }), tools, loop)
         out = parseGeneration(r.text, r.usage)
@@ -159,12 +162,13 @@ export async function runGeneration(db: SupabaseClient, args: RunArgs, deps: Run
       const secrets = await decryptSecretsObject(row.secrets)
       if (!secrets.api_key) throw new AiError('The provider key is missing.', { code: 'invalid_key', status: 401 })
       const baseUrl = aiBaseUrl(row.kind, row.config)
+      const limits = { timeoutMs: Math.max(row.timeoutMs, args.minTimeoutMs ?? 0), maxTokens: args.maxTokens }
       const result = args.tools?.specs.length
         ? await runToolLoop((turns, noTools) => deps.callTools(type.adapter, {
-            apiKey: secrets.api_key, model: row.model, baseUrl, timeoutMs: row.timeoutMs, systemPrompt: args.systemPrompt,
+            apiKey: secrets.api_key, model: row.model, baseUrl, ...limits, systemPrompt: args.systemPrompt,
             messages: args.messages, turns, tools: args.tools!.specs, noTools, stream: args.stream,
           }), args.tools, loop)
-        : await deps.call(type.adapter, { apiKey: secrets.api_key, model: row.model, systemPrompt: args.systemPrompt, messages: args.messages, timeoutMs: row.timeoutMs, baseUrl })
+        : await deps.call(type.adapter, { apiKey: secrets.api_key, model: row.model, systemPrompt: args.systemPrompt, messages: args.messages, ...limits, baseUrl })
       attempt.ok = true
       attempt.ms = deps.now() - started
       attempts.push(attempt)

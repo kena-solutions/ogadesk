@@ -287,6 +287,16 @@ export function registerBuilderTools(server: McpServer, api: ApiClient, scopes: 
       async () => text(AUTOMATION_REFERENCE),
     )
     server.registerTool(
+      'list_automation_options',
+      {
+        title: 'What automations can use',
+        description: 'Everything a trigger or step can point at, with ids, in one call: tags, team, pipelines and stages, custom fields, segments, forms, AI agents, approved WhatsApp templates and numbers, email and SMS templates and senders. Use it before creating or changing an automation.',
+        inputSchema: {},
+        annotations: { ...READ, title: 'What automations can use' },
+      },
+      run(async () => api.listAutomationOptions()),
+    )
+    server.registerTool(
       'list_automations',
       {
         title: 'List automations',

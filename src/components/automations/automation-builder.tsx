@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
@@ -32,6 +32,7 @@ import {
   List,
   Mail,
   Smartphone,
+  Sparkles,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -81,6 +82,9 @@ import { cn } from "@/lib/utils"
 import { ConditionRulesEditor } from "@/components/conditions/condition-rules"
 import { conditionWarnings, replyChoices } from "@/lib/conditions/context"
 import { automationCondition } from "@/lib/conditions/legacy"
+import { AutomationAiPanel } from "@/components/automations/ai-panel"
+import { applyDraft, fingerprint, toDraft } from "@/lib/automations/builder-draft"
+import { AUTOMATIONS_CHANGED } from "@/lib/automations/changed-event"
 
 // ------------------------------------------------------------
 // Types (builder-local - mirror the flattened rows we POST)
@@ -355,6 +359,57 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
   const [saving, setSaving] = useState(false)
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
+  // --- The AI beside the canvas ---
+  const aiEnabled = useFeatureGate()("action.automationAi")
+  // Open from the start on an empty new automation, where describing it is the quickest way in.
+  const [aiOpen, setAiOpen] = useState(!initial.id && initial.steps.length === 0)
+  const [aiBusy, setAiBusy] = useState(false)
+  const [beforeAi, setBeforeAi] = useState<BuilderInitial | null>(null)
+
+  // --- Changes made elsewhere (the assistant, the Claude or ChatGPT connector, another tab) ---
+  const [elsewhere, setElsewhere] = useState<BuilderInitial | null>(null)
+  /** What the server had when we last looked, and what the canvas held when it last matched the server. */
+  const seen = useRef(fingerprint(initial))
+  const clean = useRef(fingerprint(initial))
+  const latest = useRef(state)
+  useEffect(() => {
+    latest.current = state
+  }, [state])
+
+  const fetchSaved = useCallback(async (): Promise<BuilderInitial | null> => {
+    if (!initial.id) return null
+    const res = await fetch(`/api/automations/${initial.id}`, { cache: "no-store" }).catch(() => null)
+    return res?.ok ? fromServer(await res.json()) : null
+  }, [initial.id])
+
+  const adopt = useCallback((next: BuilderInitial) => {
+    seen.current = clean.current = fingerprint(next)
+    setElsewhere(null)
+    setBeforeAi(null)
+    setState(next)
+  }, [])
+
+  useEffect(() => {
+    if (!initial.id) return
+    const check = async () => {
+      const next = await fetchSaved()
+      if (!next || fingerprint(next) === seen.current) return
+      // Nothing unsaved here: take the new version. Otherwise let the person choose.
+      if (fingerprint(latest.current) === clean.current) {
+        adopt(next)
+        toast.success(t("toasts.updatedElsewhere"))
+      } else {
+        setElsewhere(next)
+      }
+    }
+    window.addEventListener("focus", check)
+    window.addEventListener(AUTOMATIONS_CHANGED, check)
+    return () => {
+      window.removeEventListener("focus", check)
+      window.removeEventListener(AUTOMATIONS_CHANGED, check)
+    }
+  }, [initial.id, fetchSaved, adopt, t])
+
   function patchTop<K extends keyof BuilderInitial>(key: K, value: BuilderInitial[K]) {
     setState((s) => ({ ...s, [key]: value }))
   }
@@ -426,6 +481,11 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         return
       }
       toast.success(isEditing ? t("toasts.saved") : t("toasts.created"))
+      clean.current = fingerprint(state)
+      setBeforeAi(null)
+      setElsewhere(null)
+      const stored = await fetchSaved()
+      if (stored) seen.current = fingerprint(stored)
       if (!isEditing && body?.automation?.id) {
         router.replace(`/automations/${body.automation.id}/edit`)
       }
@@ -454,6 +514,12 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
           placeholder={t("untitled")}
           className="min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 text-sm font-semibold text-foreground placeholder:text-muted-foreground focus:bg-muted focus:outline-none sm:text-base"
         />
+        {aiEnabled && (
+          <Button variant="outline" onClick={() => setAiOpen((v) => !v)} aria-pressed={aiOpen} aria-label={t("buildWithAi")}>
+            <Sparkles className="h-4 w-4" />
+            <span className="hidden md:inline">{t("buildWithAi")}</span>
+          </Button>
+        )}
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="hidden sm:inline">{t("active")}</span>
           <Switch
@@ -464,7 +530,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         </div>
         <Button
           onClick={save}
-          disabled={saving}
+          disabled={saving || aiBusy}
           className="bg-primary text-primary-foreground hover:bg-primary/90"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
@@ -472,8 +538,17 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         </Button>
       </header>
 
-      {/* Canvas */}
-      <div className="relative flex-1 overflow-y-auto">
+      {elsewhere && (
+        <div role="alert" className="flex flex-wrap items-center gap-2 border-b border-amber-500/40 bg-amber-500/10 px-4 py-2 text-xs text-foreground">
+          <span className="flex-1">{t("elsewhere.message")}</span>
+          <Button size="sm" variant="outline" onClick={() => adopt(elsewhere)}>{t("elsewhere.load")}</Button>
+          <Button size="sm" variant="ghost" onClick={() => { seen.current = fingerprint(elsewhere); setElsewhere(null) }}>{t("elsewhere.keep")}</Button>
+        </div>
+      )}
+
+      <div className="relative flex min-h-0 flex-1">
+      {/* Canvas. Locked while the AI writes, so its answer cannot overwrite an edit made meanwhile. */}
+      <div className={cn("relative flex-1 overflow-y-auto", aiBusy && "opacity-60")} inert={aiBusy}>
         <div className="absolute inset-0 bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
         <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-0 px-4 py-10">
           <AutomationContext.Provider value={{ type: state.trigger_type, config: state.trigger_config, steps: state.steps }}>
@@ -498,6 +573,29 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
             />
           </AutomationContext.Provider>
         </div>
+      </div>
+      {aiEnabled && (
+        // Kept mounted when closed, so the conversation is still there on reopening.
+        <div className={cn("absolute inset-y-0 end-0 z-20 w-full border-s border-border sm:w-80 lg:static lg:w-96", !aiOpen && "hidden")}>
+          <AutomationAiPanel
+            getDraft={() => toDraft(state)}
+            onDraft={(draft) => {
+              setBeforeAi(state)
+              setExpandedId(null)
+              setState((s) => applyDraft(s, draft, () => ({ cid: cid(), id: newStepId() })))
+            }}
+            onUndo={() => {
+              if (beforeAi) setState((s) => ({ ...beforeAi, is_active: s.is_active }))
+              setBeforeAi(null)
+            }}
+            canUndo={!!beforeAi}
+            busy={aiBusy}
+            onBusy={setAiBusy}
+            onClose={() => setAiOpen(false)}
+            live={state.is_active}
+          />
+        </div>
+      )}
       </div>
     </div>
   )
@@ -1098,6 +1196,20 @@ export interface ServerStepNode {
   step_type: string
   step_config: Record<string, unknown>
   branches: { yes: ServerStepNode[]; no: ServerStepNode[] }
+}
+
+/** GET /api/automations/[id] as the builder holds it. */
+export function fromServer(body: { automation: Record<string, unknown>; steps?: ServerStepNode[] }): BuilderInitial {
+  const a = body.automation
+  return {
+    id: a.id as string,
+    name: (a.name as string | null) ?? "",
+    description: (a.description as string | null) ?? "",
+    trigger_type: a.trigger_type as AutomationTriggerType,
+    trigger_config: (a.trigger_config as Record<string, unknown> | null) ?? {},
+    is_active: !!a.is_active,
+    steps: fromServerSteps(body.steps ?? []),
+  }
 }
 
 export function fromServerSteps(nodes: ServerStepNode[]): BuilderStep[] {

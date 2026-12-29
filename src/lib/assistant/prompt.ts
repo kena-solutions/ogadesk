@@ -94,6 +94,7 @@ export function buildAssistantPrompt(platform: PlatformPrompt, ws: WorkspaceSnap
     `The person's role: ${ws.role}`,
     `WhatsApp connected: ${ws.whatsappConnected ? 'yes' : 'no'}`,
     ws.pathname ? `They are on the page: ${ws.pathname}` : null,
+    /^\/automations\/[^/]+\/edit$/.test(ws.pathname ?? '') ? 'That is the builder of one automation: "this automation" means the id in the path. Read it with get_automation before changing it; the builder shows your change once it is saved.' : null,
     ws.locale ? `Their app language: ${ws.locale}` : null,
     `Today: ${new Date().toISOString().slice(0, 10)}`,
   ].filter(Boolean)
