@@ -61,6 +61,7 @@ export const featureUseCases = {
   'action.recurringSmsCampaign': ['marketing', 'sales'], // "Repeat" in the SMS campaign wizard
   'action.smartVariables': ['marketing', 'sales'], // Date & time, business and rotating values, first name and "If empty, use" in the broadcast wizard
   'action.templateSmartValues': ['marketing', 'sales'], // Date & time, business and rotating values in the email and SMS template picker
+  'action.templateApi': ['developer'], // the Use via API button inside the WhatsApp and SMS template editors (the Templates list shows it to everyone)
   'action.aiTools': NON_DEV, // AI agents tagging, ticketing and creating deals in chats
   'action.aiFollowups': NON_DEV, // AI agents nudging quiet customers
   'action.integrationActions': ['support', 'sales'], // Book now / Send payment link in the contact panel

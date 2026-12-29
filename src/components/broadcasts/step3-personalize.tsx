@@ -85,6 +85,17 @@ export function Step3Personalize({
   const [loadingPreview, setLoadingPreview] = useState(true);
   const previewContact = previewContacts[previewIndex] ?? null;
 
+  // The choices saved on the template fill in the blanks nobody has chosen yet in this broadcast; each can still be changed.
+  const saved = template.variable_defaults;
+  const hasSaved = !!saved && Object.keys(saved).length > 0;
+  useEffect(() => {
+    if (!saved) return;
+    const missing = Object.keys(saved).filter((k) => !variables[k]);
+    if (missing.length === 0) return;
+    onUpdate({ ...Object.fromEntries(missing.map((k) => [k, saved[k]!])), ...variables });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [template.id]);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -199,6 +210,7 @@ export function Step3Personalize({
         <p className="mt-1 text-sm text-muted-foreground">
           {t('personalize.subtitle')}
         </p>
+        {hasSaved && <p className="mt-1 text-sm text-muted-foreground">{t('personalize.prefilled')}</p>}
       </div>
 
       {mediaHeaderType && (

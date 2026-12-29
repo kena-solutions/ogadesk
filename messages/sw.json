@@ -2789,10 +2789,10 @@
         "variables": "Vigeu",
         "varDesc": "Weka thamani za {{name}}",
         "type": "Aina",
-        "typeStatic": "Thamani isiyobadilika",
+        "typeStatic": "Kigezo",
         "typeContact": "Sehemu ya anwani",
         "typeCustom": "Sehemu maalum",
-        "staticValue": "Thamani isiyobadilika",
+        "staticValue": "Thamani ya kigezo",
         "contactField": "Sehemu ya anwani",
         "selectContactField": "Chagua sehemu...",
         "customField": "Sehemu maalum",
@@ -2864,7 +2864,8 @@
         "addWording": "Ongeza maneno",
         "removeWording": "Ondoa maneno",
         "calculatedAtSend": "Hukokotolewa ujumbe unapotumwa.",
-        "typeParameter": "Kigezo"
+        "typeParameter": "Kigezo",
+        "prefilled": "Haya ziliwekwa kiolezo kilipotengenezwa. Zikague na ubadilishe unachohitaji kwa tangazo hili."
       },
       "scheduleSend": {
         "title": "Kagua na tuma",
@@ -4708,7 +4709,17 @@
       "numberFilterLabel": "Chuja kwa namba ya WhatsApp",
       "allNumbers": "Namba zote",
       "createOnNumber": "Namba ya WhatsApp",
-      "createOnNumberHint": "Violezo huidhinishwa kwa kila namba. Chagua namba itakayokituma."
+      "createOnNumberHint": "Violezo huidhinishwa kwa kila namba. Chagua namba itakayokituma.",
+      "personalize": "Binafsisha",
+      "personalizeInsert": "Ingiza",
+      "variableHint": "Chagua kinachoingia hapa. Kinahifadhiwa na kiolezo na kujazwa kwa kila mwasiliani unapotuma.",
+      "variablesTitle": "Vigeuzo (Meta hutumia mifano kukagua kiolezo chako)",
+      "variableNotSet": "Haijawekwa bado",
+      "variableEdit": "Badilisha",
+      "variableRemove": "Ondoa",
+      "variableEditTitle": "Badilisha {var}",
+      "variableSave": "Hifadhi",
+      "variableN": "Kigeuzo {n}"
     },
     "whatsapp": {
       "title": "Muunganisho wa WhatsApp",

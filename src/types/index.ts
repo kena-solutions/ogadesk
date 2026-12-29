@@ -455,6 +455,8 @@ export interface MessageTemplate {
   footer_text?: string;
   buttons?: TemplateButton[];
   sample_values?: TemplateSampleValues;
+  /** What each {{n}} stands for (first name, a custom field, a parameter…); local only, never sent to Meta (migration 238). */
+  variable_defaults?: Record<string, import('@/lib/broadcasts/params').VariableMapping>;
   /** Set on AUTHENTICATION templates only (migration 072). */
   auth_config?: AuthTemplateOptions | null;
   status?: MessageTemplateStatus;

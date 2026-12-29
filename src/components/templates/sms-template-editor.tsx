@@ -12,11 +12,12 @@ import { Button } from '@/components/ui/button';
 import { CategoryPicker } from '@/components/templates/category-picker';
 import { UseViaApi } from '@/components/templates/use-via-api';
 import { TemplateParamsProvider } from '@/components/templates/params-context';
-import { VariablePicker } from '@/components/templates/variable-picker';
+import { ChipTextEditor, type ChipTextHandle } from '@/components/templates/chip-text-editor';
+import { VariableDialog, VariablePicker } from '@/components/templates/variable-picker';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import type { TemplateCategory } from '@/lib/templates/categories';
 import { useAuth } from '@/hooks/use-auth';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { smsLength } from '@/lib/channels/sms/segments';
 import { SMS_GALLERY } from '@/lib/templates/sms-gallery';
 import type { SmsTemplate } from '@/lib/templates/sms-templates';
@@ -41,10 +42,13 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
   const [category, setCategory] = useState<TemplateCategory>('marketing');
   const [samples, setSamples] = useState<Record<string, string>>({});
   const [apiOpen, setApiOpen] = useState(false);
+  const apiAllowed = useFeatureGate()('action.templateApi');
   const [saved, setSaved] = useState<SmsTemplate | null>(null);
   const [busy, setBusy] = useState(false);
   const [emojiOpen, setEmojiOpen] = useState(false);
-  const box = useRef<HTMLTextAreaElement>(null);
+  const box = useRef<ChipTextHandle>(null);
+  const te = useTranslations('EmailEditor');
+  const [chipEdit, setChipEdit] = useState<{ pos: number; tag: string } | null>(null);
 
   useEffect(() => {
     if (!id) return;
@@ -77,16 +81,8 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
   const length = useMemo(() => smsLength(filled), [filled]);
 
   function insert(text: string) {
-    const el = box.current;
-    const at = el?.selectionStart ?? body.length;
-    const end = el?.selectionEnd ?? at;
-    const next = body.slice(0, at) + text + body.slice(end);
-    setBody(next);
+    box.current?.insertText(text);
     setEmojiOpen(false);
-    requestAnimationFrame(() => {
-      el?.focus();
-      el?.setSelectionRange(at + text.length, at + text.length);
-    });
   }
 
   async function save(e: React.FormEvent) {
@@ -135,7 +131,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
             ) : null}
           </div>
           <div className="flex items-center gap-2">
-            {saved && saved.category === 'transactional' ? (
+            {saved && saved.category === 'transactional' && apiAllowed ? (
               <Button type="button" variant="outline" onClick={() => setApiOpen(true)}><Code2 className="size-4" /> {t('useViaApi')}</Button>
             ) : null}
           {canEditSettings ? (
@@ -183,15 +179,16 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
           <CategoryPicker value={category} onChange={setCategory} disabled={!canEditSettings} />
           <div className="space-y-1">
             <label htmlFor="sms-body" className="text-sm font-medium">{t('messageLabel')}</label>
-            <Textarea
+            <ChipTextEditor
               id="sms-body"
-              ref={box}
-              rows={8}
+              handleRef={box}
+              rows={6}
               value={body}
               maxLength={1600}
               placeholder={t('messagePlaceholder', { variable: '{{first_name}}' })}
-              onChange={(e) => setBody(e.target.value)}
+              onChange={setBody}
               disabled={!canEditSettings}
+              onChipClick={(pos, tag) => canEditSettings && setChipEdit({ pos, tag })}
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="relative flex flex-wrap items-center gap-1.5">
@@ -207,7 +204,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
                     ))}
                   </div>
                 ) : null}
-                <VariablePicker onPick={insert} disabled={!canEditSettings} />
+                <VariablePicker onPick={(tag) => box.current?.insertTag(tag)} disabled={!canEditSettings} />
               </div>
               <p className="text-muted-foreground text-xs tabular-nums">{t('counter', { length: length.length, parts: length.parts })}</p>
             </div>
@@ -226,6 +223,17 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
           </div>
         </div>
       </div>
+    <VariableDialog
+      open={chipEdit !== null}
+      onOpenChange={(o) => !o && setChipEdit(null)}
+      initialTag={chipEdit?.tag ?? ''}
+      title={te('editVariable')}
+      saveLabel={te('save')}
+      onSave={(tag) => {
+        if (chipEdit) box.current?.setChip(chipEdit.pos, tag);
+        setChipEdit(null);
+      }}
+    />
     <UseViaApi open={apiOpen} onOpenChange={setApiOpen} template={saved ? { channel: 'sms', id: saved.id, name: saved.name } : null} />
     </form>
     </TemplateParamsProvider>

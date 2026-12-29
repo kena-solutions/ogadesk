@@ -1604,10 +1604,10 @@
         "variables": "변수",
         "varDesc": "{{name}}의 값을 설정하세요",
         "type": "유형",
-        "typeStatic": "고정 값",
+        "typeStatic": "매개변수",
         "typeContact": "연락처 필드",
         "typeCustom": "커스텀 필드",
-        "staticValue": "고정 값",
+        "staticValue": "매개변수 값",
         "contactField": "연락처 필드",
         "selectContactField": "필드 선택...",
         "customField": "커스텀 필드",
@@ -1679,7 +1679,8 @@
         "addWording": "문구 추가",
         "removeWording": "문구 삭제",
         "calculatedAtSend": "메시지를 보낼 때 계산됩니다.",
-        "typeParameter": "매개변수"
+        "typeParameter": "매개변수",
+        "prefilled": "템플릿을 만들 때 고른 내용입니다. 확인하고 이번 발송에 맞게 바꾸세요."
       },
       "scheduleSend": {
         "title": "검토 및 전송",
@@ -2727,7 +2728,17 @@
       "numberFilterLabel": "WhatsApp 번호로 필터",
       "allNumbers": "모든 번호",
       "createOnNumber": "WhatsApp 번호",
-      "createOnNumberHint": "템플릿은 번호별로 승인됩니다. 이 템플릿을 보낼 번호를 선택하세요."
+      "createOnNumberHint": "템플릿은 번호별로 승인됩니다. 이 템플릿을 보낼 번호를 선택하세요.",
+      "personalize": "개인화",
+      "personalizeInsert": "삽입",
+      "variableHint": "이 빈칸에 들어갈 내용을 고르세요. 템플릿과 함께 저장되며 발송할 때 연락처마다 채워집니다.",
+      "variablesTitle": "변수 (Meta가 예시를 보고 템플릿을 검토합니다)",
+      "variableNotSet": "아직 설정 안 됨",
+      "variableEdit": "변경",
+      "variableRemove": "제거",
+      "variableEditTitle": "{var} 변경",
+      "variableSave": "저장",
+      "variableN": "변수 {n}"
     },
     "roles": {
       "admin": "관리자",

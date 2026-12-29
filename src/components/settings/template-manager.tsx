@@ -13,6 +13,7 @@ import {
   Pencil,
   RotateCcw,
   Upload,
+  Code2,
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -30,7 +31,13 @@ import { canEditTemplateCategory } from '@/lib/whatsapp/template-category-edit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
+import { UseViaApi } from '@/components/templates/use-via-api';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { ChipTextEditor, type ChipTextHandle } from '@/components/templates/chip-text-editor';
+import { VariablesList, WhatsAppPersonalize, WhatsAppVariableDialog, useVariableRefs } from '@/components/templates/whatsapp-variables';
+import type { VariableMapping } from '@/lib/broadcasts/params';
+import { tagLabel } from '@/lib/templates/variable-chips';
+import { blanksIn, mappingLabel, removeVariable, renumber, type VariableDefaults } from '@/lib/whatsapp/template-variables';
 import { Badge } from '@/components/ui/badge';
 import { useTranslations } from 'next-intl';
 import { canRetryTemplate } from '@/lib/whatsapp/template-retry-rules';
@@ -83,6 +90,8 @@ interface TemplateFormData {
   header_sample: string;
   body_text: string;
   body_samples: string[];
+  /** What each {{n}} stands for. */
+  body_defaults: VariableDefaults;
   footer_text: string;
   buttons: TemplateButton[];
   /** Authentication only. */
@@ -100,6 +109,7 @@ const emptyForm: TemplateFormData = {
   header_sample: '',
   body_text: '',
   body_samples: [],
+  body_defaults: {},
   footer_text: '',
   buttons: [],
   auth_security: true,
@@ -203,6 +213,52 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
   const [uploadingHeader, setUploadingHeader] = useState(false);
   const headerFileRef = useRef<HTMLInputElement>(null);
 
+  const body = useRef<ChipTextHandle>(null);
+  const tHub = useTranslations('TemplatesHub');
+  const apiAllowed = useFeatureGate()('action.templateApi');
+  const [apiOpen, setApiOpen] = useState(false);
+  const apiTemplate = editingId ? templates.find((x) => x.id === editingId) : undefined;
+  const showApi = !!apiTemplate && apiAllowed && apiTemplate.category === 'Utility' && apiTemplate.status === 'APPROVED';
+  const { refs, fields: refFields, tags: refTags } = useVariableRefs(dialogOpen);
+  const [chipEdit, setChipEdit] = useState<string | null>(null);
+
+  // The body changed (typed, a chip moved or deleted): number the blanks again in order, and keep each blank's
+  // choice and example with it.
+  function onBodyChange(text: string) {
+    setForm((prev) => {
+      const r = renumber(text, prev.body_defaults);
+      const samples = blanksIn(text).map((k) => prev.body_samples[Number(k) - 1] ?? '');
+      return { ...prev, body_text: r.body, body_defaults: r.defaults, body_samples: samples };
+    });
+  }
+
+  function chooseVariable(key: string, mapping: VariableMapping, sample: string) {
+    setForm((prev) => {
+      const at = blanksIn(prev.body_text).indexOf(key);
+      const samples = [...prev.body_samples];
+      if (at >= 0 && sample) samples[at] = sample;
+      return { ...prev, body_defaults: { ...prev.body_defaults, [key]: mapping }, body_samples: samples };
+    });
+  }
+
+  function addVariable(mapping: VariableMapping, sample: string) {
+    // The next free number goes in at the cursor; the body change handler then numbers everything in order.
+    const fresh = String(Math.max(0, ...blanksIn(form.body_text).map(Number)) + 1);
+    setForm((prev) => ({ ...prev, body_defaults: { ...prev.body_defaults, [fresh]: mapping }, body_samples: [...prev.body_samples, sample] }));
+    body.current?.insertTag(fresh);
+  }
+
+  function dropVariable(key: string) {
+    setForm((prev) => {
+      const r = removeVariable(prev.body_text, key, prev.body_defaults);
+      const order = blanksIn(prev.body_text).filter((k) => k !== key);
+      return { ...prev, body_text: r.body, body_defaults: r.defaults, body_samples: order.map((k) => prev.body_samples[blanksIn(prev.body_text).indexOf(k)] ?? '') };
+    });
+  }
+
+  const chipName = (inner: string) => (/^\d+$/.test(inner) ? mappingLabel(form.body_defaults[inner], refs) || t('variableN', { n: inner }) : tagLabel(inner));
+  const chipNames = blanksIn(form.body_text).map((k) => `${k}:${mappingLabel(form.body_defaults[k], refs)}`).join('|');
+
   // Body variable indices - `[1, 2, 3]` for "{{1}} {{2}} {{3}}". We
   // re-run the extractor on every render to keep the sample-value rows
   // in sync with what the user typed.
@@ -283,6 +339,7 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
           ? form.header_media_url.trim() || undefined
           : undefined,
       body_text: form.body_text.trim(),
+      variable_defaults: Object.keys(form.body_defaults).length > 0 ? form.body_defaults : undefined,
       footer_text: form.footer_text.trim() || undefined,
       buttons: form.buttons.length > 0 ? form.buttons : undefined,
       sample_values:
@@ -312,6 +369,7 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
       header_sample: template.sample_values?.header?.[0] ?? '',
       body_text: template.body_text,
       body_samples: template.sample_values?.body ?? [],
+      body_defaults: template.variable_defaults ?? {},
       footer_text: template.footer_text ?? '',
       buttons: template.buttons ?? [],
       auth_security: template.auth_config?.add_security_recommendation ?? true,
@@ -863,6 +921,11 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
             <DialogTitle className="text-popover-foreground">
               {editingId || draftEditId ? t('dialogEditTitle') : t('dialogNewTitle')}
             </DialogTitle>
+            {showApi ? (
+              <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => setApiOpen(true)}>
+                <Code2 className="size-4" /> {tHub('useViaApi')}
+              </Button>
+            ) : null}
             <DialogDescription className="text-muted-foreground">
               {editingId
                 ? t('dialogEditDesc')
@@ -1141,45 +1204,45 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
 
             <div className="space-y-2">
               <Label className="text-muted-foreground">{t('bodyText')}</Label>
-              <Textarea
-                placeholder={t.raw('bodyPlaceholder')}
-                value={form.body_text}
-                onChange={(e) =>
-                  setForm({ ...form, body_text: e.target.value })
-                }
+              <ChipTextEditor
+                handleRef={body}
                 rows={4}
+                value={form.body_text}
                 maxLength={TEMPLATE_LIMITS.bodyMaxLength}
-                className="bg-muted border-border text-foreground placeholder:text-muted-foreground resize-none"
+                placeholder={t.raw('bodyPlaceholder')}
+                onChange={onBodyChange}
+                label={chipName}
+                labelKey={chipNames}
+                onChipClick={(_pos, inner) => /^\d+$/.test(inner) && setChipEdit(inner)}
               />
-              <p className="text-[11px] text-muted-foreground">
-                {t.raw('bodyHint')}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[11px] text-muted-foreground">
+                  {t.raw('bodyHint')}
+                </p>
+                <WhatsAppPersonalize fields={refFields} tags={refTags} onPick={addVariable} />
+              </div>
 
-              {bodyVarCount > 0 && (
-                <div className="space-y-1.5 pt-1">
-                  <Label className="text-[11px] text-muted-foreground">
-                    {t('sampleValues')}
-                  </Label>
-                  {form.body_samples.map((val, i) => {
-                    const inputId = `template-body-sample-${i}`;
-                    return (
-                      <Input
-                        key={i}
-                        id={inputId}
-                        aria-label={t('sampleAria', { var: `{{${i + 1}}}` })}
-                        placeholder={t('samplePlaceholder', { var: `{{${i + 1}}}` })}
-                        value={val}
-                        onChange={(e) => {
-                          const next = [...form.body_samples];
-                          next[i] = e.target.value;
-                          setForm({ ...form, body_samples: next });
-                        }}
-                        className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
-                      />
-                    );
-                  })}
-                </div>
-              )}
+              <VariablesList
+                blanks={blanksIn(form.body_text)}
+                defaults={form.body_defaults}
+                samples={form.body_samples}
+                refs={refs}
+                fields={refFields}
+                tags={refTags}
+                onSample={(i, v) => setForm((prev) => { const next = [...prev.body_samples]; next[i] = v; return { ...prev, body_samples: next }; })}
+                onChoose={chooseVariable}
+                onRemove={dropVariable}
+              />
+              <WhatsAppVariableDialog
+                open={chipEdit !== null}
+                onOpenChange={(o) => !o && setChipEdit(null)}
+                initial={chipEdit ? form.body_defaults[chipEdit] : undefined}
+                fields={refFields}
+                tags={refTags}
+                title={t('variableEditTitle', { var: chipEdit ? `{{${chipEdit}}}` : '' })}
+                saveLabel={t('variableSave')}
+                onSave={(m, sm) => chipEdit && chooseVariable(chipEdit, m, sm)}
+              />
             </div>
 
             <div className="space-y-2">
@@ -1359,6 +1422,7 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <UseViaApi open={apiOpen} onOpenChange={setApiOpen} template={apiTemplate ? { channel: 'whatsapp', id: apiTemplate.id, name: apiTemplate.name, language: apiTemplate.language, body: apiTemplate.body_text } : null} />
 
       {/* Confirm-delete dialog. Surfacing the meta_template_id case
           separately so users understand a real Meta delete is happening,

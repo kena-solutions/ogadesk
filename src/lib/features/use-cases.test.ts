@@ -74,3 +74,13 @@ describe('the template field picker and the contact ID', () => {
     expect(isFeatureEnabled('card.contactId', ['developer'])).toBe(true)
   })
 })
+
+describe('template API button in the editors', () => {
+  it('shows for developer workspaces and those with no use case, not for others', () => {
+    expect(isFeatureEnabled('action.templateApi', ['developer'])).toBe(true)
+    expect(isFeatureEnabled('action.templateApi', ['developer', 'sales'])).toBe(true)
+    expect(isFeatureEnabled('action.templateApi', undefined)).toBe(true)
+    expect(isFeatureEnabled('action.templateApi', ['sales'])).toBe(false)
+    expect(isFeatureEnabled('action.templateApi', ['support', 'marketing'])).toBe(false)
+  })
+})

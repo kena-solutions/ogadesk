@@ -11,11 +11,12 @@ import { buildMetaTemplatePayload } from '@/lib/whatsapp/template-components'
 import { ensureMediaHeaderHandle } from '@/lib/whatsapp/template-header-handle'
 import { normalizeStatus } from '@/lib/whatsapp/template-status-normalize'
 import { getT } from '@/lib/i18n/translate'
+import { cleanVariableDefaults } from '@/lib/whatsapp/template-variables'
 import { alertTemplateChangeAsAdmin, alertKindForStatus } from '@/lib/whatsapp/template-alerts'
 
 const t = getT('Api')
 
-function buildTemplateRow(
+export function buildTemplateRow(
   accountId: string,
   payload: TemplatePayload,
   extras: {
@@ -45,6 +46,7 @@ function buildTemplateRow(
     footer_text: payload.footer_text ?? null,
     buttons: payload.buttons ?? null,
     sample_values: payload.sample_values ?? null,
+    variable_defaults: cleanVariableDefaults(payload.variable_defaults, payload.body_text),
     // AUTHENTICATION templates only (migration 072); null for the rest.
     auth_config: payload.category === 'Authentication' ? (payload.auth_options ?? null) : null,
     status: extras.status,

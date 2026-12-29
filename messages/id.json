@@ -2789,10 +2789,10 @@
         "variables": "Variabel",
         "varDesc": "Atur nilai untuk {{name}}",
         "type": "Jenis",
-        "typeStatic": "Nilai tetap",
+        "typeStatic": "Parameter",
         "typeContact": "Kolom kontak",
         "typeCustom": "Kolom khusus",
-        "staticValue": "Nilai tetap",
+        "staticValue": "Nilai parameter",
         "contactField": "Kolom kontak",
         "selectContactField": "Pilih kolom...",
         "customField": "Kolom khusus",
@@ -2864,7 +2864,8 @@
         "addWording": "Tambah kalimat",
         "removeWording": "Hapus kalimat",
         "calculatedAtSend": "Dihitung saat pesan dikirim.",
-        "typeParameter": "Parameter"
+        "typeParameter": "Parameter",
+        "prefilled": "Ini dipilih saat templat dibuat. Tinjau dan ubah yang perlu untuk siaran ini."
       },
       "scheduleSend": {
         "title": "Tinjau dan kirim",
@@ -4708,7 +4709,17 @@
       "numberFilterLabel": "Filter menurut nomor WhatsApp",
       "allNumbers": "Semua nomor",
       "createOnNumber": "Nomor WhatsApp",
-      "createOnNumberHint": "Templat disetujui per nomor. Pilih nomor yang akan mengirimnya."
+      "createOnNumberHint": "Templat disetujui per nomor. Pilih nomor yang akan mengirimnya.",
+      "personalize": "Personalisasi",
+      "personalizeInsert": "Sisipkan",
+      "variableHint": "Pilih apa yang mengisi kolom kosong ini. Disimpan bersama templat dan diisi untuk setiap kontak saat dikirim.",
+      "variablesTitle": "Variabel (Meta memakai contoh untuk meninjau templat Anda)",
+      "variableNotSet": "Belum diatur",
+      "variableEdit": "Ubah",
+      "variableRemove": "Hapus",
+      "variableEditTitle": "Ubah {var}",
+      "variableSave": "Simpan",
+      "variableN": "Variabel {n}"
     },
     "whatsapp": {
       "title": "Koneksi WhatsApp",

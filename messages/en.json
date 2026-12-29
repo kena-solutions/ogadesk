@@ -1604,10 +1604,10 @@
         "variables": "Variables",
         "varDesc": "Set values for {{name}}",
         "type": "Type",
-        "typeStatic": "Static Value",
+        "typeStatic": "Parameter",
         "typeContact": "Contact Field",
         "typeCustom": "Custom Field",
-        "staticValue": "Static Value",
+        "staticValue": "Parameter value",
         "contactField": "Contact Field",
         "selectContactField": "Select field...",
         "customField": "Custom Field",
@@ -1679,7 +1679,8 @@
         "addWording": "Add wording",
         "removeWording": "Remove wording",
         "calculatedAtSend": "Calculated when the message is sent.",
-        "typeParameter": "Parameter"
+        "typeParameter": "Parameter",
+        "prefilled": "These were chosen when the template was made. Review them and change anything for this broadcast."
       },
       "scheduleSend": {
         "title": "Review & Send",
@@ -2727,7 +2728,17 @@
       "numberFilterLabel": "Filter by WhatsApp number",
       "allNumbers": "All numbers",
       "createOnNumber": "WhatsApp number",
-      "createOnNumberHint": "Templates are approved per number. Pick the number that will send it."
+      "createOnNumberHint": "Templates are approved per number. Pick the number that will send it.",
+      "personalize": "Personalize",
+      "personalizeInsert": "Insert",
+      "variableHint": "Choose what goes in this blank. It is saved with the template and filled in for each contact when you send.",
+      "variablesTitle": "Variables (Meta uses the examples to review your template)",
+      "variableNotSet": "Not set yet",
+      "variableEdit": "Change",
+      "variableRemove": "Remove",
+      "variableEditTitle": "Change {var}",
+      "variableSave": "Save",
+      "variableN": "Variable {n}"
     },
     "roles": {
       "admin": "Admin",

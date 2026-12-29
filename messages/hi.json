@@ -2789,10 +2789,10 @@
         "variables": "वेरिएबल",
         "varDesc": "{{name}} के लिए मान सेट करें",
         "type": "प्रकार",
-        "typeStatic": "तय मान",
+        "typeStatic": "पैरामीटर",
         "typeContact": "संपर्क फ़ील्ड",
         "typeCustom": "कस्टम फ़ील्ड",
-        "staticValue": "तय मान",
+        "staticValue": "पैरामीटर मान",
         "contactField": "संपर्क फ़ील्ड",
         "selectContactField": "फ़ील्ड चुनें...",
         "customField": "कस्टम फ़ील्ड",
@@ -2864,7 +2864,8 @@
         "addWording": "वाक्य जोड़ें",
         "removeWording": "वाक्य हटाएँ",
         "calculatedAtSend": "संदेश भेजते समय गणना होती है।",
-        "typeParameter": "पैरामीटर"
+        "typeParameter": "पैरामीटर",
+        "prefilled": "ये टेम्पलेट बनाते समय चुने गए थे। इन्हें देखें और इस ब्रॉडकास्ट के लिए जो बदलना हो बदलें।"
       },
       "scheduleSend": {
         "title": "समीक्षा करें और भेजें",
@@ -4708,7 +4709,17 @@
       "numberFilterLabel": "WhatsApp नंबर से फ़िल्टर करें",
       "allNumbers": "सभी नंबर",
       "createOnNumber": "WhatsApp नंबर",
-      "createOnNumberHint": "टेम्पलेट हर नंबर के लिए अलग मंज़ूर होते हैं। वह नंबर चुनें जो इसे भेजेगा।"
+      "createOnNumberHint": "टेम्पलेट हर नंबर के लिए अलग मंज़ूर होते हैं। वह नंबर चुनें जो इसे भेजेगा।",
+      "personalize": "वैयक्तिकृत करें",
+      "personalizeInsert": "जोड़ें",
+      "variableHint": "चुनें कि इस खाली जगह में क्या जाएगा। यह टेम्पलेट के साथ सेव होता है और भेजते समय हर संपर्क के लिए भरा जाता है।",
+      "variablesTitle": "वेरिएबल (Meta उदाहरणों से आपके टेम्पलेट की समीक्षा करता है)",
+      "variableNotSet": "अभी सेट नहीं",
+      "variableEdit": "बदलें",
+      "variableRemove": "हटाएं",
+      "variableEditTitle": "{var} बदलें",
+      "variableSave": "सेव करें",
+      "variableN": "वेरिएबल {n}"
     },
     "whatsapp": {
       "title": "WhatsApp कनेक्शन",

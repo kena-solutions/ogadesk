@@ -53,6 +53,8 @@ export interface TemplatePayload {
   footer_text?: string;
   buttons?: TemplateButton[];
   sample_values?: TemplateSampleValues;
+  /** What each {{n}} stands for; saved locally only, cleaned by `cleanVariableDefaults`. */
+  variable_defaults?: unknown;
   /** AUTHENTICATION templates only; defaults applied by `normalizeAuthPayload`. */
   auth_options?: Partial<AuthTemplateOptions>;
 }

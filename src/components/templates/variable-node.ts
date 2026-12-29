@@ -1,3 +1,4 @@
+import { nodeInputRule, nodePasteRule } from '@tiptap/core';
 import { Node } from '@tiptap/react';
 
 import { tagLabel } from '@/lib/templates/variable-chips';
@@ -15,6 +16,18 @@ export const Variable = Node.create({
   atom: true,
   selectable: true,
   draggable: true,
+  addOptions() {
+    // `label` names a chip (WhatsApp's {{1}} is shown by what it stands for); `typeToChip` turns a typed {{…}} into a chip.
+    return { label: undefined as ((tag: string) => string) | undefined, typeToChip: false };
+  },
+  addInputRules() {
+    if (!this.options.typeToChip) return [];
+    return [nodeInputRule({ find: /\{\{([^{}<>]{1,200})\}\}$/, type: this.type, getAttributes: (m) => ({ tag: (m[1] ?? '').trim() }) })];
+  },
+  addPasteRules() {
+    if (!this.options.typeToChip) return [];
+    return [nodePasteRule({ find: /\{\{([^{}<>]{1,200})\}\}/g, type: this.type, getAttributes: (m) => ({ tag: (m[1] ?? '').trim() }) })];
+  },
   addAttributes() {
     return { tag: { default: '', parseHTML: (el) => el.getAttribute('data-variable') ?? '' } };
   },
@@ -25,6 +38,7 @@ export const Variable = Node.create({
     return ['span', { 'data-variable': node.attrs.tag as string }, `{{${node.attrs.tag as string}}}`];
   },
   addNodeView() {
+    const label = this.options.label ?? tagLabel;
     return ({ node }) => {
       const dom = document.createElement('span');
       dom.contentEditable = 'false';
@@ -32,7 +46,7 @@ export const Variable = Node.create({
       dom.setAttribute('data-drag-handle', '');
       dom.setAttribute('style', CHIP);
       const show = (tag: string) => {
-        dom.textContent = tagLabel(tag);
+        dom.textContent = label(tag);
         dom.title = `{{ ${tag} }}`;
       };
       show(node.attrs.tag as string);

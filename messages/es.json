@@ -1604,10 +1604,10 @@
         "variables": "Variables",
         "varDesc": "Define valores para {{name}}",
         "type": "Tipo",
-        "typeStatic": "Valor fijo",
+        "typeStatic": "Parámetro",
         "typeContact": "Campo del contacto",
         "typeCustom": "Campo personalizado",
-        "staticValue": "Valor fijo",
+        "staticValue": "Valor del parámetro",
         "contactField": "Campo del contacto",
         "selectContactField": "Selecciona el campo...",
         "customField": "Campo personalizado",
@@ -1679,7 +1679,8 @@
         "addWording": "Añadir redacción",
         "removeWording": "Quitar redacción",
         "calculatedAtSend": "Se calcula en el momento del envío.",
-        "typeParameter": "Parámetro"
+        "typeParameter": "Parámetro",
+        "prefilled": "Se eligieron al crear la plantilla. Revísalos y cambia lo que haga falta para esta difusión."
       },
       "scheduleSend": {
         "title": "Revisar y enviar",
@@ -2727,7 +2728,17 @@
       "numberFilterLabel": "Filtrar por número de WhatsApp",
       "allNumbers": "Todos los números",
       "createOnNumber": "Número de WhatsApp",
-      "createOnNumberHint": "Las plantillas se aprueban por número. Elige el número que la enviará."
+      "createOnNumberHint": "Las plantillas se aprueban por número. Elige el número que la enviará.",
+      "personalize": "Personalizar",
+      "personalizeInsert": "Insertar",
+      "variableHint": "Elige qué va en este espacio. Se guarda con la plantilla y se rellena para cada contacto al enviar.",
+      "variablesTitle": "Variables (Meta usa los ejemplos para revisar tu plantilla)",
+      "variableNotSet": "Sin definir",
+      "variableEdit": "Cambiar",
+      "variableRemove": "Quitar",
+      "variableEditTitle": "Cambiar {var}",
+      "variableSave": "Guardar",
+      "variableN": "Variable {n}"
     },
     "roles": {
       "admin": "Administrador",

@@ -2789,10 +2789,10 @@
         "variables": "المتغيرات",
         "varDesc": "عيّن قيمًا لـ {{name}}",
         "type": "النوع",
-        "typeStatic": "قيمة ثابتة",
+        "typeStatic": "معامل",
         "typeContact": "حقل جهة الاتصال",
         "typeCustom": "حقل مخصص",
-        "staticValue": "قيمة ثابتة",
+        "staticValue": "قيمة المعامل",
         "contactField": "حقل جهة الاتصال",
         "selectContactField": "اختر حقلًا...",
         "customField": "حقل مخصص",
@@ -2864,7 +2864,8 @@
         "addWording": "إضافة صيغة",
         "removeWording": "حذف الصيغة",
         "calculatedAtSend": "تُحسب عند إرسال الرسالة.",
-        "typeParameter": "معامل"
+        "typeParameter": "معامل",
+        "prefilled": "تم اختيار هذه عند إنشاء القالب. راجعها وغيّر ما يلزم لهذا البث."
       },
       "scheduleSend": {
         "title": "المراجعة والإرسال",
@@ -4708,7 +4709,17 @@
       "numberFilterLabel": "تصفية حسب رقم واتساب",
       "allNumbers": "كل الأرقام",
       "createOnNumber": "رقم واتساب",
-      "createOnNumberHint": "تتم الموافقة على القوالب لكل رقم. اختر الرقم الذي سيرسله."
+      "createOnNumberHint": "تتم الموافقة على القوالب لكل رقم. اختر الرقم الذي سيرسله.",
+      "personalize": "تخصيص",
+      "personalizeInsert": "إدراج",
+      "variableHint": "اختر ما يوضع في هذا الفراغ. يُحفظ مع القالب ويُملأ لكل جهة اتصال عند الإرسال.",
+      "variablesTitle": "المتغيرات (تستخدم Meta الأمثلة لمراجعة قالبك)",
+      "variableNotSet": "لم يُحدَّد بعد",
+      "variableEdit": "تغيير",
+      "variableRemove": "إزالة",
+      "variableEditTitle": "تغيير {var}",
+      "variableSave": "حفظ",
+      "variableN": "المتغير {n}"
     },
     "whatsapp": {
       "title": "ربط واتساب",

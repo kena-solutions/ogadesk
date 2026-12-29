@@ -16,6 +16,7 @@ import { ensureMediaHeaderHandle } from '@/lib/whatsapp/template-header-handle'
 import { canEditTemplateCategory } from '@/lib/whatsapp/template-category-edit'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
+import { cleanVariableDefaults } from '@/lib/whatsapp/template-variables'
 import { deleteTemplateForAccount } from '@/lib/whatsapp/template-delete'
 
 const t = getT('Api')
@@ -202,6 +203,7 @@ export async function PATCH(
         footer_text: payload.footer_text ?? null,
         buttons: payload.buttons ?? null,
         sample_values: payload.sample_values ?? null,
+        variable_defaults: cleanVariableDefaults(payload.variable_defaults, payload.body_text),
         status: 'PENDING',
         submission_error: null,
         rejection_reason: null,
