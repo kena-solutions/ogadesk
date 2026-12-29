@@ -7842,7 +7842,8 @@
     "costCalculator": "Calculadora de costos de WhatsApp",
     "signupSync": "Sincroniza tus registros",
     "metaPartner": "Socio comercial de Meta",
-    "caseStudy": "Caso de estudio: nuestro CRM"
+    "caseStudy": "Caso de estudio: nuestro CRM",
+    "llms": "llms.txt"
   },
   "NotFound": {
     "eyebrow": "Error 404",

@@ -7842,7 +7842,8 @@
     "costCalculator": "Kalkulator biaya WhatsApp",
     "signupSync": "Sinkronkan pendaftar aplikasi",
     "metaPartner": "Mitra Bisnis Meta",
-    "caseStudy": "Studi kasus: CRM kami"
+    "caseStudy": "Studi kasus: CRM kami",
+    "llms": "llms.txt"
   },
   "NotFound": {
     "eyebrow": "Kesalahan 404",

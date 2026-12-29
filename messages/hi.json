@@ -7842,7 +7842,8 @@
     "costCalculator": "WhatsApp लागत कैलकुलेटर",
     "signupSync": "अपने ऐप के साइनअप सिंक करें",
     "metaPartner": "Meta बिज़नेस पार्टनर",
-    "caseStudy": "केस स्टडी: हमारा CRM"
+    "caseStudy": "केस स्टडी: हमारा CRM",
+    "llms": "llms.txt"
   },
   "NotFound": {
     "eyebrow": "त्रुटि 404",

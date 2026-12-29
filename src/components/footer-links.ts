@@ -25,6 +25,8 @@ export function footerColumns(to: (path: string) => string, lang: string = 'en')
       { key: 'blog', href: to('/blog') },
       { key: 'help', href: to('/help') },
       { key: 'changelog', href: to('/changelog') },
+      // The docs map for AI tools; plain text, the same in every language.
+      { key: 'llms', href: '/llms.txt' },
       { key: 'compare', href: fr ? '/fr/compare' : '/compare' },
       { key: 'caseStudy', href: '/case-studies/ogadesk-crm' },
       { key: 'status', href: 'https://stats.uptimerobot.com/srN8TLp9NE' },

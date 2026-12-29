@@ -7842,7 +7842,8 @@
     "costCalculator": "Kikokotoo cha gharama za WhatsApp",
     "signupSync": "Sawazisha wanaojisajili kwenye programu",
     "metaPartner": "Mshirika wa Biashara wa Meta",
-    "caseStudy": "Mfano: CRM yetu"
+    "caseStudy": "Mfano: CRM yetu",
+    "llms": "llms.txt"
   },
   "NotFound": {
     "eyebrow": "Hitilafu 404",

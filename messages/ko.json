@@ -7842,7 +7842,8 @@
     "costCalculator": "WhatsApp 비용 계산기",
     "signupSync": "앱 가입자 동기화",
     "metaPartner": "Meta 비즈니스 파트너",
-    "caseStudy": "사례 연구: 우리의 CRM"
+    "caseStudy": "사례 연구: 우리의 CRM",
+    "llms": "llms.txt"
   },
   "NotFound": {
     "eyebrow": "오류 404",
