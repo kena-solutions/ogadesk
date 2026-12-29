@@ -1654,7 +1654,7 @@
         "connect": "إعداد البريد",
         "sent": "مُرسلة",
         "source_campaigns": "الحملات",
-        "source_api": "API",
+        "source_api": "رسائل المعاملات",
         "source_replies": "الردود",
         "source_smtp": "SMTP",
         "results": "نتائج الحملات",
@@ -1663,7 +1663,13 @@
         "opened": "فُتحت",
         "clicked": "نُقرت",
         "latest": "أحدث حملة",
-        "latestResult": "أُرسلت {sent} · سُلّمت {delivered} · فشلت {failed}"
+        "latestResult": "أُرسلت {sent} · سُلّمت {delivered} · فشلت {failed}",
+        "txnResults": "نتائج رسائل المعاملات",
+        "txnRecent": "أحدث رسائل المعاملات",
+        "status_sent": "أُرسلت",
+        "status_delivered": "سُلّمت",
+        "status_failed": "فشلت",
+        "deletedTemplate": "قالب محذوف"
       }
     }
   },

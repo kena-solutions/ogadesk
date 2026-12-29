@@ -1654,7 +1654,7 @@
         "connect": "ईमेल सेट अप करें",
         "sent": "भेजे गए",
         "source_campaigns": "कैंपेन",
-        "source_api": "API",
+        "source_api": "ट्रांज़ैक्शनल",
         "source_replies": "जवाब",
         "source_smtp": "SMTP",
         "results": "कैंपेन के नतीजे",
@@ -1663,7 +1663,13 @@
         "opened": "खोले गए",
         "clicked": "क्लिक किए गए",
         "latest": "नवीनतम कैंपेन",
-        "latestResult": "{sent} भेजे · {delivered} पहुँचे · {failed} विफल"
+        "latestResult": "{sent} भेजे · {delivered} पहुँचे · {failed} विफल",
+        "txnResults": "ट्रांज़ैक्शनल नतीजे",
+        "txnRecent": "हाल के ट्रांज़ैक्शनल संदेश",
+        "status_sent": "भेजा गया",
+        "status_delivered": "पहुँचा",
+        "status_failed": "विफल",
+        "deletedTemplate": "हटाया गया टेम्पलेट"
       }
     }
   },

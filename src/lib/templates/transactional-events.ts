@@ -6,9 +6,10 @@ import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 
 // Delivery reports for emails and texts sent through the API. The send keeps the provider's message id in
 // transactional_sends; a report with that id is passed on to the workspace's webhooks as message.status_updated,
-// with `message_id` = the id the API returned. A report is passed on once (transactional_events).
+// with `message_id` = the id the API returned. A report is passed on once (transactional_events), and it marks the
+// send as delivered or failed for the dashboard card.
 
-const KEEP_DAYS = 30
+const KEEP_DAYS = 90 // the longest period on the dashboard card
 
 /** Remembers a send so its reports can be matched. Never throws: the message has already gone. Returns its id. */
 export async function recordTransactionalSend(db: SupabaseClient, send: { accountId: string; channel: 'email' | 'sms'; providerId: string | null; recipient: string; templateId: string }): Promise<string | null> {
@@ -33,6 +34,13 @@ async function sendsByProvider(db: SupabaseClient, channel: 'email' | 'sms', pro
   return new Map(((data ?? []) as (SendRow & { provider_id: string })[]).map((r) => [r.provider_id, r]))
 }
 
+/** A late "delivered" never overwrites a failure. */
+async function setStatus(db: SupabaseClient, sendId: string, status: 'delivered' | 'failed') {
+  const update = db.from('transactional_sends').update({ status }).eq('id', sendId)
+  const { error } = await (status === 'delivered' ? update.eq('status', 'sent') : update)
+  if (error) console.error('[transactional] could not update a send:', error.message)
+}
+
 /** True the first time this report is seen. */
 async function firstTime(db: SupabaseClient, eventId: string, sendId: string): Promise<boolean> {
   const { error } = await db.from('transactional_events').insert({ event_id: eventId, send_id: sendId })
@@ -53,6 +61,7 @@ export async function applyTransactionalSmsReport(db: SupabaseClient, report: Sm
   if (!delivered && !failed) return false
   const send = (await sendsByProvider(db, 'sms', [report.id])).get(report.id)
   if (!send) return false
+  await setStatus(db, send.id, delivered ? 'delivered' : 'failed')
   if (!(await firstTime(db, `sms:${report.id}:${status}`, send.id))) return true
   const reason = delivered ? null : failureText
   await announce(db, send, delivered ? 'delivered' : 'failed', report.deliveryTime ?? new Date().toISOString(), reason ? { title: reason, details: report.failureReason } : null)
@@ -75,7 +84,11 @@ export async function forwardTransactionalEmailEvents(db: SupabaseClient, parsed
   let passed = 0
   for (const e of events) {
     const send = sends.get(e.provider_id!)
-    if (!send || !(await firstTime(db, `email:${e.event_id}`, send.id))) continue
+    if (!send) continue
+    // A spam complaint says nothing about delivery, so it leaves the status.
+    if (e.type === 'delivered') await setStatus(db, send.id, 'delivered')
+    else if (e.type === 'bounce' || e.type === 'dropped') await setStatus(db, send.id, 'failed')
+    if (!(await firstTime(db, `email:${e.event_id}`, send.id))) continue
     await announce(db, send, STATUS[e.type] ?? e.type, new Date().toISOString(), e.type === 'delivered' ? null : { title: e.reason ?? STATUS[e.type] ?? e.type, details: e.reason ?? null })
     passed += 1
   }

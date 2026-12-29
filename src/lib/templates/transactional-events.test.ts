@@ -11,11 +11,20 @@ const SEND = { id: 's1', account_id: 'a1', channel: 'sms', recipient: '+23480123
 function fakeDb(sends: unknown[]) {
   const seen = new Set<string>()
   const inserted: unknown[] = []
+  const rows = (sends as { status?: string }[]).map((s) => ({ ...s }))
   const db = {
     from(table: string) {
       const chain: Record<string, unknown> = {}
-      for (const m of ['select', 'eq', 'in', 'lt']) chain[m] = () => chain
-      chain.then = (res: (v: unknown) => unknown) => res({ data: sends })
+      let patch: { status: string } | null = null
+      const where: Record<string, unknown> = {}
+      for (const m of ['select', 'in', 'lt']) chain[m] = () => chain
+      chain.eq = (column: string, value: unknown) => ((where[column] = value), chain)
+      chain.update = (values: { status: string }) => ((patch = values), chain)
+      chain.then = (res: (v: unknown) => unknown) => {
+        // An update applies to the one send, only if it still has the status asked for.
+        if (patch) for (const r of rows as { status?: string }[]) if (!where.status || (r.status ?? 'sent') === where.status) r.status = patch.status
+        return res({ data: rows, error: null })
+      }
       chain.insert = (row: Record<string, unknown>) => {
         if (table === 'transactional_events') {
           const dup = seen.has(row.event_id as string)
@@ -29,7 +38,7 @@ function fakeDb(sends: unknown[]) {
       return chain
     },
   }
-  return { db: db as never, inserted }
+  return { db: db as never, inserted, rows }
 }
 
 describe('applyTransactionalSmsReport', () => {
@@ -68,6 +77,28 @@ describe('forwardTransactionalEmailEvents', () => {
     expect(await forwardTransactionalEmailEvents(db, events)).toBe(0)
     expect(dispatch).toHaveBeenCalledTimes(2)
     expect(dispatch).toHaveBeenCalledWith(db, 'a1', 'message.status_updated', expect.objectContaining({ channel: 'email', message_id: 's1', to: 'a@b.test', status: 'bounced', error: { title: 'mailbox full', details: 'mailbox full' } }))
+  })
+})
+
+describe('delivery status on the send', () => {
+  const email = { ...SEND, channel: 'email', provider_id: 'pm1' }
+  const event = (event_id: string, type: string) => ({ event_id, provider_id: 'pm1', type })
+
+  it('marks delivered, and a bounce is not undone by a late delivered', async () => {
+    const { db, rows } = fakeDb([email])
+    await forwardTransactionalEmailEvents(db, [event('e1', 'delivered')])
+    expect(rows[0].status).toBe('delivered')
+    await forwardTransactionalEmailEvents(db, [event('e2', 'bounce'), event('e3', 'delivered')])
+    expect(rows[0].status).toBe('failed')
+  })
+
+  it('leaves the status on a spam complaint, and marks a failed text', async () => {
+    const mail = fakeDb([email])
+    await forwardTransactionalEmailEvents(mail.db, [event('e4', 'spamreport')])
+    expect(mail.rows[0].status).toBeUndefined()
+    const text = fakeDb([SEND])
+    await applyTransactionalSmsReport(text.db, { id: 'ATXid_1', status: 'Rejected', failureReason: null }, 'no')
+    expect(text.rows[0].status).toBe('failed')
   })
 })
 

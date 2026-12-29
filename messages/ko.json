@@ -435,7 +435,7 @@
         "connect": "이메일 설정",
         "sent": "발송",
         "source_campaigns": "캠페인",
-        "source_api": "API",
+        "source_api": "트랜잭션",
         "source_replies": "답장",
         "source_smtp": "SMTP",
         "results": "캠페인 결과",
@@ -444,7 +444,13 @@
         "opened": "열람",
         "clicked": "클릭",
         "latest": "최근 캠페인",
-        "latestResult": "발송 {sent} · 전달 {delivered} · 실패 {failed}"
+        "latestResult": "발송 {sent} · 전달 {delivered} · 실패 {failed}",
+        "txnResults": "트랜잭션 결과",
+        "txnRecent": "최근 트랜잭션 발송",
+        "status_sent": "발송됨",
+        "status_delivered": "전달됨",
+        "status_failed": "실패",
+        "deletedTemplate": "삭제된 템플릿"
       }
     }
   },

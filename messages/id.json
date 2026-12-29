@@ -1654,7 +1654,7 @@
         "connect": "Siapkan email",
         "sent": "terkirim",
         "source_campaigns": "Kampanye",
-        "source_api": "API",
+        "source_api": "Transaksional",
         "source_replies": "Balasan",
         "source_smtp": "SMTP",
         "results": "Hasil kampanye",
@@ -1663,7 +1663,13 @@
         "opened": "Dibuka",
         "clicked": "Diklik",
         "latest": "Kampanye terbaru",
-        "latestResult": "{sent} terkirim · {delivered} sampai · {failed} gagal"
+        "latestResult": "{sent} terkirim · {delivered} sampai · {failed} gagal",
+        "txnResults": "Hasil transaksional",
+        "txnRecent": "Kiriman transaksional terbaru",
+        "status_sent": "Terkirim",
+        "status_delivered": "Sampai",
+        "status_failed": "Gagal",
+        "deletedTemplate": "Templat dihapus"
       }
     }
   },

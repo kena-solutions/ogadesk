@@ -435,7 +435,7 @@
         "connect": "Set up email",
         "sent": "sent",
         "source_campaigns": "Campaigns",
-        "source_api": "API",
+        "source_api": "Transactional",
         "source_replies": "Replies",
         "source_smtp": "SMTP",
         "results": "Campaign results",
@@ -444,7 +444,13 @@
         "opened": "Opened",
         "clicked": "Clicked",
         "latest": "Latest campaign",
-        "latestResult": "{sent} sent · {delivered} delivered · {failed} failed"
+        "latestResult": "{sent} sent · {delivered} delivered · {failed} failed",
+        "txnResults": "Transactional results",
+        "txnRecent": "Recent transactional sends",
+        "status_sent": "Sent",
+        "status_delivered": "Delivered",
+        "status_failed": "Failed",
+        "deletedTemplate": "Deleted template"
       }
     }
   },

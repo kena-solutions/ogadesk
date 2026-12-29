@@ -50,6 +50,16 @@ describe('GET /api/dashboard/messaging', () => {
     expect(rpc).toHaveBeenCalledWith('channel_send_stats', { p_account: 'acc', p_channel: 'email', p_days: 30, p_tz: 'Africa/Lagos' })
   })
 
+  it('adds the transactional sends, and still answers when they cannot be read', async () => {
+    const stats = { sent: 1, delivered: 1, failed: 0, recent: [] }
+    rpc.mockImplementation(async (name: string) => ({ data: name === 'channel_transactional_stats' ? stats : { sources: {} }, error: null }))
+    expect((await (await get('channel=email')).json()).transactional).toEqual(stats)
+    rpc.mockImplementation(async (name: string) => (name === 'channel_transactional_stats' ? { data: null, error: { message: 'boom' } } : { data: { sources: {} }, error: null }))
+    const res = await get('channel=email')
+    expect(res.status).toBe(200)
+    expect((await res.json()).transactional).toBeNull()
+  })
+
   it('reports a database failure', async () => {
     rpc.mockResolvedValue({ data: null, error: { message: 'boom' } })
     expect((await get('channel=email')).status).toBe(500)

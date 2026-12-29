@@ -1654,7 +1654,7 @@
         "connect": "Sanidi barua pepe",
         "sent": "zimetumwa",
         "source_campaigns": "Kampeni",
-        "source_api": "API",
+        "source_api": "Miamala",
         "source_replies": "Majibu",
         "source_smtp": "SMTP",
         "results": "Matokeo ya kampeni",
@@ -1663,7 +1663,13 @@
         "opened": "Zimefunguliwa",
         "clicked": "Zimebofywa",
         "latest": "Kampeni ya karibuni",
-        "latestResult": "{sent} zimetumwa · {delivered} zimefika · {failed} zimeshindikana"
+        "latestResult": "{sent} zimetumwa · {delivered} zimefika · {failed} zimeshindikana",
+        "txnResults": "Matokeo ya miamala",
+        "txnRecent": "Ujumbe wa miamala wa hivi karibuni",
+        "status_sent": "Umetumwa",
+        "status_delivered": "Umefika",
+        "status_failed": "Umeshindikana",
+        "deletedTemplate": "Kiolezo kilichofutwa"
       }
     }
   },

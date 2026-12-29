@@ -38,6 +38,7 @@ export const featureUseCases = {
   'widget.activity': NON_DEV,
   'widget.sms': ALL, // SMS card: developers send texts through the API (shown only while the platform offers SMS)
   'widget.email': ALL, // Email card: developers send email through the API and SMTP
+  'widget.transactionalSends': ALL, // SMS and Email cards: transactional results and recent sends
   'tile.inbox': NON_DEV, // attention tiles: waiting, unassigned, reply windows closing
   'setup.generic': NON_DEV, // contacts/template/teammate setup steps (WhatsApp is shown to everyone)
   'kpi.dealsWon': ['sales'],

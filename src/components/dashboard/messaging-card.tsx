@@ -28,6 +28,12 @@ interface Messaging {
     results: { delivered: number; failed: number; opened: number; clicked: number }
     latest: { id: string; name: string; status: string; at: string; sent: number; delivered: number; failed: number } | null
   }
+  transactional: {
+    sent: number
+    delivered: number
+    failed: number
+    recent: { id: string; to: string; template: string | null; status: 'sent' | 'delivered' | 'failed'; at: string }[]
+  } | null
   sms?: { balance: number; free: number; claimable: number }
   email?: { today: number; month: number; bought: number; daily: number | null; monthly: number | null; connected: boolean }
 }
@@ -75,6 +81,7 @@ export function MessagingCard({ channel, days }: { channel: Channel; days: Overv
   const n = (v: number) => format.number(v)
   const campaignsOn = isFeatureEnabled(channel === 'sms' ? 'action.smsCampaign' : 'action.emailCampaign', useCases, channels)
   const Icon = channel === 'sms' ? MessageSquareText : Mail
+  const txnOn = isFeatureEnabled('widget.transactionalSends', useCases, channels)
 
   return (
     <Card className="h-full">
@@ -109,6 +116,7 @@ export function MessagingCard({ channel, days }: { channel: Channel; days: Overv
     const { sources, daily, results, latest } = data.stats
     const total = sources.campaigns + sources.api + sources.replies + sources.smtp
     const sentLabel = t('sent')
+    const txn = txnOn && data.transactional?.recent.length ? data.transactional : null
     const parts = (
       [
         ['campaigns', sources.campaigns],
@@ -214,6 +222,49 @@ export function MessagingCard({ channel, days }: { channel: Channel; days: Overv
                 </div>
               ))}
             </dl>
+          </div>
+        ) : null}
+
+        {txn ? (
+          <div>
+            <p className="mb-1 text-xs font-medium text-muted-foreground">{t('txnResults')}</p>
+            <dl className="grid grid-cols-3 gap-0.5 overflow-hidden rounded-lg text-xs">
+              {(
+                [
+                  ['status_sent', txn.sent],
+                  ['delivered', txn.delivered],
+                  ['failed', txn.failed],
+                ] as const
+              ).map(([key, value]) => (
+                <div key={key} className="bg-muted/60 px-2 py-1.5">
+                  <dd className="text-sm font-semibold text-foreground tabular-nums">{n(value)}</dd>
+                  <dt className="text-muted-foreground">{t(key)}</dt>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-3 mb-1 text-xs font-medium text-muted-foreground">{t('txnRecent')}</p>
+            <ul className="divide-y divide-border">
+              {txn.recent.map((send) => (
+                <li key={send.id} className="flex items-center justify-between gap-3 py-1.5">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm text-foreground" dir="ltr">
+                      {send.to}
+                    </p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {send.template ?? t('deletedTemplate')} · {format.dateTime(new Date(send.at), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                    </p>
+                  </div>
+                  <span
+                    className={cn(
+                      'shrink-0 text-xs',
+                      send.status === 'failed' ? 'text-destructive' : send.status === 'delivered' ? 'text-primary' : 'text-muted-foreground',
+                    )}
+                  >
+                    {t(`status_${send.status}`)}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         ) : null}
 

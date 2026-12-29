@@ -435,7 +435,7 @@
         "connect": "Configurar correo",
         "sent": "enviados",
         "source_campaigns": "Campañas",
-        "source_api": "API",
+        "source_api": "Transaccionales",
         "source_replies": "Respuestas",
         "source_smtp": "SMTP",
         "results": "Resultados de campañas",
@@ -444,7 +444,13 @@
         "opened": "Abiertos",
         "clicked": "Con clic",
         "latest": "Última campaña",
-        "latestResult": "{sent} enviados · {delivered} entregados · {failed} fallidos"
+        "latestResult": "{sent} enviados · {delivered} entregados · {failed} fallidos",
+        "txnResults": "Resultados transaccionales",
+        "txnRecent": "Envíos transaccionales recientes",
+        "status_sent": "Enviado",
+        "status_delivered": "Entregado",
+        "status_failed": "Fallido",
+        "deletedTemplate": "Plantilla eliminada"
       }
     }
   },
