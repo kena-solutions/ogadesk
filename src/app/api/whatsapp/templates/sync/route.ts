@@ -165,12 +165,10 @@ export async function POST(request?: Request) {
       }
     }
 
-    let configsQuery = supabase
+    const { data: configs, error: configsError } = await supabase
       .from('whatsapp_config')
       .select('*')
       .eq('account_id', accountId)
-    if (onlyConfigId) configsQuery = configsQuery.eq('id', onlyConfigId)
-    const { data: configs, error: configsError } = await configsQuery
 
     if (configsError) {
       return NextResponse.json(
@@ -179,7 +177,13 @@ export async function POST(request?: Request) {
       )
     }
 
-    const connections = ((configs ?? []) as WhatsAppConfigRow[]).filter((c) => c.waba_id)
+    const withWaba = ((configs ?? []) as WhatsAppConfigRow[]).filter((c) => c.waba_id)
+    // Two connections on the same WhatsApp Business Account share one template catalog:
+    // sync that catalog once, or every template would be imported twice.
+    const sameWaba = (c: WhatsAppConfigRow) => withWaba.filter((o) => o.waba_id === c.waba_id).map((o) => o.id)
+    const wanted = onlyConfigId ? withWaba.filter((c) => c.id === onlyConfigId) : withWaba
+    const seenWabas = new Set<string>()
+    const connections = wanted.filter((c) => (seenWabas.has(c.waba_id as string) ? false : (seenWabas.add(c.waba_id as string), true)))
     if (connections.length === 0) {
       return NextResponse.json({ error: t('common.wabaIdMissing') }, { status: 400 })
     }
@@ -284,17 +288,19 @@ export async function POST(request?: Request) {
         updated_at: new Date().toISOString(),
       }
 
+      // The same template may already be here under another connection of this WABA (or none): update it, never add a copy.
+      const owners = sameWaba(config)
       const { data: matches, error: lookupErr } = await supabase
         .from('message_templates')
-        .select('id, status')
+        .select('id, status, whatsapp_config_id, meta_template_id')
         .eq('account_id', accountId)
-        .eq('whatsapp_config_id', config.id)
         .eq('name', t.name)
         .eq('language', t.language)
+        .or(`whatsapp_config_id.in.(${owners.join(',')}),whatsapp_config_id.is.null`)
         .order('updated_at', { ascending: false })
         .order('id')
-        .limit(1)
-      const existing = matches?.[0]
+      const rows = (matches ?? []) as { id: string; status: string; whatsapp_config_id: string | null; meta_template_id: string | null }[]
+      const existing = rows.find((m) => m.meta_template_id === t.id) ?? rows.find((m) => m.whatsapp_config_id === config.id) ?? rows[0]
 
       if (lookupErr) {
         errors.push({
@@ -308,7 +314,7 @@ export async function POST(request?: Request) {
       if (existing?.id) {
         const { error: updErr } = await supabase
           .from('message_templates')
-          .update(row)
+          .update({ ...row, whatsapp_config_id: existing.whatsapp_config_id ?? config.id })
           .eq('id', existing.id)
         if (updErr) {
           errors.push({

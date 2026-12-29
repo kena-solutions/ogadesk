@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const templateUpdates: { patch: Record<string, unknown>; id: unknown }[] = []
 const templateInserts: Record<string, unknown>[] = []
-let localTemplates: { id: string }[] = []
+let localTemplates: Record<string, unknown>[] = []
+let extraConfigs: Record<string, unknown>[] = []
 
 function makeSupabaseMock() {
   function builder(table: string) {
@@ -29,7 +30,7 @@ function makeSupabaseMock() {
 
     const b: Record<string, unknown> = {}
     const chain = () => b
-    for (const m of ['select', 'order', 'limit']) b[m] = vi.fn(chain)
+    for (const m of ['select', 'order', 'limit', 'or']) b[m] = vi.fn(chain)
     b.eq = vi.fn((column: string, value: unknown) => {
       filters.push([column, value])
       if (pendingUpdate && column === 'id') {
@@ -57,7 +58,7 @@ function makeSupabaseMock() {
     b.then = (resolve: (v: unknown) => unknown) => {
       // The sync route lists every connection on the account (bare await).
       if (table === 'whatsapp_config') {
-        return resolve({ data: [(result() as { data: unknown }).data], error: null })
+        return resolve({ data: [(result() as { data: unknown }).data, ...extraConfigs], error: null })
       }
       return resolve(
         pendingUpdate || table !== 'message_templates' ? { data: null, error: null } : result(),
@@ -103,6 +104,7 @@ beforeEach(() => {
   templateUpdates.length = 0
   templateInserts.length = 0
   localTemplates = []
+  extraConfigs = []
   supabaseMock = makeSupabaseMock()
   vi.stubGlobal(
     'fetch',
@@ -152,5 +154,33 @@ describe('POST /api/whatsapp/templates/sync', () => {
 
     expect(body).toMatchObject({ success: true, updated: 1, errors: [] })
     expect(templateUpdates[0].id).toBe('newest')
+  })
+
+  it('syncs a catalog once when two connections share a WhatsApp Business Account', async () => {
+    extraConfigs = [{ id: 'cfg-2', account_id: 'acct-1', mode: 'custom', phone_number_id: 'pn-2', waba_id: 'WABA-1', access_token: 'enc' }]
+
+    const body = await (await POST()).json()
+
+    expect(body).toMatchObject({ success: true, inserted: 1, total: 1 })
+    expect(templateInserts).toHaveLength(1)
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(1)
+  })
+
+  it('still syncs two different WhatsApp Business Accounts separately', async () => {
+    extraConfigs = [{ id: 'cfg-2', account_id: 'acct-1', mode: 'custom', phone_number_id: 'pn-2', waba_id: 'WABA-2', access_token: 'enc' }]
+
+    const body = await (await POST()).json()
+
+    expect(body).toMatchObject({ inserted: 2 })
+    expect(vi.mocked(fetch)).toHaveBeenCalledTimes(2)
+  })
+
+  it('updates a copy that another connection of the same WABA already holds, and keeps its connection', async () => {
+    localTemplates = [{ id: 'held', status: 'PENDING', whatsapp_config_id: 'cfg-9', meta_template_id: 'meta-1' }]
+
+    const body = await (await POST()).json()
+
+    expect(body).toMatchObject({ inserted: 0, updated: 1 })
+    expect(templateUpdates[0]).toMatchObject({ id: 'held', patch: { whatsapp_config_id: 'cfg-9' } })
   })
 })
