@@ -19,6 +19,9 @@ interface AssistantContext {
   /** Open the assistant (optionally sending a first message). */
   openAssistant: (prompt?: string) => void
   closeAssistant: () => void
+  /** Whether the floating button is on screen, and where it was dragged to. */
+  launcherShown: boolean
+  launcherAt: { left: number; top: number } | null
 }
 
 const Ctx = createContext<AssistantContext | null>(null)
@@ -57,14 +60,16 @@ export function AssistantProvider({ name, children }: { name: string; children: 
     return () => window.removeEventListener('keydown', onKey)
   }, [enabled])
 
-  const value = useMemo(() => ({ name, open, openAssistant, closeAssistant }), [name, open, openAssistant, closeAssistant])
+  const [launcherAt, setLauncherAt] = useState<{ left: number; top: number } | null>(null)
+  const launcherShown = enabled && !onAssistantPage && !open
+  const value = useMemo(() => ({ name, open, openAssistant, closeAssistant, launcherShown, launcherAt }), [name, open, openAssistant, closeAssistant, launcherShown, launcherAt])
   const showOverlay = enabled && open && !onAssistantPage
 
   return (
     <Ctx.Provider value={value}>
       {children}
-      {enabled && !onAssistantPage && !open && (
-        <AssistantLauncher label={t('openAssistant', { name })} hint={`Ctrl/⌘ J · ${t('dragHint')}`} onOpen={() => openAssistant()} />
+      {launcherShown && (
+        <AssistantLauncher onPlace={setLauncherAt} label={t('openAssistant', { name })} hint={`Ctrl/⌘ J · ${t('dragHint')}`} onOpen={() => openAssistant()} />
       )}
       {showOverlay && (
         <>

@@ -80,6 +80,11 @@ function loadVisitorId(fromQuery: string | null): string {
   }
 }
 
+/** ?name / ?email / ?phone on the chat's address fill in its details card, as they do a form. */
+export function prefillFromUrl(field: 'name' | 'email' | 'phone', search = typeof window === 'undefined' ? '' : window.location.search): string {
+  return (new URLSearchParams(search).get(field) ?? '').slice(0, 200);
+}
+
 const sessionKey = (publicId: string) => `ogadesk:chat:${publicId}`;
 
 function readSession(publicId: string): Session | null {
@@ -874,10 +879,10 @@ function DetailsCard({
   onSubmit: (d: { name: string; phone: string; email: string; honeypot: string; skip?: boolean }) => Promise<void>;
   codeText: (c: ValidationCode) => string;
 }) {
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [name, setName] = useState(() => prefillFromUrl('name'));
+  const [phone, setPhone] = useState(() => prefillFromUrl('phone'));
   const [country, setCountry] = useState(defaultCountry);
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(() => prefillFromUrl('email'));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErr, setFieldErr] = useState<Record<string, string>>({});

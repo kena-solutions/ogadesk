@@ -89,7 +89,8 @@
     "forms": "Forms",
     "partner": "Partner program",
     "integrations": "Integrations",
-    "templates": "Templates"
+    "templates": "Templates",
+    "menuFeedback": "Send feedback"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -5509,7 +5510,8 @@
       "pricing": "Pricing",
       "login": "Log in",
       "getStarted": "Get started",
-      "dashboard": "Dashboard"
+      "dashboard": "Dashboard",
+      "talkToSales": "Talk to sales"
     },
     "hero": {
       "title": "Sales, support and marketing, all on WhatsApp",
@@ -5551,7 +5553,9 @@
       "savePromo": "{promo}: {percent}% off",
       "comingSoon": "(coming soon)",
       "smsNote": "SMS is separate: buy credits when you need them, with no monthly fee.",
-      "smsLink": "See SMS"
+      "smsLink": "See SMS",
+      "salesQuestion": "Need something bigger or have questions?",
+      "salesLink": "Talk to sales"
     },
     "footer": {
       "login": "Log in",
@@ -7849,7 +7853,8 @@
     "signupSync": "Sync your app's signups",
     "metaPartner": "Meta Business Partner",
     "caseStudy": "Case study: our CRM",
-    "llms": "llms.txt"
+    "llms": "llms.txt",
+    "talkToSales": "Talk to sales"
   },
   "NotFound": {
     "eyebrow": "Error 404",
@@ -8655,5 +8660,14 @@
     "warnMessage": "This trigger has no customer message, so a message text rule will not match it.",
     "warnSubject": "An email subject rule only matches when the trigger is an email message.",
     "warnAnswer": "Form answers are only there when the trigger is Form Submitted."
+  },
+  "SupportChat": {
+    "open": "Chat with support",
+    "title": "OgaDesk support",
+    "close": "Close"
+  },
+  "TalkToSales": {
+    "title": "Talk to our sales team",
+    "subtitle": "Tell us what you need and we will show you how {brand} fits your business."
   }
 }

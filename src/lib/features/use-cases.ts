@@ -75,6 +75,8 @@ export const featureUseCases = {
 
   'action.contactSummary': NON_DEV, // AI summary of a customer on the contact panel and contact tab
   'action.customerPromises': ['support', 'sales'], // dated customer promises found in chats, with reminders
+  'action.sendFeedback': ALL, // account menu → Send feedback (our own feedback form)
+  'action.supportChat': ALL, // floating button beside the assistant: live chat with OgaDesk support
   'card.notificationPrefs': ALL, // Your profile → Notifications (AI handoff, customer promises, performance emails)
   'email.performanceReport': ALL, // weekly and monthly summary to owners and admins; its sections follow their own features
   'card.autoTagging': NON_DEV, // the Auto-tagging card in Settings → Fields & tags

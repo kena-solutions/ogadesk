@@ -11,6 +11,7 @@ import { isRtl } from "@/i18n/locales";
 import { ThemedToaster } from "@/components/themed-toaster";
 import { ReferralClickBeacon } from "@/components/partner/referral-click-beacon";
 import { AnalyticsLoader } from "@/components/analytics/analytics-loader";
+import { SiteChat } from "@/components/support/site-chat";
 import { getAnalyticsConfig } from "@/lib/analytics/config";
 import {
   DEFAULT_MODE,
@@ -144,6 +145,7 @@ export default async function RootLayout({
             <ThemedToaster />
             <ReferralClickBeacon />
             <AnalyticsLoader config={analytics} />
+            <SiteChat />
           </ThemeProvider>
         </IntlProvider>
       </body>

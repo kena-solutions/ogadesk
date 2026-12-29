@@ -89,7 +89,8 @@
     "forms": "Formulaires",
     "partner": "Programme partenaire",
     "integrations": "Intégrations",
-    "templates": "Modèles"
+    "templates": "Modèles",
+    "menuFeedback": "Envoyer un avis"
   },
   "ModeToggle": {
     "switchMode": "Passer en mode {mode}"
@@ -5483,7 +5484,8 @@
       "pricing": "Tarifs",
       "login": "Se connecter",
       "getStarted": "Commencer",
-      "dashboard": "Tableau de bord"
+      "dashboard": "Tableau de bord",
+      "talkToSales": "Contacter les ventes"
     },
     "hero": {
       "title": "Ventes, support et marketing, tout sur WhatsApp",
@@ -5525,7 +5527,9 @@
       "savePromo": "{promo} : {percent} % de réduction",
       "comingSoon": "(bientôt)",
       "smsNote": "Les SMS sont à part : achetez des crédits quand vous en avez besoin, sans abonnement.",
-      "smsLink": "Voir les SMS"
+      "smsLink": "Voir les SMS",
+      "salesQuestion": "Un besoin plus large ou des questions ?",
+      "salesLink": "Contacter les ventes"
     },
     "footer": {
       "login": "Se connecter",
@@ -7849,7 +7853,8 @@
     "signupSync": "Synchroniser vos inscriptions",
     "metaPartner": "Partenaire commercial de Meta",
     "caseStudy": "Étude de cas : notre CRM",
-    "llms": "llms.txt"
+    "llms": "llms.txt",
+    "talkToSales": "Contacter les ventes"
   },
   "NotFound": {
     "eyebrow": "Erreur 404",
@@ -8655,5 +8660,14 @@
     "warnMessage": "Ce déclencheur n’a pas de message client : une règle sur le texte ne correspondra pas.",
     "warnSubject": "Une règle sur l’objet ne correspond que si le déclencheur est un e-mail.",
     "warnAnswer": "Les réponses de formulaire n’existent qu’avec le déclencheur Formulaire envoyé."
+  },
+  "SupportChat": {
+    "open": "Discuter avec le support",
+    "title": "Support OgaDesk",
+    "close": "Fermer"
+  },
+  "TalkToSales": {
+    "title": "Parlez à notre équipe commerciale",
+    "subtitle": "Dites-nous ce qu’il vous faut et nous vous montrerons comment {brand} s’adapte à votre entreprise."
   }
 }

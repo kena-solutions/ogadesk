@@ -91,6 +91,7 @@ export const EMBED_SCRIPT = `(function () {
     '@keyframes ogring{0%,60%,100%{transform:scale(1)}10%{transform:scale(1.14)}20%{transform:scale(1)}30%{transform:scale(1.1)}40%{transform:scale(1)}}' +
     '@keyframes ogpop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}' +
     '.og-pulse{animation:ogpulse 2.2s infinite}.og-bounce{animation:ogbounce 3s infinite}.og-wiggle{animation:ogwiggle 4s infinite}.og-ring{animation:ogring 3.5s infinite}' +
+    '[data-og-hidden]{display:none!important}' +
     '@media (prefers-reduced-motion:reduce){.og-pulse,.og-bounce,.og-wiggle,.og-ring{animation:none!important}}';
   function isMobile() { return /mobi|android|iphone/i.test(navigator.userAgent) || window.innerWidth < 600; }
   function isDark(theme) { return theme === 'dark' || (theme !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
@@ -141,6 +142,13 @@ export const EMBED_SCRIPT = `(function () {
     } catch (e) { return true; }
   }
 
+  // For single-page sites: ogadesk.hide() / ogadesk.show().
+  var parts = window.__ogadeskParts || (window.__ogadeskParts = []);
+  function mark(el) { if (window.__ogadeskHidden) el.setAttribute('data-og-hidden', ''); else el.removeAttribute('data-og-hidden'); }
+  var api = window.ogadesk || (window.ogadesk = {});
+  api.hide = function () { window.__ogadeskHidden = true; parts.forEach(mark); };
+  api.show = function () { window.__ogadeskHidden = false; parts.forEach(mark); };
+
   function widget(id) {
     if (done['w' + id]) return; done['w' + id] = true;
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -177,7 +185,7 @@ export const EMBED_SCRIPT = `(function () {
     }
     function hideTeaser() { teaser.style.display = 'none'; }
     function showTeaser(withSound) {
-      if (!cfg || !cfg.widget || !cfg.widget.preMessage || opened) return;
+      if (!cfg || !cfg.widget || !cfg.widget.preMessage || opened || window.__ogadeskHidden) return;
       teaser.style.display = 'flex'; teaser.style.animation = 'ogpop .35s ease both';
       if (withSound) beep(cfg.widget.sound, function () { return teaser.style.display === 'flex'; });
       if (!PREVIEW) store('ogadesk:teaser:' + id, '1');
@@ -243,7 +251,7 @@ export const EMBED_SCRIPT = `(function () {
       var first = !btn.parentNode;
       apply(c);
       if (first) {
-        document.body.appendChild(panel); document.body.appendChild(teaser); document.body.appendChild(btn);
+        [panel, teaser, btn].forEach(function (el) { parts.push(el); mark(el); document.body.appendChild(el); });
         if (!PREVIEW && w.preMessage && (w.preMessageRepeat === 'always' || (!store('ogadesk:teaser:' + id) && !store('ogadesk:opened:' + id)))) {
           teaserTimer = setTimeout(function () { showTeaser(true); }, Math.max(0, (w.preMessageDelay == null ? 4 : w.preMessageDelay)) * 1000);
         }

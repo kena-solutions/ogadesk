@@ -89,7 +89,8 @@
     "forms": "Formularios",
     "partner": "Programa de socios",
     "integrations": "Integraciones",
-    "templates": "Plantillas"
+    "templates": "Plantillas",
+    "menuFeedback": "Enviar comentarios"
   },
   "ModeToggle": {
     "switchMode": "Cambiar al modo {mode}"
@@ -5509,7 +5510,8 @@
       "pricing": "Precios",
       "login": "Iniciar sesión",
       "getStarted": "Empezar",
-      "dashboard": "Panel"
+      "dashboard": "Panel",
+      "talkToSales": "Hablar con ventas"
     },
     "hero": {
       "title": "Ventas, soporte y marketing, todo en WhatsApp",
@@ -5551,7 +5553,9 @@
       "savePromo": "{promo}: {percent}% de descuento",
       "comingSoon": "(próximamente)",
       "smsNote": "Los SMS van aparte: compra créditos cuando los necesites, sin cuota mensual.",
-      "smsLink": "Ver SMS"
+      "smsLink": "Ver SMS",
+      "salesQuestion": "¿Necesitas algo más grande o tienes preguntas?",
+      "salesLink": "Hablar con ventas"
     },
     "footer": {
       "login": "Iniciar sesión",
@@ -7849,7 +7853,8 @@
     "signupSync": "Sincroniza tus registros",
     "metaPartner": "Socio comercial de Meta",
     "caseStudy": "Caso de estudio: nuestro CRM",
-    "llms": "llms.txt"
+    "llms": "llms.txt",
+    "talkToSales": "Hablar con ventas"
   },
   "NotFound": {
     "eyebrow": "Error 404",
@@ -8655,5 +8660,14 @@
     "warnMessage": "Este disparador no tiene mensaje del cliente, así que una regla de texto no coincidirá.",
     "warnSubject": "Una regla de asunto solo coincide cuando el disparador es un correo.",
     "warnAnswer": "Las respuestas de formulario solo existen con el disparador Formulario enviado."
+  },
+  "SupportChat": {
+    "open": "Chatear con soporte",
+    "title": "Soporte de OgaDesk",
+    "close": "Cerrar"
+  },
+  "TalkToSales": {
+    "title": "Habla con nuestro equipo de ventas",
+    "subtitle": "Cuéntanos qué necesitas y te mostraremos cómo encaja {brand} en tu negocio."
   }
 }

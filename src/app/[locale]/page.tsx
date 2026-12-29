@@ -242,6 +242,9 @@ export default async function LandingPage({
             <Link href={localizedPath(locale, '/help')} className={cn(buttonVariants({ variant: 'ghost' }), 'hidden sm:inline-flex')}>
               {t('footer.help')}
             </Link>
+            <Link href="/talk-to-sales" className={cn(buttonVariants({ variant: 'ghost' }), 'hidden lg:inline-flex')}>
+              {t('nav.talkToSales')}
+            </Link>
             <LanguageSwitcher mode="path" iconOnly />
             {signedIn ? (
               <Link href="/dashboard" className={buttonVariants()}>
@@ -360,6 +363,9 @@ export default async function LandingPage({
             </div>
           )}
           </PricingPeriod>
+          <p className="mt-8 text-center text-sm text-muted-foreground">
+            {t('pricing.salesQuestion')} <Link href="/talk-to-sales" className="font-medium text-primary underline">{t('pricing.salesLink')}</Link>
+          </p>
         </section>
 
         <section id="faq" className="mx-auto max-w-3xl px-4 pb-24 sm:px-6">

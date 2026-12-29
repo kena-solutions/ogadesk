@@ -182,7 +182,8 @@
     "forms": "Fomu",
     "partner": "Mpango wa washirika",
     "integrations": "Miunganisho",
-    "templates": "Violezo"
+    "templates": "Violezo",
+    "menuFeedback": "Tuma maoni"
   },
   "ModeToggle": {
     "switchMode": "Badili kwenda hali ya {mode}"
@@ -207,7 +208,8 @@
       "pricing": "Bei",
       "login": "Ingia",
       "getStarted": "Anza",
-      "dashboard": "Dashibodi"
+      "dashboard": "Dashibodi",
+      "talkToSales": "Ongea na mauzo"
     },
     "hero": {
       "title": "Mauzo, huduma kwa wateja na masoko, yote kwenye WhatsApp",
@@ -249,7 +251,9 @@
       "savePromo": "{promo}: punguzo la {percent}%",
       "comingSoon": "(inakuja)",
       "smsNote": "SMS ni tofauti: nunua mikopo unapohitaji, bila ada ya kila mwezi.",
-      "smsLink": "Angalia SMS"
+      "smsLink": "Angalia SMS",
+      "salesQuestion": "Unahitaji zaidi au una maswali?",
+      "salesLink": "Ongea na mauzo"
     },
     "footer": {
       "login": "Ingia",
@@ -7849,7 +7853,8 @@
     "signupSync": "Sawazisha wanaojisajili kwenye programu",
     "metaPartner": "Mshirika wa Biashara wa Meta",
     "caseStudy": "Mfano: CRM yetu",
-    "llms": "llms.txt"
+    "llms": "llms.txt",
+    "talkToSales": "Ongea na mauzo"
   },
   "NotFound": {
     "eyebrow": "Hitilafu 404",
@@ -8655,5 +8660,14 @@
     "warnMessage": "Kichochezi hiki hakina ujumbe wa mteja, kwa hivyo kanuni ya maandishi haitalingana.",
     "warnSubject": "Kanuni ya mada hulingana tu kichochezi kikiwa barua pepe.",
     "warnAnswer": "Majibu ya fomu yapo tu kichochezi kikiwa Fomu Imetumwa."
+  },
+  "SupportChat": {
+    "open": "Piga gumzo na usaidizi",
+    "title": "Usaidizi wa OgaDesk",
+    "close": "Funga"
+  },
+  "TalkToSales": {
+    "title": "Ongea na timu yetu ya mauzo",
+    "subtitle": "Tueleze unachohitaji nasi tutakuonyesha jinsi {brand} inavyofaa biashara yako."
   }
 }

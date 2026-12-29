@@ -1,5 +1,6 @@
 "use client";
 
+import { clearSupportChat } from "@/lib/platform-forms";
 import {
   createContext,
   useContext,
@@ -432,6 +433,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     const supabase = createClient();
     await supabase.auth.signOut();
+    try {
+      clearSupportChat(window.localStorage);
+    } catch {
+      /* storage blocked: there is nothing saved to clear */
+    }
     setUser(null);
     setProfile(null);
     setAccount(null);

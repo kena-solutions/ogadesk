@@ -89,7 +89,8 @@
     "forms": "Formulários",
     "partner": "Programa de parceiros",
     "integrations": "Integrações",
-    "templates": "Modelos"
+    "templates": "Modelos",
+    "menuFeedback": "Enviar comentários"
   },
   "ModeToggle": {
     "switchMode": "Mudar para o modo {mode}"
@@ -5509,7 +5510,8 @@
       "pricing": "Preços",
       "login": "Entrar",
       "getStarted": "Começar",
-      "dashboard": "Painel"
+      "dashboard": "Painel",
+      "talkToSales": "Falar com vendas"
     },
     "hero": {
       "title": "Vendas, suporte e marketing, tudo no WhatsApp",
@@ -5551,7 +5553,9 @@
       "savePromo": "{promo}: {percent}% de desconto",
       "comingSoon": "(em breve)",
       "smsNote": "Os SMS são à parte: compre créditos quando precisar, sem mensalidade.",
-      "smsLink": "Ver SMS"
+      "smsLink": "Ver SMS",
+      "salesQuestion": "Precisa de algo maior ou tem dúvidas?",
+      "salesLink": "Falar com vendas"
     },
     "footer": {
       "login": "Entrar",
@@ -7849,7 +7853,8 @@
     "signupSync": "Sincronize seus cadastros",
     "metaPartner": "Parceiro de negócios da Meta",
     "caseStudy": "Estudo de caso: nosso CRM",
-    "llms": "llms.txt"
+    "llms": "llms.txt",
+    "talkToSales": "Falar com vendas"
   },
   "NotFound": {
     "eyebrow": "Erro 404",
@@ -8655,5 +8660,14 @@
     "warnMessage": "Este gatilho não tem mensagem do cliente, então uma regra de texto não vai corresponder.",
     "warnSubject": "Uma regra de assunto só corresponde quando o gatilho é um e-mail.",
     "warnAnswer": "Respostas de formulário só existem com o gatilho Formulário enviado."
+  },
+  "SupportChat": {
+    "open": "Conversar com o suporte",
+    "title": "Suporte OgaDesk",
+    "close": "Fechar"
+  },
+  "TalkToSales": {
+    "title": "Fale com a nossa equipa de vendas",
+    "subtitle": "Diga-nos o que precisa e mostramos como o {brand} se adapta ao seu negócio."
   }
 }

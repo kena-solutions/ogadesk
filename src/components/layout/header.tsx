@@ -4,7 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/use-auth";
 import { useFeatureGate } from "@/hooks/use-feature-gate";
-import { LogOut, Menu, Settings as SettingsIcon, User } from "lucide-react";
+import { LogOut, Menu, MessageSquarePlus, Settings as SettingsIcon, User } from "lucide-react";
+import { useState } from "react";
+import { FeedbackDialog } from "@/components/support/feedback-dialog";
+import { isFeatureEnabled } from "@/lib/features/use-cases";
+import { supportInfo } from "@/lib/support/session";
 import {
   Avatar,
   AvatarFallback,
@@ -56,7 +60,10 @@ import { useTranslations } from "next-intl";
 export function Header({ onOpenSidebar }: HeaderProps) {
   const t = useTranslations("Header");
   const pathname = usePathname();
-  const { profile, signOut } = useAuth();
+  const { user, profile, useCases, signOut } = useAuth();
+  const [feedback, setFeedback] = useState(false);
+  // Not during a staff support session: they must not write as the customer.
+  const canSendFeedback = !supportInfo(user) && isFeatureEnabled("action.sendFeedback", useCases);
   const featureOn = useFeatureGate();
   const tNav = useTranslations("Sidebar");
   // Flows and AI agents are named by their menu entry.
@@ -150,6 +157,15 @@ export function Header({ onOpenSidebar }: HeaderProps) {
             <SettingsIcon className="size-4" />
             {t("menuSettings")}
           </DropdownMenuItem>
+          {canSendFeedback && (
+            <DropdownMenuItem
+              onClick={() => setFeedback(true)}
+              className="text-popover-foreground focus:bg-accent focus:text-accent-foreground"
+            >
+              <MessageSquarePlus className="size-4" />
+              {t("menuFeedback")}
+            </DropdownMenuItem>
+          )}
           <DropdownMenuSeparator className="bg-border" />
           <DropdownMenuItem
             onClick={signOut}
@@ -160,6 +176,7 @@ export function Header({ onOpenSidebar }: HeaderProps) {
           </DropdownMenuItem>
         </DropdownMenuContent>
         </DropdownMenu>
+        {feedback && <FeedbackDialog onClose={() => setFeedback(false)} />}
       </div>
     </header>
   );

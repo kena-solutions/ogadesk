@@ -19,6 +19,7 @@ import { ReferralAttribution } from "@/components/partner/referral-attribution";
 import { CommandPalette } from "@/components/command-palette/command-palette";
 import { UpgradeHost } from "@/components/billing/upgrade-host";
 import { AssistantProvider } from "@/components/assistant/assistant-provider";
+import { SupportChatButton } from "@/components/support/support-chat-button";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 import { AnalyticsIdentify } from "@/components/analytics/analytics-identify";
 import { useTotalUnread } from "@/hooks/use-total-unread";
@@ -115,6 +116,8 @@ function SignedInShell({
       {/* Cmd/Ctrl+K search and quick actions (desktop only). */}
       <CommandPalette />
       <UpgradeHost />
+      {/* Chat with OgaDesk support, beside the assistant's button. */}
+      <SupportChatButton />
       <Sidebar open={sidebarOpen} onClose={closeSidebar} totalUnread={totalUnread} />
       <div className="relative flex min-w-0 flex-1 flex-col overflow-clip">
         <SupportSessionBanner />

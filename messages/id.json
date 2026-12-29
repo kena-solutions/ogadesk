@@ -182,7 +182,8 @@
     "forms": "Formulir",
     "partner": "Program mitra",
     "integrations": "Integrasi",
-    "templates": "Templat"
+    "templates": "Templat",
+    "menuFeedback": "Kirim masukan"
   },
   "ModeToggle": {
     "switchMode": "Beralih ke mode {mode}"
@@ -207,7 +208,8 @@
       "pricing": "Harga",
       "login": "Masuk",
       "getStarted": "Mulai",
-      "dashboard": "Dasbor"
+      "dashboard": "Dasbor",
+      "talkToSales": "Hubungi penjualan"
     },
     "hero": {
       "title": "Penjualan, dukungan, dan pemasaran, semua di WhatsApp",
@@ -249,7 +251,9 @@
       "savePromo": "{promo}: diskon {percent}%",
       "comingSoon": "(segera hadir)",
       "smsNote": "SMS terpisah: beli kredit saat perlu, tanpa biaya bulanan.",
-      "smsLink": "Lihat SMS"
+      "smsLink": "Lihat SMS",
+      "salesQuestion": "Butuh yang lebih besar atau ada pertanyaan?",
+      "salesLink": "Hubungi penjualan"
     },
     "footer": {
       "login": "Masuk",
@@ -7849,7 +7853,8 @@
     "signupSync": "Sinkronkan pendaftar aplikasi",
     "metaPartner": "Mitra Bisnis Meta",
     "caseStudy": "Studi kasus: CRM kami",
-    "llms": "llms.txt"
+    "llms": "llms.txt",
+    "talkToSales": "Hubungi penjualan"
   },
   "NotFound": {
     "eyebrow": "Kesalahan 404",
@@ -8655,5 +8660,14 @@
     "warnMessage": "Pemicu ini tidak punya pesan pelanggan, jadi aturan teks pesan tidak akan cocok.",
     "warnSubject": "Aturan subjek email hanya cocok jika pemicunya email.",
     "warnAnswer": "Jawaban formulir hanya ada jika pemicunya Formulir Dikirim."
+  },
+  "SupportChat": {
+    "open": "Chat dengan dukungan",
+    "title": "Dukungan OgaDesk",
+    "close": "Tutup"
+  },
+  "TalkToSales": {
+    "title": "Bicara dengan tim penjualan kami",
+    "subtitle": "Ceritakan kebutuhan Anda dan kami tunjukkan bagaimana {brand} cocok untuk bisnis Anda."
   }
 }

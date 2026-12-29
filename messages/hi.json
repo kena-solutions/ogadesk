@@ -182,7 +182,8 @@
     "forms": "फ़ॉर्म",
     "partner": "पार्टनर प्रोग्राम",
     "integrations": "इंटीग्रेशन",
-    "templates": "टेम्पलेट"
+    "templates": "टेम्पलेट",
+    "menuFeedback": "सुझाव भेजें"
   },
   "ModeToggle": {
     "switchMode": "{mode} मोड पर जाएँ"
@@ -207,7 +208,8 @@
       "pricing": "क़ीमतें",
       "login": "लॉग इन",
       "getStarted": "शुरू करें",
-      "dashboard": "डैशबोर्ड"
+      "dashboard": "डैशबोर्ड",
+      "talkToSales": "सेल्स से बात करें"
     },
     "hero": {
       "title": "बिक्री, सहायता और मार्केटिंग, सब WhatsApp पर",
@@ -249,7 +251,9 @@
       "savePromo": "{promo}: {percent}% छूट",
       "comingSoon": "(जल्द आ रहा है)",
       "smsNote": "SMS अलग है: ज़रूरत पर क्रेडिट खरीदें, कोई मासिक शुल्क नहीं।",
-      "smsLink": "SMS देखें"
+      "smsLink": "SMS देखें",
+      "salesQuestion": "कुछ बड़ा चाहिए या कोई सवाल है?",
+      "salesLink": "सेल्स से बात करें"
     },
     "footer": {
       "login": "लॉग इन",
@@ -7849,7 +7853,8 @@
     "signupSync": "अपने ऐप के साइनअप सिंक करें",
     "metaPartner": "Meta बिज़नेस पार्टनर",
     "caseStudy": "केस स्टडी: हमारा CRM",
-    "llms": "llms.txt"
+    "llms": "llms.txt",
+    "talkToSales": "सेल्स से बात करें"
   },
   "NotFound": {
     "eyebrow": "त्रुटि 404",
@@ -8655,5 +8660,14 @@
     "warnMessage": "इस ट्रिगर में ग्राहक का संदेश नहीं होता, इसलिए संदेश का नियम मेल नहीं खाएगा।",
     "warnSubject": "ईमेल विषय का नियम तभी मेल खाता है जब ट्रिगर ईमेल हो।",
     "warnAnswer": "फ़ॉर्म के जवाब केवल फ़ॉर्म सबमिट ट्रिगर पर मिलते हैं।"
+  },
+  "SupportChat": {
+    "open": "सहायता टीम से चैट करें",
+    "title": "OgaDesk सहायता",
+    "close": "बंद करें"
+  },
+  "TalkToSales": {
+    "title": "हमारी सेल्स टीम से बात करें",
+    "subtitle": "अपनी ज़रूरत बताएँ, हम दिखाएँगे कि {brand} आपके कारोबार में कैसे काम आता है।"
   }
 }

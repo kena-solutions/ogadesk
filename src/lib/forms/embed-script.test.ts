@@ -41,4 +41,7 @@ describe('embed script', () => {
     expect(uses.length).toBe(1)
     expect(EMBED_SCRIPT).toContain("replace(/</g, '&lt;')")
   })
+  it('lets a single-page site hide the button and bring it back', () => {
+    for (const k of ['api.hide = function', 'api.show = function', 'data-og-hidden', '|| window.__ogadeskHidden) return']) expect(EMBED_SCRIPT).toContain(k)
+  })
 })

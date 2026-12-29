@@ -32,6 +32,7 @@ export function footerColumns(to: (path: string) => string, lang: string = 'en')
       { key: 'status', href: 'https://stats.uptimerobot.com/srN8TLp9NE' },
     ] },
     { title: 'company', links: [
+      { key: 'talkToSales', href: '/talk-to-sales' },
       { key: 'partner', href: '/partners' },
       { key: 'login', href: '/login' },
     ] },

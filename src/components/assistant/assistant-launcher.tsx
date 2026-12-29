@@ -22,7 +22,13 @@ function save(pos: Pos) {
  * The floating assistant button. It sits bottom-right until the person drags it somewhere else (it may be covering a Save
  * button); the spot is remembered. A click or tap opens the assistant; a drag never does. Shift + arrow keys move it too.
  */
-export function AssistantLauncher({ label, hint, onOpen }: { label: string; hint: string; onOpen: () => void }) {
+export function AssistantLauncher({ label, hint, onOpen, onPlace }: {
+  label: string
+  hint: string
+  onOpen: () => void
+  /** Where it has been dragged to (null: still in its corner), for whatever sits beside it. */
+  onPlace?: (at: { left: number; top: number } | null) => void
+}) {
   const ref = useRef<HTMLButtonElement>(null)
   const drag = useRef<DragState | null>(null)
   const swallowClick = useRef(false)
@@ -85,6 +91,11 @@ export function AssistantLauncher({ label, hint, onOpen }: { label: string; hint
   }, [])
 
   const placed = pos ? toPixels(pos, viewport(), BUTTON_SIZE) : null
+  const left = placed?.left
+  const top = placed?.top
+  useEffect(() => {
+    onPlace?.(left === undefined || top === undefined ? null : { left, top })
+  }, [left, top, onPlace])
 
   return (
     <button
