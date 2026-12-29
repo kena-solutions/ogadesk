@@ -3,6 +3,7 @@
 // Welcome message variables: one row per variable of the chosen template, each mapped to a form field (or typed text).
 // Stored as the template's params in order, e.g. ["{{name}}", "{{company}}"]; the server fills them from the answers.
 
+import { Fragment, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -39,37 +40,40 @@ export function TemplatePreview({
   params,
   choices,
   badge,
+  renderTag,
 }: {
   template: { header?: string; body: string; footer?: string; variables: string[] };
   params: string[];
   choices: ParamChoice[];
   /** What the pill says; "Approved" when not given (WhatsApp). */
   badge?: string;
+  /** Shows the tags that are not one of `variables` (contact details, dates...); left as written when not given. */
+  renderTag?: (inner: string) => ReactNode;
 }) {
   const t = useTranslations('Forms.settings');
-  const parts = template.body.split(/(\{\{[A-Za-z0-9_]+\}\})/g);
+  const show = (text: string) =>
+    text.split(/(\{\{[^{}<>]{1,1500}\}\})/g).map((part, i) => {
+      const inner = /^\{\{([^{}<>]+)\}\}$/.exec(part)?.[1];
+      if (!inner) return part;
+      const at = template.variables.indexOf(inner);
+      if (at < 0) return renderTag ? <Fragment key={i}>{renderTag(inner) ?? part}</Fragment> : part;
+      const value = (params[at] ?? '').trim();
+      const field = choices.find((c) => c.token === value);
+      if (value && !field) return <span key={i} className="font-medium">{value}</span>;
+      return (
+        <span key={i} className={cn('rounded px-1 font-medium', field ? 'bg-primary/10 text-primary' : 'bg-amber-500/15 text-amber-600')}>
+          {field ? `{{${field.label}}}` : part}
+        </span>
+      );
+    });
   return (
     <div className="mt-2 space-y-1.5 rounded-lg border border-border bg-muted/40 p-2.5">
       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-600 dark:text-emerald-400">
         <Check className="size-3" aria-hidden />
         {badge ?? t('welcomeApproved')}
       </span>
-      {template.header ? <p className="text-sm font-medium">{template.header}</p> : null}
-      <p className="whitespace-pre-wrap break-words text-sm">
-        {parts.map((part, i) => {
-          const key = /^\{\{([A-Za-z0-9_]+)\}\}$/.exec(part)?.[1];
-          const at = key ? template.variables.indexOf(key) : -1;
-          if (at < 0) return part;
-          const value = (params[at] ?? '').trim();
-          const field = choices.find((c) => c.token === value);
-          if (value && !field) return <span key={i} className="font-medium">{value}</span>;
-          return (
-            <span key={i} className={cn('rounded px-1 font-medium', field ? 'bg-primary/10 text-primary' : 'bg-amber-500/15 text-amber-600')}>
-              {field ? `{{${field.label}}}` : part}
-            </span>
-          );
-        })}
-      </p>
+      {template.header ? <p className="text-sm font-medium">{show(template.header)}</p> : null}
+      <p className="whitespace-pre-wrap break-words text-sm">{show(template.body)}</p>
       {template.footer ? <p className="text-xs text-muted-foreground">{template.footer}</p> : null}
     </div>
   );
@@ -81,7 +85,13 @@ export function WelcomeParams({
   choices,
   disabled,
   onChange,
+  labels,
+  optional,
 }: {
+  /** What each row is called; the tag itself when not given. */
+  labels?: string[];
+  /** Nothing has to be picked: what the empty choice says, and the line above the rows. */
+  optional?: { empty: string; hint: string };
   /** The template's variable keys, in send order ("1", "2" or named). */
   variables: string[];
   params: string[];
@@ -96,26 +106,27 @@ export function WelcomeParams({
     next[i] = v;
     onChange(next);
   };
-  const missing = variables.some((_, i) => !(params[i] ?? '').trim());
+  const missing = !optional && variables.some((_, i) => !(params[i] ?? '').trim());
 
   return (
     <div className="mt-2 space-y-2 rounded-lg border border-border p-2">
-      <p className="text-xs text-muted-foreground">{t('welcomeMapHint')}</p>
+      <p className="text-xs text-muted-foreground">{optional?.hint ?? t('welcomeMapHint')}</p>
       {variables.map((key, i) => {
         const cur = params[i] ?? '';
         const known = choices.some((c) => c.token === cur);
         const text = !known && cur !== '';
         return (
-          <div key={key} className="grid grid-cols-[4rem_1fr] items-center gap-2">
-            <span className="truncate font-mono text-xs text-muted-foreground">{`{{${key}}}`}</span>
+          <div key={key} className="space-y-1">
+            <span className={cn('block break-all text-xs text-muted-foreground', !labels && 'font-mono')}>{labels?.[i] ?? `{{${key}}}`}</span>
             <div className="space-y-1">
               <select
                 className={selectCls}
+                aria-label={labels?.[i] ?? key}
                 disabled={disabled}
                 value={known ? cur : text ? TEXT : ''}
                 onChange={(e) => set(i, e.target.value === TEXT ? ' ' : e.target.value)}
               >
-                <option value="">{t('welcomeMapPick')}</option>
+                <option value="">{optional?.empty ?? t('welcomeMapPick')}</option>
                 {choices.map((c) => (
                   <option key={c.token} value={c.token}>
                     {c.label}

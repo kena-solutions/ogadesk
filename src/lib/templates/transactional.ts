@@ -11,6 +11,7 @@ import { EmailDomainError } from '@/lib/channels/email/domains'
 import { listFromOptions, pickFrom } from '@/lib/channels/email/from'
 import { reserveOutbound, updateOutbound } from '@/lib/outbound/queue'
 
+import { applyContactValues } from './contact-values'
 import { deliverTemplateEmail } from './email-test'
 import { getEmailTemplate } from './email-templates'
 import { fillParams, missingParams } from './params'
@@ -95,15 +96,19 @@ async function valuesFor(db: SupabaseClient, accountId: string, contact: Known |
 
 const ledgerKey = (channel: string, idempotencyKey?: string) => `txn:${channel}:${idempotencyKey ?? crypto.randomUUID()}`
 
-export async function sendTransactionalEmail(db: SupabaseClient, accountId: string, input: { to: string; template: unknown; from?: string; contactId?: string; idempotencyKey?: string }): Promise<TransactionalResult> {
+export async function sendTransactionalEmail(db: SupabaseClient, accountId: string, input: { to: string; template: unknown; from?: string; contactId?: string; idempotencyKey?: string; contactValues?: Record<string, string> }): Promise<TransactionalResult> {
   const to = input.to.trim()
   if (!EMAIL.test(to) || to.length > 254) throw new TransactionalError('bad_request', "'to' must be an email address", 400)
   const { id, params: given } = readTemplate(input.template)
-  const template = await getEmailTemplate(db, accountId, id)
+  let template = await getEmailTemplate(db, accountId, id)
   if (!template) throw new TransactionalError('template_not_found', 'Email template not found', 404)
   if (template.category !== 'transactional') throw new TransactionalError('not_transactional', 'Only transactional templates can be sent through the API', 409)
   if (template.status !== 'ready') throw new TransactionalError('template_not_approved', 'This template is not ready to send yet', 409)
   const params = check(template.params ?? [], given)
+  if (input.contactValues) {
+    const put = (text: string, html?: boolean) => applyContactValues(text, input.contactValues!, { html })
+    template = { ...template, subject: put(template.subject), preview_text: put(template.preview_text ?? ''), body: put(template.body), html: put(template.html, true) }
+  }
 
   // The sender: the request's `from`, else the template's own, else the first address the workspace can send from.
   let from: { senderId?: string | null; mailboxId?: string | null } | undefined
@@ -136,7 +141,7 @@ export async function sendTransactionalEmail(db: SupabaseClient, accountId: stri
   }
 }
 
-export async function sendTransactionalSms(db: SupabaseClient, accountId: string, input: { to: string; template: unknown; from?: string; contactId?: string; idempotencyKey?: string }): Promise<TransactionalResult> {
+export async function sendTransactionalSms(db: SupabaseClient, accountId: string, input: { to: string; template: unknown; from?: string; contactId?: string; idempotencyKey?: string; contactValues?: Record<string, string> }): Promise<TransactionalResult> {
   const number = smsNumber(input.to)
   if (!number) throw new TransactionalError('bad_request', "'to' must be a phone number with its country code, like +2348012345678", 400)
   const { id, params: given } = readTemplate(input.template)
@@ -164,11 +169,12 @@ export async function sendTransactionalSms(db: SupabaseClient, accountId: string
   const gate = await sendGate(db, accountId)
   if (gate && gate.room === 0) throw new TransactionalError('unavailable', 'SMS sending is paused for a moment. Try again shortly.', 503)
 
-  const needs = usesContact('sms', template.body)
+  const body = input.contactValues ? applyContactValues(template.body, input.contactValues) : template.body
+  const needs = usesContact('sms', body)
   const contact = await contactFor(db, accountId, { contactId: input.contactId, needs, channel: 'sms', to: number, alt: [number, number.slice(1)] })
   if (contact?.blocked_at) throw new TransactionalError('recipient_blocked', 'This contact is blocked', 422)
-  const { tagValues, basic } = await valuesFor(db, accountId, contact, number, 'sms', [template.body])
-  const text = fillVariables(fillTags(fillParams(template.body, params), tagValues), basic).trim()
+  const { tagValues, basic } = await valuesFor(db, accountId, contact, number, 'sms', [body])
+  const text = fillVariables(fillTags(fillParams(body, params), tagValues), basic).trim()
   const { parts } = smsLength(text)
   const credits = parts * rate.credits_per_part
 

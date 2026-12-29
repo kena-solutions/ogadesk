@@ -7383,7 +7383,19 @@
       "welcomeNotReady": "Kiolezo hiki hakiko tayari tena, kwa hivyo hakitatumwa. Chagua kingine.",
       "welcomeMarketingNote": "Kiolezo cha masoko hujazwa kutoka maelezo ya mawasiliano ya lead. Kinajumuisha kiungo cha kujiondoa au mstari wa kujiondoa.",
       "welcomeNeedsPhone": "Fomu hii haina sehemu ya simu, kwa hivyo SMS haiwezi kutumwa. Ongeza sehemu ya simu.",
-      "welcomeNeedsEmail": "Fomu hii haina sehemu ya barua pepe, kwa hivyo barua pepe haiwezi kutumwa. Ongeza sehemu ya barua pepe."
+      "welcomeNeedsEmail": "Fomu hii haina sehemu ya barua pepe, kwa hivyo barua pepe haiwezi kutumwa. Ongeza sehemu ya barua pepe.",
+      "welcomeTagFirstName": "Jina la kwanza",
+      "welcomeTagLastName": "Jina la mwisho",
+      "welcomeTagName": "Jina kamili",
+      "welcomeTagPhone": "Simu",
+      "welcomeTagEmail": "Barua pepe",
+      "welcomeTagCompany": "Kampuni",
+      "welcomeTagDate": "Tarehe",
+      "welcomeTagBusiness": "Jina la biashara",
+      "welcomeTagTeammate": "Mwenzako",
+      "welcomeTagRotating": "Maandishi yanayobadilika",
+      "welcomeFromContact": "Kutoka kwa maelezo ya mwasiliani",
+      "welcomeContactHint": "Maelezo yanatoka kwa mwasiliani aliyehifadhiwa. Chagua sehemu ya fomu ili utumie jibu badala yake."
     },
     "support": {
       "askName": "Uliza jina lao",

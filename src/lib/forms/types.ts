@@ -320,6 +320,8 @@ export const formSettingsSchema = z
         templateId: z.string().uuid().optional(),
         /** SMS and email: what fills each {{param.key}} of the template (a form field token or typed text). */
         values: z.record(z.string().max(32), z.string().max(200)).optional(),
+        /** SMS and email: contact tags (`first_name`, `custom:Plan`) filled from the answers instead of the contact. */
+        contactValues: z.record(z.string().max(200), z.string().max(200)).optional(),
       })
       .strict()
       .optional(),

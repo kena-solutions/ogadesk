@@ -22,6 +22,8 @@ export interface WelcomeInput {
   email?: string
   /** Each template value, with the lead's answers filled in (empty = missing). */
   values: Record<string, string>
+  /** Contact tags the form fills from the answers instead of the saved contact. */
+  contactValues?: Record<string, string>
 }
 
 const TABLE = { sms: 'sms_templates', email: 'email_templates' } as const
@@ -37,11 +39,13 @@ export async function sendChannelWelcome(db: SupabaseClient, accountId: string, 
   if (!tpl) throw new Error('The welcome template no longer exists. Choose another one in the form settings.')
   if (tpl.status !== 'ready') throw new Error('The welcome template is not ready to send yet.')
 
+  const own = input.contactValues && Object.keys(input.contactValues).length ? { contactValues: input.contactValues } : {}
+
   if (tpl.category === 'transactional') {
     const params = Object.fromEntries(Object.entries(input.values))
     const send = channel === 'sms' ? sendTransactionalSms : sendTransactionalEmail
     try {
-      await send(db, accountId, { to, template: { id: tpl.id, params }, contactId: input.contactId, idempotencyKey: `form-welcome:${input.submissionId}` })
+      await send(db, accountId, { to, template: { id: tpl.id, params }, contactId: input.contactId, idempotencyKey: `form-welcome:${input.submissionId}`, ...own })
     } catch (e) {
       if (e instanceof TransactionalError) throw new Error(e.message)
       throw e
@@ -55,8 +59,8 @@ export async function sendChannelWelcome(db: SupabaseClient, accountId: string, 
   if (existing) return 'already sent'
   try {
     const { id } = channel === 'sms'
-      ? await createSmsCampaign(db, accountId, null, { name, templateId: tpl.id, audience: { type: 'contacts' }, permissionConfirmed: true })
-      : await createCampaign(db, accountId, null, { name, templateId: tpl.id, audience: { type: 'contacts' }, permissionConfirmed: true })
+      ? await createSmsCampaign(db, accountId, null, { name, templateId: tpl.id, audience: { type: 'contacts' }, permissionConfirmed: true, ...own })
+      : await createCampaign(db, accountId, null, { name, templateId: tpl.id, audience: { type: 'contacts' }, permissionConfirmed: true, ...own })
     await startCampaign(db, accountId, id, { contactIds: [input.contactId] })
   } catch (e) {
     // Unsubscribed, blocked or an unusable number: the lead is simply not messaged.

@@ -62,6 +62,7 @@ export function ResourceSelect({
   emptyText,
   createHref,
   leading,
+  disabled,
 }: {
   resource: Resource<unknown>
   value: string
@@ -73,6 +74,7 @@ export function ResourceSelect({
   emptyText?: string
   createHref?: string
   leading?: ReactNode
+  disabled?: boolean
 }) {
   const t = useTranslations('Automations.builder.resource')
   const waiting = resource.loading && !resource.loaded
@@ -88,7 +90,7 @@ export function ResourceSelect({
     <div>
       <div className="flex items-center gap-2">
         {leading}
-        <select value={value} onChange={(e) => onChange(e.target.value)} disabled={waiting} aria-busy={resource.loading} aria-label={label} className={cn(SELECT_CLASS, waiting && 'opacity-60')}>
+        <select value={value} onChange={(e) => onChange(e.target.value)} disabled={waiting || disabled} aria-busy={resource.loading} aria-label={label} className={cn(SELECT_CLASS, waiting && 'opacity-60')}>
           {waiting ? (
             <option value={value}>{t('loading')}</option>
           ) : (

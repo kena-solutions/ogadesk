@@ -30,6 +30,8 @@ import { Row, selectCls } from './settings-row';
 import { TagMultiPicker } from './tag-multi-picker';
 import { CustomFieldPicker } from './custom-field-picker';
 import { TemplatePreview, WelcomeParams, paramChoices } from './welcome-params';
+import { ResourceSelect } from '@/components/automations/resource-select';
+import { useReadyTemplates } from './use-ready-templates';
 import { ChannelWelcome } from './welcome-channel';
 
 interface Props {
@@ -162,6 +164,9 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
     ...(featureOn('form.welcomeEmail') || savedChannel === 'email' ? (['email'] as const) : []),
   ];
   const welcomeChannel = pickedChannel ?? (savedChannel ?? channelOptions[0] ?? 'whatsapp');
+  // Asked for as soon as the sheet opens, so the list is there by the time the dropdown is reached.
+  const smsTemplates = useReadyTemplates('sms', open && !liveChat && channelOptions.includes('sms'));
+  const emailTemplates = useReadyTemplates('email', open && !liveChat && channelOptions.includes('email'));
   const toggleAgent = (id: string) => {
     const cur = a.agentIds ?? [];
     patch({ assignment: { agentIds: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] } });
@@ -350,6 +355,7 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                       {welcomeChannel !== 'whatsapp' ? (
                         <ChannelWelcome
                           channel={welcomeChannel}
+                          templates={welcomeChannel === 'sms' ? smsTemplates : emailTemplates}
                           value={s.welcomeTemplate}
                           choices={paramChoices(fields ?? [], data.customFields, (k) => k.charAt(0).toUpperCase() + k.slice(1))}
                           disabled={!canEdit}
@@ -358,25 +364,24 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                           onChange={(next) => patch({ welcomeTemplate: next })}
                         />
                       ) : (<>
-                      <select
-                        className={selectCls}
-                        disabled={!canEdit}
+                      <ResourceSelect
+                        resource={{ items: data.templates, loading: data.loading || data.refreshing, loaded: !data.loading, failed: false, reload: data.reload }}
+                        label={t('welcome')}
+                        placeholder={t('welcomeNone')}
                         value={s.welcomeTemplate ? `${s.welcomeTemplate.name}|${s.welcomeTemplate.language}` : ''}
-                        onChange={(e) => {
-                          const [name, language] = e.target.value.split('|');
+                        options={welcomeTemplateOptions(data.templates, data.connections, s.whatsappConfigId).map((tp) => ({
+                          value: `${tp.name}|${tp.language}`,
+                          label: `${tp.name} (${tp.language})${tp.numbers ? ` · ${tp.numbers}` : ''}`,
+                        }))}
+                        disabled={!canEdit}
+                        onChange={(picked) => {
+                          const [name, language] = picked.split('|');
                           const vars = data.templates.find((tp) => tp.name === name && tp.language === language)?.variables ?? [];
                           // Start with the first variable on the visitor's name; the rest are picked below.
                           const same = s.welcomeTemplate?.name === name && s.welcomeTemplate?.language === language;
-                          patch({ welcomeTemplate: e.target.value ? { name, language, params: same ? s.welcomeTemplate?.params ?? [] : vars.map((_, i) => (i === 0 ? '{{name}}' : '')) } : undefined });
+                          patch({ welcomeTemplate: picked ? { name, language, params: same ? s.welcomeTemplate?.params ?? [] : vars.map((_, i) => (i === 0 ? '{{name}}' : '')) } : undefined });
                         }}
-                      >
-                        <option value="">{t('welcomeNone')}</option>
-                        {welcomeTemplateOptions(data.templates, data.connections, s.whatsappConfigId).map((tp) => (
-                          <option key={`${tp.name}|${tp.language}`} value={`${tp.name}|${tp.language}`}>
-                            {tp.name} ({tp.language}){tp.numbers ? ` · ${tp.numbers}` : ''}
-                          </option>
-                        ))}
-                      </select>
+                      />
                       {s.welcomeTemplate &&
                         (() => {
                           const tpl = welcomeTemplateOptions(data.templates, data.connections, s.whatsappConfigId).find((tp) => tp.name === s.welcomeTemplate?.name && tp.language === s.welcomeTemplate?.language);

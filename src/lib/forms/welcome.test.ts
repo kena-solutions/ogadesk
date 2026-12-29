@@ -86,4 +86,12 @@ describe('sendChannelWelcome', () => {
     h.start.mockRejectedValue(new CampaignError('no_recipients', 'none'))
     expect(await sendChannelWelcome(db, 'a', { channel: 'sms', name: 'x', language: '', templateId: 't2' }, input)).toMatch(/not messaged/)
   })
+  it('passes the contact tags filled from the answers to both kinds of send', async () => {
+    const contactValues = { first_name: 'Ada' }
+    await sendChannelWelcome(db, 'a', { channel: 'sms', name: 'x', language: '', templateId: 't1' }, { ...input, contactValues })
+    expect(h.sms).toHaveBeenCalledWith(db, 'a', expect.objectContaining({ contactValues }))
+    h.tpl.current = mk
+    await sendChannelWelcome(db, 'a', { channel: 'email', name: 'x', language: '', templateId: 't2' }, { ...input, contactValues })
+    expect(h.createEmail).toHaveBeenCalledWith(db, 'a', null, expect.objectContaining({ contactValues }))
+  })
 })

@@ -1,26 +1,38 @@
 'use client';
 
 // The welcome message when it is an SMS or an email: the template (of that channel), then its variables mapped to the
-// form's fields. A transactional template has parameters ({{param.order_id}}) to map; a marketing one is filled from
-// the lead's contact details, so there is nothing to map.
+// form's fields. A transactional template's parameters ({{param.order_id}}) must be mapped. Contact tags
+// ({{first_name}}, custom fields) are filled from the lead's saved contact unless a form field is picked instead.
 
-import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { ResourceSelect } from '@/components/automations/resource-select';
+import type { Resource } from '@/components/automations/use-automation-resources';
 import type { FormSettings } from '@/lib/forms/types';
-import { selectCls } from './settings-row';
+import { contactTagKey } from '@/lib/templates/contact-values';
+import { parseTag } from '@/lib/templates/variable-tags';
+import { cn } from '@/lib/utils';
+import type { ReadyTemplate } from './use-ready-templates';
 import { TemplatePreview, WelcomeParams, type ParamChoice } from './welcome-params';
 
 type Welcome = NonNullable<FormSettings['welcomeTemplate']>;
 type Channel = 'sms' | 'email';
 
-interface Summary { id: string; name: string; status: string; category: string | null }
-interface Detail extends Summary { body: string; subject?: string; params: { key: string; sample: string }[] }
+const CONTACT_LABELS: Record<string, string> = {
+  first_name: 'welcomeTagFirstName',
+  last_name: 'welcomeTagLastName',
+  name: 'welcomeTagName',
+  phone: 'welcomeTagPhone',
+  email: 'welcomeTagEmail',
+  company: 'welcomeTagCompany',
+};
 
-const asDetail = (x: Detail): Detail => ({ ...x, params: Array.isArray(x.params) ? x.params : [], body: x.body ?? '' });
+// {{param.x | default: "y"}} as the {{x}} the preview and the rows work with.
+const plain = (text: string) => text.replace(/\{\{\s*param\.([a-z0-9_]+)[^{}]*\}\}/g, '{{$1}}');
 
 export function ChannelWelcome({
   channel,
+  templates,
   value,
   choices,
   disabled,
@@ -29,6 +41,7 @@ export function ChannelWelcome({
   onChange,
 }: {
   channel: Channel;
+  templates: Resource<ReadyTemplate>;
   value: Welcome | undefined;
   choices: ParamChoice[];
   disabled: boolean;
@@ -37,70 +50,62 @@ export function ChannelWelcome({
   onChange: (next: Welcome | undefined) => void;
 }) {
   const t = useTranslations('Forms.settings');
-  // Each answer is kept with what it was asked for, so a stale one is never shown for another channel or template.
-  const [loadedList, setList] = useState<{ channel: Channel; items: Summary[] } | null>(null);
-  const [loadedDetail, setDetail] = useState<{ key: string; item: Detail | null } | null>(null);
   const picked = value?.channel === channel ? value.templateId : undefined;
-
-  useEffect(() => {
-    let cancelled = false;
-    void fetch(`/api/templates/${channel}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { templates: [] }))
-      .then((d: { templates?: Summary[] }) => !cancelled && setList({ channel, items: (d.templates ?? []).filter((x) => x.status === 'ready') }))
-      .catch(() => !cancelled && setList({ channel, items: [] }));
-    return () => {
-      cancelled = true;
-    };
-  }, [channel]);
-
-  useEffect(() => {
-    if (!picked) return;
-    let cancelled = false;
-    const key = `${channel}:${picked}`;
-    void fetch(`/api/templates/${channel}?id=${picked}`, { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d: { template?: Detail } | null) => !cancelled && setDetail({ key, item: d?.template ? asDetail(d.template) : null }))
-      .catch(() => !cancelled && setDetail({ key, item: null }));
-    return () => {
-      cancelled = true;
-    };
-  }, [channel, picked]);
-
-  const list = loadedList?.channel === channel ? loadedList.items : null;
-  const detail = picked && loadedDetail?.key === `${channel}:${picked}` ? loadedDetail.item : null;
+  const detail = picked ? templates.items.find((x) => x.id === picked) : undefined;
   const transactional = detail?.category === 'transactional';
   const keys = transactional ? detail.params.map((p) => p.key) : [];
   const values = value?.values ?? {};
+  const contactValues = value?.contactValues ?? {};
+  const tags = detail?.contactTags ?? [];
 
-  async function choose(id: string) {
+  const tagLabel = (key: string) => (CONTACT_LABELS[key] ? t(CONTACT_LABELS[key]) : key.replace(/^custom:/, ''));
+
+  function choose(id: string) {
     if (!id) return onChange(undefined);
-    const name = list?.find((x) => x.id === id)?.name ?? '';
+    const tpl = templates.items.find((x) => x.id === id);
     // Start with the first parameter on the visitor's name; the rest are picked below.
-    const res = await fetch(`/api/templates/${channel}?id=${id}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const tpl = res?.template ? asDetail(res.template as Detail) : null;
     const first = tpl?.category === 'transactional' ? tpl.params[0]?.key : undefined;
-    onChange({ channel, name, language: '', templateId: id, values: first ? { [first]: '{{name}}' } : {} });
+    onChange({ channel, name: tpl?.name ?? '', language: '', templateId: id, values: first ? { [first]: '{{name}}' } : {} });
+  }
+
+  // A contact or other automatic tag in the preview, named instead of shown as written.
+  function renderTag(inner: string) {
+    const mapping = parseTag(inner);
+    if (!mapping) return null;
+    const key = contactTagKey(inner);
+    const own = key ? (contactValues[key] ?? '').trim() : '';
+    const field = choices.find((c) => c.token === own);
+    if (own && !field) return <span className="font-medium">{own}</span>;
+    const fallback = 'fallback' in mapping && mapping.fallback ? ` · “${mapping.fallback}”` : '';
+    const label = field
+      ? field.label
+      : key
+        ? `${tagLabel(key)}${fallback}`
+        : t(mapping.type === 'datetime' ? 'welcomeTagDate' : mapping.type === 'rotate' ? 'welcomeTagRotating' : mapping.value === 'name' ? 'welcomeTagBusiness' : 'welcomeTagTeammate');
+    return <span className={cn('rounded px-1 font-medium', field ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground')}>{`{{${label}}}`}</span>;
   }
 
   return (
     <>
-      <select className={selectCls} disabled={disabled} value={picked ?? ''} onChange={(e) => void choose(e.target.value)}>
-        <option value="">{t('welcomeNone')}</option>
-        {(list ?? []).map((x) => (
-          <option key={x.id} value={x.id}>
-            {x.name} · {x.category === 'transactional' ? t('welcomeTransactional') : t('welcomeMarketing')}
-          </option>
-        ))}
-      </select>
-      {list && list.length === 0 ? <p className="mt-2 text-xs text-muted-foreground">{t('welcomeNoTemplates')}</p> : null}
-      {picked && list && !detail && !list.some((x) => x.id === picked) ? <p className="mt-2 text-xs text-amber-600">{t('welcomeNotReady')}</p> : null}
+      <ResourceSelect
+        resource={templates}
+        value={picked ?? ''}
+        onChange={choose}
+        disabled={disabled}
+        placeholder={t('welcomeNone')}
+        label={t('welcome')}
+        emptyText={t('welcomeNoTemplates')}
+        options={templates.items.map((x) => ({ value: x.id, label: `${x.name} · ${x.category === 'transactional' ? t('welcomeTransactional') : t('welcomeMarketing')}` }))}
+      />
+      {picked && templates.loaded && !templates.loading && !detail ? <p className="mt-2 text-xs text-amber-600">{t('welcomeNotReady')}</p> : null}
       {detail ? (
         <>
           <TemplatePreview
-            template={{ header: detail.subject, body: detail.body.replace(/\{\{\s*param\.([a-z0-9_]+)[^}]*\}\}/g, '{{$1}}'), variables: keys }}
+            template={{ header: detail.subject ? plain(detail.subject) : undefined, body: plain(detail.body), variables: keys }}
             params={keys.map((k) => values[k] ?? '')}
             choices={choices}
             badge={t('welcomeReady')}
+            renderTag={renderTag}
           />
           {transactional ? (
             <WelcomeParams
@@ -113,6 +118,17 @@ export function ChannelWelcome({
           ) : (
             <p className="mt-2 text-xs text-muted-foreground">{t('welcomeMarketingNote')}</p>
           )}
+          <WelcomeParams
+            variables={tags.map((x) => x.key)}
+            labels={tags.map((x) => tagLabel(x.key))}
+            optional={{ empty: t('welcomeFromContact'), hint: t('welcomeContactHint') }}
+            params={tags.map((x) => contactValues[x.key] ?? '')}
+            choices={choices}
+            disabled={disabled}
+            onChange={(next) =>
+              onChange({ ...(value as Welcome), contactValues: Object.fromEntries(tags.flatMap((x, i) => (next[i] ? [[x.key, next[i]]] : []))) })
+            }
+          />
         </>
       ) : null}
       {channel === 'sms' && !hasPhone ? <p className="mt-2 text-xs text-amber-600">{t('welcomeNeedsPhone')}</p> : null}

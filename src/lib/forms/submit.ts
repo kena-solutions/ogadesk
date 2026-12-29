@@ -20,6 +20,7 @@ import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 import { loadFormDefinitions, type FormDefinitions } from './definitions'
 import { chatNumber } from './chat-number'
 import { scoreAnswers } from './scoring'
+import { namePart } from '@/lib/templates/contact-values'
 import { sendChannelWelcome } from './welcome'
 import { sendDigestIfDue } from './email-digest'
 import { consumeProof, effectiveVerifyMode, type VerifiedInfo } from './verify'
@@ -754,7 +755,13 @@ export async function runSideEffects(db: Db, c: FinishCtx): Promise<void> {
         const values = Object.fromEntries(Object.entries(w.values ?? {}).map(([k, p]) => [k, p.trim() ? renderWhatsappText(p, vars as Record<string, string>).trim() : '']))
         const empty = Object.entries(values).find(([, p]) => p === '')
         if (empty) throw new Error(`The welcome message value "${empty[0]}" is empty. Map it to a field the visitor fills in.`)
-        return sendChannelWelcome(db, accountId, w, { formName: form.name, submissionId, contactId: cid, phone: v.phone ?? undefined, email: v.email ?? undefined, values })
+        // Optional ones: an empty answer is left out, so the contact's details or the tag's fallback fill it.
+        const contactValues = Object.fromEntries(Object.entries(w.contactValues ?? {}).flatMap(([k, p]) => {
+          const got = p.trim() ? renderWhatsappText(p, vars as Record<string, string>).trim() : ''
+          const value = p.trim() === '{{name}}' ? namePart(k, got) : got
+          return value ? [[k, value]] : []
+        }))
+        return sendChannelWelcome(db, accountId, w, { formName: form.name, submissionId, contactId: cid, phone: v.phone ?? undefined, email: v.email ?? undefined, values, contactValues })
       }
       if (!conversationId) return 'no conversation'
       await assertPlanFeature(db, accountId, 'forms_advanced')

@@ -7383,7 +7383,19 @@
       "welcomeNotReady": "यह टेम्पलेट अब तैयार नहीं है, इसलिए नहीं भेजा जाएगा। दूसरा चुनें।",
       "welcomeMarketingNote": "मार्केटिंग टेम्पलेट लीड की संपर्क जानकारी से भरा जाता है। इसमें अनसब्सक्राइब लिंक या ऑप्ट-आउट लाइन शामिल होती है।",
       "welcomeNeedsPhone": "इस फ़ॉर्म में फ़ोन फ़ील्ड नहीं है, इसलिए SMS नहीं भेजा जा सकता। फ़ोन फ़ील्ड जोड़ें।",
-      "welcomeNeedsEmail": "इस फ़ॉर्म में ईमेल फ़ील्ड नहीं है, इसलिए ईमेल नहीं भेजा जा सकता। ईमेल फ़ील्ड जोड़ें।"
+      "welcomeNeedsEmail": "इस फ़ॉर्म में ईमेल फ़ील्ड नहीं है, इसलिए ईमेल नहीं भेजा जा सकता। ईमेल फ़ील्ड जोड़ें।",
+      "welcomeTagFirstName": "पहला नाम",
+      "welcomeTagLastName": "उपनाम",
+      "welcomeTagName": "पूरा नाम",
+      "welcomeTagPhone": "फ़ोन",
+      "welcomeTagEmail": "ईमेल",
+      "welcomeTagCompany": "कंपनी",
+      "welcomeTagDate": "तारीख",
+      "welcomeTagBusiness": "व्यवसाय का नाम",
+      "welcomeTagTeammate": "टीम सदस्य",
+      "welcomeTagRotating": "बदलता टेक्स्ट",
+      "welcomeFromContact": "संपर्क विवरण से",
+      "welcomeContactHint": "विवरण सहेजे गए संपर्क से आते हैं। इसके बजाय जवाब इस्तेमाल करने के लिए फ़ॉर्म का फ़ील्ड चुनें।"
     },
     "support": {
       "askName": "उनका नाम पूछें",

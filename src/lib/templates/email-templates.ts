@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { contactTagsIn } from './contact-values'
 import { EmailDomainError } from '@/lib/channels/email/domains'
 
 import { blocksToHtml, normalizeDoc, type BlocksDoc } from './blocks'
@@ -122,6 +123,17 @@ export async function listEmailTemplates(db: SupabaseClient, accountId: string):
   const { data, error } = await db.from('email_templates').select(SUMMARY_COLUMNS).eq('account_id', accountId).order('updated_at', { ascending: false })
   if (error) throw new Error(`Could not read the templates: ${error.message}`)
   return (data ?? []) as EmailTemplateSummary[]
+}
+
+/** The ready templates with what a form's welcome picker shows and maps, in one read. The html stays on the server. */
+export async function listWelcomeEmailTemplates(db: SupabaseClient, accountId: string) {
+  const { data, error } = await db.from('email_templates').select('id, name, category, status, subject, preview_text, body, html, params')
+    .eq('account_id', accountId).eq('status', 'ready').order('updated_at', { ascending: false })
+  if (error) throw new Error(`Could not read the templates: ${error.message}`)
+  return ((data ?? []) as Pick<EmailTemplate, 'id' | 'name' | 'category' | 'status' | 'subject' | 'preview_text' | 'body' | 'html' | 'params'>[]).map(({ html, preview_text, ...t }) => ({
+    ...t,
+    contactTags: contactTagsIn(t.subject, preview_text ?? '', t.body, html),
+  }))
 }
 
 export async function getEmailTemplate(db: SupabaseClient, accountId: string, id: string): Promise<EmailTemplate | null> {

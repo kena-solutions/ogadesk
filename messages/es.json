@@ -6267,7 +6267,19 @@
       "welcomeNotReady": "Esta plantilla ya no está lista, por lo que no se enviará. Elige otra.",
       "welcomeMarketingNote": "Una plantilla de marketing se rellena con los datos del contacto. Incluye su enlace de baja o su línea para darse de baja.",
       "welcomeNeedsPhone": "Este formulario no tiene campo de teléfono, así que no se puede enviar el SMS. Añade un campo de teléfono.",
-      "welcomeNeedsEmail": "Este formulario no tiene campo de correo, así que no se puede enviar el correo. Añade un campo de correo."
+      "welcomeNeedsEmail": "Este formulario no tiene campo de correo, así que no se puede enviar el correo. Añade un campo de correo.",
+      "welcomeTagFirstName": "Nombre",
+      "welcomeTagLastName": "Apellido",
+      "welcomeTagName": "Nombre completo",
+      "welcomeTagPhone": "Teléfono",
+      "welcomeTagEmail": "Correo",
+      "welcomeTagCompany": "Empresa",
+      "welcomeTagDate": "Fecha",
+      "welcomeTagBusiness": "Nombre del negocio",
+      "welcomeTagTeammate": "Compañero",
+      "welcomeTagRotating": "Texto rotativo",
+      "welcomeFromContact": "De los datos del contacto",
+      "welcomeContactHint": "Los datos vienen del contacto guardado. Elige un campo del formulario para usar la respuesta."
     },
     "support": {
       "askName": "Pedir su nombre",

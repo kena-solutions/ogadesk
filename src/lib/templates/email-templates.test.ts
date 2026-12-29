@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { describe, expect, it, vi } from 'vitest'
 
-import { prepare, saveEmailTemplate } from './email-templates'
+import { listWelcomeEmailTemplates, prepare, saveEmailTemplate } from './email-templates'
 
 function fakeDb() {
   const writes: { op: string; arg: Record<string, unknown> }[] = []
@@ -58,5 +58,15 @@ describe('saveEmailTemplate', () => {
     expect(check).toHaveBeenCalledWith(db, 'acc', 's', 'Hi')
     expect(writes[0]!.arg).toMatchObject({ html: '<p>Hi</p>', status: 'review', review_note: null, reviewed_by: null })
     expect(out.status).toBe('review')
+  })
+})
+
+describe('listWelcomeEmailTemplates', () => {
+  it('returns each ready template with its contact tags from every part, without the html', async () => {
+    const row = { id: 't', name: 'Hi', category: 'marketing', status: 'ready', subject: 'Hi {{first_name | default: "there"}}', preview_text: '', body: 'Hello', html: '<p>{{company}}</p>', params: [] }
+    const q: Record<string, unknown> = { select: () => q, eq: () => q, order: async () => ({ data: [row], error: null }) }
+    const [t] = await listWelcomeEmailTemplates({ from: () => q } as unknown as SupabaseClient, 'a')
+    expect(t!.contactTags).toEqual([{ key: 'first_name', fallback: 'there' }, { key: 'company' }])
+    expect(t).not.toHaveProperty('html')
   })
 })

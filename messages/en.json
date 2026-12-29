@@ -6267,7 +6267,19 @@
       "welcomeNotReady": "This template is no longer ready, so it will not be sent. Pick another one.",
       "welcomeMarketingNote": "A marketing template is filled from the lead's contact details. It includes its unsubscribe link or opt-out line.",
       "welcomeNeedsPhone": "This form has no phone field, so no text can be sent. Add a phone field.",
-      "welcomeNeedsEmail": "This form has no email field, so no email can be sent. Add an email field."
+      "welcomeNeedsEmail": "This form has no email field, so no email can be sent. Add an email field.",
+      "welcomeTagFirstName": "First name",
+      "welcomeTagLastName": "Last name",
+      "welcomeTagName": "Full name",
+      "welcomeTagPhone": "Phone",
+      "welcomeTagEmail": "Email",
+      "welcomeTagCompany": "Company",
+      "welcomeTagDate": "Date",
+      "welcomeTagBusiness": "Business name",
+      "welcomeTagTeammate": "Teammate",
+      "welcomeTagRotating": "Rotating text",
+      "welcomeFromContact": "From contact details",
+      "welcomeContactHint": "Contact details come from the saved contact. Pick a form field to use the answer instead."
     },
     "support": {
       "askName": "Ask for their name",

@@ -25,11 +25,13 @@ export interface FormEditorData {
   /** The account's WhatsApp numbers (a form can send from a specific one). */
   connections: { id: string; name: string }[];
   loading: boolean;
+  /** A reload is running. */
+  refreshing: boolean;
   /** Re-read the account's fields, tables and tags (e.g. after creating a custom field). */
   reload: () => void;
 }
 
-type LoadedData = Omit<FormEditorData, 'reload'>;
+type LoadedData = Omit<FormEditorData, 'reload' | 'refreshing'>;
 
 const EMPTY: LoadedData = { customFields: [], tableColumns: [], tags: [], agents: [], pipelines: [], templates: [], connections: [], loading: true };
 
@@ -37,6 +39,7 @@ const EMPTY: LoadedData = { customFields: [], tableColumns: [], tags: [], agents
 export function useFormEditorData(accountId: string | null): FormEditorData {
   const [data, setData] = useState<LoadedData>(EMPTY);
   const [version, setVersion] = useState(0);
+  const [loadedVersion, setLoadedVersion] = useState(0);
 
   useEffect(() => {
     if (!accountId) return;
@@ -73,6 +76,7 @@ export function useFormEditorData(accountId: string | null): FormEditorData {
         });
       }
       if (cancelled) return;
+      setLoadedVersion(version);
       setData({
         customFields: contactFields.filter((f) => f.field_type !== 'reference'),
         tableColumns,
@@ -107,5 +111,6 @@ export function useFormEditorData(accountId: string | null): FormEditorData {
     };
   }, [accountId, version]);
 
-  return useMemo(() => ({ ...data, reload: () => setVersion((v) => v + 1) }), [data]);
+  const refreshing = loadedVersion !== version;
+  return useMemo(() => ({ ...data, refreshing, reload: () => setVersion((v) => v + 1) }), [data, refreshing]);
 }

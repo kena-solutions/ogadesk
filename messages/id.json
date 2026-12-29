@@ -7383,7 +7383,19 @@
       "welcomeNotReady": "Templat ini tidak lagi siap sehingga tidak akan dikirim. Pilih yang lain.",
       "welcomeMarketingNote": "Templat pemasaran diisi dari detail kontak lead. Templat ini menyertakan tautan berhenti berlangganan atau baris keluar.",
       "welcomeNeedsPhone": "Formulir ini tidak punya kolom telepon sehingga SMS tidak bisa dikirim. Tambahkan kolom telepon.",
-      "welcomeNeedsEmail": "Formulir ini tidak punya kolom email sehingga email tidak bisa dikirim. Tambahkan kolom email."
+      "welcomeNeedsEmail": "Formulir ini tidak punya kolom email sehingga email tidak bisa dikirim. Tambahkan kolom email.",
+      "welcomeTagFirstName": "Nama depan",
+      "welcomeTagLastName": "Nama belakang",
+      "welcomeTagName": "Nama lengkap",
+      "welcomeTagPhone": "Telepon",
+      "welcomeTagEmail": "Email",
+      "welcomeTagCompany": "Perusahaan",
+      "welcomeTagDate": "Tanggal",
+      "welcomeTagBusiness": "Nama bisnis",
+      "welcomeTagTeammate": "Rekan tim",
+      "welcomeTagRotating": "Teks bergilir",
+      "welcomeFromContact": "Dari data kontak",
+      "welcomeContactHint": "Data diambil dari kontak tersimpan. Pilih kolom formulir untuk memakai jawabannya."
     },
     "support": {
       "askName": "Tanyakan nama",

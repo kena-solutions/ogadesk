@@ -15,6 +15,7 @@ import { sendGate } from './limits'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { AtError, parseCost, verdictFor, type AtClient } from './africastalking'
 import { loadRates, rateFor, smsNumber, type CountryRate } from './rates'
+import { applyContactValues } from '@/lib/templates/contact-values'
 import { fillParams } from '@/lib/templates/params'
 import { smsLength } from './segments'
 
@@ -32,6 +33,8 @@ export interface SmsCampaignInput {
   audience: AudienceConfig
   permissionConfirmed?: boolean
   senderId?: string | null
+  /** Replaces the template's contact tags, for a campaign of one person (a form's welcome). */
+  contactValues?: Record<string, string>
 }
 
 interface SenderRow { id: string; value: string; kind: 'alphanumeric' | 'shortcode'; countries: string[]; is_default: boolean }
@@ -72,7 +75,7 @@ export async function createSmsCampaign(db: SupabaseClient, accountId: string, u
   const sender = await pickSender(db, input.senderId, t.sender_id)
   if (!sender) throw new CampaignError('no_sender', 'No sender ID is available yet.')
   // A {{param.x}} tag has no value in a broadcast: it becomes its fallback, or nothing, never raw text.
-  const text = fillParams(t.body, {}).trim()
+  const text = applyContactValues(fillParams(t.body, {}), input.contactValues ?? {}).trim()
   const { data, error } = await db.from('campaigns').insert({
     account_id: accountId, created_by: userId, channel: 'sms', name, body: text, links: findLinks(text), sms_template_id: t.id, sender_id: sender.id,
     audience_filter: input.audience as unknown as Record<string, unknown>, permission_confirmed: true,

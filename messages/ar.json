@@ -7383,7 +7383,19 @@
       "welcomeNotReady": "لم يعد هذا القالب جاهزًا لذا لن يُرسل. اختر قالبًا آخر.",
       "welcomeMarketingNote": "يُملأ قالب التسويق من بيانات جهة اتصال العميل. ويتضمن رابط إلغاء الاشتراك أو سطر الانسحاب.",
       "welcomeNeedsPhone": "لا يحتوي هذا النموذج على حقل هاتف لذا لا يمكن إرسال رسالة نصية. أضف حقل هاتف.",
-      "welcomeNeedsEmail": "لا يحتوي هذا النموذج على حقل بريد إلكتروني لذا لا يمكن إرسال بريد. أضف حقل بريد إلكتروني."
+      "welcomeNeedsEmail": "لا يحتوي هذا النموذج على حقل بريد إلكتروني لذا لا يمكن إرسال بريد. أضف حقل بريد إلكتروني.",
+      "welcomeTagFirstName": "الاسم الأول",
+      "welcomeTagLastName": "اسم العائلة",
+      "welcomeTagName": "الاسم الكامل",
+      "welcomeTagPhone": "الهاتف",
+      "welcomeTagEmail": "البريد الإلكتروني",
+      "welcomeTagCompany": "الشركة",
+      "welcomeTagDate": "التاريخ",
+      "welcomeTagBusiness": "اسم النشاط التجاري",
+      "welcomeTagTeammate": "الزميل",
+      "welcomeTagRotating": "نص متناوب",
+      "welcomeFromContact": "من بيانات جهة الاتصال",
+      "welcomeContactHint": "تؤخذ البيانات من جهة الاتصال المحفوظة. اختر حقلاً من النموذج لاستخدام الإجابة بدلاً منها."
     },
     "support": {
       "askName": "اطلب اسمه",

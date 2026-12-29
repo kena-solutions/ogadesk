@@ -6267,7 +6267,19 @@
       "welcomeNotReady": "Ce modèle n'est plus prêt, il ne sera pas envoyé. Choisissez-en un autre.",
       "welcomeMarketingNote": "Un modèle marketing est rempli avec les coordonnées du contact. Il inclut son lien de désinscription ou sa mention d'arrêt.",
       "welcomeNeedsPhone": "Ce formulaire n'a pas de champ téléphone : aucun SMS ne pourra être envoyé. Ajoutez un champ téléphone.",
-      "welcomeNeedsEmail": "Ce formulaire n'a pas de champ e-mail : aucun e-mail ne pourra être envoyé. Ajoutez un champ e-mail."
+      "welcomeNeedsEmail": "Ce formulaire n'a pas de champ e-mail : aucun e-mail ne pourra être envoyé. Ajoutez un champ e-mail.",
+      "welcomeTagFirstName": "Prénom",
+      "welcomeTagLastName": "Nom de famille",
+      "welcomeTagName": "Nom complet",
+      "welcomeTagPhone": "Téléphone",
+      "welcomeTagEmail": "E-mail",
+      "welcomeTagCompany": "Entreprise",
+      "welcomeTagDate": "Date",
+      "welcomeTagBusiness": "Nom de l’entreprise",
+      "welcomeTagTeammate": "Collègue",
+      "welcomeTagRotating": "Texte en rotation",
+      "welcomeFromContact": "Depuis la fiche contact",
+      "welcomeContactHint": "Les coordonnées viennent du contact enregistré. Choisissez un champ du formulaire pour utiliser la réponse à la place."
     },
     "support": {
       "askName": "Demander leur nom",

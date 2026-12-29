@@ -12,6 +12,7 @@ import { enqueueOutbound, sendQueuedEmail, type OutboundRow, type Outcome } from
 import { metaValue } from '@/lib/platform-config'
 import { SITE_URL } from '@/lib/seo'
 
+import { applyContactValues } from '@/lib/templates/contact-values'
 import { fillParams } from '@/lib/templates/params'
 import { checkAddresses } from './address-check'
 import { resolveFrom } from './from'
@@ -55,6 +56,8 @@ export interface CampaignInput {
   emailSenderId?: string | null
   /** Leave out addresses that look undeliverable, checked when the campaign starts. */
   skipBadAddresses?: boolean
+  /** Replaces the template's contact tags, for a campaign of one person (a form's welcome). */
+  contactValues?: Record<string, string>
 }
 
 const chunkKey = (campaignId: string, n: number) => `camp:${campaignId}:${n}`
@@ -83,10 +86,11 @@ export async function createCampaign(db: SupabaseClient, accountId: string, user
     if (t.status !== 'ready') throw new CampaignError('invalid', 'Only a template that is ready can be sent.')
     if (t.category === 'transactional') throw new CampaignError('invalid', 'Transactional templates are sent through the API, not in a broadcast.')
     // A {{param.x}} tag has no value in a broadcast: it becomes its fallback, or nothing, never raw text.
-    subject = fillParams(t.subject, {}).trim()
-    body = fillParams(t.body, {}).trim()
-    html = fillParams(t.html, {}, { html: true })
-    previewText = fillParams(t.preview_text ?? '', {}) || null
+    const put = (text: string, asHtml?: boolean) => applyContactValues(fillParams(text, {}, { html: asHtml }), input.contactValues ?? {}, { html: asHtml })
+    subject = put(t.subject).trim()
+    body = put(t.body).trim()
+    html = put(t.html, true)
+    previewText = put(t.preview_text ?? '') || null
     senderName = t.sender_name
     mailboxId = mailboxId ?? t.mailbox_id
     // A mailbox chosen for this send must not be overridden by the template's sender.

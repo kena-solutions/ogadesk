@@ -6267,7 +6267,19 @@
       "welcomeNotReady": "이 템플릿은 더 이상 사용할 수 없어 보내지지 않습니다. 다른 템플릿을 선택하세요.",
       "welcomeMarketingNote": "마케팅 템플릿은 리드의 연락처 정보로 채워집니다. 수신 거부 링크 또는 안내 문구가 포함됩니다.",
       "welcomeNeedsPhone": "이 양식에 전화번호 필드가 없어 문자를 보낼 수 없습니다. 전화번호 필드를 추가하세요.",
-      "welcomeNeedsEmail": "이 양식에 이메일 필드가 없어 이메일을 보낼 수 없습니다. 이메일 필드를 추가하세요."
+      "welcomeNeedsEmail": "이 양식에 이메일 필드가 없어 이메일을 보낼 수 없습니다. 이메일 필드를 추가하세요.",
+      "welcomeTagFirstName": "이름",
+      "welcomeTagLastName": "성",
+      "welcomeTagName": "전체 이름",
+      "welcomeTagPhone": "전화번호",
+      "welcomeTagEmail": "이메일",
+      "welcomeTagCompany": "회사",
+      "welcomeTagDate": "날짜",
+      "welcomeTagBusiness": "비즈니스 이름",
+      "welcomeTagTeammate": "팀원",
+      "welcomeTagRotating": "순환 문구",
+      "welcomeFromContact": "연락처 정보에서",
+      "welcomeContactHint": "정보는 저장된 연락처에서 가져옵니다. 답변을 대신 사용하려면 양식 필드를 선택하세요."
     },
     "support": {
       "askName": "이름 묻기",
