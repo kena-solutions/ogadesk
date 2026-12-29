@@ -8330,7 +8330,14 @@
     "brandEdit": "Hariri kwenye maktaba ya chapa",
     "brandSetUp": "Weka chapa yako",
     "styleHeadingFont": "Fonti ya vichwa",
-    "contactIdHint": "Kutuma kupitia API kunahitaji contact_id ili kujua maelezo ya mwasiliani yupi yatumike."
+    "contactIdHint": "Kutuma kupitia API kunahitaji contact_id ili kujua maelezo ya mwasiliani yupi yatumike.",
+    "aiDraftWith": "Andika kwa AI",
+    "aiEditWith": "Hariri kwa AI",
+    "aiDrafted": "Imekamilika. Isome na ubadilishe unachotaka.",
+    "aiClose": "Funga",
+    "aiWhatsappPlaceholder": "Eleza ujumbe, mfano mjulishe mteja kuwa oda yake imetumwa",
+    "aiSmsPlaceholder": "Eleza SMS, mfano ukumbusho wa punguzo wikendi hii",
+    "aiEditPlaceholder": "Nini kibadilishwe? mfano fupi zaidi na ya kirafiki"
   },
   "EmailCampaigns": {
     "checkSkip": "Ruka anwani zinazoonekana haziwezi kufikiwa",

@@ -15,6 +15,9 @@ import { TemplateParamsProvider } from '@/components/templates/params-context';
 import { ChipTextEditor, type ChipTextHandle } from '@/components/templates/chip-text-editor';
 import { VariableDialog, VariablePicker } from '@/components/templates/variable-picker';
 import { Input } from '@/components/ui/input';
+import { AiDraftBox } from '@/components/templates/ai-draft-box';
+import { AiTextAssist } from '@/components/templates/ai-text-assist';
+import { askAiTemplate } from '@/components/templates/ai-email-client';
 import type { TemplateCategory } from '@/lib/templates/categories';
 import { useAuth } from '@/hooks/use-auth';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
@@ -83,6 +86,19 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
   function insert(text: string) {
     box.current?.insertText(text);
     setEmojiOpen(false);
+  }
+
+  // "Draft with AI" / "Edit with AI": the whole message, and (for a transactional one) its parameters' examples.
+  async function draft(instruction: string): Promise<{ ok: true } | { ok: false; error: string }> {
+    const transactional = category === 'transactional';
+    const out = await askAiTemplate<{ body: string; params: TemplateParam[] }>(
+      '/api/templates/sms/ai',
+      body.trim() ? { mode: 'refine', body, instruction, transactional } : { mode: 'create', prompt: instruction, transactional },
+    );
+    if (!out.ok) return out;
+    setBody(out.data.body);
+    setSamples((m) => ({ ...m, ...Object.fromEntries((out.data.params ?? []).map((p) => [p.key, p.sample])) }));
+    return { ok: true };
   }
 
   async function save(e: React.FormEvent) {
@@ -178,7 +194,10 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
           </label>
           <CategoryPicker value={category} onChange={setCategory} disabled={!canEditSettings} />
           <div className="space-y-1">
-            <label htmlFor="sms-body" className="text-sm font-medium">{t('messageLabel')}</label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="sms-body" className="text-sm font-medium">{t('messageLabel')}</label>
+              <AiDraftBox hasContent={!!body.trim()} disabled={!canEditSettings} placeholder={body.trim() ? te('aiEditPlaceholder') : te('aiSmsPlaceholder')} run={draft} />
+            </div>
             <ChipTextEditor
               id="sms-body"
               handleRef={box}
@@ -205,6 +224,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
                   </div>
                 ) : null}
                 <VariablePicker onPick={(tag) => box.current?.insertTag(tag)} disabled={!canEditSettings} />
+                <AiTextAssist endpoint="/api/templates/sms/ai" getText={() => body} onApply={setBody} disabled={!canEditSettings || !body.trim()} />
               </div>
               <p className="text-muted-foreground text-xs tabular-nums">{t('counter', { length: length.length, parts: length.parts })}</p>
             </div>

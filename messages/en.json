@@ -8330,7 +8330,14 @@
     "brandEdit": "Edit in brand library",
     "brandSetUp": "Set up your brand",
     "styleHeadingFont": "Headings font",
-    "contactIdHint": "Sending this through the API needs a contact_id, so we know whose details to use."
+    "contactIdHint": "Sending this through the API needs a contact_id, so we know whose details to use.",
+    "aiDraftWith": "Draft with AI",
+    "aiEditWith": "Edit with AI",
+    "aiDrafted": "Done. Read it through and change anything you like.",
+    "aiClose": "Close",
+    "aiWhatsappPlaceholder": "Describe the message, e.g. tell the customer their order has shipped",
+    "aiSmsPlaceholder": "Describe the SMS, e.g. a sale reminder for this weekend",
+    "aiEditPlaceholder": "What should change? e.g. make it shorter and friendlier"
   },
   "EmailCampaigns": {
     "checkSkip": "Skip addresses that look undeliverable",

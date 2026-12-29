@@ -20,7 +20,7 @@ const QUICK = {
  * "Use AI" for one text: pick Rephrase, Fix mistakes, Shorter, Translate or write a new one, or say what you want.
  * `getText` reads the text when asked; `onApply` puts the answer in (the caller makes it one undo step).
  */
-export function AiTextAssist({ getText, onApply, disabled, className }: { getText: () => string; onApply: (text: string) => void; disabled?: boolean; className?: string }) {
+export function AiTextAssist({ getText, onApply, disabled, className, endpoint }: { getText: () => string; onApply: (text: string) => void; disabled?: boolean; className?: string; /** The writer to ask; the email one by default. */ endpoint?: string }) {
   const t = useTranslations('EmailEditor');
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
@@ -29,7 +29,7 @@ export function AiTextAssist({ getText, onApply, disabled, className }: { getTex
   async function run(instruction: string) {
     if (!instruction.trim() || busy) return;
     setBusy(true);
-    const out = await askAiText({ text: getText(), instruction: instruction.trim() });
+    const out = await askAiText({ text: getText(), instruction: instruction.trim() }, endpoint);
     setBusy(false);
     if (!out.ok) return void toast.error(t(aiErrorKey(out.error)));
     onApply(out.text);

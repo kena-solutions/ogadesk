@@ -207,6 +207,11 @@ export const RATE_LIMITS = {
   aiAutomationAccount: { limit: 30, windowMs: 60_000 },
   brandDetect: { limit: 5, windowMs: 60_000 },
   aiEmailTemplateAccount: { limit: 30, windowMs: 60_000 },
+  /** The AI WhatsApp and SMS template writers: the same long, paid generation as the email one. */
+  aiWhatsappTemplate: { limit: 10, windowMs: 60_000 },
+  aiWhatsappTemplateAccount: { limit: 30, windowMs: 60_000 },
+  aiSmsTemplate: { limit: 10, windowMs: 60_000 },
+  aiSmsTemplateAccount: { limit: 30, windowMs: 60_000 },
   /** In-app assistant messages, per person and per workspace (each can fan out into many tool calls). */
   /** Anonymous OAuth endpoints (client registration, token exchange), per address. */
   oauthPublic: { limit: 30, windowMs: 60_000 },

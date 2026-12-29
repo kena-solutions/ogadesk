@@ -8330,7 +8330,14 @@
     "brandEdit": "ब्रांड लाइब्रेरी में बदलें",
     "brandSetUp": "अपना ब्रांड सेट करें",
     "styleHeadingFont": "शीर्षक फ़ॉन्ट",
-    "contactIdHint": "API से भेजने के लिए contact_id चाहिए, ताकि पता चले किसके विवरण उपयोग करने हैं।"
+    "contactIdHint": "API से भेजने के लिए contact_id चाहिए, ताकि पता चले किसके विवरण उपयोग करने हैं।",
+    "aiDraftWith": "AI से ड्राफ्ट करें",
+    "aiEditWith": "AI से बदलें",
+    "aiDrafted": "हो गया। इसे पढ़ें और जो चाहें बदलें।",
+    "aiClose": "बंद करें",
+    "aiWhatsappPlaceholder": "संदेश बताएं, जैसे ग्राहक को बताना कि ऑर्डर भेज दिया गया है",
+    "aiSmsPlaceholder": "SMS बताएं, जैसे इस सप्ताहांत की सेल का रिमाइंडर",
+    "aiEditPlaceholder": "क्या बदलना है? जैसे छोटा और दोस्ताना बनाएं"
   },
   "EmailCampaigns": {
     "checkSkip": "जो पते डिलीवर न होने वाले लगें उन्हें छोड़ें",

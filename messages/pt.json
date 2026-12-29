@@ -8330,7 +8330,14 @@
     "brandEdit": "Editar na biblioteca de marca",
     "brandSetUp": "Configure sua marca",
     "styleHeadingFont": "Fonte dos títulos",
-    "contactIdHint": "Enviar pela API exige um contact_id, para saber quais dados usar."
+    "contactIdHint": "Enviar pela API exige um contact_id, para saber quais dados usar.",
+    "aiDraftWith": "Redigir com IA",
+    "aiEditWith": "Editar com IA",
+    "aiDrafted": "Pronto. Leia e altere o que quiser.",
+    "aiClose": "Fechar",
+    "aiWhatsappPlaceholder": "Descreva a mensagem, p. ex. avisar o cliente de que a encomenda foi enviada",
+    "aiSmsPlaceholder": "Descreva o SMS, p. ex. um lembrete de promoção para este fim de semana",
+    "aiEditPlaceholder": "O que deve mudar? p. ex. mais curto e mais simpático"
   },
   "EmailCampaigns": {
     "checkSkip": "Ignorar endereços que parecem não entregáveis",

@@ -8330,7 +8330,14 @@
     "brandEdit": "Ubah di pustaka merek",
     "brandSetUp": "Atur merek Anda",
     "styleHeadingFont": "Font judul",
-    "contactIdHint": "Pengiriman lewat API memerlukan contact_id agar diketahui detail kontak mana yang dipakai."
+    "contactIdHint": "Pengiriman lewat API memerlukan contact_id agar diketahui detail kontak mana yang dipakai.",
+    "aiDraftWith": "Buat draf dengan AI",
+    "aiEditWith": "Edit dengan AI",
+    "aiDrafted": "Selesai. Baca dan ubah sesuka Anda.",
+    "aiClose": "Tutup",
+    "aiWhatsappPlaceholder": "Jelaskan pesannya, mis. memberi tahu pelanggan pesanannya sudah dikirim",
+    "aiSmsPlaceholder": "Jelaskan SMS-nya, mis. pengingat obral akhir pekan ini",
+    "aiEditPlaceholder": "Apa yang perlu diubah? mis. lebih singkat dan ramah"
   },
   "EmailCampaigns": {
     "checkSkip": "Lewati alamat yang tampaknya tidak bisa dikirimi",

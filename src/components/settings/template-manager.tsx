@@ -31,6 +31,9 @@ import { canEditTemplateCategory } from '@/lib/whatsapp/template-category-edit';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { AiDraftBox } from '@/components/templates/ai-draft-box';
+import { AiTextAssist } from '@/components/templates/ai-text-assist';
+import { askAiTemplate } from '@/components/templates/ai-email-client';
 import { UseViaApi } from '@/components/templates/use-via-api';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { ChipTextEditor, type ChipTextHandle } from '@/components/templates/chip-text-editor';
@@ -79,6 +82,19 @@ const categoryColors: Record<string, string> = {
   Utility: 'bg-blue-600/20 text-blue-400 border-blue-600/30',
   Authentication: 'bg-amber-600/20 text-amber-400 border-amber-600/30',
 };
+
+/** What the AI writer sends back for the form. */
+interface AiTemplate {
+  name: string;
+  category: MessageTemplate['category'];
+  language: string;
+  header_type?: 'text';
+  header_content?: string;
+  body_text: string;
+  footer_text?: string;
+  buttons?: TemplateButton[];
+  sample_values?: { body?: string[] };
+}
 
 interface TemplateFormData {
   name: string;
@@ -215,6 +231,7 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
 
   const body = useRef<ChipTextHandle>(null);
   const tHub = useTranslations('TemplatesHub');
+  const tAi = useTranslations('EmailEditor');
   const apiAllowed = useFeatureGate()('action.templateApi');
   const [apiOpen, setApiOpen] = useState(false);
   const apiTemplate = editingId ? templates.find((x) => x.id === editingId) : undefined;
@@ -246,6 +263,31 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
     const fresh = String(Math.max(0, ...blanksIn(form.body_text).map(Number)) + 1);
     setForm((prev) => ({ ...prev, body_defaults: { ...prev.body_defaults, [fresh]: mapping }, body_samples: [...prev.body_samples, sample] }));
     body.current?.insertTag(fresh);
+  }
+
+  // "Draft with AI" / "Edit with AI": fills the whole form; the owner reads it and submits.
+  async function draft(instruction: string): Promise<{ ok: true } | { ok: false; error: string }> {
+    const hasBody = form.body_text.trim().length > 0;
+    const out = await askAiTemplate<{ template: AiTemplate; variable_defaults: VariableDefaults }>(
+      '/api/whatsapp/templates/ai',
+      hasBody
+        ? { mode: 'refine', instruction, current: { name: form.name, category: form.category, language: form.language, header_content: form.header_format === 'text' ? form.header_content : '', body_text: form.body_text, footer_text: form.footer_text, buttons: form.buttons, variable_defaults: form.body_defaults, sample_values: { body: form.body_samples }, locked: !!editingId } }
+        : { mode: 'create', prompt: instruction },
+    );
+    if (!out.ok) return out;
+    const a = out.data.template;
+    setForm((prev) => ({
+      ...prev,
+      // A template already with Meta keeps its name, category and language.
+      ...(editingId ? {} : { name: a.name, category: a.category, language: a.language }),
+      ...(a.header_type === 'text' ? { header_format: 'text' as HeaderFormat, header_content: a.header_content ?? '' } : prev.header_format === 'text' || prev.header_format === 'none' ? { header_format: 'none' as HeaderFormat, header_content: '' } : {}),
+      body_text: a.body_text,
+      body_samples: a.sample_values?.body ?? [],
+      body_defaults: out.data.variable_defaults ?? {},
+      footer_text: a.footer_text ?? '',
+      buttons: a.buttons ?? [],
+    }));
+    return { ok: true };
   }
 
   function dropVariable(key: string) {
@@ -933,6 +975,14 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
             </DialogDescription>
           </DialogHeader>
 
+          {form.category !== 'Authentication' && (
+            <AiDraftBox
+              hasContent={form.body_text.trim().length > 0}
+              placeholder={form.body_text.trim() ? tAi('aiEditPlaceholder') : tAi('aiWhatsappPlaceholder')}
+              run={draft}
+            />
+          )}
+
           {hasManyNumbers && !editingId && (
             <div className="space-y-2">
               <Label className="text-muted-foreground">{t('createOnNumber')}</Label>
@@ -1219,7 +1269,10 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
                 <p className="text-[11px] text-muted-foreground">
                   {t.raw('bodyHint')}
                 </p>
-                <WhatsAppPersonalize fields={refFields} tags={refTags} onPick={addVariable} />
+                <div className="flex items-center gap-1.5">
+                  <WhatsAppPersonalize fields={refFields} tags={refTags} onPick={addVariable} />
+                  <AiTextAssist endpoint="/api/whatsapp/templates/ai" getText={() => form.body_text} onApply={onBodyChange} disabled={!form.body_text.trim()} />
+                </div>
               </div>
 
               <VariablesList
