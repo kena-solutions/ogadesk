@@ -19,6 +19,7 @@ const html = (fallback: string) => `<!doctype html>
     <link rel="apple-touch-icon" href="/apple-touch-icon-180.png" />
     <meta name="theme-color" content="#104D3C" />
     <link rel="canonical" href="${SITE_URL}/docs" />
+    <link rel="alternate" type="text/plain" href="${SITE_URL}/llms-full.txt" title="API and help documentation as plain text" />
     <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="${BRAND_NAME}" />

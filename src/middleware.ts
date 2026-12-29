@@ -53,6 +53,9 @@ async function blogGone(pathname: string): Promise<NextResponse | null> {
 /** Public lead-form surface: anonymous by design, so skip the auth round trip. */
 const PUBLIC_FORM_PATH = /^\/(f|embed)\/|^\/embed\.js$|^\/api\/public\//
 
+/** The documentation map for AI tools: public text, no sign-in to look up. */
+const LLMS_PATH = /^\/llms(-full)?\.txt$/
+
 /** Entry point: runs the real handler, then remembers a `?ref=` referral code. */
 export async function middleware(request: NextRequest) {
   return applyPlanIntentCookie(request, applyReferralCookie(request, await handle(request)))
@@ -67,7 +70,7 @@ async function handle(request: NextRequest) {
   )
   if (canonical) return NextResponse.redirect(canonical, 308)
 
-  if (PUBLIC_FORM_PATH.test(request.nextUrl.pathname)) {
+  if (PUBLIC_FORM_PATH.test(request.nextUrl.pathname) || LLMS_PATH.test(request.nextUrl.pathname)) {
     return NextResponse.next({ request })
   }
   // `/<lang>/signup` and `/<lang>/login`: shareable localized links. Remember the language, then use the one auth page.

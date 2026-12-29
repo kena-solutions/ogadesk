@@ -44,7 +44,7 @@ export function docsFallbackHtml(baseUrl: string): string {
   return `<main style="max-width:760px;margin:0 auto;padding:32px 20px;font-family:system-ui,sans-serif;line-height:1.6">
 <h1>${esc(BRAND_NAME)} API reference</h1>
 <p>Send WhatsApp messages and templates, deliver one-time codes (OTP), read delivery status and receive events with the ${esc(BRAND_NAME)} REST API.</p>
-<p>Base URL: <code>${esc(server)}</code>. Authenticate every request with an API key created in Settings, sent as <code>Authorization: Bearer &lt;key&gt;</code> or an <code>X-API-Key</code> header. The machine-readable OpenAPI document is at <a href="/api/v1/openapi.json">/api/v1/openapi.json</a>.</p>
+<p>Base URL: <code>${esc(server)}</code>. Authenticate every request with an API key created in Settings, sent as <code>Authorization: Bearer &lt;key&gt;</code> or an <code>X-API-Key</code> header. The machine-readable OpenAPI document is at <a href="/api/v1/openapi.json">/api/v1/openapi.json</a>. For AI tools, the documentation is also plain text at <a href="/llms.txt">/llms.txt</a>.</p>
 ${sections}
 </main>`
 }
