@@ -5,7 +5,8 @@ import { CHUNK_SIZE, cancelCampaign, createCampaign, deliverCampaignChunk, start
 import { PostShibaError, type BulkEmail, type PostShibaClient } from './postshiba'
 
 const audience = vi.hoisted(() => ({ contacts: [] as Record<string, unknown>[] }))
-vi.mock('@/lib/broadcast-audience', () => ({ resolveAudienceContacts: async () => audience.contacts }))
+const asked = vi.hoisted(() => ({ audience: null as unknown }))
+vi.mock('@/lib/broadcast-audience', () => ({ resolveAudienceContacts: async (_db: unknown, a: unknown) => ((asked.audience = a), audience.contacts) }))
 vi.mock('@/lib/billing/entitlements', () => ({ getEntitlements: async () => ({ limits: {}, planName: 'Free' }) }))
 const enqueued = vi.hoisted(() => [] as { id: string; wait: number }[])
 const single = vi.hoisted(() => ({ mode: 'bulk' as string, sent: [] as { id: string; body: Record<string, unknown> }[], outcome: (_id: string): unknown => ({ state: 'sent', providerId: 'pm-1' }) }))
@@ -72,6 +73,12 @@ describe('createCampaign from a template', () => {
 
 describe('startCampaign', () => {
   beforeEach(() => { enqueued.length = 0; single.mode = 'bulk' })
+  it('can be started for chosen contacts only, without saving their ids', async () => {
+    audience.contacts = [{ id: 'c1', email: 'a@x.test', blocked_at: null, email_unsubscribed_at: null }]
+    const { db } = fakeDb({ campaigns: { audience_filter: { type: 'contacts' } } })
+    expect(await startCampaign(db, ACC, CAMP, { contactIds: ['c1'] })).toMatchObject({ recipients: 1 })
+    expect(asked.audience).toEqual({ type: 'contacts', contactIds: ['c1'] })
+  })
   it('puts 2,300 people into three chunks, skips the unreachable and spaces the chunks', async () => {
     audience.contacts = [
       ...Array.from({ length: 2300 }, (_, i) => ({ id: `c${i}`, email: `p${i}@x.test`, blocked_at: null, email_unsubscribed_at: null })),

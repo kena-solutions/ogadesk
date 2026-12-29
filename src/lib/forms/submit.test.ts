@@ -12,6 +12,7 @@ const h = vi.hoisted(() => ({
   bulkResolveRecords: vi.fn(async () => ({ ok: true as const, data: { results: [{ label: 'Lekki', id: 'rec-1', created: true }] } })),
   assertQuota: vi.fn(async () => undefined),
   sendMessage: vi.fn(async () => ({ messageId: 'm', whatsappMessageId: 'w' })),
+  channelWelcome: vi.fn(async () => undefined as string | void),
   runAutomations: vi.fn(async () => undefined),
   dispatchWebhook: vi.fn(async () => undefined),
   resolveConversationByPhone: vi.fn(async () => ({ conversationId: 'conv-1', contactId: 'c-new', contactCreated: false, conversationCreated: true })),
@@ -37,6 +38,7 @@ vi.mock('@/lib/billing/usage', () => ({ monthStartUtc: () => new Date('2026-01-0
 vi.mock('@/lib/whatsapp/send-message', () => ({ sendMessageToConversation: h.sendMessage }))
 vi.mock('@/lib/automations/engine', () => ({ runAutomationsForTrigger: h.runAutomations }))
 vi.mock('@/lib/webhooks/deliver', () => ({ dispatchWebhookEvent: h.dispatchWebhook }))
+vi.mock('./welcome', () => ({ sendChannelWelcome: h.channelWelcome }))
 vi.mock('./email-digest', () => ({ sendDigestIfDue: vi.fn(async () => 'not due') }))
 vi.mock('./definitions', () => ({ loadFormDefinitions: vi.fn(async () => h.defs) }))
 
@@ -416,6 +418,20 @@ describe('side effects (finish)', () => {
     const out = await submitForm(m.db, f, { ...good, answers: { phone: '08031234567', name: 'Ada', ok: false } })
     await out.finish?.()
     expect(h.sendMessage).not.toHaveBeenCalled()
+  })
+
+  it('sends an SMS or email welcome through the channel sender, with the mapped values, only with consent', async () => {
+    h.channelWelcome.mockClear()
+    const w = { channel: 'sms' as const, name: 'Order', language: '', templateId: '11111111-1111-4111-8111-111111111111', values: { who: '{{name}}' } }
+    const { calls } = await run(handlersOk, form({}, { welcomeTemplate: w }))
+    expect(h.channelWelcome).toHaveBeenCalledWith(expect.anything(), 'acc-1', w, expect.objectContaining({ contactId: 'c-new', phone: '+2348031234567', values: { who: 'Ada' } }))
+    expect(h.sendMessage).not.toHaveBeenCalled()
+    expect(processing(calls).processing.steps.welcome.ok).toBe(true)
+    // A value mapped to something the visitor left empty is an error, not a blank message.
+    h.channelWelcome.mockClear()
+    const empty = await run(handlersOk, form({}, { welcomeTemplate: { ...w, values: { who: '{{company}}' } } }))
+    expect(h.channelWelcome).not.toHaveBeenCalled()
+    expect(processing(empty.calls).processing.steps.welcome.ok).toBe(false)
   })
 
   it('creates a deal in the chosen stage for a qualified lead, once per open deal', async () => {

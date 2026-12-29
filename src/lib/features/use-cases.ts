@@ -92,6 +92,7 @@ export const featureUseCases = {
   'action.automationAi': NON_DEV, // "Build with AI" beside the automation canvas
   'action.automationTemplateStep': NON_DEV, // "Send template" in the automation builder
   'form.whatsapp': ALL, // WhatsApp verification and welcome message on forms
+  'form.welcomeEmail': ALL, // an email as a form's welcome message (the SMS option follows SMS availability)
   'form.liveChat': ALL, // website chat mode and starter template
 
   // Settings / onboarding
@@ -127,6 +128,7 @@ export const featureChannels: Partial<Record<FeatureId, readonly ChannelId[]>> =
   'setup.whatsapp': ['whatsapp'],
   'widget.whatsappHealth': ['whatsapp'],
   'form.whatsapp': ['whatsapp'],
+  'form.welcomeEmail': ['email'],
   'form.liveChat': ['web_chat'],
 }
 

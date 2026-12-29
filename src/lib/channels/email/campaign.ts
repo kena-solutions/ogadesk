@@ -110,7 +110,7 @@ export async function createCampaign(db: SupabaseClient, accountId: string, user
 }
 
 /** Turns a draft into recipients and queued chunks. Safe to call twice: only the first call finds a draft. */
-export async function startCampaign(db: SupabaseClient, accountId: string, campaignId: string): Promise<{ recipients: number; skipped: number; chunks: number }> {
+export async function startCampaign(db: SupabaseClient, accountId: string, campaignId: string, opts: { contactIds?: string[] } = {}): Promise<{ recipients: number; skipped: number; chunks: number }> {
   // Fixed for the campaign's whole life: its chunks are cut for this mode.
   const mode: 'single' | 'bulk' = (await metaValue('EMAIL_CAMPAIGN_MODE', db).catch(() => undefined)) === 'bulk' ? 'bulk' : 'single'
   const { data: claimed } = await db.from('campaigns').update({ status: 'sending', started_at: new Date().toISOString(), send_mode: mode })
@@ -125,7 +125,9 @@ export async function startCampaign(db: SupabaseClient, accountId: string, campa
   const size = channel === 'email' && mode === 'bulk' ? CHUNK_SIZE : SINGLE_CHUNK_SIZE
   const spacing = channel === 'email' && mode === 'bulk' ? CHUNK_SPACING_MS : SINGLE_CHUNK_SPACING_MS
   try {
-    const contacts = await resolveAudienceContacts(db, (claimed as { audience_filter: AudienceConfig }).audience_filter, async () => [], { accountId })
+    // `contactIds` is for this run only (a form's welcome message goes to one lead); stored audiences never keep ids.
+    const audience = opts.contactIds ? ({ type: 'contacts', contactIds: opts.contactIds } as AudienceConfig) : (claimed as { audience_filter: AudienceConfig }).audience_filter
+    const contacts = await resolveAudienceContacts(db, audience, async () => [], { accountId })
     const rates = channel === 'sms' ? await loadRates(db) : []
     const check = channel === 'email' && (claimed as { audience_filter: { skipBadEmails?: boolean } }).audience_filter.skipBadEmails === true
     const bad = check ? await checkAddresses(contacts.filter((c) => !skipReason(c, 'email')).map((c) => c.email!.trim())) : null

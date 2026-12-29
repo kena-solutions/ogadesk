@@ -30,6 +30,7 @@ import { Row, selectCls } from './settings-row';
 import { TagMultiPicker } from './tag-multi-picker';
 import { CustomFieldPicker } from './custom-field-picker';
 import { TemplatePreview, WelcomeParams, paramChoices } from './welcome-params';
+import { ChannelWelcome } from './welcome-channel';
 
 interface Props {
   open: boolean;
@@ -149,8 +150,18 @@ function ChatNumberPicker({
 export function SettingsSheet({ open, onOpenChange, kind, formName = '', settings, data, canEdit, advanced, verifyAvailability = null, hasRequiredEmail = false, onVerifyTemplateCreated, liveChat = false, fields, patch }: Props) {
   const featureOn = useFeatureGate();
   const t = useTranslations('Forms.settings');
+  const { smsAvailable } = useAuth();
   const s = settings;
   const a = s.assignment;
+  // The welcome message's channel comes first; the template is then one of that channel's.
+  const savedChannel = s.welcomeTemplate ? (s.welcomeTemplate.channel ?? 'whatsapp') : null;
+  const [pickedChannel, setPickedChannel] = useState<'whatsapp' | 'sms' | 'email' | null>(null);
+  const channelOptions = [
+    ...(featureOn('form.whatsapp') || savedChannel === 'whatsapp' ? (['whatsapp'] as const) : []),
+    ...(smsAvailable === true || savedChannel === 'sms' ? (['sms'] as const) : []),
+    ...(featureOn('form.welcomeEmail') || savedChannel === 'email' ? (['email'] as const) : []),
+  ];
+  const welcomeChannel = pickedChannel ?? (savedChannel ?? channelOptions[0] ?? 'whatsapp');
   const toggleAgent = (id: string) => {
     const cur = a.agentIds ?? [];
     patch({ assignment: { agentIds: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] } });
@@ -319,7 +330,34 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                         )}
                       </select>
                     </Row>
-                    {(featureOn('form.whatsapp') || s.welcomeTemplate) && (<Row label={t('welcome')} hint={t('welcomeHint')}>
+                    {(channelOptions.length > 0 || s.welcomeTemplate) && (<Row label={t('welcome')} hint={t('welcomeHint')}>
+                      {channelOptions.length > 1 && (
+                        <select
+                          className={cn(selectCls, 'mb-2')}
+                          aria-label={t('welcomeChannel')}
+                          disabled={!canEdit}
+                          value={welcomeChannel}
+                          onChange={(e) => {
+                            setPickedChannel(e.target.value as 'whatsapp' | 'sms' | 'email');
+                            patch({ welcomeTemplate: undefined });
+                          }}
+                        >
+                          {channelOptions.map((c) => (
+                            <option key={c} value={c}>{t(c === 'whatsapp' ? 'welcomeChannelWhatsapp' : c === 'sms' ? 'welcomeChannelSms' : 'welcomeChannelEmail')}</option>
+                          ))}
+                        </select>
+                      )}
+                      {welcomeChannel !== 'whatsapp' ? (
+                        <ChannelWelcome
+                          channel={welcomeChannel}
+                          value={s.welcomeTemplate}
+                          choices={paramChoices(fields ?? [], data.customFields, (k) => k.charAt(0).toUpperCase() + k.slice(1))}
+                          disabled={!canEdit}
+                          hasPhone={(fields ?? []).some((f) => f.kind === 'phone')}
+                          hasEmail={(fields ?? []).some((f) => f.kind === 'email')}
+                          onChange={(next) => patch({ welcomeTemplate: next })}
+                        />
+                      ) : (<>
                       <select
                         className={selectCls}
                         disabled={!canEdit}
@@ -353,6 +391,7 @@ export function SettingsSheet({ open, onOpenChange, kind, formName = '', setting
                             </>
                           );
                         })()}
+                      </>)}
                       {s.welcomeTemplate && !(fields ?? []).some((f) => f.kind === 'consent') && (
                         <p className="mt-2 text-xs text-amber-600">{t('welcomeNeedsConsent')}</p>
                       )}

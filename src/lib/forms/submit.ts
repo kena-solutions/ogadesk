@@ -20,6 +20,7 @@ import { sendMessageToConversation } from '@/lib/whatsapp/send-message'
 import { loadFormDefinitions, type FormDefinitions } from './definitions'
 import { chatNumber } from './chat-number'
 import { scoreAnswers } from './scoring'
+import { sendChannelWelcome } from './welcome'
 import { sendDigestIfDue } from './email-digest'
 import { consumeProof, effectiveVerifyMode, type VerifiedInfo } from './verify'
 import {
@@ -747,10 +748,17 @@ export async function runSideEffects(db: Db, c: FinishCtx): Promise<void> {
       const w = settings.welcomeTemplate
       if (!w) return 'off'
       if (!v.consent) return 'no consent'
+      const vars = answerVars(v, c.qualified, form)
+      if (w.channel === 'sms' || w.channel === 'email') {
+        await assertPlanFeature(db, accountId, 'forms_advanced')
+        const values = Object.fromEntries(Object.entries(w.values ?? {}).map(([k, p]) => [k, p.trim() ? renderWhatsappText(p, vars as Record<string, string>).trim() : '']))
+        const empty = Object.entries(values).find(([, p]) => p === '')
+        if (empty) throw new Error(`The welcome message value "${empty[0]}" is empty. Map it to a field the visitor fills in.`)
+        return sendChannelWelcome(db, accountId, w, { formName: form.name, submissionId, contactId: cid, phone: v.phone ?? undefined, email: v.email ?? undefined, values })
+      }
       if (!conversationId) return 'no conversation'
       await assertPlanFeature(db, accountId, 'forms_advanced')
       await assertMessageQuota(db, accountId, 1)
-      const vars = answerVars(v, c.qualified, form)
       const params = (w.params ?? []).map((p) => (p.trim() ? renderWhatsappText(p, vars as Record<string, string>).trim() : ''))
       // A variable mapped to a field the visitor left empty (or never mapped) would be refused by WhatsApp.
       if (params.some((p) => p === '')) throw new Error('A welcome template variable has no value. Map every variable to a field the visitor fills in.')

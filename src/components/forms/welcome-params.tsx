@@ -38,10 +38,13 @@ export function TemplatePreview({
   template,
   params,
   choices,
+  badge,
 }: {
   template: { header?: string; body: string; footer?: string; variables: string[] };
   params: string[];
   choices: ParamChoice[];
+  /** What the pill says; "Approved" when not given (WhatsApp). */
+  badge?: string;
 }) {
   const t = useTranslations('Forms.settings');
   const parts = template.body.split(/(\{\{[A-Za-z0-9_]+\}\})/g);
@@ -49,7 +52,7 @@ export function TemplatePreview({
     <div className="mt-2 space-y-1.5 rounded-lg border border-border bg-muted/40 p-2.5">
       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-600 dark:text-emerald-400">
         <Check className="size-3" aria-hidden />
-        {t('welcomeApproved')}
+        {badge ?? t('welcomeApproved')}
       </span>
       {template.header ? <p className="text-sm font-medium">{template.header}</p> : null}
       <p className="whitespace-pre-wrap break-words text-sm">

@@ -307,7 +307,18 @@ export const formSettingsSchema = z
       .strict()
       .optional(),
     welcomeTemplate: z
-      .object({ name: z.string().max(200), language: z.string().max(20), params: z.array(z.string().max(200)).max(10).optional() })
+      .object({
+        /** Missing = WhatsApp (settings saved before SMS and email were offered). */
+        channel: z.enum(['whatsapp', 'sms', 'email']).optional(),
+        name: z.string().max(200),
+        language: z.string().max(20),
+        /** WhatsApp: what fills {{1}}, {{2}}... in order. */
+        params: z.array(z.string().max(200)).max(10).optional(),
+        /** SMS and email: the template. */
+        templateId: z.string().uuid().optional(),
+        /** SMS and email: what fills each {{param.key}} of the template (a form field token or typed text). */
+        values: z.record(z.string().max(32), z.string().max(200)).optional(),
+      })
       .strict()
       .optional(),
     whatsappConfigId: z.string().uuid().optional(),
