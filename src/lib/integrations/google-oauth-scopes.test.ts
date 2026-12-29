@@ -8,9 +8,10 @@ describe('Google scopes per integration', () => {
     expect(u.searchParams.get('scope')).toBe(`openid email ${CONTACTS_SCOPE}`)
     expect(u.searchParams.get('include_granted_scopes')).toBeNull()
   })
-  it('keeps Calendar as it was', () => {
+  it('asks Calendar for the narrow scopes, not full calendar access', () => {
     const u = new URL(authUrl('cid', 'https://x/cb', 's'))
-    expect(u.searchParams.get('scope')).toContain('https://www.googleapis.com/auth/calendar ')
+    const base = 'https://www.googleapis.com/auth/calendar'
+    expect(u.searchParams.get('scope')?.split(' ')).toEqual(['openid', 'email', `${base}.events`, `${base}.calendarlist.readonly`, `${base}.calendars`, `${base}.freebusy`])
     expect(u.searchParams.get('scope')).not.toContain('contacts')
     expect(u.searchParams.get('include_granted_scopes')).toBe('true')
   })

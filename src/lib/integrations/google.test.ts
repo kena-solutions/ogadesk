@@ -24,7 +24,7 @@ describe('OAuth state', () => {
   it('builds a consent URL with offline access and calendar access (no contacts)', () => {
     const u = new URL(authUrl('cid', 'https://x/cb', 'st'))
     expect(u.searchParams.get('access_type')).toBe('offline')
-    expect(u.searchParams.get('scope')).toContain('auth/calendar ')
+    expect(u.searchParams.get('scope')).toContain('auth/calendar.events ')
     expect(u.searchParams.get('scope')).not.toContain('contacts')
   })
   it('requires a refresh token and reads the email', async () => {

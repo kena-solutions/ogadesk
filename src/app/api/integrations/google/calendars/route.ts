@@ -4,7 +4,7 @@
 //   POST   { integration_id, name }    create a calendar (ticked automatically)
 //   PATCH  { integration_id, calendar_id, name }          rename a calendar the person owns
 //   DELETE { integration_id, calendar_id }                delete a calendar the person owns, in Google (never the primary)
-// Admins only. Connections made before full calendar access can list and tick calendars; creating, renaming and
+// Admins only. Connections made before calendar management can list and tick calendars; creating, renaming and
 // deleting answer `needsReconnect: true` until the person connects Google again.
 
 import { NextResponse } from 'next/server'
