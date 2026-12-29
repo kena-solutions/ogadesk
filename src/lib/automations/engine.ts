@@ -1,5 +1,5 @@
 import { setContactBlocked } from '@/lib/contacts/block-write'
-import { fillMessageText } from './message-text'
+import { fillInteractive, fillMessageText } from './message-text'
 import { coerceValue } from '@/lib/custom-fields/coerce'
 import type { FieldDef } from '@/lib/custom-fields/types'
 import type {
@@ -800,8 +800,9 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
 
     case 'send_buttons':
     case 'send_list': {
-      const payload = step.step_config as SendButtonsStepConfig | SendListStepConfig
+      const written = step.step_config as SendButtonsStepConfig | SendListStepConfig
       if (!args.contactId) throw new Error(tErr('needsContact', { step: step.step_type }))
+      const payload = await fillInteractive(db, { accountId: args.automation.account_id, contactId: args.contactId, payload: written, context: args.context })
       // Validate against Meta's limits before the network call so a bad
       // payload surfaces as a clear failed-step detail rather than a raw
       // Meta 400 mid-conversation.

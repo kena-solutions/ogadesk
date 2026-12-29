@@ -1,6 +1,6 @@
 "use client"
 
-// The message of a "Send message" step: tags show as named chips, and Personalize adds them, as in the email editor.
+// A text an automation sends: tags show as named chips, and Personalize adds them, as in the email editor.
 
 import { useRef, useState } from "react"
 import { useTranslations } from "next-intl"
@@ -10,7 +10,15 @@ import { VariableDialog, VariablePicker } from "@/components/templates/variable-
 import { useFeatureGate } from "@/hooks/use-feature-gate"
 import { tagLabel } from "@/lib/templates/variable-chips"
 
-export function MessageTextField({ value, onChange, placeholder }: { value: string; onChange: (text: string) => void; placeholder?: string }) {
+export function MessageTextField({ value, onChange, placeholder, rows = 4, maxLength, singleLine }: {
+  value: string
+  onChange: (text: string) => void
+  placeholder?: string
+  rows?: number
+  maxLength?: number
+  /** A header or footer: WhatsApp takes no line breaks there. */
+  singleLine?: boolean
+}) {
   const t = useTranslations("Automations.builder.config")
   const personalize = useFeatureGate()("action.automationPersonalize")
   const box = useRef<ChipTextHandle>(null)
@@ -27,9 +35,10 @@ export function MessageTextField({ value, onChange, placeholder }: { value: stri
       <ChipTextEditor
         handleRef={box}
         value={value}
-        onChange={onChange}
+        onChange={singleLine ? (text) => onChange(text.replace(/\n/g, " ")) : onChange}
         placeholder={placeholder}
-        rows={4}
+        rows={rows}
+        maxLength={maxLength}
         label={label}
         onChipClick={personalize ? (pos, inner) => setChip({ pos, inner }) : undefined}
         className="bg-muted text-foreground"

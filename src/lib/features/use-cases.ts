@@ -85,7 +85,7 @@ export const featureUseCases = {
   'settings.branding': ALL, // the "Powered by OgaDesk" switch: emails, forms and chat
   'setup.whatsapp': ALL,
   'widget.whatsappHealth': ALL,
-  'action.automationPersonalize': NON_DEV, // "Personalize" and variable chips on the Send message step
+  'action.automationPersonalize': NON_DEV, // "Personalize" and variable chips on the Send message, buttons and list steps
   'action.automationAi': NON_DEV, // "Build with AI" beside the automation canvas
   'action.automationTemplateStep': NON_DEV, // "Send template" in the automation builder
   'form.whatsapp': ALL, // WhatsApp verification and welcome message on forms

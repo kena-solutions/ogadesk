@@ -59,6 +59,18 @@ interface InteractiveBuilderProps {
   onChange: (payload: InteractiveMessagePayload) => void;
   /** Show the live WhatsApp-style preview beside the form. Default true. */
   showPreview?: boolean;
+  /** Draws the body, header and footer boxes in place of the plain ones (automations add Personalize). */
+  renderText?: (field: InteractiveTextField) => React.ReactNode;
+  /** What the preview shows for one of those texts (tags filled with sample values). */
+  previewText?: (text: string) => string;
+}
+
+export interface InteractiveTextField {
+  field: "body" | "header" | "footer";
+  value: string;
+  onChange: (text: string) => void;
+  maxLength: number;
+  placeholder?: string;
 }
 
 /**
@@ -72,6 +84,8 @@ export function InteractiveBuilder({
   value,
   onChange,
   showPreview = true,
+  renderText,
+  previewText,
 }: InteractiveBuilderProps) {
   const t = useTranslations("Interactive");
   const [advanced, setAdvanced] = useState(false);
@@ -79,6 +93,22 @@ export function InteractiveBuilder({
 
   const setField = (patch: Partial<InteractiveMessagePayload>) =>
     onChange({ ...value, ...patch } as InteractiveMessagePayload);
+
+  const text = (field: InteractiveTextField["field"], maxLength: number, placeholder?: string): InteractiveTextField => ({
+    field,
+    value: value[field] ?? "",
+    onChange: (next) => setField({ [field]: next }),
+    maxLength,
+    placeholder,
+  });
+  const shown = previewText
+    ? ({
+        ...value,
+        body: previewText(value.body),
+        header: value.header && previewText(value.header),
+        footer: value.footer && previewText(value.footer),
+      } as InteractiveMessagePayload)
+    : value;
 
   const switchKind = (kind: "buttons" | "list") => {
     if (kind === value.kind) return;
@@ -116,37 +146,49 @@ export function InteractiveBuilder({
           </div>
 
           <Field label={t("body")} counter={`${value.body.length}/${INTERACTIVE_LIMITS.bodyMaxLength}`}>
-            <Textarea
-              value={value.body}
-              maxLength={INTERACTIVE_LIMITS.bodyMaxLength}
-              onChange={(e) => setField({ body: e.target.value })}
-              placeholder={t("bodyPlaceholder")}
-              className="min-h-20 bg-muted text-foreground"
-            />
+            {renderText ? (
+              renderText(text("body", INTERACTIVE_LIMITS.bodyMaxLength, t("bodyPlaceholder")))
+            ) : (
+              <Textarea
+                value={value.body}
+                maxLength={INTERACTIVE_LIMITS.bodyMaxLength}
+                onChange={(e) => setField({ body: e.target.value })}
+                placeholder={t("bodyPlaceholder")}
+                className="min-h-20 bg-muted text-foreground"
+              />
+            )}
           </Field>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className={cn("grid gap-2", renderText ? "grid-cols-1" : "grid-cols-2")}>
             <Field
               label={t("header")}
               counter={`${(value.header ?? "").length}/${INTERACTIVE_LIMITS.headerTextMaxLength}`}
             >
-              <Input
-                value={value.header ?? ""}
-                maxLength={INTERACTIVE_LIMITS.headerTextMaxLength}
-                onChange={(e) => setField({ header: e.target.value })}
-                className="bg-muted text-foreground"
-              />
+              {renderText ? (
+                renderText(text("header", INTERACTIVE_LIMITS.headerTextMaxLength))
+              ) : (
+                <Input
+                  value={value.header ?? ""}
+                  maxLength={INTERACTIVE_LIMITS.headerTextMaxLength}
+                  onChange={(e) => setField({ header: e.target.value })}
+                  className="bg-muted text-foreground"
+                />
+              )}
             </Field>
             <Field
               label={t("footer")}
               counter={`${(value.footer ?? "").length}/${INTERACTIVE_LIMITS.footerMaxLength}`}
             >
-              <Input
-                value={value.footer ?? ""}
-                maxLength={INTERACTIVE_LIMITS.footerMaxLength}
-                onChange={(e) => setField({ footer: e.target.value })}
-                className="bg-muted text-foreground"
-              />
+              {renderText ? (
+                renderText(text("footer", INTERACTIVE_LIMITS.footerMaxLength))
+              ) : (
+                <Input
+                  value={value.footer ?? ""}
+                  maxLength={INTERACTIVE_LIMITS.footerMaxLength}
+                  onChange={(e) => setField({ footer: e.target.value })}
+                  className="bg-muted text-foreground"
+                />
+              )}
             </Field>
           </div>
 
@@ -178,7 +220,7 @@ export function InteractiveBuilder({
             </span>
             <div className="rounded-lg bg-muted/40 p-3">
               <InteractivePreview
-                payload={value}
+                payload={shown}
                 labels={{
                   body: t("previewBody"),
                   button: t("previewButton"),

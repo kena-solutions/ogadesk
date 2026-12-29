@@ -67,6 +67,8 @@ import {
 } from "@/components/automations/step-fields"
 import { TagMultiSelect } from "@/components/automations/tag-multi-select"
 import { MessageTextField } from "@/components/automations/message-text-field"
+import { fillSample } from "@/lib/templates/variable-tags"
+import { fillVariables, SAMPLE_CONTACT } from "@/lib/templates/variables"
 import { useFeatureGate } from "@/hooks/use-feature-gate"
 import { interactivePayloadPreviewText } from "@/lib/whatsapp/interactive"
 import { tagIdsOf } from "@/lib/automations/trigger-config"
@@ -162,6 +164,9 @@ const ADDABLE_STEPS: AutomationStepType[] = [
   "block_contact",
   "unblock_contact",
 ]
+
+/** A message as a sample contact would read it, for the preview. */
+const sampleText = (text: string) => fillVariables(fillSample(text), SAMPLE_CONTACT)
 
 function cid(): string {
   return (
@@ -942,6 +947,10 @@ function StepEditor({
         <>
           <InteractiveBuilder
             value={asInteractive(cfg)}
+            previewText={sampleText}
+            renderText={({ field, ...props }) => (
+              <MessageTextField {...props} rows={field === "body" ? 3 : 1} singleLine={field !== "body"} />
+            )}
             onChange={(payload) =>
               onChange({
                 ...step,

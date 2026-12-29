@@ -50,7 +50,7 @@ export const AUTOMATION_REFERENCE = {
     },
   },
   steps: {
-    send_message: { config: { text: 'Hi {{first_name | default: "there"}}!' }, note: 'For the contact\'s details use {{first_name | default: "there"}}, {{name}}, {{email}}, {{phone}}, {{company}}, {{custom: "Field name" | default: "…"}} or {{business_name}} (send_message only). {{vars.name}} exists only when a form started the run. Free-form text. WhatsApp only allows this within 24h of the customer\'s last message — use send_template outside that window. Optional whatsapp_config_id picks the number to send from (also on send_buttons / send_list).' },
+    send_message: { config: { text: 'Hi {{first_name | default: "there"}}!' }, note: 'For the contact\'s details use {{first_name | default: "there"}}, {{name}}, {{email}}, {{phone}}, {{company}}, {{custom: "Field name" | default: "…"}} or {{business_name}} (in send_message text and the body, header and footer of send_buttons / send_list, not in button or row titles). {{vars.name}} exists only when a form started the run. Free-form text. WhatsApp only allows this within 24h of the customer\'s last message — use send_template outside that window. Optional whatsapp_config_id picks the number to send from (also on send_buttons / send_list).' },
     send_buttons: {
       config: { kind: 'buttons', body: 'Choose one', header: 'optional ≤60', footer: 'optional ≤60', buttons: [{ id: 'btn_yes', title: 'Yes (≤20 chars)' }], wait_for_reply: 'optional boolean — pause until the customer answers' },
       limits: '1–3 buttons, unique ids, body ≤1024. Use an interactive_reply trigger on the button id to branch into another automation.',
