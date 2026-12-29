@@ -6952,6 +6952,40 @@
       "phoneDesc": "Cette personne n'a pas de numéro enregistré. Saisissez son numéro WhatsApp pour l'ajouter à vos contacts.",
       "phoneLabel": "Numéro WhatsApp",
       "invalidPhone": "Saisissez le numéro avec + et l'indicatif, ex. +2348012345678."
+    },
+    "payout": {
+      "country": "Pays",
+      "chooseCountry": "Choisissez un pays",
+      "bank": "Banque",
+      "chooseBank": "Choisissez votre banque",
+      "search": "Rechercher",
+      "noResults": "Aucun résultat",
+      "retry": "Réessayer",
+      "accountNumber": "Numéro de compte",
+      "accountName": "Nom du titulaire",
+      "iban": "IBAN",
+      "swift": "SWIFT / BIC",
+      "routing_number": "Numéro de routage",
+      "sort_code": "Sort code",
+      "ifsc": "Code IFSC",
+      "optional": "facultatif",
+      "checking": "Vérification du compte…",
+      "notVerified": "Nous ne pouvons pas vérifier ce compte automatiquement : contrôlez chaque information.",
+      "save": "Enregistrer",
+      "errors": {
+        "country": "Choisissez un pays",
+        "bank": "Choisissez votre banque",
+        "name": "Saisissez le nom du titulaire",
+        "number": "Vérifiez le numéro de compte",
+        "account": "Compte introuvable. Vérifiez le numéro et la banque.",
+        "unavailable": "La vérification bancaire est injoignable. Réessayez dans un instant.",
+        "tooMany": "Trop de vérifications. Patientez une minute.",
+        "invalid": "Vérifiez vos coordonnées de paiement",
+        "swift": "Vérifiez le code SWIFT / BIC",
+        "routing_number": "Saisissez le numéro de routage à 9 chiffres",
+        "sort_code": "Saisissez le sort code à 6 chiffres",
+        "ifsc": "Vérifiez le code IFSC"
+      }
     }
   },
   "Integrations": {

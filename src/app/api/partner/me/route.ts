@@ -5,12 +5,15 @@
 // details are never exposed through the client API.
 
 import { NextResponse } from 'next/server'
+import { checkRateLimit, rateLimitResponse } from '@/lib/rate-limit'
+import { PAYOUT_LOOKUP_LIMIT } from '@/lib/payouts/limits'
 import { getCurrentAccount, toErrorResponse } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { buildPartnerOverview } from '@/lib/partner/overview'
 import { ensurePartner } from '@/lib/partner/code'
 import { parsePartnerPatch } from '@/lib/partner/input'
 import { checkCrmConfigOwnership } from '@/lib/partner/crm-sync'
+import { preparePayoutDetails } from '@/lib/payouts/save'
 
 export async function GET() {
   try {
@@ -34,9 +37,18 @@ export async function PATCH(request: Request) {
       const bad = await checkCrmConfigOwnership(db, ctx.accountId, parsed.value.crm_config)
       if (bad) return NextResponse.json({ error: bad }, { status: 400 })
     }
+    const patch: Record<string, unknown> = { ...parsed.value }
+    if (parsed.value.payout_details) {
+      // Saving asks the provider about the account, so it shares the lookup's limit.
+      const limit = checkRateLimit(`payout-resolve:${ctx.userId}`, PAYOUT_LOOKUP_LIMIT)
+      if (!limit.success) return rateLimitResponse(limit)
+      const prepared = await preparePayoutDetails(db, parsed.value.payout_details)
+      if (!prepared.ok) return NextResponse.json({ error: `payout:${prepared.error}` }, { status: prepared.status })
+      patch.payout_details = prepared.details
+    }
     const { error } = await db
       .from('partners')
-      .update({ ...parsed.value, updated_at: new Date().toISOString() })
+      .update({ ...patch, updated_at: new Date().toISOString() })
       .eq('user_id', ctx.userId)
     if (error) {
       console.error('[partner] update failed:', error.message)

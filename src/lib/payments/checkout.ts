@@ -298,6 +298,14 @@ export async function applyEvent(db: SupabaseClient, instanceId: string, kind: s
       }).eq('account_id', data.account_id)
       return { status: 'settled', accountId: data.account_id as string }
     }
+    case 'transfer.updated': {
+      const result = await rpc<string>(db, 'partner_payout_transfer_result', {
+        p_instance: instanceId, p_reference: ev.reference, p_status: ev.status,
+        p_amount: ev.amount ?? null, p_currency: ev.currency ?? null, p_reason: ev.reason ?? null,
+      })
+      if (result === 'mismatch' || result === 'conflict') console.error('[payouts] transfer needs a look:', ev.reference, result)
+      return { status: result === 'paid' || result === 'returned' ? 'settled' : result === 'not_found' ? 'not_found' : 'ignored' }
+    }
     case 'subscription.payment_failed':
     case 'subscription.canceled':
       if (!ev.subscriptionId) return { status: 'ignored' }

@@ -1284,6 +1284,40 @@
       "phoneDesc": "Orang ini belum memiliki nomor telepon. Masukkan nomor WhatsApp mereka untuk menambahkannya ke kontak Anda.",
       "phoneLabel": "Nomor WhatsApp",
       "invalidPhone": "Masukkan nomor dengan + dan kode negara, mis. +2348012345678."
+    },
+    "payout": {
+      "country": "Negara",
+      "chooseCountry": "Pilih negara",
+      "bank": "Bank",
+      "chooseBank": "Pilih bank Anda",
+      "search": "Cari",
+      "noResults": "Tidak ditemukan",
+      "retry": "Coba lagi",
+      "accountNumber": "Nomor rekening",
+      "accountName": "Nama pemilik rekening",
+      "iban": "IBAN",
+      "swift": "SWIFT / BIC",
+      "routing_number": "Nomor routing",
+      "sort_code": "Sort code",
+      "ifsc": "Kode IFSC",
+      "optional": "opsional",
+      "checking": "Memeriksa rekening…",
+      "notVerified": "Kami tidak dapat memeriksa rekening ini secara otomatis, jadi pastikan semua data benar.",
+      "save": "Simpan",
+      "errors": {
+        "country": "Pilih negara",
+        "bank": "Pilih bank Anda",
+        "name": "Masukkan nama pemilik rekening",
+        "number": "Periksa nomor rekening",
+        "account": "Rekening tidak ditemukan. Periksa nomor dan bank.",
+        "unavailable": "Pemeriksaan bank tidak dapat dihubungi. Coba lagi sebentar.",
+        "tooMany": "Terlalu banyak pemeriksaan. Tunggu satu menit.",
+        "invalid": "Periksa detail pembayaran Anda",
+        "swift": "Periksa kode SWIFT / BIC",
+        "routing_number": "Masukkan nomor routing 9 digit",
+        "sort_code": "Masukkan sort code 6 digit",
+        "ifsc": "Periksa kode IFSC"
+      }
     }
   },
   "Dashboard": {

@@ -1284,6 +1284,40 @@
       "phoneDesc": "Mtu huyu hana nambari ya simu iliyohifadhiwa. Weka nambari yake ya WhatsApp ili kumwongeza kwenye anwani zako.",
       "phoneLabel": "Nambari ya WhatsApp",
       "invalidPhone": "Weka nambari ikiwa na + na msimbo wa nchi, mfano +2348012345678."
+    },
+    "payout": {
+      "country": "Nchi",
+      "chooseCountry": "Chagua nchi",
+      "bank": "Benki",
+      "chooseBank": "Chagua benki yako",
+      "search": "Tafuta",
+      "noResults": "Hakuna kilichopatikana",
+      "retry": "Jaribu tena",
+      "accountNumber": "Nambari ya akaunti",
+      "accountName": "Jina la mwenye akaunti",
+      "iban": "IBAN",
+      "swift": "SWIFT / BIC",
+      "routing_number": "Nambari ya routing",
+      "sort_code": "Sort code",
+      "ifsc": "Msimbo wa IFSC",
+      "optional": "si lazima",
+      "checking": "Inakagua akaunti…",
+      "notVerified": "Hatuwezi kukagua akaunti hii moja kwa moja, kwa hivyo hakikisha kila taarifa ni sahihi.",
+      "save": "Hifadhi",
+      "errors": {
+        "country": "Chagua nchi",
+        "bank": "Chagua benki yako",
+        "name": "Weka jina la mwenye akaunti",
+        "number": "Kagua nambari ya akaunti",
+        "account": "Hatukupata akaunti hiyo. Kagua nambari na benki.",
+        "unavailable": "Ukaguzi wa benki haupatikani. Jaribu tena baada ya muda mfupi.",
+        "tooMany": "Ukaguzi mwingi mno. Subiri dakika moja.",
+        "invalid": "Kagua taarifa zako za malipo",
+        "swift": "Kagua msimbo wa SWIFT / BIC",
+        "routing_number": "Weka nambari ya routing ya tarakimu 9",
+        "sort_code": "Weka sort code ya tarakimu 6",
+        "ifsc": "Kagua msimbo wa IFSC"
+      }
     }
   },
   "Dashboard": {

@@ -1,10 +1,8 @@
 // Validation for what a partner can edit about themselves.
 
-export interface PayoutDetails {
-  bank_name: string
-  account_name: string
-  account_number: string
-}
+import { parsePayoutDetails, type PayoutDetails } from '@/lib/payouts/fields'
+
+export type { PayoutDetails }
 
 /** How a referrer's referrals land in their own CRM. Ids are checked against their account on save. */
 export interface CrmConfig {
@@ -53,19 +51,10 @@ export function parsePartnerPatch(raw: unknown): { ok: true; value: PartnerPatch
     out.show_on_leaderboard = body.show_on_leaderboard
   }
   if ('payout_details' in body) {
-    const p = body.payout_details as Record<string, unknown> | null
-    if (!p || typeof p !== 'object') return { ok: false, error: 'Invalid payout details' }
-    const details = {
-      bank_name: clean(p.bank_name, 80),
-      account_name: clean(p.account_name, 80),
-      account_number: clean(p.account_number, 34).replace(/\s+/g, ''),
-    }
-    const empty = !details.bank_name && !details.account_name && !details.account_number
-    if (!empty) {
-      if (!details.bank_name || !details.account_name) return { ok: false, error: 'Bank name and account name are required' }
-      if (!/^[A-Za-z0-9-]{6,34}$/.test(details.account_number)) return { ok: false, error: 'Enter a valid account number' }
-    }
-    out.payout_details = details
+    // The name may be empty here: where a provider can look it up, the server fills it in.
+    const parsed = parsePayoutDetails(body.payout_details, false)
+    if (!parsed.ok) return { ok: false, error: `payout:${parsed.error}` }
+    out.payout_details = parsed.value
   }
   if ('crm_config' in body) {
     const cfg = parseCrmConfig(body.crm_config)

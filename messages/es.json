@@ -6952,6 +6952,40 @@
       "phoneDesc": "Esta persona no tiene teléfono registrado. Introduce su número de WhatsApp para añadirla a tus contactos.",
       "phoneLabel": "Número de WhatsApp",
       "invalidPhone": "Introduce el número con + y prefijo, p. ej. +2348012345678."
+    },
+    "payout": {
+      "country": "País",
+      "chooseCountry": "Elige un país",
+      "bank": "Banco",
+      "chooseBank": "Elige tu banco",
+      "search": "Buscar",
+      "noResults": "Sin resultados",
+      "retry": "Reintentar",
+      "accountNumber": "Número de cuenta",
+      "accountName": "Nombre del titular",
+      "iban": "IBAN",
+      "swift": "SWIFT / BIC",
+      "routing_number": "Número de ruta",
+      "sort_code": "Sort code",
+      "ifsc": "Código IFSC",
+      "optional": "opcional",
+      "checking": "Comprobando la cuenta…",
+      "notVerified": "No podemos comprobar esta cuenta automáticamente, así que revisa bien cada dato.",
+      "save": "Guardar",
+      "errors": {
+        "country": "Elige un país",
+        "bank": "Elige tu banco",
+        "name": "Escribe el nombre del titular",
+        "number": "Revisa el número de cuenta",
+        "account": "No encontramos esa cuenta. Revisa el número y el banco.",
+        "unavailable": "No pudimos contactar con la comprobación bancaria. Inténtalo en un momento.",
+        "tooMany": "Demasiadas comprobaciones. Espera un minuto.",
+        "invalid": "Revisa tus datos de cobro",
+        "swift": "Revisa el código SWIFT / BIC",
+        "routing_number": "Escribe el número de ruta de 9 dígitos",
+        "sort_code": "Escribe el sort code de 6 dígitos",
+        "ifsc": "Revisa el código IFSC"
+      }
     }
   },
   "Integrations": {

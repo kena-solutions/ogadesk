@@ -14,6 +14,14 @@ export interface CustomerPaymentContext {
   transferExpiryDays: number
 }
 
+/** Where the person is: Cloudflare's cf-ipcountry, else their profile's country. */
+export async function detectCountry(db: SupabaseClient, userId: string): Promise<string | null> {
+  const country = (await headers()).get('cf-ipcountry')?.toUpperCase() ?? null
+  if (country && country !== 'XX' && country !== 'T1') return country
+  const { data } = await db.from('profiles').select('country').eq('user_id', userId).maybeSingle()
+  return typeof data?.country === 'string' && /^[A-Z]{2}$/i.test(data.country) ? data.country.toUpperCase() : null
+}
+
 /** off | test | live for this account (admin.payment_settings), plus where the customer is and what they pay in.
  *  Country: Cloudflare's cf-ipcountry, else the profile's country. Currency: the currency-switcher cookie,
  *  else the country's currency, else NGN. Any error -> mode 'off' (the existing free switch keeps working). */
@@ -28,12 +36,7 @@ export async function customerPaymentContext(db: SupabaseClient, accountId: stri
   } catch {
     mode = 'off'
   }
-  const [h, jar] = await Promise.all([headers(), cookies()])
-  let country = h.get('cf-ipcountry')?.toUpperCase() ?? null
-  if (!country || country === 'XX' || country === 'T1') {
-    const { data } = await db.from('profiles').select('country').eq('user_id', userId).maybeSingle()
-    country = typeof data?.country === 'string' && /^[A-Z]{2}$/i.test(data.country) ? data.country.toUpperCase() : null
-  }
+  const [country, jar] = await Promise.all([detectCountry(db, userId), cookies()])
   const cookie = jar.get(CURRENCY_COOKIE)?.value?.toUpperCase()
   const currency = cookie && isSupportedCurrency(cookie) ? cookie : currencyForCountry(country) ?? 'NGN'
   return { mode, country, currency, transferExpiryDays }

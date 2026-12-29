@@ -50,6 +50,7 @@ export const featureUseCases = {
   'action.sendTemplate': ['marketing', 'sales'],
   'action.templateFieldPicker': NON_DEV, // fill a template's blanks from the contact when sending one (contact panel and inbox)
   'card.contactId': ALL, // the contact's ID at the bottom of the contact panel, for API calls
+  'card.payoutDetails': ALL, // where a partner gets paid: bank details on the Partner program page
   'action.createFlow': NON_DEV,
   'action.createBroadcast': ['marketing', 'sales'],
   'action.emailCampaign': ['marketing', 'sales'], // email campaigns: the Email tab on Broadcasts and its wizard

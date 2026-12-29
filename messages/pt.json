@@ -6952,6 +6952,40 @@
       "phoneDesc": "Esta pessoa não tem telefone cadastrado. Informe o WhatsApp para adicioná-la aos contatos.",
       "phoneLabel": "Número de WhatsApp",
       "invalidPhone": "Informe o número com + e código do país, ex. +2348012345678."
+    },
+    "payout": {
+      "country": "País",
+      "chooseCountry": "Escolha um país",
+      "bank": "Banco",
+      "chooseBank": "Escolha o seu banco",
+      "search": "Pesquisar",
+      "noResults": "Nada encontrado",
+      "retry": "Tentar novamente",
+      "accountNumber": "Número da conta",
+      "accountName": "Nome do titular",
+      "iban": "IBAN",
+      "swift": "SWIFT / BIC",
+      "routing_number": "Número de roteamento",
+      "sort_code": "Sort code",
+      "ifsc": "Código IFSC",
+      "optional": "opcional",
+      "checking": "A verificar a conta…",
+      "notVerified": "Não conseguimos verificar esta conta automaticamente, por isso confirme todos os dados.",
+      "save": "Guardar",
+      "errors": {
+        "country": "Escolha um país",
+        "bank": "Escolha o seu banco",
+        "name": "Indique o nome do titular",
+        "number": "Verifique o número da conta",
+        "account": "Não encontrámos essa conta. Verifique o número e o banco.",
+        "unavailable": "Não foi possível contactar a verificação bancária. Tente daqui a pouco.",
+        "tooMany": "Demasiadas verificações. Aguarde um minuto.",
+        "invalid": "Verifique os seus dados de pagamento",
+        "swift": "Verifique o código SWIFT / BIC",
+        "routing_number": "Indique o número de roteamento de 9 dígitos",
+        "sort_code": "Indique o sort code de 6 dígitos",
+        "ifsc": "Verifique o código IFSC"
+      }
     }
   },
   "Integrations": {

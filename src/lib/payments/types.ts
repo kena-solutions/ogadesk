@@ -46,6 +46,8 @@ export type PaymentEvent =
   | { type: 'subscription.created'; subscriptionId: string; customerId?: string; planId?: string; meta: Record<string, string> }
   | { type: 'subscription.payment_failed'; subscriptionId: string }
   | { type: 'subscription.canceled'; subscriptionId: string }
+  /** Money we sent (partner payouts), not money received. */
+  | { type: 'transfer.updated'; reference: string; status: 'success' | 'failed' | 'reversed'; amount?: number; currency?: string; reason?: string }
   | { type: 'ignored'; event: string }
 
 export interface PaymentDriver {

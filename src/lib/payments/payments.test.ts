@@ -82,8 +82,8 @@ describe('paystack driver', () => {
     const sub = JSON.stringify({ event: 'subscription.create', data: { subscription_code: 'SUB_1', email_token: 'tok', customer: { customer_code: 'CUS_1' }, plan: { plan_code: 'PLN_1' } } })
     expect(await paystackDriver.parseWebhook!(ctx(), sub, new Headers({ 'x-paystack-signature': await hmac('sk_test_abc', sub) })))
       .toEqual({ type: 'subscription.created', subscriptionId: 'SUB_1', customerId: 'CUS_1', planId: 'PLN_1', meta: { emailToken: 'tok' } })
-    const other = JSON.stringify({ event: 'transfer.success', data: {} })
-    expect(await paystackDriver.parseWebhook!(ctx(), other, new Headers({ 'x-paystack-signature': await hmac('sk_test_abc', other) }))).toEqual({ type: 'ignored', event: 'transfer.success' })
+    const other = JSON.stringify({ event: 'customeridentification.success', data: {} })
+    expect(await paystackDriver.parseWebhook!(ctx(), other, new Headers({ 'x-paystack-signature': await hmac('sk_test_abc', other) }))).toEqual({ type: 'ignored', event: 'customeridentification.success' })
   })
   it('verify maps Paystack statuses', async () => {
     const v = (status: string) => paystackDriver.verify!(ctx({ fetch: vi.fn().mockResolvedValue(json(200, { status: true, data: { status, amount: 100, currency: 'NGN' } })) }), 'r')

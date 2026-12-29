@@ -18,6 +18,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { EmptyState } from '@/components/dashboard/empty-state'
 import { formatPlanPrice } from '@/lib/billing/format'
 import type { PartnerOverview } from '@/lib/partner/overview'
+import { PayoutAccountForm } from '@/components/payouts/payout-account-form'
+import type { PayoutDetails } from '@/lib/payouts/fields'
 import { CrmRouting } from './crm-routing'
 
 export function PartnerPage() {
@@ -49,7 +51,8 @@ export function PartnerPage() {
     const res = await fetch('/api/partner/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(patch) })
     if (!res.ok) {
       const body = await res.json().catch(() => ({}))
-      toast.error(typeof body.error === 'string' ? body.error : t('saveFailed'))
+      const error = typeof body.error === 'string' ? body.error : ''
+      toast.error(error.startsWith('payout:') ? t(`payout.errors.${error.slice(7)}`) : error || t('saveFailed'))
       return false
     }
     setData(await res.json())
@@ -328,7 +331,7 @@ export function PartnerPage() {
           if (await addToCrm(phoneFor, phone)) setPhoneFor(null)
         }}
       />
-      <PayoutDialog open={payoutOpen} onOpenChange={setPayoutOpen} initial={data.payoutDetails as Record<string, string>} onSave={(d) => save({ payout_details: d })} />
+      <PayoutDialog open={payoutOpen} onOpenChange={setPayoutOpen} initial={data.payoutDetails as Partial<PayoutDetails>} onSave={(d) => save({ payout_details: d })} />
     </div>
   )
 }
@@ -418,46 +421,18 @@ function PayoutDialog({
 }: {
   open: boolean
   onOpenChange: (o: boolean) => void
-  initial: Record<string, string>
-  onSave: (d: { bank_name: string; account_name: string; account_number: string }) => Promise<boolean>
+  initial: Partial<PayoutDetails>
+  onSave: (d: PayoutDetails) => Promise<boolean>
 }) {
   const t = useTranslations('Partner')
-  const [bank, setBank] = useState(initial.bank_name ?? '')
-  const [name, setName] = useState(initial.account_name ?? '')
-  const [num, setNum] = useState(initial.account_number ?? '')
-  const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    if (open) {
-      setBank(initial.bank_name ?? '')
-      setName(initial.account_name ?? '')
-      setNum(initial.account_number ?? '')
-    }
-  }, [open, initial])
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{t('payoutTitle')}</DialogTitle>
           <DialogDescription>{t('payoutDesc')}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-3">
-          <div className="space-y-1.5"><Label htmlFor="po-bank">{t('bankName')}</Label><Input id="po-bank" value={bank} onChange={(e) => setBank(e.target.value)} maxLength={80} /></div>
-          <div className="space-y-1.5"><Label htmlFor="po-name">{t('accountName')}</Label><Input id="po-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></div>
-          <div className="space-y-1.5"><Label htmlFor="po-num">{t('accountNumber')}</Label><Input id="po-num" value={num} onChange={(e) => setNum(e.target.value)} maxLength={34} inputMode="numeric" /></div>
-        </div>
-        <DialogFooter>
-          <Button
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true)
-              const ok = await onSave({ bank_name: bank, account_name: name, account_number: num })
-              setBusy(false)
-              if (ok) onOpenChange(false)
-            }}
-          >
-            {busy && <Loader2 className="size-4 animate-spin" />} {t('save')}
-          </Button>
-        </DialogFooter>
+        {open && <PayoutAccountForm initial={initial} onSave={onSave} onSaved={() => onOpenChange(false)} />}
       </DialogContent>
     </Dialog>
   )

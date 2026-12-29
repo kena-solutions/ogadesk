@@ -42,6 +42,7 @@ type PaystackData = {
   plan?: { plan_code?: string } | string | null
   metadata?: { checkout_reference?: string } | string | null
   subscription_code?: string; email_token?: string
+  gateway_response?: string
   subscription?: { subscription_code?: string }
 }
 
@@ -102,6 +103,13 @@ export const paystackDriver: PaymentDriver = {
       case 'subscription.disable':
       case 'subscription.not_renew':
         return { type: 'subscription.canceled', subscriptionId: data.subscription_code ?? '' }
+      case 'transfer.success':
+      case 'transfer.failed':
+      case 'transfer.reversed':
+        return {
+          type: 'transfer.updated', reference: data.reference ?? '', status: event.slice('transfer.'.length) as 'success' | 'failed' | 'reversed',
+          amount: data.amount != null ? data.amount / 100 : undefined, currency: data.currency, reason: data.gateway_response,
+        }
       default:
         return { type: 'ignored', event }
     }

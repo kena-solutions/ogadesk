@@ -6952,6 +6952,40 @@
       "phoneDesc": "This person has no phone number on file. Enter their WhatsApp number to add them to your contacts.",
       "phoneLabel": "WhatsApp number",
       "invalidPhone": "Enter the number with + and country code, e.g. +2348012345678."
+    },
+    "payout": {
+      "country": "Country",
+      "chooseCountry": "Choose a country",
+      "bank": "Bank",
+      "chooseBank": "Choose your bank",
+      "search": "Search",
+      "noResults": "Nothing found",
+      "retry": "Try again",
+      "accountNumber": "Account number",
+      "accountName": "Account name",
+      "iban": "IBAN",
+      "swift": "SWIFT / BIC",
+      "routing_number": "Routing number",
+      "sort_code": "Sort code",
+      "ifsc": "IFSC code",
+      "optional": "optional",
+      "checking": "Checking the account…",
+      "notVerified": "We can't check this account automatically, so make sure every detail is right.",
+      "save": "Save",
+      "errors": {
+        "country": "Choose a country",
+        "bank": "Choose your bank",
+        "name": "Enter the name on the account",
+        "number": "Check the account number",
+        "account": "We couldn't find that account. Check the number and bank.",
+        "unavailable": "We couldn't reach the bank check. Try again in a moment.",
+        "tooMany": "Too many checks. Wait a minute and try again.",
+        "invalid": "Check your payout details",
+        "swift": "Check the SWIFT / BIC code",
+        "routing_number": "Enter the 9-digit routing number",
+        "sort_code": "Enter the 6-digit sort code",
+        "ifsc": "Check the IFSC code"
+      }
     }
   },
   "Integrations": {
