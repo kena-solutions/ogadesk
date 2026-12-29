@@ -209,3 +209,21 @@ describe("middleware, marketing pages", () => {
     }
   });
 });
+
+describe("middleware, public form pages", () => {
+  const marked = async (path: string) => {
+    const res = await middleware(new NextRequest(`https://ogadesk.com${path}`));
+    return res.headers.get("x-middleware-request-x-og-public-page");
+  };
+
+  it("marks forms and chats so they are sent without the app's translations", async () => {
+    expect(await marked("/f/abc123")).toBe("1");
+    expect(await marked("/embed/f/abc123")).toBe("1");
+    expect(await marked("/embed/chat/abc123")).toBe("1");
+  });
+
+  it("leaves other pages alone", async () => {
+    expect(await marked("/api/public/forms/abc123")).toBeNull();
+    expect(await marked("/login")).toBeNull();
+  });
+});

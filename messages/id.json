@@ -8677,7 +8677,10 @@
     "close": "Tutup"
   },
   "TalkToSales": {
-    "title": "Bicara dengan tim penjualan kami",
-    "subtitle": "Ceritakan kebutuhan Anda dan kami tunjukkan bagaimana {brand} cocok untuk bisnis Anda."
+    "title": "Mari temukan pengaturan yang tepat untuk Anda",
+    "subtitle": "Ceritakan kebutuhan Anda dan kami tunjukkan bagaimana {brand} cocok untuk bisnis Anda.",
+    "pointDemo": "Panduan yang disesuaikan dengan bisnis Anda",
+    "pointPlan": "Bantuan memilih paket yang tepat",
+    "pointReply": "Kami membalas Anda lewat WhatsApp"
   }
 }

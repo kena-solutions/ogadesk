@@ -111,14 +111,17 @@ export async function loadFormByPublicId(db: SupabaseClient, publicId: string): 
 export async function buildPublicConfig(db: SupabaseClient, form: FormRow): Promise<PublicFormConfig> {
   const settings = parseFormSettings(form.settings)
   const fields = parseFormFields(form.fields)
-  const defs = await loadFormDefinitions(db, form.account_id, fields)
-
   const tagIds = [...new Set(fields.flatMap((f) => (f.kind === 'tag_picker' ? f.tagIds ?? [] : [])))]
+  // These reads do not depend on each other: a visitor waits for the slowest, not for all of them in turn.
+  const [defs, tags, { data: acct }, branded, verify] = await Promise.all([
+    loadFormDefinitions(db, form.account_id, fields),
+    tagIds.length > 0 ? db.from('tags').select('id, name').eq('account_id', form.account_id).in('id', tagIds) : null,
+    db.from('accounts').select('timezone').eq('id', form.account_id).maybeSingle(),
+    showsBranding(db, form.account_id),
+    effectiveVerifyMode(db, form, settings),
+  ])
   const tagNames = new Map<string, string>()
-  if (tagIds.length > 0) {
-    const { data } = await db.from('tags').select('id, name').eq('account_id', form.account_id).in('id', tagIds)
-    for (const t of (data ?? []) as { id: string; name: string }[]) tagNames.set(t.id, t.name)
-  }
+  for (const t of (tags?.data ?? []) as { id: string; name: string }[]) tagNames.set(t.id, t.name)
 
   const pub: PublicField[] = []
   for (const f of fields) {
@@ -160,8 +163,6 @@ export async function buildPublicConfig(db: SupabaseClient, form: FormRow): Prom
     pub.push(base)
   }
 
-  const { data: acct } = await db.from('accounts').select('timezone').eq('id', form.account_id).maybeSingle()
-  const branded = await showsBranding(db, form.account_id)
   const w = settings.widget
   return {
     publicId: form.public_id,
@@ -193,7 +194,7 @@ export async function buildPublicConfig(db: SupabaseClient, form: FormRow): Prom
     showBranding: branded,
     timezone: (acct as { timezone?: string } | null)?.timezone ?? 'UTC',
     turnstile: !!settings.rules.turnstile && !!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
-    verify: await effectiveVerifyMode(db, form, settings),
+    verify,
     widget:
       form.kind === 'support' && w
         ? {

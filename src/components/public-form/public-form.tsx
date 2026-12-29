@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { renderSVG } from 'uqr';
 
 import { composeFormPhone, resolveDefaultCountry } from '@/lib/forms/countries';
+import { onFirstSeen } from '@/lib/forms/on-first-seen';
 import { resolvePlaceholder } from '@/lib/forms/placeholders';
 import { cn } from '@/lib/utils';
 import { PhoneInput } from './phone-input';
@@ -137,13 +138,20 @@ export function PublicForm({
       }
     }
     if (Object.keys(pre).length > 0) setValues((prev) => ({ ...pre, ...prev }));
-    // The view beacon: page seen, or (support button) panel opened.
-    void fetch(`${endpoint}/event`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ type: 'view', visitorId: ctx.current.vid }),
-      keepalive: true,
-    }).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The view beacon: page seen, or (support button) panel opened. After the effect above, which sets the visitor id.
+  useEffect(() => {
+    if (preview || !root.current) return;
+    return onFirstSeen(root.current, () => {
+      void fetch(`${endpoint}/event`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'view', visitorId: ctx.current.vid }),
+        keepalive: true,
+      }).catch(() => undefined);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

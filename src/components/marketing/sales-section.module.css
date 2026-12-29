@@ -1,0 +1,18 @@
+.float { animation: float 6s ease-in-out infinite; }
+.floatLate { animation: float 6s ease-in-out -3s infinite; }
+.flow { stroke-dasharray: 6 8; animation: flow 1.2s linear infinite; }
+.dot { animation: dot 1.4s ease-in-out infinite; }
+.reply { transform-box: fill-box; transform-origin: bottom right; animation: reply 7s ease-in-out infinite; }
+.bar { transform-box: fill-box; transform-origin: bottom; animation: bar 4s ease-in-out infinite; }
+.pulse { transform-box: fill-box; transform-origin: center; animation: pulse 3s ease-out infinite; }
+
+@keyframes float { 50% { transform: translateY(-8px); } }
+@keyframes flow { to { stroke-dashoffset: -28; } }
+@keyframes dot { 0%, 60%, 100% { opacity: 0.3; } 30% { opacity: 1; } }
+@keyframes reply { 0%, 18% { opacity: 0; transform: scale(0.85); } 28%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes bar { 0%, 100% { transform: scaleY(0.55); } 50% { transform: scaleY(1); } }
+@keyframes pulse { 0% { opacity: 0.5; transform: scale(0.9); } 100% { opacity: 0; transform: scale(1.35); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .float, .floatLate, .flow, .dot, .reply, .bar, .pulse { animation: none; }
+}

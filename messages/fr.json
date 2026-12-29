@@ -8677,7 +8677,10 @@
     "close": "Fermer"
   },
   "TalkToSales": {
-    "title": "Parlez à notre équipe commerciale",
-    "subtitle": "Dites-nous ce qu’il vous faut et nous vous montrerons comment {brand} s’adapte à votre entreprise."
+    "title": "Trouvons la configuration qui vous convient",
+    "subtitle": "Dites-nous ce qu’il vous faut et nous vous montrerons comment {brand} s’adapte à votre entreprise.",
+    "pointDemo": "Une démonstration adaptée à votre activité",
+    "pointPlan": "De l'aide pour choisir la bonne formule",
+    "pointReply": "Nous vous répondons sur WhatsApp"
   }
 }

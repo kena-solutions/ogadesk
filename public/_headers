@@ -1,0 +1,6 @@
+# Static files Cloudflare serves without the app (next.config.ts headers do not reach them).
+/embed.js
+  Cache-Control: public, max-age=300, s-maxage=300
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload

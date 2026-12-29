@@ -8677,7 +8677,10 @@
     "close": "Funga"
   },
   "TalkToSales": {
-    "title": "Ongea na timu yetu ya mauzo",
-    "subtitle": "Tueleze unachohitaji nasi tutakuonyesha jinsi {brand} inavyofaa biashara yako."
+    "title": "Tupate mpangilio unaokufaa",
+    "subtitle": "Tueleze unachohitaji nasi tutakuonyesha jinsi {brand} inavyofaa biashara yako.",
+    "pointDemo": "Maelezo yanayolingana na biashara yako",
+    "pointPlan": "Msaada wa kuchagua mpango sahihi",
+    "pointReply": "Tunakujibu kupitia WhatsApp"
   }
 }

@@ -69,7 +69,7 @@ export const EMBED_SCRIPT = `(function () {
     if (el.__og) return; el.__og = true;
     var id = el.getAttribute('data-ogadesk-form'); if (!id) return;
     var f = document.createElement('iframe');
-    f.src = frameSrc(id, false, el); f.setAttribute('aria-label', 'Form'); f.loading = 'lazy';
+    f.src = frameSrc(id, false, el); f.setAttribute('aria-label', 'Form'); f.loading = el.getAttribute('data-loading') === 'eager' ? 'eager' : 'lazy';
     f.style.cssText = 'display:block;width:100%;max-width:100%;border:0;height:420px;color-scheme:normal';
     el.appendChild(f);
     onMessage(id, f, function (h) { f.style.height = h + 'px'; });

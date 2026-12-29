@@ -17,7 +17,7 @@ import { createClient } from '@/lib/supabase/server'
 import { CurrencySwitcher } from '@/components/currency-switcher'
 import { PlanPrice, PricingPeriod } from '@/components/pricing-controls'
 import { SiteFooter } from '@/components/site-footer'
-import { PLATFORM_FORMS } from '@/lib/platform-forms'
+import { SalesSection } from '@/components/marketing/sales-section'
 import { availablePeriods, bestPromo, bestSavings, perMonth, periodTotal, type Period } from '@/lib/billing/period-price'
 import { getDisplayCurrency, toDisplay, type DisplayCurrency } from '@/lib/currency/server'
 import { FEATURE_DEFS, UNRELEASED_FEATURES, UPCOMING_LIMITS, type FeatureKey, type LimitKey, type PlanRow } from '@/lib/billing/plans'
@@ -371,13 +371,11 @@ export default async function LandingPage({
         </section>
 
         {/* Our own "talk to sales" form, embedded with the code any customer would paste (the script comes from SiteChat). */}
-        <section id="sales" className="mx-auto grid max-w-6xl items-start gap-8 px-4 pb-24 sm:px-6 lg:grid-cols-2 lg:gap-12">
-          <div className="text-center lg:sticky lg:top-24 lg:text-left">
-            <h2 className="text-3xl font-bold">{tSales('title')}</h2>
-            <p className="mt-3 text-muted-foreground">{tSales('subtitle', { brand: BRAND_NAME })}</p>
-          </div>
-          <div className="mx-auto w-full max-w-xl" data-ogadesk-form={PLATFORM_FORMS.sales} />
-        </section>
+        <SalesSection
+          title={tSales('title')}
+          subtitle={tSales('subtitle', { brand: BRAND_NAME })}
+          points={[tSales('pointDemo'), tSales('pointPlan'), tSales('pointReply')]}
+        />
 
         <section id="faq" className="mx-auto max-w-3xl px-4 pb-24 sm:px-6">
           <h2 className="text-center text-3xl font-bold">{t('faq.title')}</h2>

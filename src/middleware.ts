@@ -7,6 +7,7 @@ import { routing } from '@/i18n/routing'
 import { canonicalRedirect } from '@/lib/canonical-host'
 import { applyReferralCookie } from '@/lib/referral'
 import { applyPlanIntentCookie } from '@/lib/plan-intent'
+import { isPublicFormPage, PUBLIC_PAGE_HEADER } from '@/lib/public-page'
 import { supportGate, supportInfo } from '@/lib/support/session'
 
 // Path-based language for the public landing page only (`/`, `/fr`, ...).
@@ -50,6 +51,14 @@ async function blogGone(pathname: string): Promise<NextResponse | null> {
   }
 }
 
+/** Carry on to the page, telling the root layout when it is a public form or chat. */
+function passThrough(request: NextRequest) {
+  if (!isPublicFormPage(request.nextUrl.pathname)) return NextResponse.next({ request })
+  const headers = new Headers(request.headers)
+  headers.set(PUBLIC_PAGE_HEADER, '1')
+  return NextResponse.next({ request: { headers } })
+}
+
 /** Public lead-form surface: anonymous by design, so skip the auth round trip. */
 const PUBLIC_FORM_PATH = /^\/(f|embed)\/|^\/embed\.js$|^\/api\/public\//
 
@@ -71,7 +80,7 @@ async function handle(request: NextRequest) {
   if (canonical) return NextResponse.redirect(canonical, 308)
 
   if (PUBLIC_FORM_PATH.test(request.nextUrl.pathname) || LLMS_PATH.test(request.nextUrl.pathname)) {
-    return NextResponse.next({ request })
+    return passThrough(request)
   }
   // `/<lang>/signup` and `/<lang>/login`: shareable localized links. Remember the language, then use the one auth page.
   const authLink = LOCALE_AUTH_PATH.exec(request.nextUrl.pathname)

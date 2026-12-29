@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { IntlProvider } from '@/components/intl-provider';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
+import { headers } from "next/headers";
 import { Inter } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { BRAND_NAME } from "@/lib/brand";
 import { SITE_URL } from "@/lib/seo";
+import { PUBLIC_PAGE_HEADER, publicPageMessages } from "@/lib/public-page";
 import { isRtl } from "@/i18n/locales";
 import { ThemedToaster } from "@/components/themed-toaster";
 import { ReferralClickBeacon } from "@/components/partner/referral-click-beacon";
@@ -111,7 +113,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
-  const messages = await getMessages();
+  const allMessages = await getMessages();
+  const messages = (await headers()).get(PUBLIC_PAGE_HEADER) ? publicPageMessages(allMessages) : allMessages;
   // Which analytics tools the platform admin switched on (cached for a minute; null = none).
   const analytics = await getAnalyticsConfig();
 
