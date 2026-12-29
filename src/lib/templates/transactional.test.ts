@@ -156,6 +156,17 @@ describe('transactional sms', () => {
     await expect(sendTransactionalSms(db, 'a', { to: '+2348012345678', from: 'NOPE', template: { id: TPL, params: ok } })).rejects.toMatchObject({ code: 'invalid_from', status: 400, message: expect.stringContaining('ACME') })
     expect(calls).toEqual(['claim_sms_credits'])
   })
+  it('uses the template\'s sender ID when no from is given, else the default', async () => {
+    const send = ready()
+    vi.mocked(getSmsTemplate).mockResolvedValue({ ...sms, sender_id: 's2' } as never)
+    await sendTransactionalSms(fakeDb().db, 'a', { to: '+2348012345678', template: { id: TPL, params: ok } })
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ senderId: 'OTHER' }))
+    await sendTransactionalSms(fakeDb().db, 'a', { to: '+2348012345678', from: 'acme', template: { id: TPL, params: ok } })
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ senderId: 'ACME' }))
+    vi.mocked(getSmsTemplate).mockResolvedValue({ ...sms, sender_id: 'gone' } as never)
+    await sendTransactionalSms(fakeDb().db, 'a', { to: '+2348012345678', template: { id: TPL, params: ok } })
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ senderId: 'ACME' }))
+  })
   it('needs contact_id for contact details and fills them from that contact', async () => {
     const send = ready()
     vi.mocked(getSmsTemplate).mockResolvedValue({ ...sms, params: [], body: 'Hi {{first_name}}, {{custom: "Course"}}' } as never)

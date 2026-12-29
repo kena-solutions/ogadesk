@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { loadRates, rateFor, smsNumber } from '@/lib/channels/sms/rates'
 import { AtError, platformAt, verdictFor } from '@/lib/channels/sms/africastalking'
 import { listSmsSenders, senderFor } from '@/lib/channels/sms/campaign'
+import { preferSender } from '@/lib/channels/sms/sender-pick'
 import { smsAccess } from '@/lib/channels/sms/access'
 import { sendGate } from '@/lib/channels/sms/limits'
 import { smsLength } from '@/lib/channels/sms/segments'
@@ -148,14 +149,14 @@ export async function sendTransactionalSms(db: SupabaseClient, accountId: string
   if (!(await smsAccess(db, accountId)).available) throw new TransactionalError('unavailable', 'SMS is not available for this workspace', 503)
   const rate = rateFor(await loadRates(db), number)
   if (!rate?.allowed) throw new TransactionalError('number_not_supported', 'We do not send texts to this country yet', 422)
-  // The sender ID: the request's `from`, else the default or first one that can send to this country.
+  // The sender ID: the request's `from`, else the template's own, else the default; each only if it can send there.
   let sender: Awaited<ReturnType<typeof senderFor>>['sender']
   if (input.from?.trim()) {
     const found = await senderFor(db, input.from, rate.country)
     if (!found.sender) throw new TransactionalError('invalid_from', `'from' must be one of: ${found.options.map((o) => o.value).join(', ') || '(no sender ID for this country yet)'}`, 400)
     sender = found.sender
   } else {
-    sender = (await listSmsSenders(db, rate.country))[0] ?? null
+    sender = preferSender(await listSmsSenders(db, rate.country), template.sender_id)
   }
   if (!sender) throw new TransactionalError('unavailable', 'No SMS sender ID is available yet', 503)
   const at = await platformAt(db)

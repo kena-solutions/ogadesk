@@ -15,6 +15,7 @@ import { TemplateParamsProvider } from '@/components/templates/params-context';
 import { ChipTextEditor, type ChipTextHandle } from '@/components/templates/chip-text-editor';
 import { VariableDialog, VariablePicker } from '@/components/templates/variable-picker';
 import { Input } from '@/components/ui/input';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { AiDraftBox } from '@/components/templates/ai-draft-box';
 import { AiTextAssist } from '@/components/templates/ai-text-assist';
 import { askAiTemplate } from '@/components/templates/ai-email-client';
@@ -36,6 +37,7 @@ const ERRORS: Record<string, 'errInvalid' | 'errTaken' | 'errLimit' | 'errUnavai
 /** One SMS template: name, message, live part counter, phone preview and the safety result. `id` null = new. */
 export function SmsTemplateEditor({ id }: { id: string | null }) {
   const t = useTranslations('TemplatesHub');
+  const tc = useTranslations('EmailCampaigns');
   const router = useRouter();
   const { canEditSettings, account, accountTimezone } = useAuth();
   const [loaded, setLoaded] = useState(id === null);
@@ -44,6 +46,9 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
   const [body, setBody] = useState('');
   const [category, setCategory] = useState<TemplateCategory>('marketing');
   const [samples, setSamples] = useState<Record<string, string>>({});
+  /** The sender ID chosen here; null follows the default one. */
+  const [senderId, setSenderId] = useState<string | null>(null);
+  const [senders, setSenders] = useState<{ id: string; value: string }[]>([]);
   const [apiOpen, setApiOpen] = useState(false);
   const apiAllowed = useFeatureGate()('action.templateApi');
   const [saved, setSaved] = useState<SmsTemplate | null>(null);
@@ -65,6 +70,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
         setBody(d.template.body);
         setCategory(d.template.category ?? 'marketing');
         setSamples(Object.fromEntries(((d.template.params ?? []) as TemplateParam[]).map((p) => [p.key, p.sample])));
+        setSenderId(d.template.sender_id ?? null);
         setSaved(d.template);
         setLoaded(true);
       })
@@ -77,6 +83,19 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch('/api/channels/sms/info', { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<{ senders?: { id: string; value: string }[] }>) : null))
+      .catch(() => null)
+      .then((d) => !cancelled && setSenders(d?.senders ?? []));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  // A chosen sender that has since been switched off shows as the default, which is what would be used.
+  const sender = senders.find((x) => x.id === senderId) ?? senders[0];
 
   // What a person would receive: parts are counted on the filled text, not on the tags.
   const params = useMemo<TemplateParam[]>(() => (category === 'transactional' ? paramKeysIn(body).map((key) => ({ key, sample: samples[key] ?? '' })) : []), [body, category, samples]);
@@ -109,7 +128,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
       const r = await fetch('/api/templates/sms', {
         method: templateId ? 'PATCH' : 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ id: templateId, name, body, category, params: cleanParams(params) }),
+        body: JSON.stringify({ id: templateId, name, body, category, params: cleanParams(params), senderId }),
       });
       const d = (await r.json().catch(() => null)) as { template?: SmsTemplate; error?: string } | null;
       if (!r.ok || !d?.template) {
@@ -130,7 +149,7 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
 
   if (!loaded) return <TemplateEditorSkeleton />;
   const note = saved && saved.status !== 'ready' ? (saved.review_note ?? (saved.issues.length ? saved.issues.join(' · ') : null)) : null;
-  const dirty = !saved || saved.name !== name.trim() || saved.body !== body.trim() || saved.category !== category || JSON.stringify(saved.params ?? []) !== JSON.stringify(cleanParams(params));
+  const dirty = !saved || (saved.sender_id ?? null) !== senderId || saved.name !== name.trim() || saved.body !== body.trim() || saved.category !== category || JSON.stringify(saved.params ?? []) !== JSON.stringify(cleanParams(params));
 
   return (
     <TemplateParamsProvider value={{ on: category === 'transactional', params, setSample: (key, sample) => setSamples((m) => ({ ...m, [key]: sample })) }}>
@@ -232,12 +251,24 @@ export function SmsTemplateEditor({ id }: { id: string | null }) {
             <p className="text-muted-foreground text-xs">{length.encoding === 'gsm' ? t('encodingGsm') : t('encodingUnicode')}</p>
           </div>
           <p className="text-muted-foreground text-xs">{t('footerNote')}</p>
-          <p className="text-muted-foreground text-xs">{t('senderNote')}</p>
+          {senders.length > 1 ? null : <p className="text-muted-foreground text-xs">{t('senderNote')}</p>}
         </div>
 
         <div>
+          {senders.length > 1 && sender ? (
+            <div className="mb-4 space-y-1">
+              <p className="text-sm font-medium">{tc('smsSenderLabel')}</p>
+              <SegmentedControl
+                value={sender.id}
+                onChange={setSenderId}
+                disabled={!canEditSettings}
+                options={senders.map((x) => ({ value: x.id, label: x.value }))}
+              />
+            </div>
+          ) : null}
           <p className="mb-2 text-sm font-medium">{t('previewTitle')}</p>
           <div className="bg-muted mx-auto w-full max-w-[280px] rounded-[2rem] border-4 border-neutral-800 p-4">
+            {sender ? <p className="text-muted-foreground mb-2 text-center text-xs font-medium">{sender.value}</p> : null}
             <div className="bg-background min-h-40 rounded-2xl rounded-tl-sm p-3 text-sm whitespace-pre-wrap break-words">
               {body.trim() ? filled : <span className="text-muted-foreground">{t('previewEmpty')}</span>}
             </div>

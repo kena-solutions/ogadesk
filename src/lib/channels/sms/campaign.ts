@@ -10,6 +10,7 @@ import type { OutboundRow, Outcome } from '@/lib/outbound/queue'
 import { SITE_URL } from '@/lib/seo'
 
 import { buildSms, trackLinks } from './estimate'
+import { preferSender } from './sender-pick'
 import { sendGate } from './limits'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { AtError, parseCost, verdictFor, type AtClient } from './africastalking'
@@ -35,11 +36,16 @@ export interface SmsCampaignInput {
 
 interface SenderRow { id: string; value: string; kind: 'alphanumeric' | 'shortcode'; countries: string[]; is_default: boolean }
 
-/** The sender a campaign uses: the one chosen, else the default, else any that is switched on. */
-export async function pickSender(db: SupabaseClient, senderId?: string | null): Promise<SenderRow | null> {
+/**
+ * The sender a campaign uses: the one chosen (null when it is not on), else the template's own, else the default or
+ * first one that is switched on.
+ */
+export async function pickSender(db: SupabaseClient, senderId?: string | null, templateSenderId?: string | null): Promise<SenderRow | null> {
   const all = await listSmsSenders(db)
-  return (senderId ? all.find((s) => s.id === senderId) : undefined) ?? (senderId ? null : all[0] ?? null)
+  if (senderId) return all.find((s) => s.id === senderId) ?? null
+  return preferSender(all, templateSenderId)
 }
+
 
 /** The sender IDs that can send to a country (an empty country list means everywhere): the default first, then oldest first. */
 export async function listSmsSenders(db: SupabaseClient, country?: string): Promise<SenderRow[]> {
@@ -58,12 +64,12 @@ export async function senderFor(db: SupabaseClient, value: string, country?: str
 export async function createSmsCampaign(db: SupabaseClient, accountId: string, userId: string | null, input: SmsCampaignInput): Promise<{ id: string }> {
   const name = input.name?.trim().slice(0, 200)
   if (!name) throw new CampaignError('invalid', 'A name is needed.')
-  const { data: tpl } = await db.from('sms_templates').select('id, body, status, category').eq('id', input.templateId).eq('account_id', accountId).maybeSingle()
-  const t = tpl as { id: string; body: string; status: string; category?: string } | null
+  const { data: tpl } = await db.from('sms_templates').select('id, body, status, category, sender_id').eq('id', input.templateId).eq('account_id', accountId).maybeSingle()
+  const t = tpl as { id: string; body: string; status: string; category?: string; sender_id?: string | null } | null
   if (!t) throw new CampaignError('not_found', 'That template was not found.')
   if (t.status !== 'ready') throw new CampaignError('invalid', 'Only a template that is ready can be sent.')
   if (t.category === 'transactional') throw new CampaignError('invalid', 'Transactional templates are sent through the API, not in a broadcast.')
-  const sender = await pickSender(db, input.senderId)
+  const sender = await pickSender(db, input.senderId, t.sender_id)
   if (!sender) throw new CampaignError('no_sender', 'No sender ID is available yet.')
   // A {{param.x}} tag has no value in a broadcast: it becomes its fallback, or nothing, never raw text.
   const text = fillParams(t.body, {}).trim()

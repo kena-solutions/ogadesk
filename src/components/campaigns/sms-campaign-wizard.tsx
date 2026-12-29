@@ -20,6 +20,7 @@ import { defaultWhen, scheduledAtOf, whenFromSchedule, whenPayload, whenProblem,
 import type { ScheduleRow } from '@/lib/broadcasts/scheduler';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useBroadcastSending } from '@/hooks/use-broadcast-sending';
 import { countAudience, parseStoredAudience, serializeAudience, type AudienceConfig } from '@/lib/broadcast-audience';
 import { estimate } from '@/lib/channels/sms/estimate';
@@ -28,13 +29,13 @@ import { createClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import { HeaderBack } from '@/components/layout/header-back';
 
-type Info = { balance: number; free: number; sender: { id: string; value: string; kind: 'alphanumeric' | 'shortcode' } | null; creditsPerPart: number };
+type Info = { balance: number; free: number; sender: { id: string; value: string; kind: 'alphanumeric' | 'shortcode' } | null; senders?: { id: string; value: string }[]; creditsPerPart: number };
 const ERRORS: Record<string, 'errNoRecipients' | 'errInvalid' | 'errNotFound' | 'errUnavailable' | 'smsErrNoSender' | 'errSchedule'> = {
   no_recipients: 'errNoRecipients', invalid_schedule: 'errSchedule', invalid: 'errInvalid', not_found: 'errNotFound', unavailable: 'errUnavailable', no_sender: 'smsErrNoSender',
 };
 const DRAFT_KEY = 'ogadesk:sms-draft';
 const RESUME_PATH = '/broadcasts/sms/new?resume=1';
-type Draft = { templateId: string; name: string; audience: AudienceConfig; when: WhenState; editing?: string | null };
+type Draft = { templateId: string; name: string; audience: AudienceConfig; when: WhenState; editing?: string | null; senderId?: string | null };
 const today = () => new Date().toISOString().slice(0, 10);
 
 /** Three steps: pick a ready SMS template, pick who gets it, check and send. */
@@ -64,6 +65,10 @@ export function SmsCampaignWizard() {
   const modes: WhenState['mode'][] = editing ? ['repeat'] : ['now', 'later', ...(gate('action.recurringSmsCampaign') ? (['repeat'] as const) : [])];
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** A sender ID picked here; null follows the template's, then the default. */
+  const [senderId, setSenderId] = useState<string | null>(null);
+  const senders = info?.senders ?? [];
+  const sender = senders.find((x) => x.id === senderId) ?? senders.find((x) => x.id === template?.sender_id) ?? senders[0];
 
   useEffect(() => {
     let cancelled = false;
@@ -116,6 +121,7 @@ export function SmsCampaignWizard() {
       setName(row.name);
       setAudience({ ...parseStoredAudience(row.audience_filter), contactIds: row.audience_contact_ids ?? undefined });
       setWhen(whenFromSchedule(row, accountTimezone));
+      setSenderId(row.sms_sender_id ?? null);
       const tpl = templates.find((x) => x.id === row.sms_template_id && x.status === 'ready');
       if (!tpl) return void toast.error(ts('errTemplate'));
       setTemplate(tpl);
@@ -131,7 +137,7 @@ export function SmsCampaignWizard() {
   function saveDraft() {
     if (!template) return;
     try {
-      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ templateId: template.id, name, audience, when, editing } satisfies Draft));
+      window.sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ templateId: template.id, name, audience, when, editing, senderId } satisfies Draft));
     } catch {
       /* storage is off: the person starts the steps again */
     }
@@ -145,7 +151,7 @@ export function SmsCampaignWizard() {
       const tpl = d ? templates.find((x) => x.id === d.templateId) : null;
       if (!d || !tpl) return;
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setTemplate(tpl); setName(d.name); setAudience(d.audience); if (typeof d.when === 'object' && d.when) setWhen(d.when); setEditing(d.editing ?? null); setStep(2);
+      setTemplate(tpl); setName(d.name); setAudience(d.audience); if (typeof d.when === 'object' && d.when) setWhen(d.when); setEditing(d.editing ?? null); setSenderId(d.senderId ?? null); setStep(2);
     } catch {
       /* unreadable draft: start from the first step */
     }
@@ -173,7 +179,7 @@ export function SmsCampaignWizard() {
       const chosen: AudienceConfig = audience.type === 'csv' ? { type: 'contacts', contactIds: (await resolveAudience(audience)).map((c) => c.id), excludeTagIds: audience.excludeTagIds } : audience;
       if (repeating) {
         const body = {
-          channel: 'sms', name, templateId: template.id, permissionConfirmed: true, audience: chosen,
+          channel: 'sms', name, templateId: template.id, senderId: sender?.id, permissionConfirmed: true, audience: chosen,
         };
         try {
           if (editing) await scheduleRequest(`/api/broadcasts/repeats/${editing}`, 'PATCH', { ...body, when: whenPayload(when) });
@@ -188,7 +194,7 @@ export function SmsCampaignWizard() {
       const r = await fetch('/api/campaigns', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ channel: 'sms', name, templateId: template.id, permissionConfirmed: true, scheduledAt: scheduledAtOf(when, accountTimezone), audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
+        body: JSON.stringify({ channel: 'sms', name, templateId: template.id, senderId: sender?.id, permissionConfirmed: true, scheduledAt: scheduledAtOf(when, accountTimezone), audience: { ...serializeAudience(chosen), contactIds: chosen.contactIds } }),
       });
       const d = (await r.json().catch(() => null)) as { id?: string; scheduledAt?: string; recipients?: number; error?: string } | null;
       if (!r.ok || !d?.id) {
@@ -248,6 +254,8 @@ export function SmsCampaignWizard() {
                       disabled={x.status !== 'ready'}
                       onClick={() => {
                         setTemplate(x);
+                        // Another template brings its own sender.
+                        setSenderId(null);
                         setName((n) => n || `${x.name} · ${today()}`);
                       }}
                       className={cn('w-full rounded-lg border px-3 py-2 text-left text-sm disabled:opacity-60', template?.id === x.id ? 'border-primary bg-primary/5' : 'hover:bg-muted/60')}
@@ -317,7 +325,11 @@ export function SmsCampaignWizard() {
               </div>
               <div>
                 <p className="text-muted-foreground text-xs">{t('smsSenderLabel')}</p>
-                <p className="text-foreground">{info?.sender ? info.sender.value : t('smsNoSenderInfo')}</p>
+                {senders.length > 1 && sender ? (
+                  <SegmentedControl className="mt-1" aria-label={t('smsSenderLabel')} value={sender.id} onChange={setSenderId} options={senders.map((x) => ({ value: x.id, label: x.value }))} />
+                ) : (
+                  <p className="text-foreground">{info?.sender ? info.sender.value : t('smsNoSenderInfo')}</p>
+                )}
               </div>
               {cost ? (
                 <div className="col-span-2">

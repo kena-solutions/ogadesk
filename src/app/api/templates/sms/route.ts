@@ -3,7 +3,7 @@
 //
 //   GET                       → list           (any member)
 //   GET ?id=                  → one template   (any member)
-//   POST / PATCH { id?, name, body } → save and check (admin+)
+//   POST / PATCH { id?, name, body, category?, params?, senderId? } → save and check (admin+)
 //   DELETE ?id=               → remove         (admin+)
 // ============================================================
 
@@ -31,7 +31,7 @@ export async function GET(request: Request) {
 }
 
 async function save(request: Request, existing: boolean) {
-  const body = (await request.json().catch(() => null)) as { id?: unknown; name?: unknown; body?: unknown } | null
+  const body = (await request.json().catch(() => null)) as { id?: unknown; name?: unknown; body?: unknown; category?: unknown; params?: unknown; senderId?: unknown } | null
   return withSms('admin', async (accountId) => ({ template: await saveSmsTemplate(supabaseAdmin(), accountId, existing ? id(body?.id) : null, body ?? {}) }))
 }
 

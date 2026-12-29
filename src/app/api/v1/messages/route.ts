@@ -31,7 +31,7 @@
 //                                          //   "template": { "id": "<uuid>", "params": { "order_id": "A123" } } }
 //     "from": "+2348127216323",             // optional. WhatsApp: the number to send from (needed with several numbers).
 //                                          // email: one of your sender addresses; sms: one of the sender IDs offered.
-//                                          // Left out, email and sms use the first one. A wrong one is 400 invalid_from.
+//                                          // Left out, email uses the first one and sms the template's, else the first. A wrong one is 400 invalid_from.
 //     "whatsapp_config_id": "<uuid>",       // optional alternative to `from`
 //     "contact_id": "<uuid>",               // email and sms: required when the template uses contact details (name, custom fields…);
 //                                          // otherwise 400 missing_contact, or 404 contact_not_found for an unknown id.

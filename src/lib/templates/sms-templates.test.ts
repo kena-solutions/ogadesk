@@ -48,6 +48,18 @@ describe('saveSmsTemplate', () => {
     await expect(saveSmsTemplate(db, ACC, null, { name: 'n', body: '😀'.repeat(400) }, ready)).rejects.toMatchObject({ code: 'invalid' })
     expect(ready).not.toHaveBeenCalled()
   })
+  it('saves a sender change on its own, without checking the text again', async () => {
+    const check = vi.fn(ready)
+    const { db, writes } = fakeDb({ found: row })
+    const sender = '3f1c9a52-8b1e-4d6e-9a41-2b7e5c0d1f22'
+    await saveSmsTemplate(db, ACC, 'id-1', { name: 'Hello', body: 'Hi there', senderId: sender }, check)
+    expect(check).not.toHaveBeenCalled()
+    expect(writes).toHaveLength(1)
+    expect(writes[0]!.arg).toEqual({ sender_id: sender })
+    await saveSmsTemplate(db, ACC, 'id-1', { name: 'Hello', body: 'New text', senderId: sender }, check)
+    expect(check).toHaveBeenCalledOnce()
+    await expect(saveSmsTemplate(db, ACC, 'id-1', { name: 'Hello', body: 'x', senderId: 'ACME' }, check)).rejects.toMatchObject({ code: 'invalid' })
+  })
   it('stops at the template limit and reports a taken name', async () => {
     await expect(saveSmsTemplate(fakeDb({ count: MAX_SMS_TEMPLATES }).db, ACC, null, { name: 'n', body: 'x' }, ready)).rejects.toMatchObject({ code: 'limit', status: 409 })
     await expect(saveSmsTemplate(fakeDb({ error: { code: '23505' } }).db, ACC, null, { name: 'n', body: 'x' }, ready)).rejects.toBeInstanceOf(SmsTemplateError)
