@@ -3285,7 +3285,11 @@
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
         "placeholderValue": "Text or {{ vars.x }} / {{ message.text }}",
         "aiAgentLabel": "Wakala wa AI",
-        "aiAgentSelect": "Chagua wakala…"
+        "aiAgentSelect": "Chagua wakala…",
+        "chipAnswer": "Jibu: {name}",
+        "chipMessage": "Ujumbe wao",
+        "editVariable": "Hariri kigezo",
+        "saveVariable": "Hifadhi"
       },
       "preview": {
         "noText": "bado hakuna maandishi",

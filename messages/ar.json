@@ -3285,7 +3285,11 @@
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
         "placeholderValue": "Text or {{ vars.x }} / {{ message.text }}",
         "aiAgentLabel": "وكيل الذكاء الاصطناعي",
-        "aiAgentSelect": "اختر وكيلًا…"
+        "aiAgentSelect": "اختر وكيلًا…",
+        "chipAnswer": "الإجابة: {name}",
+        "chipMessage": "رسالتهم",
+        "editVariable": "تعديل المتغير",
+        "saveVariable": "حفظ"
       },
       "preview": {
         "noText": "لا نص بعد",

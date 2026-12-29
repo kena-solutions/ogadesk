@@ -66,6 +66,7 @@ import {
   WhatsAppFromField,
 } from "@/components/automations/step-fields"
 import { TagMultiSelect } from "@/components/automations/tag-multi-select"
+import { MessageTextField } from "@/components/automations/message-text-field"
 import { useFeatureGate } from "@/hooks/use-feature-gate"
 import { interactivePayloadPreviewText } from "@/lib/whatsapp/interactive"
 import { tagIdsOf } from "@/lib/automations/trigger-config"
@@ -921,11 +922,10 @@ function StepEditor({
       return (
         <>
           <FieldBlock label={t("config.messageText")}>
-            <Textarea
+            <MessageTextField
               value={(cfg.text as string) ?? ""}
-              onChange={(e) => set({ text: e.target.value })}
+              onChange={(text) => set({ text })}
               placeholder={t("config.placeholderMessageText")}
-              className="min-h-24 bg-muted text-foreground"
             />
           </FieldBlock>
           <WhatsAppFromField value={(cfg.whatsapp_config_id as string) ?? ""} onChange={(v) => set({ whatsapp_config_id: v })} />

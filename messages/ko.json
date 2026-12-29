@@ -2100,7 +2100,11 @@
         "formLabel": "양식",
         "formAny": "모든 양식",
         "aiAgentLabel": "AI 에이전트",
-        "aiAgentSelect": "에이전트 선택…"
+        "aiAgentSelect": "에이전트 선택…",
+        "chipAnswer": "답변: {name}",
+        "chipMessage": "받은 메시지",
+        "editVariable": "변수 편집",
+        "saveVariable": "저장"
       },
       "preview": {
         "noText": "아직 텍스트 없음",

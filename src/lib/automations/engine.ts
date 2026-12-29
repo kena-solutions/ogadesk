@@ -1,4 +1,5 @@
 import { setContactBlocked } from '@/lib/contacts/block-write'
+import { fillMessageText } from './message-text'
 import { coerceValue } from '@/lib/custom-fields/coerce'
 import type { FieldDef } from '@/lib/custom-fields/types'
 import type {
@@ -777,7 +778,12 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
     case 'send_message': {
       const cfg = step.step_config as SendMessageStepConfig
       if (!args.contactId) throw new Error(tErr('needsContact', { step: 'send_message' }))
-      const text = interpolate(cfg.text, args)
+      const text = await fillMessageText(db, {
+        accountId: args.automation.account_id,
+        contactId: args.contactId,
+        text: cfg.text ?? '',
+        context: args.context,
+      })
       if (!text.trim()) throw new Error(tErr('emptyText'))
       const conversationId = await resolveConversationId(args)
       const { whatsapp_message_id } = await engineSendText({

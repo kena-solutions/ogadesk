@@ -3285,7 +3285,11 @@
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
         "placeholderValue": "Text or {{ vars.x }} / {{ message.text }}",
         "aiAgentLabel": "Agen AI",
-        "aiAgentSelect": "Pilih agen…"
+        "aiAgentSelect": "Pilih agen…",
+        "chipAnswer": "Jawaban: {name}",
+        "chipMessage": "Pesan mereka",
+        "editVariable": "Ubah variabel",
+        "saveVariable": "Simpan"
       },
       "preview": {
         "noText": "belum ada teks",

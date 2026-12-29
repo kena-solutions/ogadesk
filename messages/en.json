@@ -2100,7 +2100,11 @@
         "formLabel": "Form",
         "formAny": "Any form",
         "aiAgentLabel": "AI agent",
-        "aiAgentSelect": "Pick an agent…"
+        "aiAgentSelect": "Pick an agent…",
+        "chipAnswer": "Answer: {name}",
+        "chipMessage": "Their message",
+        "editVariable": "Edit variable",
+        "saveVariable": "Save"
       },
       "preview": {
         "noText": "no text yet",

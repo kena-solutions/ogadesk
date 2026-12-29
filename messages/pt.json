@@ -2100,7 +2100,11 @@
         "formLabel": "Formulário",
         "formAny": "Qualquer formulário",
         "aiAgentLabel": "Agente de IA",
-        "aiAgentSelect": "Escolher um agente…"
+        "aiAgentSelect": "Escolher um agente…",
+        "chipAnswer": "Resposta: {name}",
+        "chipMessage": "Mensagem da pessoa",
+        "editVariable": "Editar variável",
+        "saveVariable": "Salvar"
       },
       "preview": {
         "noText": "sem texto ainda",

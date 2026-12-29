@@ -3285,7 +3285,11 @@
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
         "placeholderValue": "Text or {{ vars.x }} / {{ message.text }}",
         "aiAgentLabel": "AI एजेंट",
-        "aiAgentSelect": "एजेंट चुनें…"
+        "aiAgentSelect": "एजेंट चुनें…",
+        "chipAnswer": "जवाब: {name}",
+        "chipMessage": "उनका संदेश",
+        "editVariable": "वेरिएबल बदलें",
+        "saveVariable": "सहेजें"
       },
       "preview": {
         "noText": "अभी कोई टेक्स्ट नहीं",
