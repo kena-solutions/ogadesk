@@ -18,6 +18,7 @@ import { channelState } from '@/lib/channels/access'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { MAX_PROMPT, MAX_TEXT, rewriteText } from '@/lib/templates/ai-email'
+import { loadPersonalizeCatalog } from '@/lib/templates/personalize-catalog'
 import { generateWhatsappTemplate, refineWhatsappTemplate, type CurrentTemplate } from '@/lib/whatsapp/ai-template'
 
 export async function POST(request: Request) {
@@ -48,9 +49,10 @@ export async function POST(request: Request) {
     const fields = ((rows ?? []) as { id: string; field_name: string | null }[])
       .map((f) => ({ id: f.id, field_name: (f.field_name ?? '').replace(/["{}|\n\r\\]/g, ' ').trim().slice(0, 40) }))
       .filter((f) => f.field_name)
+    const catalog = await loadPersonalizeCatalog(db, accountId)
     const out = body?.mode === 'refine'
-      ? await refineWhatsappTemplate(db, accountId, { current: (body.current ?? {}) as CurrentTemplate, instruction: text, brand, fields, lockName: (body.current as { locked?: boolean } | undefined)?.locked === true })
-      : await generateWhatsappTemplate(db, accountId, { prompt: text, brand, fields })
+      ? await refineWhatsappTemplate(db, accountId, { current: (body.current ?? {}) as CurrentTemplate, instruction: text, brand, fields, catalog, lockName: (body.current as { locked?: boolean } | undefined)?.locked === true })
+      : await generateWhatsappTemplate(db, accountId, { prompt: text, brand, fields, catalog })
     return NextResponse.json({ template: out.payload, variable_defaults: out.variable_defaults })
   } catch (err) {
     if (err instanceof AiError) return NextResponse.json({ error: err.code }, { status: err.status >= 400 && err.status < 600 ? err.status : 502 })

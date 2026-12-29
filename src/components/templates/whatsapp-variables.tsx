@@ -17,6 +17,8 @@ import type { TagRefs } from '@/lib/templates/variable-tags';
 import type { CustomField, Tag } from '@/types';
 
 const START: VariableMapping = { type: 'field', value: '' };
+/** A Utility template is sent by the owner's system, which passes values in: those are a Parameter. */
+const PARAMETER: VariableMapping = { type: 'static', value: '' };
 
 /** The workspace's custom fields and tags, loaded once while a template is being written. */
 export function useVariableRefs(active: boolean): { refs: TagRefs; fields: CustomField[] | null; tags: Tag[] } {
@@ -37,8 +39,10 @@ export function useVariableRefs(active: boolean): { refs: TagRefs; fields: Custo
 }
 
 /** Choose what one {{n}} stands for, with the same card the broadcast step uses. Gives back the choice and an example for Meta. */
-export function WhatsAppVariableDialog({ open, onOpenChange, initial, fields, tags, title, saveLabel, onSave }: {
+export function WhatsAppVariableDialog({ open, onOpenChange, initial, utility, fields, tags, title, saveLabel, onSave }: {
   open: boolean;
+  /** A Utility template: new variables start as a Parameter. */
+  utility?: boolean;
   onOpenChange: (open: boolean) => void;
   initial?: VariableMapping;
   fields: CustomField[] | null;
@@ -55,7 +59,7 @@ export function WhatsAppVariableDialog({ open, onOpenChange, initial, fields, ta
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (open) setMapping(initial ?? START);
+    if (open) setMapping(initial ?? (utility ? PARAMETER : START));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -90,7 +94,7 @@ export function WhatsAppVariableDialog({ open, onOpenChange, initial, fields, ta
 }
 
 /** "Personalize": opens the dialog and hands back the choice to put in the body at the cursor. */
-export function WhatsAppPersonalize({ disabled, fields, tags, onPick }: { disabled?: boolean; fields: CustomField[] | null; tags: Tag[]; onPick: (mapping: VariableMapping, sample: string) => void }) {
+export function WhatsAppPersonalize({ disabled, utility, fields, tags, onPick }: { disabled?: boolean; utility?: boolean; fields: CustomField[] | null; tags: Tag[]; onPick: (mapping: VariableMapping, sample: string) => void }) {
   const t = useTranslations('Settings.templates');
   const [open, setOpen] = useState(false);
   return (
@@ -98,7 +102,7 @@ export function WhatsAppPersonalize({ disabled, fields, tags, onPick }: { disabl
       <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => setOpen(true)}>
         <Braces className="size-4" /> {t('personalize')}
       </Button>
-      <WhatsAppVariableDialog open={open} onOpenChange={setOpen} fields={fields} tags={tags} title={t('personalize')} saveLabel={t('personalizeInsert')} onSave={onPick} />
+      <WhatsAppVariableDialog open={open} onOpenChange={setOpen} utility={utility} fields={fields} tags={tags} title={t('personalize')} saveLabel={t('personalizeInsert')} onSave={onPick} />
     </>
   );
 }

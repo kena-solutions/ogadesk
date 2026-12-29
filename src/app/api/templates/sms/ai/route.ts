@@ -17,6 +17,7 @@ import { smsAccess } from '@/lib/channels/sms/access'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { MAX_PROMPT, MAX_TEXT, rewriteText } from '@/lib/templates/ai-email'
+import { loadPersonalizeCatalog } from '@/lib/templates/personalize-catalog'
 import { generateSms, refineSms } from '@/lib/templates/ai-sms'
 
 export async function POST(request: Request) {
@@ -43,12 +44,11 @@ export async function POST(request: Request) {
       const extra = '\n- This is an SMS: keep it short (one 160-character part if possible), plain text, no markdown.'
       return NextResponse.json({ text: await rewriteText(db, accountId, { text: original, instruction: text, brand, what: 'an SMS message', extra }) })
     }
-    const { data: fields } = await db.from('custom_fields').select('field_name').eq('account_id', accountId).limit(30)
-    const customFields = ((fields ?? []) as { field_name: string | null }[]).map((f) => (f.field_name ?? '').replace(/["{}|\n\r\\]/g, ' ').trim().slice(0, 40)).filter(Boolean)
+    const catalog = await loadPersonalizeCatalog(db, accountId)
     const transactional = body?.transactional === true
     const out = body?.mode === 'refine'
-      ? await refineSms(db, accountId, { body: typeof body.body === 'string' ? body.body : '', instruction: text, transactional, brand, customFields })
-      : await generateSms(db, accountId, { prompt: text, transactional, brand, customFields })
+      ? await refineSms(db, accountId, { body: typeof body.body === 'string' ? body.body : '', instruction: text, transactional, brand, catalog })
+      : await generateSms(db, accountId, { prompt: text, transactional, brand, catalog })
     return NextResponse.json({ body: out.body, params: out.params })
   } catch (err) {
     if (err instanceof AiError) return NextResponse.json({ error: err.code }, { status: err.status >= 400 && err.status < 600 ? err.status : 502 })

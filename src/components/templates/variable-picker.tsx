@@ -73,11 +73,16 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
     setMapping(START);
     setSyntax(initialTag ? `{{ ${initialTag.replace(/^\{\{\s*|\s*\}\}$/g, '')} }}` : '');
     const asParam = initialTag ? parseParamTag(initialTag) : null;
-    setParamSel(asParam ? `param:${asParam.key}` : '');
-    setNewKey('');
+    const inner = initialTag ? initialTag.replace(/^\{\{\s*|\s*\}\}$/g, '').trim() : '';
+    // A bare name nothing understands ({{otp_code}}, as an AI once wrote): offered as that parameter, one Save fixes it.
+    const bare = paramsOn && initialTag && !asParam && !parseTag(inner) && PARAM_KEY.test(inner) ? inner : '';
+    const known = bare && params.some((p) => p.key === bare);
+    // Adding to a template that takes parameters starts on Parameter: the first one it has, else a new one.
+    setParamSel(asParam ? `param:${asParam.key}` : bare ? (known ? `param:${bare}` : 'param:+') : paramsOn && !initialTag ? (params[0] ? `param:${params[0].key}` : 'param:+') : '');
+    setNewKey(bare && !known ? bare : '');
     setSampleText(asParam ? (params.find((p) => p.key === asParam.key)?.sample ?? '') : '');
     setParamFallback(asParam?.fallback ?? '');
-    setTab(!asParam && initialTag && !parseTag(initialTag.replace(/^\{\{|\}\}$/g, '')) ? 'advanced' : 'basic');
+    setTab(!asParam && !bare && initialTag && !parseTag(initialTag.replace(/^\{\{|\}\}$/g, '')) ? 'advanced' : 'basic');
     return () => void (cancelled = true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialTag]);

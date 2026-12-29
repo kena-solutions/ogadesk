@@ -19,6 +19,11 @@ describe('readAiSms', () => {
     const t = readAiSms(JSON.stringify({ body, params: [{ key: 'code', sample: '482910' }, { key: 'unused', sample: 'x' }] }), { transactional: true })
     expect(t?.params).toEqual([{ key: 'code', sample: '482910' }, { key: 'order_id', sample: '' }])
   })
+  it('turns a bare {{otp_code}} into a parameter (transactional) or removes it (marketing)', () => {
+    const raw = JSON.stringify({ body: 'Your code is {{otp_code}}', params: [{ key: 'otp_code', sample: '482910' }] })
+    expect(readAiSms(raw, { transactional: true })).toEqual({ body: 'Your code is {{param.otp_code}}', params: [{ key: 'otp_code', sample: '482910' }] })
+    expect(readAiSms(raw)?.body).toBe('Your code is')
+  })
   it('refuses a non-answer and caps the length', () => {
     expect(readAiSms('nope')).toBeNull()
     expect(readAiSms(JSON.stringify({ body: '   ' }))).toBeNull()

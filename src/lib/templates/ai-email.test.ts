@@ -118,6 +118,21 @@ describe('personalisation', () => {
     expect(m).toContain('Never use {{param.*}}')
     expect(m).not.toContain('{{param.snake_case_name}}')
   })
+  it('turns a bare {{otp_code}} the model wrote into a parameter, and drops it from marketing', () => {
+    const bare = JSON.stringify({ subject: 'Code {{otp_code}}', previewText: '', blocks: [{ type: 'title', text: '{{otp_code}}', level: 2, align: 'center' }], params: [{ key: 'otp_code', sample: '482910' }] })
+    const tx = readAiEmail(bare, { transactional: true })
+    expect(tx?.subject).toBe('Code {{param.otp_code}}')
+    expect(tx?.params).toEqual([{ key: 'otp_code', sample: '482910' }])
+    const mk = readAiEmail(bare, { transactional: false })
+    expect(mk?.subject).toBe('Code')
+    expect(mk?.params).toEqual([])
+  })
+  it('removes a custom field the workspace does not have', () => {
+    const raw = JSON.stringify({ subject: 's', previewText: '', blocks: [{ type: 'text', text: 'Hi {{custom: "Nope"}}{{custom: "Plan"}}', align: 'left', size: 16 }] })
+    const out = readAiEmail(raw, { transactional: false, customFields: ['Plan'] })
+    expect(JSON.stringify(out?.doc)).toContain('{{custom: \\"Plan\\"}}')
+    expect(JSON.stringify(out?.doc)).not.toContain('Nope')
+  })
   it('keeps only the parameters the email uses, with their example values', () => {
     const out = readAiEmail(otp, { transactional: true })
     expect(out?.params).toEqual([{ key: 'code', sample: '482910' }])

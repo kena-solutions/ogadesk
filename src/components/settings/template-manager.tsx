@@ -1270,7 +1270,7 @@ export function TemplateManager({ embedded = false, createSignal = 0, headless =
                   {t.raw('bodyHint')}
                 </p>
                 <div className="flex items-center gap-1.5">
-                  <WhatsAppPersonalize fields={refFields} tags={refTags} onPick={addVariable} />
+                  <WhatsAppPersonalize utility={form.category === 'Utility'} fields={refFields} tags={refTags} onPick={addVariable} />
                   <AiTextAssist endpoint="/api/whatsapp/templates/ai" getText={() => form.body_text} onApply={onBodyChange} disabled={!form.body_text.trim()} />
                 </div>
               </div>

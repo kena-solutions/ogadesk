@@ -53,6 +53,11 @@ describe('readAiWhatsapp', () => {
     if (!r.ok) throw new Error(r.reason)
     expect(r.template.variable_defaults['3']).toEqual({ type: 'static', value: 'X' })
   })
+  it('removes a named tag the model wrote in the body', () => {
+    const r = readAiWhatsapp(JSON.stringify({ ...good, body: 'Hi {{1}}, {{otp_code}} your order {{2}} for {{3}} has shipped.' }), { fields })
+    if (!r.ok) throw new Error(r.reason)
+    expect(r.template.payload.body_text).toBe('Hi {{1}}, your order {{2}} for {{3}} has shipped.')
+  })
   it('only allows Utility or Marketing', () => {
     const r = readAiWhatsapp(JSON.stringify({ ...good, category: 'Authentication' }), { fields })
     if (!r.ok) throw new Error(r.reason)
