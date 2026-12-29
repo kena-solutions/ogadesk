@@ -3258,18 +3258,6 @@
           "hours": "घंटे",
           "days": "दिन"
         },
-        "subjectLabel": "विषय",
-        "subjects": {
-          "tag_presence": "टैग मौजूद है",
-          "contact_field": "संपर्क फ़ील्ड",
-          "message_content": "संदेश की सामग्री",
-          "time_of_day": "दिन का समय",
-          "in_segment": "सेगमेंट में",
-          "reply_id": "बटन या सूची जवाब id"
-        },
-        "operandLabel": "ऑपरेंड",
-        "placeholderTime": "HH:mm-HH:mm",
-        "timezoneLabel": "समय क्षेत्र",
         "urlLabel": "URL",
         "headersLabel": "हेडर",
         "bodyTemplateLabel": "बॉडी टेम्पलेट",
@@ -3283,19 +3271,15 @@
         "sendFrom": "यहाँ से भेजें",
         "sendFromConversation": "बातचीत वाला ही नंबर",
         "closeConversationHint": "बातचीत की स्थिति \"बंद\" कर देता है। किसी सेटिंग की ज़रूरत नहीं।",
-        "segmentLabel": "सेगमेंट",
-        "segmentPlaceholder": "सेगमेंट चुनें…",
         "blockContactHint": "इस संपर्क को सभी संदेश रोक देता है (ब्रॉडकास्ट, ऑटोमेशन, फ़्लो, AI जवाब और मैन्युअल संदेश)। कोई विदाई संदेश हो तो इस चरण से पहले रखें।",
         "unblockContactHint": "इस संपर्क को फिर से संदेश मिलने देता है।",
-        "placeholderReplyId": "जैसे unsub_yes",
         "formLabel": "फ़ॉर्म",
         "formAny": "कोई भी फ़ॉर्म",
         "placeholderBody": "{\"id\": \"{{ contact.id }}\"}",
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
         "placeholderValue": "Text or {{ vars.x }} / {{ message.text }}",
         "aiAgentLabel": "AI एजेंट",
-        "aiAgentSelect": "एजेंट चुनें…",
-        "fieldSelect": "फ़ील्ड चुनें…"
+        "aiAgentSelect": "एजेंट चुनें…"
       },
       "preview": {
         "noText": "अभी कोई टेक्स्ट नहीं",
@@ -3311,7 +3295,8 @@
         "when": "जब {subject}",
         "noUrl": "कोई URL नहीं",
         "emailTemplate": "ईमेल टेम्पलेट चुना गया",
-        "smsTemplate": "SMS टेम्पलेट चुना गया"
+        "smsTemplate": "SMS टेम्पलेट चुना गया",
+        "rules": "{count} नियम"
       },
       "triggerConfig": {
         "channels": "चैनल",
@@ -3492,21 +3477,8 @@
         "rowTitlePlaceholder": "पंक्ति शीर्षक (≤24)",
         "addRow": "पंक्ति जोड़ें",
         "addSection": "सेक्शन जोड़ें",
-        "ifLabel": "अगर",
-        "capturedVariable": "कैप्चर किया वेरिएबल",
-        "contactHasTag": "संपर्क पर टैग है",
-        "contactField": "संपर्क फ़ील्ड",
-        "varName": "वेरिएबल नाम",
         "tagLabel": "टैग",
-        "fieldLabel": "फ़ील्ड",
         "pickTag": "टैग चुनें…",
-        "pickField": "फ़ील्ड चुनें…",
-        "operatorLabel": "ऑपरेटर",
-        "isPresent": "मौजूद है",
-        "isAbsent": "मौजूद नहीं है",
-        "equals": "बराबर है",
-        "contains": "में शामिल है",
-        "valueLabel": "मान",
         "ifTrueAdvance": "अगर सही → आगे जाएँ",
         "ifFalseAdvance": "अगर ग़लत → आगे जाएँ",
         "actionLabel": "कार्रवाई",
@@ -3627,7 +3599,8 @@
       "modeAdd": "जोड़ें",
       "modeRemove": "हटाएँ",
       "tagPicked": "टैग {tag} {mode}…",
-      "tagNone": "टैग {mode} (कोई नहीं चुना)"
+      "tagNone": "टैग {mode} (कोई नहीं चुना)",
+      "ruleCount": "{count} नियम"
     },
     "header": {
       "backToFlows": "फ़्लो पर वापस जाएँ",
@@ -5882,7 +5855,8 @@
       "setTagNeedsNext": "टैग सेट करें को अगले नोड की ओर इशारा करना चाहिए।",
       "setTagMissingNext": "टैग सेट करें ऐसे नोड की ओर इशारा करता है जो मौजूद नहीं: \"{key}\"।",
       "unknownNodeType": "अज्ञात नोड प्रकार \"{type}\"।",
-      "aiAgentMissing": "AI एजेंट नोड को एक एजेंट चाहिए।"
+      "aiAgentMissing": "AI एजेंट नोड को एक एजेंट चाहिए।",
+      "conditionRuleUnfinished": "शर्त का हर नियम पूरा करें"
     },
     "automations": {
       "needsStep": "सक्रिय ऑटोमेशन में कम से कम एक चरण चाहिए",
@@ -5914,7 +5888,8 @@
       "aiAgentRequired": "AI एजेंट ज़रूरी है।",
       "audienceRequired": "चुनें कि शेड्यूल किनके लिए चले",
       "channelsInvalid": "चैनल इनमें से होने चाहिए: {channels}",
-      "templateVariableRequired": "टेम्पलेट में {variable} का मान भरें"
+      "templateVariableRequired": "टेम्पलेट में {variable} का मान भरें",
+      "conditionRuleUnfinished": "शर्त का हर नियम पूरा करें"
     },
     "templates": {
       "nameRequired": "टेम्पलेट का नाम ज़रूरी है।",
@@ -6119,7 +6094,13 @@
       "has_none": "इनमें से कोई नहीं",
       "is_empty": "ख़ाली है",
       "is_set": "सेट है",
-      "is": "है"
+      "is": "है",
+      "contains_any": "इनमें से कोई शामिल",
+      "contains_all": "सभी शामिल",
+      "contains_none": "इनमें से कोई नहीं",
+      "starts_with": "से शुरू",
+      "is_none_of": "इनमें से कोई नहीं है",
+      "not_between": "के बीच नहीं"
     },
     "relative": {
       "date": "तय तारीख़",
@@ -8491,5 +8472,44 @@
     "err_too_large": "यह पेज पढ़ने के लिए बहुत बड़ा है।",
     "err_limit": "बहुत ज़्यादा कोशिशें। एक मिनट रुकें।",
     "err_failed": "कुछ गड़बड़ हुई। फिर कोशिश करें।"
+  },
+  "Conditions": {
+    "groups": {
+      "contact": "संपर्क",
+      "message": "संदेश",
+      "conversation": "बातचीत",
+      "time": "तारीख और समय"
+    },
+    "fields": {
+      "segment": "सेगमेंट",
+      "messageText": "संदेश का पाठ",
+      "emailSubject": "ईमेल विषय",
+      "reply": "बटन या सूची का जवाब",
+      "answer": "फ़ॉर्म या सहेजा गया जवाब",
+      "channel": "चैनल",
+      "assignee": "नियुक्त सदस्य",
+      "time": "अभी का समय",
+      "weekday": "सप्ताह का दिन",
+      "date": "आज की तारीख"
+    },
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "web_chat": "वेबसाइट चैट",
+      "email": "ईमेल"
+    },
+    "unknown": "अब उपलब्ध नहीं",
+    "removeWord": "{word} हटाएँ",
+    "wordPlaceholder": "शब्द लिखें और Enter दबाएँ",
+    "answerName": "जवाब का नाम, जैसे budget",
+    "nobody": "कोई नहीं",
+    "someone": "कोई है",
+    "from": "किस समय से",
+    "to": "किस समय तक",
+    "timezone": "समय क्षेत्र",
+    "noSegments": "अभी कोई सेगमेंट नहीं है।",
+    "noReplies": "इस चरण से पहले कोई बटन या सूची नहीं भेजी जाती।",
+    "warnMessage": "इस ट्रिगर में ग्राहक का संदेश नहीं होता, इसलिए संदेश का नियम मेल नहीं खाएगा।",
+    "warnSubject": "ईमेल विषय का नियम तभी मेल खाता है जब ट्रिगर ईमेल हो।",
+    "warnAnswer": "फ़ॉर्म के जवाब केवल फ़ॉर्म सबमिट ट्रिगर पर मिलते हैं।"
   }
 }

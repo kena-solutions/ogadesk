@@ -1,5 +1,7 @@
+import type { FilterGroup } from '@/lib/segments/types';
 import type { AccountRole } from "@/lib/auth/roles";
 import type { InteractiveMessagePayload } from "@/lib/whatsapp/interactive";
+import type { VariableMapping } from '@/lib/broadcasts/params';
 
 export type {
   InteractiveMessagePayload,
@@ -694,6 +696,8 @@ export interface SendMessageStepConfig {
  */
 export interface InteractiveStepOptions {
   wait_for_reply?: boolean;
+  /** Send from this number; unset = the number the conversation is on. */
+  whatsapp_config_id?: string | null;
 }
 export type SendButtonsStepConfig = InteractiveMessagePayload & InteractiveStepOptions;
 export type SendListStepConfig = InteractiveMessagePayload & InteractiveStepOptions;
@@ -702,12 +706,32 @@ export interface SendTemplateStepConfig {
   template_name: string;
   language?: string;
   variables?: Record<string, string>;
+  /** What each body variable ({{1}} or {{name}}) becomes for the contact; wins over `variables`. */
+  variable_mappings?: Record<string, VariableMapping>;
+  /** The variable in a text header. */
+  header_mapping?: VariableMapping;
+  /** Link buttons with a variable, keyed by the button's position. */
+  button_mappings?: Record<string, VariableMapping>;
   /** Send from this number; unset = the number the conversation is on. */
   whatsapp_config_id?: string | null;
 }
 
 export interface TagStepConfig {
-  tag_id: string;
+  tag_ids?: string[];
+  /** Steps saved before several tags could be chosen. */
+  tag_id?: string;
+}
+
+/** Who an email or SMS step is sent from; unset = the template's sender, or the platform's default SMS name. */
+export interface SendEmailStepConfig {
+  template_id: string;
+  email_sender_id?: string | null;
+  mailbox_id?: string | null;
+}
+
+export interface SendSmsStepConfig {
+  template_id: string;
+  sender_id?: string | null;
 }
 
 export interface AssignConversationStepConfig {
@@ -756,7 +780,10 @@ export type ConditionSubject =
   | 'reply_id';
 
 export interface ConditionStepConfig {
-  subject: ConditionSubject;
+  /** The rules, as in the contact filter plus message, conversation and time fields (lib/conditions). */
+  filter?: FilterGroup;
+  /** Steps saved before the rules had one subject, operand and value. */
+  subject?: ConditionSubject;
   /** e.g. field name, tag id, substring, or "HH:mm-HH:mm" depending on subject */
   operand?: string;
   /** For contact_field equals / message_content contains - comparison value */

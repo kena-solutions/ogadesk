@@ -32,6 +32,8 @@
  *     INSERT raises 23505 and the runner catches & exits.
  */
 
+import { evaluateFilterCondition } from "@/lib/conditions/evaluate";
+import { conditionFilter } from "@/lib/conditions/fields";
 import { supabaseAdmin } from "./admin-client";
 import { dispatchConversationAssigned } from "@/lib/automations/assigned";
 import {
@@ -191,7 +193,7 @@ export function isTerminal(node_type: string): boolean {
  * DB lookup for `tag` / `contact_field` subjects.
  */
 export function evaluateConditionPredicate(args: {
-  operator: ConditionNodeConfig["operator"];
+  operator: NonNullable<ConditionNodeConfig["operator"]>;
   /**
    * Resolved value of the subject. `undefined` means the subject is
    * absent (no var with that key / no such tag / contact field is
@@ -577,37 +579,49 @@ async function evaluateConditionNode(
   run: FlowRunRow,
   cfg: ConditionNodeConfig,
 ): Promise<boolean> {
+  const filter = conditionFilter(cfg);
+  if (filter) {
+    return evaluateFilterCondition(filter, {
+      db,
+      accountId: run.account_id,
+      contactId: run.contact_id,
+      conversationId: run.conversation_id,
+      vars: run.vars,
+      timeZone: cfg.timezone,
+    });
+  }
   let subjectValue: string | undefined;
+  const subjectKey = cfg.subject_key ?? "";
   if (cfg.subject === "var") {
-    const v = run.vars[cfg.subject_key];
+    const v = run.vars[subjectKey];
     subjectValue = typeof v === "string" ? v : v === undefined ? undefined : String(v);
   } else if (cfg.subject === "tag") {
     const { count } = await db
       .from("contact_tags")
       .select("contact_id", { count: "exact", head: true })
       .eq("contact_id", run.contact_id!)
-      .eq("tag_id", cfg.subject_key);
+      .eq("tag_id", subjectKey);
     // For tags, "present" really is the only meaningful test - the
     // `present`/`absent` operators are the natural fit. equals/contains
     // against a tag UUID would still work mechanically (compare its
     // existence to the value).
-    subjectValue = (count ?? 0) > 0 ? cfg.subject_key : undefined;
+    subjectValue = (count ?? 0) > 0 ? subjectKey : undefined;
   } else {
     const ALLOWED = ["name", "email", "phone", "company"] as const;
     type AllowedField = (typeof ALLOWED)[number];
-    if (!ALLOWED.includes(cfg.subject_key as AllowedField)) {
-      throw new Error(`unsupported contact_field: ${cfg.subject_key}`);
+    if (!ALLOWED.includes(subjectKey as AllowedField)) {
+      throw new Error(`unsupported contact_field: ${subjectKey}`);
     }
     const { data } = await db
       .from("contacts")
-      .select(cfg.subject_key)
+      .select(subjectKey)
       .eq("id", run.contact_id!)
       .maybeSingle();
-    const raw = (data as Record<string, unknown> | null)?.[cfg.subject_key];
+    const raw = (data as Record<string, unknown> | null)?.[subjectKey];
     subjectValue = typeof raw === "string" && raw.length > 0 ? raw : undefined;
   }
   return evaluateConditionPredicate({
-    operator: cfg.operator,
+    operator: cfg.operator ?? "equals",
     subjectValue,
     configValue: cfg.value,
   });

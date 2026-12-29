@@ -16,11 +16,17 @@ export interface AutomationSend {
   channel: 'email' | 'sms'
   templateId: string
   contactId: string
+  /** Email: a sender or a mailbox chosen on the step. */
+  emailSenderId?: string
+  mailboxId?: string
+  /** SMS: a sender ID chosen on the step. */
+  senderId?: string
 }
 
 export async function queueAutomationSend(db: SupabaseClient, send: AutomationSend): Promise<string> {
   const input = { name: `Automation: ${send.automationName}`.slice(0, 200), templateId: send.templateId, audience: { type: 'contacts', contactIds: [send.contactId] } as never, permissionConfirmed: true }
-  const { id } = send.channel === 'sms' ? await createSmsCampaign(db, send.accountId, send.userId, input) : await createCampaign(db, send.accountId, send.userId, input)
+  const sender = send.channel === 'sms' ? { senderId: send.senderId } : { emailSenderId: send.emailSenderId, mailboxId: send.mailboxId }
+  const { id } = send.channel === 'sms' ? await createSmsCampaign(db, send.accountId, send.userId, { ...input, ...sender }) : await createCampaign(db, send.accountId, send.userId, { ...input, ...sender })
   const now = new Date().toISOString()
   const { error: upErr } = await db.from('campaigns').update({ automation_id: send.automationId, status: 'sending', started_at: now, total_recipients: 1, send_mode: 'single' }).eq('id', id).eq('account_id', send.accountId)
   if (upErr) throw new Error(`Could not start the send: ${upErr.message}`)

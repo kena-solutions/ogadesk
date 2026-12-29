@@ -2074,18 +2074,6 @@
           "hours": "Horas",
           "days": "Dias"
         },
-        "subjectLabel": "Critério",
-        "subjects": {
-          "tag_presence": "Presença de tag",
-          "contact_field": "Campo do contato",
-          "message_content": "Conteúdo da mensagem",
-          "time_of_day": "Hora do dia",
-          "in_segment": "Em um segmento",
-          "reply_id": "ID de resposta do botão ou da lista"
-        },
-        "operandLabel": "Operando",
-        "placeholderTime": "HH:mm-HH:mm",
-        "timezoneLabel": "Fuso horário",
         "urlLabel": "URL",
         "headersLabel": "Cabeçalhos",
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
@@ -2101,16 +2089,12 @@
         "sendFrom": "Enviar de",
         "sendFromConversation": "Mesmo número da conversa",
         "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária.",
-        "segmentLabel": "Segmento",
-        "segmentPlaceholder": "Escolha um segmento…",
         "blockContactHint": "Interrompe todas as mensagens para este contato (transmissões, automações, fluxos, respostas de IA e envios manuais). Coloque qualquer mensagem de despedida antes desta etapa.",
         "unblockContactHint": "Permite que este contato receba mensagens novamente.",
-        "placeholderReplyId": "ex.: unsub_yes",
         "formLabel": "Formulário",
         "formAny": "Qualquer formulário",
         "aiAgentLabel": "Agente de IA",
-        "aiAgentSelect": "Escolher um agente…",
-        "fieldSelect": "Escolha um campo…"
+        "aiAgentSelect": "Escolher um agente…"
       },
       "preview": {
         "noText": "sem texto ainda",
@@ -2126,7 +2110,8 @@
         "when": "quando {subject}",
         "noUrl": "sem URL",
         "emailTemplate": "modelo de e-mail escolhido",
-        "smsTemplate": "modelo SMS escolhido"
+        "smsTemplate": "modelo SMS escolhido",
+        "rules": "{count, plural, one {# regra} other {# regras}}"
       },
       "triggerConfig": {
         "channels": "Canais",
@@ -2307,21 +2292,8 @@
         "rowTitlePlaceholder": "Título da linha (≤24)",
         "addRow": "Adicionar linha",
         "addSection": "Adicionar seção",
-        "ifLabel": "Se",
-        "capturedVariable": "Variável capturada",
-        "contactHasTag": "Contato tem a tag",
-        "contactField": "Campo do contato",
-        "varName": "nome da variável",
         "tagLabel": "Tag",
-        "fieldLabel": "Campo",
         "pickTag": "Escolha uma tag…",
-        "pickField": "Escolha um campo…",
-        "operatorLabel": "Operador",
-        "isPresent": "está presente",
-        "isAbsent": "está ausente",
-        "equals": "é igual a",
-        "contains": "contém",
-        "valueLabel": "Valor",
         "ifTrueAdvance": "Se verdadeiro → avançar para",
         "ifFalseAdvance": "Se falso → avançar para",
         "actionLabel": "Ação",
@@ -2442,7 +2414,8 @@
       "modeAdd": "Adicionar",
       "modeRemove": "Remover",
       "tagPicked": "{mode} tag {tag}…",
-      "tagNone": "{mode} tag (nenhuma escolhida)"
+      "tagNone": "{mode} tag (nenhuma escolhida)",
+      "ruleCount": "{count, plural, one {# regra} other {# regras}}"
     },
     "header": {
       "backToFlows": "Voltar aos fluxos",
@@ -5068,7 +5041,8 @@
       "setTagNeedsNext": "O nó Marcar contato precisa apontar para um próximo nó.",
       "setTagMissingNext": "O nó Marcar contato aponta para um nó inexistente: \"{key}\".",
       "unknownNodeType": "Tipo de nó desconhecido: \"{type}\".",
-      "aiAgentMissing": "O nó de agente de IA precisa de um agente."
+      "aiAgentMissing": "O nó de agente de IA precisa de um agente.",
+      "conditionRuleUnfinished": "Conclua todas as regras da condição"
     },
     "automations": {
       "needsStep": "automações ativas precisam de pelo menos uma etapa",
@@ -5100,7 +5074,8 @@
       "aiAgentRequired": "Um agente de IA é obrigatório.",
       "audienceRequired": "Escolha para quem a agenda é executada",
       "channelsInvalid": "Os canais devem estar entre: {channels}",
-      "templateVariableRequired": "Preencha o valor de {variable} no modelo"
+      "templateVariableRequired": "Preencha o valor de {variable} no modelo",
+      "conditionRuleUnfinished": "Conclua todas as regras da condição"
     },
     "templates": {
       "nameRequired": "O nome do modelo é obrigatório.",
@@ -5633,7 +5608,13 @@
       "has_none": "não tem nenhum de",
       "is_empty": "está vazio",
       "is_set": "tem valor",
-      "is": "é"
+      "is": "é",
+      "contains_any": "contém algum de",
+      "contains_all": "contém todos",
+      "contains_none": "não contém nenhum de",
+      "starts_with": "começa com",
+      "is_none_of": "não é nenhum de",
+      "not_between": "não está entre"
     },
     "relative": {
       "date": "Data específica",
@@ -8491,5 +8472,44 @@
     "err_too_large": "Essa página é grande demais para ler.",
     "err_limit": "Muitas tentativas. Aguarde um minuto.",
     "err_failed": "Algo deu errado. Tente novamente."
+  },
+  "Conditions": {
+    "groups": {
+      "contact": "Contato",
+      "message": "Mensagem",
+      "conversation": "Conversa",
+      "time": "Data e hora"
+    },
+    "fields": {
+      "segment": "Segmento",
+      "messageText": "Texto da mensagem",
+      "emailSubject": "Assunto do e-mail",
+      "reply": "Resposta de botão ou lista",
+      "answer": "Resposta de formulário ou salva",
+      "channel": "Canal",
+      "assignee": "Colega responsável",
+      "time": "Hora atual",
+      "weekday": "Dia da semana",
+      "date": "Data de hoje"
+    },
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "web_chat": "Chat do site",
+      "email": "E-mail"
+    },
+    "unknown": "Não está mais disponível",
+    "removeWord": "Remover {word}",
+    "wordPlaceholder": "Digite uma palavra e pressione Enter",
+    "answerName": "Nome da resposta, ex.: orçamento",
+    "nobody": "é ninguém",
+    "someone": "é alguém",
+    "from": "Hora inicial",
+    "to": "Hora final",
+    "timezone": "Fuso horário",
+    "noSegments": "Ainda não há segmentos.",
+    "noReplies": "Nenhum botão ou lista é enviado antes desta etapa.",
+    "warnMessage": "Este gatilho não tem mensagem do cliente, então uma regra de texto não vai corresponder.",
+    "warnSubject": "Uma regra de assunto só corresponde quando o gatilho é um e-mail.",
+    "warnAnswer": "Respostas de formulário só existem com o gatilho Formulário enviado."
   }
 }

@@ -3258,18 +3258,6 @@
           "hours": "ساعات",
           "days": "أيام"
         },
-        "subjectLabel": "الموضوع",
-        "subjects": {
-          "tag_presence": "وجود الوسم",
-          "contact_field": "حقل جهة الاتصال",
-          "message_content": "محتوى الرسالة",
-          "time_of_day": "وقت اليوم",
-          "in_segment": "ضمن شريحة",
-          "reply_id": "معرّف رد الزر أو القائمة"
-        },
-        "operandLabel": "المعامل",
-        "placeholderTime": "HH:mm-HH:mm",
-        "timezoneLabel": "المنطقة الزمنية",
         "urlLabel": "الرابط",
         "headersLabel": "الترويسات",
         "bodyTemplateLabel": "قالب المحتوى",
@@ -3283,19 +3271,15 @@
         "sendFrom": "الإرسال من",
         "sendFromConversation": "نفس رقم المحادثة",
         "closeConversationHint": "يغيّر حالة المحادثة إلى «مغلقة». لا حاجة إلى إعدادات.",
-        "segmentLabel": "الشريحة",
-        "segmentPlaceholder": "اختر شريحة…",
         "blockContactHint": "يوقف كل الرسائل إلى جهة الاتصال هذه (رسائل جماعية وأتمتة ومسارات وردود ذكاء اصطناعي وإرسال يدوي). ضع أي رسالة وداع قبل هذه الخطوة.",
         "unblockContactHint": "يسمح لجهة الاتصال هذه بتلقي الرسائل مجددًا.",
-        "placeholderReplyId": "مثل unsub_yes",
         "formLabel": "النموذج",
         "formAny": "أي نموذج",
         "placeholderBody": "{\"id\": \"{{ contact.id }}\"}",
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
         "placeholderValue": "Text or {{ vars.x }} / {{ message.text }}",
         "aiAgentLabel": "وكيل الذكاء الاصطناعي",
-        "aiAgentSelect": "اختر وكيلًا…",
-        "fieldSelect": "اختر حقلًا…"
+        "aiAgentSelect": "اختر وكيلًا…"
       },
       "preview": {
         "noText": "لا نص بعد",
@@ -3311,7 +3295,8 @@
         "when": "عندما {subject}",
         "noUrl": "لا رابط",
         "emailTemplate": "تم اختيار قالب البريد",
-        "smsTemplate": "تم اختيار قالب الرسالة النصية"
+        "smsTemplate": "تم اختيار قالب الرسالة النصية",
+        "rules": "عدد القواعد: {count}"
       },
       "triggerConfig": {
         "channels": "القنوات",
@@ -3492,21 +3477,8 @@
         "rowTitlePlaceholder": "عنوان الصف (≤24)",
         "addRow": "إضافة صف",
         "addSection": "إضافة قسم",
-        "ifLabel": "إذا",
-        "capturedVariable": "متغير ملتقط",
-        "contactHasTag": "جهة الاتصال لديها وسم",
-        "contactField": "حقل جهة الاتصال",
-        "varName": "اسم المتغير",
         "tagLabel": "الوسم",
-        "fieldLabel": "الحقل",
         "pickTag": "اختر وسمًا…",
-        "pickField": "اختر حقلًا…",
-        "operatorLabel": "المعامل",
-        "isPresent": "موجود",
-        "isAbsent": "غير موجود",
-        "equals": "يساوي",
-        "contains": "يحتوي على",
-        "valueLabel": "القيمة",
         "ifTrueAdvance": "إذا صحّ ← انتقل إلى",
         "ifFalseAdvance": "إذا لم يصح ← انتقل إلى",
         "actionLabel": "الإجراء",
@@ -3627,7 +3599,8 @@
       "modeAdd": "إضافة",
       "modeRemove": "إزالة",
       "tagPicked": "{mode} الوسم {tag}…",
-      "tagNone": "{mode} وسم (لم يُختر)"
+      "tagNone": "{mode} وسم (لم يُختر)",
+      "ruleCount": "عدد القواعد: {count}"
     },
     "header": {
       "backToFlows": "العودة إلى المسارات",
@@ -5882,7 +5855,8 @@
       "setTagNeedsNext": "يجب أن يشير تعيين الوسم إلى عقدة تالية.",
       "setTagMissingNext": "يشير تعيين الوسم إلى عقدة غير موجودة \"{key}\".",
       "unknownNodeType": "نوع عقدة غير معروف \"{type}\".",
-      "aiAgentMissing": "تحتاج عقدة وكيل الذكاء الاصطناعي إلى وكيل."
+      "aiAgentMissing": "تحتاج عقدة وكيل الذكاء الاصطناعي إلى وكيل.",
+      "conditionRuleUnfinished": "أكمل كل قواعد الشرط"
     },
     "automations": {
       "needsStep": "الأتمتة النشطة تحتاج إلى خطوة واحدة على الأقل",
@@ -5914,7 +5888,8 @@
       "aiAgentRequired": "مطلوب وكيل ذكاء اصطناعي.",
       "audienceRequired": "اختر من يتم تشغيل الجدول لهم",
       "channelsInvalid": "يجب أن تكون القنوات من: {channels}",
-      "templateVariableRequired": "أدخل قيمة {variable} في القالب"
+      "templateVariableRequired": "أدخل قيمة {variable} في القالب",
+      "conditionRuleUnfinished": "أكمل كل قواعد الشرط"
     },
     "templates": {
       "nameRequired": "اسم القالب مطلوب.",
@@ -6119,7 +6094,13 @@
       "has_none": "ليس لديه أي من",
       "is_empty": "فارغ",
       "is_set": "معيّن",
-      "is": "هو"
+      "is": "هو",
+      "contains_any": "يحتوي على أي من",
+      "contains_all": "يحتوي على الكل",
+      "contains_none": "لا يحتوي على أي من",
+      "starts_with": "يبدأ بـ",
+      "is_none_of": "ليس أيًا من",
+      "not_between": "ليس بين"
     },
     "relative": {
       "date": "تاريخ محدد",
@@ -8491,5 +8472,44 @@
     "err_too_large": "هذه الصفحة كبيرة جدًا للقراءة.",
     "err_limit": "محاولات كثيرة. انتظر دقيقة.",
     "err_failed": "حدث خطأ. حاول مرة أخرى."
+  },
+  "Conditions": {
+    "groups": {
+      "contact": "جهة الاتصال",
+      "message": "الرسالة",
+      "conversation": "المحادثة",
+      "time": "التاريخ والوقت"
+    },
+    "fields": {
+      "segment": "الشريحة",
+      "messageText": "نص الرسالة",
+      "emailSubject": "موضوع البريد",
+      "reply": "رد زر أو قائمة",
+      "answer": "إجابة نموذج أو محفوظة",
+      "channel": "القناة",
+      "assignee": "العضو المكلّف",
+      "time": "الوقت الحالي",
+      "weekday": "يوم الأسبوع",
+      "date": "تاريخ اليوم"
+    },
+    "channels": {
+      "whatsapp": "واتساب",
+      "web_chat": "دردشة الموقع",
+      "email": "البريد"
+    },
+    "unknown": "لم يعد متاحًا",
+    "removeWord": "إزالة {word}",
+    "wordPlaceholder": "اكتب كلمة واضغط Enter",
+    "answerName": "اسم الإجابة، مثل budget",
+    "nobody": "لا أحد",
+    "someone": "شخص ما",
+    "from": "من الساعة",
+    "to": "إلى الساعة",
+    "timezone": "المنطقة الزمنية",
+    "noSegments": "لا توجد شرائح بعد.",
+    "noReplies": "لا تُرسل أزرار أو قائمة قبل هذه الخطوة.",
+    "warnMessage": "هذا المشغّل لا يحتوي على رسالة من العميل، لذا لن تنطبق قاعدة النص.",
+    "warnSubject": "لا تنطبق قاعدة الموضوع إلا عندما يكون المشغّل رسالة بريد.",
+    "warnAnswer": "إجابات النموذج متاحة فقط مع مشغّل إرسال النموذج."
   }
 }

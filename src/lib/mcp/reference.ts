@@ -8,6 +8,10 @@
  * (automation configs) and src/lib/flows/{types,validate}.ts.
  */
 
+/** What a condition's filter rules may check, shared by automations and flows. */
+const CONDITION_FIELDS =
+  'filter is { op, rules } as in segments (groups may nest). Contact rules: name, phone, email, company, created_at, tags, blocked, lead_source, utm_*, cf:<custom field id>, with the segment operators. Also segment (is_any_of, is_none_of; segment ids), var:<key> for a form answer or saved variable (text operators as msg.text, plus gt, gte, lt, lte), channel (is_any_of, is_none_of; whatsapp, web_chat, email), assignee (is_any_of, is_none_of with user ids; is_empty, is_set), time.clock (between, not_between; ["HH:mm","HH:mm"]), time.weekday (is_any_of, is_none_of; "0"=Sunday .. "6"), time.date (eq, neq, lt, lte, gt, gte with "YYYY-MM-DD" or "today" / "+7d"; between with two).'
+
 export const AUTOMATION_REFERENCE = {
   overview:
     'An automation = ONE trigger + an ordered list of steps that run top to bottom. Create it with create_automation (saved as an inactive DRAFT), check `activation_issues` in the response (must be empty before it can go live), then call update_automation with is_active=true. Use validate_automation to dry-run a definition without saving.',
@@ -54,21 +58,26 @@ export const AUTOMATION_REFERENCE = {
       config: { kind: 'list', body: 'Pick a topic', button_label: 'Open menu (≤20)', sections: [{ title: 'optional', rows: [{ id: 'row_1', title: '≤24 chars', description: 'optional ≤72' }] }], wait_for_reply: 'optional boolean' },
       limits: '1–10 rows total, unique ids.',
     },
-    send_template: { config: { template_name: 'order_update', language: 'en_US', variables: { '1': 'value for {{1}}' } }, note: 'Must be an APPROVED template (list_templates). Required to message outside the 24h window.' },
-    add_tag: { config: { tag_id: 'uuid' } },
-    remove_tag: { config: { tag_id: 'uuid' } },
+    send_template: {
+      config: {
+        template_name: 'order_update',
+        language: 'en_US',
+        variable_mappings: { '1': { type: 'field', value: 'first_name', fallback: 'there' }, '2': { type: 'static', value: '{{vars.order_id}}' } },
+      },
+      note: 'Must be an APPROVED template (list_templates). Required to message outside the 24h window. One variable_mappings entry per body variable, keyed "1", "2" or the variable name: { type: "static", value } (may use {{message.text}} / {{vars.x}}), { type: "field", value: first_name|last_name|name|phone|email|company, fallback }, or { type: "custom_field", value: <custom field id>, fallback }. A text-header variable goes in header_mapping and URL-button variables in button_mappings keyed by button position ("0", "1"). whatsapp_config_id picks the number to send from.',
+    },
+    send_email: { config: { template_id: 'uuid' }, note: 'A ready, non-transactional email template. Optional email_sender_id or mailbox_id picks who it is from; otherwise the template\'s sender.' },
+    send_sms: { config: { template_id: 'uuid' }, note: 'A ready, non-transactional SMS template. Optional sender_id picks the sender; otherwise the platform default.' },
+    add_tag: { config: { tag_ids: ['uuid'] } },
+    remove_tag: { config: { tag_ids: ['uuid'] } },
     assign_ai_agent: { config: { agent_id: 'id from list_ai_agents' }, note: 'Hands the chat to an AI agent: pins it and turns the AI on for the chat.' },
     assign_conversation: { config: { mode: 'specific | round_robin', agent_id: 'user_id from list_team_members (required when specific)' } },
     update_contact_field: { config: { field: 'name | email | company | custom:<custom_field_id>', value: 'text, may use {{message.text}} / {{vars.x}}' } },
     create_deal: { config: { pipeline_id: 'uuid', stage_id: 'uuid in that pipeline', title: 'Deal for {{vars.name}}', value: 0 } },
     wait: { config: { amount: 2, unit: 'minutes | hours | days' }, note: 'Pauses the run, then continues with the next step. This is how you build follow-up sequences.' },
     condition: {
-      config: {
-        subject: 'contact_field | tag_presence | message_content | time_of_day | in_segment | reply_id',
-        operand: 'reply_id: the button / list-row id the contact tapped · contact_field: field name · tag_presence: tag id · time_of_day: "HH:mm-HH:mm" · (not needed for message_content)',
-        value: 'contact_field / message_content: the text to compare',
-        timezone: 'time_of_day only, optional',
-      },
+      config: { filter: { op: 'and | or', rules: [{ field: 'tags', operator: 'has_any', value: ['<tag uuid>'] }] }, timezone: 'for time.* rules; default: the workspace time zone' },
+      note: CONDITION_FIELDS + ' Also msg.text and msg.subject (contains_any, contains_all, contains_none with an array; equals, not_equals, starts_with with a string; is_empty, is_set) and reply (is_any_of, is_none_of; value: button / list-row ids from an earlier send step).',
       branches: '{ "yes": [ ...steps ], "no": [ ...steps ] } — nest steps here. Only condition steps have branches.',
     },
     send_webhook: { config: { url: 'https://…', headers: {}, body_template: 'optional' }, note: 'http(s) only.' },
@@ -87,7 +96,7 @@ export const AUTOMATION_REFERENCE = {
       { step_type: 'wait', step_config: { amount: 1, unit: 'days' } },
       {
         step_type: 'condition',
-        step_config: { subject: 'tag_presence', operand: '<replied tag uuid>' },
+        step_config: { filter: { op: 'and', rules: [{ field: 'tags', operator: 'has_any', value: ['<replied tag uuid>'] }] } },
         branches: {
           yes: [{ step_type: 'close_conversation', step_config: {} }],
           no: [{ step_type: 'send_template', step_config: { template_name: 'webinar_followup', language: 'en_US' } }],
@@ -131,8 +140,8 @@ export const FLOW_REFERENCE = {
       note: 'Sends the prompt, waits for free text, stores it in vars[var_key] (usable as {{vars.name}} later).',
     },
     condition: {
-      config: { subject: 'var | tag | contact_field', subject_key: 'var: key in vars · tag: tag uuid · contact_field: name|email|phone|company', operator: 'equals | contains | present | absent', value: 'for equals/contains', true_next: 'node_key', false_next: 'node_key' },
-      note: 'Routes instantly, no message sent.',
+      config: { filter: { op: 'and | or', rules: [{ field: 'var:budget', operator: 'gte', value: '500' }] }, timezone: 'for time.* rules', true_next: 'node_key', false_next: 'node_key' },
+      note: 'Routes instantly, no message sent. ' + CONDITION_FIELDS,
     },
     set_tag: { config: { mode: 'add | remove', tag_id: 'uuid', next_node_key: '…' } },
     ai_agent: { config: { agent_id: 'id from list_ai_agents', note: 'optional internal note' }, note: 'Hands the chat to an AI agent: pins it, turns the AI on, ends the flow. The agent answers the customer\'s next message. Terminal.' },
@@ -228,5 +237,5 @@ EXAMPLE (gym members on a Gold plan who started in the last 30 days and auto-ren
 
 SEGMENTS ARE DYNAMIC: they are re-evaluated whenever used, never a frozen list.
 BROADCASTS: a broadcast audience can be a segment (audience.type "segment").
-AUTOMATIONS: a condition step with subject "in_segment" and operand = segment id.
+AUTOMATIONS AND FLOWS: a condition takes the same filter shape, plus { "field": "segment", "operator": "is_any_of", "value": ["<segment id>"] }.
 `.trim()

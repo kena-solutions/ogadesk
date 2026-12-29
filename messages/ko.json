@@ -2074,18 +2074,6 @@
           "hours": "시간",
           "days": "일"
         },
-        "subjectLabel": "대상",
-        "subjects": {
-          "tag_presence": "태그 존재 여부",
-          "contact_field": "연락처 필드",
-          "message_content": "메시지 내용",
-          "time_of_day": "시간대",
-          "in_segment": "세그먼트에 포함",
-          "reply_id": "버튼 또는 목록 답장 ID"
-        },
-        "operandLabel": "피연산자",
-        "placeholderTime": "HH:mm-HH:mm",
-        "timezoneLabel": "시간대",
         "urlLabel": "URL",
         "headersLabel": "헤더",
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
@@ -2101,16 +2089,12 @@
         "sendFrom": "발신 번호",
         "sendFromConversation": "대화와 같은 번호",
         "closeConversationHint": "대화 상태를 \"닫힘\"으로 설정합니다. 추가 설정이 필요 없습니다.",
-        "segmentLabel": "세그먼트",
-        "segmentPlaceholder": "세그먼트 선택…",
         "blockContactHint": "이 연락처로 가는 모든 메시지(브로드캐스트, 자동화, 플로우, AI 답변, 수동 발송)를 중지합니다. 작별 메시지는 이 단계 앞에 두세요.",
         "unblockContactHint": "이 연락처가 다시 메시지를 받을 수 있게 합니다.",
-        "placeholderReplyId": "예: unsub_yes",
         "formLabel": "양식",
         "formAny": "모든 양식",
         "aiAgentLabel": "AI 에이전트",
-        "aiAgentSelect": "에이전트 선택…",
-        "fieldSelect": "필드 선택…"
+        "aiAgentSelect": "에이전트 선택…"
       },
       "preview": {
         "noText": "아직 텍스트 없음",
@@ -2126,7 +2110,8 @@
         "when": "{subject} 조건",
         "noUrl": "URL 없음",
         "emailTemplate": "이메일 템플릿 선택됨",
-        "smsTemplate": "SMS 템플릿 선택됨"
+        "smsTemplate": "SMS 템플릿 선택됨",
+        "rules": "규칙 {count}개"
       },
       "triggerConfig": {
         "channels": "채널",
@@ -2307,21 +2292,8 @@
         "rowTitlePlaceholder": "행 제목 (24자 이하)",
         "addRow": "행 추가",
         "addSection": "섹션 추가",
-        "ifLabel": "만약",
-        "capturedVariable": "수집된 변수",
-        "contactHasTag": "연락처에 태그가 있음",
-        "contactField": "연락처 필드",
-        "varName": "변수 이름",
         "tagLabel": "태그",
-        "fieldLabel": "필드",
         "pickTag": "태그 선택…",
-        "pickField": "필드 선택…",
-        "operatorLabel": "연산자",
-        "isPresent": "존재함",
-        "isAbsent": "존재하지 않음",
-        "equals": "일치함",
-        "contains": "포함함",
-        "valueLabel": "값",
         "ifTrueAdvance": "참일 경우 → 다음 진행",
         "ifFalseAdvance": "거짓일 경우 → 다음 진행",
         "actionLabel": "액션",
@@ -2442,7 +2414,8 @@
       "modeAdd": "추가",
       "modeRemove": "제거",
       "tagPicked": "{tag} 태그 {mode}…",
-      "tagNone": "태그 {mode} (선택된 태그 없음)"
+      "tagNone": "태그 {mode} (선택된 태그 없음)",
+      "ruleCount": "규칙 {count}개"
     },
     "header": {
       "backToFlows": "플로우로 돌아가기",
@@ -5068,7 +5041,8 @@
       "setTagNeedsNext": "연락처 태그 지정 노드는 다음 노드를 가리켜야 합니다.",
       "setTagMissingNext": "연락처 태그 지정 노드가 존재하지 않는 노드 \"{key}\"을(를) 가리킵니다.",
       "unknownNodeType": "알 수 없는 노드 유형 \"{type}\".",
-      "aiAgentMissing": "AI 에이전트 노드에는 에이전트가 필요합니다."
+      "aiAgentMissing": "AI 에이전트 노드에는 에이전트가 필요합니다.",
+      "conditionRuleUnfinished": "조건의 모든 규칙을 완성하세요"
     },
     "automations": {
       "needsStep": "활성 자동화에는 단계가 하나 이상 필요합니다",
@@ -5100,7 +5074,8 @@
       "aiAgentRequired": "AI 에이전트가 필요합니다.",
       "audienceRequired": "일정을 실행할 대상을 선택하세요",
       "channelsInvalid": "채널은 다음 중에서 선택해야 합니다: {channels}",
-      "templateVariableRequired": "템플릿의 {variable} 값을 입력하세요"
+      "templateVariableRequired": "템플릿의 {variable} 값을 입력하세요",
+      "conditionRuleUnfinished": "조건의 모든 규칙을 완성하세요"
     },
     "templates": {
       "nameRequired": "템플릿 이름은 필수입니다.",
@@ -5633,7 +5608,13 @@
       "has_none": "모두 미포함",
       "is_empty": "비어 있음",
       "is_set": "값이 있음",
-      "is": "다음과 같음"
+      "is": "다음과 같음",
+      "contains_any": "다음 중 하나 포함",
+      "contains_all": "모두 포함",
+      "contains_none": "모두 포함하지 않음",
+      "starts_with": "다음으로 시작",
+      "is_none_of": "다음에 해당하지 않음",
+      "not_between": "범위 밖"
     },
     "relative": {
       "date": "특정 날짜",
@@ -8491,5 +8472,44 @@
     "err_too_large": "페이지가 너무 커서 읽을 수 없어요.",
     "err_limit": "시도가 너무 많아요. 1분 후 다시 시도하세요.",
     "err_failed": "문제가 생겼어요. 다시 시도해 주세요."
+  },
+  "Conditions": {
+    "groups": {
+      "contact": "연락처",
+      "message": "메시지",
+      "conversation": "대화",
+      "time": "날짜 및 시간"
+    },
+    "fields": {
+      "segment": "세그먼트",
+      "messageText": "메시지 내용",
+      "emailSubject": "이메일 제목",
+      "reply": "버튼 또는 목록 응답",
+      "answer": "양식 또는 저장된 답변",
+      "channel": "채널",
+      "assignee": "담당 팀원",
+      "time": "현재 시간",
+      "weekday": "요일",
+      "date": "오늘 날짜"
+    },
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "web_chat": "웹사이트 채팅",
+      "email": "이메일"
+    },
+    "unknown": "더 이상 사용할 수 없음",
+    "removeWord": "{word} 삭제",
+    "wordPlaceholder": "단어를 입력하고 Enter",
+    "answerName": "답변 이름(예: budget)",
+    "nobody": "담당자 없음",
+    "someone": "담당자 있음",
+    "from": "시작 시간",
+    "to": "종료 시간",
+    "timezone": "시간대",
+    "noSegments": "아직 세그먼트가 없습니다.",
+    "noReplies": "이 단계 전에 보내는 버튼이나 목록이 없습니다.",
+    "warnMessage": "이 트리거에는 고객 메시지가 없어 메시지 규칙이 일치하지 않습니다.",
+    "warnSubject": "이메일 제목 규칙은 트리거가 이메일일 때만 일치합니다.",
+    "warnAnswer": "양식 답변은 트리거가 양식 제출일 때만 있습니다."
   }
 }

@@ -40,8 +40,8 @@ export interface EmailTemplate extends EmailTemplateSummary {
   params: TemplateParam[]
 }
 
-const SUMMARY_COLUMNS = 'id, name, subject, status, issues, review_note, editor, category, preview, updated_at'
-const COLUMNS = `${SUMMARY_COLUMNS}, body, html, blocks, preview_text, mailbox_id, email_sender_id, sender_name, params`
+const SUMMARY_COLUMNS = 'id, name, subject, status, issues, review_note, editor, category, preview, updated_at, mailbox_id, email_sender_id'
+const COLUMNS = `${SUMMARY_COLUMNS}, body, html, blocks, preview_text, sender_name, params`
 export const MAX_TEMPLATES = 100
 
 export interface EmailTemplateInput {

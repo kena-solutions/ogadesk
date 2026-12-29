@@ -195,10 +195,7 @@ export function defaultConfigFor(type: NodeType): Record<string, unknown> {
       };
     case "condition":
       return {
-        subject: "var",
-        subject_key: "",
-        operator: "equals",
-        value: "",
+        filter: { version: 1, op: "and", rules: [{ field: "tags", operator: "has_any", value: [] }] },
         true_next: "",
         false_next: "",
       };

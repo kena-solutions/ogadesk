@@ -1328,3 +1328,35 @@ describe("wait_for_reply", () => {
     });
   });
 });
+
+describe("steps with several tags, and chosen senders", () => {
+  beforeEach(() => {
+    h.state.owned = { id: "c1" };
+    h.state.ownedConversation = { id: "conv1" };
+    h.state.automations = [
+      { id: "auto-t", account_id: ACCOUNT, user_id: "u1", name: "Tags", trigger_type: "new_message_received", trigger_config: {}, is_active: true },
+    ];
+  });
+
+  const step = (step_type: string, step_config: Record<string, unknown>, position = 0) => ({
+    id: `s${position}`, automation_id: "auto-t", step_type, step_config, position, parent_step_id: null, branch: null,
+  });
+  const fire = () =>
+    runAutomationsForTrigger({ accountId: ACCOUNT, triggerType: "new_message_received", contactId: "c1", context: { conversation_id: "conv1" } });
+  const logged = () => JSON.stringify([...h.state.logInserts, ...h.state.logUpdates]);
+
+  it("removes every chosen tag, and still reads a step saved with one", async () => {
+    h.state.steps = [step("remove_tag", { tag_ids: ["t1", "t2"] }), step("remove_tag", { tag_id: "t3" }, 1)];
+    await fire();
+    expect(logged()).toContain("tag t1 removed; tag t2 removed");
+    expect(logged()).toContain("tag t3 removed");
+  });
+
+  it("sends buttons from the number chosen on the step", async () => {
+    h.state.steps = [
+      step("send_buttons", { kind: "buttons", body: "Pick", buttons: [{ id: "a", title: "A" }], whatsapp_config_id: "num-2" }),
+    ];
+    await fire();
+    expect(engineSendInteractive).toHaveBeenCalledWith(expect.objectContaining({ whatsappConfigId: "num-2" }));
+  });
+});

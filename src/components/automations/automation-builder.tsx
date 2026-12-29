@@ -1,12 +1,6 @@
 "use client"
 
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-  type ReactNode,
-} from "react"
+import { createContext, useContext, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
@@ -51,26 +45,29 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import type {
-  AccountMember,
   AutomationStepType,
   AutomationTriggerType,
-  CustomField,
   InteractiveMessagePayload,
-  MessageTemplate,
-  Tag as TagRecord,
 } from "@/types"
 import {
   InteractiveBuilder,
   blankButtonsPayload,
   blankListPayload,
 } from "@/components/interactive/interactive-builder"
-import { TriggerCard, type TriggerCardProps } from "@/components/automations/trigger-card"
-import { useAuth } from "@/hooks/use-auth"
+import { TriggerCard } from "@/components/automations/trigger-card"
+import { ResourceSelect } from "@/components/automations/resource-select"
+import { useResource } from "@/components/automations/use-automation-resources"
+import {
+  EmailStepFields,
+  FieldBlock,
+  SendTemplateFields,
+  SmsStepFields,
+  WhatsAppFromField,
+} from "@/components/automations/step-fields"
+import { TagMultiSelect } from "@/components/automations/tag-multi-select"
 import { useFeatureGate } from "@/hooks/use-feature-gate"
-import { connectionName, useWhatsAppConnections } from "@/hooks/use-whatsapp-connections"
-import { fetchAgents, type AgentDto } from "@/lib/ai/agents-client"
 import { interactivePayloadPreviewText } from "@/lib/whatsapp/interactive"
-import { createClient } from "@/lib/supabase/client"
+import { tagIdsOf } from "@/lib/automations/trigger-config"
 import {
   childPath,
   insertAt,
@@ -81,19 +78,9 @@ import {
   type StepPath,
 } from "@/lib/automations/builder-tree"
 import { cn } from "@/lib/utils"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import {
-  LEGACY_CONDITION_TIMEZONE,
-  browserTimeZone,
-  editConditionConfig,
-  listTimeZones,
-} from "@/lib/automations/time-of-day"
+import { ConditionRulesEditor } from "@/components/conditions/condition-rules"
+import { conditionWarnings, replyChoices } from "@/lib/conditions/context"
+import { automationCondition } from "@/lib/conditions/legacy"
 
 // ------------------------------------------------------------
 // Types (builder-local - mirror the flattened rows we POST)
@@ -213,7 +200,7 @@ function blankConfig(type: AutomationStepType): Record<string, unknown> {
       return { template_id: "" }
     case "add_tag":
     case "remove_tag":
-      return { tag_id: "" }
+      return { tag_ids: [] }
     case "assign_conversation":
       return { mode: "round_robin" }
     case "assign_ai_agent":
@@ -225,7 +212,7 @@ function blankConfig(type: AutomationStepType): Record<string, unknown> {
     case "wait":
       return { amount: 1, unit: "hours" }
     case "condition":
-      return { subject: "tag_presence", operand: "", value: "" }
+      return { filter: { version: 1, op: "and", rules: [{ field: "tags", operator: "has_any", value: [] }] } }
     case "send_webhook":
       return { url: "", headers: {}, body_template: "" }
     case "close_conversation":
@@ -237,176 +224,8 @@ function blankConfig(type: AutomationStepType): Record<string, unknown> {
   }
 }
 
-// ------------------------------------------------------------
-// Account resources (tags, members, approved templates, pipelines)
-//
-// Loaded once at the builder root and shared via context so the
-// tag / agent / template pickers below can offer existing resources
-// by name instead of asking the user to paste raw UUIDs. Every picker
-// falls back to a raw input when its list is empty (fresh account or
-// an older deployment), so an automation is always authorable.
-// ------------------------------------------------------------
-
-interface AutomationResources {
-  tags: TagRecord[]
-  members: AccountMember[]
-  templates: MessageTemplate[]
-  customFields: CustomField[]
-  pipelines: PipelineOption[]
-  stages: PipelineStageOption[]
-}
-
-interface PipelineOption {
-  id: string
-  name: string
-}
-
-interface PipelineStageOption {
-  id: string
-  name: string
-  pipeline_id: string
-  position: number
-}
-
-const ResourcesContext = createContext<AutomationResources>({
-  tags: [],
-  members: [],
-  templates: [],
-  customFields: [],
-  pipelines: [],
-  stages: [],
-})
-
-function useResources(): AutomationResources {
-  return useContext(ResourcesContext)
-}
-
-function ResourcesProvider({ children }: { children: ReactNode }) {
-  const [tags, setTags] = useState<TagRecord[]>([])
-  const [members, setMembers] = useState<AccountMember[]>([])
-  const [templates, setTemplates] = useState<MessageTemplate[]>([])
-  const [customFields, setCustomFields] = useState<CustomField[]>([])
-  const [pipelines, setPipelines] = useState<PipelineOption[]>([])
-  const [stages, setStages] = useState<PipelineStageOption[]>([])
-
-  useEffect(() => {
-    let cancelled = false
-    const supabase = createClient()
-
-    // Tags, templates and custom fields come straight from the DB - RLS
-    // scopes them to the caller's account. Only APPROVED templates can
-    // actually be sent (anything else 400s at send time), matching the
-    // broadcast picker.
-    void (async () => {
-      const [tagsRes, templatesRes, customFieldsRes, pipelinesRes, stagesRes] =
-        await Promise.all([
-          supabase.from("tags").select("*").order("name"),
-          supabase
-            .from("message_templates")
-            .select("*")
-            .eq("status", "APPROVED")
-            .order("name"),
-          supabase.from("custom_fields").select("*").order("field_name"),
-          supabase.from("pipelines").select("id, name").order("name"),
-          supabase
-            .from("pipeline_stages")
-            .select("id, name, pipeline_id, position")
-            .order("position"),
-        ])
-      if (cancelled) return
-      setTags((tagsRes.data as TagRecord[] | null) ?? [])
-      setTemplates((templatesRes.data as MessageTemplate[] | null) ?? [])
-      setCustomFields((customFieldsRes.data as CustomField[] | null) ?? [])
-      setPipelines((pipelinesRes.data as PipelineOption[] | null) ?? [])
-      setStages((stagesRes.data as PipelineStageOption[] | null) ?? [])
-    })()
-
-    // Members go through the API so we inherit its email-visibility
-    // rules (agents/viewers don't see emails). Unreachable on older
-    // deployments → pickers fall back to a raw agent-id input.
-    void (async () => {
-      try {
-        const res = await fetch("/api/account/members", { cache: "no-store" })
-        if (!res.ok) return
-        const json = (await res.json()) as { members?: AccountMember[] }
-        if (!cancelled) setMembers(json.members ?? [])
-      } catch {
-        // Members endpoint absent - caller falls back to raw input.
-      }
-    })()
-
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return (
-    <ResourcesContext.Provider
-      value={{ tags, members, templates, customFields, pipelines, stages }}
-    >
-      {children}
-    </ResourcesContext.Provider>
-  )
-}
-
-const SELECT_CLASS =
-  "w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none"
-
-/** Tag dropdown by name + color, storing the tag's id. Falls back to a
- *  raw id input when no tags exist yet. */
-function TagSelect({
-  value,
-  onChange,
-  t,
-}: {
-  value: string
-  onChange: (v: string) => void
-  t: ReturnType<typeof useTranslations>
-}) {
-  const { tags } = useResources()
-  if (tags.length === 0) {
-    return (
-      <Input
-        placeholder={t("tags.placeholder")}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="bg-muted text-foreground"
-      />
-    )
-  }
-  const selected = tags.find((t) => t.id === value)
-  return (
-    <div className="flex items-center gap-2">
-      <span
-        className="h-3 w-3 shrink-0 rounded-full border border-border"
-        style={{ backgroundColor: selected?.color ?? "transparent" }}
-        aria-hidden
-      />
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={SELECT_CLASS}
-      >
-        <option value="">{t("tags.select")}</option>
-        {tags.map((tg) => (
-          <option key={tg.id} value={tg.id}>
-            {tg.name}
-          </option>
-        ))}
-        {/* Preserve a saved tag that's since been deleted so editing an
-            existing automation doesn't silently drop it. */}
-        {value && !selected && (
-          <option value={value}>{t("tags.unknown", { id: value })}</option>
-        )}
-      </select>
-    </div>
-  )
-}
-
 /** Contact-field dropdown for "Update Contact Field": built-in columns plus
- *  any account custom fields (stored as `custom:<id>`). A saved custom field
- *  that's since been deleted is preserved as a labelled option so editing an
- *  existing automation doesn't silently drop it. */
+ *  any account custom fields (stored as `custom:<id>`). */
 function ContactFieldSelect({
   value,
   onChange,
@@ -416,37 +235,22 @@ function ContactFieldSelect({
   onChange: (v: string) => void
   t: ReturnType<typeof useTranslations>
 }) {
-  const { customFields } = useResources()
-  const customValue = value.startsWith("custom:") ? value : ""
-  const knownCustom =
-    customValue && customFields.some((f) => `custom:${f.id}` === customValue)
+  const customFields = useResource("customFields")
   return (
-    <select
+    <ResourceSelect
+      resource={customFields}
       value={value || "name"}
-      onChange={(e) => onChange(e.target.value)}
-      className={SELECT_CLASS}
-    >
-      <option value="name">{t("fields.name")}</option>
-      <option value="email">{t("fields.email")}</option>
-      <option value="company">{t("fields.company")}</option>
-      {customFields.length > 0 && (
-        <optgroup label={t("fields.customFields")}>
-          {customFields.map((f) => (
-            <option key={f.id} value={`custom:${f.id}`}>
-              {f.field_name}
-            </option>
-          ))}
-        </optgroup>
-      )}
-      {customValue && !knownCustom && (
-        <option value={customValue}>{t("fields.unknown", { id: customValue })}</option>
-      )}
-    </select>
+      onChange={onChange}
+      label={t("config.fieldLabel")}
+      options={[
+        ...(["name", "email", "company"] as const).map((f) => ({ value: f, label: t(`fields.${f}`) })),
+        ...customFields.items.map((f) => ({ value: `custom:${f.id}`, label: f.field_name, group: t("fields.customFields") })),
+      ]}
+    />
   )
 }
 
-/** Agent dropdown by name, storing the member's user_id. Falls back to
- *  a raw id input when the member list is unavailable. */
+/** Teammate dropdown by name, storing the member's user_id. */
 function AgentSelect({
   value,
   onChange,
@@ -456,34 +260,18 @@ function AgentSelect({
   onChange: (v: string) => void
   t: ReturnType<typeof useTranslations>
 }) {
-  const { members } = useResources()
-  if (members.length === 0) {
-    return (
-      <Input
-        placeholder={t("agents.placeholder")}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="bg-muted text-foreground"
-      />
-    )
-  }
-  const selected = members.find((m) => m.user_id === value)
+  const members = useResource("members")
   return (
-    <select
+    <ResourceSelect
+      resource={members}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className={SELECT_CLASS}
-    >
-      <option value="">{t("agents.select")}</option>
-      {members.map((m) => (
-        <option key={m.user_id} value={m.user_id}>
-          {m.full_name || m.email || m.user_id}
-        </option>
-      ))}
-      {value && !selected && (
-        <option value={value}>{t("agents.unknown", { id: value })}</option>
-      )}
-    </select>
+      onChange={onChange}
+      label={t("config.agentLabel")}
+      placeholder={t("agents.select")}
+      options={members.items.map((m) => ({ value: m.user_id, label: m.full_name || m.email || m.user_id }))}
+      emptyText={t("resource.noMembers")}
+      createHref="/settings?tab=members"
+    />
   )
 }
 
@@ -497,20 +285,18 @@ function AiAgentPicker({
   onChange: (v: string) => void
   t: ReturnType<typeof useTranslations>
 }) {
-  const { accountId } = useAuth()
-  const [agents, setAgents] = useState<AgentDto[]>([])
-  useEffect(() => {
-    if (accountId) void fetchAgents(accountId).then(setAgents)
-  }, [accountId])
+  const agents = useResource("aiAgents")
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} className={SELECT_CLASS}>
-      <option value="">{t("config.aiAgentSelect")}</option>
-      {agents.map((a) => (
-        <option key={a.id} value={a.id}>
-          {a.name}
-        </option>
-      ))}
-    </select>
+    <ResourceSelect
+      resource={agents}
+      value={value}
+      onChange={onChange}
+      label={t("config.aiAgentLabel")}
+      placeholder={t("config.aiAgentSelect")}
+      options={agents.items.map((a) => ({ value: a.id, label: a.name }))}
+      emptyText={t("resource.noAiAgents")}
+      createHref="/agents"
+    />
   )
 }
 
@@ -527,205 +313,32 @@ function DealPipelineFields({
   onChange: (patch: { pipeline_id: string; stage_id: string }) => void
   t: ReturnType<typeof useTranslations>
 }) {
-  const { pipelines, stages } = useResources()
-
-  if (pipelines.length === 0) {
-    return (
-      <>
-        <FieldBlock label={t("pipelines.pipelineIdLabel")}>
-          <Input
-            value={pipelineId}
-            onChange={(e) =>
-              onChange({ pipeline_id: e.target.value, stage_id: stageId })
-            }
-            className="bg-muted text-foreground"
-          />
-        </FieldBlock>
-        <FieldBlock label={t("pipelines.stageIdLabel")}>
-          <Input
-            value={stageId}
-            onChange={(e) =>
-              onChange({ pipeline_id: pipelineId, stage_id: e.target.value })
-            }
-            className="bg-muted text-foreground"
-          />
-        </FieldBlock>
-      </>
-    )
-  }
-
-  const selectedPipeline = pipelines.find((p) => p.id === pipelineId)
-  const stageOptions = stages.filter((s) => s.pipeline_id === pipelineId)
-  const selectedStage = stageOptions.find((s) => s.id === stageId)
-
+  const pipelines = useResource("pipelines")
+  const stages = useResource("stages")
   return (
     <>
       <FieldBlock label={t("pipelines.pipelineLabel")}>
-        <select
+        <ResourceSelect
+          resource={pipelines}
           value={pipelineId}
-          onChange={(e) => {
-            const nextPipelineId = e.target.value
-            const firstStage = stages.find(
-              (s) => s.pipeline_id === nextPipelineId
-            )
-            onChange({
-              pipeline_id: nextPipelineId,
-              stage_id: firstStage?.id ?? "",
-            })
-          }}
-          className={SELECT_CLASS}
-        >
-          <option value="">{t("pipelines.selectPipeline")}</option>
-          {pipelines.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-          {pipelineId && !selectedPipeline && (
-            <option value={pipelineId}>{t("pipelines.unknownPipeline", { id: pipelineId })}</option>
-          )}
-        </select>
+          onChange={(next) => onChange({ pipeline_id: next, stage_id: stages.items.find((s) => s.pipeline_id === next)?.id ?? "" })}
+          label={t("pipelines.pipelineLabel")}
+          placeholder={t("pipelines.selectPipeline")}
+          options={pipelines.items.map((p) => ({ value: p.id, label: p.name }))}
+          emptyText={t("resource.noPipelines")}
+          createHref="/pipelines"
+        />
       </FieldBlock>
       <FieldBlock label={t("pipelines.stageLabel")}>
-        <select
+        <ResourceSelect
+          resource={stages}
           value={stageId}
-          onChange={(e) =>
-            onChange({ pipeline_id: pipelineId, stage_id: e.target.value })
-          }
-          className={SELECT_CLASS}
-          disabled={!pipelineId || stageOptions.length === 0}
-        >
-          <option value="">
-            {pipelineId ? t("pipelines.selectStage") : t("pipelines.selectPipelineFirst")}
-          </option>
-          {stageOptions.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-          {stageId && pipelineId && !selectedStage && (
-            <option value={stageId}>{t("pipelines.unknownStage", { id: stageId })}</option>
-          )}
-        </select>
+          onChange={(next) => onChange({ pipeline_id: pipelineId, stage_id: next })}
+          label={t("pipelines.stageLabel")}
+          placeholder={pipelineId ? t("pipelines.selectStage") : t("pipelines.selectPipelineFirst")}
+          options={stages.items.filter((s) => s.pipeline_id === pipelineId).map((s) => ({ value: s.id, label: s.name }))}
+        />
       </FieldBlock>
-    </>
-  )
-}
-
-/** Template dropdown showing approved templates by name + language,
- *  storing both template_name and language. Falls back to manual name +
- *  language inputs when no approved templates are synced yet. */
-function SendTemplateFields({
-  templateName,
-  language,
-  onChange,
-  t,
-}: {
-  templateName: string
-  language: string
-  onChange: (patch: { template_name: string; language: string }) => void
-  t: ReturnType<typeof useTranslations>
-}) {
-  const { templates } = useResources()
-
-  if (templates.length === 0) {
-    return (
-      <>
-        <FieldBlock label={t("templates.templateNameLabel")}>
-          <Input
-            value={templateName}
-            onChange={(e) =>
-              onChange({ template_name: e.target.value, language })
-            }
-            className="bg-muted text-foreground"
-          />
-        </FieldBlock>
-        <FieldBlock label={t("templates.languageLabel")}>
-          <Input
-            value={language}
-            onChange={(e) =>
-              onChange({ template_name: templateName, language: e.target.value })
-            }
-            className="bg-muted text-foreground"
-          />
-        </FieldBlock>
-      </>
-    )
-  }
-
-  // Encode name + language in the option value so two templates that
-  // share a name across languages stay distinct.
-  const toValue = (name: string, lang: string) => `${name}::${lang}`
-  const current = templateName ? toValue(templateName, language) : ""
-  const hasMatch = templates.some(
-    (t) => toValue(t.name, t.language ?? "en_US") === current,
-  )
-
-  return (
-    <FieldBlock label={t("templates.templateLabel")}>
-      <select
-        value={current}
-        onChange={(e) => {
-          const [name, lang] = e.target.value.split("::")
-          onChange({ template_name: name ?? "", language: lang ?? "" })
-        }}
-        className={SELECT_CLASS}
-      >
-        <option value="">{t("templates.select")}</option>
-        {templates.map((tmpl) => {
-          const lang = tmpl.language ?? "en_US"
-          return (
-            <option key={tmpl.id} value={toValue(tmpl.name, lang)}>
-              {tmpl.name} ({lang})
-            </option>
-          )
-        })}
-        {current && !hasMatch && (
-          <option value={current}>
-            {t("templates.unknown", { name: templateName, lang: language || t("templates.unknownLang") })}
-          </option>
-        )}
-      </select>
-    </FieldBlock>
-  )
-}
-
-/** Picks one of the workspace's ready email or SMS templates. */
-function ChannelTemplateField({
-  channel,
-  value,
-  onChange,
-  t,
-}: {
-  channel: "email" | "sms"
-  value: string
-  onChange: (id: string) => void
-  t: ReturnType<typeof useTranslations>
-}) {
-  const [items, setItems] = useState<{ id: string; name: string; status: string }[] | null>(null)
-  useEffect(() => {
-    let cancelled = false
-    void fetch(`/api/templates/${channel}`, { cache: "no-store" })
-      .then((r) => (r.ok ? (r.json() as Promise<{ templates: { id: string; name: string; status: string }[] }>) : null))
-      .catch(() => null)
-      .then((j) => !cancelled && setItems((j?.templates ?? []).filter((x) => x.status === "ready")))
-    return () => {
-      cancelled = true
-    }
-  }, [channel])
-  return (
-    <>
-      <FieldBlock label={t("templates.templateLabel")}>
-        <select value={value} onChange={(e) => onChange(e.target.value)} className={SELECT_CLASS}>
-          <option value="">{t("templates.select")}</option>
-          {(items ?? []).map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.name}
-            </option>
-          ))}
-        </select>
-      </FieldBlock>
-      <p className="text-muted-foreground text-xs">{t(channel === "sms" ? "templates.smsStepHint" : "templates.emailStepHint")}</p>
     </>
   )
 }
@@ -863,8 +476,8 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
       <div className="relative flex-1 overflow-y-auto">
         <div className="absolute inset-0 bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
         <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-0 px-4 py-10">
-          <ResourcesProvider>
-            <TriggerSection
+          <AutomationContext.Provider value={{ type: state.trigger_type, config: state.trigger_config, steps: state.steps }}>
+            <TriggerCard
               type={state.trigger_type}
               config={state.trigger_config}
               stepTypes={allStepTypes(state.steps)}
@@ -883,20 +496,11 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
               deleteStepAt={deleteStepAt}
               moveStepAt={moveStepAt}
             />
-          </ResourcesProvider>
+          </AutomationContext.Provider>
         </div>
       </div>
     </div>
   )
-}
-
-// ------------------------------------------------------------
-// Trigger card (trigger-card.tsx), given the account's tags and teammates
-// ------------------------------------------------------------
-
-function TriggerSection(props: Omit<TriggerCardProps, "tags" | "members">) {
-  const { tags, members } = useResources()
-  return <TriggerCard {...props} tags={tags} members={members} />
 }
 
 function allStepTypes(steps: BuilderStep[]): AutomationStepType[] {
@@ -1163,6 +767,16 @@ function AddButton({ onPick }: { onPick: (t: AutomationStepType) => void }) {
 // Per-step config editor
 // ------------------------------------------------------------
 
+/** What the condition editor needs from the rest of the automation. */
+const AutomationContext = createContext<{ type: AutomationTriggerType; config: Record<string, unknown>; steps: BuilderStep[] }>({
+  type: "new_message_received",
+  config: {},
+  steps: [],
+})
+
+/** Form answers every submission carries; custom fields add their own keys. */
+const FORM_ANSWERS = ["name", "email", "phone", "company", "message", "qualified", "form_name"]
+
 function ConditionEditor({
   step,
   onChange,
@@ -1170,138 +784,27 @@ function ConditionEditor({
   step: BuilderStep
   onChange: (s: BuilderStep) => void
 }) {
-  const t = useTranslations("Automations.builder")
-  const cfg = step.step_config
-  const set = (patch: Record<string, unknown>) =>
-    onChange({ ...step, step_config: editConditionConfig(cfg, patch, browserTimeZone()) })
-  const subject = (cfg.subject as string) ?? "tag_presence"
-  const timezone = (cfg.timezone as string | undefined) ?? LEGACY_CONDITION_TIMEZONE
-  const [segmentOptions, setSegmentOptions] = useState<{ id: string; name: string }[]>([])
-  useEffect(() => {
-    if (subject !== "in_segment") return
-    let cancelled = false
-    void (async () => {
-      const { data } = await createClient().from("segments").select("id, name").order("name")
-      if (!cancelled) setSegmentOptions((data as { id: string; name: string }[] | null) ?? [])
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [subject])
-
+  const tc = useTranslations("Conditions")
+  const automation = useContext(AutomationContext)
+  const customFields = useResource("customFields")
+  const rules = automationCondition(step.step_config)
   return (
     <>
-      <FieldBlock label={t("config.subjectLabel")}>
-        <select
-          value={subject}
-          onChange={(e) => set({ subject: e.target.value })}
-          className="w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground"
-        >
-          <option value="tag_presence">{t("config.subjects.tag_presence")}</option>
-          <option value="contact_field">{t("config.subjects.contact_field")}</option>
-          <option value="message_content">{t("config.subjects.message_content")}</option>
-          <option value="time_of_day">{t("config.subjects.time_of_day")}</option>
-          <option value="in_segment">{t("config.subjects.in_segment")}</option>
-          <option value="reply_id">{t("config.subjects.reply_id")}</option>
-        </select>
-      </FieldBlock>
-      {subject === "in_segment" && (
-        <FieldBlock label={t("config.segmentLabel")}>
-          <select
-            value={(cfg.operand as string) ?? ""}
-            onChange={(e) => set({ operand: e.target.value })}
-            className="w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground"
-          >
-            <option value="">{t("config.segmentPlaceholder")}</option>
-            {segmentOptions.map((sg) => (
-              <option key={sg.id} value={sg.id}>
-                {sg.name}
-              </option>
-            ))}
-          </select>
-        </FieldBlock>
-      )}
-      {subject !== "message_content" && subject !== "in_segment" && (
-        <FieldBlock label={t("config.operandLabel")}>
-          <Input
-            placeholder={
-              subject === "time_of_day"
-                ? t("config.placeholderTime")
-                : subject === "contact_field"
-                ? t("config.placeholderContact")
-                : subject === "tag_presence"
-                ? t("config.placeholderTag")
-                : subject === "reply_id"
-                ? t("config.placeholderReplyId")
-                : ""
-            }
-            value={(cfg.operand as string) ?? ""}
-            onChange={(e) => set({ operand: e.target.value })}
-            className="bg-muted text-foreground"
-          />
-        </FieldBlock>
-      )}
-      {subject === "time_of_day" && (
-        <FieldBlock label={t("config.timezoneLabel")}>
-          <Select value={timezone} onValueChange={(v) => v && set({ timezone: v })}>
-            <SelectTrigger className="w-full bg-muted text-foreground">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent className="max-h-72">
-              {listTimeZones(timezone).map((zone) => (
-                <SelectItem key={zone} value={zone}>
-                  {zone}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </FieldBlock>
-      )}
-      {(subject === "contact_field" || subject === "message_content") && (
-        <FieldBlock label={t("config.valueLabel")}>
-          <Input
-            value={(cfg.value as string) ?? ""}
-            onChange={(e) => set({ value: e.target.value })}
-            className="bg-muted text-foreground"
-          />
-        </FieldBlock>
-      )}
+      <ConditionRulesEditor
+        value={rules}
+        onChange={(next) => onChange({ ...step, step_config: { ...next } })}
+        messageFields
+        answers={[...FORM_ANSWERS, ...customFields.items.flatMap((f) => (f.key ? [f.key] : []))]}
+        replies={replyChoices(automation.steps, step.cid, automation.config)}
+      />
+      {conditionWarnings(rules.filter, automation.type, automation.config).map((key) => (
+        <p key={key} className="mt-2 rounded-md bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
+          {tc(key)}
+        </p>
+      ))}
     </>
   )
 }
-
-
-/** "Send from" for a send step. Only with 2+ WhatsApp numbers; unset = the number the conversation is on. */
-function SendFromField({
-  value,
-  onChange,
-  t,
-}: {
-  value: string
-  onChange: (v: string | null) => void
-  t: ReturnType<typeof useTranslations>
-}) {
-  const { connections, multiple } = useWhatsAppConnections()
-  if (!multiple) return null
-  return (
-    <FieldBlock label={t("config.sendFrom")}>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value || null)}
-        className="w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground"
-      >
-        <option value="">{t("config.sendFromConversation")}</option>
-        {connections.map((c) => (
-          <option key={c.id} value={c.id}>
-            {connectionName(c)}
-            {c.display_phone_number && connectionName(c) !== c.display_phone_number ? ` (${c.display_phone_number})` : ""}
-          </option>
-        ))}
-      </select>
-    </FieldBlock>
-  )
-}
-
 
 function StepEditor({
   step,
@@ -1327,7 +830,7 @@ function StepEditor({
               className="min-h-24 bg-muted text-foreground"
             />
           </FieldBlock>
-          <SendFromField value={(cfg.whatsapp_config_id as string) ?? ""} onChange={(v) => set({ whatsapp_config_id: v })} t={t} />
+          <WhatsAppFromField value={(cfg.whatsapp_config_id as string) ?? ""} onChange={(v) => set({ whatsapp_config_id: v })} />
         </>
       )
     case "send_buttons":
@@ -1347,6 +850,7 @@ function StepEditor({
                 step_config: {
                   ...toStepConfig(payload),
                   ...(cfg.wait_for_reply ? { wait_for_reply: true } : {}),
+                  ...(cfg.whatsapp_config_id ? { whatsapp_config_id: cfg.whatsapp_config_id } : {}),
                 },
               })
             }
@@ -1365,39 +869,25 @@ function StepEditor({
               </span>
             </span>
           </label>
+          <WhatsAppFromField value={(cfg.whatsapp_config_id as string) ?? ""} onChange={(v) => set({ whatsapp_config_id: v })} />
         </>
       )
     case "send_template":
       return (
         <>
-          <SendTemplateFields
-            templateName={(cfg.template_name as string) ?? ""}
-            language={(cfg.language as string) ?? ""}
-            onChange={(patch) => set(patch)}
-            t={t}
-          />
-          <SendFromField value={(cfg.whatsapp_config_id as string) ?? ""} onChange={(v) => set({ whatsapp_config_id: v })} t={t} />
+          <SendTemplateFields config={cfg} onChange={set} />
+          <WhatsAppFromField value={(cfg.whatsapp_config_id as string) ?? ""} onChange={(v) => set({ whatsapp_config_id: v })} />
         </>
       )
     case "send_email":
+      return <EmailStepFields config={cfg} onChange={set} />
     case "send_sms":
-      return (
-        <ChannelTemplateField
-          channel={step.step_type === "send_sms" ? "sms" : "email"}
-          value={(cfg.template_id as string) ?? ""}
-          onChange={(v) => set({ template_id: v })}
-          t={t}
-        />
-      )
+      return <SmsStepFields config={cfg} onChange={set} />
     case "add_tag":
     case "remove_tag":
       return (
         <FieldBlock label={t("config.tagLabel")}>
-          <TagSelect
-            value={(cfg.tag_id as string) ?? ""}
-            onChange={(v) => set({ tag_id: v })}
-            t={t}
-          />
+          <TagMultiSelect value={tagIdsOf(cfg)} onChange={(tag_ids) => set({ tag_ids, tag_id: undefined })} />
         </FieldBlock>
       )
     case "assign_conversation":
@@ -1537,21 +1027,6 @@ function StepEditor({
   }
 }
 
-function FieldBlock({
-  label,
-  children,
-}: {
-  label: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="mb-2 last:mb-0">
-      <label className="mb-1 block text-xs font-medium text-muted-foreground">{label}</label>
-      {children}
-    </div>
-  )
-}
-
 function previewFor(
   step: BuilderStep,
   t: ReturnType<typeof useTranslations>,
@@ -1583,13 +1058,8 @@ function previewFor(
         unit: unitLabel,
       })
     }
-    case "condition": {
-      const subject = String(step.step_config.subject ?? "?")
-      const label = ["tag_presence", "contact_field", "message_content", "time_of_day", "in_segment", "reply_id"].includes(subject)
-        ? t(`config.subjects.${subject}`)
-        : subject
-      return t("preview.when", { subject: label })
-    }
+    case "condition":
+      return t("preview.rules", { count: automationCondition(step.step_config).filter.rules.length })
     case "send_webhook":
       return (step.step_config.url as string) || t("preview.noUrl")
     default:

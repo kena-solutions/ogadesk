@@ -1,3 +1,4 @@
+import { conditionFilter } from '@/lib/conditions/fields'
 import { tagIdsOf } from '@/lib/automations/trigger-config'
 import { isGroup, type FilterGroup } from '@/lib/segments/types'
 
@@ -90,9 +91,10 @@ export function collectTagUsage(
   for (const s of input.steps) {
     if (!s.automation?.is_active) continue
     const cfg = s.step_config ?? {}
-    if (s.step_type === 'condition' && cfg.subject === 'tag_presence' && cfg.operand === tagId) {
+    const filter = conditionFilter(cfg)
+    if (s.step_type === 'condition' && (filter ? filterUsesTag(filter, tagId) : cfg.subject === 'tag_presence' && cfg.operand === tagId)) {
       automations.push({ id: s.automation.id, name: s.automation.name, why: 'condition' })
-    } else if ((s.step_type === 'add_tag' || s.step_type === 'remove_tag') && cfg.tag_id === tagId) {
+    } else if ((s.step_type === 'add_tag' || s.step_type === 'remove_tag') && tagIdsOf(cfg).includes(tagId)) {
       automations.push({ id: s.automation.id, name: s.automation.name, why: 'action' })
     }
   }
@@ -103,7 +105,7 @@ export function collectTagUsage(
     const cfg = n.config ?? {}
     if (
       (n.node_type === 'set_tag' && cfg.tag_id === tagId) ||
-      (n.node_type === 'condition' && cfg.subject === 'tag' && cfg.subject_key === tagId)
+      (n.node_type === 'condition' && (filterUsesTag(conditionFilter(cfg), tagId) || (cfg.subject === 'tag' && cfg.subject_key === tagId)))
     ) {
       flows.push({ id: n.flow.id, name: n.flow.name })
     }

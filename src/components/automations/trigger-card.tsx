@@ -6,18 +6,17 @@ import { ChevronDown, Zap } from "lucide-react"
 
 import { ChannelChips } from "@/components/automations/channel-chips"
 import { ScheduleBuilder } from "@/components/automations/schedule-builder"
+import { ResourceSelect } from "@/components/automations/resource-select"
 import { TagMultiSelect } from "@/components/automations/tag-multi-select"
+import { useResource } from "@/components/automations/use-automation-resources"
 import { Input } from "@/components/ui/input"
 import { useAuth } from "@/hooks/use-auth"
 import { channelsFor, tagIdsOf, triggerChannels } from "@/lib/automations/trigger-config"
-import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import type {
-  AccountMember,
   AutomationStepType,
   AutomationTriggerType,
   KeywordMatchTriggerConfig,
-  Tag,
 } from "@/types"
 
 const TRIGGER_OPTIONS: AutomationTriggerType[] = [
@@ -42,8 +41,6 @@ export interface TriggerCardProps {
   stepTypes: AutomationStepType[]
   onTypeChange: (t: AutomationTriggerType) => void
   onConfigChange: (c: Record<string, unknown>) => void
-  tags: Tag[]
-  members: AccountMember[]
 }
 
 /** Why some steps may not work with this trigger (message keys under triggerConfig). */
@@ -57,7 +54,7 @@ export function triggerWarnings(type: AutomationTriggerType, config: Record<stri
   return out
 }
 
-export function TriggerCard({ type, config, stepTypes, onTypeChange, onConfigChange, tags, members }: TriggerCardProps) {
+export function TriggerCard({ type, config, stepTypes, onTypeChange, onConfigChange }: TriggerCardProps) {
   const t = useTranslations("Automations.builder")
   const tc = useTranslations("Automations.builder.triggerConfig")
   const { channels } = useAuth()
@@ -108,28 +105,16 @@ export function TriggerCard({ type, config, stepTypes, onTypeChange, onConfigCha
             {type === "tag_added" && (
               <div>
                 <label className={LABEL}>{tc("tags")}</label>
-                <TagMultiSelect tags={tags} value={tagIdsOf(config)} onChange={(tag_ids) => onConfigChange({ tag_ids })} />
+                <TagMultiSelect value={tagIdsOf(config)} onChange={(tag_ids) => onConfigChange({ tag_ids })} />
               </div>
             )}
             {type === "conversation_assigned" && (
               <div>
                 <label className={LABEL}>{tc("assignedTo")}</label>
-                <select
-                  value={(config.agent_id as string) ?? ""}
-                  onChange={(e) => onConfigChange({ agent_id: e.target.value || undefined })}
-                  className={SELECT}
-                  aria-label={tc("assignedTo")}
-                >
-                  <option value="">{tc("anyone")}</option>
-                  {members.map((m) => (
-                    <option key={m.user_id} value={m.user_id}>
-                      {m.full_name || m.email || m.user_id}
-                    </option>
-                  ))}
-                </select>
+                <AssigneeSelect value={(config.agent_id as string) ?? ""} onChange={(v) => onConfigChange({ agent_id: v || undefined })} />
               </div>
             )}
-            {type === "time_based" && <ScheduleBuilder config={config} onChange={onConfigChange} tags={tags} />}
+            {type === "time_based" && <ScheduleBuilder config={config} onChange={onConfigChange} />}
             {triggerWarnings(type, config, stepTypes).map((key) => (
               <p key={key} className="rounded-md bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300">
                 {tc(key)}
@@ -142,6 +127,21 @@ export function TriggerCard({ type, config, stepTypes, onTypeChange, onConfigCha
   )
 }
 
+function AssigneeSelect({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const tc = useTranslations("Automations.builder.triggerConfig")
+  const members = useResource("members")
+  return (
+    <ResourceSelect
+      resource={members}
+      value={value}
+      onChange={onChange}
+      label={tc("assignedTo")}
+      placeholder={tc("anyone")}
+      options={members.items.map((m) => ({ value: m.user_id, label: m.full_name || m.email || m.user_id }))}
+    />
+  )
+}
+
 function FormSelect({
   value,
   onChange,
@@ -151,30 +151,18 @@ function FormSelect({
   onChange: (v: string) => void
   t: ReturnType<typeof useTranslations>
 }) {
-  const [forms, setForms] = useState<{ id: string; name: string }[]>([])
-  useEffect(() => {
-    let cancelled = false
-    void (async () => {
-      const { data } = await createClient().from("forms").select("id, name").is("archived_at", null).order("name")
-      if (!cancelled) setForms((data as { id: string; name: string }[] | null) ?? [])
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [])
+  const forms = useResource("forms")
   return (
-    <select
+    <ResourceSelect
+      resource={forms}
       value={value}
-      onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground"
-    >
-      <option value="">{t("config.formAny")}</option>
-      {forms.map((f) => (
-        <option key={f.id} value={f.id}>
-          {f.name}
-        </option>
-      ))}
-    </select>
+      onChange={onChange}
+      label={t("config.formLabel")}
+      placeholder={t("config.formAny")}
+      options={forms.items.map((f) => ({ value: f.id, label: f.name }))}
+      emptyText={t("resource.noForms")}
+      createHref="/forms"
+    />
   )
 }
 

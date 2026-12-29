@@ -18,6 +18,8 @@
  * references in JSONB.
  */
 
+import type { FilterGroup } from '@/lib/segments/types';
+
 // ============================================================
 // Node configs (discriminated union by node_type)
 // ============================================================
@@ -157,14 +159,17 @@ export type ConditionSubject = "var" | "tag" | "contact_field";
  * call, no customer-side input.
  */
 export interface ConditionNodeConfig {
-  subject: ConditionSubject;
+  /** The rules (lib/conditions). Nodes saved before them have subject, subject_key, operator and value instead. */
+  filter?: FilterGroup;
+  timezone?: string;
+  subject?: ConditionSubject;
   /**
    * For `var`: the key in flow_runs.vars.
    * For `tag`: the tag UUID (matched against contact_tags).
    * For `contact_field`: one of 'name' | 'email' | 'phone' | 'company'.
    */
-  subject_key: string;
-  operator: ConditionOperator;
+  subject_key?: string;
+  operator?: ConditionOperator;
   /** Compared against `subject` for `equals`/`contains`. Ignored for `present`/`absent`. */
   value?: string;
   /** Node to advance to when the predicate evaluates true. */

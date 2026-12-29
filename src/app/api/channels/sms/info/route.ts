@@ -2,7 +2,7 @@
 // that can still be claimed), the sender the texts go out from, and the credits one message part costs (any member).
 // Pack prices are not here: they are slow to work out and only the "Buy credits" dialog needs them.
 
-import { pickSender } from '@/lib/channels/sms/campaign'
+import { listSmsSenders } from '@/lib/channels/sms/campaign'
 import { loadRates } from '@/lib/channels/sms/rates'
 import { withSms } from '@/lib/channels/sms/route-helpers'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
@@ -11,12 +11,13 @@ export async function GET() {
   return withSms('viewer', async (accountId) => {
     const db = supabaseAdmin()
     await Promise.resolve(db.rpc('sms_monthly_topup', { p_account: accountId })).catch(() => null)
-    const [{ data: credits }, sender, rates, { data: claimable }] = await Promise.all([
+    const [{ data: credits }, senders, rates, { data: claimable }] = await Promise.all([
       db.from('sms_credits').select('balance, free').eq('account_id', accountId).maybeSingle(),
-      pickSender(db),
+      listSmsSenders(db),
       loadRates(db),
       db.rpc('sms_signup_credits', { p_account: accountId }),
     ])
+    const sender = senders[0]
     const c = credits as { balance?: number; free?: number } | null
     const allowed = rates.filter((r) => r.allowed)
     return {
@@ -24,6 +25,7 @@ export async function GET() {
       free: c?.free ?? 0,
       claimable: Number(claimable ?? 0),
       sender: sender ? { id: sender.id, value: sender.value, kind: sender.kind } : null,
+      senders: senders.map((s) => ({ id: s.id, value: s.value })),
       creditsPerPart: allowed.length ? Math.min(...allowed.map((r) => r.credits_per_part)) : 1,
     }
   })

@@ -10,7 +10,9 @@ import { Switch } from '@/components/ui/switch';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
@@ -51,7 +53,28 @@ const BUILTIN_FIELDS = [
   'utm_campaign',
 ] as const;
 
-interface FilterBuilderProps {
+/** A field beyond the contact's own, offered by automation and flow conditions. */
+export interface ExtraField {
+  /** The rule's field; one ending in ':' also matches longer fields with that prefix. */
+  key: string;
+  /** Heading it is listed under. */
+  group: string;
+  label: string;
+  operators: FilterOperator[];
+  operatorLabels?: Partial<Record<FilterOperator, string>>;
+  /** The value control. It may also change the field (a named answer). */
+  editor: (rule: FilterRule, onChange: (rule: FilterRule) => void) => React.ReactNode;
+}
+
+interface Extensions {
+  extraFields?: ExtraField[];
+  /** Heading for the contact fields when there are extra ones. */
+  contactGroupLabel?: string;
+  /** Replaces the tag pills. */
+  renderTags?: (value: string[], onChange: (ids: string[]) => void) => React.ReactNode;
+}
+
+interface FilterBuilderProps extends Extensions {
   value: FilterGroup;
   onChange: (next: FilterGroup) => void;
   customFields: CustomField[];
@@ -73,9 +96,10 @@ const MAX_UI_DEPTH = 2;
  * nests a sub-group with its own all/any, so "Gold AND (renews soon OR
  * unpaid)" can be built.
  */
-export function FilterBuilder({ value, onChange, customFields, tags, className }: FilterBuilderProps) {
+export function FilterBuilder({ value, onChange, customFields, tags, className, ...extensions }: FilterBuilderProps) {
   return (
     <GroupEditor
+      {...extensions}
       value={value}
       onChange={onChange}
       customFields={customFields}
@@ -94,6 +118,7 @@ function GroupEditor({
   depth,
   onRemove,
   className,
+  ...extensions
 }: FilterBuilderProps & { depth: number; onRemove?: () => void }) {
   const t = useTranslations('Segments');
   const kinds = useMemo(() => customKindMap(customFields), [customFields]);
@@ -156,6 +181,7 @@ function GroupEditor({
       {rules.map((rule, i) =>
         isGroup(rule) ? (
           <GroupEditor
+            {...extensions}
             key={i}
             value={rule}
             onChange={(g) => updateAt(i, g)}
@@ -166,6 +192,7 @@ function GroupEditor({
           />
         ) : (
           <RuleRow
+            {...extensions}
             key={i}
             rule={rule}
             kinds={kinds}
@@ -208,7 +235,10 @@ function RuleRow({
   tags,
   onChange,
   onRemove,
-}: {
+  extraFields = [],
+  contactGroupLabel,
+  renderTags,
+}: Extensions & {
   rule: FilterRule;
   kinds: Record<string, FilterFieldKind>;
   customFields: CustomField[];
@@ -218,15 +248,24 @@ function RuleRow({
 }) {
   const t = useTranslations('Segments');
   const kind = kindOf(rule.field, kinds) ?? 'builtin_text';
-  const operators = OPERATORS_BY_KIND[kind];
+  const extraFor = (f: string) => extraFields.find((x) => (x.key.endsWith(':') ? f.startsWith(x.key) : x.key === f));
+  const extra = extraFor(rule.field);
+  const operators = extra?.operators ?? OPERATORS_BY_KIND[kind];
+  const operatorLabel = (o: FilterOperator) => extra?.operatorLabels?.[o] ?? t(`operators.${o}`);
   const shape = valueShape(rule.operator);
-  const isBool = kind === 'bool' || kind === 'blocked';
+  const isBool = !extra && (kind === 'bool' || kind === 'blocked');
   const isBlocked = kind === 'blocked';
 
   const fieldLabel = (f: string) =>
-    f.startsWith('cf:') ? (customFields.find((c) => c.id === f.slice(3))?.field_name ?? t('unknownField')) : t(`fields.${f}`);
+    extraFor(f)?.label ??
+    (f.startsWith('cf:') ? (customFields.find((c) => c.id === f.slice(3))?.field_name ?? t('unknownField')) : t(`fields.${f}`));
 
   function changeField(next: string) {
+    const nextExtra = extraFor(next);
+    if (nextExtra) {
+      onChange({ field: next, operator: nextExtra.operators[0], value: undefined });
+      return;
+    }
     const nextKind = kindOf(next, kinds) ?? 'builtin_text';
     const op = OPERATORS_BY_KIND[nextKind].includes(rule.operator) ? rule.operator : defaultOperator(nextKind);
     onChange({ field: next, operator: op, value: undefined });
@@ -247,12 +286,12 @@ function RuleRow({
   const operatorSelect = (width: string) => (
     <Select value={rule.operator} onValueChange={(v) => v && changeOperator(v as FilterOperator)}>
       <SelectTrigger className={cn('h-8 text-xs', width)}>
-        <SelectValue>{t(`operators.${rule.operator}`)}</SelectValue>
+        <SelectValue>{operatorLabel(rule.operator)}</SelectValue>
       </SelectTrigger>
       <SelectContent>
         {operators.map((o) => (
           <SelectItem key={o} value={o}>
-            {t(`operators.${o}`)}
+            {operatorLabel(o)}
           </SelectItem>
         ))}
       </SelectContent>
@@ -261,20 +300,35 @@ function RuleRow({
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <Select value={rule.field} onValueChange={(v) => v && changeField(v)}>
-        <SelectTrigger className="h-8 w-32 text-xs">
+      <Select value={extra?.key ?? rule.field} onValueChange={(v) => v && v !== (extra?.key ?? rule.field) && changeField(v)}>
+        <SelectTrigger className="h-8 w-36 text-xs">
           <SelectValue>{fieldLabel(rule.field)}</SelectValue>
         </SelectTrigger>
-        <SelectContent>
-          {BUILTIN_FIELDS.map((f) => (
-            <SelectItem key={f} value={f}>
-              {t(`fields.${f}`)}
-            </SelectItem>
-          ))}
-          {customFields.map((c) => (
-            <SelectItem key={c.id} value={`cf:${c.id}`}>
-              {c.field_name}
-            </SelectItem>
+        <SelectContent className="max-h-72">
+          <SelectGroup>
+            {extraFields.length > 0 && <SelectLabel>{contactGroupLabel}</SelectLabel>}
+            {BUILTIN_FIELDS.map((f) => (
+              <SelectItem key={f} value={f}>
+                {t(`fields.${f}`)}
+              </SelectItem>
+            ))}
+            {customFields.map((c) => (
+              <SelectItem key={c.id} value={`cf:${c.id}`}>
+                {c.field_name}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+          {[...new Set(extraFields.map((x) => x.group))].map((group) => (
+            <SelectGroup key={group}>
+              <SelectLabel>{group}</SelectLabel>
+              {extraFields
+                .filter((x) => x.group === group)
+                .map((x) => (
+                  <SelectItem key={x.key} value={x.key}>
+                    {x.label}
+                  </SelectItem>
+                ))}
+            </SelectGroup>
           ))}
         </SelectContent>
       </Select>
@@ -294,9 +348,14 @@ function RuleRow({
         </div>
       ) : (
         <>
-          {operatorSelect('w-32')}
-          {shape !== 'none' && (
+          {operatorSelect('w-36')}
+          {extra ? (
+            <div className="min-w-[8rem] flex-1">{extra.editor(rule, onChange)}</div>
+          ) : shape !== 'none' && (
             <div className="min-w-[8rem] flex-1">
+              {kind === 'tags' && renderTags ? (
+                renderTags(Array.isArray(rule.value) ? (rule.value as string[]) : [], (ids) => onChange({ ...rule, value: ids }))
+              ) : (
               <ValueEditor
                 kind={kind}
                 shape={shape}
@@ -305,6 +364,7 @@ function RuleRow({
                 tags={tags}
                 onChange={(v) => onChange({ ...rule, value: v })}
               />
+              )}
             </div>
           )}
         </>
@@ -385,7 +445,7 @@ function ValueEditor({
   );
 }
 
-function SingleValue({
+export function SingleValue({
   kind,
   value,
   onChange,

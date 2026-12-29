@@ -23,6 +23,7 @@
  * `node_key`; trigger-scoped use `scope: 'trigger'`.
  */
 
+import { conditionFilter, unfinishedRule } from "@/lib/conditions/fields";
 import { INTERACTIVE_LIMITS } from "@/lib/whatsapp/meta-api";
 import { getT } from "@/lib/i18n/translate";
 import { AUTO_ADVANCING_NODE_TYPES, MAX_AUTO_ADVANCING_CHAIN } from "./types";
@@ -713,46 +714,59 @@ function validateNode(
         true_next?: string;
         false_next?: string;
       };
-      if (!cfg.subject || !["var", "tag", "contact_field"].includes(cfg.subject)) {
-        issues.push({
-          severity: "error",
-          scope: "node",
-          node_key: node.node_key,
-          field: "subject",
-          message: t("conditionNeedsSubject"),
-        });
-      }
-      if (!cfg.subject_key?.trim()) {
-        issues.push({
-          severity: "error",
-          scope: "node",
-          node_key: node.node_key,
-          field: "subject_key",
-          message: t("conditionNeedsSubjectKey"),
-        });
-      }
-      if (
-        !cfg.operator ||
-        !["equals", "contains", "present", "absent"].includes(cfg.operator)
-      ) {
-        issues.push({
-          severity: "error",
-          scope: "node",
-          node_key: node.node_key,
-          field: "operator",
-          message: t("conditionNeedsOperator"),
-        });
-      } else if (
-        (cfg.operator === "equals" || cfg.operator === "contains") &&
-        (cfg.value === undefined || cfg.value === "")
-      ) {
-        issues.push({
-          severity: "warning",
-          scope: "node",
-          node_key: node.node_key,
-          field: "value",
-          message: t("operatorNeedsValue", { operator: cfg.operator }),
-        });
+      const filter = conditionFilter(cfg);
+      if (filter) {
+        if (unfinishedRule(filter) !== null) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field: "filter",
+            message: t("conditionRuleUnfinished"),
+          });
+        }
+      } else {
+        if (!cfg.subject || !["var", "tag", "contact_field"].includes(cfg.subject)) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field: "subject",
+            message: t("conditionNeedsSubject"),
+          });
+        }
+        if (!cfg.subject_key?.trim()) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field: "subject_key",
+            message: t("conditionNeedsSubjectKey"),
+          });
+        }
+        if (
+          !cfg.operator ||
+          !["equals", "contains", "present", "absent"].includes(cfg.operator)
+        ) {
+          issues.push({
+            severity: "error",
+            scope: "node",
+            node_key: node.node_key,
+            field: "operator",
+            message: t("conditionNeedsOperator"),
+          });
+        } else if (
+          (cfg.operator === "equals" || cfg.operator === "contains") &&
+          (cfg.value === undefined || cfg.value === "")
+        ) {
+          issues.push({
+            severity: "warning",
+            scope: "node",
+            node_key: node.node_key,
+            field: "value",
+            message: t("operatorNeedsValue", { operator: cfg.operator }),
+          });
+        }
       }
       for (const branch of ["true_next", "false_next"] as const) {
         const key = cfg[branch];

@@ -3258,18 +3258,6 @@
           "hours": "Jam",
           "days": "Hari"
         },
-        "subjectLabel": "Subjek",
-        "subjects": {
-          "tag_presence": "Keberadaan tag",
-          "contact_field": "Kolom kontak",
-          "message_content": "Isi pesan",
-          "time_of_day": "Waktu dalam hari",
-          "in_segment": "Dalam segmen",
-          "reply_id": "ID balasan tombol atau daftar"
-        },
-        "operandLabel": "Operan",
-        "placeholderTime": "HH:mm-HH:mm",
-        "timezoneLabel": "Zona waktu",
         "urlLabel": "URL",
         "headersLabel": "Header",
         "bodyTemplateLabel": "Templat isi",
@@ -3283,19 +3271,15 @@
         "sendFrom": "Kirim dari",
         "sendFromConversation": "Nomor yang sama dengan percakapan",
         "closeConversationHint": "Mengubah status percakapan menjadi \"ditutup\". Tidak perlu pengaturan.",
-        "segmentLabel": "Segmen",
-        "segmentPlaceholder": "Pilih segmen…",
         "blockContactHint": "Menghentikan semua pesan ke kontak ini (siaran, otomatisasi, alur, balasan AI, dan kiriman manual). Letakkan pesan perpisahan sebelum langkah ini.",
         "unblockContactHint": "Mengizinkan kontak ini menerima pesan lagi.",
-        "placeholderReplyId": "mis. unsub_yes",
         "formLabel": "Formulir",
         "formAny": "Formulir apa pun",
         "placeholderBody": "{\"id\": \"{{ contact.id }}\"}",
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
         "placeholderValue": "Text or {{ vars.x }} / {{ message.text }}",
         "aiAgentLabel": "Agen AI",
-        "aiAgentSelect": "Pilih agen…",
-        "fieldSelect": "Pilih kolom…"
+        "aiAgentSelect": "Pilih agen…"
       },
       "preview": {
         "noText": "belum ada teks",
@@ -3311,7 +3295,8 @@
         "when": "saat {subject}",
         "noUrl": "tanpa url",
         "emailTemplate": "templat email dipilih",
-        "smsTemplate": "templat SMS dipilih"
+        "smsTemplate": "templat SMS dipilih",
+        "rules": "{count} aturan"
       },
       "triggerConfig": {
         "channels": "Saluran",
@@ -3492,21 +3477,8 @@
         "rowTitlePlaceholder": "Judul baris (≤24)",
         "addRow": "Tambah baris",
         "addSection": "Tambah bagian",
-        "ifLabel": "Jika",
-        "capturedVariable": "Variabel tertangkap",
-        "contactHasTag": "Kontak memiliki tag",
-        "contactField": "Kolom kontak",
-        "varName": "nama variabel",
         "tagLabel": "Tag",
-        "fieldLabel": "Kolom",
         "pickTag": "Pilih tag…",
-        "pickField": "Pilih kolom…",
-        "operatorLabel": "Operator",
-        "isPresent": "ada",
-        "isAbsent": "tidak ada",
-        "equals": "sama dengan",
-        "contains": "mengandung",
-        "valueLabel": "Nilai",
         "ifTrueAdvance": "Jika benar → lanjut ke",
         "ifFalseAdvance": "Jika salah → lanjut ke",
         "actionLabel": "Tindakan",
@@ -3627,7 +3599,8 @@
       "modeAdd": "Tambah",
       "modeRemove": "Hapus",
       "tagPicked": "{mode} tag {tag}…",
-      "tagNone": "{mode} tag (belum dipilih)"
+      "tagNone": "{mode} tag (belum dipilih)",
+      "ruleCount": "{count} aturan"
     },
     "header": {
       "backToFlows": "Kembali ke alur",
@@ -5882,7 +5855,8 @@
       "setTagNeedsNext": "Atur tag harus mengarah ke node berikutnya.",
       "setTagMissingNext": "Atur tag mengarah ke node yang tidak ada \"{key}\".",
       "unknownNodeType": "Jenis node tidak dikenal \"{type}\".",
-      "aiAgentMissing": "Node agen AI memerlukan agen."
+      "aiAgentMissing": "Node agen AI memerlukan agen.",
+      "conditionRuleUnfinished": "Lengkapi semua aturan di kondisi"
     },
     "automations": {
       "needsStep": "otomatisasi aktif memerlukan setidaknya satu langkah",
@@ -5914,7 +5888,8 @@
       "aiAgentRequired": "Agen AI wajib dipilih.",
       "audienceRequired": "Pilih untuk siapa jadwal dijalankan",
       "channelsInvalid": "Saluran harus salah satu dari: {channels}",
-      "templateVariableRequired": "Isi nilai {variable} di templat"
+      "templateVariableRequired": "Isi nilai {variable} di templat",
+      "conditionRuleUnfinished": "Lengkapi semua aturan di kondisi"
     },
     "templates": {
       "nameRequired": "Nama templat wajib diisi.",
@@ -6119,7 +6094,13 @@
       "has_none": "tidak memiliki",
       "is_empty": "kosong",
       "is_set": "terisi",
-      "is": "adalah"
+      "is": "adalah",
+      "contains_any": "berisi salah satu",
+      "contains_all": "berisi semua",
+      "contains_none": "tidak berisi satu pun",
+      "starts_with": "diawali dengan",
+      "is_none_of": "bukan salah satu",
+      "not_between": "tidak di antara"
     },
     "relative": {
       "date": "Tanggal tertentu",
@@ -8491,5 +8472,44 @@
     "err_too_large": "Halaman itu terlalu besar untuk dibaca.",
     "err_limit": "Terlalu banyak percobaan. Tunggu semenit.",
     "err_failed": "Terjadi kesalahan. Coba lagi."
+  },
+  "Conditions": {
+    "groups": {
+      "contact": "Kontak",
+      "message": "Pesan",
+      "conversation": "Percakapan",
+      "time": "Tanggal dan waktu"
+    },
+    "fields": {
+      "segment": "Segmen",
+      "messageText": "Teks pesan",
+      "emailSubject": "Subjek email",
+      "reply": "Balasan tombol atau daftar",
+      "answer": "Jawaban formulir atau tersimpan",
+      "channel": "Saluran",
+      "assignee": "Rekan yang ditugaskan",
+      "time": "Waktu sekarang",
+      "weekday": "Hari",
+      "date": "Tanggal hari ini"
+    },
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "web_chat": "Obrolan situs",
+      "email": "Email"
+    },
+    "unknown": "Tidak lagi tersedia",
+    "removeWord": "Hapus {word}",
+    "wordPlaceholder": "Ketik kata, tekan Enter",
+    "answerName": "Nama jawaban, mis. budget",
+    "nobody": "tidak ada",
+    "someone": "ada",
+    "from": "Dari jam",
+    "to": "Sampai jam",
+    "timezone": "Zona waktu",
+    "noSegments": "Belum ada segmen.",
+    "noReplies": "Tidak ada tombol atau daftar yang dikirim sebelum langkah ini.",
+    "warnMessage": "Pemicu ini tidak punya pesan pelanggan, jadi aturan teks pesan tidak akan cocok.",
+    "warnSubject": "Aturan subjek email hanya cocok jika pemicunya email.",
+    "warnAnswer": "Jawaban formulir hanya ada jika pemicunya Formulir Dikirim."
   }
 }

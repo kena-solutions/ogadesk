@@ -16,6 +16,7 @@
  * file .tsx future-proofs it for inline JSX in node-card renderers.
  */
 
+import { conditionFilter } from '@/lib/conditions/fields';
 import {
   Flag,
   GitFork,
@@ -379,6 +380,11 @@ export function summarizeNode(
       return varKey ? `→ vars.${varKey}` : null;
     }
     case 'condition': {
+      const filter = conditionFilter(cfg);
+      if (filter) {
+        const count = filter.rules.length;
+        return t ? t('ruleCount', { count }) : `${count} rules`;
+      }
       const subjectKey =
         typeof cfg.subject_key === 'string' ? cfg.subject_key : '';
       if (!subjectKey) return null;

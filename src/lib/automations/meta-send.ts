@@ -62,6 +62,10 @@ interface SendTemplateArgs {
   templateName: string
   language?: string
   params?: string[]
+  /** The text header's variable. */
+  headerText?: string
+  /** Values for link buttons with a variable, by button position. */
+  buttonParams?: Record<number, string>
   whatsappConfigId?: string | null
 }
 
@@ -209,6 +213,9 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
         language: input.language,
         template: templateRow ?? undefined,
         params: input.params,
+        ...(input.headerText || input.buttonParams
+          ? { messageParams: { body: input.params, headerText: input.headerText, buttonParams: input.buttonParams } }
+          : {}),
       })
       return r.messageId
     }

@@ -33,8 +33,13 @@ export function valueShape(op: FilterOperator): ValueShape {
     case 'is_false':
       return 'none'
     case 'between':
+    case 'not_between':
       return 'pair'
     case 'is_any_of':
+    case 'is_none_of':
+    case 'contains_any':
+    case 'contains_all':
+    case 'contains_none':
     case 'has_any':
     case 'has_all':
     case 'has_none':

@@ -4,15 +4,15 @@ import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { ChannelChips } from '@/components/automations/channel-chips'
+import { ResourceSelect } from '@/components/automations/resource-select'
 import { TagMultiSelect } from '@/components/automations/tag-multi-select'
+import { useResource } from '@/components/automations/use-automation-resources'
 import { Input } from '@/components/ui/input'
 import { useAuth } from '@/hooks/use-auth'
 import { listTimeZones } from '@/lib/automations/time-of-day'
 import { MAX_SCHEDULE_CONTACTS, scheduleRule, tagIdsOf, triggerChannels, type ScheduleAudience, type ScheduleConfig } from '@/lib/automations/trigger-config'
 import { upcomingRuns } from '@/lib/broadcasts/schedule'
-import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
-import type { Tag } from '@/types'
 
 const SELECT = 'w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none'
 const LABEL = 'mb-1 block text-xs font-medium text-muted-foreground'
@@ -23,21 +23,13 @@ type Repeat = (typeof REPEATS)[number]
 const isWorkdays = (days: number[]) => days.length === 5 && WORKDAYS.every((d) => days.includes(d))
 
 /** When a scheduled automation runs and who for, built by clicking: no cron expressions. */
-export function ScheduleBuilder({ config, onChange, tags }: { config: Record<string, unknown>; onChange: (c: Record<string, unknown>) => void; tags: Tag[] }) {
+export function ScheduleBuilder({ config, onChange }: { config: Record<string, unknown>; onChange: (c: Record<string, unknown>) => void }) {
   const t = useTranslations('Automations.builder.triggerConfig')
   const locale = useLocale()
   const { accountTimezone } = useAuth()
-  const [segments, setSegments] = useState<{ id: string; name: string }[]>([])
+  const segments = useResource('segments')
   const value = config as Partial<ScheduleConfig>
   const set = (patch: Partial<ScheduleConfig>) => onChange({ ...value, ...patch })
-
-  useEffect(() => {
-    void createClient()
-      .from('segments')
-      .select('id, name')
-      .order('name')
-      .then(({ data }) => setSegments(data ?? []))
-  }, [])
 
   // A new trigger, or one saved as the old free-text schedule, starts from a sensible default.
   useEffect(() => {
@@ -149,20 +141,19 @@ export function ScheduleBuilder({ config, onChange, tags }: { config: Record<str
           <option value="quiet">{t('audience.quiet')}</option>
         </select>
 
-        {audience.type === 'tag' && <TagMultiSelect tags={tags} value={tagIdsOf(audience)} onChange={(tag_ids) => set({ audience: { type: 'tag', tag_ids } })} />}
+        {audience.type === 'tag' && <TagMultiSelect value={tagIdsOf(audience)} onChange={(tag_ids) => set({ audience: { type: 'tag', tag_ids } })} />}
 
         {audience.type === 'segment' && (
-          <>
-            <select value={audience.segment_id} onChange={(e) => set({ audience: { type: 'segment', segment_id: e.target.value } })} className={SELECT} aria-label={t('audience.segment')}>
-              <option value="">{t('pickSegment')}</option>
-              {segments.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-            {segments.length === 0 && <p className="text-[11px] text-muted-foreground">{t('noSegments')}</p>}
-          </>
+          <ResourceSelect
+            resource={segments}
+            value={audience.segment_id}
+            onChange={(segment_id) => set({ audience: { type: 'segment', segment_id } })}
+            label={t('audience.segment')}
+            placeholder={t('pickSegment')}
+            options={segments.items.map((s) => ({ value: s.id, label: s.name }))}
+            emptyText={t('noSegments')}
+            createHref="/contacts"
+          />
         )}
 
         {audience.type === 'quiet' && (

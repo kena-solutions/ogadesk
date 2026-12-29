@@ -13,6 +13,8 @@ import type {
   SendButtonsStepConfig,
   SendListStepConfig,
   SendTemplateStepConfig,
+  SendEmailStepConfig,
+  SendSmsStepConfig,
   SendWebhookStepConfig,
   TagStepConfig,
   UpdateContactFieldStepConfig,
@@ -32,6 +34,10 @@ import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { getT } from '@/lib/i18n/translate'
 import type { ChannelId } from '@/lib/channels/registry'
 import { isWithinTimeWindow } from './time-of-day'
+import { stepMappings } from './template-slots'
+import { resolveTemplateValues } from './template-values'
+import { evaluateFilterCondition } from '@/lib/conditions/evaluate'
+import { conditionFilter } from '@/lib/conditions/fields'
 import { channelsFor, tagIdsOf, triggerChannels } from './trigger-config'
 
 /** Step errors land in automation_logs and are shown on the logs page. */
@@ -802,6 +808,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         conversationId,
         contactId: args.contactId,
         payload,
+        whatsappConfigId: payload.whatsapp_config_id ?? null,
       })
       return `interactive sent via Meta (${whatsapp_message_id})`
     }
@@ -811,24 +818,21 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
       if (!args.contactId) throw new Error(tErr('needsContact', { step: 'send_template' }))
       if (!cfg.template_name) throw new Error(tErr('needsTemplateName'))
       const conversationId = await resolveConversationId(args)
-      // Meta templates use positional {{1}}, {{2}}, … placeholders, so
-      // we MUST emit params in strict numeric order. Lexicographic sort
-      // of "1", "2", …, "10" yields "1", "10", "2", … which silently
-      // scrambles every template with ≥10 variables.
-      const params = cfg.variables
-        ? Object.keys(cfg.variables)
-            .sort((a, b) => {
-              const na = Number(a)
-              const nb = Number(b)
-              const aNum = Number.isFinite(na)
-              const bNum = Number.isFinite(nb)
-              if (aNum && bNum) return na - nb
-              if (aNum) return -1
-              if (bNum) return 1
-              return a.localeCompare(b)
-            })
-            .map((k) => String(cfg.variables![k]))
-        : []
+      const mapped = stepMappings(cfg).length > 0
+      // Steps set up through the API may carry fixed values instead. Meta templates use positional {{1}}, {{2}}, …,
+      // so those are sorted as numbers: as text, "10" would come before "2".
+      const values = mapped
+        ? await resolveTemplateValues(db, {
+            accountId: args.automation.account_id,
+            contactId: args.contactId,
+            cfg,
+            fill: (text) => interpolate(text, args),
+          })
+        : {
+            params: Object.keys(cfg.variables ?? {})
+              .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+              .map((k) => String(cfg.variables![k])),
+          }
       const { whatsapp_message_id } = await engineSendTemplate({
         accountId: args.automation.account_id,
         userId: args.automation.user_id,
@@ -836,7 +840,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         contactId: args.contactId,
         templateName: cfg.template_name,
         language: cfg.language,
-        params,
+        ...values,
         whatsappConfigId: cfg.whatsapp_config_id ?? null,
       })
       return `template sent via Meta (${whatsapp_message_id})`
@@ -857,58 +861,32 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         channel,
         templateId,
         contactId: args.contactId,
+        ...senderOf(channel, step.step_config),
       })
       return `${channel} queued (${campaignId})`
     }
 
     case 'add_tag': {
-      const cfg = step.step_config as TagStepConfig
-      if (!args.contactId || !cfg.tag_id) throw new Error(tErr('needsContactAndTag', { step: 'add_tag' }))
-      const added = await addContactTagIfAbsent(db, {
-        accountId: args.automation.account_id,
-        contactId: args.contactId,
-        tagId: cfg.tag_id,
-      })
-      if (!added) return `tag ${cfg.tag_id} already present`
-
-      const depth = getTagChainDepth(args.context)
-      if (depth >= MAX_TAG_CHAIN_DEPTH) {
-        console.warn('[automations] tag_added chain depth limit reached', {
-          automationId: args.automation.id,
-          contactId: args.contactId,
-          tagId: cfg.tag_id,
-          depth,
-        })
-        return `tag ${cfg.tag_id} added; tag_added dispatch skipped at depth ${depth}`
-      }
-
-      await runAutomationsForTrigger({
-        accountId: args.automation.account_id,
-        triggerType: 'tag_added',
-        contactId: args.contactId,
-        context: {
-          ...args.context,
-          tag_id: cfg.tag_id,
-          vars: {
-            ...(args.context.vars ?? {}),
-            _tag_chain_depth: depth + 1,
-          },
-        },
-      })
-      return `tag ${cfg.tag_id} added and tag_added dispatched`
+      const tagIds = tagIdsOf(step.step_config as TagStepConfig)
+      if (!args.contactId || tagIds.length === 0) throw new Error(tErr('needsContactAndTag', { step: 'add_tag' }))
+      const results: string[] = []
+      for (const tagId of tagIds) results.push(await addTagAndDispatch(args, args.contactId, tagId))
+      return results.join('; ')
     }
 
     case 'remove_tag': {
       // See add_tag: tenant scoping relies on the runAutomationsForTrigger
       // ownership guard, since contact_tags carries no account_id.
-      const cfg = step.step_config as TagStepConfig
-      if (!args.contactId || !cfg.tag_id) throw new Error(tErr('needsContactAndTag', { step: 'remove_tag' }))
-      await db
-        .from('contact_tags')
-        .delete()
-        .eq('contact_id', args.contactId)
-        .eq('tag_id', cfg.tag_id)
-      return `tag ${cfg.tag_id} removed`
+      const tagIds = tagIdsOf(step.step_config as TagStepConfig)
+      if (!args.contactId || tagIds.length === 0) throw new Error(tErr('needsContactAndTag', { step: 'remove_tag' }))
+      for (const tagId of tagIds) {
+        await db
+          .from('contact_tags')
+          .delete()
+          .eq('contact_id', args.contactId)
+          .eq('tag_id', tagId)
+      }
+      return tagIds.map((tagId) => `tag ${tagId} removed`).join('; ')
     }
 
     case 'assign_conversation': {
@@ -1127,6 +1105,52 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
  * manual engine POSTs. Throws if none exists - send steps have
  * no meaningful target without a conversation.
  */
+/** Adds one tag and, if it was new, starts the Tag Added automations (up to the chain limit). */
+async function addTagAndDispatch(args: ExecuteArgs, contactId: string, tagId: string): Promise<string> {
+  const added = await addContactTagIfAbsent(supabaseAdmin(), {
+    accountId: args.automation.account_id,
+    contactId,
+    tagId,
+  })
+  if (!added) return `tag ${tagId} already present`
+
+  const depth = getTagChainDepth(args.context)
+  if (depth >= MAX_TAG_CHAIN_DEPTH) {
+    console.warn('[automations] tag_added chain depth limit reached', {
+      automationId: args.automation.id,
+      contactId,
+      tagId,
+      depth,
+    })
+    return `tag ${tagId} added; tag_added dispatch skipped at depth ${depth}`
+  }
+
+  await runAutomationsForTrigger({
+    accountId: args.automation.account_id,
+    triggerType: 'tag_added',
+    contactId,
+    context: {
+      ...args.context,
+      tag_id: tagId,
+      vars: {
+        ...(args.context.vars ?? {}),
+        _tag_chain_depth: depth + 1,
+      },
+    },
+  })
+  return `tag ${tagId} added and tag_added dispatched`
+}
+
+/** The sender chosen on an email or SMS step; nothing chosen leaves the template's own. */
+function senderOf(channel: 'email' | 'sms', config: unknown) {
+  const cfg = (config ?? {}) as Partial<SendEmailStepConfig & SendSmsStepConfig>
+  if (channel === 'sms') return cfg.sender_id ? { senderId: cfg.sender_id } : {}
+  return {
+    ...(cfg.email_sender_id ? { emailSenderId: cfg.email_sender_id } : {}),
+    ...(cfg.mailbox_id ? { mailboxId: cfg.mailbox_id } : {}),
+  }
+}
+
 async function resolveConversationId(args: ExecuteArgs): Promise<string> {
   const fromCtx = args.context.conversation_id
   if (fromCtx) {
@@ -1267,6 +1291,21 @@ export function triggerMatches(automation: Automation, ctx: AutomationContext | 
 
 async function evaluateCondition(cfg: ConditionStepConfig, args: ExecuteArgs): Promise<boolean> {
   const db = supabaseAdmin()
+  const filter = conditionFilter(cfg)
+  if (filter) {
+    return evaluateFilterCondition(filter, {
+      db,
+      accountId: args.automation.account_id,
+      contactId: args.contactId ?? null,
+      conversationId: args.context.conversation_id,
+      channel: args.context.channel,
+      messageText: args.context.message_text,
+      emailSubject: args.context.email_subject,
+      vars: args.context.vars,
+      replyId: args.context.interactive_reply_id,
+      timeZone: cfg.timezone,
+    })
+  }
   switch (cfg.subject) {
     case 'tag_presence': {
       if (!args.contactId || !cfg.operand) return false

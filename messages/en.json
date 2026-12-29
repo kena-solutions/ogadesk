@@ -2074,18 +2074,6 @@
           "hours": "Hours",
           "days": "Days"
         },
-        "subjectLabel": "Subject",
-        "subjects": {
-          "tag_presence": "Tag presence",
-          "contact_field": "Contact field",
-          "message_content": "Message content",
-          "time_of_day": "Time of day",
-          "in_segment": "In segment",
-          "reply_id": "Button or list reply id"
-        },
-        "operandLabel": "Operand",
-        "placeholderTime": "HH:mm-HH:mm",
-        "timezoneLabel": "Time zone",
         "urlLabel": "URL",
         "headersLabel": "Headers",
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
@@ -2101,16 +2089,12 @@
         "sendFrom": "Send from",
         "sendFromConversation": "Same number as the conversation",
         "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed.",
-        "segmentLabel": "Segment",
-        "segmentPlaceholder": "Pick a segment…",
         "blockContactHint": "Stops all messages to this contact (broadcasts, automations, flows, AI replies and manual sends). Put any goodbye message before this step.",
         "unblockContactHint": "Lets this contact receive messages again.",
-        "placeholderReplyId": "e.g. unsub_yes",
         "formLabel": "Form",
         "formAny": "Any form",
         "aiAgentLabel": "AI agent",
-        "aiAgentSelect": "Pick an agent…",
-        "fieldSelect": "Pick a field…"
+        "aiAgentSelect": "Pick an agent…"
       },
       "preview": {
         "noText": "no text yet",
@@ -2126,7 +2110,8 @@
         "when": "when {subject}",
         "noUrl": "no url",
         "emailTemplate": "email template chosen",
-        "smsTemplate": "SMS template chosen"
+        "smsTemplate": "SMS template chosen",
+        "rules": "{count, plural, one {# rule} other {# rules}}"
       },
       "triggerConfig": {
         "channels": "Channels",
@@ -2307,21 +2292,8 @@
         "rowTitlePlaceholder": "Row title (≤24)",
         "addRow": "Add row",
         "addSection": "Add section",
-        "ifLabel": "If",
-        "capturedVariable": "Captured variable",
-        "contactHasTag": "Contact has tag",
-        "contactField": "Contact field",
-        "varName": "var name",
         "tagLabel": "Tag",
-        "fieldLabel": "Field",
         "pickTag": "Pick a tag…",
-        "pickField": "Pick a field…",
-        "operatorLabel": "Operator",
-        "isPresent": "is present",
-        "isAbsent": "is absent",
-        "equals": "equals",
-        "contains": "contains",
-        "valueLabel": "Value",
         "ifTrueAdvance": "If true → advance to",
         "ifFalseAdvance": "If false → advance to",
         "actionLabel": "Action",
@@ -2442,7 +2414,8 @@
       "modeAdd": "Add",
       "modeRemove": "Remove",
       "tagPicked": "{mode} tag {tag}…",
-      "tagNone": "{mode} tag (none picked)"
+      "tagNone": "{mode} tag (none picked)",
+      "ruleCount": "{count, plural, one {# rule} other {# rules}}"
     },
     "header": {
       "backToFlows": "Back to Flows",
@@ -5068,7 +5041,8 @@
       "setTagNeedsNext": "Set-tag must point to a next node.",
       "setTagMissingNext": "Set-tag points to non-existent node \"{key}\".",
       "unknownNodeType": "Unknown node type \"{type}\".",
-      "aiAgentMissing": "The AI agent node needs an agent."
+      "aiAgentMissing": "The AI agent node needs an agent.",
+      "conditionRuleUnfinished": "Finish every rule in the condition"
     },
     "automations": {
       "needsStep": "active automations need at least one step",
@@ -5100,7 +5074,8 @@
       "aiAgentRequired": "An AI agent is required.",
       "audienceRequired": "Choose who the schedule runs for",
       "channelsInvalid": "Channels must be among: {channels}",
-      "templateVariableRequired": "Fill in the value for {variable} in the template"
+      "templateVariableRequired": "Fill in the value for {variable} in the template",
+      "conditionRuleUnfinished": "Finish every rule in the condition"
     },
     "templates": {
       "nameRequired": "Template name is required.",
@@ -5633,7 +5608,13 @@
       "has_none": "has none of",
       "is_empty": "is empty",
       "is_set": "is set",
-      "is": "is"
+      "is": "is",
+      "contains_any": "contains any of",
+      "contains_all": "contains all of",
+      "contains_none": "contains none of",
+      "starts_with": "starts with",
+      "is_none_of": "is none of",
+      "not_between": "not between"
     },
     "relative": {
       "date": "Specific date",
@@ -8491,5 +8472,44 @@
     "err_too_large": "That page is too large to read.",
     "err_limit": "Too many tries. Wait a minute and try again.",
     "err_failed": "Something went wrong. Please try again."
+  },
+  "Conditions": {
+    "groups": {
+      "contact": "Contact",
+      "message": "Message",
+      "conversation": "Conversation",
+      "time": "Date and time"
+    },
+    "fields": {
+      "segment": "Segment",
+      "messageText": "Message text",
+      "emailSubject": "Email subject",
+      "reply": "Button or list reply",
+      "answer": "Form or saved answer",
+      "channel": "Channel",
+      "assignee": "Assigned teammate",
+      "time": "Time now",
+      "weekday": "Day of week",
+      "date": "Date today"
+    },
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "web_chat": "Website chat",
+      "email": "Email"
+    },
+    "unknown": "No longer available",
+    "removeWord": "Remove {word}",
+    "wordPlaceholder": "Type a word, press Enter",
+    "answerName": "Answer name, e.g. budget",
+    "nobody": "is nobody",
+    "someone": "is someone",
+    "from": "From time",
+    "to": "To time",
+    "timezone": "Time zone",
+    "noSegments": "No segments yet.",
+    "noReplies": "No buttons or list are sent before this step.",
+    "warnMessage": "This trigger has no customer message, so a message text rule will not match it.",
+    "warnSubject": "An email subject rule only matches when the trigger is an email message.",
+    "warnAnswer": "Form answers are only there when the trigger is Form Submitted."
   }
 }

@@ -50,6 +50,8 @@ import { cn } from "@/lib/utils";
 import { uploadAccountMedia, MEDIA_MAX_BYTES } from "@/lib/storage/upload-media";
 import { useAuth } from "@/hooks/use-auth";
 import { fetchAgents, type AgentDto } from "@/lib/ai/agents-client";
+import { ConditionRulesEditor } from "@/components/conditions/condition-rules";
+import { flowCondition } from "@/lib/conditions/legacy";
 import { slugify, type BuilderNode } from "../shared";
 import { NextNodeRow, NodeKeySelect, TextRow } from "./fields";
 
@@ -641,19 +643,15 @@ function SendListForm({
 // condition
 // ============================================================
 
-interface ConditionCfg {
-  subject?: "var" | "tag" | "contact_field";
-  subject_key?: string;
-  operator?: "equals" | "contains" | "present" | "absent";
-  value?: string;
-  true_next?: string;
-  false_next?: string;
-}
-
 interface UserTag {
   id: string;
   name: string;
   color?: string;
+}
+
+interface ConditionCfg extends Record<string, unknown> {
+  true_next?: string;
+  false_next?: string;
 }
 
 function ConditionForm({
@@ -669,123 +667,17 @@ function ConditionForm({
   onUpdateConfig: (patch: Record<string, unknown>) => void;
   t: ReturnType<typeof useTranslations>;
 }) {
-  const tags = useUserTags();
-
-  const tContact = useTranslations("Contacts.detailView");
-
-  const subject = cfg.subject ?? "var";
-  const operator = cfg.operator ?? "equals";
-  const showValue = operator === "equals" || operator === "contains";
+  // Answers a flow saves as it goes.
+  const answers = allNodes.flatMap((n) => (typeof n.config.var_key === "string" && n.config.var_key ? [n.config.var_key] : []));
 
   return (
     <>
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div>
-          <label className="mb-1 block text-xs text-muted-foreground">{t("ifLabel")}</label>
-          <Select
-            value={subject}
-            onValueChange={(v) =>
-              onUpdateConfig({ subject: v as ConditionCfg["subject"] })
-            }
-          >
-            <SelectTrigger className="bg-muted">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="var">{t("capturedVariable")}</SelectItem>
-              <SelectItem value="tag">{t("contactHasTag")}</SelectItem>
-              <SelectItem value="contact_field">{t("contactField")}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="md:col-span-2">
-          <label className="mb-1 block text-xs text-muted-foreground">
-            {subject === "var"
-              ? t("varName")
-              : subject === "tag"
-                ? t("tagLabel")
-                : t("fieldLabel")}
-          </label>
-          {subject === "tag" && tags.length > 0 ? (
-            <Select
-              value={cfg.subject_key ?? ""}
-              onValueChange={(v) => onUpdateConfig({ subject_key: v })}
-            >
-              <SelectTrigger className="bg-muted">
-                <SelectValue placeholder={t("pickTag")} />
-              </SelectTrigger>
-              <SelectContent>
-                {tags.map((t) => (
-                  <SelectItem key={t.id} value={t.id}>
-                    {t.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          ) : subject === "contact_field" ? (
-            <Select
-              value={cfg.subject_key ?? ""}
-              onValueChange={(v) => onUpdateConfig({ subject_key: v })}
-            >
-              <SelectTrigger className="bg-muted">
-                <SelectValue placeholder={t("pickField")} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="name">{tContact("name")}</SelectItem>
-                <SelectItem value="email">{tContact("email")}</SelectItem>
-                <SelectItem value="phone">{tContact("phone")}</SelectItem>
-                <SelectItem value="company">{tContact("company")}</SelectItem>
-              </SelectContent>
-            </Select>
-          ) : (
-            <Input
-              value={cfg.subject_key ?? ""}
-              onChange={(e) =>
-                onUpdateConfig({ subject_key: e.target.value })
-              }
-              placeholder={subject === "var" ? t("varKeyPlaceholder") : t("tagUuidPlaceholder")}
-              className="bg-muted font-mono text-xs"
-            />
-          )}
-        </div>
-      </div>
-
-      <div
-        className={cn(
-          "grid grid-cols-1 gap-3",
-          showValue ? "md:grid-cols-2" : "",
-        )}
-      >
-        <div>
-          <label className="mb-1 block text-xs text-muted-foreground">{t("operatorLabel")}</label>
-          <Select
-            value={operator}
-            onValueChange={(v) =>
-              onUpdateConfig({ operator: v as ConditionCfg["operator"] })
-            }
-          >
-            <SelectTrigger className="bg-muted">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="present">{t("isPresent")}</SelectItem>
-              <SelectItem value="absent">{t("isAbsent")}</SelectItem>
-              <SelectItem value="equals">{t("equals")}</SelectItem>
-              <SelectItem value="contains">{t("contains")}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        {showValue && (
-          <div>
-            <label className="mb-1 block text-xs text-muted-foreground">{t("valueLabel")}</label>
-            <Input
-              value={cfg.value ?? ""}
-              onChange={(e) => onUpdateConfig({ value: e.target.value })}
-              className="bg-muted"
-            />
-          </div>
-        )}
-      </div>
+      <ConditionRulesEditor
+        value={flowCondition(cfg)}
+        // The fields a condition saved before the rules had are cleared once rules are saved.
+        onChange={(next) => onUpdateConfig({ ...next, subject: undefined, subject_key: undefined, operator: undefined, value: undefined })}
+        answers={answers}
+      />
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <NextNodeRow

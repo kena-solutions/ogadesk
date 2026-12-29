@@ -89,7 +89,8 @@ export async function createCampaign(db: SupabaseClient, accountId: string, user
     previewText = fillParams(t.preview_text ?? '', {}) || null
     senderName = t.sender_name
     mailboxId = mailboxId ?? t.mailbox_id
-    senderId = senderId ?? t.email_sender_id
+    // A mailbox chosen for this send must not be overridden by the template's sender.
+    senderId = senderId ?? (input.mailboxId ? null : t.email_sender_id)
   }
   if (!subject || !body) throw new CampaignError('invalid', 'A subject and a message are needed.')
   if (body.length > 20_000 || subject.length > 200) throw new CampaignError('invalid', 'The message is too long.')

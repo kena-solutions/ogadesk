@@ -3,6 +3,10 @@ import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { getT } from '@/lib/i18n/translate'
 import { isValidTimeZone } from './time-of-day'
 import { channelsFor, scheduleAudience, scheduleRule, tagIdsOf } from './trigger-config'
+import { isComplete } from '@/lib/broadcasts/params'
+import type { SendTemplateStepConfig, TagStepConfig } from '@/types'
+import { conditionFilter, unfinishedRule } from '@/lib/conditions/fields'
+import { stepMappings } from './template-slots'
 
 const t = getT('Validation.automations')
 
@@ -78,6 +82,11 @@ function validateOne(step: StepLike, path: string, issues: ValidationIssue[]): v
       if (!nonEmpty(c.template_name)) {
         issues.push({ path: `${path}.template_name`, message: t('templateNameRequired') })
       }
+      for (const [label, mapping] of stepMappings(c as Partial<SendTemplateStepConfig>)) {
+        if (!isComplete(mapping)) {
+          issues.push({ path: `${path}.variable_mappings`, message: t('templateVariableRequired', { variable: label }) })
+        }
+      }
       break
     case 'send_email':
     case 'send_sms':
@@ -87,7 +96,7 @@ function validateOne(step: StepLike, path: string, issues: ValidationIssue[]): v
       break
     case 'add_tag':
     case 'remove_tag':
-      if (!nonEmpty(c.tag_id)) {
+      if (tagIdsOf(c as TagStepConfig).length === 0) {
         issues.push({ path: `${path}.tag_id`, message: t('tagRequired') })
       }
       break
@@ -134,7 +143,16 @@ function validateOne(step: StepLike, path: string, issues: ValidationIssue[]): v
         })
       }
       break
-    case 'condition':
+    case 'condition': {
+      const filter = conditionFilter(c)
+      if (filter) {
+        const bad = unfinishedRule(filter)
+        if (bad !== null) issues.push({ path: `${path}.filter`, message: t('conditionRuleUnfinished') })
+        if (c.timezone !== undefined && !isValidTimeZone(c.timezone)) {
+          issues.push({ path: `${path}.timezone`, message: t('conditionTimezoneInvalid') })
+        }
+        break
+      }
       if (!nonEmpty(c.subject)) {
         issues.push({ path: `${path}.subject`, message: t('conditionSubjectRequired') })
       }
@@ -151,6 +169,7 @@ function validateOne(step: StepLike, path: string, issues: ValidationIssue[]): v
         issues.push({ path: `${path}.timezone`, message: t('conditionTimezoneInvalid') })
       }
       break
+    }
     case 'send_webhook':
       if (!nonEmpty(c.url)) {
         issues.push({ path: `${path}.url`, message: t('webhookUrlRequired') })

@@ -3258,18 +3258,6 @@
           "hours": "Saa",
           "days": "Siku"
         },
-        "subjectLabel": "Somo",
-        "subjects": {
-          "tag_presence": "Uwepo wa lebo",
-          "contact_field": "Sehemu ya anwani",
-          "message_content": "Maudhui ya ujumbe",
-          "time_of_day": "Wakati wa siku",
-          "in_segment": "Ndani ya kundi",
-          "reply_id": "Kitambulisho cha jibu la kitufe au orodha"
-        },
-        "operandLabel": "Kiendeshwa",
-        "placeholderTime": "HH:mm-HH:mm",
-        "timezoneLabel": "Saa za eneo",
         "urlLabel": "URL",
         "headersLabel": "Vichwa",
         "bodyTemplateLabel": "Kiolezo cha mwili",
@@ -3283,19 +3271,15 @@
         "sendFrom": "Tuma kutoka",
         "sendFromConversation": "Nambari ileile ya mazungumzo",
         "closeConversationHint": "Huweka hali ya mazungumzo kuwa \"yamefungwa\". Hakuna usanidi unaohitajika.",
-        "segmentLabel": "Kundi",
-        "segmentPlaceholder": "Chagua kundi…",
         "blockContactHint": "Husimamisha jumbe zote kwa anwani hii (matangazo, otomatiki, mtiririko, majibu ya AI na utumaji wa mkono). Weka ujumbe wowote wa kuaga kabla ya hatua hii.",
         "unblockContactHint": "Huruhusu anwani hii kupokea jumbe tena.",
-        "placeholderReplyId": "mfano unsub_yes",
         "formLabel": "Fomu",
         "formAny": "Fomu yoyote",
         "placeholderBody": "{\"id\": \"{{ contact.id }}\"}",
         "placeholderHeaders": "{\"Authorization\": \"Bearer ...\"}",
         "placeholderValue": "Text or {{ vars.x }} / {{ message.text }}",
         "aiAgentLabel": "Wakala wa AI",
-        "aiAgentSelect": "Chagua wakala…",
-        "fieldSelect": "Chagua sehemu…"
+        "aiAgentSelect": "Chagua wakala…"
       },
       "preview": {
         "noText": "bado hakuna maandishi",
@@ -3311,7 +3295,8 @@
         "when": "wakati {subject}",
         "noUrl": "hakuna url",
         "emailTemplate": "kiolezo cha barua pepe kimechaguliwa",
-        "smsTemplate": "kiolezo cha SMS kimechaguliwa"
+        "smsTemplate": "kiolezo cha SMS kimechaguliwa",
+        "rules": "Kanuni {count}"
       },
       "triggerConfig": {
         "channels": "Njia",
@@ -3492,21 +3477,8 @@
         "rowTitlePlaceholder": "Kichwa cha mstari (≤24)",
         "addRow": "Ongeza mstari",
         "addSection": "Ongeza sehemu",
-        "ifLabel": "Kama",
-        "capturedVariable": "Kigeu kilichonaswa",
-        "contactHasTag": "Anwani ina lebo",
-        "contactField": "Sehemu ya anwani",
-        "varName": "jina la kigeu",
         "tagLabel": "Lebo",
-        "fieldLabel": "Sehemu",
         "pickTag": "Chagua lebo…",
-        "pickField": "Chagua sehemu…",
-        "operatorLabel": "Kiendeshaji",
-        "isPresent": "ipo",
-        "isAbsent": "haipo",
-        "equals": "ni sawa na",
-        "contains": "ina",
-        "valueLabel": "Thamani",
         "ifTrueAdvance": "Ikiwa kweli → endelea kwenda",
         "ifFalseAdvance": "Ikiwa si kweli → endelea kwenda",
         "actionLabel": "Kitendo",
@@ -3627,7 +3599,8 @@
       "modeAdd": "Ongeza",
       "modeRemove": "Ondoa",
       "tagPicked": "{mode} lebo {tag}…",
-      "tagNone": "{mode} lebo (haijachaguliwa)"
+      "tagNone": "{mode} lebo (haijachaguliwa)",
+      "ruleCount": "Kanuni {count}"
     },
     "header": {
       "backToFlows": "Rudi kwenye mitiririko",
@@ -5882,7 +5855,8 @@
       "setTagNeedsNext": "Kuweka lebo lazima kuelekeze kwenye nodi inayofuata.",
       "setTagMissingNext": "Kuweka lebo kunaelekeza kwenye nodi isiyokuwepo \"{key}\".",
       "unknownNodeType": "Aina ya nodi isiyojulikana \"{type}\".",
-      "aiAgentMissing": "Nodi ya wakala wa AI inahitaji wakala."
+      "aiAgentMissing": "Nodi ya wakala wa AI inahitaji wakala.",
+      "conditionRuleUnfinished": "Kamilisha kila kanuni ya sharti"
     },
     "automations": {
       "needsStep": "otomatiki zinazofanya kazi zinahitaji angalau hatua moja",
@@ -5914,7 +5888,8 @@
       "aiAgentRequired": "Wakala wa AI anahitajika.",
       "audienceRequired": "Chagua ratiba inafanya kazi kwa nani",
       "channelsInvalid": "Njia lazima ziwe kati ya: {channels}",
-      "templateVariableRequired": "Jaza thamani ya {variable} kwenye kiolezo"
+      "templateVariableRequired": "Jaza thamani ya {variable} kwenye kiolezo",
+      "conditionRuleUnfinished": "Kamilisha kila kanuni ya sharti"
     },
     "templates": {
       "nameRequired": "Jina la kiolezo linahitajika.",
@@ -6119,7 +6094,13 @@
       "has_none": "haina yoyote",
       "is_empty": "ni tupu",
       "is_set": "imewekwa",
-      "is": "ni"
+      "is": "ni",
+      "contains_any": "ina mojawapo ya",
+      "contains_all": "ina yote",
+      "contains_none": "haina hata moja ya",
+      "starts_with": "inaanza na",
+      "is_none_of": "si mojawapo ya",
+      "not_between": "si kati ya"
     },
     "relative": {
       "date": "Tarehe maalum",
@@ -8491,5 +8472,44 @@
     "err_too_large": "Ukurasa huo ni mkubwa mno kusomwa.",
     "err_limit": "Majaribio mengi mno. Subiri dakika moja.",
     "err_failed": "Hitilafu imetokea. Jaribu tena."
+  },
+  "Conditions": {
+    "groups": {
+      "contact": "Mwasiliani",
+      "message": "Ujumbe",
+      "conversation": "Mazungumzo",
+      "time": "Tarehe na saa"
+    },
+    "fields": {
+      "segment": "Sehemu ya wateja",
+      "messageText": "Maandishi ya ujumbe",
+      "emailSubject": "Mada ya barua pepe",
+      "reply": "Jibu la kitufe au orodha",
+      "answer": "Jibu la fomu au lililohifadhiwa",
+      "channel": "Njia",
+      "assignee": "Mwenzako aliyepewa",
+      "time": "Saa ya sasa",
+      "weekday": "Siku ya wiki",
+      "date": "Tarehe ya leo"
+    },
+    "channels": {
+      "whatsapp": "WhatsApp",
+      "web_chat": "Gumzo la tovuti",
+      "email": "Barua pepe"
+    },
+    "unknown": "Haipatikani tena",
+    "removeWord": "Ondoa {word}",
+    "wordPlaceholder": "Andika neno, bonyeza Enter",
+    "answerName": "Jina la jibu, k.m. budget",
+    "nobody": "hakuna mtu",
+    "someone": "kuna mtu",
+    "from": "Kuanzia saa",
+    "to": "Hadi saa",
+    "timezone": "Saa za eneo",
+    "noSegments": "Bado hakuna sehemu za wateja.",
+    "noReplies": "Hakuna vitufe wala orodha inayotumwa kabla ya hatua hii.",
+    "warnMessage": "Kichochezi hiki hakina ujumbe wa mteja, kwa hivyo kanuni ya maandishi haitalingana.",
+    "warnSubject": "Kanuni ya mada hulingana tu kichochezi kikiwa barua pepe.",
+    "warnAnswer": "Majibu ya fomu yapo tu kichochezi kikiwa Fomu Imetumwa."
   }
 }

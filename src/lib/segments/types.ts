@@ -31,6 +31,13 @@ export type FilterOperator =
   | 'has_any'
   | 'has_all'
   | 'has_none'
+  // automation and flow conditions only (lib/conditions)
+  | 'contains_any'
+  | 'contains_all'
+  | 'contains_none'
+  | 'starts_with'
+  | 'is_none_of'
+  | 'not_between'
   // any
   | 'is_empty'
   | 'is_set'
