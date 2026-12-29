@@ -114,7 +114,8 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const allMessages = await getMessages();
-  const messages = (await headers()).get(PUBLIC_PAGE_HEADER) ? publicPageMessages(allMessages) : allMessages;
+  const publicPage = !!(await headers()).get(PUBLIC_PAGE_HEADER);
+  const messages = publicPage ? publicPageMessages(allMessages) : allMessages;
   // Which analytics tools the platform admin switched on (cached for a minute; null = none).
   const analytics = await getAnalyticsConfig();
 
@@ -146,9 +147,14 @@ export default async function RootLayout({
           <ThemeProvider>
             {children}
             <ThemedToaster />
-            <ReferralClickBeacon />
-            <AnalyticsLoader config={analytics} />
-            <SiteChat />
+            {/* Never on a public form, including the front page of a customer's domain, whose address is just "/". */}
+            {publicPage ? null : (
+              <>
+                <ReferralClickBeacon />
+                <AnalyticsLoader config={analytics} />
+                <SiteChat />
+              </>
+            )}
           </ThemeProvider>
         </IntlProvider>
       </body>

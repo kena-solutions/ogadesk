@@ -2,12 +2,13 @@
 
 import { Download, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { renderSVG } from 'uqr';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { cn } from '@/lib/utils';
 import type { FormKind, FormSettings } from '@/lib/forms/types';
 import { DEFAULT_LINK_ID, linkAttrs, linkUrl, type ShareLink } from '@/lib/forms/share-links';
@@ -48,6 +49,7 @@ export function ShareDialog({
   dirty = false,
   saving = false,
   onSave,
+  domainId,
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
@@ -63,9 +65,29 @@ export function ShareDialog({
   dirty?: boolean;
   saving?: boolean;
   onSave?: () => void;
+  /** The form's saved domain, where `settings` is not passed (the forms list). */
+  domainId?: string;
 }) {
   const t = useTranslations('Forms.share');
-  const origin = typeof window === 'undefined' ? '' : window.location.origin;
+  const [domains, setDomains] = useState<{ id: string; hostname: string; kind: string }[]>([]);
+  const featureOn = useFeatureGate();
+  const showDomains = featureOn('settings.domains');
+  useEffect(() => {
+    if (!open || !showDomains) return;
+    let cancelled = false;
+    void fetch('/api/account/domains', { cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<{ domains: { id: string; hostname: string; kind: string; status: string }[] }>) : null))
+      .catch(() => null)
+      .then((d) => !cancelled && setDomains((d?.domains ?? []).filter((x) => x.status === 'active')));
+    return () => {
+      cancelled = true;
+    };
+  }, [open, showDomains]);
+  // The bot check only runs on hostnames it knows, which covers ours and the free addresses, not a business's own.
+  const botCheck = !!settings?.rules?.turnstile;
+  const usable = (d: { kind: string }) => !botCheck || d.kind === 'free';
+  const domain = domains.find((d) => d.id === (settings ? settings.domainId : domainId) && usable(d)) ?? null;
+  const origin = domain ? `https://${domain.hostname}` : typeof window === 'undefined' ? '' : window.location.origin;
   const links: ShareLink[] = useMemo(() => settings?.shareLinks ?? [], [settings?.shareLinks]);
   const [selectedId, setSelectedId] = useState(DEFAULT_LINK_ID);
   const selected = links.find((l) => l.id === selectedId) ?? null;
@@ -123,6 +145,28 @@ export function ShareDialog({
 
         {!published ? (
           <p className="rounded-lg bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-300">{t('notPublished')}</p>
+        ) : null}
+
+        {patch && domains.length > 0 ? (
+          <label className="block space-y-1 text-sm">
+            <span className="font-medium">{t('domain')}</span>
+            <select className="border-input bg-background h-9 w-full rounded-lg border px-2 text-sm" disabled={!canEdit} value={domain?.id ?? ''} onChange={(e) => patch({ domainId: e.target.value || undefined })}>
+              <option value="">{typeof window === 'undefined' ? '' : window.location.host}</option>
+              {domains.map((d) => (
+                <option key={d.id} value={d.id} disabled={!usable(d)}>
+                  {d.hostname}
+                </option>
+              ))}
+            </select>
+            {botCheck && domains.some((d) => !usable(d)) ? <span className="text-muted-foreground block text-xs">{t('domainBotCheck')}</span> : null}
+          </label>
+        ) : null}
+        {kind === 'support' && patch && domains.length > 0 && dirty && onSave && canEdit ? (
+          <div className="flex justify-end">
+            <Button type="button" size="xs" disabled={saving} onClick={onSave}>
+              {t('saveLinks')}
+            </Button>
+          </div>
         ) : null}
 
         {kind === 'support' ? (

@@ -50,6 +50,13 @@ export const META_KEYS = [
   'ANALYTICS_POSTHOG_HOST',
   'ANALYTICS_CLARITY_ID',
   'ANALYTICS_RECORD_APP',
+  // Customer domains (admin console → Platform settings → Domains). Off until DOMAINS_ENABLED is "on".
+  'DOMAINS_ENABLED',
+  'CF_SAAS_TOKEN',
+  'CF_SAAS_ZONE_ID',
+  'DOMAINS_CNAME_TARGET',
+  'CF_ZONES_TOKEN',
+  'CF_ZONES_ACCOUNT_ID',
 ] as const
 export type MetaKey = (typeof META_KEYS)[number]
 

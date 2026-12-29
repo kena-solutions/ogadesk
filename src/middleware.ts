@@ -5,6 +5,7 @@ import { LOCALES, LOCALE_COOKIE } from '@/i18n/locales'
 import { LOCALE_AUTH_PATH } from '@/lib/marketing/route'
 import { routing } from '@/i18n/routing'
 import { canonicalRedirect } from '@/lib/canonical-host'
+import { allowedOnCustomerHost, customerHost } from '@/lib/domains/names'
 import { applyReferralCookie } from '@/lib/referral'
 import { applyPlanIntentCookie } from '@/lib/plan-intent'
 import { isPublicFormPage, PUBLIC_PAGE_HEADER } from '@/lib/public-page'
@@ -54,9 +55,13 @@ async function blogGone(pathname: string): Promise<NextResponse | null> {
 /** Carry on to the page, telling the root layout when it is a public form or chat. */
 function passThrough(request: NextRequest) {
   if (!isPublicFormPage(request.nextUrl.pathname)) return NextResponse.next({ request })
+  return NextResponse.next({ request: { headers: publicHeaders(request) } })
+}
+
+function publicHeaders(request: NextRequest): Headers {
   const headers = new Headers(request.headers)
   headers.set(PUBLIC_PAGE_HEADER, '1')
-  return NextResponse.next({ request: { headers } })
+  return headers
 }
 
 /** Public lead-form surface: anonymous by design, so skip the auth round trip. */
@@ -70,7 +75,26 @@ export async function middleware(request: NextRequest) {
   return applyPlanIntentCookie(request, applyReferralCookie(request, await handle(request)))
 }
 
+/** Where the front page of a customer's domain is rendered. */
+const DOMAIN_HOME = '/domain-home'
+
+/** A customer's own hostname serves public forms and nothing else: no sign-in, no dashboard, no private API. */
+function customerDomain(request: NextRequest): NextResponse | null {
+  // Set together with the `*/*` route in wrangler.jsonc; without it only our own hostnames reach this app.
+  if (process.env.CUSTOM_DOMAINS_ROUTING !== 'on') return null
+  if (!customerHost(request.headers.get('host'), process.env.NEXT_PUBLIC_APP_URL)) return null
+  const { pathname } = request.nextUrl
+  if (!allowedOnCustomerHost(pathname)) return new NextResponse('Not found', { status: 404, headers: { 'content-type': 'text/plain' } })
+  if (pathname !== '/') return passThrough(request)
+  const url = request.nextUrl.clone()
+  url.pathname = DOMAIN_HOME
+  return NextResponse.rewrite(url, { request: { headers: publicHeaders(request) } })
+}
+
 async function handle(request: NextRequest) {
+  const forCustomer = customerDomain(request)
+  if (forCustomer) return forCustomer
+
   const canonical = canonicalRedirect(
     request.headers.get('host'),
     request.method,

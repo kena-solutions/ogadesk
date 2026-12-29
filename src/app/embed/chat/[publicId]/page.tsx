@@ -7,6 +7,7 @@ import { ClosedNotice } from '@/components/public-form/closed-notice';
 import { supabaseAdmin } from '@/lib/automations/admin-client';
 import { isLiveChatForm } from '@/lib/chat/http';
 import { buildChatStatus } from '@/lib/chat/status';
+import { formAllowedOnHost } from '@/lib/domains/request';
 import { buildPublicConfig, loadFormByPublicId } from '@/lib/forms/public-config';
 import { openState } from '@/lib/forms/submit';
 import { pageCss } from '@/lib/forms/theme';
@@ -22,6 +23,7 @@ export default async function EmbeddedChatPage({ params }: { params: Promise<{ p
   const db = supabaseAdmin();
   const form = await loadFormByPublicId(db, publicId);
   if (!form || !isLiveChatForm(form)) notFound();
+  if (!(await formAllowedOnHost(db, form.account_id))) notFound();
   const settings = parseFormSettings(form.settings);
   const state = openState(form, settings, new Date());
   const detected = (await headers()).get('cf-ipcountry');

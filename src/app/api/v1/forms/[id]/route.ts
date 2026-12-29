@@ -5,6 +5,7 @@ import { publicOrigin } from '@/lib/seo';
 import { ok, fail, toApiErrorResponse } from '@/lib/api/v1/respond';
 import { requireApiKey } from '@/lib/auth/api-context';
 import { assertFeature } from '@/lib/billing/entitlements';
+import { domainOrigins } from '@/lib/domains/service';
 import { serializeForm } from '@/lib/forms/api';
 import { FORM_COLUMNS } from '@/lib/forms/public-config';
 import { assertLiveChatAllowed, buildFormUpdate, FormError, usesAdvancedFeatures, type FormPatch } from '@/lib/forms/server';
@@ -24,7 +25,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const { id } = await params;
     const form = await load(ctx, id);
     if (!form) return fail('not_found', 'Form not found', 404);
-    return ok(serializeForm(form, publicOrigin(request), true));
+    return ok(serializeForm(form, publicOrigin(request), true, await domainOrigins(ctx.supabase, ctx.accountId)));
   } catch (err) {
     return toApiErrorResponse(err);
   }
@@ -43,7 +44,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (update.settings && usesAdvancedFeatures(update.settings as never)) {
       await assertFeature(ctx.supabase, ctx.accountId, 'forms_advanced');
     }
-    if (Object.keys(update).length === 0) return ok(serializeForm(current, publicOrigin(request), true));
+    if (Object.keys(update).length === 0) return ok(serializeForm(current, publicOrigin(request), true, await domainOrigins(ctx.supabase, ctx.accountId)));
     const { data, error } = await ctx.supabase
       .from('forms')
       .update(update)
@@ -52,7 +53,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       .select(FORM_COLUMNS)
       .single();
     if (error || !data) return fail('internal', 'Failed to save the form', 500);
-    return ok(serializeForm(data as FormRow, publicOrigin(request), true));
+    return ok(serializeForm(data as FormRow, publicOrigin(request), true, await domainOrigins(ctx.supabase, ctx.accountId)));
   } catch (err) {
     if (err instanceof FormError) return fail('bad_request', err.message, err.status);
     return toApiErrorResponse(err);

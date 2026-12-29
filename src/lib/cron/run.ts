@@ -66,6 +66,8 @@ export const CRON_JOBS: readonly CronJob[] = [
   { name: 'integrations-sync', path: '/api/integrations/sync/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Google Contacts: two-way contact sync, in small units with progress saved (its own job so it has its own time limit).
   { name: 'google-contacts-sync', path: '/api/integrations/google-contacts/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
+  // Customer domains: DNS proof and certificates, so they go live on their own.
+  { name: 'custom-domains', path: '/api/domains/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Email domains waiting on DNS: check them so they connect on their own.
   { name: 'email-domains', path: '/api/channels/email/domains/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Billing: expire stale checkouts, move ended paid periods (+ grace) to past_due.

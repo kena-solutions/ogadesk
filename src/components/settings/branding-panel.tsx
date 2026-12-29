@@ -9,6 +9,7 @@ import { Loader2 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/hooks/use-auth';
+import { DomainsCard } from './domains-card';
 import { SettingsPanelHead } from './settings-panel-head';
 
 type State = { hidden: boolean; canRemove: boolean };
@@ -70,6 +71,7 @@ export function BrandingPanel() {
           )}
         </CardContent>
       </Card>
+      <DomainsCard />
     </section>
   );
 }

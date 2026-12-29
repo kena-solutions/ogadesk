@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest'
+
+import { allowedOnCustomerHost, customerHost, freeNameProblem, isRootDomain, ownHostname } from './names'
+
+describe('customerHost', () => {
+  it('leaves our own hostnames alone', () => {
+    for (const h of ['ogadesk.com', 'www.ogadesk.com', 'localhost:3000', 'ogadesk.dataslid.com.ng', 'x.workers.dev', 'OGADESK.COM.', null]) expect(customerHost(h)).toBeNull()
+    expect(customerHost('demo.example.org', 'https://demo.example.org')).toBeNull()
+  })
+  it('treats anything else as a customer', () => {
+    expect(customerHost('Forms.Acme.com:443', 'https://ogadesk.com')).toBe('forms.acme.com')
+    expect(customerHost('acme.ogadesk.com')).toBe('acme.ogadesk.com')
+  })
+})
+
+describe('allowedOnCustomerHost', () => {
+  it('serves public forms only', () => {
+    for (const p of ['/', '/embed.js', '/f/abc', '/embed/f/abc', '/embed/chat/abc', '/api/public/forms/abc', '/_next/data/x']) expect(allowedOnCustomerHost(p)).toBe(true)
+    for (const p of ['/login', '/signup', '/dashboard', '/settings', '/api/account/domains', '/api/v1/contacts', '/api/whatsapp/webhook', '/f', '/embedded', '/domain-home', '/fr']) expect(allowedOnCustomerHost(p)).toBe(false)
+  })
+})
+
+describe('free names', () => {
+  it('checks the shape and keeps reserved names', () => {
+    expect(freeNameProblem('acme-shop')).toBeNull()
+    for (const n of ['ab', '-acme', 'acme-', 'a.b', 'Acme', 'xn--abc']) expect(freeNameProblem(n)).toBe('format')
+    for (const n of ['www', 'api', 'admin', 'login', 'ogadesk', 'domains']) expect(freeNameProblem(n)).toBe('reserved')
+  })
+})
+
+describe('own hostnames', () => {
+  it('reads what people type', () => {
+    expect(ownHostname(' https://Forms.Acme.com/contact ')).toBe('forms.acme.com')
+    expect(ownHostname('acme.com.ng')).toBe('acme.com.ng')
+    expect(ownHostname('münchen.de')).toBe('xn--mnchen-3ya.de')
+  })
+  it('refuses ours, suffixes, addresses and junk', () => {
+    for (const bad of ['', 'acme', 'ogadesk.com', 'x.ogadesk.com', 'com.ng', 'co.uk', '192.168.0.1', 'a b.com', 'me@acme.com', '*.acme.com', 'x.localhost', 'acme_x.com']) expect(ownHostname(bad), bad).toBeNull()
+  })
+  it('tells roots from subdomains', () => {
+    expect(isRootDomain('acme.com')).toBe(true)
+    expect(isRootDomain('acme.co.ke')).toBe(true)
+    expect(isRootDomain('forms.acme.com')).toBe(false)
+    expect(isRootDomain('forms.acme.com.ng')).toBe(false)
+  })
+})

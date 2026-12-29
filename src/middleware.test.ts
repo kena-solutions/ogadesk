@@ -210,6 +210,33 @@ describe("middleware, marketing pages", () => {
   });
 });
 
+describe("middleware, a customer's own domain", () => {
+  afterEach(() => {
+    delete process.env.CUSTOM_DOMAINS_ROUTING;
+  });
+  const get = (url: string) => middleware(new NextRequest(url, { headers: { host: new URL(url).host } }));
+
+  it("serves public forms only, with the front page rewritten", async () => {
+    process.env.CUSTOM_DOMAINS_ROUTING = "on";
+    mockUser = { id: "user-1" };
+    for (const path of ["/login", "/dashboard", "/api/v1/contacts", "/api/account/domains", "/domain-home"]) {
+      expect((await get(`https://forms.acme.com${path}`)).status, path).toBe(404);
+    }
+    expect((await get("https://forms.acme.com/f/abc123")).status).toBe(200);
+    expect((await get("https://acme.ogadesk.com/api/public/forms/abc123")).status).toBe(200);
+    const home = await get("https://forms.acme.com/");
+    expect(home.headers.get("x-middleware-rewrite")).toContain("/domain-home");
+    // Marked as a public page, so our analytics and support chat stay off it.
+    expect(home.headers.get("x-middleware-request-x-og-public-page")).toBe("1");
+  });
+
+  it("changes nothing on our own hostname", async () => {
+    process.env.CUSTOM_DOMAINS_ROUTING = "on";
+    const res = await get("https://ogadesk.com/dashboard");
+    expect(res.headers.get("location")).toContain("/login");
+  });
+});
+
 describe("middleware, public form pages", () => {
   const marked = async (path: string) => {
     const res = await middleware(new NextRequest(`https://ogadesk.com${path}`));

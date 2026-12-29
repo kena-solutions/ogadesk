@@ -6,6 +6,7 @@ import { ClosedNotice } from '@/components/public-form/closed-notice';
 import { PreviewBridge } from '@/components/public-form/preview-bridge';
 import { PublicForm } from '@/components/public-form/public-form';
 import { supabaseAdmin } from '@/lib/automations/admin-client';
+import { formAllowedOnHost } from '@/lib/domains/request';
 import { buildPublicConfig, loadFormByPublicId } from '@/lib/forms/public-config';
 import { openState } from '@/lib/forms/submit';
 import { pageCss } from '@/lib/forms/theme';
@@ -40,6 +41,7 @@ export default async function EmbeddedFormPage({
   const db = supabaseAdmin();
   const form = await loadFormByPublicId(db, publicId);
   if (!form) notFound();
+  if (!(await formAllowedOnHost(db, form.account_id))) notFound();
   const settings = parseFormSettings(form.settings);
   const state = openState(form, settings, new Date());
   const detected = (await headers()).get('cf-ipcountry');

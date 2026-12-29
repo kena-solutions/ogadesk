@@ -44,6 +44,8 @@ interface FormListRow {
   status: "draft" | "active" | "paused";
   /** Pre-computed by a scheduled job (migration 087); null until the first refresh. */
   stats_cache?: unknown;
+  /** The connected domain the form's links use. */
+  domain_id?: string | null;
 }
 
 interface Usage {
@@ -84,7 +86,7 @@ export default function FormsPage() {
     const [f, u, a] = await Promise.all([
       supabase
         .from("forms")
-        .select("id, public_id, kind, name, status, stats_cache")
+        .select("id, public_id, kind, name, status, stats_cache, domain_id:settings->>domainId")
         .eq("account_id", accountId)
         .is("archived_at", null)
         .order("created_at", { ascending: false }),
@@ -425,6 +427,7 @@ export default function FormsPage() {
           kind={shareFor.kind}
           publicId={shareFor.public_id}
           published={shareFor.status === "active"}
+          domainId={shareFor.domain_id ?? undefined}
         />
       )}
 

@@ -4,8 +4,10 @@ import type { FormRow } from './types'
 type FormLike = Pick<FormRow, 'id' | 'public_id' | 'kind' | 'name' | 'status'> &
   Partial<Pick<FormRow, 'fields' | 'settings' | 'version'>> & { created_at?: string; updated_at?: string; stats_cache?: unknown }
 
-/** The public API shape of a form. `full` adds the editable definition. */
-export function serializeForm(f: FormLike, origin: string, full = false) {
+/** The public API shape of a form. `full` adds the editable definition. `domains` maps a connected domain's id to its origin. */
+export function serializeForm(f: FormLike, appOrigin: string, full = false, domains?: ReadonlyMap<string, string>) {
+  // A form set to one of the workspace's domains hands out links there.
+  const origin = domains?.get((f.settings as { domainId?: string } | null | undefined)?.domainId ?? '') ?? appOrigin
   return {
     id: f.id,
     name: f.name,

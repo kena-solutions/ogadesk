@@ -35,6 +35,7 @@ export const LIMIT_DEFS = {
   custom_tables_max: 'Custom tables',
   custom_records_max: 'Custom table rows',
   forms_max: 'Forms and support buttons',
+  custom_domains_max: 'Custom domains',
   form_submissions_per_month: 'Form leads / month',
 } as const
 

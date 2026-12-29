@@ -97,6 +97,8 @@ export const formSettingsSchema = z
     title: shortText.optional(),
     description: longText.optional(),
     buttonText: shortText.optional(),
+    /** The connected domain (account_domains) its links and embed code use. Empty = ogadesk.com. */
+    domainId: z.string().uuid().optional(),
     accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
     logoUrl: z.string().url().max(500).optional(),
     /** Picture behind the hosted page (a theme-aware veil keeps the form readable). */
