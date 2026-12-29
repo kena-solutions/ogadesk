@@ -12,6 +12,19 @@ export const FONTS = {
 export type FontKey = keyof typeof FONTS
 export type Align = 'left' | 'center' | 'right'
 
+/** Column layouts: each is the width of every column in percent. */
+export const COLUMN_LAYOUTS = {
+  '1': [100],
+  '2': [50, 50],
+  '2-1': [67, 33],
+  '1-2': [33, 67],
+  '3': [33, 34, 33],
+  '1-1-2': [25, 25, 50],
+  '4': [25, 25, 25, 25],
+} as const
+export type ColumnLayout = keyof typeof COLUMN_LAYOUTS
+export const COLUMN_LAYOUT_IDS = Object.keys(COLUMN_LAYOUTS) as ColumnLayout[]
+
 export interface PageStyle {
   background: string
   contentBackground: string
@@ -44,11 +57,13 @@ type BlockBase =
   | { id: string; type: 'html'; html: string }
   | { id: string; type: 'divider'; color: string }
   | { id: string; type: 'spacer'; height: number }
+  /** A row of columns, each holding blocks (one level only: a column never holds columns). `backgrounds` is one colour per column, '' for none. */
+  | { id: string; type: 'columns'; layout: ColumnLayout; cells: Block[][]; gap: number; background: string; backgrounds: string[] }
 
 export type Block = BlockBase & BlockCommon
 
 export type BlockType = Block['type']
-export const BLOCK_TYPES: BlockType[] = ['title', 'text', 'image', 'video', 'product', 'button', 'logo', 'social', 'navigation', 'html', 'divider', 'spacer']
+export const BLOCK_TYPES: BlockType[] = ['title', 'text', 'image', 'video', 'product', 'button', 'logo', 'social', 'navigation', 'html', 'divider', 'spacer', 'columns']
 
 export interface BlocksDoc {
   style: PageStyle
@@ -76,6 +91,7 @@ export const newId = () => `b${Date.now().toString(36)}${(counter++).toString(36
 
 /** The padding a block gets when it has no override: what blockRows writes by default. */
 export function defaultPad(type: BlockType): Pad {
+  if (type === 'columns') return { top: 0, right: 0, bottom: 0, left: 0 }
   const [y, x] = type === 'button' || type === 'divider' ? [12, 24] : [8, 24]
   return { top: y, right: x, bottom: y, left: x }
 }
@@ -96,6 +112,7 @@ export function newBlock(type: BlockType): Block {
     case 'html': return { id, type, html: '<p>\n  Your HTML\n</p>' }
     case 'divider': return { id, type, color: '#e5e7eb' }
     case 'spacer': return { id, type, height: 24 }
+    case 'columns': return { id, type, layout: '2', cells: [[], []], gap: 0, background: '', backgrounds: ['', ''] }
   }
 }
 
@@ -132,12 +149,22 @@ export function normalizeDoc(input: unknown): BlocksDoc | null {
     buttonColor: color(s.buttonColor, DEFAULT_STYLE.buttonColor),
     buttonTextColor: color(s.buttonTextColor, DEFAULT_STYLE.buttonTextColor),
   }
+  let budget = MAX_BLOCKS
+  const blocks = readBlocks(raw.blocks, false, () => budget > 0 && (budget--, true))
+  return { style, blocks }
+}
+
+/** Blocks from untrusted input, each one cleaned. `nested` blocks (inside a column) may not be columns. `take` spends the document's block budget. */
+function readBlocks(input: unknown, nested: boolean, take: () => boolean): Block[] {
   const blocks: Block[] = []
-  for (const item of raw.blocks.slice(0, MAX_BLOCKS)) {
+  if (!Array.isArray(input)) return blocks
+  for (const item of input.slice(0, MAX_BLOCKS)) {
     if (!item || typeof item !== 'object') continue
     const b = item as Record<string, unknown>
     const id = str(b.id, 40) || newId()
     const before = blocks.length
+    if (b.type === 'columns' ? nested : false) continue
+    if (!take()) break
     switch (b.type) {
       case 'title': blocks.push({ id, type: 'title', text: str(b.text, 300), level: b.level === 2 ? 2 : b.level === 3 ? 3 : 1, align: align(b.align), color: color(b.color, '') }); break
       case 'text': {
@@ -156,10 +183,22 @@ export function normalizeDoc(input: unknown): BlocksDoc | null {
       case 'html': blocks.push({ id, type: 'html', html: str(b.html, 50_000) }); break
       case 'divider': blocks.push({ id, type: 'divider', color: color(b.color, '#e5e7eb') }); break
       case 'spacer': blocks.push({ id, type: 'spacer', height: num(b.height, 4, 120, 24) }); break
+      case 'columns': {
+        const layout = (COLUMN_LAYOUT_IDS as string[]).includes(b.layout as string) ? (b.layout as ColumnLayout) : '2'
+        const n = COLUMN_LAYOUTS[layout].length
+        const rawCells = Array.isArray(b.cells) ? b.cells : []
+        const rawBg = Array.isArray(b.backgrounds) ? b.backgrounds : []
+        blocks.push({
+          id, type: 'columns', layout, gap: num(b.gap, 0, 48, 0), background: color(b.background, ''),
+          cells: Array.from({ length: n }, (_, i) => readBlocks(rawCells[i], true, take)),
+          backgrounds: Array.from({ length: n }, (_, i) => color(rawBg[i], '')),
+        })
+        break
+      }
     }
     if (blocks.length > before) Object.assign(blocks[blocks.length - 1]!, common(b))
   }
-  return { style, blocks }
+  return blocks
 }
 
 // ---- writing the email -----------------------------------------------------------------------------------
@@ -259,6 +298,15 @@ function rawRows(b: Block, st: PageStyle, preview: boolean): string {
       return cell(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid ${b.color};font-size:0;line-height:0;height:1px">&nbsp;</td></tr></table>`, '', '12px 24px')
     case 'spacer':
       return `<tr><td style="height:${b.height}px;font-size:0;line-height:0">&nbsp;</td></tr>`
+    case 'columns': {
+      const widths = COLUMN_LAYOUTS[b.layout]
+      const tds = b.cells.map((cell, i) => {
+        const bg = b.backgrounds[i] || ''
+        const inner = cell.map((c) => blockRows(c, st, { preview })).join('')
+        return `<td class="ogd-col" width="${widths[i]}%" valign="top" style="width:${widths[i]}%;padding:0 ${b.gap / 2}px;${bg ? `background-color:${bg};` : ''}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${inner || '<tr><td style="height:8px;font-size:0;line-height:0">&nbsp;</td></tr>'}</table></td>`
+      })
+      return `<tr><td style="padding:0;${b.background ? `background-color:${b.background};` : ''}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${tds.join('')}</tr></table></td></tr>`
+    }
   }
 }
 

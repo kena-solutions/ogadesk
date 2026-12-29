@@ -648,7 +648,10 @@ export interface KeywordMatchTriggerConfig {
 }
 
 export interface TagTriggerConfig {
-  tag_id: string;
+  /** Any one of these being added fires. */
+  tag_ids?: string[];
+  /** Automations saved before several tags could be picked. */
+  tag_id?: string;
 }
 
 export interface FormSubmittedTriggerConfig {
@@ -656,11 +659,8 @@ export interface FormSubmittedTriggerConfig {
   form_id?: string;
 }
 
-export interface TimeBasedTriggerConfig {
-  /** Cron expression or simple HH:mm string; engine can accept either. */
-  schedule: string;
-  timezone?: string;
-}
+/** Shape and reader: src/lib/automations/trigger-config.ts */
+export type TimeBasedTriggerConfig = import('@/lib/automations/trigger-config').ScheduleConfig;
 
 export interface InteractiveReplyTriggerConfig {
   /** Button / list-row ids to match, exact. Any one matching fires. */

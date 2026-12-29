@@ -3163,15 +3163,15 @@
         },
         "conversation_assigned": {
           "label": "Mazungumzo yamekabidhiwa",
-          "hint": "Yanapokabidhiwa kwa wakala"
+          "hint": "Gumzo linapokabidhiwa na mwenzako, fomu, mtiririko au AI"
         },
         "tag_added": {
           "label": "Lebo imeongezwa",
-          "hint": "Lebo inapoongezwa kwa anwani"
+          "hint": "Lebo yoyote iliyochaguliwa inapoongezwa kwa anwani (mara moja kwa kila lebo)"
         },
         "time_based": {
-          "label": "Kwa wakati",
-          "hint": "Kwa ratiba inayojirudia"
+          "label": "Kwa Ratiba",
+          "hint": "Kwa ratiba, kwa anwani unazochagua"
         },
         "form_submitted": {
           "label": "Fomu imetumwa",
@@ -3185,9 +3185,6 @@
       "replyIds": "Vitambulisho vya jibu",
       "replyIdsHint": "yes, no, more_info",
       "replyIdsHelp": "Vitambulisho vya vitufe/mistari ya orodha vilivyotenganishwa kwa koma vya kulinganisha kamili. Tumia vitambulisho vile vile ulivyoweka kwenye hatua ya Tuma vitufe / Tuma orodha.",
-      "schedule": "Ratiba",
-      "scheduleHint": "Usemi wa Cron (mfano 0 9 * * 1-5)",
-      "schedulePlaceholder": "Usemi wa Cron au HH:mm",
       "active": "Inafanya kazi",
       "activeAria": "Inafanya kazi",
       "save": "Hifadhi",
@@ -3324,6 +3321,49 @@
         "noUrl": "hakuna url",
         "emailTemplate": "kiolezo cha barua pepe kimechaguliwa",
         "smsTemplate": "kiolezo cha SMS kimechaguliwa"
+      },
+      "triggerConfig": {
+        "channels": "Njia",
+        "pickChannel": "Chagua angalau njia moja, la sivyo haitafanya kazi.",
+        "emailRules": "Barua pepe: barua za kiotomatiki na no-reply hupuuzwa, na mazungumzo hupata majibu ya kiotomatiki yasiyozidi 3 kwa siku.",
+        "tags": "Lebo",
+        "pickTags": "Chagua lebo…",
+        "tagsPicked": "{count, plural, one {Lebo # imechaguliwa} other {Lebo # zimechaguliwa}}",
+        "searchTags": "Tafuta lebo",
+        "noTags": "Bado hakuna lebo. Unda moja kwenye Anwani.",
+        "noTagMatch": "Hakuna lebo inayolingana.",
+        "unknownTag": "Lebo iliyofutwa",
+        "removeTag": "Ondoa {name}",
+        "assignedTo": "Imekabidhiwa kwa",
+        "anyone": "Yeyote",
+        "repeats": "Inarudia",
+        "repeat": {
+          "daily": "Kila siku",
+          "weekdays": "Kila siku ya kazi (Jtatu–Ijumaa)",
+          "weekly": "Kila wiki",
+          "monthly": "Kila mwezi"
+        },
+        "dayOfMonth": "Siku ya mwezi",
+        "monthHint": "Miezi mifupi hutumia siku yake ya mwisho.",
+        "time": "Saa",
+        "timezone": "Saa za eneo",
+        "nextRuns": "Mara zijazo",
+        "incomplete": "Chagua siku na saa ili kuona mara zijazo.",
+        "runsFor": "Inafanya kazi kwa nani",
+        "audience": {
+          "tag": "Anwani zenye lebo",
+          "segment": "Kundi",
+          "quiet": "Mazungumzo yaliyonyamaza"
+        },
+        "pickSegment": "Chagua kundi…",
+        "noSegments": "Bado hakuna makundi. Unda moja kwenye Anwani.",
+        "quietFor": "Bila ujumbe kwa",
+        "days": "siku",
+        "quietOnce": "Kila gumzo lililonyamaza hushughulikiwa mara moja, na tena tu baada ya mteja kuandika. Magumzo yaliyofungwa yanarukwa.",
+        "audienceLimit": "Hadi anwani {max, number} kwa kila mara. Waliozuiwa wanarukwa.",
+        "warnEmailButtons": "Vitufe na orodha haviwezi kutumwa kwa barua pepe. Hatua hizo hushindwa kwenye mazungumzo ya barua pepe.",
+        "warnTemplate": "Violezo vya WhatsApp hutumwa kwenye magumzo ya WhatsApp pekee.",
+        "warnWindow": "WhatsApp inaruhusu ujumbe huru ndani ya saa 24 tu baada ya ujumbe wa mwisho wa mteja. Baada ya hapo tumia kiolezo."
       }
     }
   },
@@ -5852,10 +5892,12 @@
       "keywordRequired": "angalau neno muhimu moja linahitajika",
       "keywordsEmpty": "maneno muhimu hayawezi kuwa tupu",
       "matchTypeInvalid": "aina ya ulinganisho lazima iwe \"exact\", \"contains\" au \"word\"",
-      "scheduleRequired": "ratiba inahitajika",
+      "scheduleRequired": "Weka ratiba itafanya kazi lini",
       "replyIdRequired": "angalau kitambulisho kimoja cha jibu kinahitajika",
       "replyIdsEmpty": "vitambulisho vya jibu haviwezi kuwa tupu",
-      "aiAgentRequired": "Wakala wa AI anahitajika."
+      "aiAgentRequired": "Wakala wa AI anahitajika.",
+      "audienceRequired": "Chagua ratiba inafanya kazi kwa nani",
+      "channelsInvalid": "Njia lazima ziwe kati ya: {channels}"
     },
     "templates": {
       "nameRequired": "Jina la kiolezo linahitajika.",
@@ -7904,15 +7946,6 @@
     "apiNoteSms": "Kila SMS hutumia salio la SMS, na ile isiyoweza kutumwa haitozwi.",
     "apiNoteEmail": "Kila barua pepe huhesabiwa kwenye kikomo chako cha barua pepe.",
     "apiNoteErrors": "Hitilafu hurudi na msimbo na ujumbe, kwa mfano missing_params au template_not_approved.",
-    "paramsTitle": "Vigezo",
-    "paramsHint": "Thamani ambazo mfumo wako hutuma unapoita API, kama nambari ya agizo. Ziongeze kwenye ujumbe kupitia Binafsisha, kisha Kigezo.",
-    "paramName": "Jina",
-    "paramNamePlaceholder": "order_id",
-    "paramExample": "Thamani ya mfano",
-    "paramExamplePlaceholder": "A1042",
-    "paramInsert": "Weka",
-    "paramRemove": "Ondoa",
-    "paramAdd": "Ongeza kigezo",
     "catTransactional": "Miamala",
     "catMarketing": "Masoko",
     "catTransactionalHint": "Oda, risiti na misimbo.",
@@ -8187,15 +8220,12 @@
     "aiTextGenerate": "Tengeneza maandishi mapya",
     "aiTextWriteAbout": "Andika maandishi mapya kuhusu ",
     "aiTextDone": "Maandishi yamesasishwa. Tumia Tendua kurudi nyuma.",
-    "textFormatted": "Maandishi haya yana muundo. Yahariri kwa kubofya mara mbili kwenye turubai; kuandika hapa kunaondoa muundo.",
+    "textInPlace": "Bofya mara mbili maandishi kwenye turubai ili kuyaandika. Tumia Binafsisha hapo juu kuongeza jina au maelezo mengine.",
     "buttonNeedsLink": "Ongeza kiungo, vinginevyo kitufe kitaachwa nje ya barua pepe.",
     "socialNeedsLink": "Aikoni zisizo na kiungo huachwa nje ya barua pepe.",
     "htmlFormat": "Pangilia",
     "padLink": "Badilisha pande zote kwa pamoja",
     "editVariable": "Hariri kigeu",
-    "paramTab": "Kigezo cha API",
-    "paramTabHint": "Chagua thamani ambayo mfumo wako hutuma pamoja na kiolezo hiki.",
-    "paramMissing": "{key} si kigezo cha kiolezo hiki.",
     "paramFallback": "Ikikosekana, andika",
     "basicSettings": "Mipangilio ya msingi",
     "advancedSettings": "Mipangilio ya hali ya juu",
@@ -8203,7 +8233,16 @@
     "variableSyntax": "Sintaksia ya kigeu",
     "syntaxInvalid": "Andika kigeu chote ndani ya mabano mawili ya mviringo.",
     "saveAndSendTest": "Hifadhi na utume barua pepe ya majaribio",
-    "testSavesFirst": "Mabadiliko yako yanahifadhiwa kwanza, kisha jaribio hutumwa kwa anwani yako mwenyewe."
+    "testSavesFirst": "Mabadiliko yako yanahifadhiwa kwanza, kisha jaribio hutumwa kwa anwani yako mwenyewe.",
+    "paramNew": "+ Kigezo kipya",
+    "paramOption": "Kigezo chako: {key}",
+    "paramName": "Jina",
+    "paramNamePlaceholder": "order_id",
+    "paramNameInvalid": "Tumia herufi ndogo, nambari na _ pekee.",
+    "paramNameHint": "Jina ambalo mfumo wako hutuma kwenye API, kama code au order_id.",
+    "paramExample": "Thamani ya mfano",
+    "paramExamplePlaceholder": "482910",
+    "paramExampleHint": "Huonekana kwenye hakiki na majaribio. Mfumo wako hutuma thamani halisi."
   },
   "EmailCampaigns": {
     "checkSkip": "Ruka anwani zinazoonekana haziwezi kufikiwa",

@@ -24,9 +24,9 @@ const STYLE_PROPS = new Set([
 ])
 
 /** The classes the editor's "Show on" choice writes; the sanitiser keeps exactly these and drops every other class. */
-export const DEVICE_CLASSES = ['ogd-desktop', 'ogd-mobile'] as const
+export const DEVICE_CLASSES = ['ogd-desktop', 'ogd-mobile', 'ogd-col'] as const
 /** The one stylesheet that makes them work, added where the final email is put together. */
-export const DEVICE_CSS = '@media (max-width:480px){.ogd-desktop{display:none!important}}@media (min-width:481px){.ogd-mobile{display:none!important}}'
+export const DEVICE_CSS = '@media (max-width:480px){.ogd-desktop{display:none!important}}@media (min-width:481px){.ogd-mobile{display:none!important}}@media (max-width:480px){.ogd-col{display:block!important;width:100%!important}}'
 /** Puts the device stylesheet in front of an email that uses it (and leaves every other email alone). */
 export const withDeviceCss = (html: string): string => (html.includes('ogd-') ? `<style>${DEVICE_CSS}</style>${html}` : html)
 

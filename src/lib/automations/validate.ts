@@ -2,6 +2,7 @@ import type { AutomationTriggerType } from '@/types'
 import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { getT } from '@/lib/i18n/translate'
 import { isValidTimeZone } from './time-of-day'
+import { channelsFor, scheduleAudience, scheduleRule, tagIdsOf } from './trigger-config'
 
 const t = getT('Validation.automations')
 
@@ -209,13 +210,12 @@ export function validateTriggerForActivation(
       })
     }
   } else if (triggerType === 'time_based') {
-    if (!nonEmpty(cfg.schedule)) {
-      issues.push({ path: 'trigger.schedule', message: t('scheduleRequired') })
-    }
+    if (!scheduleRule(cfg)) issues.push({ path: 'trigger.schedule', message: t('scheduleRequired') })
+    if (!scheduleAudience(cfg)) issues.push({ path: 'trigger.audience', message: t('audienceRequired') })
   } else if (triggerType === 'form_submitted') {
     // form_id is optional: empty means any form.
   } else if (triggerType === 'tag_added') {
-    if (!nonEmpty(cfg.tag_id)) {
+    if (tagIdsOf(cfg).length === 0) {
       issues.push({ path: 'trigger.tag_id', message: t('tagRequired') })
     }
   } else if (triggerType === 'interactive_reply') {
@@ -230,6 +230,13 @@ export function validateTriggerForActivation(
         path: 'trigger.reply_ids',
         message: t('replyIdsEmpty'),
       })
+    }
+  }
+
+  const allowed: readonly string[] = channelsFor(triggerType)
+  if (allowed.length > 0 && cfg.channels !== undefined) {
+    if (!Array.isArray(cfg.channels) || cfg.channels.some((c) => !allowed.includes(c as string))) {
+      issues.push({ path: 'trigger.channels', message: t('channelsInvalid', { channels: allowed.join(', ') }) })
     }
   }
 

@@ -17,7 +17,7 @@ describe('prompts', () => {
   it('carry the chosen kind, the variables and the rule that user text is data', () => {
     const p = createPrompt(kindOf('otp'), 'Acme')
     expect(p).toContain('one-time verification code')
-    expect(p).toContain('{{first_name}}')
+    expect(p).toContain('{{first_name | default:')
     expect(p).toContain('Acme')
     expect(p).toMatch(/untrusted data/)
     expect(refinePrompt()).toContain('Keep every block')
@@ -100,3 +100,34 @@ describe('rewriting one text', () => {
   })
 })
 function newDocStyle() { return { background: '#f3f4f6', contentBackground: '#ffffff', width: 600, font: 'sans' as const, textColor: '#222222', linkColor: '#2563eb', buttonColor: '#2563eb', buttonTextColor: '#ffffff' } }
+
+describe('personalisation', () => {
+  const otp = JSON.stringify({
+    subject: 'Your code {{param.code}}', previewText: '',
+    blocks: [{ type: 'title', text: '{{param.code}}', level: 2, align: 'center' }, { type: 'text', text: 'Hi {{first_name | default: "there"}}', align: 'center' }],
+    params: [{ key: 'code', sample: '482910' }, { key: 'unused', sample: 'x' }, { key: 'Bad Key', sample: 'y' }],
+  })
+  it('teaches parameters to transactional kinds only, and lists the workspace custom fields', () => {
+    const t = createPrompt(kindOf('otp'), '', { customFields: ['Plan'] })
+    expect(t).toContain('{{param.snake_case_name}}')
+    expect(t).toContain('"Plan"')
+    const m = createPrompt(kindOf('newsletter'))
+    expect(m).toContain('Never use {{param.*}}')
+    expect(m).not.toContain('{{param.snake_case_name}}')
+  })
+  it('keeps only the parameters the email uses, with their example values', () => {
+    const out = readAiEmail(otp, { transactional: true })
+    expect(out?.params).toEqual([{ key: 'code', sample: '482910' }])
+  })
+  it('removes parameters from a marketing email', () => {
+    const out = readAiEmail(otp)
+    expect(out?.params).toEqual([])
+    expect(out?.subject).not.toContain('param.')
+    expect(JSON.stringify(out?.doc.blocks)).not.toContain('param.')
+  })
+  it('generates an OTP email with its code parameter', async () => {
+    const call = vi.fn().mockResolvedValue(otp)
+    const out = await generateEmail(db, 'a', { kind: 'otp', prompt: 'login code' }, call)
+    expect(out.params).toEqual([{ key: 'code', sample: '482910' }])
+  })
+})

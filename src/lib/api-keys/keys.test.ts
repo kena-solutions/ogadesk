@@ -48,6 +48,12 @@ describe('looksLikeApiKey', () => {
     expect(looksLikeApiKey(generateApiKey().plaintext)).toBe(true);
   });
 
+  it('still accepts a key made before the rename, and issues only the new prefix', () => {
+    expect(looksLikeApiKey('wacrm_live_abcdef')).toBe(true);
+    expect(looksLikeApiKey('wacrm_live_')).toBe(false);
+    expect(API_KEY_PREFIX).toBe('ogadesk_live_');
+  });
+
   it('rejects the bare prefix, empty, and foreign tokens', () => {
     expect(looksLikeApiKey(API_KEY_PREFIX)).toBe(false);
     expect(looksLikeApiKey('')).toBe(false);

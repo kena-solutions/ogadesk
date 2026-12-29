@@ -101,7 +101,7 @@ curl -X POST {{BASE_URL}}/api/v1/messages \\
 Send your key in the \`Authorization\` header:
 
 \`\`\`
-Authorization: Bearer wacrm_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+Authorization: Bearer ogadesk_live_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 \`\`\`
 
 Keys are created by workspace admins and carry **scopes**. A key can only call the endpoints its scopes allow; a missing scope returns \`403 forbidden\`. A missing, malformed, revoked or expired key returns \`401 unauthorized\`. Keep keys on your server; never ship them in a browser or mobile app (the API does not send CORS headers).
@@ -230,9 +230,9 @@ MCP is included on plans with the MCP feature; other plans get a \`402\` with a 
 
 Create a key in **Settings → API & MCP** and send it with any of:
 
-- \`Authorization: Bearer wacrm_live_...\`
-- \`X-API-Key: wacrm_live_...\`
-- \`?key=wacrm_live_...\` on the URL, for apps that only accept a single link. Treat that link like a password.
+- \`Authorization: Bearer ogadesk_live_...\`
+- \`X-API-Key: ogadesk_live_...\`
+- \`?key=ogadesk_live_...\` on the URL, for apps that only accept a single link. Treat that link like a password.
 
 The key's **scopes decide which tools exist**. A read-only key never sees a tool that sends a message, and every call is checked again by the API. Give an assistant only what it needs; you can revoke the key at any time.
 

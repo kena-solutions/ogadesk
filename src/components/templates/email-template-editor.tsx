@@ -10,9 +10,9 @@ import { toast } from 'sonner';
 import { FullScreenEditor } from '@/components/templates/full-screen-editor';
 import { EmailGallery, type PickedContent } from '@/components/templates/email-gallery';
 import { BlockEmailEditor } from '@/components/templates/block-email-editor';
+import { TemplateEditorSkeleton } from '@/components/templates/editor-skeleton';
 import { EmailPreview } from '@/components/templates/email-preview';
 import { HtmlEmailEditor } from '@/components/templates/html-email-editor';
-import { ParamsEditor } from '@/components/templates/params-editor';
 import { TemplateParamsProvider } from '@/components/templates/params-context';
 import { UseViaApi } from '@/components/templates/use-via-api';
 import { SimpleEmailEditor } from '@/components/templates/simple-email-editor';
@@ -27,7 +27,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { blocksToHtml, type BlocksDoc } from '@/lib/templates/blocks';
 import type { TemplateCategory } from '@/lib/templates/categories';
 import type { EmailTemplate } from '@/lib/templates/email-templates';
-import { cleanParams, sampleParams, type TemplateParam } from '@/lib/templates/params';
+import { cleanParams, paramKeysIn, sampleParams } from '@/lib/templates/params';
 import { cn } from '@/lib/utils';
 
 const ERRORS: Record<string, 'errInvalid' | 'errTaken' | 'errLimit' | 'errUnavailable' | 'errNotReady' | 'errProvider'> = { invalid: 'errInvalid', taken: 'errTaken', limit: 'errLimit', unavailable: 'errUnavailable', not_ready: 'errNotReady', provider: 'errProvider' };
@@ -40,15 +40,16 @@ interface Draft {
   emailSenderId: string;
   senderName: string;
   category: TemplateCategory;
-  params: TemplateParam[];
+  /** Example values by parameter name; the parameters themselves are the {{param.x}} tags in the text. */
+  samples: Record<string, string>;
   editor: 'simple' | 'html' | 'blocks' | null;
   html: string;
   blocks: BlocksDoc | null;
 }
-const EMPTY: Draft = { name: '', subject: '', previewText: '', mailboxId: '', emailSenderId: '', senderName: '', category: 'marketing', params: [], editor: null, html: '', blocks: null };
+const EMPTY: Draft = { name: '', subject: '', previewText: '', mailboxId: '', emailSenderId: '', senderName: '', category: 'marketing', samples: {}, editor: null, html: '', blocks: null };
 
 function fromTemplate(x: EmailTemplate): Draft {
-  return { name: x.name, subject: x.subject, previewText: x.preview_text, mailboxId: x.mailbox_id ?? '', emailSenderId: x.email_sender_id ?? '', senderName: x.sender_name ?? '', category: x.category ?? 'marketing', params: x.params ?? [], editor: x.editor, html: x.html, blocks: x.editor === 'blocks' ? (x.blocks as BlocksDoc | null) : null };
+  return { name: x.name, subject: x.subject, previewText: x.preview_text, mailboxId: x.mailbox_id ?? '', emailSenderId: x.email_sender_id ?? '', senderName: x.sender_name ?? '', category: x.category ?? 'marketing', samples: Object.fromEntries((x.params ?? []).map((p) => [p.key, p.sample])), editor: x.editor, html: x.html, blocks: x.editor === 'blocks' ? (x.blocks as BlocksDoc | null) : null };
 }
 
 /** One email template: sender, subject, preview text and the content, written in the Simple or the HTML editor. `id` null = new. */
@@ -99,7 +100,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
 
   function pick(c: PickedContent) {
     setGallery(false);
-    setDraft((d) => ({ ...d, ...(c.category ? { category: c.category } : {}), editor: c.editor, html: c.blocks ? blocksToHtml(c.blocks) : c.html, blocks: c.editor === 'blocks' ? (c.blocks ?? null) : null, subject: d.subject.trim() ? d.subject : (c.subject ?? d.subject), previewText: d.previewText.trim() ? d.previewText : (c.previewText ?? d.previewText) }));
+    setDraft((d) => ({ ...d, ...(c.category ? { category: c.category } : {}), editor: c.editor, html: c.blocks ? blocksToHtml(c.blocks) : c.html, blocks: c.editor === 'blocks' ? (c.blocks ?? null) : null, samples: c.params?.length ? { ...d.samples, ...Object.fromEntries(c.params.map((p) => [p.key, p.sample])) } : d.samples, subject: d.subject.trim() ? d.subject : (c.subject ?? d.subject), previewText: d.previewText.trim() ? d.previewText : (c.previewText ?? d.previewText) }));
     setEditorKey((k) => k + 1);
     setEditing(true);
   }
@@ -124,7 +125,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           // A chosen sender carries its own name; an older template keeps the name it was saved with.
           sender_name: draft.emailSenderId ? '' : draft.senderName,
           category: draft.category,
-          params: cleanParams(draft.params),
+          params: cleanParams(derived),
         }),
       });
       const d = (await r.json().catch(() => null)) as { template?: EmailTemplate; error?: string } | null;
@@ -182,14 +183,15 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
     }
   }
 
-  if (!loaded) return <Loader2 className="text-muted-foreground size-5 animate-spin" />;
+  if (!loaded) return <TemplateEditorSkeleton />;
   const note = saved && saved.status !== 'ready' ? (saved.review_note ?? (saved.issues.length ? saved.issues.join(' · ') : null)) : null;
+  const derived = draft.category === 'transactional' ? paramKeysIn(draft.subject, draft.previewText, draft.html).map((key) => ({ key, sample: draft.samples[key] ?? '' })) : [];
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline) || !saved;
   const canSave = canEditSettings && !busy && dirty && draft.name.trim() && draft.subject.trim() && draft.html.trim();
   const editable = canEditSettings;
 
   return (
-    <TemplateParamsProvider value={cleanParams(draft.params)}>
+    <TemplateParamsProvider value={{ on: draft.category === 'transactional', params: derived, setSample: (key, sample) => setDraft((d) => ({ ...d, samples: { ...d.samples, [key]: sample } })) }}>
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
         <Link href="/message-templates" className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-sm">
@@ -235,7 +237,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           {draft.editor ? (
             <EmailPreview
               html={draft.html}
-              params={sampleParams(draft.params)}
+              params={sampleParams(derived)}
               title={<h2 className="font-medium">{t('content')}</h2>}
               actions={
                 editable ? (
@@ -277,7 +279,6 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
           <section className="bg-card space-y-3 rounded-xl border p-4">
             <CategoryPicker value={draft.category} onChange={(c) => set('category', c)} disabled={!editable} />
           </section>
-          {draft.category === 'transactional' ? <ParamsEditor params={draft.params} onChange={(p) => set('params', p)} disabled={!editable} /> : null}
           <section className="bg-card space-y-3 rounded-xl border p-4">
             <div className="space-y-1 text-sm">
               <div className="flex items-center justify-between">
@@ -321,7 +322,7 @@ export function EmailTemplateEditor({ id }: { id: string | null }) {
             <p><span className="font-medium">{t('subject')}:</span> {draft.subject}</p>
             {draft.previewText ? <p>{draft.previewText}</p> : null}
           </div>
-          <EmailPreview html={draft.html} params={sampleParams(draft.params)} />
+          <EmailPreview html={draft.html} params={sampleParams(derived)} />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-muted-foreground text-xs">{!saved || dirty ? t('testSavesFirst') : t('previewNote')}</p>
             {editable ? (

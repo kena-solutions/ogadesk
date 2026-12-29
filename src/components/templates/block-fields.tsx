@@ -8,7 +8,6 @@ import { CSS } from '@dnd-kit/utilities';
 import { AlignJustify, GripVertical, Link2, Link2Off, Monitor, Plus, Smartphone, MonitorSmartphone, Trash2 } from 'lucide-react';
 
 import { ImagePicker } from '@/components/media/image-picker';
-import { VariablePicker } from '@/components/templates/variable-picker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented-control';
@@ -130,11 +129,7 @@ function BlockFields({ block, update, style }: { block: Block; update: (patch: R
     case 'text':
       return (
         <>
-          <Field label={t('fText')}>
-            <Textarea data-personalize rows={6} value={block.text} maxLength={5000} onChange={(e) => update({ text: e.target.value, html: undefined })} />
-            {block.html ? <p className="text-muted-foreground text-xs">{t('textFormatted')}</p> : null}
-            <div className="flex justify-end"><VariablePicker onPick={(tag) => update({ text: `${block.text}${tag}` })} /></div>
-          </Field>
+          <p className="text-muted-foreground rounded-lg border border-dashed p-3 text-xs">{t('textInPlace')}</p>
           <Field label={`${t('fSize')}: ${block.size}px`}><input type="range" min={12} max={24} value={block.size} onChange={(e) => update({ size: Number(e.target.value) })} className="w-full" /></Field>
           <AlignField value={block.align} onChange={(align) => update({ align })} />
           <ColorField label={t('fColor')} value={block.color} fallback={style.textColor} optional onChange={(color) => update({ color })} />

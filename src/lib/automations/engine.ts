@@ -9,7 +9,6 @@ import type {
   ConditionStepConfig,
   KeywordMatchTriggerConfig,
   InteractiveReplyTriggerConfig,
-  TagTriggerConfig,
   SendMessageStepConfig,
   SendButtonsStepConfig,
   SendListStepConfig,
@@ -31,7 +30,9 @@ import { smsAccess } from '@/lib/channels/sms/access'
 import { queueAutomationSend } from '@/lib/campaigns/automation-send'
 import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { getT } from '@/lib/i18n/translate'
+import type { ChannelId } from '@/lib/channels/registry'
 import { isWithinTimeWindow } from './time-of-day'
+import { channelsFor, tagIdsOf, triggerChannels } from './trigger-config'
 
 /** Step errors land in automation_logs and are shown on the logs page. */
 const tErr = getT('LibErrors.engine')
@@ -55,6 +56,12 @@ export interface AutomationContext {
   agent_id?: string
   /** Button / list-row id the customer tapped, for interactive_reply. */
   interactive_reply_id?: string
+  /** Channel the triggering conversation is on. Unset = WhatsApp. 'email' is what allows email replies. */
+  channel?: ChannelId
+  /** Subject of the triggering email, matched by keyword triggers alongside the body. */
+  email_subject?: string
+  /** Set on a queued row that has not started yet: one contact of a scheduled run. */
+  scheduled_start?: boolean
 }
 
 export interface DispatchInput {
@@ -198,6 +205,22 @@ export async function resumePendingExecution(pending: {
   }
 
   try {
+    if (pending.context?.scheduled_start) {
+      if ((automation as Automation).trigger_type !== 'time_based') {
+        await markPending(pending.id, 'expired')
+        return
+      }
+      const context: AutomationContext = { ...pending.context }
+      delete context.scheduled_start
+      await executeAutomation(automation as Automation, {
+        accountId: (automation as Automation).account_id,
+        triggerType: 'time_based',
+        contactId: pending.contact_id,
+        context,
+      })
+      await markPending(pending.id, 'done')
+      return
+    }
     const resumePoint = await resolveResumePoint(pending, pending.automation_id)
     if (!resumePoint) {
       await markPending(pending.id, 'expired')
@@ -227,7 +250,7 @@ export interface AwaitingReplyInput {
   contactId: string
   /** The inbound that may be the reply. Overwrites the parked run's
    *  message fields so the steps after the wait see the reply. */
-  context: Pick<AutomationContext, 'message_text' | 'conversation_id' | 'interactive_reply_id'>
+  context: Pick<AutomationContext, 'message_text' | 'conversation_id' | 'interactive_reply_id' | 'channel'>
 }
 
 /**
@@ -308,6 +331,7 @@ export async function resumeAwaitingReply(input: AwaitingReplyInput): Promise<bo
         message_text: input.context.message_text ?? '',
         conversation_id: input.context.conversation_id,
         interactive_reply_id: input.context.interactive_reply_id,
+        channel: input.context.channel,
       },
       ...resumePoint,
       logId: pending.log_id,
@@ -396,12 +420,12 @@ async function resolveResumePoint(
 
 export const STALLED_CLAIM_MS = 15 * 60 * 1000
 
-export async function claimPendingExecution(id: string, now: Date = new Date()): Promise<boolean> {
+export async function claimPendingExecution(id: string, now: Date = new Date(), from: 'pending' | 'queued' = 'pending'): Promise<boolean> {
   const { data } = await supabaseAdmin()
     .from('automation_pending_executions')
     .update({ status: 'running', claimed_at: now.toISOString() })
     .eq('id', id)
-    .eq('status', 'pending')
+    .eq('status', from)
     .select('id')
     .maybeSingle()
   return Boolean(data)
@@ -757,6 +781,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         contactId: args.contactId,
         text,
         whatsappConfigId: cfg.whatsapp_config_id ?? null,
+        ...(args.context.channel === 'email' ? { allowEmail: true } : {}),
       })
       return `sent via Meta (${whatsapp_message_id})`
     }
@@ -1187,20 +1212,24 @@ export function matchesWholeWord(
 }
 
 export function triggerMatches(automation: Automation, ctx: AutomationContext | undefined): boolean {
+  if (channelsFor(automation.trigger_type).length > 0) {
+    if (!triggerChannels(automation.trigger_config).includes(ctx?.channel ?? 'whatsapp')) return false
+  }
+
   if (automation.trigger_type === 'keyword_match') {
     const cfg = automation.trigger_config as KeywordMatchTriggerConfig
     if (!cfg?.keywords || cfg.keywords.length === 0) return false
-    const text = (ctx?.message_text ?? '').toString()
-    if (!text) return false
-    if (cfg.match_type === 'word') {
-      return cfg.keywords.some((raw) =>
-        matchesWholeWord(text, raw, cfg.case_sensitive),
-      )
-    }
-    const haystack = cfg.case_sensitive ? text : text.toLowerCase()
-    return cfg.keywords.some((raw) => {
-      const k = cfg.case_sensitive ? raw : raw.toLowerCase()
-      return cfg.match_type === 'exact' ? haystack === k : haystack.includes(k)
+    // An email is matched on its body and, separately, its subject.
+    const texts = [ctx?.message_text, ctx?.email_subject].map((v) => (v ?? '').toString()).filter(Boolean)
+    return texts.some((text) => {
+      if (cfg.match_type === 'word') {
+        return cfg.keywords.some((raw) => matchesWholeWord(text, raw, cfg.case_sensitive))
+      }
+      const haystack = cfg.case_sensitive ? text : text.toLowerCase()
+      return cfg.keywords.some((raw) => {
+        const k = cfg.case_sensitive ? raw : raw.toLowerCase()
+        return cfg.match_type === 'exact' ? haystack === k : haystack.includes(k)
+      })
     })
   }
 
@@ -1223,9 +1252,14 @@ export function triggerMatches(automation: Automation, ctx: AutomationContext | 
   }
 
   if (automation.trigger_type === 'tag_added') {
-    const cfg = automation.trigger_config as TagTriggerConfig
     const tagId = ctx?.tag_id
-    return Boolean(tagId && cfg?.tag_id && cfg.tag_id === tagId)
+    return Boolean(tagId && tagIdsOf(automation.trigger_config).includes(tagId))
+  }
+
+  if (automation.trigger_type === 'conversation_assigned') {
+    const want = (automation.trigger_config as { agent_id?: string } | null)?.agent_id
+    // No teammate chosen = anyone.
+    return !want || want === ctx?.agent_id
   }
 
   return true

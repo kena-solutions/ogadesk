@@ -14,9 +14,8 @@ import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { isComplete, type VariableMapping } from '@/lib/broadcasts/params';
 import { createClient } from '@/lib/supabase/client';
 import { useTemplateParams } from '@/components/templates/params-context';
-import { paramTag, parseParamTag } from '@/lib/templates/params';
+import { PARAM_KEY, paramTag, parseParamTag } from '@/lib/templates/params';
 import { bindTag, mappingToTag, parseTag, sampleValue } from '@/lib/templates/variable-tags';
-import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import type { CustomField, Tag } from '@/types';
 
@@ -46,9 +45,12 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
   const [mapping, setMapping] = useState<VariableMapping>(START);
   const [fields, setFields] = useState<CustomField[] | null>(null);
   const [tags, setTags] = useState<Tag[]>([]);
-  const [tab, setTab] = useState<'basic' | 'advanced' | 'param'>('basic');
-  const params = useTemplateParams();
-  const [paramKey, setParamKey] = useState('');
+  const [tab, setTab] = useState<'basic' | 'advanced'>('basic');
+  // A transactional template's own parameters, listed first in the contact field list.
+  const { on: paramsOn, params, setSample } = useTemplateParams();
+  const [paramSel, setParamSel] = useState('');
+  const [newKey, setNewKey] = useState('');
+  const [sample, setSampleText] = useState('');
   const [paramFallback, setParamFallback] = useState('');
   const [syntax, setSyntax] = useState('');
   const editing = initialTag !== undefined;
@@ -71,17 +73,24 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
     setMapping(START);
     setSyntax(initialTag ? `{{ ${initialTag.replace(/^\{\{\s*|\s*\}\}$/g, '')} }}` : '');
     const asParam = initialTag ? parseParamTag(initialTag) : null;
-    setParamKey(asParam?.key ?? '');
+    setParamSel(asParam ? `param:${asParam.key}` : '');
+    setNewKey('');
+    setSampleText(asParam ? (params.find((p) => p.key === asParam.key)?.sample ?? '') : '');
     setParamFallback(asParam?.fallback ?? '');
-    setTab(asParam ? 'param' : initialTag && !parseTag(initialTag.replace(/^\{\{|\}\}$/g, '')) ? 'advanced' : 'basic');
+    setTab(!asParam && initialTag && !parseTag(initialTag.replace(/^\{\{|\}\}$/g, '')) ? 'advanced' : 'basic');
     return () => void (cancelled = true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialTag]);
 
   const chosen = withoutEmptyFallback(mapping);
   const basicTag = isComplete(chosen) ? mappingToTag(chosen, { customFields: fields ?? [], tags }) : '';
   const written = syntax.match(WHOLE_TAG);
   const advancedTag = written ? `{{${written[1]}}}` : '';
-  const tag = tab === 'advanced' ? advancedTag : tab === 'param' ? (paramKey ? paramTag(paramKey, paramFallback) : '') : basicTag;
+  const paramKey = paramSel === 'param:+' ? newKey : paramSel.replace(/^param:/, '');
+  const paramValid = PARAM_KEY.test(paramKey);
+  const paramTagText = paramSel && paramValid ? paramTag(paramKey, paramFallback) : '';
+  const tag = tab === 'advanced' ? advancedTag : paramSel ? paramTagText : basicTag;
+  const paramOptions = paramsOn ? [{ value: 'param:+', label: t('paramNew') }, ...params.map((p) => ({ value: `param:${p.key}`, label: t('paramOption', { key: p.key }) }))] : undefined;
   const example = !basicTag
     ? ''
     : sampleValue(chosen.type === 'custom_field' ? { ...chosen, value: fields?.find((f) => f.id === chosen.value)?.field_name ?? '' } : chosen, {
@@ -97,34 +106,7 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>
-        {editing || params.length > 0 ? (
-          <SegmentedControl
-            value={tab}
-            onChange={setTab}
-            options={[
-              { value: 'basic', label: t('basicSettings') },
-              ...(params.length > 0 || tab === 'param' ? [{ value: 'param' as const, label: t('paramTab') }] : []),
-              ...(editing ? [{ value: 'advanced' as const, label: t('advancedSettings') }] : []),
-            ]}
-          />
-        ) : null}
-        {tab === 'param' ? (
-          <div className="space-y-3 text-sm">
-            <p className="text-muted-foreground">{t('paramTabHint')}</p>
-            <div className="flex flex-wrap gap-1.5">
-              {params.map((p) => (
-                <button key={p.key} type="button" onClick={() => setParamKey(p.key)} className={cn('rounded-md border px-2.5 py-1 font-mono text-xs', paramKey === p.key ? 'border-primary bg-primary/5' : 'hover:bg-muted')}>
-                  {p.key}
-                </button>
-              ))}
-              {paramKey && !params.some((p) => p.key === paramKey) ? <span className="text-destructive text-xs">{t('paramMissing', { key: paramKey })}</span> : null}
-            </div>
-            <label className="block space-y-1 font-medium">
-              {t('paramFallback')}
-              <Input value={paramFallback} maxLength={40} onChange={(e) => setParamFallback(e.target.value.replace(/["{}|\\<>\r\n]/g, ''))} />
-            </label>
-          </div>
-        ) : null}
+        {editing ? <SegmentedControl value={tab} onChange={setTab} options={[{ value: 'basic', label: t('basicSettings') }, { value: 'advanced', label: t('advancedSettings') }]} /> : null}
         {tab === 'basic' ? (
           <>
             <VariableMappingCard
@@ -137,8 +119,32 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
               customFields={fields ?? []}
               loadingFields={fields === null}
               tags={tags}
+              paramOptions={paramOptions}
+              paramSelected={paramSel}
+              onParamPick={setParamSel}
             />
-            {basicTag ? (
+            {paramSel ? (
+              <div className="space-y-3 text-sm">
+                {paramSel === 'param:+' ? (
+                  <label className="block space-y-1 font-medium">
+                    {t('paramName')}
+                    <Input value={newKey} maxLength={32} placeholder={t('paramNamePlaceholder')} className="font-mono text-xs" onChange={(e) => setNewKey(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '_'))} />
+                    {newKey && !paramValid ? <span className="text-destructive block text-xs font-normal">{t('paramNameInvalid')}</span> : <span className="text-muted-foreground block text-xs font-normal">{t('paramNameHint')}</span>}
+                  </label>
+                ) : null}
+                <label className="block space-y-1 font-medium">
+                  {t('paramExample')}
+                  <Input value={sample} maxLength={80} placeholder={t('paramExamplePlaceholder')} onChange={(e) => setSampleText(e.target.value)} />
+                  <span className="text-muted-foreground block text-xs font-normal">{t('paramExampleHint')}</span>
+                </label>
+                <label className="block space-y-1 font-medium">
+                  {t('paramFallback')}
+                  <Input value={paramFallback} maxLength={40} onChange={(e) => setParamFallback(e.target.value.replace(/["{}|\\<>\r\n]/g, ''))} />
+                </label>
+                {paramTagText ? <p className="bg-muted text-muted-foreground rounded-lg p-3 font-mono text-xs break-all">{paramTagText}</p> : null}
+              </div>
+            ) : null}
+            {!paramSel && basicTag ? (
               <div className="bg-muted space-y-1 rounded-lg p-3 text-sm">
                 <p><span className="text-muted-foreground">{t('personalizeExample')}</span> {example}</p>
                 <p className="text-muted-foreground font-mono text-xs break-all">{basicTag}</p>
@@ -156,7 +162,7 @@ export function VariableDialog({ open, onOpenChange, initialTag, title, descript
           </div>
         ) : null}
         <div className="flex justify-end">
-          <Button type="button" disabled={!tag} onClick={() => { onOpenChange(false); onSave(tag); }}>
+          <Button type="button" disabled={!tag} onClick={() => { if (paramSel && tab === 'basic') setSample(paramKey, sample); onOpenChange(false); onSave(tag); }}>
             {saveLabel}
           </Button>
         </div>

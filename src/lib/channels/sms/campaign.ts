@@ -14,6 +14,7 @@ import { sendGate } from './limits'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { AtError, parseCost, verdictFor, type AtClient } from './africastalking'
 import { loadRates, rateFor, smsNumber, type CountryRate } from './rates'
+import { fillParams } from '@/lib/templates/params'
 import { smsLength } from './segments'
 
 // SMS campaigns. They share the campaign tables and the chunking of email campaigns (startCampaign); this file
@@ -52,8 +53,10 @@ export async function createSmsCampaign(db: SupabaseClient, accountId: string, u
   if (t.category === 'transactional') throw new CampaignError('invalid', 'Transactional templates are sent through the API, not in a broadcast.')
   const sender = await pickSender(db, input.senderId)
   if (!sender) throw new CampaignError('no_sender', 'No sender ID is available yet.')
+  // A {{param.x}} tag has no value in a broadcast: it becomes its fallback, or nothing, never raw text.
+  const text = fillParams(t.body, {}).trim()
   const { data, error } = await db.from('campaigns').insert({
-    account_id: accountId, created_by: userId, channel: 'sms', name, body: t.body, links: findLinks(t.body), sms_template_id: t.id, sender_id: sender.id,
+    account_id: accountId, created_by: userId, channel: 'sms', name, body: text, links: findLinks(text), sms_template_id: t.id, sender_id: sender.id,
     audience_filter: input.audience as unknown as Record<string, unknown>, permission_confirmed: true,
   }).select('id').single()
   if (error || !data) throw new Error(`Could not save the campaign: ${error?.message ?? 'unknown'}`)

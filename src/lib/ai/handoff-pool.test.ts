@@ -14,7 +14,7 @@ function fakeDb(opts: { pool?: string[]; next?: string | null }) {
         return {
           update: (row: Record<string, unknown>) => {
             log.updates.push(row)
-            return { eq: () => ({ is: async (col: string) => (log.isNull.push(col), { error: null }) }) }
+            return { eq: () => ({ is: (col: string) => (log.isNull.push(col), { select: async () => ({ data: [], error: null }) }) }) }
           },
         }
       }

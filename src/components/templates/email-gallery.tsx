@@ -22,6 +22,8 @@ export interface PickedContent {
   previewText?: string;
   /** Set by "Create with AI" from the kind of email chosen. */
   category?: TemplateCategory;
+  /** Parameters the AI used (transactional), with example values. */
+  params?: { key: string; sample: string }[];
 }
 
 type Group = 'mine' | 'basic' | 'ready';

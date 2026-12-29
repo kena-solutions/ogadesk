@@ -1066,6 +1066,10 @@ export function MessageThread({
       }
 
       onAssignChange(conversation.id, assignedAgentId);
+      // Runs "conversation assigned" automations; the assignment itself is already saved.
+      if (assignedAgentId && assignedAgentId !== conversation.assigned_agent_id) {
+        void fetch(`/api/conversations/${conversation.id}/assigned`, { method: "POST" }).catch(() => {});
+      }
     },
     [conversation, onAssignChange, t],
   );

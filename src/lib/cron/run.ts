@@ -40,6 +40,8 @@ export const CRON_JOBS: readonly CronJob[] = [
   { name: 'fx-refresh', path: '/api/currency/refresh', method: 'POST', secret: 'AUTOMATION_CRON_SECRET' },
   // Time-based automations and "wait" steps.
   { name: 'automations', path: '/api/automations/cron', method: 'GET', secret: 'AUTOMATION_CRON_SECRET' },
+  // Scheduled automations: every minute, so they start at the time picked.
+  { name: 'automation-schedules', path: '/api/automations/schedules/cron', method: 'POST', secret: 'AUTOMATION_CRON_SECRET', everyMinute: true },
   // Time out abandoned chatbot flow runs.
   { name: 'flows', path: '/api/flows/cron', method: 'GET', secret: 'AUTOMATION_CRON_SECRET' },
   // Pre-compute the views / leads / conversion shown on the forms list.

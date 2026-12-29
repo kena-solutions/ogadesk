@@ -10,6 +10,7 @@ import { mergeClickIds } from '@/lib/contacts/inbound-source'
 import { writeContactCustomFields } from '@/lib/custom-fields/contact-values'
 import { bulkResolveRecords } from '@/lib/custom-fields/server'
 import { runAutomationsForTrigger } from '@/lib/automations/engine'
+import { dispatchConversationAssigned } from '@/lib/automations/assigned'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import { assertFeature as assertPlanFeature } from '@/lib/billing/entitlements'
 import { assertMessageQuota } from '@/lib/billing/usage'
@@ -669,6 +670,7 @@ export async function runSideEffects(db: Db, c: FinishCtx): Promise<void> {
           .eq('conversation_id', conversationId)
           .eq('type', 'conversation_assigned')
           .gte('created_at', new Date(Date.now() - 60_000).toISOString())
+        await dispatchConversationAssigned(db, accountId, conversationId, agent)
       }
     })
 

@@ -12,6 +12,7 @@ import { reserveOutbound, updateOutbound } from '@/lib/outbound/queue'
 import { deliverTemplateEmail } from './email-test'
 import { getEmailTemplate } from './email-templates'
 import { fillParams, missingParams } from './params'
+import { recordTransactionalSend } from './transactional-events'
 import { getSmsTemplate } from './sms-templates'
 import { fillSample } from './variable-tags'
 import { fillVariables, type TemplateVariable } from './variables'
@@ -32,6 +33,8 @@ const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/
 export interface TransactionalResult {
   channel: 'email' | 'sms'
   status: 'sent' | 'unconfirmed'
+  /** The id its delivery webhooks carry (`message_id`). Not given for a repeat. */
+  message_id?: string
   to: string
   /** SMS only. */
   parts?: number
@@ -74,7 +77,9 @@ export async function sendTransactionalEmail(db: SupabaseClient, accountId: stri
   const values: Partial<Record<TemplateVariable, string>> = name ? { name, first_name: name.split(/\s+/)[0] ?? '' } : { name: '', first_name: '' }
   try {
     const out = await deliverTemplateEmail(db, accountId, template, to, { keys: [ledgerKey('email', input.idempotencyKey)], subjectPrefix: '', params, contact: values })
-    return { channel: 'email', status: 'sent', to, ...(out.duplicate ? { duplicate: true } : {}) }
+    if (out.duplicate) return { channel: 'email', status: 'sent', to, duplicate: true }
+    const messageId = await recordTransactionalSend(db, { accountId, channel: 'email', providerId: out.providerId ?? null, recipient: to, templateId: template.id })
+    return { channel: 'email', status: 'sent', ...(messageId ? { message_id: messageId } : {}), to }
   } catch (err) {
     if (err instanceof EmailDomainError) {
       if (err.code === 'limit') throw new TransactionalError('quota_exceeded', 'Your email allowance is used up', 402)
@@ -143,7 +148,8 @@ export async function sendTransactionalSms(db: SupabaseClient, accountId: string
     }
     if (verdict.kind === 'accepted') {
       await updateOutbound(db, slot, { status: 'sent', payload: {} })
-      return { channel: 'sms', status: 'sent', to: number, parts, credits }
+      const messageId = await recordTransactionalSend(db, { accountId, channel: 'sms', providerId: result.messageId || null, recipient: number, templateId: template.id })
+      return { channel: 'sms', status: 'sent', ...(messageId ? { message_id: messageId } : {}), to: number, parts, credits }
     }
     await refund()
     await give(verdict.reason)

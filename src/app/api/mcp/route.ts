@@ -1,7 +1,7 @@
 /**
  * Hosted MCP endpoint (Streamable HTTP, stateless).
  *
- *   POST /api/mcp   Authorization: Bearer wacrm_live_…   (or  X-API-Key: wacrm_live_…, or  ?key=wacrm_live_…)
+ *   POST /api/mcp   Authorization: Bearer ogadesk_live_…   (or  X-API-Key: ogadesk_live_…, or  ?key=ogadesk_live_…)
  *
  * Auth is the same API key as the public API; its scopes decide which
  * tools exist (see lib/mcp/server.ts). A fresh server + transport is

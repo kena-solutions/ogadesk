@@ -9,6 +9,7 @@ vi.mock('@/lib/channels/sms/campaign', () => ({ pickSender: vi.fn() }))
 vi.mock('@/lib/channels/sms/limits', () => ({ sendGate: vi.fn() }))
 vi.mock('@/lib/channels/sms/africastalking', async (orig) => ({ ...(await orig<typeof import('@/lib/channels/sms/africastalking')>()), platformAt: vi.fn() }))
 vi.mock('@/lib/outbound/queue', () => ({ reserveOutbound: vi.fn(), updateOutbound: vi.fn() }))
+vi.mock('./transactional-events', () => ({ recordTransactionalSend: vi.fn() }))
 
 import { loadRates } from '@/lib/channels/sms/rates'
 import { smsAccess } from '@/lib/channels/sms/access'
@@ -16,6 +17,8 @@ import { pickSender } from '@/lib/channels/sms/campaign'
 import { sendGate } from '@/lib/channels/sms/limits'
 import { platformAt } from '@/lib/channels/sms/africastalking'
 import { reserveOutbound } from '@/lib/outbound/queue'
+
+import { recordTransactionalSend } from './transactional-events'
 
 import { deliverTemplateEmail } from './email-test'
 import { getEmailTemplate } from './email-templates'
@@ -37,6 +40,7 @@ const TPL = '3f1c9a52-8b1e-4d6e-9a41-2b7e5c0d1f11'
 beforeEach(() => {
   vi.resetAllMocks()
   vi.mocked(reserveOutbound).mockResolvedValue({ id: 'slot' })
+  vi.mocked(recordTransactionalSend).mockResolvedValue('send-1')
 })
 
 describe('transactional email', () => {
@@ -59,9 +63,10 @@ describe('transactional email', () => {
   })
   it('sends with the caller\'s values, one ledger slot per Idempotency-Key', async () => {
     vi.mocked(getEmailTemplate).mockResolvedValue(email as never)
-    vi.mocked(deliverTemplateEmail).mockResolvedValue({ sentTo: 'x@y.test' })
+    vi.mocked(deliverTemplateEmail).mockResolvedValue({ sentTo: 'x@y.test', providerId: 'pm1' })
     const out = await sendTransactionalEmail(fakeDb().db, 'a', { to: ' x@y.test ', template: { id: TPL, params: { order_id: 'B7', amount: 9, extra: 'ignored' } }, idempotencyKey: 'k1' })
-    expect(out).toEqual({ channel: 'email', status: 'sent', to: 'x@y.test' })
+    expect(out).toEqual({ channel: 'email', status: 'sent', message_id: 'send-1', to: 'x@y.test' })
+    expect(recordTransactionalSend).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ channel: 'email', providerId: 'pm1', recipient: 'x@y.test' }))
     expect(deliverTemplateEmail).toHaveBeenCalledWith(expect.anything(), 'a', email, 'x@y.test', expect.objectContaining({ keys: ['txn:email:k1'], subjectPrefix: '', params: { order_id: 'B7', amount: '9' } }))
   })
   it('says so when the same key was used before', async () => {
@@ -88,7 +93,8 @@ describe('transactional sms', () => {
     const send = ready()
     const { db, calls } = fakeDb()
     const out = await sendTransactionalSms(db, 'a', { to: '+234 801 234 5678', template: { id: TPL, params: ok } })
-    expect(out).toMatchObject({ channel: 'sms', status: 'sent', to: '+2348012345678', parts: 1, credits: 2 })
+    expect(out).toMatchObject({ channel: 'sms', status: 'sent', message_id: 'send-1', to: '+2348012345678', parts: 1, credits: 2 })
+    expect(recordTransactionalSend).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ channel: 'sms', providerId: 'm1', recipient: '+2348012345678' }))
     expect(send).toHaveBeenCalledWith({ message: 'Order A9 of 100 is paid.', senderId: 'ACME', to: ['+2348012345678'] })
     expect(calls).toEqual(['claim_sms_credits'])
   })

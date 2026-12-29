@@ -59,6 +59,11 @@ describe('createSmsCampaign', () => {
     await createSmsCampaign(db, ACC, 'u1', input)
     expect(calls.find((c) => c.op === 'insert')!.arg).toMatchObject({ channel: 'sms', body: 'Hello', sms_template_id: 't1', sender_id: 's1', links: [] })
   })
+  it('never leaves a {{param.x}} tag in the text: its fallback, or nothing', async () => {
+    const { db, calls } = fakeDb({ sms_templates: { id: 't1', body: 'Hi {{param.n | default: "there"}}, ref {{param.id}}', status: 'ready' }, sms_sender_ids: [sender] })
+    await createSmsCampaign(db, ACC, 'u1', input)
+    expect(calls.find((c) => c.op === 'insert')!.arg).toMatchObject({ body: 'Hi there, ref' })
+  })
   it('needs a ready template of this workspace and a sender', async () => {
     const ok = { sms_templates: { id: 't1', body: 'Hello', status: 'ready' }, sms_sender_ids: [sender] }
     await expect(createSmsCampaign(fakeDb({ ...ok, sms_templates: { id: 't1', body: 'x', status: 'ready', category: 'transactional' } }).db, ACC, null, input)).rejects.toThrow('API')

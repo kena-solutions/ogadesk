@@ -29,7 +29,7 @@ export async function POST(request: Request) {
     const db = supabaseAdmin()
     if (!(await channelState(db, accountId)).visible.includes('email')) return NextResponse.json({ error: 'unavailable' }, { status: 403 })
 
-    const body = (await request.json().catch(() => null)) as { mode?: unknown; kind?: unknown; prompt?: unknown; blocks?: unknown; instruction?: unknown; text?: unknown } | null
+    const body = (await request.json().catch(() => null)) as { mode?: unknown; kind?: unknown; prompt?: unknown; blocks?: unknown; instruction?: unknown; text?: unknown; transactional?: unknown } | null
     const text = body?.mode === 'refine' || body?.mode === 'rewrite' ? body.instruction : body?.prompt
     if (typeof text !== 'string' || !text.trim()) return NextResponse.json({ error: 'invalid' }, { status: 400 })
     if (text.length > MAX_PROMPT) return NextResponse.json({ error: 'too_long' }, { status: 400 })
@@ -41,10 +41,12 @@ export async function POST(request: Request) {
       if (original.length > MAX_TEXT) return NextResponse.json({ error: 'too_long' }, { status: 400 })
       return NextResponse.json({ text: await rewriteText(db, accountId, { text: original, instruction: text, brand }) })
     }
+    const { data: fields } = await db.from('custom_fields').select('field_name').eq('account_id', accountId).limit(30)
+    const customFields = ((fields ?? []) as { field_name: string | null }[]).map((f) => (f.field_name ?? '').replace(/["{}|\n\r\\]/g, ' ').trim().slice(0, 40)).filter(Boolean)
     const out = body?.mode === 'refine'
-      ? await refineEmail(db, accountId, { doc: body.blocks, instruction: text, brand })
-      : await generateEmail(db, accountId, { kind: typeof body?.kind === 'string' ? body.kind : null, prompt: text, brand })
-    return NextResponse.json({ subject: out.subject, previewText: out.previewText, blocks: out.doc })
+      ? await refineEmail(db, accountId, { doc: body.blocks, instruction: text, brand, customFields, transactional: body.transactional === true })
+      : await generateEmail(db, accountId, { kind: typeof body?.kind === 'string' ? body.kind : null, prompt: text, brand, customFields })
+    return NextResponse.json({ subject: out.subject, previewText: out.previewText, blocks: out.doc, params: out.params })
   } catch (err) {
     if (err instanceof AiError) return NextResponse.json({ error: err.code }, { status: err.status >= 400 && err.status < 600 ? err.status : 502 })
     return toErrorResponse(err)

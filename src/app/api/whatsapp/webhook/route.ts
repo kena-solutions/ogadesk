@@ -987,6 +987,7 @@ async function processMessage(
           message_text: inboundText,
           conversation_id: conversation.id,
           interactive_reply_id: interactiveReplyId ?? undefined,
+          channel: 'whatsapp',
         },
       })
   const contentConsumed = flowConsumed || automationConsumed
@@ -1037,6 +1038,7 @@ async function processMessage(
         // Only set on interactive taps; drives the interactive_reply
         // trigger's exact-id match.
         interactive_reply_id: interactiveReplyId ?? undefined,
+        channel: 'whatsapp',
       },
     }).catch((err) => console.error('[automations] dispatch failed:', err))
   }

@@ -1979,15 +1979,15 @@
         },
         "conversation_assigned": {
           "label": "Conversation Assigned",
-          "hint": "When assigned to an agent"
+          "hint": "When a chat is assigned by a teammate, a form, a flow or the AI"
         },
         "tag_added": {
           "label": "Tag Added",
-          "hint": "When a tag is added to a contact"
+          "hint": "When any of the picked tags is added to a contact (once for each tag added)"
         },
         "time_based": {
-          "label": "Time-Based",
-          "hint": "On a recurring schedule"
+          "label": "On a Schedule",
+          "hint": "On a schedule, for the contacts you choose"
         },
         "form_submitted": {
           "label": "Form Submitted",
@@ -2001,9 +2001,6 @@
       "replyIds": "Reply IDs",
       "replyIdsHint": "yes, no, more_info",
       "replyIdsHelp": "Comma-separated button/list-row ids to match, exact. Use the same ids you set on a Send Buttons / Send List step.",
-      "schedule": "Schedule",
-      "scheduleHint": "Cron expression (e.g. 0 9 * * 1-5)",
-      "schedulePlaceholder": "Cron expression or HH:mm",
       "active": "Active",
       "activeAria": "Active",
       "save": "Save",
@@ -2140,6 +2137,49 @@
         "noUrl": "no url",
         "emailTemplate": "email template chosen",
         "smsTemplate": "SMS template chosen"
+      },
+      "triggerConfig": {
+        "channels": "Channels",
+        "pickChannel": "Pick at least one channel, or this will not run.",
+        "emailRules": "Email: automatic and no-reply mail is ignored, and a conversation gets at most 3 automatic replies a day.",
+        "tags": "Tags",
+        "pickTags": "Pick tags…",
+        "tagsPicked": "{count, plural, one {# tag picked} other {# tags picked}}",
+        "searchTags": "Search tags",
+        "noTags": "No tags yet. Create one from Contacts.",
+        "noTagMatch": "No tag matches.",
+        "unknownTag": "Deleted tag",
+        "removeTag": "Remove {name}",
+        "assignedTo": "Assigned to",
+        "anyone": "Anyone",
+        "repeats": "Repeats",
+        "repeat": {
+          "daily": "Every day",
+          "weekdays": "Every weekday (Mon–Fri)",
+          "weekly": "Weekly",
+          "monthly": "Monthly"
+        },
+        "dayOfMonth": "Day of the month",
+        "monthHint": "Shorter months use their last day.",
+        "time": "Time",
+        "timezone": "Time zone",
+        "nextRuns": "Next runs",
+        "incomplete": "Pick a day and time to see the next runs.",
+        "runsFor": "Who it runs for",
+        "audience": {
+          "tag": "Contacts with a tag",
+          "segment": "A segment",
+          "quiet": "Quiet conversations"
+        },
+        "pickSegment": "Pick a segment…",
+        "noSegments": "No segments yet. Create one from Contacts.",
+        "quietFor": "No messages for",
+        "days": "days",
+        "quietOnce": "Each quiet chat is handled once, and again only after the customer writes. Closed chats are skipped.",
+        "audienceLimit": "Up to {max, number} contacts per run. Blocked contacts are skipped.",
+        "warnEmailButtons": "Buttons and lists cannot be sent by email. Those steps fail for email conversations.",
+        "warnTemplate": "WhatsApp templates only send on WhatsApp chats.",
+        "warnWindow": "WhatsApp only allows a free-form message within 24 hours of the customer’s last one. Use a template to reach people after that."
       }
     }
   },
@@ -5039,10 +5079,12 @@
       "keywordRequired": "at least one keyword is required",
       "keywordsEmpty": "keywords cannot be empty strings",
       "matchTypeInvalid": "match type must be \"exact\", \"contains\" or \"word\"",
-      "scheduleRequired": "schedule is required",
+      "scheduleRequired": "Set when the schedule runs",
       "replyIdRequired": "at least one reply id is required",
       "replyIdsEmpty": "reply ids cannot be empty strings",
-      "aiAgentRequired": "An AI agent is required."
+      "aiAgentRequired": "An AI agent is required.",
+      "audienceRequired": "Choose who the schedule runs for",
+      "channelsInvalid": "Channels must be among: {channels}"
     },
     "templates": {
       "nameRequired": "Template name is required.",
@@ -7904,15 +7946,6 @@
     "apiNoteSms": "Each text uses SMS credits, and one that cannot be sent is not charged.",
     "apiNoteEmail": "Each email counts toward your email allowance.",
     "apiNoteErrors": "Errors come back as an error with a code and a message, for example missing_params or template_not_approved.",
-    "paramsTitle": "Parameters",
-    "paramsHint": "Values your own system sends when it calls the API, like an order number. Add each one to the message with Personalize, then Parameter.",
-    "paramName": "Name",
-    "paramNamePlaceholder": "order_id",
-    "paramExample": "Example value",
-    "paramExamplePlaceholder": "A1042",
-    "paramInsert": "Insert",
-    "paramRemove": "Remove",
-    "paramAdd": "Add a parameter",
     "catTransactional": "Transactional",
     "catMarketing": "Marketing",
     "catTransactionalHint": "Orders, receipts and codes.",
@@ -8187,15 +8220,12 @@
     "aiTextGenerate": "Generate new text",
     "aiTextWriteAbout": "Write a new text about ",
     "aiTextDone": "Text updated. Use Undo to go back.",
-    "textFormatted": "This text has formatting. Edit it by double-clicking it on the canvas; typing here removes the formatting.",
+    "textInPlace": "Double-click the text on the canvas to write it. Use Personalize above to add a name or other detail.",
     "buttonNeedsLink": "Add a link, or the button is left out of the email.",
     "socialNeedsLink": "Icons without a link are left out of the email.",
     "htmlFormat": "Format",
     "padLink": "Change all sides together",
     "editVariable": "Edit variable",
-    "paramTab": "API parameter",
-    "paramTabHint": "Pick a value your system sends when it sends this template.",
-    "paramMissing": "{key} is not one of this template's parameters.",
     "paramFallback": "If missing, write",
     "basicSettings": "Basic settings",
     "advancedSettings": "Advanced settings",
@@ -8203,7 +8233,16 @@
     "variableSyntax": "Variable syntax",
     "syntaxInvalid": "Write the whole variable between double curly brackets.",
     "saveAndSendTest": "Save & send test email",
-    "testSavesFirst": "Your changes are saved first, then the test is sent to your own address."
+    "testSavesFirst": "Your changes are saved first, then the test is sent to your own address.",
+    "paramNew": "+ New parameter",
+    "paramOption": "Your parameter: {key}",
+    "paramName": "Name",
+    "paramNamePlaceholder": "order_id",
+    "paramNameInvalid": "Use lowercase letters, numbers and _ only.",
+    "paramNameHint": "The name your system sends in the API, like code or order_id.",
+    "paramExample": "Example value",
+    "paramExamplePlaceholder": "482910",
+    "paramExampleHint": "Shown in previews and tests. Your system sends the real value."
   },
   "EmailCampaigns": {
     "checkSkip": "Skip addresses that look undeliverable",

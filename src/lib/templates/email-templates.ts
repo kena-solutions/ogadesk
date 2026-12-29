@@ -40,7 +40,7 @@ export interface EmailTemplate extends EmailTemplateSummary {
   params: TemplateParam[]
 }
 
-const SUMMARY_COLUMNS = 'id, name, subject, status, issues, review_note, editor, category, updated_at'
+const SUMMARY_COLUMNS = 'id, name, subject, status, issues, review_note, editor, category, preview, updated_at'
 const COLUMNS = `${SUMMARY_COLUMNS}, body, html, blocks, preview_text, mailbox_id, email_sender_id, sender_name, params`
 export const MAX_TEMPLATES = 100
 
@@ -100,6 +100,8 @@ export function prepare(input: EmailTemplateInput) {
       name,
       subject,
       body,
+      // The list shows this instead of downloading every body.
+      preview: body.replace(/\s+/g, ' ').trim().slice(0, 160),
       html,
       editor,
       blocks,
@@ -117,9 +119,9 @@ export function prepare(input: EmailTemplateInput) {
 }
 
 export async function listEmailTemplates(db: SupabaseClient, accountId: string): Promise<EmailTemplateSummary[]> {
-  const { data, error } = await db.from('email_templates').select(`${SUMMARY_COLUMNS}, body`).eq('account_id', accountId).order('updated_at', { ascending: false })
+  const { data, error } = await db.from('email_templates').select(SUMMARY_COLUMNS).eq('account_id', accountId).order('updated_at', { ascending: false })
   if (error) throw new Error(`Could not read the templates: ${error.message}`)
-  return ((data ?? []) as (EmailTemplateSummary & { body?: string })[]).map(({ body, ...rest }) => ({ ...rest, preview: (body ?? '').replace(/\s+/g, ' ').trim().slice(0, 160) }))
+  return (data ?? []) as EmailTemplateSummary[]
 }
 
 export async function getEmailTemplate(db: SupabaseClient, accountId: string, id: string): Promise<EmailTemplate | null> {

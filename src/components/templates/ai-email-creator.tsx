@@ -41,7 +41,7 @@ export function AiEmailCreator({ onBack, onDone }: { onBack: () => void; onDone:
       toast.error(t(aiErrorKey(out.error)));
       return setStep('prompt'); // the description stays, nothing is lost
     }
-    onDone({ editor: 'blocks', html: '', blocks: out.email.blocks, subject: out.email.subject, previewText: out.email.previewText, category: category === 'transactional' ? 'transactional' : 'marketing' });
+    onDone({ editor: 'blocks', html: '', blocks: out.email.blocks, subject: out.email.subject, previewText: out.email.previewText, category: category === 'transactional' ? 'transactional' : 'marketing', params: out.email.params });
   }
 
   return (

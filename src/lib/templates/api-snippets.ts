@@ -79,7 +79,7 @@ print(res.json())`
     i.channel === 'whatsapp'
       ? '{ "data": { "message_id": "…", "status": "sent", "conversation_id": "…" } }'
       : i.channel === 'email'
-        ? '{ "data": { "channel": "email", "status": "sent", "to": "amina@example.com" } }'
-        : '{ "data": { "channel": "sms", "status": "sent", "to": "+2348012345678", "parts": 1, "credits": 1 } }'
+        ? '{ "data": { "channel": "email", "status": "sent", "message_id": "…", "to": "amina@example.com" } }'
+        : '{ "data": { "channel": "sms", "status": "sent", "message_id": "…", "to": "+2348012345678", "parts": 1, "credits": 1 } }'
   return { endpoint, body, curl, javascript, python, response }
 }

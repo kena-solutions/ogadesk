@@ -294,12 +294,21 @@ describe("validateTriggerForActivation", () => {
   });
 
   it("requires schedule on time_based triggers", () => {
-    expect(validateTriggerForActivation("time_based", {})).toEqual([
-      { path: "trigger.schedule", message: "schedule is required" },
-    ]);
-    expect(
-      validateTriggerForActivation("time_based", { schedule: "0 9 * * *" }),
-    ).toEqual([]);
+    const paths = (config: unknown) => validateTriggerForActivation("time_based", config).map((i) => i.path);
+    expect(paths({})).toEqual(["trigger.schedule", "trigger.audience"]);
+    // The old free-text cron string never ran and is not accepted.
+    expect(paths({ schedule: "0 9 * * *" })).toEqual(["trigger.schedule", "trigger.audience"]);
+    const rule = { frequency: "daily", time: "09:00", timezone: "Africa/Lagos" };
+    expect(paths(rule)).toEqual(["trigger.audience"]);
+    expect(paths({ ...rule, audience: { type: "tag", tag_ids: ["t1"] } })).toEqual([]);
+    expect(paths({ ...rule, frequency: "weekly", weekdays: [], audience: { type: "segment", segment_id: "s" } })).toEqual(["trigger.schedule"]);
+  });
+
+  it("accepts several tags and rejects a channel a trigger cannot use", () => {
+    expect(validateTriggerForActivation("tag_added", { tag_ids: ["a", "b"] })).toEqual([]);
+    expect(validateTriggerForActivation("tag_added", { tag_ids: [] })).toHaveLength(1);
+    expect(validateTriggerForActivation("new_message_received", { channels: ["email"] })).toEqual([]);
+    expect(validateTriggerForActivation("interactive_reply", { reply_ids: ["x"], channels: ["email"] }).map((i) => i.path)).toEqual(["trigger.channels"]);
   });
 
   it("requires tag_id on tag_added triggers", () => {

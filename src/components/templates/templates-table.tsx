@@ -9,6 +9,7 @@ import { toast } from 'sonner';
 import { CheckFilter } from '@/components/broadcasts/broadcasts-table';
 import type { TemplateManagerHandle } from '@/components/settings/template-manager';
 import { STATUS_DOT } from '@/components/templates/status-dot';
+import { TemplatesTableSkeleton } from '@/components/templates/editor-skeleton';
 import { UseViaApi, usableViaApi } from '@/components/templates/use-via-api';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -293,8 +294,8 @@ export function TemplatesTable({
         {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
       </div>
 
-      {loading ? (
-        <Loader2 className="text-muted-foreground size-5 animate-spin" />
+      {loading && rows.length === 0 ? (
+        <TemplatesTableSkeleton />
       ) : rows.length === 0 ? (
         <div className="rounded-xl border border-dashed p-10 text-center">
           <p className="text-sm font-medium">{t('emptyAll')}</p>

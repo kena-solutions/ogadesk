@@ -15,6 +15,8 @@ export const AUTOMATION_REFERENCE = {
     '1. Gather ids first: list_tags / create_tag (tag steps & triggers), list_pipelines (create_deal needs pipeline_id AND stage_id), list_team_members (assign_conversation), list_templates (send_template must name an APPROVED template).',
     '2. create_automation as a draft. 3. Fix everything in activation_issues. 4. update_automation {is_active:true}.',
   ],
+  channels:
+    'Message triggers (new_message_received, first_inbound_message, keyword_match, new_contact_created, interactive_reply) take an optional trigger_config.channels: any of "whatsapp", "web_chat", "email" (no email for interactive_reply). Unset = whatsapp + web_chat; email must be listed. On email only text replies can be sent (at most 3 automatic replies per conversation a day); automatic and no-reply mail never triggers.',
   triggers: {
     new_message_received: { config: {}, when: 'Every inbound message from a contact.' },
     first_inbound_message: { config: {}, when: "A contact's very first inbound message (best for welcome messages)." },
@@ -23,10 +25,20 @@ export const AUTOMATION_REFERENCE = {
       when: 'Inbound text matches any keyword. Prefer match_type "word" for short keywords (contains matches inside longer words).',
     },
     new_contact_created: { config: {}, when: 'A new contact is created.' },
-    conversation_assigned: { config: {}, when: 'A conversation is assigned to an agent.' },
-    tag_added: { config: { tag_id: 'uuid' }, when: 'That tag is added to a contact. Great for drip sequences: tag → welcome → wait → follow-up.' },
+    conversation_assigned: { config: { agent_id: 'optional user_id from list_team_members; empty = anyone' }, when: 'A conversation is assigned by a teammate, form, flow or the AI (not by an automation step).' },
+    tag_added: { config: { tag_ids: ['uuid'] }, when: 'Any of those tags is added to a contact (runs once per tag added). Great for drip sequences: tag → welcome → wait → follow-up.' },
     form_submitted: { config: { form_id: 'optional uuid; empty = any form' }, when: 'A lead submits a form. Answers are available as {{vars.<field>}} (name, email, company, message, phone, custom field keys, hidden params) plus {{vars.score}} and {{vars.qualified}}.' },
-    time_based: { config: { schedule: 'cron expression or "HH:mm"', timezone: 'IANA tz, optional' }, when: 'On a schedule.' },
+    time_based: {
+      config: {
+        frequency: 'daily | weekly | monthly',
+        weekdays: 'weekly only: [0-6], 0 = Sunday ([1,2,3,4,5] = every weekday)',
+        month_day: 'monthly only: 1-31',
+        time: '"HH:mm"',
+        timezone: 'IANA tz, required',
+        audience: '{ "type": "tag", "tag_ids": [..] } | { "type": "segment", "segment_id": .. } | { "type": "quiet", "quiet_days": 3, "channels": [..] }',
+      },
+      when: 'On a schedule, once for each contact of the audience (up to 2000 per run). "quiet" = open chats with no message for that many days, once until the customer writes again. Use send_template for WhatsApp, as contacts are usually outside the 24h window.',
+    },
     interactive_reply: {
       config: { reply_ids: ['btn_yes'] },
       when: 'Customer taps a reply button / list row whose id matches. Chain multi-step menus across automations.',
@@ -69,7 +81,7 @@ export const AUTOMATION_REFERENCE = {
     name: 'Webinar lead nurture',
     description: 'Tag → welcome → wait a day → follow up',
     trigger_type: 'tag_added',
-    trigger_config: { tag_id: '<tag uuid>' },
+    trigger_config: { tag_ids: ['<tag uuid>'] },
     steps: [
       { step_type: 'send_template', step_config: { template_name: 'webinar_welcome', language: 'en_US' } },
       { step_type: 'wait', step_config: { amount: 1, unit: 'days' } },

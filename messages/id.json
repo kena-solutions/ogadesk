@@ -3163,15 +3163,15 @@
         },
         "conversation_assigned": {
           "label": "Percakapan ditugaskan",
-          "hint": "Saat ditugaskan ke agen"
+          "hint": "Saat chat ditugaskan oleh rekan tim, formulir, alur, atau AI"
         },
         "tag_added": {
           "label": "Tag ditambahkan",
-          "hint": "Saat tag ditambahkan ke kontak"
+          "hint": "Saat salah satu tag terpilih ditambahkan ke kontak (sekali per tag)"
         },
         "time_based": {
-          "label": "Berdasarkan waktu",
-          "hint": "Sesuai jadwal berulang"
+          "label": "Terjadwal",
+          "hint": "Sesuai jadwal, untuk kontak yang Anda pilih"
         },
         "form_submitted": {
           "label": "Formulir dikirim",
@@ -3185,9 +3185,6 @@
       "replyIds": "ID balasan",
       "replyIdsHint": "yes, no, more_info",
       "replyIdsHelp": "ID tombol/baris daftar dipisahkan koma untuk dicocokkan persis. Gunakan id yang sama dengan yang Anda atur di langkah Kirim tombol / Kirim daftar.",
-      "schedule": "Jadwal",
-      "scheduleHint": "Ekspresi cron (mis. 0 9 * * 1-5)",
-      "schedulePlaceholder": "Ekspresi cron atau HH:mm",
       "active": "Aktif",
       "activeAria": "Aktif",
       "save": "Simpan",
@@ -3324,6 +3321,49 @@
         "noUrl": "tanpa url",
         "emailTemplate": "templat email dipilih",
         "smsTemplate": "templat SMS dipilih"
+      },
+      "triggerConfig": {
+        "channels": "Saluran",
+        "pickChannel": "Pilih setidaknya satu saluran, atau ini tidak akan berjalan.",
+        "emailRules": "Email: surel otomatis dan no-reply diabaikan, dan satu percakapan menerima maksimal 3 balasan otomatis per hari.",
+        "tags": "Tag",
+        "pickTags": "Pilih tag…",
+        "tagsPicked": "{count, plural, other {# tag dipilih}}",
+        "searchTags": "Cari tag",
+        "noTags": "Belum ada tag. Buat dari Kontak.",
+        "noTagMatch": "Tidak ada tag yang cocok.",
+        "unknownTag": "Tag terhapus",
+        "removeTag": "Hapus {name}",
+        "assignedTo": "Ditugaskan ke",
+        "anyone": "Siapa saja",
+        "repeats": "Pengulangan",
+        "repeat": {
+          "daily": "Setiap hari",
+          "weekdays": "Setiap hari kerja (Sen–Jum)",
+          "weekly": "Mingguan",
+          "monthly": "Bulanan"
+        },
+        "dayOfMonth": "Tanggal",
+        "monthHint": "Bulan yang lebih pendek memakai hari terakhirnya.",
+        "time": "Waktu",
+        "timezone": "Zona waktu",
+        "nextRuns": "Jadwal berikutnya",
+        "incomplete": "Pilih hari dan waktu untuk melihat jadwal berikutnya.",
+        "runsFor": "Dijalankan untuk",
+        "audience": {
+          "tag": "Kontak dengan tag",
+          "segment": "Sebuah segmen",
+          "quiet": "Percakapan yang sepi"
+        },
+        "pickSegment": "Pilih segmen…",
+        "noSegments": "Belum ada segmen. Buat dari Kontak.",
+        "quietFor": "Tanpa pesan selama",
+        "days": "hari",
+        "quietOnce": "Setiap chat yang sepi ditangani sekali, dan lagi hanya setelah pelanggan menulis. Chat yang ditutup dilewati.",
+        "audienceLimit": "Hingga {max, number} kontak per jalan. Kontak yang diblokir dilewati.",
+        "warnEmailButtons": "Tombol dan daftar tidak bisa dikirim lewat email. Langkah itu gagal pada percakapan email.",
+        "warnTemplate": "Templat WhatsApp hanya terkirim di chat WhatsApp.",
+        "warnWindow": "WhatsApp hanya mengizinkan pesan bebas dalam 24 jam sejak pesan terakhir pelanggan. Setelah itu gunakan templat."
       }
     }
   },
@@ -5852,10 +5892,12 @@
       "keywordRequired": "setidaknya satu kata kunci wajib diisi",
       "keywordsEmpty": "kata kunci tidak boleh kosong",
       "matchTypeInvalid": "jenis kecocokan harus \"exact\", \"contains\", atau \"word\"",
-      "scheduleRequired": "jadwal wajib diisi",
+      "scheduleRequired": "Atur kapan jadwal dijalankan",
       "replyIdRequired": "setidaknya satu ID balasan wajib diisi",
       "replyIdsEmpty": "ID balasan tidak boleh kosong",
-      "aiAgentRequired": "Agen AI wajib dipilih."
+      "aiAgentRequired": "Agen AI wajib dipilih.",
+      "audienceRequired": "Pilih untuk siapa jadwal dijalankan",
+      "channelsInvalid": "Saluran harus salah satu dari: {channels}"
     },
     "templates": {
       "nameRequired": "Nama templat wajib diisi.",
@@ -7904,15 +7946,6 @@
     "apiNoteSms": "Setiap SMS memakai kredit SMS, dan yang tidak bisa terkirim tidak ditagih.",
     "apiNoteEmail": "Setiap email dihitung dalam batas email Anda.",
     "apiNoteErrors": "Kesalahan kembali dengan kode dan pesan, misalnya missing_params atau template_not_approved.",
-    "paramsTitle": "Parameter",
-    "paramsHint": "Nilai yang dikirim sistem Anda saat memanggil API, seperti nomor pesanan. Tambahkan ke pesan lewat Personalisasi, lalu Parameter.",
-    "paramName": "Nama",
-    "paramNamePlaceholder": "order_id",
-    "paramExample": "Nilai contoh",
-    "paramExamplePlaceholder": "A1042",
-    "paramInsert": "Sisipkan",
-    "paramRemove": "Hapus",
-    "paramAdd": "Tambah parameter",
     "catTransactional": "Transaksional",
     "catMarketing": "Pemasaran",
     "catTransactionalHint": "Pesanan, tanda terima, dan kode.",
@@ -8187,15 +8220,12 @@
     "aiTextGenerate": "Buat teks baru",
     "aiTextWriteAbout": "Tulis teks baru tentang ",
     "aiTextDone": "Teks diperbarui. Gunakan Urungkan untuk kembali.",
-    "textFormatted": "Teks ini berformat. Ubah dengan klik ganda di kanvas; mengetik di sini menghapus format.",
+    "textInPlace": "Klik dua kali teks di kanvas untuk menulisnya. Pakai Personalisasi di atas untuk menambah nama atau detail lain.",
     "buttonNeedsLink": "Tambahkan tautan, atau tombol tidak disertakan di email.",
     "socialNeedsLink": "Ikon tanpa tautan tidak disertakan di email.",
     "htmlFormat": "Rapikan",
     "padLink": "Ubah semua sisi bersamaan",
     "editVariable": "Ubah variabel",
-    "paramTab": "Parameter API",
-    "paramTabHint": "Pilih nilai yang dikirim sistem Anda bersama templat ini.",
-    "paramMissing": "{key} bukan parameter templat ini.",
     "paramFallback": "Jika kosong, tulis",
     "basicSettings": "Pengaturan dasar",
     "advancedSettings": "Pengaturan lanjutan",
@@ -8203,7 +8233,16 @@
     "variableSyntax": "Sintaks variabel",
     "syntaxInvalid": "Tulis seluruh variabel di antara kurung kurawal ganda.",
     "saveAndSendTest": "Simpan & kirim email uji",
-    "testSavesFirst": "Perubahan Anda disimpan dulu, lalu uji dikirim ke alamat Anda sendiri."
+    "testSavesFirst": "Perubahan Anda disimpan dulu, lalu uji dikirim ke alamat Anda sendiri.",
+    "paramNew": "+ Parameter baru",
+    "paramOption": "Parameter Anda: {key}",
+    "paramName": "Nama",
+    "paramNamePlaceholder": "order_id",
+    "paramNameInvalid": "Gunakan hanya huruf kecil, angka, dan _.",
+    "paramNameHint": "Nama yang dikirim sistem Anda di API, seperti code atau order_id.",
+    "paramExample": "Nilai contoh",
+    "paramExamplePlaceholder": "482910",
+    "paramExampleHint": "Tampil di pratinjau dan uji coba. Sistem Anda mengirim nilai sebenarnya."
   },
   "EmailCampaigns": {
     "checkSkip": "Lewati alamat yang tampaknya tidak bisa dikirimi",

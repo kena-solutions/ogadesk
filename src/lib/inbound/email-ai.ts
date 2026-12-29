@@ -35,13 +35,17 @@ export function aiMayAnswerEmail(email: Pick<InboundEmail, 'automated' | 'unveri
   return emailSkipReason(email, own) === null
 }
 
+/** The hosts the workspace receives or sends mail on: mail from them is never answered. */
+export async function ownEmailHosts(db: SupabaseClient, accountId: string): Promise<string[]> {
+  const { data } = await db.from('email_sending_domains').select('domain').eq('account_id', accountId)
+  const { data: boxes } = await db.from('email_mailboxes').select('host').eq('account_id', accountId)
+  return [...((data ?? []) as { domain: string }[]).map((d) => d.domain), ...((boxes ?? []) as { host: string }[]).map((b) => b.host)].map((d) => d.toLowerCase())
+}
+
 /** Hands a stored email to the AI. Never throws: the mail is already safe in the Inbox. */
 export async function answerEmailWithAi(db: SupabaseClient, accountId: string, email: InboundEmail, where: { conversationId: string; contactId: string; messageId: string }): Promise<boolean> {
   try {
-    const { data } = await db.from('email_sending_domains').select('domain').eq('account_id', accountId)
-    const { data: boxes } = await db.from('email_mailboxes').select('host').eq('account_id', accountId)
-    const own = [...((data ?? []) as { domain: string }[]).map((d) => d.domain), ...((boxes ?? []) as { host: string }[]).map((b) => b.host)].map((d) => d.toLowerCase())
-    const skip = emailSkipReason(email, own)
+    const skip = emailSkipReason(email, await ownEmailHosts(db, accountId))
     if (skip) {
       await noteAiSkip(db, where.conversationId, skip)
       return false

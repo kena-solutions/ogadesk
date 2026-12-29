@@ -263,7 +263,26 @@ export function BlockEmailEditor({ doc, onChange, disabled }: { doc: BlocksDoc; 
   const st = doc.style;
   const canPersonalize = selected !== null && WITH_TEXT.includes(selected.type);
 
+  /** A tag waiting for a text block's editor to open. */
+  const pendingTag = useRef<{ id: string; tag: string } | null>(null);
+  const putChip = (e: Editor, tag: string) => e.chain().focus().insertContent({ type: 'variable', attrs: { tag: tag.replace(/^\{\{\s*|\s*\}\}$/g, '') } }).run();
+  useEffect(() => {
+    const p = pendingTag.current;
+    if (!p || !editor || editingId !== p.id) return;
+    pendingTag.current = null;
+    putChip(editor, p.tag);
+  }, [editor, editingId]);
+
   function personalize(tag: string) {
+    // A text block is written on the canvas: open it there (if it is not open) and put the chip at the cursor.
+    if (selected?.type === 'text') {
+      if (editor && editingId === selected.id) putChip(editor, tag);
+      else {
+        pendingTag.current = { id: selected.id, tag };
+        setEditingId(selected.id);
+      }
+      return;
+    }
     const used = lastBox.current?.isConnected ? lastBox.current : null;
     const box = used ?? panel.current?.querySelector<TextBox>('[data-personalize]');
     // After the dialog has closed and given focus back.

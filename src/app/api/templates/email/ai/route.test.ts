@@ -9,12 +9,12 @@ const role = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/templates/ai-email', async (orig) => ({ ...(await orig<typeof import('@/lib/templates/ai-email')>()), generateEmail: gen, refineEmail: refine, rewriteText: rewrite }))
 vi.mock('@/lib/auth/account', () => ({ requireRole: role, toErrorResponse: () => new Response(JSON.stringify({ error: 'forbidden' }), { status: 403 }) }))
 vi.mock('@/lib/channels/access', () => ({ channelState: async () => ({ visible: ['email'] }) }))
-vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { name: 'Acme' } }) }) }) }) }) }))
+vi.mock('@/lib/flows/admin-client', () => ({ supabaseAdmin: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { name: 'Acme' } }), limit: async () => ({ data: [{ field_name: 'Plan' }] }) }) }) }) }) }))
 
 import { POST } from './route'
 
 const post = (body: unknown) => POST(new Request('http://x/api/templates/email/ai', { method: 'POST', body: JSON.stringify(body) }))
-const email = { subject: 's', previewText: 'p', doc: { style: {}, blocks: [] } }
+const email = { subject: 's', previewText: 'p', doc: { style: {}, blocks: [] }, params: [{ key: 'code', sample: '1' }] }
 let n = 0
 
 beforeEach(() => {
@@ -27,14 +27,14 @@ describe('POST /api/templates/email/ai', () => {
     gen.mockResolvedValue(email)
     const res = await post({ mode: 'create', kind: 'otp', prompt: 'a code for Acme' })
     expect(res.status).toBe(200)
-    expect(await res.json()).toMatchObject({ subject: 's', blocks: { blocks: [] } })
-    expect(gen).toHaveBeenCalledWith(expect.anything(), 'a', { kind: 'otp', prompt: 'a code for Acme', brand: 'Acme' })
+    expect(await res.json()).toMatchObject({ subject: 's', blocks: { blocks: [] }, params: [{ key: 'code', sample: '1' }] })
+    expect(gen).toHaveBeenCalledWith(expect.anything(), 'a', { kind: 'otp', prompt: 'a code for Acme', brand: 'Acme', customFields: ['Plan'] })
   })
   it('refines the document it is given', async () => {
     refine.mockResolvedValue(email)
     const res = await post({ mode: 'refine', blocks: { blocks: [1] }, instruction: 'shorter' })
     expect(res.status).toBe(200)
-    expect(refine).toHaveBeenCalledWith(expect.anything(), 'a', { doc: { blocks: [1] }, instruction: 'shorter', brand: 'Acme' })
+    expect(refine).toHaveBeenCalledWith(expect.anything(), 'a', { doc: { blocks: [1] }, instruction: 'shorter', brand: 'Acme', customFields: ['Plan'], transactional: false })
   })
   it('rewrites one text', async () => {
     rewrite.mockResolvedValue('Shorter text')

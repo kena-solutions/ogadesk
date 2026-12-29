@@ -7,6 +7,7 @@ import { forwardInbound } from '@/lib/channels/email/forward'
 import { parseInboundEmail, verifySignature } from '@/lib/channels/email/inbound'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 import { answerEmailWithAi } from '@/lib/inbound/email-ai'
+import { runEmailAutomations } from '@/lib/inbound/email-automations'
 import { storeInboundEmail } from '@/lib/inbound/email'
 import { decrypt } from '@/lib/whatsapp/encryption'
 
@@ -47,10 +48,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ mai
   const ref = { id: mailboxId, accountId: mailbox.account_id }
   const stored = await storeInboundEmail(db, ref, email)
   if (stored.status === 'stored') {
-    // The mail is safe in the Inbox by now. Copies and the AI's answer run after the reply to PostShiba,
+    // The mail is safe in the Inbox by now. Copies, automations and the AI's answer run after the reply to PostShiba,
     // and a failure in either is logged, never a failed webhook.
     after(async () => {
       await forwardInbound(db, ref, email).catch((e) => console.error('[email] forward failed:', e instanceof Error ? e.message : e))
+      // Before the AI, which stays quiet when an automation has already replied.
+      await runEmailAutomations(db, mailbox.account_id, email, stored)
       await answerEmailWithAi(db, mailbox.account_id, email, stored)
     })
   }

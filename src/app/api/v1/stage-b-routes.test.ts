@@ -106,7 +106,7 @@ describe('API key management', () => {
     const res = await keyPost(json('POST', { name: 'App', scopes: ['contacts:read'], expires_in_days: 30 }))
     expect(res.status).toBe(201)
     const body = await res.json()
-    expect(body.data.plaintext).toMatch(/^wacrm_live_/)
+    expect(body.data.plaintext).toMatch(/^ogadesk_live_/)
     const ins = h.calls.find((c) => c.op === 'insert')!.payload as Record<string, unknown>
     expect(ins).toMatchObject({ account_id: 'acc-1', created_by: 'user-1', scopes: ['contacts:read'] })
     expect(ins.key_hash).not.toBe(body.data.plaintext)

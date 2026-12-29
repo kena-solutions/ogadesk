@@ -1,5 +1,1027 @@
 [
   {
+    "date": "2026-12-29",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "See your SMS and email on the dashboard: what's left, what you sent, how campaigns did, and top up in one click.",
+          "fr": "Suivez vos SMS et e-mails sur le tableau de bord : ce qu'il reste, ce que vous avez envoyé, les résultats des campagnes, et rechargez en un clic.",
+          "es": "Consulta tus SMS y correos en el panel: lo que queda, lo enviado, los resultados de campañas, y recarga en un clic.",
+          "pt": "Veja seus SMS e e-mails no painel: o que resta, o que enviou, os resultados das campanhas, e recarregue em um clique.",
+          "ko": "대시보드에서 SMS와 이메일의 잔여량, 발송 내역, 캠페인 결과를 보고 한 번에 충전하세요.",
+          "ar": "تابع الرسائل النصية والبريد من لوحة التحكم: المتبقي وما أُرسل ونتائج الحملات، واشحن رصيدك بنقرة واحدة.",
+          "hi": "डैशबोर्ड पर अपने SMS और ईमेल देखें: कितना बचा है, क्या भेजा, कैंपेन के नतीजे, और एक क्लिक में टॉप अप करें।",
+          "id": "Lihat SMS dan email di dasbor: sisa kuota, yang sudah dikirim, hasil kampanye, dan isi ulang dengan sekali klik.",
+          "sw": "Ona SMS na barua pepe zako kwenye dashibodi: salio, ulichotuma, matokeo ya kampeni, na uongeze salio kwa bofya moja."
+        },
+        "link": "/dashboard"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-28",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "Choose which sender an email goes out from, schedule every kind of broadcast the same simple way, and build emails faster with drag-and-drop, ready-made sections, saved blocks and social icons.",
+          "fr": "Choisissez l'expéditeur d'un e-mail, planifiez tous vos envois de la même façon, et créez vos e-mails plus vite avec le glisser-déposer, des sections prêtes à l'emploi, des blocs enregistrés et des icônes sociales.",
+          "es": "Elige el remitente de un correo, programa todos los envíos de la misma forma y crea correos más rápido con arrastrar y soltar, secciones listas, bloques guardados e iconos sociales.",
+          "pt": "Escolha o remetente de um e-mail, agende todos os envios da mesma forma e crie e-mails mais rápido com arrastar e soltar, seções prontas, blocos salvos e ícones sociais.",
+          "ko": "이메일 발신자를 선택하고, 모든 발송을 같은 방식으로 예약하며, 끌어다 놓기, 준비된 섹션, 저장한 블록, 소셜 아이콘으로 더 빠르게 이메일을 만드세요.",
+          "ar": "اختر المرسل لكل بريد، وجدول كل أنواع الإرسال بالطريقة نفسها، وأنشئ رسائلك أسرع بالسحب والإفلات والأقسام الجاهزة والكتل المحفوظة وأيقونات التواصل الاجتماعي.",
+          "hi": "ईमेल का प्रेषक चुनें, सभी भेजने को एक ही तरह से शेड्यूल करें, और ड्रैग-एंड-ड्रॉप, तैयार सेक्शन, सहेजे गए ब्लॉक और सोशल आइकन से ईमेल तेज़ बनाएं।",
+          "id": "Pilih pengirim email, jadwalkan semua jenis pengiriman dengan cara yang sama, dan buat email lebih cepat dengan seret dan lepas, bagian siap pakai, blok tersimpan, dan ikon sosial.",
+          "sw": "Chagua mtumaji wa barua pepe, panga kutuma kwa njia moja kwa kila aina, na tengeneza barua pepe haraka kwa kuburuta, sehemu zilizotayarishwa, vizuizi vilivyohifadhiwa na aikoni za mitandao ya kijamii."
+        },
+        "link": "/templates"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Before you send an email campaign, see which addresses look undeliverable and leave them out.",
+          "fr": "Avant d’envoyer une campagne e-mail, repérez les adresses qui semblent non distribuables et écartez-les.",
+          "es": "Antes de enviar una campaña de correo, vea qué direcciones parecen no entregables y exclúyalas.",
+          "pt": "Antes de enviar uma campanha de e-mail, veja que endereços parecem não entregáveis e deixe-os de fora.",
+          "ko": "이메일 캠페인을 보내기 전에 전달되지 않을 것 같은 주소를 확인하고 제외할 수 있습니다.",
+          "ar": "قبل إرسال حملة بريد إلكتروني، اعرف العناوين التي يبدو أنه لا يمكن التسليم إليها واستبعدها.",
+          "hi": "ईमेल कैंपेन भेजने से पहले देखें कि कौन से पते डिलीवर न होने वाले लगते हैं और उन्हें छोड़ दें।",
+          "id": "Sebelum mengirim kampanye email, lihat alamat yang tampaknya tidak bisa dikirimi dan lewati.",
+          "sw": "Kabla ya kutuma kampeni ya barua pepe, ona anwani zinazoonekana haziwezi kufikiwa na uziache."
+        },
+        "link": "/broadcasts"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Email delivery, open, click and bounce events now go to your webhooks, and SMS results no longer show clicks.",
+          "fr": "Les événements e-mail (livraison, ouverture, clic, rebond) arrivent sur vos webhooks, et les résultats SMS n'affichent plus les clics.",
+          "es": "Los eventos de correo (entrega, apertura, clic, rebote) llegan a tus webhooks, y los resultados de SMS ya no muestran clics.",
+          "pt": "Os eventos de e-mail (entrega, abertura, clique, rejeição) chegam aos seus webhooks, e os resultados de SMS não mostram mais cliques.",
+          "ko": "이메일 전달, 열람, 클릭, 반송 이벤트가 웹훅으로 전송되며 SMS 결과에는 더 이상 클릭이 표시되지 않습니다.",
+          "ar": "أحداث البريد (التسليم والفتح والنقر والارتداد) تصل الآن إلى webhooks، ولم تعد نتائج الرسائل النصية تعرض النقرات.",
+          "hi": "ईमेल डिलीवरी, ओपन, क्लिक और बाउंस इवेंट अब आपके वेबहुक तक पहुंचते हैं, और SMS नतीजों में क्लिक नहीं दिखते।",
+          "id": "Event email (terkirim, dibuka, diklik, mental) kini dikirim ke webhook Anda, dan hasil SMS tidak lagi menampilkan klik.",
+          "sw": "Matukio ya barua pepe (kufika, kufunguliwa, kubofya, kurudi) sasa yanatumwa kwenye webhook zako, na matokeo ya SMS hayaonyeshi mibofyo tena."
+        },
+        "link": "/settings?tab=webhooks"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Write emails with AI: pick the kind of email, describe it, and edit the result in a new full-screen editor, where AI can also fine-tune it.",
+          "fr": "Rédigez vos e-mails avec l'IA : choisissez le type, décrivez-le et modifiez le résultat dans un nouvel éditeur plein écran, où l'IA peut aussi l'affiner.",
+          "es": "Escribe correos con IA: elige el tipo, descríbelo y edita el resultado en un nuevo editor a pantalla completa, donde la IA también puede afinarlo.",
+          "pt": "Escreva e-mails com IA: escolha o tipo, descreva e edite o resultado em um novo editor em tela cheia, onde a IA também pode ajustá-lo.",
+          "ko": "AI로 이메일을 작성하세요. 종류를 고르고 설명하면 새 전체 화면 편집기에서 결과를 수정할 수 있으며 AI로 다듬을 수도 있습니다.",
+          "ar": "اكتب رسائلك بالذكاء الاصطناعي: اختر النوع وصِفه ثم عدّل النتيجة في محرر جديد بملء الشاشة، حيث يمكن للذكاء الاصطناعي تحسينها أيضاً.",
+          "hi": "AI से ईमेल लिखें: प्रकार चुनें, वर्णन करें और नए फ़ुल-स्क्रीन एडिटर में नतीजा बदलें, जहां AI उसे और बेहतर भी कर सकता है।",
+          "id": "Tulis email dengan AI: pilih jenisnya, jelaskan, lalu edit hasilnya di editor layar penuh yang baru, tempat AI juga bisa menyempurnakannya.",
+          "sw": "Andika barua pepe kwa AI: chagua aina, ieleze, kisha hariri matokeo kwenye kihariri kipya cha skrini nzima, ambapo AI pia inaweza kuiboresha."
+        },
+        "link": "/message-templates"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "See all your WhatsApp, SMS and email templates in one table, filter them, and duplicate, categorise or delete several at once.",
+          "fr": "Retrouvez tous vos modèles WhatsApp, SMS et e-mail dans un seul tableau, filtrez-les, puis dupliquez, classez ou supprimez-en plusieurs à la fois.",
+          "es": "Mira todas tus plantillas de WhatsApp, SMS y correo en una sola tabla, fíltralas y duplica, clasifica o elimina varias a la vez.",
+          "pt": "Veja todos os seus modelos de WhatsApp, SMS e e-mail em uma só tabela, filtre-os e duplique, categorize ou exclua vários de uma vez.",
+          "ko": "WhatsApp, SMS, 이메일 템플릿을 한 표에서 보고 필터링하며 여러 개를 한 번에 복제, 분류, 삭제하세요.",
+          "ar": "شاهد جميع قوالب واتساب والرسائل النصية والبريد في جدول واحد، وصفِّها، وانسخ عدة قوالب أو صنّفها أو احذفها دفعة واحدة.",
+          "hi": "अपने सभी WhatsApp, SMS और ईमेल टेम्पलेट एक ही तालिका में देखें, फ़िल्टर करें, और कई को एक साथ डुप्लिकेट, श्रेणीबद्ध या हटाएँ।",
+          "id": "Lihat semua templat WhatsApp, SMS, dan email dalam satu tabel, saring, lalu duplikasi, kategorikan, atau hapus beberapa sekaligus.",
+          "sw": "Ona violezo vyako vyote vya WhatsApp, SMS na barua pepe kwenye jedwali moja, vichuje, na unakili, weka kwenye aina, au futa vingi kwa pamoja."
+        },
+        "link": "/message-templates"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Manage \"Powered by OgaDesk\" for emails, forms and chat in one place, and turn it off on Starter and higher plans.",
+          "fr": "Gérez la mention « Powered by OgaDesk » des e-mails, formulaires et chats au même endroit, et désactivez-la à partir de l’offre Starter.",
+          "es": "Gestione la mención «Powered by OgaDesk» de correos, formularios y chat en un solo lugar y desactívela desde el plan Starter.",
+          "pt": "Gira a menção «Powered by OgaDesk» de e-mails, formulários e chat num só lugar e desative-a a partir do plano Starter.",
+          "ko": "이메일, 양식, 채팅의 \"Powered by OgaDesk\" 표시를 한곳에서 관리하고 Starter 이상 요금제에서 끌 수 있습니다.",
+          "ar": "تحكّم في عبارة \"Powered by OgaDesk\" للرسائل والنماذج والدردشة من مكان واحد، وأوقفها في خطة Starter وما فوقها.",
+          "hi": "ईमेल, फ़ॉर्म और चैट पर \"Powered by OgaDesk\" एक ही जगह से प्रबंधित करें, और Starter या ऊपर के प्लान में इसे बंद करें।",
+          "id": "Kelola \"Powered by OgaDesk\" untuk email, formulir, dan chat di satu tempat, dan matikan di paket Starter ke atas.",
+          "sw": "Dhibiti \"Powered by OgaDesk\" kwenye barua pepe, fomu na gumzo mahali pamoja, na uizime kwenye mpango wa Starter na zaidi."
+        },
+        "link": "/settings?tab=branding"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "SMS and email broadcasts can now repeat daily, weekly, monthly or on a contact's date.",
+          "fr": "Les envois SMS et e-mail peuvent maintenant se répéter chaque jour, chaque semaine, chaque mois ou à une date propre au contact.",
+          "es": "Las difusiones por SMS y correo ahora pueden repetirse cada día, semana, mes o en la fecha de un contacto.",
+          "pt": "As campanhas por SMS e e-mail podem agora repetir-se todos os dias, semanas, meses ou na data de um contacto.",
+          "ko": "이제 SMS와 이메일 발송을 매일, 매주, 매월 또는 연락처의 날짜에 맞춰 반복할 수 있습니다.",
+          "ar": "يمكن الآن تكرار رسائل SMS والبريد الإلكتروني الجماعية يومياً أو أسبوعياً أو شهرياً أو في تاريخ يخص جهة الاتصال.",
+          "hi": "अब SMS और ईमेल ब्रॉडकास्ट रोज़, हर हफ़्ते, हर महीने या संपर्क की किसी तारीख़ पर दोहराए जा सकते हैं।",
+          "id": "Siaran SMS dan email kini bisa diulang setiap hari, minggu, bulan, atau pada tanggal milik kontak.",
+          "sw": "Matangazo ya SMS na barua pepe sasa yanaweza kurudiwa kila siku, wiki, mwezi au katika tarehe ya mwasiliani."
+        },
+        "link": "/broadcasts"
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "Pictures and buttons you centre or align right now show that way in the email editor, just as they arrive.",
+          "fr": "Les images et boutons centrés ou alignés à droite s'affichent désormais ainsi dans l'éditeur d'e-mails, comme à la réception.",
+          "es": "Las imágenes y botones centrados o alineados a la derecha ahora se ven así en el editor de correos, tal como llegan.",
+          "pt": "Imagens e botões centrados ou alinhados à direita agora aparecem assim no editor de e-mails, como são recebidos.",
+          "ko": "가운데 또는 오른쪽으로 정렬한 그림과 버튼이 이메일 편집기에서도 받는 모습 그대로 표시됩니다.",
+          "ar": "تظهر الآن الصور والأزرار المتمركزة أو المحاذاة لليمين كذلك في محرر البريد، تمامًا كما تصل.",
+          "hi": "बीच में या दाईं ओर रखी तस्वीरें और बटन अब ईमेल एडिटर में भी वैसे ही दिखते हैं जैसे पहुँचते हैं।",
+          "id": "Gambar dan tombol yang diratakan tengah atau kanan kini tampil begitu di editor email, sama seperti saat diterima.",
+          "sw": "Picha na vitufe ulivyoweka katikati au kulia sasa vinaonekana hivyo kwenye kihariri cha barua pepe, kama vinavyofika."
+        },
+        "link": "/message-templates"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Personalise emails and texts with custom fields, dates, your business name and rotating wording, using the same picker everywhere.",
+          "fr": "Personnalisez e-mails et SMS avec vos champs personnalisés, des dates, le nom de votre entreprise et des textes en rotation, avec le même sélecteur partout.",
+          "es": "Personaliza correos y SMS con campos personalizados, fechas, el nombre de tu empresa y textos rotativos, con el mismo selector en todas partes.",
+          "pt": "Personalize e-mails e SMS com campos personalizados, datas, o nome da sua empresa e textos rotativos, com o mesmo seletor em todo o lado.",
+          "ko": "사용자 지정 필드, 날짜, 상호, 번갈아 나오는 문구로 이메일과 문자를 개인화하세요. 어디서나 같은 선택기를 씁니다.",
+          "ar": "خصّص رسائل البريد والرسائل النصية بالحقول المخصصة والتواريخ واسم نشاطك ونصوص متناوبة، بالأداة نفسها في كل مكان.",
+          "hi": "कस्टम फ़ील्ड, तारीख़ें, अपने कारोबार का नाम और बदलते वाक्यों से ईमेल और SMS को निजी बनाएँ, हर जगह एक ही पिकर से।",
+          "id": "Personalisasi email dan SMS dengan kolom khusus, tanggal, nama bisnis Anda, dan teks bergantian, dengan pemilih yang sama di mana saja.",
+          "sw": "Binafsisha barua pepe na SMS kwa sehemu maalum, tarehe, jina la biashara yako na maneno yanayobadilishana, kwa kichaguzi kile kile kila mahali."
+        },
+        "link": "/message-templates"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Edit email text right on the canvas with formatting, click a personalisation tag to change it, rewrite text with AI, and send test emails straight from the editor.",
+          "fr": "Modifiez le texte de vos e-mails directement sur la page avec la mise en forme, cliquez sur une balise de personnalisation pour la changer, réécrivez avec l'IA et envoyez des e-mails de test depuis l'éditeur.",
+          "es": "Edita el texto de tus correos directamente en el lienzo con formato, haz clic en una etiqueta de personalización para cambiarla, reescribe con IA y envía correos de prueba desde el editor.",
+          "pt": "Edite o texto dos e-mails direto na tela com formatação, clique em uma etiqueta de personalização para alterá-la, reescreva com IA e envie e-mails de teste do editor.",
+          "ko": "캔버스에서 서식과 함께 이메일 텍스트를 바로 편집하고, 개인화 태그를 클릭해 바꾸고, AI로 문구를 다시 쓰고, 편집기에서 바로 테스트 이메일을 보내세요.",
+          "ar": "عدّل نص رسائلك مباشرة على اللوحة مع التنسيق، وانقر على وسم التخصيص لتغييره، وأعد الكتابة بالذكاء الاصطناعي، وأرسل رسائل تجريبية من المحرر.",
+          "hi": "ईमेल का टेक्स्ट सीधे कैनवास पर फ़ॉर्मैटिंग के साथ बदलें, पर्सनलाइज़ेशन टैग पर क्लिक करके उसे बदलें, AI से दोबारा लिखवाएँ और एडिटर से टेस्ट ईमेल भेजें।",
+          "id": "Ubah teks email langsung di kanvas dengan format, klik tag personalisasi untuk mengubahnya, tulis ulang dengan AI, dan kirim email uji langsung dari editor.",
+          "sw": "Hariri maandishi ya barua pepe moja kwa moja kwenye turubai kwa muundo, bofya lebo ya ubinafsishaji kuibadilisha, andika upya kwa AI na utume barua pepe za majaribio kutoka kwenye kihariri."
+        },
+        "link": "/message-templates"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Get a weekly or monthly email that sums up what happened in your workspace, with next steps. You can turn it off in your notification settings.",
+          "fr": "Recevez chaque semaine ou chaque mois un e-mail qui résume l'activité de votre espace, avec des pistes d'action. Vous pouvez le désactiver dans vos notifications.",
+          "es": "Recibe cada semana o cada mes un correo que resume lo ocurrido en tu espacio, con los siguientes pasos. Puedes desactivarlo en tus notificaciones.",
+          "pt": "Receba um e-mail semanal ou mensal que resume o que aconteceu no seu espaço, com próximos passos. Pode desligá-lo nas notificações.",
+          "ko": "워크스페이스의 활동과 다음 할 일을 정리한 주간 또는 월간 이메일을 받아 보세요. 알림 설정에서 끌 수 있습니다.",
+          "ar": "استلم رسالة أسبوعية أو شهرية تلخّص ما حدث في مساحة عملك مع الخطوات التالية، ويمكنك إيقافها من إعدادات الإشعارات.",
+          "hi": "अपने वर्कस्पेस की गतिविधि और अगले कदमों का साप्ताहिक या मासिक ईमेल पाएँ। इसे सूचना सेटिंग में बंद कर सकते हैं।",
+          "id": "Terima email mingguan atau bulanan berisi ringkasan aktivitas ruang kerja Anda beserta langkah selanjutnya. Bisa dimatikan di pengaturan notifikasi.",
+          "sw": "Pata barua pepe ya kila wiki au mwezi inayofupisha yaliyotokea katika eneo lako la kazi, pamoja na hatua zinazofuata. Unaweza kuizima kwenye mipangilio ya arifa."
+        },
+        "link": "/settings?tab=profile"
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "The Templates page now keeps search, filters, sync and create on one row.",
+          "fr": "La page Modèles réunit la recherche, les filtres, la synchronisation et la création sur une seule ligne.",
+          "es": "La página Plantillas reúne búsqueda, filtros, sincronización y creación en una sola fila.",
+          "pt": "A página Modelos mantém pesquisa, filtros, sincronização e criação em uma só linha.",
+          "ko": "템플릿 페이지에서 검색, 필터, 동기화, 만들기가 한 줄에 표시됩니다.",
+          "ar": "تعرض صفحة القوالب البحث وعوامل التصفية والمزامنة والإنشاء في صف واحد.",
+          "hi": "टेम्पलेट पेज पर अब खोज, फ़िल्टर, सिंक और बनाने के बटन एक ही पंक्ति में हैं।",
+          "id": "Halaman Templat kini menampilkan pencarian, filter, sinkronisasi, dan pembuatan dalam satu baris.",
+          "sw": "Ukurasa wa Violezo sasa unaweka utafutaji, vichujio, usawazishaji na uundaji kwenye safu moja."
+        },
+        "link": "/templates"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Sign up with Google and your profile picture comes with you.",
+          "fr": "Inscrivez-vous avec Google et votre photo de profil vous suit.",
+          "es": "Regístrate con Google y tu foto de perfil te acompaña.",
+          "pt": "Cadastre-se com o Google e sua foto de perfil vem junto.",
+          "ko": "Google로 가입하면 프로필 사진이 함께 가져와집니다.",
+          "ar": "سجّل باستخدام Google وستنتقل معك صورة ملفك الشخصي.",
+          "hi": "Google से साइन अप करें और आपकी प्रोफ़ाइल फ़ोटो साथ आ जाएगी।",
+          "id": "Daftar dengan Google dan foto profil Anda ikut terbawa.",
+          "sw": "Jisajili kwa Google na picha yako ya wasifu inakuja nawe."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Send your transactional emails and texts from your own system through the API, with your own values, and find the ready-to-copy code on each template.",
+          "fr": "Envoyez vos e-mails et SMS transactionnels depuis votre propre système via l’API, avec vos propres valeurs, et retrouvez le code prêt à copier sur chaque modèle.",
+          "es": "Envía tus correos y SMS transaccionales desde tu propio sistema con la API, con tus propios valores, y encuentra el código listo para copiar en cada plantilla.",
+          "pt": "Envie seus e-mails e SMS transacionais do seu próprio sistema pela API, com seus próprios valores, e veja o código pronto para copiar em cada modelo.",
+          "ko": "트랜잭션 이메일과 문자를 직접 만든 시스템에서 API로 보내고, 직접 정한 값을 넣을 수 있으며 템플릿마다 바로 복사할 코드를 확인하세요.",
+          "ar": "أرسل رسائلك البريدية والنصية المعاملاتية من نظامك عبر API بقيمك الخاصة، وستجد الكود الجاهز للنسخ في كل قالب.",
+          "hi": "अपने ट्रांज़ैक्शनल ईमेल और टेक्स्ट अपने सिस्टम से API के ज़रिए अपने मानों के साथ भेजें, और हर टेम्पलेट पर कॉपी करने लायक कोड पाएँ।",
+          "id": "Kirim email dan SMS transaksional dari sistem Anda lewat API dengan nilai Anda sendiri, dan temukan kode siap salin di setiap templat.",
+          "sw": "Tuma barua pepe na SMS zako za miamala kutoka mfumo wako kupitia API, kwa thamani zako mwenyewe, na upate msimbo tayari kunakiliwa kwenye kila kiolezo."
+        },
+        "link": "/message-templates"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-27",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "Broadcasts is now one clean list for WhatsApp, email and SMS, with search, filters, a column picker and a \"Create a campaign\" picker, and the SMS tab opens faster.",
+          "fr": "Les diffusions sont réunies dans une seule liste pour WhatsApp, e-mail et SMS, avec recherche, filtres et colonnes au choix, et l'onglet SMS s'ouvre plus vite.",
+          "es": "Las difusiones ahora están en una sola lista para WhatsApp, correo y SMS, con búsqueda, filtros y columnas a elegir, y la pestaña de SMS abre más rápido.",
+          "pt": "As transmissões agora ficam em uma só lista para WhatsApp, e-mail e SMS, com busca, filtros e colunas à escolha, e a aba de SMS abre mais rápido.",
+          "ko": "브로드캐스트가 WhatsApp, 이메일, SMS를 한 목록으로 보여 주며 검색, 필터, 열 선택을 지원하고 SMS 탭이 더 빠르게 열립니다.",
+          "ar": "أصبحت الرسائل الجماعية في قائمة واحدة لواتساب والبريد الإلكتروني والرسائل النصية مع بحث وفلاتر واختيار الأعمدة، وتفتح علامة SMS أسرع.",
+          "hi": "ब्रॉडकास्ट अब WhatsApp, ईमेल और SMS की एक ही सूची में हैं, खोज, फ़िल्टर और कॉलम चुनने के साथ, और SMS टैब तेज़ खुलता है।",
+          "id": "Siaran kini satu daftar untuk WhatsApp, email, dan SMS, dengan pencarian, filter, dan pilihan kolom, dan tab SMS terbuka lebih cepat.",
+          "sw": "Matangazo sasa ni orodha moja ya WhatsApp, barua pepe na SMS, yenye utafutaji, vichujio na uchaguzi wa safu, na kichupo cha SMS kinafunguka haraka."
+        },
+        "link": "/broadcasts"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Get an email when your email or SMS template is created or reviewed, and a results summary after each broadcast or campaign finishes.",
+          "fr": "Recevez un e-mail quand votre modèle d'e-mail ou de SMS est créé ou vérifié, et un bilan après chaque diffusion ou campagne.",
+          "es": "Recibe un correo cuando tu plantilla de correo o SMS se crea o se revisa, y un resumen de resultados al terminar cada difusión o campaña.",
+          "pt": "Receba um e-mail quando seu modelo de e-mail ou SMS for criado ou revisado, e um resumo dos resultados após cada transmissão ou campanha.",
+          "ko": "이메일·SMS 템플릿이 생성되거나 검토되면 이메일을 받고, 발송이나 캠페인이 끝나면 결과 요약도 받아 보세요.",
+          "ar": "تصلك رسالة عند إنشاء قالب البريد أو الرسائل القصيرة أو مراجعته، وملخص للنتائج بعد انتهاء كل بث أو حملة.",
+          "hi": "ईमेल या SMS टेम्पलेट बनने या उसकी समीक्षा होने पर ईमेल पाएँ, और हर ब्रॉडकास्ट या कैंपेन के बाद नतीजों का सार।",
+          "id": "Dapatkan email saat templat email atau SMS Anda dibuat atau ditinjau, serta ringkasan hasil setelah setiap siaran atau kampanye selesai.",
+          "sw": "Pata barua pepe kiolezo chako cha barua pepe au SMS kinapoundwa au kukaguliwa, na muhtasari wa matokeo baada ya kila matangazo au kampeni."
+        },
+        "link": "/broadcasts"
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "A text the SMS service refuses now shows as failed, and your credits are returned.",
+          "fr": "Un SMS refusé par le service s'affiche comme échoué et vos crédits vous sont rendus.",
+          "es": "Un mensaje que el servicio de SMS rechaza ahora aparece como fallido y se te devuelven los créditos.",
+          "pt": "Um SMS recusado pelo serviço agora aparece como falho e seus créditos são devolvidos.",
+          "ko": "SMS 서비스가 거부한 문자는 실패로 표시되고 크레딧이 반환됩니다.",
+          "ar": "الرسالة التي ترفضها خدمة SMS تظهر الآن كفاشلة ويُعاد رصيدك.",
+          "hi": "SMS सेवा द्वारा अस्वीकार किया गया टेक्स्ट अब विफल दिखता है और आपके क्रेडिट लौटा दिए जाते हैं।",
+          "id": "Pesan yang ditolak layanan SMS kini tampil sebagai gagal dan kredit Anda dikembalikan.",
+          "sw": "Ujumbe unaokataliwa na huduma ya SMS sasa unaonekana kama umeshindwa na mikopo yako inarudishwa."
+        }
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "After paying for a plan or credits you land back on the page you were using, and the payment window no longer stays open.",
+          "fr": "Après un paiement, vous revenez sur la page que vous utilisiez, et la fenêtre de paiement ne reste plus ouverte.",
+          "es": "Después de pagar vuelves a la página que usabas, y la ventana de pago ya no se queda abierta.",
+          "pt": "Depois de pagar você volta para a página que estava usando, e a janela de pagamento não fica mais aberta.",
+          "ko": "결제 후 사용하던 페이지로 돌아가며 결제 창이 더 이상 열린 채로 남지 않습니다.",
+          "ar": "بعد الدفع تعود إلى الصفحة التي كنت تستخدمها ولا تبقى نافذة الدفع مفتوحة.",
+          "hi": "भुगतान के बाद आप उसी पेज पर लौटते हैं जिसे आप इस्तेमाल कर रहे थे, और भुगतान विंडो खुली नहीं रहती।",
+          "id": "Setelah membayar Anda kembali ke halaman yang sedang dipakai, dan jendela pembayaran tidak lagi tetap terbuka.",
+          "sw": "Baada ya kulipa unarudi kwenye ukurasa uliokuwa ukitumia, na dirisha la malipo halibaki wazi."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "See your SMS credits, purchases and simple stats in Settings, send a message to one contact from its menu, and review SMS campaigns on a cleaner page.",
+          "fr": "Consultez vos crédits SMS, achats et statistiques dans les paramètres, écrivez à un contact depuis son menu et vérifiez vos campagnes SMS sur une page plus claire.",
+          "es": "Mira tus créditos SMS, compras y estadísticas en Ajustes, envía un mensaje a un contacto desde su menú y revisa las campañas SMS en una página más clara.",
+          "pt": "Veja seus créditos de SMS, compras e estatísticas nas configurações, envie uma mensagem a um contato pelo menu dele e revise campanhas de SMS numa página mais limpa.",
+          "ko": "설정에서 SMS 크레딧, 구매 내역, 통계를 보고, 연락처 메뉴에서 바로 메시지를 보내며, 더 깔끔한 화면에서 SMS 캠페인을 검토하세요.",
+          "ar": "شاهد رصيد الرسائل النصية والمشتريات والإحصاءات في الإعدادات، وأرسل رسالة إلى جهة اتصال من قائمتها، وراجع حملات SMS في صفحة أوضح.",
+          "hi": "सेटिंग्स में SMS क्रेडिट, खरीद और आँकड़े देखें, संपर्क के मेन्यू से उसे संदेश भेजें और SMS अभियान साफ़ पेज पर जाँचें।",
+          "id": "Lihat kredit SMS, pembelian, dan statistik di Pengaturan, kirim pesan ke satu kontak dari menunya, dan tinjau kampanye SMS di halaman yang lebih rapi.",
+          "sw": "Ona mikopo ya SMS, ununuzi na takwimu kwenye Mipangilio, mtumie mwasiliani ujumbe kutoka menyu yake, na kagua kampeni za SMS kwenye ukurasa safi zaidi."
+        },
+        "link": "/settings?tab=sms"
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "SMS texts that the provider refuses no longer cost credits, and delivery results now reach your webhooks as message status updates.",
+          "fr": "Les SMS refusés par le fournisseur ne coûtent plus de crédits, et les résultats de livraison arrivent désormais sur vos webhooks.",
+          "es": "Los SMS que el proveedor rechaza ya no cuestan créditos, y los resultados de entrega llegan ahora a tus webhooks.",
+          "pt": "SMS recusados pelo provedor não custam mais créditos, e os resultados de entrega agora chegam aos seus webhooks.",
+          "ko": "제공업체가 거부한 문자는 더 이상 크레딧이 차감되지 않으며, 전달 결과가 웹훅으로 전송됩니다.",
+          "ar": "الرسائل التي يرفضها المزود لم تعد تستهلك رصيداً، وتصل نتائج التسليم الآن إلى webhooks الخاصة بك.",
+          "hi": "प्रदाता द्वारा अस्वीकार किए गए टेक्स्ट में अब क्रेडिट नहीं कटते, और डिलीवरी के नतीजे अब आपके वेबहुक तक पहुँचते हैं।",
+          "id": "SMS yang ditolak penyedia tidak lagi memotong kredit, dan hasil pengiriman kini sampai ke webhook Anda.",
+          "sw": "Ujumbe ambao mtoa huduma anaukataa hautozwi tena mikopo, na matokeo ya uwasilishaji sasa yanafika kwenye webhooks zako."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "SMS and email broadcast results now have the same layout as WhatsApp, with icon stat cards, a funnel and a recipients table you can filter by status.",
+          "fr": "Les résultats des diffusions SMS et e-mail reprennent la présentation de WhatsApp : cartes de statistiques, entonnoir et tableau des destinataires filtrable par statut.",
+          "es": "Los resultados de las difusiones por SMS y correo tienen el mismo diseño que WhatsApp: tarjetas con iconos, embudo y una tabla de destinatarios filtrable por estado.",
+          "pt": "Os resultados das transmissões por SMS e e-mail têm o mesmo layout do WhatsApp: cartões com ícones, funil e tabela de destinatários filtrável por estado.",
+          "ko": "SMS 및 이메일 브로드캐스트 결과가 WhatsApp과 같은 구성으로 바뀌었습니다. 아이콘 통계 카드, 퍼널, 상태별로 거를 수 있는 수신자 표가 제공됩니다.",
+          "ar": "أصبحت نتائج بث الرسائل النصية والبريد الإلكتروني بنفس تصميم واتساب: بطاقات إحصاءات بأيقونات ومسار تحويل وجدول مستلمين يمكن تصفيته حسب الحالة.",
+          "hi": "SMS और ईमेल ब्रॉडकास्ट के नतीजे अब WhatsApp जैसे दिखते हैं: आइकन वाले आँकड़े कार्ड, फ़नल और स्थिति के अनुसार फ़िल्टर होने वाली प्राप्तकर्ता तालिका।",
+          "id": "Hasil siaran SMS dan email kini tampil seperti WhatsApp: kartu statistik berikon, corong, dan tabel penerima yang bisa disaring menurut status.",
+          "sw": "Matokeo ya matangazo ya SMS na barua pepe sasa yanafanana na ya WhatsApp: kadi za takwimu zenye ikoni, faneli na jedwali la wapokeaji linaloweza kuchujwa kwa hali."
+        },
+        "link": "/broadcasts"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-26",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "Text-message campaigns now appear in Broadcasts and on your dashboard, with credit prices in your own currency and a one-click button to claim your free credits.",
+          "fr": "Les campagnes SMS apparaissent dans Diffusions et sur votre tableau de bord, avec des prix en devise locale et un bouton pour récupérer vos crédits gratuits.",
+          "es": "Las campañas de SMS aparecen en Difusiones y en tu panel, con precios en tu moneda y un botón para reclamar tus créditos gratis.",
+          "pt": "As campanhas de SMS aparecem em Transmissões e no painel, com preços na sua moeda e um botão para resgatar seus créditos grátis.",
+          "ko": "SMS 캠페인이 브로드캐스트와 대시보드에 표시되며, 현지 통화 가격과 무료 크레딧 받기 버튼이 제공됩니다.",
+          "ar": "تظهر حملات الرسائل النصية في البث وفي لوحة التحكم، بأسعار بعملتك وزر لاستلام رصيدك المجاني.",
+          "hi": "SMS अभियान अब ब्रॉडकास्ट और डैशबोर्ड में दिखते हैं, आपकी मुद्रा में कीमतों और मुफ़्त क्रेडिट पाने के बटन के साथ।",
+          "id": "Kampanye SMS kini tampil di Siaran dan dasbor, dengan harga dalam mata uang Anda dan tombol untuk klaim kredit gratis.",
+          "sw": "Kampeni za SMS sasa zinaonekana kwenye Matangazo na dashibodi, zenye bei kwa sarafu yako na kitufe cha kudai mikopo ya bure."
+        },
+        "link": "/broadcasts?channel=sms"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-25",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "Buy SMS credits right from Broadcasts, and stop a campaign while it is still sending.",
+          "fr": "Achetez des crédits SMS depuis Diffusions et arrêtez une campagne pendant son envoi.",
+          "es": "Compra créditos SMS desde Difusiones y detén una campaña mientras se envía.",
+          "pt": "Compre créditos SMS em Transmissões e pare uma campanha enquanto ela é enviada.",
+          "ko": "브로드캐스트에서 SMS 크레딧을 구매하고, 발송 중인 캠페인을 중지하세요.",
+          "ar": "اشترِ أرصدة الرسائل النصية من البث وأوقف الحملة أثناء إرسالها.",
+          "hi": "ब्रॉडकास्ट से SMS क्रेडिट खरीदें और भेजते समय अभियान को रोकें।",
+          "id": "Beli kredit SMS dari Siaran dan hentikan kampanye saat sedang dikirim.",
+          "sw": "Nunua mikopo ya SMS kutoka Matangazo na usimamishe kampeni inapotumwa."
+        },
+        "link": "/broadcasts?channel=sms"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Schedule an email or SMS campaign for later, see who got it and why some failed, and download the list.",
+          "fr": "Programmez une campagne e-mail ou SMS pour plus tard, voyez qui l'a reçue et pourquoi certains envois ont échoué, et téléchargez la liste.",
+          "es": "Programa una campaña de correo o SMS para más tarde, mira quién la recibió y por qué algunos fallaron, y descarga la lista.",
+          "pt": "Agende uma campanha de e-mail ou SMS para mais tarde, veja quem a recebeu e por que alguns falharam, e transfira a lista.",
+          "ko": "이메일·SMS 캠페인을 예약하고, 누가 받았는지와 실패 이유를 확인하고, 목록을 내려받으세요.",
+          "ar": "جدولة حملة بريد أو رسائل نصية لوقت لاحق، ومعرفة من استلمها ولماذا فشل بعضها، وتنزيل القائمة.",
+          "hi": "ईमेल या SMS अभियान को बाद के लिए शेड्यूल करें, देखें किसे मिला और कुछ क्यों विफल हुए, और सूची डाउनलोड करें।",
+          "id": "Jadwalkan kampanye email atau SMS untuk nanti, lihat siapa yang menerimanya dan mengapa sebagian gagal, lalu unduh daftarnya.",
+          "sw": "Panga kampeni ya barua pepe au SMS baadaye, ona nani aliipokea na kwa nini baadhi zilishindwa, na pakua orodha."
+        },
+        "link": "/broadcasts"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "The home page now explains SMS campaigns, where they are available and what a text costs.",
+          "fr": "La page d'accueil présente désormais les campagnes SMS, où elles sont disponibles et le prix d'un SMS.",
+          "es": "La página de inicio ahora explica las campañas SMS, dónde están disponibles y cuánto cuesta un mensaje.",
+          "pt": "A página inicial agora explica as campanhas SMS, onde estão disponíveis e quanto custa uma mensagem.",
+          "ko": "홈페이지에서 SMS 캠페인, 이용 가능 국가, 문자 한 건의 가격을 안내합니다.",
+          "ar": "توضح الصفحة الرئيسية الآن حملات الرسائل النصية وأين تتوفر وسعر الرسالة.",
+          "hi": "होम पेज अब SMS अभियान, वे कहाँ उपलब्ध हैं और एक संदेश की कीमत बताता है।",
+          "id": "Beranda kini menjelaskan kampanye SMS, di mana tersedia, dan harga per pesan.",
+          "sw": "Ukurasa wa mwanzo sasa unaeleza kampeni za SMS, zinapopatikana na bei ya ujumbe."
+        },
+        "link": "/"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "When a text fails, the campaign results now say why in plain words.",
+          "fr": "Quand un SMS échoue, les résultats de la campagne en donnent désormais la raison en termes simples.",
+          "es": "Cuando un mensaje falla, los resultados de la campaña ahora explican el motivo con palabras sencillas.",
+          "pt": "Quando uma mensagem falha, os resultados da campanha agora explicam o motivo em palavras simples.",
+          "ko": "문자가 실패하면 캠페인 결과에 이유가 쉬운 말로 표시됩니다.",
+          "ar": "عند فشل رسالة نصية، توضح نتائج الحملة السبب بكلمات بسيطة.",
+          "hi": "जब कोई SMS विफल होता है, तो अभियान के नतीजे अब सरल शब्दों में कारण बताते हैं।",
+          "id": "Saat pesan gagal, hasil kampanye kini menjelaskan alasannya dengan kata-kata sederhana.",
+          "sw": "Ujumbe ukishindwa, matokeo ya kampeni sasa yanaeleza sababu kwa maneno rahisi."
+        },
+        "link": "/broadcasts"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-24",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "Build emails by dragging blocks into place, upload your own pictures, and start from ready-made layouts.",
+          "fr": "Créez vos e-mails en glissant des blocs, téléversez vos images et partez de mises en page prêtes à l’emploi.",
+          "es": "Crea tus correos arrastrando bloques, sube tus propias imágenes y parte de diseños listos para usar.",
+          "pt": "Crie e-mails arrastando blocos, carregue as suas imagens e comece de layouts prontos a usar.",
+          "ko": "블록을 끌어 놓아 이메일을 만들고, 직접 이미지를 업로드하고, 준비된 레이아웃으로 시작하세요.",
+          "ar": "أنشئ رسائلك بسحب الكتل، وارفع صورك، وابدأ من تصاميم جاهزة.",
+          "hi": "ब्लॉक खींचकर ईमेल बनाएँ, अपनी तस्वीरें अपलोड करें और तैयार लेआउट से शुरू करें।",
+          "id": "Susun email dengan menyeret blok, unggah gambar sendiri, dan mulai dari tata letak siap pakai.",
+          "sw": "Tengeneza barua pepe kwa kuburuta vizuizi, pakia picha zako, na uanze na miundo iliyo tayari."
+        },
+        "link": "/message-templates"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Send yourself a test email from a template, add video and product blocks to your emails, and start SMS templates from ready-made examples.",
+          "fr": "Envoyez-vous un e-mail de test depuis un modèle, ajoutez des blocs vidéo et produit, et partez d’exemples pour vos modèles SMS.",
+          "es": "Envíate un correo de prueba desde una plantilla, añade bloques de vídeo y producto, y empieza tus plantillas de SMS desde ejemplos.",
+          "pt": "Envie um e-mail de teste a si mesmo a partir de um modelo, adicione blocos de vídeo e produto e comece os modelos de SMS a partir de exemplos.",
+          "ko": "템플릿에서 나에게 테스트 이메일을 보내고, 동영상과 상품 블록을 추가하고, SMS 템플릿을 예시로 시작하세요.",
+          "ar": "أرسل لنفسك رسالة تجريبية من القالب، وأضف كتل الفيديو والمنتج، وابدأ قوالب الرسائل النصية من أمثلة جاهزة.",
+          "hi": "टेम्पलेट से खुद को टेस्ट ईमेल भेजें, वीडियो और उत्पाद ब्लॉक जोड़ें, और SMS टेम्पलेट उदाहरण से शुरू करें।",
+          "id": "Kirim email uji ke diri sendiri dari templat, tambahkan blok video dan produk, dan mulai templat SMS dari contoh.",
+          "sw": "Jitumie barua pepe ya majaribio kutoka kwa kiolezo, ongeza vizuizi vya video na bidhaa, na uanze violezo vya SMS kwa mifano."
+        },
+        "link": "/message-templates"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Send an email template to a group of contacts, see who opened, clicked or unsubscribed, and send yourself a test first.",
+          "fr": "Envoyez un modèle d’e-mail à un groupe de contacts, voyez qui a ouvert, cliqué ou s’est désabonné, et envoyez-vous d’abord un test.",
+          "es": "Envía una plantilla de correo a un grupo de contactos, mira quién abrió, hizo clic o se dio de baja, y envíate una prueba antes.",
+          "pt": "Envie um modelo de e-mail a um grupo de contactos, veja quem abriu, clicou ou cancelou a subscrição, e envie primeiro um teste a si mesmo.",
+          "ko": "이메일 템플릿을 연락처 그룹에 보내고, 누가 열람·클릭·수신 거부했는지 확인하며, 먼저 테스트를 보내 보세요.",
+          "ar": "أرسل قالب بريد إلى مجموعة من جهات الاتصال، وشاهد من فتح أو نقر أو ألغى الاشتراك، وأرسل لنفسك تجربة أولاً.",
+          "hi": "ईमेल टेम्पलेट को संपर्कों के समूह को भेजें, देखें किसने खोला, क्लिक किया या सदस्यता रद्द की, और पहले खुद को टेस्ट भेजें।",
+          "id": "Kirim templat email ke sekelompok kontak, lihat siapa yang membuka, mengklik, atau berhenti berlangganan, dan kirim uji ke diri sendiri dulu.",
+          "sw": "Tuma kiolezo cha barua pepe kwa kikundi cha mawasiliano, ona nani alifungua, alibofya au alijiondoa, na ujitumie jaribio kwanza."
+        },
+        "link": "/broadcasts?channel=email"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Send an SMS template to a group of contacts from Broadcasts, and see how many were delivered.",
+          "fr": "Envoyez un modèle SMS à un groupe de contacts depuis Diffusions et voyez combien ont été remis.",
+          "es": "Envía una plantilla SMS a un grupo de contactos desde Difusiones y mira cuántos se entregaron.",
+          "pt": "Envie um modelo SMS a um grupo de contactos em Transmissões e veja quantos foram entregues.",
+          "ko": "브로드캐스트에서 SMS 템플릿을 연락처 그룹에 보내고 전달된 수를 확인하세요.",
+          "ar": "أرسل قالب رسالة نصية إلى مجموعة من جهات الاتصال من البث وتابع عدد ما تم تسليمه.",
+          "hi": "ब्रॉडकास्ट से SMS टेम्पलेट को संपर्कों के समूह को भेजें और देखें कितने पहुँचे।",
+          "id": "Kirim templat SMS ke sekelompok kontak dari Siaran dan lihat berapa yang sampai.",
+          "sw": "Tuma kiolezo cha SMS kwa kikundi cha mawasiliano kutoka Matangazo na uone ngapi zimefika."
+        },
+        "link": "/broadcasts?channel=sms"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-23",
+    "changes": [
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "The \"AI wants to take an action\" bar is now easy to read in dark mode."
+        },
+        "link": "/inbox"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Get an alert, in the app and by email, when the AI hands a chat to you, and choose what you receive in your profile.",
+          "fr": "Recevez une alerte, dans l’application et par e-mail, quand l’IA vous transmet une conversation, et choisissez ce que vous recevez dans votre profil.",
+          "es": "Recibe una alerta, en la app y por correo, cuando la IA te pase un chat, y elige qué recibes en tu perfil.",
+          "pt": "Receba um alerta, no app e por e-mail, quando a IA passar uma conversa para você, e escolha o que recebe no seu perfil.",
+          "ko": "AI가 대화를 넘기면 앱과 이메일로 알림을 받고, 프로필에서 받을 알림을 선택하세요.",
+          "ar": "احصل على تنبيه في التطبيق وبالبريد عندما يحوّل الذكاء الاصطناعي محادثة إليك، واختر ما تتلقاه من ملفك الشخصي.",
+          "hi": "जब AI कोई चैट आपको सौंपे तो ऐप और ईमेल में सूचना पाएँ, और अपनी प्रोफ़ाइल में चुनें कि क्या मिले।",
+          "id": "Dapatkan pemberitahuan di aplikasi dan lewat email saat AI menyerahkan obrolan kepada Anda, dan pilih apa yang diterima di profil Anda.",
+          "sw": "Pata arifa ndani ya programu na kwa barua pepe AI inapokukabidhi gumzo, na uchague unachopokea kwenye wasifu wako."
+        },
+        "link": "/settings?tab=profile"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "After you answer a chat the AI handed over, teach the AI your answer in one click so it can answer next time.",
+          "fr": "Après avoir répondu à une conversation transmise par l’IA, apprenez-lui votre réponse en un clic pour qu’elle sache répondre la prochaine fois.",
+          "es": "Después de responder un chat que la IA te pasó, enséñale tu respuesta con un clic para que pueda responder la próxima vez.",
+          "pt": "Depois de responder a uma conversa que a IA passou para você, ensine sua resposta com um clique para ela responder da próxima vez.",
+          "ko": "AI가 넘긴 대화에 답한 뒤 한 번의 클릭으로 답변을 AI에게 가르쳐 다음엔 AI가 답하게 하세요.",
+          "ar": "بعد أن تجيب عن محادثة حوّلها الذكاء الاصطناعي، علّمه إجابتك بنقرة واحدة ليجيب بنفسه في المرة القادمة.",
+          "hi": "AI द्वारा सौंपी गई चैट का जवाब देने के बाद एक क्लिक में AI को अपना जवाब सिखाएँ, ताकि अगली बार वह खुद जवाब दे सके।",
+          "id": "Setelah Anda menjawab obrolan yang diserahkan AI, ajarkan jawaban Anda ke AI dengan satu klik agar ia bisa menjawab lain kali.",
+          "sw": "Baada ya kujibu gumzo ambalo AI ilikabidhi, mfundishe AI jibu lako kwa kubofya mara moja ili ijibu wakati ujao."
+        },
+        "link": "/inbox"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Edit a ready mailbox with the pencil: set the sender name customers see, rename it, and manage where copies are forwarded.",
+          "fr": "Modifiez une boîte prête avec le crayon : nom de l'expéditeur, nom de la boîte et adresses de transfert.",
+          "es": "Edita un buzón listo con el lápiz: nombre del remitente, nombre del buzón y direcciones de reenvío.",
+          "pt": "Edite uma caixa pronta com o lápis: nome do remetente, nome da caixa e endereços de encaminhamento.",
+          "ko": "연필 아이콘으로 준비된 메일함을 편집하세요. 보내는 사람 이름, 메일함 이름, 전달 주소를 바꿀 수 있습니다.",
+          "ar": "عدّل صندوقًا جاهزًا بالقلم: اسم المرسل واسم الصندوق وعناوين إعادة التوجيه.",
+          "hi": "पेंसिल से तैयार मेलबॉक्स बदलें: भेजने वाले का नाम, मेलबॉक्स का नाम और फ़ॉरवर्ड पते।",
+          "id": "Ubah kotak surat yang siap dengan ikon pensil: nama pengirim, nama kotak surat, dan alamat penerusan.",
+          "sw": "Hariri sanduku lililo tayari kwa penseli: jina la mtumaji, jina la sanduku na anwani za kutuma nakala."
+        },
+        "link": "/settings?tab=email"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "AI replies no longer use dashes, so they read like a person typed them.",
+          "fr": "Les réponses de l'IA n'utilisent plus de tirets longs, elles se lisent comme si une personne les avait écrites.",
+          "es": "Las respuestas de la IA ya no usan rayas largas, así que suenan como escritas por una persona.",
+          "pt": "As respostas da IA já não usam travessões, por isso parecem escritas por uma pessoa.",
+          "ko": "AI 답변에서 긴 대시를 쓰지 않아 사람이 직접 쓴 것처럼 읽힙니다.",
+          "ar": "لم تعد ردود الذكاء الاصطناعي تستخدم الشرطات الطويلة، فتبدو كأن شخصاً كتبها.",
+          "hi": "AI के जवाबों में अब लंबे डैश नहीं आते, इसलिए वे इंसान के लिखे जैसे लगते हैं।",
+          "id": "Balasan AI tidak lagi memakai tanda pisah panjang, jadi terbaca seperti diketik manusia.",
+          "sw": "Majibu ya AI hayatumii tena alama ndefu za mstari, hivyo yanasomeka kama yaliyoandikwa na mtu."
+        },
+        "link": "/agents"
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "The inbox list now shows the latest message of an email chat instead of its subject.",
+          "fr": "La liste de la boîte de réception affiche désormais le dernier message d'une conversation par e-mail au lieu de son objet.",
+          "es": "La lista de la bandeja ahora muestra el último mensaje de un chat por correo en lugar de su asunto.",
+          "pt": "A lista da caixa de entrada mostra agora a última mensagem de uma conversa por e-mail em vez do assunto.",
+          "ko": "받은편지함 목록에 이메일 대화의 제목 대신 마지막 메시지가 표시됩니다.",
+          "ar": "تعرض قائمة صندوق الوارد الآن آخر رسالة في محادثة البريد بدلاً من موضوعها.",
+          "hi": "इनबॉक्स सूची अब ईमेल चैट का विषय नहीं, बल्कि आखिरी संदेश दिखाती है।",
+          "id": "Daftar inbox kini menampilkan pesan terakhir dari obrolan email, bukan subjeknya.",
+          "sw": "Orodha ya kikasha sasa inaonyesha ujumbe wa mwisho wa mazungumzo ya barua pepe badala ya mada yake."
+        },
+        "link": "/inbox"
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "When the AI can't answer a message, the chat now tells you why and lets you take over, instead of saying it is replying automatically.",
+          "fr": "Quand l'IA ne peut pas répondre à un message, la conversation vous dit pourquoi et vous laisse reprendre la main.",
+          "es": "Cuando la IA no puede responder un mensaje, el chat te dice por qué y te deja tomar el control.",
+          "pt": "Quando a IA não consegue responder a uma mensagem, a conversa diz porquê e deixa-o assumir o controlo.",
+          "ko": "AI가 메시지에 답할 수 없을 때 이유를 알려 주고 직접 이어받을 수 있습니다.",
+          "ar": "عندما لا يستطيع الذكاء الاصطناعي الرد على رسالة، توضح المحادثة السبب وتتيح لك تولّي الأمر.",
+          "hi": "जब AI किसी संदेश का जवाब नहीं दे पाता, तो चैट कारण बताती है और आप खुद संभाल सकते हैं।",
+          "id": "Saat AI tidak bisa membalas pesan, obrolan menjelaskan alasannya dan Anda bisa mengambil alih.",
+          "sw": "AI isipoweza kujibu ujumbe, mazungumzo yanaeleza sababu na kukuruhusu kuchukua usukani."
+        },
+        "link": "/inbox"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Templates now has WhatsApp, Email and SMS tabs, and you can write SMS templates with a live length and parts counter.",
+          "fr": "Les modèles regroupent désormais WhatsApp, e-mail et SMS, avec un compteur de longueur en direct pour les SMS.",
+          "es": "Plantillas ahora reúne WhatsApp, correo y SMS, con un contador de longitud en vivo para los SMS.",
+          "pt": "Os modelos agora reúnem WhatsApp, e-mail e SMS, com contador de tamanho em tempo real para SMS.",
+          "ko": "템플릿에 WhatsApp, 이메일, SMS 탭이 생겼고 SMS는 실시간 길이 계산기를 제공합니다.",
+          "ar": "أصبحت القوالب تضم واتساب والبريد والرسائل النصية مع عدّاد طول مباشر للرسائل النصية.",
+          "hi": "टेम्पलेट में अब WhatsApp, ईमेल और SMS टैब हैं, और SMS के लिए लाइव लंबाई काउंटर है।",
+          "id": "Template kini mencakup WhatsApp, email, dan SMS, dengan penghitung panjang langsung untuk SMS.",
+          "sw": "Violezo sasa vina WhatsApp, barua pepe na SMS, pamoja na kihesabu cha urefu cha SMS."
+        },
+        "link": "/message-templates"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Design email templates in a simple editor or with your own HTML, start from ready-made layouts, and preview them on desktop and phone.",
+          "fr": "Créez des modèles d’e-mail avec un éditeur simple ou votre propre HTML, partez de mises en page prêtes et prévisualisez sur ordinateur et mobile.",
+          "es": "Diseña plantillas de correo con un editor simple o tu propio HTML, parte de diseños listos y previsualiza en escritorio y móvil.",
+          "pt": "Crie modelos de e-mail com um editor simples ou o seu próprio HTML, comece de layouts prontos e pré-visualize no computador e no telemóvel.",
+          "ko": "간단한 편집기나 직접 작성한 HTML로 이메일 템플릿을 만들고, 준비된 레이아웃으로 시작하며, 데스크톱과 모바일에서 미리볼 수 있습니다.",
+          "ar": "صمّم قوالب البريد بمحرر بسيط أو بكود HTML خاص بك، وابدأ من تصاميم جاهزة، وعاينها على الكمبيوتر والجوال.",
+          "hi": "सरल संपादक या अपने HTML से ईमेल टेम्पलेट बनाएँ, तैयार लेआउट से शुरू करें और डेस्कटॉप व फ़ोन पर पूर्वावलोकन देखें।",
+          "id": "Rancang templat email dengan editor sederhana atau HTML sendiri, mulai dari tata letak siap pakai, dan pratinjau di desktop dan ponsel.",
+          "sw": "Buni violezo vya barua pepe kwa kihariri rahisi au HTML yako, anza na miundo iliyo tayari, na uhakiki kwenye kompyuta na simu."
+        },
+        "link": "/message-templates"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-22",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "See how many integrations your plan allows (1/3) and, when it is full, upgrade or disconnect one before you start connecting."
+        },
+        "link": "/integrations"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Forward a copy of a mailbox's email to your Gmail, so you can read it there too.",
+          "fr": "Transférez une copie du courrier d'une boîte vers votre Gmail pour le lire aussi là-bas.",
+          "es": "Reenvía una copia del correo de un buzón a tu Gmail para leerlo también allí.",
+          "pt": "Encaminhe uma cópia do e-mail de uma caixa para o seu Gmail e leia também por lá.",
+          "ko": "메일함의 이메일 사본을 Gmail로 전달해 그곳에서도 읽을 수 있습니다.",
+          "ar": "أرسل نسخة من بريد صندوقك إلى Gmail لتقرأه هناك أيضًا.",
+          "hi": "मेलबॉक्स के ईमेल की एक कॉपी अपने Gmail पर भेजें और वहाँ भी पढ़ें।",
+          "id": "Teruskan salinan email kotak surat ke Gmail Anda agar bisa dibaca di sana juga.",
+          "sw": "Tuma nakala ya barua pepe za sanduku lako kwenye Gmail ili uzisome huko pia."
+        },
+        "link": "/settings?tab=email"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Pick several TikTok ad accounts at once and see their spend together."
+        },
+        "link": "/integrations/tiktok_ads"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Forward a mailbox's email to several addresses, let your AI assistant answer email, and see your SMTP password again after confirming it's you, even if you sign in with Google.",
+          "fr": "Transférez le courrier d'une boîte à plusieurs adresses, laissez votre assistant IA répondre aux e-mails et revoyez votre mot de passe SMTP après confirmation, même avec Google.",
+          "es": "Reenvía el correo de un buzón a varias direcciones, deja que tu asistente de IA responda correos y vuelve a ver tu contraseña SMTP tras confirmar que eres tú, incluso con Google.",
+          "pt": "Encaminhe o e-mail de uma caixa para vários endereços, deixe seu assistente de IA responder e-mails e veja de novo sua senha SMTP após confirmar que é você, mesmo com Google.",
+          "ko": "메일함의 이메일을 여러 주소로 전달하고, AI 어시스턴트가 이메일에 답하게 하고, Google로 로그인해도 본인 확인 후 SMTP 비밀번호를 다시 볼 수 있습니다.",
+          "ar": "أرسل بريد صندوقك إلى عدة عناوين، ودع مساعد الذكاء الاصطناعي يرد على الرسائل، وأعد عرض كلمة مرور SMTP بعد التأكد من هويتك حتى لو سجلت الدخول عبر Google.",
+          "hi": "मेलबॉक्स के ईमेल कई पतों पर भेजें, AI असिस्टेंट को ईमेल का जवाब देने दें और पुष्टि के बाद अपना SMTP पासवर्ड दोबारा देखें, Google से साइन इन करने पर भी।",
+          "id": "Teruskan email kotak surat ke beberapa alamat, biarkan asisten AI membalas email, dan lihat lagi kata sandi SMTP setelah konfirmasi, juga untuk login Google.",
+          "sw": "Tuma barua pepe za sanduku kwa anwani kadhaa, acha msaidizi wa AI ajibu barua pepe, na uone tena nenosiri la SMTP baada ya kuthibitisha, hata ukiingia kwa Google."
+        },
+        "link": "/settings?tab=email"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-20",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "Schedule a broadcast for a date and time you choose, or have it repeat daily, weekly, monthly or on each contact's birthday or renewal date.",
+          "fr": "Programmez une diffusion à la date et à l'heure voulues, ou répétez-la chaque jour, semaine, mois ou à l'anniversaire de chaque contact.",
+          "es": "Programa una difusión para la fecha y hora que elijas, o repítela cada día, semana, mes o en el cumpleaños de cada contacto.",
+          "pt": "Agende uma transmissão para a data e hora que quiser, ou repita todo dia, semana, mês ou no aniversário de cada contato.",
+          "ko": "원하는 날짜와 시간에 브로드캐스트를 예약하거나 매일, 매주, 매월 또는 연락처의 생일마다 반복해 보내세요.",
+          "ar": "جدوِل رسالة جماعية في التاريخ والوقت الذي تختاره، أو كرّرها يوميًا أو أسبوعيًا أو شهريًا أو في ميلاد كل جهة اتصال.",
+          "hi": "ब्रॉडकास्ट को अपनी चुनी तारीख और समय पर भेजें, या रोज़, हर हफ़्ते, महीने या हर संपर्क के जन्मदिन पर दोहराएँ।",
+          "id": "Jadwalkan siaran pada tanggal dan jam pilihan Anda, atau ulangi harian, mingguan, bulanan, atau tiap ulang tahun kontak.",
+          "sw": "Panga matangazo kwa tarehe na saa unayochagua, au yarudie kila siku, wiki, mwezi au siku ya kuzaliwa ya kila mtu."
+        },
+        "link": "/broadcasts"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Broadcasts can now fill in a greeting, the day, countdowns, first names and rotating text when each message is sent.",
+          "fr": "Les diffusions peuvent désormais insérer une salutation, le jour, un compte à rebours, le prénom et des textes alternés au moment de l'envoi.",
+          "es": "Las difusiones ya pueden incluir un saludo, el día, cuentas atrás, nombres y textos rotativos en el momento del envío.",
+          "pt": "As transmissões agora podem preencher saudação, dia, contagem regressiva, primeiro nome e textos alternados no momento do envio.",
+          "ko": "이제 단체 메시지를 보낼 때 인사말, 요일, 남은 일수, 이름, 번갈아 쓰는 문구가 자동으로 채워집니다.",
+          "ar": "يمكن للرسائل الجماعية الآن إدراج التحية واليوم والعد التنازلي والاسم الأول ونصوص متناوبة عند الإرسال.",
+          "hi": "अब ब्रॉडकास्ट भेजते समय अभिवादन, दिन, उलटी गिनती, पहला नाम और बदलता टेक्स्ट अपने-आप भर सकते हैं।",
+          "id": "Siaran kini bisa mengisi salam, hari, hitung mundur, nama depan, dan teks bergilir saat pesan dikirim.",
+          "sw": "Matangazo sasa yanaweza kujaza salamu, siku, siku zilizobaki, jina la kwanza na maandishi yanayobadilika wakati wa kutuma."
+        },
+        "link": "/broadcasts/new"
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "If connecting an ad account fails, you now see which step went wrong, and a slow first sync no longer shows up as a failed connection."
+        },
+        "link": "/integrations/tiktok_ads"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "A waiting mailbox now connects by itself: see where your DNS is, download the record, and get an email when it works. Plans now set how many email domains and mailboxes you can add.",
+          "fr": "Une boîte mail en attente se connecte toute seule : voyez où se trouve votre DNS, téléchargez l’enregistrement et recevez un e-mail quand c’est prêt. Les offres fixent désormais le nombre de domaines et de boîtes e-mail.",
+          "es": "Un buzón en espera se conecta solo: vea dónde está su DNS, descargue el registro y reciba un correo cuando funcione. Los planes ahora fijan cuántos dominios y buzones de correo puede añadir.",
+          "pt": "Uma caixa de e-mail em espera conecta sozinha: veja onde está o seu DNS, baixe o registro e receba um e-mail quando funcionar. Os planos agora definem quantos domínios e caixas de e-mail pode adicionar.",
+          "ko": "대기 중인 메일함이 자동으로 연결됩니다. DNS 위치를 확인하고 레코드를 내려받으면, 연결되었을 때 이메일로 알려 드립니다. 이제 요금제에 따라 추가할 수 있는 이메일 도메인과 메일함 수가 정해집니다.",
+          "ar": "أصبح صندوق البريد المنتظر يتصل تلقائيًا: اعرف أين يُدار نطاقك (DNS)، نزّل السجل، وستصلك رسالة عند نجاح الربط. كما تحدد الخطط الآن عدد نطاقات البريد وصناديقه التي يمكنك إضافتها.",
+          "hi": "प्रतीक्षा में पड़ा मेलबॉक्स अब अपने-आप जुड़ता है: देखें आपका DNS कहाँ है, रिकॉर्ड डाउनलोड करें, और जुड़ने पर ईमेल पाएँ। अब प्लान तय करते हैं कि आप कितने ईमेल डोमेन और मेलबॉक्स जोड़ सकते हैं।",
+          "id": "Kotak surat yang menunggu kini tersambung sendiri: lihat di mana DNS Anda, unduh recordnya, dan terima email saat berhasil. Paket kini menentukan jumlah domain email dan kotak surat yang bisa Anda tambah.",
+          "sw": "Kisanduku cha barua kinachosubiri sasa kinaunganishwa chenyewe: ona DNS yako iko wapi, pakua rekodi, na upate barua pepe ikifanikiwa. Mipango sasa huamua idadi ya vikoa vya barua pepe na visanduku unavyoweza kuongeza."
+        },
+        "link": "/settings?tab=email"
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "You can connect TikTok or Meta Ads even when your integrations limit is full, and a plan limit now says so instead of \"could not connect\"."
+        },
+        "link": "/integrations/tiktok_ads"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-19",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "Pick the channels your business uses, and OgaDesk shows only what you need.",
+          "fr": "Choisissez les canaux de votre entreprise : OgaDesk n'affiche que ce dont vous avez besoin.",
+          "es": "Elige los canales que usa tu negocio y OgaDesk mostrará solo lo que necesitas.",
+          "pt": "Escolha os canais da sua empresa e o OgaDesk mostra só o que você precisa.",
+          "ko": "비즈니스에서 쓰는 채널을 선택하면 OgaDesk가 필요한 것만 보여줍니다.",
+          "ar": "اختر القنوات التي يستخدمها نشاطك، ويعرض لك OgaDesk ما تحتاجه فقط.",
+          "hi": "अपने व्यवसाय के चैनल चुनें, OgaDesk सिर्फ़ ज़रूरी चीज़ें दिखाएगा।",
+          "id": "Pilih kanal yang dipakai bisnis Anda, dan OgaDesk hanya menampilkan yang Anda perlukan.",
+          "sw": "Chagua vituo ambavyo biashara yako hutumia, na OgaDesk itaonyesha unachohitaji tu."
+        },
+        "link": "/settings?tab=profile"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Connect several Facebook Pages and ad accounts at once, and get an email when they are connected.",
+          "fr": "Connectez plusieurs Pages Facebook et comptes publicitaires à la fois, et recevez un e-mail quand c'est fait.",
+          "es": "Conecta varias páginas de Facebook y cuentas publicitarias a la vez, y recibe un correo cuando estén conectadas.",
+          "pt": "Conecte várias Páginas do Facebook e contas de anúncios de uma vez e receba um e-mail quando estiverem conectadas."
+        },
+        "link": "/integrations/meta_ads"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Set up your own domain for email from Integrations, ready for when email sending arrives.",
+          "fr": "Configurez votre domaine e-mail depuis Intégrations, prêt pour l'arrivée de l'envoi d'e-mails.",
+          "es": "Configura tu dominio de correo desde Integraciones, listo para cuando llegue el envío.",
+          "pt": "Configure seu domínio de e-mail em Integrações, pronto para quando o envio chegar.",
+          "ko": "통합에서 이메일 도메인을 설정하고 이메일 발송 기능을 준비하세요.",
+          "ar": "أعدّ نطاق بريدك من التكاملات ليكون جاهزاً عند توفر الإرسال.",
+          "hi": "इंटीग्रेशन से अपना ईमेल डोमेन सेट करें, ताकि ईमेल भेजना आने पर आप तैयार हों।",
+          "id": "Siapkan domain email Anda dari Integrasi, siap saat pengiriman email hadir.",
+          "sw": "Sanidi kikoa chako cha barua pepe kwenye Miunganisho, tayari kwa utumaji wa barua pepe ukifika."
+        },
+        "link": "/integrations"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Setting up your email domain is easier: clearer steps, a records file to import, automatic checks and an email when it connects.",
+          "fr": "Configurer votre domaine e-mail est plus simple : étapes plus claires, fichier à importer, vérification automatique et e-mail dès la connexion.",
+          "es": "Configurar tu dominio de correo es más fácil: pasos claros, archivo para importar, comprobación automática y un correo al conectarse.",
+          "pt": "Configurar seu domínio de e-mail ficou mais fácil: passos claros, arquivo para importar, verificação automática e e-mail ao conectar.",
+          "ko": "이메일 도메인 설정이 쉬워졌습니다: 명확한 단계, 가져오기용 파일, 자동 확인, 연결 시 이메일 알림.",
+          "ar": "أصبح إعداد نطاق البريد أسهل: خطوات أوضح وملف للاستيراد وتحقق تلقائي ورسالة عند الاتصال.",
+          "hi": "ईमेल डोमेन सेट करना अब आसान है: साफ़ चरण, इम्पोर्ट करने की फ़ाइल, अपने-आप जाँच और जुड़ने पर ईमेल।",
+          "id": "Menyiapkan domain email kini lebih mudah: langkah lebih jelas, file impor, pemeriksaan otomatis, dan email saat tersambung.",
+          "sw": "Kusanidi kikoa cha barua pepe ni rahisi zaidi: hatua wazi, faili la kuingiza, ukaguzi wa kiotomatiki na barua pepe kikiunganishwa."
+        },
+        "link": "/integrations"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Add the names and addresses you send from, manage more than one email domain, and set each one up from a simple table.",
+          "fr": "Ajoutez vos expéditeurs, gérez plusieurs domaines e-mail et configurez chacun depuis un tableau simple.",
+          "es": "Añade tus remitentes, gestiona varios dominios de correo y configura cada uno con una tabla sencilla.",
+          "pt": "Adicione seus remetentes, gerencie vários domínios de e-mail e configure cada um numa tabela simples.",
+          "ko": "발신자를 추가하고 여러 이메일 도메인을 관리하며 간단한 표로 설정하세요.",
+          "ar": "أضف المرسلين وأدر أكثر من نطاق بريد وأعدّ كل نطاق من جدول بسيط.",
+          "hi": "भेजने वाले पते जोड़ें, एक से ज़्यादा ईमेल डोमेन संभालें और हर एक को आसान तालिका से सेट करें।",
+          "id": "Tambahkan pengirim, kelola beberapa domain email, dan atur tiap domain lewat tabel sederhana.",
+          "sw": "Ongeza watumaji, simamia vikoa vingi vya barua pepe, na uweke kila kimoja kwa jedwali rahisi."
+        },
+        "link": "/settings?tab=email"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "See whether OgaDesk is up and running from the new status link at the bottom of our site.",
+          "fr": "Vérifiez l'état du service OgaDesk grâce au nouveau lien en bas du site.",
+          "es": "Consulta el estado de OgaDesk con el nuevo enlace al pie del sitio.",
+          "pt": "Veja o status do OgaDesk pelo novo link no rodapé do site.",
+          "ko": "사이트 하단의 새 링크에서 OgaDesk 서비스 상태를 확인하세요.",
+          "ar": "تحقق من حالة خدمة OgaDesk من الرابط الجديد أسفل الموقع.",
+          "hi": "साइट के नीचे दिए नए लिंक से OgaDesk की सेवा स्थिति देखें।",
+          "id": "Cek status layanan OgaDesk lewat tautan baru di bagian bawah situs.",
+          "sw": "Angalia hali ya huduma ya OgaDesk kupitia kiungo kipya chini ya tovuti."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Create an address such as issues@ on your own domain, read its mail in your inbox and reply there. Email is now on every plan.",
+          "fr": "Créez une adresse comme issues@ sur votre domaine, lisez ses e-mails dans votre boîte de réception et répondez-y. L’e-mail est désormais inclus dans toutes les offres.",
+          "es": "Crea una dirección como issues@ en tu dominio, lee sus correos en tu bandeja y responde desde allí. El correo ya está en todos los planes.",
+          "pt": "Crie um endereço como issues@ no seu domínio, leia os e-mails na sua caixa de entrada e responda por lá. O e-mail está agora em todos os planos.",
+          "ko": "내 도메인에 issues@ 같은 주소를 만들어 받은편지함에서 메일을 읽고 답장하세요. 이제 모든 요금제에서 이메일을 사용할 수 있습니다.",
+          "ar": "أنشئ عنوانًا مثل issues@ على نطاقك، واقرأ رسائله في صندوق الوارد ورد عليها من هناك. البريد متاح الآن في جميع الخطط.",
+          "hi": "अपने डोमेन पर issues@ जैसा पता बनाएँ, उसकी मेल इनबॉक्स में पढ़ें और वहीं से जवाब दें। ईमेल अब हर प्लान में है।",
+          "id": "Buat alamat seperti issues@ di domain Anda, baca suratnya di Kotak Masuk dan balas dari sana. Email kini ada di semua paket.",
+          "sw": "Unda anwani kama issues@ kwenye kikoa chako, soma barua zake kwenye kikasha na ujibu hapo. Barua pepe sasa iko kwenye mipango yote."
+        },
+        "link": "/settings?tab=email"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Messages now wait and send themselves when a provider is busy. You can also buy extra email credits and prepare email templates.",
+          "fr": "Les messages patientent désormais et partent d’eux-mêmes quand un fournisseur est saturé. Vous pouvez aussi acheter des crédits e-mail et préparer des modèles d’e-mail.",
+          "es": "Los mensajes ahora esperan y se envían solos cuando un proveedor está saturado. También puede comprar créditos de correo y preparar plantillas.",
+          "pt": "As mensagens agora aguardam e são enviadas sozinhas quando um provedor está ocupado. Também pode comprar créditos de e-mail e preparar modelos.",
+          "ko": "발송 업체가 혼잡하면 메시지가 대기했다가 자동으로 전송됩니다. 이메일 크레딧을 추가로 구매하고 이메일 템플릿도 만들 수 있습니다.",
+          "ar": "أصبحت الرسائل تنتظر وتُرسل تلقائيًا عندما يكون المزوّد مشغولًا. يمكنك أيضًا شراء رصيد بريد إضافي وإعداد قوالب بريد.",
+          "hi": "सेवा व्यस्त होने पर संदेश अब रुकते हैं और अपने-आप भेजे जाते हैं। आप अतिरिक्त ईमेल क्रेडिट खरीद सकते हैं और ईमेल टेम्पलेट भी बना सकते हैं।",
+          "id": "Pesan kini menunggu dan terkirim sendiri saat penyedia sedang sibuk. Anda juga bisa membeli kredit email tambahan dan menyiapkan templat email.",
+          "sw": "Ujumbe sasa husubiri na kujituma wenyewe mtoa huduma akiwa na shughuli. Unaweza pia kununua salio la ziada la barua pepe na kuandaa violezo."
+        },
+        "link": "/settings?tab=email"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-18",
+    "changes": [
+      {
+        "kind": "New",
+        "text": {
+          "en": "The API can now edit and delete contacts, custom fields and leads in bulk and reply to live chats, and every endpoint is documented.",
+          "fr": "L'API permet désormais de modifier et supprimer en masse les contacts, champs personnalisés et prospects, de répondre au chat en direct, et chaque point d'accès est documenté.",
+          "es": "La API ya permite editar y eliminar en bloque contactos, campos personalizados y leads, responder al chat en vivo, y todos los endpoints están documentados.",
+          "pt": "A API agora edita e exclui em massa contatos, campos personalizados e leads, responde ao chat ao vivo, e todos os endpoints estão documentados."
+        },
+        "link": "/docs"
+      },
+      {
+        "kind": "Improved",
+        "text": {
+          "en": "Developer setup is simpler: create an API key and open the docs from your Get set up list.",
+          "fr": "La configuration développeur est plus simple : créez une clé API et ouvrez la documentation depuis votre liste de démarrage.",
+          "es": "La configuración para desarrolladores es más sencilla: crea una clave de API y abre la documentación desde tu lista de configuración.",
+          "pt": "A configuração para desenvolvedores ficou mais simples: crie uma chave de API e abra a documentação pela sua lista de configuração.",
+          "ko": "개발자 설정이 더 간단해졌습니다. 설정 목록에서 API 키를 만들고 문서를 열어 보세요.",
+          "ar": "أصبح إعداد المطورين أبسط: أنشئ مفتاح API وافتح الوثائق من قائمة الإعداد.",
+          "hi": "डेवलपर सेटअप अब आसान है: अपनी सेटअप सूची से API कुंजी बनाएँ और दस्तावेज़ खोलें।",
+          "id": "Penyiapan developer kini lebih mudah: buat kunci API dan buka dokumentasi dari daftar penyiapan Anda.",
+          "sw": "Usanidi wa wasanidi programu sasa ni rahisi: unda ufunguo wa API na ufungue hati kutoka orodha yako ya usanidi."
+        }
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Partners can now earn commission on a referral's first payment only, for a set number of months, or for as long as the business keeps paying."
+        },
+        "link": "/affiliate"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "You now get a welcome email when your free trial starts and a daily countdown before it ends, a trial tag on your dashboard, and a clear notice when a default plan was applied."
+        },
+        "link": "/dashboard"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Chats now get a short AI summary of the customer, promises like \"I'll pay on Friday\" are saved with a reminder, and the inbox tag menu lets you create, delete and pick several tags.",
+          "fr": "Les conversations ont un résumé IA du client, les promesses comme « je paierai vendredi » sont enregistrées avec un rappel, et le menu des tags permet d'en créer, supprimer et choisir plusieurs.",
+          "es": "Los chats tienen un resumen de IA del cliente, las promesas como «pagaré el viernes» se guardan con un recordatorio, y el menú de etiquetas permite crear, eliminar y elegir varias.",
+          "pt": "As conversas têm um resumo de IA do cliente, promessas como \"pago na sexta\" são salvas com lembrete, e o menu de tags permite criar, excluir e escolher várias."
+        },
+        "link": "/inbox"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Forms now email you a digest every 10 leads, let you make several tracked links with reusable sources and campaigns, and only accept real phone numbers.",
+          "fr": "Les formulaires vous envoient un récapitulatif tous les 10 leads, permettent de créer plusieurs liens suivis avec des sources et campagnes réutilisables, et n'acceptent que de vrais numéros de téléphone.",
+          "es": "Los formularios te envían un resumen cada 10 contactos, permiten crear varios enlaces con seguimiento con fuentes y campañas reutilizables, y solo aceptan números de teléfono reales.",
+          "pt": "Os formulários enviam um resumo a cada 10 leads, permitem criar vários links rastreados com origens e campanhas reutilizáveis e só aceitam números de telefone reais."
+        },
+        "link": "/forms"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Forms now let you edit the example text in each field, map welcome message variables to form fields, track where each embed is used, and add leads that did not qualify to your contacts.",
+          "fr": "Les formulaires permettent de modifier le texte d'exemple de chaque champ, de relier les variables du message de bienvenue aux champs, de suivre chaque intégration et d'ajouter les leads non qualifiés à vos contacts.",
+          "es": "Los formularios permiten editar el texto de ejemplo de cada campo, asignar las variables del mensaje de bienvenida, saber de qué inserción llega cada lead y añadir a contactos los que no calificaron.",
+          "pt": "Os formulários permitem editar o texto de exemplo de cada campo, ligar as variáveis da mensagem de boas-vindas aos campos, rastrear cada incorporação e adicionar aos contatos os leads não qualificados."
+        },
+        "link": "/forms"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Choose whether each choice field in your forms shows as chips or as a dropdown.",
+          "fr": "Choisissez si chaque champ à choix de vos formulaires s'affiche en pastilles ou en liste déroulante.",
+          "es": "Elige si cada campo de opciones de tus formularios se muestra como botones o como lista desplegable.",
+          "pt": "Escolha se cada campo de opções dos seus formulários aparece como botões ou lista suspensa."
+        },
+        "link": "/forms"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "See your welcome message as leads will read it, with an approved tag, before you choose what fills each variable.",
+          "fr": "Voyez votre message de bienvenue tel que vos leads le liront, avec la mention Approuvé, avant de remplir chaque variable.",
+          "es": "Mira tu mensaje de bienvenida tal como lo leerán tus leads, con la etiqueta Aprobada, antes de rellenar cada variable.",
+          "pt": "Veja a mensagem de boas-vindas como os leads vão ler, com a marca Aprovado, antes de preencher cada variável."
+        },
+        "link": "/forms"
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "Tag suggestions now always offer at least one tag, and the AI can create new tags, marked \"AI:\", when it is sure.",
+          "fr": "Les suggestions proposent toujours au moins une étiquette, et l’IA peut en créer, marquées « AI: », quand elle est sûre d’elle.",
+          "es": "Las sugerencias ahora siempre ofrecen al menos una etiqueta, y la IA puede crear nuevas, marcadas «AI:», cuando está segura.",
+          "pt": "As sugestões agora sempre trazem pelo menos uma tag, e a IA pode criar novas, marcadas “AI:”, quando tem certeza.",
+          "ko": "태그 추천이 항상 하나 이상 제공되며, AI가 확신할 때는 “AI:” 표시가 붙은 새 태그를 만듭니다.",
+          "ar": "تعرض الاقتراحات الآن وسمًا واحدًا على الأقل دائمًا، ويمكن للذكاء الاصطناعي إنشاء وسوم جديدة تبدأ بـ «AI:» عندما يكون واثقًا.",
+          "hi": "अब टैग सुझाव में कम से कम एक टैग हमेशा मिलता है, और पक्का होने पर AI “AI:” वाले नए टैग बना सकता है।",
+          "id": "Saran tag kini selalu memberikan setidaknya satu tag, dan AI dapat membuat tag baru bertanda “AI:” saat yakin.",
+          "sw": "Mapendekezo sasa hutoa angalau lebo moja kila mara, na AI inaweza kuunda lebo mpya zenye “AI:” inapokuwa na uhakika."
+        },
+        "link": "/inbox"
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "Every OgaDesk email, including new lead summaries, now has the same clean design.",
+          "fr": "Tous les e-mails OgaDesk, y compris les résumés de leads, ont désormais la même présentation soignée.",
+          "es": "Todos los correos de OgaDesk, incluidos los resúmenes de leads, tienen ahora el mismo diseño.",
+          "pt": "Todos os e-mails do OgaDesk, incluindo os resumos de leads, agora têm o mesmo visual."
+        }
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "Fixed sending messages, reactions and incoming media for WhatsApp numbers connected with the guided setup.",
+          "fr": "Correction de l'envoi de messages, des réactions et des médias reçus pour les numéros WhatsApp connectés via la configuration guidée.",
+          "es": "Corregimos el envío de mensajes, las reacciones y los archivos recibidos en los números de WhatsApp conectados con la configuración guiada.",
+          "pt": "Corrigimos o envio de mensagens, as reações e as mídias recebidas em números do WhatsApp conectados pela configuração guiada."
+        },
+        "link": "/inbox"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Get an email as soon as your WhatsApp Business number is connected.",
+          "fr": "Recevez un e-mail dès que votre numéro WhatsApp Business est connecté.",
+          "es": "Recibe un correo en cuanto tu número de WhatsApp Business quede conectado.",
+          "pt": "Receba um e-mail assim que seu número do WhatsApp Business for conectado."
+        },
+        "link": "/settings?tab=whatsapp"
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "Form welcome messages now offer and send templates that belong to the number they are sent from.",
+          "fr": "Les messages de bienvenue des formulaires proposent et envoient des modèles du numéro expéditeur.",
+          "es": "Los mensajes de bienvenida de los formularios ofrecen y envían plantillas del número que los envía.",
+          "pt": "As mensagens de boas-vindas dos formulários oferecem e enviam modelos do número que envia."
+        },
+        "link": "/forms"
+      },
+      {
+        "kind": "New",
+        "text": {
+          "en": "Broadcast messages now appear in each contact's chat, with delivery and read status.",
+          "fr": "Les messages de diffusion apparaissent désormais dans la conversation de chaque contact, avec leur statut.",
+          "es": "Los mensajes de difusión ahora aparecen en el chat de cada contacto, con su estado de entrega y lectura.",
+          "pt": "As mensagens de transmissão agora aparecem na conversa de cada contato, com o status de entrega e leitura."
+        },
+        "link": "/inbox"
+      },
+      {
+        "kind": "Fixed",
+        "text": {
+          "en": "When personalizing a broadcast, preview the message for each of the contacts you selected.",
+          "fr": "En personnalisant une diffusion, prévisualisez le message pour chacun des contacts sélectionnés.",
+          "es": "Al personalizar una difusión, previsualiza el mensaje para cada uno de los contactos seleccionados.",
+          "pt": "Ao personalizar uma transmissão, veja a prévia da mensagem para cada contato selecionado."
+        },
+        "link": "/broadcasts/new"
+      }
+    ]
+  },
+  {
     "date": "2026-12-13",
     "changes": [
       {

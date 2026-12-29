@@ -327,7 +327,7 @@ export function registerBuilderTools(server: McpServer, api: ApiClient, scopes: 
           name: z.string(),
           description: z.string().optional(),
           trigger_type: triggerType,
-          trigger_config: looseObj.optional().describe('e.g. {"keywords":["price"],"match_type":"word"} or {"tag_id":"…"}'),
+          trigger_config: looseObj.optional().describe('e.g. {"keywords":["price"],"match_type":"word"} or {"tag_ids":["…"]} or {"channels":["email"]}'),
           steps: z.array(stepSchema).optional(),
           is_active: z.boolean().optional().describe('Default false (draft).'),
         },

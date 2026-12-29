@@ -64,9 +64,14 @@ interface Props {
   smart: boolean;
   /** An email or SMS template: no static value (it is just typed), and every contact field with an optional fallback. */
   template?: boolean;
+  /** A transactional template's parameters, listed first in the contact field list ('param:key', and 'param:+' for a new one). */
+  paramOptions?: Option[];
+  /** The chosen one of those, or ''. */
+  paramSelected?: string;
+  onParamPick?: (value: string) => void;
 }
 
-export function VariableMappingCard({ placeholder, mapping, onChange, language, customFields, loadingFields, tags, smart, template = false }: Props) {
+export function VariableMappingCard({ placeholder, mapping, onChange, language, customFields, loadingFields, tags, smart, template = false, paramOptions, paramSelected = '', onParamPick }: Props) {
   const t = useTranslations('Broadcasts.wizard.personalize');
   const locale = useLocale();
 
@@ -140,6 +145,7 @@ export function VariableMappingCard({ placeholder, mapping, onChange, language, 
   const fallback =
     (mapping.type === 'field' || mapping.type === 'custom_field' || (mapping.type === 'business' && mapping.value === 'teammate')) &&
     mapping.value &&
+    !paramSelected &&
     (full || mapping.fallback !== undefined) ? (
       <Field label={t('fallback')}>
         <Input
@@ -175,7 +181,16 @@ export function VariableMappingCard({ placeholder, mapping, onChange, language, 
           {mapping.type === 'static' ? (
             <Input value={mapping.value} onChange={(e) => onChange({ type: 'static', value: e.target.value })} placeholder={t('enterValue')} className={inputClass} />
           ) : (
-            <Picker value={mapping.value} options={valueOptions} placeholder={valuePlaceholder} onChange={pickValue} />
+            <Picker
+              value={mapping.type === 'field' && paramSelected ? paramSelected : mapping.value}
+              options={mapping.type === 'field' && paramOptions ? [...paramOptions, ...valueOptions] : valueOptions}
+              placeholder={valuePlaceholder}
+              onChange={(v) => {
+                if (v.startsWith('param:')) return onParamPick?.(v);
+                onParamPick?.('');
+                pickValue(v);
+              }}
+            />
           )}
         </Field>
 

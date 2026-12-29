@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { applyTransactionalSmsReport, isTransactionalSms } from '@/lib/templates/transactional-events'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 
 // Delivery reports from Africa's Talking. AT posts one form-encoded report per message to the callback URL set in
@@ -65,7 +66,8 @@ export async function applySmsReport(db: SupabaseClient, report: SmsReport): Pro
 
   const { data } = await db.from('campaign_recipients').select('id, account_id, campaign_id, contact_id, status, contacts(phone)').eq('provider_id', report.id).limit(1).maybeSingle()
   const r = data as { id: string; account_id: string; campaign_id: string; contact_id: string; status: string; contacts?: { phone?: string | null } | { phone?: string | null }[] | null } | null
-  if (!r) return false
+  // Not a campaign text: it may be one sent through the API, which has its own record.
+  if (!r) return applyTransactionalSmsReport(db, report, describeFailure(report.failureReason, report.status))
   // Our own provider balance ran out: not the customer's fault, and it needs attention from us.
   if (failed && /insufficientcredit/i.test(report.failureReason ?? '')) console.error('[sms] Africa\'s Talking reports our account has no balance (InsufficientCredit)')
 
@@ -99,7 +101,7 @@ export async function logSmsReport(db: SupabaseClient, report: SmsReport | null)
     let matched = false
     if (report) {
       const { data } = await db.from('campaign_recipients').select('id').eq('provider_id', report.id).limit(1).maybeSingle()
-      matched = Boolean(data)
+      matched = Boolean(data) || (await isTransactionalSms(db, report.id))
     }
     await db.from('sms_delivery_reports').insert({
       provider_id: report?.id ?? null, status: (report?.status ?? 'unreadable').slice(0, 40), failure_reason: report?.failureReason ?? null, matched,

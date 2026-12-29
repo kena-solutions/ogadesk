@@ -1979,15 +1979,15 @@
         },
         "conversation_assigned": {
           "label": "Conversa atribuída",
-          "hint": "Quando atribuída a um agente"
+          "hint": "Quando um colega, formulário, fluxo ou a IA atribui uma conversa"
         },
         "tag_added": {
           "label": "Tag adicionada",
-          "hint": "Quando uma tag é adicionada a um contato"
+          "hint": "Quando qualquer etiqueta escolhida é adicionada a um contato (uma vez por etiqueta)"
         },
         "time_based": {
-          "label": "Por horário",
-          "hint": "Em um agendamento recorrente"
+          "label": "Agendada",
+          "hint": "Em um horário, para os contatos escolhidos"
         },
         "form_submitted": {
           "label": "Formulário enviado",
@@ -2001,9 +2001,6 @@
       "replyIds": "IDs de resposta",
       "replyIdsHint": "sim, nao, mais_info",
       "replyIdsHelp": "IDs de botão/item de lista separados por vírgula, correspondência exata. Use os mesmos ids definidos em uma etapa Enviar botões / Enviar lista.",
-      "schedule": "Agendamento",
-      "scheduleHint": "Expressão cron (ex.: 0 9 * * 1-5)",
-      "schedulePlaceholder": "Expressão cron ou HH:mm",
       "active": "Ativa",
       "activeAria": "Ativa",
       "save": "Salvar",
@@ -2140,6 +2137,49 @@
         "noUrl": "sem URL",
         "emailTemplate": "modelo de e-mail escolhido",
         "smsTemplate": "modelo SMS escolhido"
+      },
+      "triggerConfig": {
+        "channels": "Canais",
+        "pickChannel": "Escolha pelo menos um canal, senão não será executada.",
+        "emailRules": "E-mail: mensagens automáticas e no-reply são ignoradas, e cada conversa recebe no máximo 3 respostas automáticas por dia.",
+        "tags": "Etiquetas",
+        "pickTags": "Escolher etiquetas…",
+        "tagsPicked": "{count, plural, one {# etiqueta escolhida} other {# etiquetas escolhidas}}",
+        "searchTags": "Pesquisar etiquetas",
+        "noTags": "Ainda não há etiquetas. Crie uma em Contatos.",
+        "noTagMatch": "Nenhuma etiqueta corresponde.",
+        "unknownTag": "Etiqueta excluída",
+        "removeTag": "Remover {name}",
+        "assignedTo": "Atribuída a",
+        "anyone": "Qualquer pessoa",
+        "repeats": "Repete",
+        "repeat": {
+          "daily": "Todos os dias",
+          "weekdays": "Dias úteis (seg.–sex.)",
+          "weekly": "Semanalmente",
+          "monthly": "Mensalmente"
+        },
+        "dayOfMonth": "Dia do mês",
+        "monthHint": "Meses mais curtos usam o último dia.",
+        "time": "Horário",
+        "timezone": "Fuso horário",
+        "nextRuns": "Próximas execuções",
+        "incomplete": "Escolha o dia e o horário para ver as próximas execuções.",
+        "runsFor": "Para quem",
+        "audience": {
+          "tag": "Contatos com uma etiqueta",
+          "segment": "Um segmento",
+          "quiet": "Conversas paradas"
+        },
+        "pickSegment": "Escolha um segmento…",
+        "noSegments": "Ainda não há segmentos. Crie um em Contatos.",
+        "quietFor": "Sem mensagens há",
+        "days": "dias",
+        "quietOnce": "Cada conversa parada é tratada uma vez, e de novo só depois que o cliente escrever. Conversas fechadas são ignoradas.",
+        "audienceLimit": "Até {max, number} contatos por execução. Contatos bloqueados são ignorados.",
+        "warnEmailButtons": "Botões e listas não podem ser enviados por e-mail. Essas etapas falham em conversas por e-mail.",
+        "warnTemplate": "Modelos do WhatsApp só são enviados em conversas do WhatsApp.",
+        "warnWindow": "O WhatsApp só permite mensagem livre até 24 h após a última do cliente. Depois disso, use um modelo."
       }
     }
   },
@@ -5039,10 +5079,12 @@
       "keywordRequired": "é necessária pelo menos uma palavra-chave",
       "keywordsEmpty": "as palavras-chave não podem ser vazias",
       "matchTypeInvalid": "o tipo de correspondência deve ser \"exact\", \"contains\" ou \"word\"",
-      "scheduleRequired": "o agendamento é obrigatório",
+      "scheduleRequired": "Defina quando a agenda é executada",
       "replyIdRequired": "é necessário pelo menos um ID de resposta",
       "replyIdsEmpty": "os IDs de resposta não podem ser vazios",
-      "aiAgentRequired": "Um agente de IA é obrigatório."
+      "aiAgentRequired": "Um agente de IA é obrigatório.",
+      "audienceRequired": "Escolha para quem a agenda é executada",
+      "channelsInvalid": "Os canais devem estar entre: {channels}"
     },
     "templates": {
       "nameRequired": "O nome do modelo é obrigatório.",
@@ -7904,15 +7946,6 @@
     "apiNoteSms": "Cada SMS usa créditos de SMS, e um que não pode ser enviado não é cobrado.",
     "apiNoteEmail": "Cada e-mail conta no seu limite de e-mails.",
     "apiNoteErrors": "Os erros voltam com um código e uma mensagem, por exemplo missing_params ou template_not_approved.",
-    "paramsTitle": "Parâmetros",
-    "paramsHint": "Valores que o seu próprio sistema envia ao chamar a API, como um número de pedido. Adicione-os à mensagem com Personalizar e depois Parâmetro.",
-    "paramName": "Nome",
-    "paramNamePlaceholder": "order_id",
-    "paramExample": "Valor de exemplo",
-    "paramExamplePlaceholder": "A1042",
-    "paramInsert": "Inserir",
-    "paramRemove": "Remover",
-    "paramAdd": "Adicionar um parâmetro",
     "catTransactional": "Transacional",
     "catMarketing": "Marketing",
     "catTransactionalHint": "Pedidos, recibos e códigos.",
@@ -8187,15 +8220,12 @@
     "aiTextGenerate": "Gerar novo texto",
     "aiTextWriteAbout": "Escreva um novo texto sobre ",
     "aiTextDone": "Texto atualizado. Use Desfazer para voltar.",
-    "textFormatted": "Este texto tem formatação. Edite com duplo clique na tela; digitar aqui remove a formatação.",
+    "textInPlace": "Dê um duplo clique no texto na tela para escrevê-lo. Use Personalizar acima para adicionar um nome ou outro detalhe.",
     "buttonNeedsLink": "Adicione um link ou o botão fica de fora do e-mail.",
     "socialNeedsLink": "Ícones sem link ficam de fora do e-mail.",
     "htmlFormat": "Formatar",
     "padLink": "Alterar todos os lados juntos",
     "editVariable": "Editar variável",
-    "paramTab": "Parâmetro da API",
-    "paramTabHint": "Escolha um valor que o seu sistema envia com este modelo.",
-    "paramMissing": "{key} não é um parâmetro deste modelo.",
     "paramFallback": "Se faltar, escrever",
     "basicSettings": "Configurações básicas",
     "advancedSettings": "Configurações avançadas",
@@ -8203,7 +8233,16 @@
     "variableSyntax": "Sintaxe da variável",
     "syntaxInvalid": "Escreva a variável inteira entre chaves duplas.",
     "saveAndSendTest": "Salvar e enviar e-mail de teste",
-    "testSavesFirst": "Suas alterações são salvas primeiro e o teste é enviado ao seu próprio endereço."
+    "testSavesFirst": "Suas alterações são salvas primeiro e o teste é enviado ao seu próprio endereço.",
+    "paramNew": "+ Novo parâmetro",
+    "paramOption": "Seu parâmetro: {key}",
+    "paramName": "Nome",
+    "paramNamePlaceholder": "order_id",
+    "paramNameInvalid": "Use apenas letras minúsculas, números e _.",
+    "paramNameHint": "O nome que seu sistema envia na API, como code ou order_id.",
+    "paramExample": "Valor de exemplo",
+    "paramExamplePlaceholder": "482910",
+    "paramExampleHint": "Aparece nas pré-visualizações e nos testes. Seu sistema envia o valor real."
   },
   "EmailCampaigns": {
     "checkSkip": "Ignorar endereços que parecem não entregáveis",

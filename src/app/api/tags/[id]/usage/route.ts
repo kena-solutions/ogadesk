@@ -27,7 +27,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         .select('id, name, trigger_type, trigger_config')
         .eq('account_id', acc)
         .eq('is_active', true)
-        .eq('trigger_type', 'tag_added'),
+        .in('trigger_type', ['tag_added', 'time_based']),
       db
         .from('automation_steps')
         .select('automation_id, step_type, step_config, automation:automations!inner(id, name, is_active, account_id)')

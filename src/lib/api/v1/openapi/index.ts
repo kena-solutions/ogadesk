@@ -62,7 +62,7 @@ export function buildOpenApiSpec(baseUrl: string): OpenApiObject {
         bearerAuth: {
           type: 'http',
           scheme: 'bearer',
-          description: 'An OgaDesk API key (`wacrm_live_…`) created in **Settings → API & MCP**.',
+          description: 'An OgaDesk API key (`ogadesk_live_…`) created in **Settings → API & MCP**.',
         },
         apiKeyAuth: {
           type: 'apiKey',

@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     const template = await getSmsTemplate(supabaseAdmin(), accountId, id(one))
     if (!template) throw new SmsTemplateError('not_found', 404)
     return { template }
-  })
+  }, { read: true })
 }
 
 async function save(request: Request, existing: boolean) {

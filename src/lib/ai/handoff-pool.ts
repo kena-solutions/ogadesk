@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { dispatchConversationAssigned } from '@/lib/automations/assigned'
 // ============================================================
 // Who gets a chat when an AI agent hands off.
 //   - the agent has a pool of humans: the next one in turn who is online
@@ -50,11 +51,13 @@ export async function assignHandoff(
 
   if (assignee) {
     // Assigning fires `on_conversation_assigned`, which notifies them.
-    await db
+    const { data: changed } = await db
       .from('conversations')
       .update({ assigned_agent_id: assignee })
       .eq('id', conversationId)
       .is('assigned_agent_id', null)
+      .select('id')
+    if (((changed ?? []) as unknown[]).length > 0) await dispatchConversationAssigned(db, args.accountId, conversationId, assignee)
     return { assignedTo: assignee, pool }
   }
 

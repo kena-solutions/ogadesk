@@ -12,6 +12,7 @@ import { enqueueOutbound, sendQueuedEmail, type OutboundRow, type Outcome } from
 import { metaValue } from '@/lib/platform-config'
 import { SITE_URL } from '@/lib/seo'
 
+import { fillParams } from '@/lib/templates/params'
 import { checkAddresses } from './address-check'
 import { resolveFrom } from './from'
 import { PostShibaError, type BulkResult, type OutboundEmail, type PostShibaClient } from './postshiba'
@@ -81,10 +82,11 @@ export async function createCampaign(db: SupabaseClient, accountId: string, user
     if (!t) throw new CampaignError('not_found', 'That template was not found.')
     if (t.status !== 'ready') throw new CampaignError('invalid', 'Only a template that is ready can be sent.')
     if (t.category === 'transactional') throw new CampaignError('invalid', 'Transactional templates are sent through the API, not in a broadcast.')
-    subject = t.subject.trim()
-    body = t.body.trim()
-    html = t.html
-    previewText = t.preview_text || null
+    // A {{param.x}} tag has no value in a broadcast: it becomes its fallback, or nothing, never raw text.
+    subject = fillParams(t.subject, {}).trim()
+    body = fillParams(t.body, {}).trim()
+    html = fillParams(t.html, {}, { html: true })
+    previewText = fillParams(t.preview_text ?? '', {}) || null
     senderName = t.sender_name
     mailboxId = mailboxId ?? t.mailbox_id
     senderId = senderId ?? t.email_sender_id

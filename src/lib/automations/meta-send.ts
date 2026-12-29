@@ -19,6 +19,7 @@ import {
   templateHeaderMediaUrl,
 } from '@/lib/whatsapp/template-body'
 import { supabaseAdmin } from './admin-client'
+import { isEmailConversation, sendAutomationEmail } from './email-send'
 import { getT } from '@/lib/i18n/translate'
 import { assertAccountNotSuspended } from '@/lib/auth/suspension'
 
@@ -49,6 +50,8 @@ interface SendTextArgs {
   text: string
   /** Send from this number instead of the conversation's. */
   whatsappConfigId?: string | null
+  /** The run belongs to an email conversation, so it may answer by email. */
+  allowEmail?: boolean
 }
 
 interface SendTemplateArgs {
@@ -147,6 +150,10 @@ async function sendViaMeta(input: SendInput): Promise<{ whatsapp_message_id: str
   // Same for the conversation the message lands in - see
   // conversation-scope.ts (GHSA-m4fx-g6pr-hrw8).
   await assertConversationInAccount(db, input.conversationId, input.accountId)
+
+  if (input.kind === 'text' && input.allowEmail && (await isEmailConversation(db, input.accountId, input.conversationId))) {
+    return sendAutomationEmail(db, input.accountId, input.conversationId, input.text)
+  }
 
   if (await isWebChatConversation(db, input.accountId, input.conversationId)) {
     if (input.kind === 'template') throw new Error('Templates are WhatsApp only; this is a website chat.')

@@ -76,7 +76,7 @@
 	},
 	"triggers": {
 		// Every 5 minutes: CRM outbox flush, automations and flows crons.
-		// Every minute: scheduled and repeating broadcasts only (src/lib/cron/run.ts).
+		// Every minute: scheduled and repeating broadcasts, and scheduled automations (src/lib/cron/run.ts).
 		"crons": [
 			"*/5 * * * *",
 			"* * * * *"

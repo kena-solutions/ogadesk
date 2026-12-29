@@ -58,6 +58,12 @@ describe('createCampaign from a template', () => {
     await createCampaign(db, ACC, null, input)
     expect(calls.find((c) => c.op === 'insert')!.arg).toMatchObject({ subject: 'Hello {{first_name}}', html: tpl.html, preview_text: 'Peek', sender_name: 'Shop', template_id: 't1', links: ['https://a.test/x'] })
   })
+  it('never leaves a {{param.x}} tag in the campaign: its fallback, or nothing', async () => {
+    const withParams = { ...tpl, subject: 'Order {{param.id | default: "soon"}}', body: 'Ref {{param.id}} done', html: '<p>Ref {{param.id}} <b>{{param.n | default: "you"}}</b></p>', preview_text: '{{param.id}}' }
+    const { db, calls } = fakeDb({ email_templates: withParams, email_mailboxes: mailbox })
+    await createCampaign(db, ACC, null, input)
+    expect(calls.find((c) => c.op === 'insert')!.arg).toMatchObject({ subject: 'Order soon', body: 'Ref  done', html: '<p>Ref  <b>you</b></p>', preview_text: null })
+  })
   it('refuses a template that is not ready or not theirs', async () => {
     await expect(createCampaign(fakeDb({ email_templates: { ...tpl, status: 'review' }, email_mailboxes: mailbox }).db, ACC, null, input)).rejects.toThrow('ready')
     await expect(createCampaign(fakeDb({ email_mailboxes: mailbox }).db, ACC, null, input)).rejects.toThrow('not found')

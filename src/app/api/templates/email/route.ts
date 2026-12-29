@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     const template = await getEmailTemplate(supabaseAdmin(), accountId, rowId(one))
     if (!template) throw new EmailDomainError('not_found', 404)
     return { template }
-  })
+  }, { read: true })
 }
 
 async function save(request: Request, existing: boolean) {

@@ -36,7 +36,7 @@ export interface DeliverOptions {
  * The slots are rows in the send ledger, so two requests at once can never take the same one. When the only slot
  * given is already taken, the earlier request stands and `duplicate` is true.
  */
-export async function deliverTemplateEmail(db: SupabaseClient, accountId: string, template: EmailTemplate, to: string, opts: DeliverOptions): Promise<{ sentTo: string; duplicate?: boolean }> {
+export async function deliverTemplateEmail(db: SupabaseClient, accountId: string, template: EmailTemplate, to: string, opts: DeliverOptions): Promise<{ sentTo: string; duplicate?: boolean; providerId?: string | null }> {
   if (!template.html.trim()) throw new EmailDomainError('invalid', 400)
 
   const from = await resolveFrom(db, accountId, { senderId: template.email_sender_id, mailboxId: template.mailbox_id })
@@ -103,7 +103,7 @@ export async function deliverTemplateEmail(db: SupabaseClient, accountId: string
   const outcome = await sendQueuedEmail(client, outboundId, payload)
   if (outcome.state === 'sent') {
     await updateOutbound(db, outboundId, { status: 'sent', payload: {} })
-    return { sentTo: to }
+    return { sentTo: to, providerId: outcome.providerId }
   }
   // Not accepted: the allowance goes back, unless the answer was lost and it may have gone.
   if (outcome.state !== 'uncertain') await release()

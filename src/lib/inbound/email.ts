@@ -12,8 +12,8 @@ import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 // ============================================================
 // Inbound path for email (the twin of inbound/web-chat.ts): finds or creates the
 // contact by address and their email thread, stores the message and attachments,
-// bumps the thread. The AI may answer (src/lib/inbound/email-ai.ts, with loop guards); flows and
-// automations do not react to email yet: an auto-responder on the other side would make a mail loop.
+// bumps the thread. Automations (email-automations.ts) and then the AI (email-ai.ts) may answer, both with
+// loop guards: an auto-responder on the other side would otherwise make a mail loop. Flows do not run on email.
 // ============================================================
 
 export interface MailboxRef {
@@ -26,7 +26,7 @@ interface Contact {
   is_blocked?: boolean | null
 }
 
-async function resolveContact(db: SupabaseClient, accountId: string, email: InboundEmail, ownerUserId: string): Promise<Contact> {
+async function resolveContact(db: SupabaseClient, accountId: string, email: InboundEmail, ownerUserId: string): Promise<Contact & { created?: boolean }> {
   // `_` and `%` are wildcards to ilike and common in addresses.
   const pattern = email.fromEmail.replace(/[\\%_]/g, '\\$&')
   const { data: found } = await db.from('contacts').select('*').eq('account_id', accountId).ilike('email', pattern).order('created_at', { ascending: true }).limit(1)
@@ -46,7 +46,7 @@ async function resolveContact(db: SupabaseClient, accountId: string, email: Inbo
     .select('*')
     .single()
   if (error || !data) throw new Error(`contact create failed: ${error?.message ?? 'unknown'}`)
-  return data as Contact
+  return { ...(data as Contact), created: true }
 }
 
 type Thread = { id: string; status: string | null; first_inbound_at: string | null }
@@ -79,7 +79,9 @@ function attachmentType(bytes: Uint8Array): { mime: string; ext: string; kind: '
   return null
 }
 
-export type InboundEmailResult = { status: 'stored'; conversationId: string; contactId: string; messageId: string } | { status: 'duplicate' | 'blocked' }
+export type InboundEmailResult =
+  | { status: 'stored'; conversationId: string; contactId: string; messageId: string; contactCreated: boolean; isFirstInbound: boolean }
+  | { status: 'duplicate' | 'blocked' }
 
 export async function recordInboundEmail(db: SupabaseClient, mailbox: MailboxRef, email: InboundEmail): Promise<'stored' | 'duplicate' | 'blocked'> {
   return (await storeInboundEmail(db, mailbox, email)).status
@@ -122,7 +124,7 @@ export async function storeInboundEmail(db: SupabaseClient, mailbox: MailboxRef,
   if (!inserted?.length) return { status: 'duplicate' }
 
   const preview = text.slice(0, 200) || email.subject || '[email]'
-  await claimFirstInboundMessage(db, thread, new Date().toISOString())
+  const isFirstInbound = await claimFirstInboundMessage(db, thread, new Date().toISOString())
   const { error: bumpErr } = await db.rpc('bump_conversation_on_inbound', { p_conversation_id: thread.id, p_last_message_text: preview })
   if (bumpErr) console.error('[email] bump failed:', bumpErr.message)
   await reopenClosedConversation(db, thread)
@@ -138,5 +140,5 @@ export async function storeInboundEmail(db: SupabaseClient, mailbox: MailboxRef,
     text: email.text,
     subject: email.subject,
   })
-  return { status: 'stored', conversationId: thread.id, contactId: contact.id, messageId: `email:${email.id}` }
+  return { status: 'stored', conversationId: thread.id, contactId: contact.id, messageId: `email:${email.id}`, contactCreated: contact.created === true, isFirstInbound }
 }

@@ -59,7 +59,7 @@ export async function reactToWebChatMessage(db: SupabaseClient, r: WebChatReacti
       : await resumeAwaitingReply({
           accountId: r.accountId,
           contactId: r.contactId,
-          context: { message_text: r.text, conversation_id: r.conversationId, interactive_reply_id: r.replyId ?? undefined },
+          context: { message_text: r.text, conversation_id: r.conversationId, interactive_reply_id: r.replyId ?? undefined, channel: 'web_chat' },
         })
     const contentConsumed = flow.consumed || automationConsumed
 
@@ -68,7 +68,7 @@ export async function reactToWebChatMessage(db: SupabaseClient, r: WebChatReacti
         accountId: r.accountId,
         triggerType,
         contactId: r.contactId,
-        context: { message_text: r.text, conversation_id: r.conversationId, interactive_reply_id: r.replyId ?? undefined },
+        context: { message_text: r.text, conversation_id: r.conversationId, interactive_reply_id: r.replyId ?? undefined, channel: 'web_chat' },
       }).catch((err) => console.error('[web-chat] automation dispatch failed:', err))
     }
 

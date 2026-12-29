@@ -1,14 +1,15 @@
 import type { BlocksDoc } from '@/lib/templates/blocks';
+import type { TemplateParam } from '@/lib/templates/params';
 
-export interface AiEmailReply { subject: string; previewText: string; blocks: BlocksDoc }
+export interface AiEmailReply { subject: string; previewText: string; blocks: BlocksDoc; params: TemplateParam[] }
 export type AiEmailOutcome = { ok: true; email: AiEmailReply } | { ok: false; error: string };
 
 /** One call to the AI email writer; never throws. `error` is the server's code (or 'network'). */
-export async function askAiEmail(body: { mode: 'create'; kind: string | null; prompt: string } | { mode: 'refine'; blocks: BlocksDoc; instruction: string }): Promise<AiEmailOutcome> {
+export async function askAiEmail(body: { mode: 'create'; kind: string | null; prompt: string } | { mode: 'refine'; blocks: BlocksDoc; instruction: string; transactional?: boolean }): Promise<AiEmailOutcome> {
   try {
     const r = await fetch('/api/templates/email/ai', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const d = (await r.json().catch(() => null)) as (Partial<AiEmailReply> & { error?: string }) | null;
-    if (r.ok && d?.blocks) return { ok: true, email: { subject: d.subject ?? '', previewText: d.previewText ?? '', blocks: d.blocks } };
+    if (r.ok && d?.blocks) return { ok: true, email: { subject: d.subject ?? '', previewText: d.previewText ?? '', blocks: d.blocks, params: Array.isArray(d.params) ? d.params : [] } };
     return { ok: false, error: d?.error ?? (r.status === 429 ? 'rate_limited' : 'failed') };
   } catch {
     return { ok: false, error: 'network' };

@@ -41,6 +41,8 @@ export interface ChannelSendParams {
   aiGenerated?: boolean
   aiAgentId?: string | null
   aiSources?: unknown[] | null
+  /** Email only: a machine wrote this, so other auto-responders must not answer it. */
+  autoSubmitted?: boolean
 }
 
 /** Send into a website live-chat conversation: store it, bump the thread, push it to the visitor. */
@@ -194,6 +196,7 @@ export async function sendEmailMessage(
   const messageId = `<${crypto.randomUUID()}@${mailbox.domain.domain}>`
   const headers: Record<string, string> = { 'Message-ID': messageId }
   if (previous) Object.assign(headers, { 'In-Reply-To': previous.email_message_id, References: previous.email_message_id })
+  if (params.autoSubmitted) headers['Auto-Submitted'] = 'auto-replied'
 
   // The row's id travels with the email, so delivery reports find their way back to it.
   const rowId = crypto.randomUUID()

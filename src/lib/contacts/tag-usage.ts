@@ -1,3 +1,4 @@
+import { tagIdsOf } from '@/lib/automations/trigger-config'
 import { isGroup, type FilterGroup } from '@/lib/segments/types'
 
 // ============================================================
@@ -81,7 +82,8 @@ export function collectTagUsage(
 
   const automations: TagUsage['automations'] = []
   for (const a of input.automations) {
-    if (a.trigger_type === 'tag_added' && a.trigger_config?.tag_id === tagId) {
+    if ((a.trigger_type === 'tag_added' && tagIdsOf(a.trigger_config).includes(tagId)) ||
+      (a.trigger_type === 'time_based' && tagIdsOf(a.trigger_config?.audience).includes(tagId))) {
       automations.push({ id: a.id, name: a.name, why: 'trigger' })
     }
   }

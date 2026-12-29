@@ -2,6 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 
+import { forwardTransactionalEmailEvents } from '@/lib/templates/transactional-events'
+
 import { applyDeliveryEvents, parseDeliveryEvents } from './events'
 import type { PostShibaClient } from './postshiba'
 
@@ -95,6 +97,8 @@ export async function applyEventMessages(db: SupabaseClient, messages: EventMess
   }
   // Webhooks only hear about events this batch recorded for the first time; never allowed to fail the batch.
   if (changed > 0) await forwardEmailEvents(db, ids.filter((id) => !before.has(id))).catch((err) => console.error('[email events] webhook forward failed:', err instanceof Error ? err.message : err))
+  // Reports about emails sent through the API go to the workspace's webhooks (the rest are replies' delivery states).
+  if (forReplies.length) await forwardTransactionalEmailEvents(db, parseCampaignEvents(forReplies)).catch((err) => console.error('[email events] api send webhook failed:', err instanceof Error ? err.message : err))
   if (forReplies.length) changed += await applyDeliveryEvents(db, parseDeliveryEvents(forReplies), client)
   return changed
 }
