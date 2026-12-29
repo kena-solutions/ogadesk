@@ -652,7 +652,8 @@
       "send": "Enviar plantilla",
       "headerVarLabel": "Encabezado {var}",
       "bodyVarLabel": "Cuerpo {var}",
-      "urlButtonVarLabel": "Botón de URL \"{text}\": valor para {var}"
+      "urlButtonVarLabel": "Botón de URL \"{text}\": valor para {var}",
+      "emptyForContact": "Este contacto no tiene nada aquí. Elige otro valor o escribe uno."
     },
     "sidebar": {
       "contactInfo": "Información del contacto",
@@ -1047,7 +1048,9 @@
       "optedOutEmail": "Se dio de baja del correo",
       "optedOutSms": "Se dio de baja de los SMS",
       "optBackIn": "Volver a suscribir",
-      "optBackInConfirm": "Hazlo solo si la persona pidió volver a recibir tus mensajes."
+      "optBackInConfirm": "Hazlo solo si la persona pidió volver a recibir tus mensajes.",
+      "contactId": "ID del contacto",
+      "copyContactId": "Copiar ID del contacto"
     },
     "importModal": {
       "title": "Importar contactos",

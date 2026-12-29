@@ -2,7 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import type { MessageTemplate } from "@/types";
+import type { Contact, CustomField, MessageTemplate, Tag } from "@/types";
+import { useAuth } from "@/hooks/use-auth";
+import { VariableMappingCard } from "@/components/broadcasts/variable-mapping-card";
+import { loadResolveData, type ResolveData, type VariableMapping } from "@/lib/broadcasts/params";
+import { blankValue, EMPTY_BLANK } from "@/lib/broadcasts/template-blanks";
+import { isFeatureEnabled } from "@/lib/features/use-cases";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,6 +42,8 @@ interface TemplatePickerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelect: (template: MessageTemplate, values: TemplateSendValues) => void;
+  /** Who it goes to: their details can fill the blanks. */
+  contact?: Contact | null;
 }
 
 function renderBodyPreview(body: string, params: string[]): string {
@@ -84,15 +91,53 @@ export function TemplatePicker({
   open,
   onOpenChange,
   onSelect,
+  contact,
 }: TemplatePickerProps) {
   const t = useTranslations("Inbox.templatePicker");
 
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<MessageTemplate | null>(null);
-  const [params, setParams] = useState<string[]>([]);
-  const [headerText, setHeaderText] = useState<string>("");
-  const [buttonParams, setButtonParams] = useState<Record<number, string>>({});
+  // One choice per blank; see lib/broadcasts/template-blanks.
+  const [blanks, setBlanks] = useState<Record<string, VariableMapping>>({});
+  const [resolveData, setResolveData] = useState<ResolveData | null>(null);
+  const [customFields, setCustomFields] = useState<CustomField[]>([]);
+  const [tags, setTags] = useState<Tag[]>([]);
+  const [loadingFields, setLoadingFields] = useState(false);
+  const { accountId, useCases, channels } = useAuth();
+  const fieldPicker =
+    !!contact && isFeatureEnabled("action.templateFieldPicker", useCases, channels);
+  const smart = isFeatureEnabled("action.smartVariables", useCases, channels);
+  const contactId = contact?.id;
+  const language = selected?.language ?? "en_US";
+
+  // What the choices are made from, once a template with blanks is open.
+  useEffect(() => {
+    if (!open || !selected || !fieldPicker || !accountId || !contactId) return;
+    let cancelled = false;
+    (async () => {
+      setLoadingFields(true);
+      const db = createClient();
+      const [fields, allTags, data] = await Promise.all([
+        db.from("custom_fields").select("*").order("field_name"),
+        db.from("tags").select("*").order("name"),
+        loadResolveData(db, { accountId, contactIds: [contactId], language }).catch(
+          (err) => {
+            console.error("Failed to load contact details:", err);
+            return null;
+          },
+        ),
+      ]);
+      if (cancelled) return;
+      setCustomFields((fields.data as CustomField[]) ?? []);
+      setTags((allTags.data as Tag[]) ?? []);
+      setResolveData(data);
+      setLoadingFields(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, selected, fieldPicker, accountId, contactId, language]);
 
   useEffect(() => {
     if (!open) return;
@@ -140,9 +185,8 @@ export function TemplatePicker({
 
   function resetSelection() {
     setSelected(null);
-    setParams([]);
-    setHeaderText("");
-    setButtonParams({});
+    setBlanks({});
+    setResolveData(null);
   }
 
   function handleOpenChange(next: boolean) {
@@ -162,36 +206,79 @@ export function TemplatePicker({
       return;
     }
     setSelected(template);
-    setParams(new Array(slots.bodyVars.length).fill(""));
-    setHeaderText("");
-    setButtonParams({});
-  }
-
-  function confirm() {
-    if (!selected) return;
-    const values: TemplateSendValues = { body: params };
-    if (headerText.trim()) values.headerText = headerText.trim();
-    if (Object.keys(buttonParams).length > 0) {
-      values.buttonParams = Object.fromEntries(
-        Object.entries(buttonParams).map(([k, v]) => [Number(k), v.trim()]),
-      );
-    }
-    onSelect(selected, values);
-    handleOpenChange(false);
+    setBlanks({});
+    setResolveData(null);
   }
 
   const slots = useMemo(
     () => (selected ? collectVariableSlots(selected) : null),
     [selected],
   );
+  const valueOf = (key: string) => blankValue(blanks[key], contact, resolveData);
+  const params = (slots?.bodyVars ?? []).map((v) => valueOf(`body:${v}`));
   const canConfirm =
     !!selected &&
     !!slots &&
-    slots.bodyVars.every((_, i) => (params[i] ?? "").trim().length > 0) &&
-    (slots.headerVar === null || headerText.trim().length > 0) &&
-    slots.urlButtonSlots.every(
-      (s) => (buttonParams[s.index] ?? "").trim().length > 0,
+    params.every(Boolean) &&
+    (slots.headerVar === null || !!valueOf("header")) &&
+    slots.urlButtonSlots.every((s) => !!valueOf(`button:${s.index}`));
+
+  function confirm() {
+    if (!selected || !slots || !canConfirm) return;
+    const values: TemplateSendValues = { body: params };
+    if (slots.headerVar !== null) values.headerText = valueOf("header");
+    if (slots.urlButtonSlots.length > 0) {
+      values.buttonParams = Object.fromEntries(
+        slots.urlButtonSlots.map((s) => [s.index, valueOf(`button:${s.index}`)]),
+      );
+    }
+    onSelect(selected, values);
+    handleOpenChange(false);
+  }
+
+  /** One blank: the full picker, or a plain box where the workspace does not have it. */
+  function renderBlank(key: string, label: string, placeholder: string) {
+    const mapping = blanks[key] ?? EMPTY_BLANK;
+    const set = (next: VariableMapping) =>
+      setBlanks((prev) => ({ ...prev, [key]: next }));
+    if (!fieldPicker) {
+      return (
+        <div className="space-y-1">
+          <Label className="text-xs text-popover-foreground">{label}</Label>
+          <Input
+            value={mapping.type === "static" ? mapping.value : ""}
+            onChange={(e) => set({ type: "static", value: e.target.value })}
+            placeholder={placeholder}
+            className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
+          />
+        </div>
+      );
+    }
+    const nothingThere =
+      mapping.type !== "static" &&
+      !!mapping.value &&
+      !!resolveData &&
+      !valueOf(key);
+    return (
+      <div className="space-y-1">
+        <VariableMappingCard
+          placeholder={label}
+          mapping={mapping}
+          onChange={set}
+          language={language}
+          customFields={customFields}
+          loadingFields={loadingFields}
+          tags={tags}
+          smart={smart}
+        />
+        {nothingThere && (
+          <p className="text-xs text-amber-700 dark:text-amber-300">
+            {t("emptyForContact")}
+          </p>
+        )}
+      </div>
     );
+  }
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -255,7 +342,7 @@ export function TemplatePicker({
             )}
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="max-h-[60vh] space-y-3 overflow-y-auto">
             <div className="rounded-md border border-border bg-background/50 p-3">
               <p className="mb-1 text-xs text-muted-foreground">{t("preview")}</p>
               <p className="whitespace-pre-wrap text-sm text-popover-foreground">
@@ -268,51 +355,30 @@ export function TemplatePicker({
               )}
             </div>
             {slots?.headerVar && (
-              <div className="space-y-1">
-                <Label className="text-xs text-popover-foreground">
-                  {t("headerVarLabel", { var: `{{${slots.headerVar}}}` })}
-                </Label>
-                <Input
-                  value={headerText}
-                  onChange={(e) => setHeaderText(e.target.value)}
-                  placeholder={t("headerValuePlaceholder")}
-                  className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
-                />
-              </div>
+              renderBlank(
+                "header",
+                t("headerVarLabel", { var: `{{${slots.headerVar}}}` }),
+                t("headerValuePlaceholder"),
+              )
             )}
-            {slots?.bodyVars.map((v, i) => (
-              <div key={v} className="space-y-1">
-                <Label className="text-xs text-popover-foreground">{t("bodyVarLabel", { var: `{{${v}}}` })}</Label>
-                <Input
-                  value={params[i] ?? ""}
-                  onChange={(e) => {
-                    const next = [...params];
-                    next[i] = e.target.value;
-                    setParams(next);
-                  }}
-                  placeholder={t("bodyValuePlaceholder", { val: `{{${v}}}` })}
-                  className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
-                />
+            {slots?.bodyVars.map((v) => (
+              <div key={v}>
+                {renderBlank(
+                  `body:${v}`,
+                  t("bodyVarLabel", { var: `{{${v}}}` }),
+                  t("bodyValuePlaceholder", { val: `{{${v}}}` }),
+                )}
               </div>
             ))}
             {slots?.urlButtonSlots.map((slot) => (
               <div key={slot.index} className="space-y-1">
-                <Label className="text-xs text-popover-foreground">
-                  {t("urlButtonVarLabel", { text: slot.text, var: "{{1}}" })}
-                </Label>
-                <Input
-                  value={buttonParams[slot.index] ?? ""}
-                  onChange={(e) =>
-                    setButtonParams((prev) => ({
-                      ...prev,
-                      [slot.index]: e.target.value,
-                    }))
-                  }
-                  placeholder={t("urlSuffixValuePlaceholder")}
-                  className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
-                />
+                {renderBlank(
+                  `button:${slot.index}`,
+                  t("urlButtonVarLabel", { text: slot.text, var: "{{1}}" }),
+                  t("urlSuffixValuePlaceholder"),
+                )}
                 <p className="text-[10px] text-muted-foreground break-all">
-                  {t("finalUrl", { url: slot.url.replace(/\{\{1\}\}/g, buttonParams[slot.index] || "{{1}}") })}
+                  {t("finalUrl", { url: slot.url.replace(/\{\{1\}\}/g, valueOf(`button:${slot.index}`) || "{{1}}") })}
                 </p>
               </div>
             ))}

@@ -652,7 +652,8 @@
       "send": "Send template",
       "headerVarLabel": "Header {var}",
       "bodyVarLabel": "Body {var}",
-      "urlButtonVarLabel": "URL button \"{text}\", value for {var}"
+      "urlButtonVarLabel": "URL button \"{text}\", value for {var}",
+      "emptyForContact": "This contact has nothing here. Choose another value or type one."
     },
     "sidebar": {
       "contactInfo": "Contact info",
@@ -1047,7 +1048,9 @@
       "optedOutEmail": "Opted out of email",
       "optedOutSms": "Opted out of SMS",
       "optBackIn": "Opt back in",
-      "optBackInConfirm": "Only do this if they asked to hear from you again."
+      "optBackInConfirm": "Only do this if they asked to hear from you again.",
+      "contactId": "Contact ID",
+      "copyContactId": "Copy contact ID"
     },
     "importModal": {
       "title": "Import Contacts",

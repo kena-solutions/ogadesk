@@ -1837,7 +1837,8 @@
       "send": "टेम्पलेट भेजें",
       "headerVarLabel": "हेडर {var}",
       "bodyVarLabel": "बॉडी {var}",
-      "urlButtonVarLabel": "URL बटन \"{text}\", {var} का मान"
+      "urlButtonVarLabel": "URL बटन \"{text}\", {var} का मान",
+      "emptyForContact": "इस संपर्क के पास यहाँ कुछ नहीं है। कोई और मान चुनें या लिखें।"
     },
     "sidebar": {
       "contactInfo": "संपर्क की जानकारी",
@@ -2421,7 +2422,9 @@
       "optedOutEmail": "ईमेल से सदस्यता रद्द की",
       "optedOutSms": "SMS से सदस्यता रद्द की",
       "optBackIn": "फिर से जोड़ें",
-      "optBackInConfirm": "ऐसा तभी करें जब व्यक्ति ने दोबारा संदेश पाने को कहा हो।"
+      "optBackInConfirm": "ऐसा तभी करें जब व्यक्ति ने दोबारा संदेश पाने को कहा हो।",
+      "contactId": "संपर्क ID",
+      "copyContactId": "संपर्क ID कॉपी करें"
     },
     "importModal": {
       "title": "संपर्क इंपोर्ट करें",

@@ -77,6 +77,7 @@ export function ContactDetailView({
   const [contact, setContact] = useState<Contact | null>(null);
   const [blockDialog, setBlockDialog] = useState<'block' | 'unblock' | null>(null);
   const [loading, setLoading] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
 
   // Send template - lets the business initiate (or re-open) a conversation
@@ -219,6 +220,13 @@ export function ContactDetailView({
       fetchDeals();
     }
   }, [open, contactId, fetchContact, fetchTags, fetchNotes, fetchCustomFields, fetchDeals]);
+
+  async function copyId() {
+    if (!contact) return;
+    await navigator.clipboard.writeText(contact.id);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 2000);
+  }
 
   async function copyPhone() {
     if (!contact) return;
@@ -628,6 +636,21 @@ export function ContactDetailView({
                     {t('saveChangesBtn')}
                   </Button>
                   <ContactSourceCard contact={contact} />
+                  {contact && featureOn('card.contactId') && (
+                    <div className="flex items-center justify-between gap-2 border-t border-border pt-3 text-xs">
+                      <span className="shrink-0 text-muted-foreground">{t('contactId')}</span>
+                      <button
+                        type="button"
+                        onClick={() => void copyId()}
+                        title={t('copyContactId')}
+                        aria-label={t('copyContactId')}
+                        className="flex min-w-0 cursor-pointer items-center gap-1.5 text-muted-foreground transition-colors hover:text-primary"
+                      >
+                        <span className="truncate font-mono text-[11px]">{contact.id}</span>
+                        {copiedId ? <Check className="size-3 shrink-0 text-primary" /> : <Copy className="size-3 shrink-0" />}
+                      </button>
+                    </div>
+                  )}
                 </div>
               </TabsContent>
 
@@ -850,6 +873,7 @@ export function ContactDetailView({
       open={templatePickerOpen}
       onOpenChange={setTemplatePickerOpen}
       onSelect={handleSendTemplate}
+      contact={contact}
     />
     {blockDialog && contact && (
       <BulkBlockDialog

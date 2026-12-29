@@ -1837,7 +1837,8 @@
       "send": "Tuma kiolezo",
       "headerVarLabel": "Kichwa {var}",
       "bodyVarLabel": "Mwili {var}",
-      "urlButtonVarLabel": "Kitufe cha URL \"{text}\", thamani ya {var}"
+      "urlButtonVarLabel": "Kitufe cha URL \"{text}\", thamani ya {var}",
+      "emptyForContact": "Mwasiliani huyu hana kitu hapa. Chagua thamani nyingine au andika."
     },
     "sidebar": {
       "contactInfo": "Taarifa za anwani",
@@ -2421,7 +2422,9 @@
       "optedOutEmail": "Amejiondoa barua pepe",
       "optedOutSms": "Amejiondoa SMS",
       "optBackIn": "Mrudishe",
-      "optBackInConfirm": "Fanya hivi tu ikiwa wameomba kuwasiliana tena."
+      "optBackInConfirm": "Fanya hivi tu ikiwa wameomba kuwasiliana tena.",
+      "contactId": "Kitambulisho cha mwasiliani",
+      "copyContactId": "Nakili kitambulisho cha mwasiliani"
     },
     "importModal": {
       "title": "Ingiza anwani",

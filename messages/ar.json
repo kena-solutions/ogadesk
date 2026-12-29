@@ -1837,7 +1837,8 @@
       "send": "إرسال القالب",
       "headerVarLabel": "الترويسة {var}",
       "bodyVarLabel": "النص {var}",
-      "urlButtonVarLabel": "زر الرابط \"{text}\"، قيمة {var}"
+      "urlButtonVarLabel": "زر الرابط \"{text}\"، قيمة {var}",
+      "emptyForContact": "لا توجد قيمة هنا لجهة الاتصال هذه. اختر قيمة أخرى أو اكتب واحدة."
     },
     "sidebar": {
       "contactInfo": "معلومات جهة الاتصال",
@@ -2421,7 +2422,9 @@
       "optedOutEmail": "ألغى اشتراك البريد الإلكتروني",
       "optedOutSms": "ألغى اشتراك الرسائل النصية",
       "optBackIn": "إعادة الاشتراك",
-      "optBackInConfirm": "افعل ذلك فقط إذا طلب الشخص أن يتلقى رسائلك مجدداً."
+      "optBackInConfirm": "افعل ذلك فقط إذا طلب الشخص أن يتلقى رسائلك مجدداً.",
+      "contactId": "معرّف جهة الاتصال",
+      "copyContactId": "نسخ معرّف جهة الاتصال"
     },
     "importModal": {
       "title": "استيراد جهات الاتصال",

@@ -1837,7 +1837,8 @@
       "send": "Kirim templat",
       "headerVarLabel": "Header {var}",
       "bodyVarLabel": "Isi {var}",
-      "urlButtonVarLabel": "Tombol URL \"{text}\", nilai untuk {var}"
+      "urlButtonVarLabel": "Tombol URL \"{text}\", nilai untuk {var}",
+      "emptyForContact": "Kontak ini tidak punya data di sini. Pilih nilai lain atau ketik sendiri."
     },
     "sidebar": {
       "contactInfo": "Info kontak",
@@ -2421,7 +2422,9 @@
       "optedOutEmail": "Berhenti berlangganan email",
       "optedOutSms": "Berhenti berlangganan SMS",
       "optBackIn": "Berlangganan lagi",
-      "optBackInConfirm": "Lakukan hanya jika mereka meminta dihubungi lagi."
+      "optBackInConfirm": "Lakukan hanya jika mereka meminta dihubungi lagi.",
+      "contactId": "ID kontak",
+      "copyContactId": "Salin ID kontak"
     },
     "importModal": {
       "title": "Impor kontak",

@@ -652,7 +652,8 @@
       "send": "템플릿 보내기",
       "headerVarLabel": "헤더 {var}",
       "bodyVarLabel": "본문 {var}",
-      "urlButtonVarLabel": "URL 버튼 \"{text}\", {var} 값"
+      "urlButtonVarLabel": "URL 버튼 \"{text}\", {var} 값",
+      "emptyForContact": "이 연락처에는 값이 없습니다. 다른 값을 선택하거나 직접 입력하세요."
     },
     "sidebar": {
       "contactInfo": "연락처 정보",
@@ -1047,7 +1048,9 @@
       "optedOutEmail": "이메일 수신 거부",
       "optedOutSms": "SMS 수신 거부",
       "optBackIn": "다시 수신",
-      "optBackInConfirm": "상대방이 다시 받기를 요청한 경우에만 하세요."
+      "optBackInConfirm": "상대방이 다시 받기를 요청한 경우에만 하세요.",
+      "contactId": "연락처 ID",
+      "copyContactId": "연락처 ID 복사"
     },
     "importModal": {
       "title": "연락처 가져오기",

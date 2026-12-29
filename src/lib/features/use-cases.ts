@@ -48,6 +48,8 @@ export const featureUseCases = {
   'action.createTicket': ['support'],
   'action.exportContacts': ALL, // download selected contacts as CSV / VCF
   'action.sendTemplate': ['marketing', 'sales'],
+  'action.templateFieldPicker': NON_DEV, // fill a template's blanks from the contact when sending one (contact panel and inbox)
+  'card.contactId': ALL, // the contact's ID at the bottom of the contact panel, for API calls
   'action.createFlow': NON_DEV,
   'action.createBroadcast': ['marketing', 'sales'],
   'action.emailCampaign': ['marketing', 'sales'], // email campaigns: the Email tab on Broadcasts and its wizard
@@ -105,6 +107,7 @@ export const featureChannels: Partial<Record<FeatureId, readonly ChannelId[]>> =
   'settings.brandLibrary': ['email'],
   'kpi.broadcasts': ['whatsapp'],
   'action.sendTemplate': ['whatsapp'],
+  'action.templateFieldPicker': ['whatsapp'],
   'action.createBroadcast': ['whatsapp'],
   'action.emailCampaign': ['email'],
   'action.emailAddressCheck': ['email'],

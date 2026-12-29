@@ -63,3 +63,14 @@ describe('the SMS and Email dashboard cards', () => {
     expect(isFeatureEnabled('widget.email', ['sales'], ['email'])).toBe(true)
   })
 })
+
+describe('the template field picker and the contact ID', () => {
+  it('offers the picker to the workspaces with an inbox, on WhatsApp', () => {
+    expect(isFeatureEnabled('action.templateFieldPicker', ['support'], ['whatsapp'])).toBe(true)
+    expect(isFeatureEnabled('action.templateFieldPicker', ['developer'], ['whatsapp'])).toBe(false)
+    expect(isFeatureEnabled('action.templateFieldPicker', ['sales'], ['email'])).toBe(false)
+  })
+  it('shows the contact ID to everyone', () => {
+    expect(isFeatureEnabled('card.contactId', ['developer'])).toBe(true)
+  })
+})
