@@ -105,6 +105,9 @@ const nextConfig: NextConfig = {
   experimental: {
     turbopackPluginRuntimeStrategy: "workerThreads",
     cpus: 4,
+    // Keep a visited page for a few minutes, so going back to it asks the server nothing. What is kept is the
+    // page's frame: pages load their data in the browser, so it is read again on each visit.
+    staleTimes: { dynamic: 180, static: 300 },
   },
   // Stop `next dev` from overwriting the repo's hand-written AGENTS.md.
   agentRules: false,
