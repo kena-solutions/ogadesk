@@ -4118,11 +4118,7 @@
     "domains": {
       "title": "Domains",
       "description": "Serve your forms from your own address. Links on ogadesk.com keep working.",
-      "freeTitle": "Free address",
-      "namePlaceholder": "yourbusiness",
-      "claim": "Claim",
-      "change": "Change",
-      "ownTitle": "Your own domain",
+      "ownTitle": "Add your domain",
       "used": "{used} of {limit} used",
       "add": "Add",
       "ownHint": "Enter a domain or subdomain you own, such as forms.yourbusiness.com.",
@@ -4137,9 +4133,6 @@
       "remove": "Remove",
       "removedNote": "Removed. Its DNS is still with us: to move it elsewhere, change the nameservers at your domain provider.",
       "failedNote": "We could not confirm this domain within 72 hours. Press Check now to try again.",
-      "addTxt": "Add this TXT record at your DNS provider to show the domain is yours:",
-      "addCname": "Then add this CNAME record:",
-      "reviewTitle": "Check your DNS records",
       "reviewHint": "This is what we could find. We cannot see every record, so compare with your current DNS provider and add anything missing there before you continue, or tell us.",
       "noRecords": "We found no records to copy.",
       "failedRecords": "The records in red could not be copied.",
@@ -4162,14 +4155,37 @@
       "error": {
         "unavailable": "Domains are not available right now.",
         "invalid": "That address does not look right.",
-        "reserved": "That name is reserved. Try another.",
         "taken": "Someone else is already using that address.",
         "not_found": "That domain was not found.",
         "not_ready": "That is not ready yet.",
         "provider": "Our domain provider did not answer. Try again in a moment.",
         "plan_limit": "Your plan has no room for another domain.",
         "other": "Something went wrong. Try again."
-      }
+      },
+      "steps": {
+        "records": "Add two DNS records",
+        "certificate": "We issue the security certificate",
+        "live": "Live",
+        "txt": "Prove the domain is yours",
+        "review": "Check your DNS records",
+        "nameservers": "Change your nameservers"
+      },
+      "recordsIntro": "At the DNS provider for {zone}, add:",
+      "recordsNote": "Some providers want the full name, such as {full}.",
+      "dns": {
+        "type": "Type",
+        "name": "Name",
+        "value": "Value",
+        "found": "Found"
+      },
+      "waiting": {
+        "txt": "We can't see the TXT record yet. A new record can take from a few minutes to a day to show up.",
+        "cname": "We can't see the CNAME record yet. It must point to {target}.",
+        "nameservers": "Your nameservers have not changed yet. This can take up to a day.",
+        "certificate": "Your DNS is right. We are issuing the security certificate, usually within a few minutes."
+      },
+      "checkedAt": "Last checked {time}.",
+      "nowLive": "{domain} is live."
     },
     "branding": {
       "title": "Branding",
@@ -4518,8 +4534,6 @@
       "chunks": "{count, plural, =1 {# chunk} other {# chunks}}",
       "unused": "No agent",
       "usedBy": "{count, plural, =1 {# agent} other {# agents}}",
-      "actions": "Actions",
-      "open": "Open",
       "resyncNow": "Re-sync now",
       "reindex": "Reindex",
       "delete": "Delete",
@@ -6393,7 +6407,7 @@
       "embedHtml": "Or your own HTML form posting to the form:",
       "notPublished": "This form is not published yet, so the link will not work until you publish it.",
       "domain": "Address",
-      "domainBotCheck": "The bot check on this form does not work on your own domain, so only ogadesk.com addresses can be picked.",
+      "domainBotCheck": "The bot check on this form does not work on your own domain, so turn it off to use one.",
       "linksLabel": "Your links",
       "defaultLink": "Default",
       "unnamedLink": "Untitled",

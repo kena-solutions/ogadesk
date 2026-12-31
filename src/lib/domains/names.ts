@@ -1,7 +1,7 @@
 // Pure rules for hostnames, shared by the middleware (edge), the server and the settings screen.
 
-/** Free addresses live under this. */
-export const FREE_BASE = 'ogadesk.com'
+/** Our own domain: nothing under it is ever a customer's. */
+export const BASE_DOMAIN = 'ogadesk.com'
 
 const PLATFORM_HOSTS = new Set([
   'ogadesk.com',
@@ -12,13 +12,6 @@ const PLATFORM_HOSTS = new Set([
   '127.0.0.1',
   '[::1]',
 ])
-
-/** Never handed out as a free name: our own hosts, and names that could pass for us. */
-const RESERVED = new Set(
-  ('www api admin app apps mail email smtp imap pop mx ns ns1 ns2 ftp saas domains domain support help docs blog status ' +
-    'demo staging staging-api dev test preview static cdn assets img media billing pay payment checkout secure security ' +
-    'login signin signup auth oauth account accounts dashboard verify partners affiliate ogadesk oga webhook webhooks mcp go m').split(' '),
-)
 
 /** The host part of a Host header, lowercased, without port or trailing dot. */
 export function hostName(header: string | null | undefined): string {
@@ -44,12 +37,6 @@ export function allowedOnCustomerHost(pathname: string): boolean {
   return pathname === '/' || pathname === '/embed.js' || pathname === '/favicon.ico' || /^\/(f|embed|api\/public|_next)\//.test(pathname)
 }
 
-/** 3 to 32 letters, digits and hyphens, not one of the reserved names. */
-export function freeNameProblem(name: string): 'format' | 'reserved' | null {
-  if (!/^[a-z0-9](?:[a-z0-9-]{1,30}[a-z0-9])$/.test(name) || name.startsWith('xn--')) return 'format'
-  return RESERVED.has(name) ? 'reserved' : null
-}
-
 /** A customer's own hostname from what they typed ("https://Forms.Acme.com/x" → "forms.acme.com"), or null. */
 export function ownHostname(input: string): string | null {
   const raw = input.trim().toLowerCase()
@@ -65,7 +52,7 @@ export function ownHostname(input: string): string | null {
   // A numeric last label is an IP address; ours and reserved names are never a customer's.
   const tld = labels[labels.length - 1]!
   if (/^\d+$/.test(tld) || ['localhost', 'test', 'local', 'internal', 'invalid', 'example'].includes(tld)) return null
-  if (host === FREE_BASE || host.endsWith(`.${FREE_BASE}`) || customerHost(host) === null) return null
+  if (host === BASE_DOMAIN || host.endsWith(`.${BASE_DOMAIN}`) || customerHost(host) === null) return null
   return isPublicSuffix(host) ? null : host
 }
 
@@ -83,6 +70,18 @@ const isPublicSuffix = (host: string) => TWO_LEVEL.has(host)
 export function isRootDomain(host: string): boolean {
   const parts = host.split('.')
   return TWO_LEVEL.has(parts.slice(-2).join('.')) ? parts.length === 3 : parts.length === 2
+}
+
+/** The domain registered at the provider: forms.acme.com.ng → acme.com.ng. */
+export function registeredDomain(host: string): string {
+  const parts = host.split('.')
+  return parts.slice(TWO_LEVEL.has(parts.slice(-2).join('.')) ? -3 : -2).join('.')
+}
+
+/** A record's name as DNS providers ask for it, without the registered domain ("@" for the domain itself). */
+export function relativeName(name: string, host: string): string {
+  const base = registeredDomain(host)
+  return name === base ? '@' : name.endsWith(`.${base}`) ? name.slice(0, -base.length - 1) : name
 }
 
 /** The TXT record that proves a workspace controls a hostname. */

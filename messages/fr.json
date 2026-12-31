@@ -4118,11 +4118,7 @@
     "domains": {
       "title": "Domaines",
       "description": "Servez vos formulaires depuis votre propre adresse. Les liens ogadesk.com continuent de fonctionner.",
-      "freeTitle": "Adresse gratuite",
-      "namePlaceholder": "votreentreprise",
-      "claim": "Réserver",
-      "change": "Modifier",
-      "ownTitle": "Votre propre domaine",
+      "ownTitle": "Ajoutez votre domaine",
       "used": "{used} sur {limit} utilisés",
       "add": "Ajouter",
       "ownHint": "Saisissez un domaine ou sous-domaine qui vous appartient, par exemple forms.votreentreprise.com.",
@@ -4137,9 +4133,6 @@
       "remove": "Retirer",
       "removedNote": "Retiré. Son DNS est toujours chez nous : pour le déplacer, changez les serveurs de noms chez votre fournisseur de domaine.",
       "failedNote": "Nous n’avons pas pu confirmer ce domaine en 72 heures. Appuyez sur Vérifier pour réessayer.",
-      "addTxt": "Ajoutez cet enregistrement TXT chez votre fournisseur DNS pour prouver que le domaine est à vous :",
-      "addCname": "Ajoutez ensuite cet enregistrement CNAME :",
-      "reviewTitle": "Vérifiez vos enregistrements DNS",
       "reviewHint": "Voici ce que nous avons trouvé. Nous ne pouvons pas tout voir : comparez avec votre fournisseur DNS actuel et notez ce qui manque avant de continuer.",
       "noRecords": "Aucun enregistrement à copier.",
       "failedRecords": "Les enregistrements en rouge n’ont pas pu être copiés.",
@@ -4162,14 +4155,37 @@
       "error": {
         "unavailable": "Les domaines ne sont pas disponibles pour le moment.",
         "invalid": "Cette adresse semble incorrecte.",
-        "reserved": "Ce nom est réservé. Essayez-en un autre.",
         "taken": "Cette adresse est déjà utilisée.",
         "not_found": "Domaine introuvable.",
         "not_ready": "Ce n’est pas encore prêt.",
         "provider": "Notre fournisseur de domaines n’a pas répondu. Réessayez dans un instant.",
         "plan_limit": "Votre forfait ne permet pas un domaine de plus.",
         "other": "Une erreur est survenue. Réessayez."
-      }
+      },
+      "steps": {
+        "records": "Ajoutez deux enregistrements DNS",
+        "certificate": "Nous émettons le certificat de sécurité",
+        "live": "En ligne",
+        "txt": "Prouvez que le domaine est à vous",
+        "review": "Vérifiez vos enregistrements DNS",
+        "nameservers": "Changez vos serveurs de noms"
+      },
+      "recordsIntro": "Chez le fournisseur DNS de {zone}, ajoutez :",
+      "recordsNote": "Certains fournisseurs demandent le nom complet, par exemple {full}.",
+      "dns": {
+        "type": "Type",
+        "name": "Nom",
+        "value": "Valeur",
+        "found": "Trouvé"
+      },
+      "waiting": {
+        "txt": "Nous ne voyons pas encore l'enregistrement TXT. Un nouvel enregistrement peut mettre de quelques minutes à une journée à apparaître.",
+        "cname": "Nous ne voyons pas encore l'enregistrement CNAME. Il doit pointer vers {target}.",
+        "nameservers": "Vos serveurs de noms n'ont pas encore changé. Cela peut prendre jusqu'à une journée.",
+        "certificate": "Votre DNS est correct. Nous émettons le certificat de sécurité, généralement en quelques minutes."
+      },
+      "checkedAt": "Dernière vérification à {time}.",
+      "nowLive": "{domain} est en ligne."
     },
     "branding": {
       "title": "Image de marque",
@@ -4518,8 +4534,6 @@
       "chunks": "{count, plural, =1 {# fragment} other {# fragments}}",
       "unused": "Aucun agent",
       "usedBy": "{count, plural, =1 {# agent} other {# agents}}",
-      "actions": "Actions",
-      "open": "Ouvrir",
       "resyncNow": "Resynchroniser",
       "reindex": "Réindexer",
       "delete": "Supprimer",
@@ -6393,7 +6407,7 @@
       "embedHtml": "Ou votre propre formulaire HTML qui envoie au formulaire :",
       "notPublished": "Ce formulaire n'est pas encore publié : le lien ne fonctionnera qu'après publication.",
       "domain": "Adresse",
-      "domainBotCheck": "La vérification anti-robots de ce formulaire ne fonctionne pas sur votre propre domaine : seules les adresses ogadesk.com sont disponibles.",
+      "domainBotCheck": "La vérification anti-robot de ce formulaire ne fonctionne pas sur votre propre domaine : désactivez-la pour en utiliser un.",
       "linksLabel": "Vos liens",
       "defaultLink": "Par défaut",
       "unnamedLink": "Sans titre",

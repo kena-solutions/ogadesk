@@ -10,7 +10,7 @@ vi.mock('@/lib/billing/entitlements', () => ({
 }))
 vi.mock('@/lib/platform-config', () => ({ metaValue: vi.fn() }))
 
-import { addFreeDomain, addOwnDomain, checkOwnDomain, confirmRecords, removeDomain, servingDomain, sweepDomains, type Deps, type DomainRow } from './service'
+import { addOwnDomain, checkOwnDomain, confirmRecords, removeDomain, servingDomain, sweepDomains, type Deps, type DomainRow } from './service'
 
 type Row = Record<string, unknown>
 
@@ -63,7 +63,7 @@ function fakeDb() {
 
 /** Cloudflare and public DNS. `txt` and `zoneActive` are what a test changes. */
 function world() {
-  const state = { txt: new Map<string, string>(), zoneActive: false, hostActive: true, calls: [] as string[] }
+  const state = { txt: new Map<string, string>(), cname: new Map<string, string>(), zoneActive: false, hostActive: true, calls: [] as string[] }
   const fetcher = (async (input: string | URL, init?: RequestInit) => {
     const url = new URL(String(input))
     const method = init?.method ?? 'GET'
@@ -73,6 +73,7 @@ function world() {
       const type = url.searchParams.get('type')
       const txt = type === 'TXT' ? state.txt.get(name) : undefined
       const mx = type === 'MX' && name === 'acme.com'
+      if (type === 'CNAME' && state.cname.has(name)) return Response.json({ Answer: [{ name, type: 5, data: `${state.cname.get(name)}.` }] })
       return Response.json({ Answer: txt ? [{ name, type: 16, data: `"${txt}"` }] : mx ? [{ name, type: 15, data: '10 mail.host.com.' }] : [] })
     }
     state.calls.push(`${method} ${url.pathname.replace('/client/v4', '')}`)
@@ -106,17 +107,6 @@ beforeEach(() => {
   store = fakeDb()
 })
 
-describe('free address', () => {
-  it('is live at once, one per workspace, and taken once claimed', async () => {
-    const d = await addFreeDomain(store.db, 'a1', 'Acme', deps())
-    expect([d.hostname, d.status]).toEqual(['acme.ogadesk.com', 'active'])
-    await addFreeDomain(store.db, 'a1', 'acme2', deps())
-    expect(store.rows.map((r) => r.hostname)).toEqual(['acme2.ogadesk.com'])
-    await expect(addFreeDomain(store.db, 'a2', 'acme2', deps())).rejects.toMatchObject({ code: 'taken' })
-    await expect(addFreeDomain(store.db, 'a2', 'admin', deps())).rejects.toMatchObject({ code: 'reserved' })
-  })
-})
-
 describe('own subdomain', () => {
   it('does nothing at Cloudflare until the TXT record proves it, then goes live', async () => {
     const d = await addOwnDomain(store.db, 'a1', 'forms.acme.com', deps())
@@ -125,6 +115,19 @@ describe('own subdomain', () => {
     prove(d)
     expect((await checkOwnDomain(store.db, 'a1', d.id, deps())).status).toBe('active')
     expect(await servingDomain(store.db, 'forms.acme.com')).toEqual({ accountId: 'a1', homeFormId: null })
+  })
+
+  it('says what is still missing', async () => {
+    const d = await addOwnDomain(store.db, 'a1', 'forms.acme.com', deps())
+    const waiting = async () => (await checkOwnDomain(store.db, 'a1', d.id, deps())).details.waiting
+    expect(await waiting()).toBe('txt')
+    w.state.hostActive = false
+    prove(d)
+    expect(await waiting()).toBe('cname')
+    w.state.cname.set('forms.acme.com', 'domains.ogadesk.com')
+    expect(await waiting()).toBe('certificate')
+    w.state.hostActive = true
+    expect(await waiting()).toBeUndefined()
   })
 
   it('cannot be taken by another workspace once proven, and an unproven claim blocks nobody', async () => {

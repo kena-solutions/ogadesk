@@ -4118,11 +4118,7 @@
     "domains": {
       "title": "Domínios",
       "description": "Apresente os seus formulários no seu próprio endereço. As ligações ogadesk.com continuam a funcionar.",
-      "freeTitle": "Endereço grátis",
-      "namePlaceholder": "asuaempresa",
-      "claim": "Reservar",
-      "change": "Alterar",
-      "ownTitle": "O seu próprio domínio",
+      "ownTitle": "Adicione o seu domínio",
       "used": "{used} de {limit} usados",
       "add": "Adicionar",
       "ownHint": "Introduza um domínio ou subdomínio seu, como forms.asuaempresa.com.",
@@ -4137,9 +4133,6 @@
       "remove": "Remover",
       "removedNote": "Removido. O DNS continua connosco: para o mudar, altere os servidores de nomes no seu fornecedor de domínio.",
       "failedNote": "Não conseguimos confirmar este domínio em 72 horas. Carregue em Verificar para tentar de novo.",
-      "addTxt": "Adicione este registo TXT no seu fornecedor de DNS para provar que o domínio é seu:",
-      "addCname": "Depois adicione este registo CNAME:",
-      "reviewTitle": "Verifique os registos DNS",
       "reviewHint": "Isto é o que encontrámos. Não vemos todos os registos: compare com o seu fornecedor de DNS atual e anote o que falta antes de continuar.",
       "noRecords": "Não encontrámos registos para copiar.",
       "failedRecords": "Os registos a vermelho não foram copiados.",
@@ -4162,14 +4155,37 @@
       "error": {
         "unavailable": "Os domínios não estão disponíveis de momento.",
         "invalid": "Esse endereço não parece correto.",
-        "reserved": "Esse nome está reservado. Tente outro.",
         "taken": "Outra pessoa já usa esse endereço.",
         "not_found": "Domínio não encontrado.",
         "not_ready": "Ainda não está pronto.",
         "provider": "O fornecedor de domínios não respondeu. Tente daqui a pouco.",
         "plan_limit": "O seu plano não permite mais um domínio.",
         "other": "Algo correu mal. Tente de novo."
-      }
+      },
+      "steps": {
+        "records": "Adicione dois registos DNS",
+        "certificate": "Emitimos o certificado de segurança",
+        "live": "No ar",
+        "txt": "Prove que o domínio é seu",
+        "review": "Verifique os seus registos DNS",
+        "nameservers": "Altere os seus servidores de nomes"
+      },
+      "recordsIntro": "No fornecedor DNS de {zone}, adicione:",
+      "recordsNote": "Alguns fornecedores pedem o nome completo, como {full}.",
+      "dns": {
+        "type": "Tipo",
+        "name": "Nome",
+        "value": "Valor",
+        "found": "Encontrado"
+      },
+      "waiting": {
+        "txt": "Ainda não vemos o registo TXT. Um registo novo pode demorar de alguns minutos a um dia a aparecer.",
+        "cname": "Ainda não vemos o registo CNAME. Deve apontar para {target}.",
+        "nameservers": "Os seus servidores de nomes ainda não mudaram. Pode demorar até um dia.",
+        "certificate": "O seu DNS está correto. Estamos a emitir o certificado de segurança, normalmente em poucos minutos."
+      },
+      "checkedAt": "Última verificação às {time}.",
+      "nowLive": "{domain} está no ar."
     },
     "branding": {
       "title": "Marca",
@@ -4518,8 +4534,6 @@
       "chunks": "{count, plural, =1 {# trecho} other {# trechos}}",
       "unused": "Nenhum agente",
       "usedBy": "{count, plural, =1 {# agente} other {# agentes}}",
-      "actions": "Ações",
-      "open": "Abrir",
       "resyncNow": "Sincronizar agora",
       "reindex": "Reindexar",
       "delete": "Excluir",
@@ -6393,7 +6407,7 @@
       "embedHtml": "Ou seu próprio formulário HTML enviando para o formulário:",
       "notPublished": "Este formulário ainda não foi publicado, então o link só funcionará depois de publicá-lo.",
       "domain": "Endereço",
-      "domainBotCheck": "A verificação anti-robôs deste formulário não funciona no seu próprio domínio, por isso só pode escolher endereços ogadesk.com.",
+      "domainBotCheck": "A verificação anti-bot deste formulário não funciona no seu próprio domínio: desative-a para usar um.",
       "linksLabel": "Seus links",
       "defaultLink": "Padrão",
       "unnamedLink": "Sem título",

@@ -69,24 +69,23 @@ export function ShareDialog({
   domainId?: string;
 }) {
   const t = useTranslations('Forms.share');
-  const [domains, setDomains] = useState<{ id: string; hostname: string; kind: string }[]>([]);
+  const [domains, setDomains] = useState<{ id: string; hostname: string }[]>([]);
   const featureOn = useFeatureGate();
   const showDomains = featureOn('settings.domains');
   useEffect(() => {
     if (!open || !showDomains) return;
     let cancelled = false;
     void fetch('/api/account/domains', { cache: 'no-store' })
-      .then((r) => (r.ok ? (r.json() as Promise<{ domains: { id: string; hostname: string; kind: string; status: string }[] }>) : null))
+      .then((r) => (r.ok ? (r.json() as Promise<{ domains: { id: string; hostname: string; status: string }[] }>) : null))
       .catch(() => null)
       .then((d) => !cancelled && setDomains((d?.domains ?? []).filter((x) => x.status === 'active')));
     return () => {
       cancelled = true;
     };
   }, [open, showDomains]);
-  // The bot check only runs on hostnames it knows, which covers ours and the free addresses, not a business's own.
+  // The bot check only runs on hostnames it knows, so not on a business's own domain.
   const botCheck = !!settings?.rules?.turnstile;
-  const usable = (d: { kind: string }) => !botCheck || d.kind === 'free';
-  const domain = domains.find((d) => d.id === (settings ? settings.domainId : domainId) && usable(d)) ?? null;
+  const domain = botCheck ? null : domains.find((d) => d.id === (settings ? settings.domainId : domainId)) ?? null;
   const origin = domain ? `https://${domain.hostname}` : typeof window === 'undefined' ? '' : window.location.origin;
   const links: ShareLink[] = useMemo(() => settings?.shareLinks ?? [], [settings?.shareLinks]);
   const [selectedId, setSelectedId] = useState(DEFAULT_LINK_ID);
@@ -153,12 +152,12 @@ export function ShareDialog({
             <select className="border-input bg-background h-9 w-full rounded-lg border px-2 text-sm" disabled={!canEdit} value={domain?.id ?? ''} onChange={(e) => patch({ domainId: e.target.value || undefined })}>
               <option value="">{typeof window === 'undefined' ? '' : window.location.host}</option>
               {domains.map((d) => (
-                <option key={d.id} value={d.id} disabled={!usable(d)}>
+                <option key={d.id} value={d.id} disabled={botCheck}>
                   {d.hostname}
                 </option>
               ))}
             </select>
-            {botCheck && domains.some((d) => !usable(d)) ? <span className="text-muted-foreground block text-xs">{t('domainBotCheck')}</span> : null}
+            {botCheck ? <span className="text-muted-foreground block text-xs">{t('domainBotCheck')}</span> : null}
           </label>
         ) : null}
         {kind === 'support' && patch && domains.length > 0 && dirty && onSave && canEdit ? (

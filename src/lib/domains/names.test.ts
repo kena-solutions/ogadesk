@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { allowedOnCustomerHost, customerHost, freeNameProblem, isRootDomain, ownHostname } from './names'
+import { allowedOnCustomerHost, customerHost, isRootDomain, ownHostname, registeredDomain, relativeName } from './names'
 
 describe('customerHost', () => {
   it('leaves our own hostnames alone', () => {
@@ -20,14 +20,6 @@ describe('allowedOnCustomerHost', () => {
   })
 })
 
-describe('free names', () => {
-  it('checks the shape and keeps reserved names', () => {
-    expect(freeNameProblem('acme-shop')).toBeNull()
-    for (const n of ['ab', '-acme', 'acme-', 'a.b', 'Acme', 'xn--abc']) expect(freeNameProblem(n)).toBe('format')
-    for (const n of ['www', 'api', 'admin', 'login', 'ogadesk', 'domains']) expect(freeNameProblem(n)).toBe('reserved')
-  })
-})
-
 describe('own hostnames', () => {
   it('reads what people type', () => {
     expect(ownHostname(' https://Forms.Acme.com/contact ')).toBe('forms.acme.com')
@@ -36,6 +28,13 @@ describe('own hostnames', () => {
   })
   it('refuses ours, suffixes, addresses and junk', () => {
     for (const bad of ['', 'acme', 'ogadesk.com', 'x.ogadesk.com', 'com.ng', 'co.uk', '192.168.0.1', 'a b.com', 'me@acme.com', '*.acme.com', 'x.localhost', 'acme_x.com']) expect(ownHostname(bad), bad).toBeNull()
+  })
+  it('names records the way providers ask for them', () => {
+    expect(registeredDomain('forms.acme.com.ng')).toBe('acme.com.ng')
+    expect(relativeName('_ogadesk.forms.acme.com', 'forms.acme.com')).toBe('_ogadesk.forms')
+    expect(relativeName('forms.acme.com.ng', 'forms.acme.com.ng')).toBe('forms')
+    expect(relativeName('_ogadesk.acme.com', 'acme.com')).toBe('_ogadesk')
+    expect(relativeName('acme.com', 'acme.com')).toBe('@')
   })
   it('tells roots from subdomains', () => {
     expect(isRootDomain('acme.com')).toBe(true)

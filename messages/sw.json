@@ -3922,8 +3922,6 @@
       "chunks": "{count, plural, =1 {Kipande #} other {Vipande #}}",
       "unused": "Hakuna wakala",
       "usedBy": "{count, plural, =1 {Wakala #} other {Mawakala #}}",
-      "actions": "Vitendo",
-      "open": "Fungua",
       "resyncNow": "Sawazisha upya sasa",
       "reindex": "Orodhesha upya",
       "delete": "Futa",
@@ -5914,11 +5912,7 @@
     "domains": {
       "title": "Vikoa",
       "description": "Onyesha fomu zako kwenye anwani yako mwenyewe. Viungo vya ogadesk.com vinaendelea kufanya kazi.",
-      "freeTitle": "Anwani ya bure",
-      "namePlaceholder": "biasharayako",
-      "claim": "Chukua",
-      "change": "Badilisha",
-      "ownTitle": "Kikoa chako",
+      "ownTitle": "Ongeza kikoa chako",
       "used": "{used} kati ya {limit} vimetumika",
       "add": "Ongeza",
       "ownHint": "Weka kikoa au kikoa kidogo unachomiliki, kama forms.biasharayako.com.",
@@ -5933,9 +5927,6 @@
       "remove": "Ondoa",
       "removedNote": "Imeondolewa. DNS yake bado iko kwetu: ili kuihamisha, badilisha nameserver kwa mtoa huduma wa kikoa chako.",
       "failedNote": "Hatukuweza kuthibitisha kikoa hiki ndani ya saa 72. Bonyeza Kagua sasa ujaribu tena.",
-      "addTxt": "Ongeza rekodi hii ya TXT kwa mtoa huduma wako wa DNS kuonyesha kikoa ni chako:",
-      "addCname": "Kisha ongeza rekodi hii ya CNAME:",
-      "reviewTitle": "Kagua rekodi zako za DNS",
       "reviewHint": "Hizi ndizo tulizopata. Hatuwezi kuona rekodi zote, kwa hiyo linganisha na mtoa huduma wako wa DNS kabla ya kuendelea.",
       "noRecords": "Hatukupata rekodi za kunakili.",
       "failedRecords": "Rekodi nyekundu hazikunakiliwa.",
@@ -5958,14 +5949,37 @@
       "error": {
         "unavailable": "Vikoa havipatikani kwa sasa.",
         "invalid": "Anwani hiyo haionekani kuwa sahihi.",
-        "reserved": "Jina hilo limehifadhiwa. Jaribu lingine.",
         "taken": "Mtu mwingine anatumia anwani hiyo.",
         "not_found": "Kikoa hakikupatikana.",
         "not_ready": "Bado haiko tayari.",
         "provider": "Mtoa huduma wetu wa vikoa hakujibu. Jaribu tena baada ya muda.",
         "plan_limit": "Mpango wako hauna nafasi ya kikoa kingine.",
         "other": "Hitilafu imetokea. Jaribu tena."
-      }
+      },
+      "steps": {
+        "records": "Ongeza rekodi mbili za DNS",
+        "certificate": "Tunatoa cheti cha usalama",
+        "live": "Inafanya kazi",
+        "txt": "Thibitisha kikoa ni chako",
+        "review": "Kagua rekodi zako za DNS",
+        "nameservers": "Badilisha seva zako za majina"
+      },
+      "recordsIntro": "Kwa mtoa huduma wa DNS wa {zone}, ongeza:",
+      "recordsNote": "Watoa huduma wengine huhitaji jina kamili, kama {full}.",
+      "dns": {
+        "type": "Aina",
+        "name": "Jina",
+        "value": "Thamani",
+        "found": "Imepatikana"
+      },
+      "waiting": {
+        "txt": "Bado hatuioni rekodi ya TXT. Rekodi mpya inaweza kuchukua kuanzia dakika chache hadi siku moja kuonekana.",
+        "cname": "Bado hatuioni rekodi ya CNAME. Lazima ielekeze kwa {target}.",
+        "nameservers": "Seva zako za majina bado hazijabadilika. Hii inaweza kuchukua hadi siku moja.",
+        "certificate": "DNS yako iko sawa. Tunatoa cheti cha usalama, kwa kawaida ndani ya dakika chache."
+      },
+      "checkedAt": "Ilikaguliwa mwisho {time}.",
+      "nowLive": "{domain} inafanya kazi."
     },
     "branding": {
       "title": "Chapa",
@@ -7509,7 +7523,7 @@
       "embedHtml": "Au fomu yako ya HTML inayotuma kwenye fomu hii:",
       "notPublished": "Fomu hii bado haijachapishwa, kwa hivyo kiungo hakitafanya kazi hadi uichapishe.",
       "domain": "Anwani",
-      "domainBotCheck": "Ukaguzi wa roboti kwenye fomu hii haufanyi kazi kwenye kikoa chako, kwa hiyo ni anwani za ogadesk.com tu zinazoweza kuchaguliwa.",
+      "domainBotCheck": "Ukaguzi wa roboti wa fomu hii haufanyi kazi kwenye kikoa chako, kwa hivyo uzime ili utumie kikoa.",
       "linksLabel": "Viungo vyako",
       "defaultLink": "Chaguo-msingi",
       "unnamedLink": "Bila jina",

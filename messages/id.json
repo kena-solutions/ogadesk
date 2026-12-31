@@ -3922,8 +3922,6 @@
       "chunks": "{count, plural, other {# potongan}}",
       "unused": "Tanpa agen",
       "usedBy": "{count, plural, other {# agen}}",
-      "actions": "Tindakan",
-      "open": "Buka",
       "resyncNow": "Sinkronkan ulang sekarang",
       "reindex": "Indeks ulang",
       "delete": "Hapus",
@@ -5914,11 +5912,7 @@
     "domains": {
       "title": "Domain",
       "description": "Tampilkan formulir dari alamat Anda sendiri. Tautan ogadesk.com tetap berfungsi.",
-      "freeTitle": "Alamat gratis",
-      "namePlaceholder": "bisnisanda",
-      "claim": "Ambil",
-      "change": "Ubah",
-      "ownTitle": "Domain Anda sendiri",
+      "ownTitle": "Tambahkan domain Anda",
       "used": "{used} dari {limit} terpakai",
       "add": "Tambah",
       "ownHint": "Masukkan domain atau subdomain milik Anda, misalnya forms.bisnisanda.com.",
@@ -5933,9 +5927,6 @@
       "remove": "Hapus",
       "removedNote": "Dihapus. DNS-nya masih di kami: untuk memindahkannya, ganti nameserver di penyedia domain Anda.",
       "failedNote": "Domain ini tidak bisa dikonfirmasi dalam 72 jam. Tekan Periksa sekarang untuk mencoba lagi.",
-      "addTxt": "Tambahkan catatan TXT ini di penyedia DNS untuk membuktikan domain milik Anda:",
-      "addCname": "Lalu tambahkan catatan CNAME ini:",
-      "reviewTitle": "Periksa catatan DNS Anda",
       "reviewHint": "Ini yang kami temukan. Kami tidak bisa melihat semua catatan, jadi bandingkan dengan penyedia DNS Anda sebelum melanjutkan.",
       "noRecords": "Tidak ada catatan untuk disalin.",
       "failedRecords": "Catatan berwarna merah tidak bisa disalin.",
@@ -5958,14 +5949,37 @@
       "error": {
         "unavailable": "Domain belum tersedia saat ini.",
         "invalid": "Alamat itu tampaknya tidak benar.",
-        "reserved": "Nama itu sudah dicadangkan. Coba yang lain.",
         "taken": "Alamat itu sudah dipakai.",
         "not_found": "Domain tidak ditemukan.",
         "not_ready": "Belum siap.",
         "provider": "Penyedia domain kami tidak menjawab. Coba sebentar lagi.",
         "plan_limit": "Paket Anda tidak bisa menambah domain lagi.",
         "other": "Terjadi kesalahan. Coba lagi."
-      }
+      },
+      "steps": {
+        "records": "Tambahkan dua record DNS",
+        "certificate": "Kami menerbitkan sertifikat keamanan",
+        "live": "Aktif",
+        "txt": "Buktikan domain ini milik Anda",
+        "review": "Periksa record DNS Anda",
+        "nameservers": "Ganti nameserver Anda"
+      },
+      "recordsIntro": "Di penyedia DNS untuk {zone}, tambahkan:",
+      "recordsNote": "Sebagian penyedia meminta nama lengkap, misalnya {full}.",
+      "dns": {
+        "type": "Jenis",
+        "name": "Nama",
+        "value": "Nilai",
+        "found": "Ditemukan"
+      },
+      "waiting": {
+        "txt": "Record TXT belum terlihat. Record baru bisa muncul dalam beberapa menit hingga satu hari.",
+        "cname": "Record CNAME belum terlihat. Harus mengarah ke {target}.",
+        "nameservers": "Nameserver Anda belum berubah. Ini bisa memakan waktu hingga satu hari.",
+        "certificate": "DNS Anda sudah benar. Kami sedang menerbitkan sertifikat keamanan, biasanya dalam beberapa menit."
+      },
+      "checkedAt": "Terakhir diperiksa {time}.",
+      "nowLive": "{domain} sudah aktif."
     },
     "branding": {
       "title": "Branding",
@@ -7509,7 +7523,7 @@
       "embedHtml": "Atau formulir HTML Anda sendiri yang mengirim ke formulir ini:",
       "notPublished": "Formulir ini belum diterbitkan, jadi tautannya tidak berfungsi sampai Anda menerbitkannya.",
       "domain": "Alamat",
-      "domainBotCheck": "Pemeriksaan bot pada formulir ini tidak berfungsi di domain Anda sendiri, jadi hanya alamat ogadesk.com yang bisa dipilih.",
+      "domainBotCheck": "Pemeriksaan bot pada formulir ini tidak berfungsi di domain Anda sendiri, jadi matikan untuk memakai domain.",
       "linksLabel": "Tautan Anda",
       "defaultLink": "Default",
       "unnamedLink": "Tanpa judul",

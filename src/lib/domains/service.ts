@@ -5,13 +5,13 @@ import { metaValue } from '@/lib/platform-config'
 
 import { hostnames, zones, type Hostname } from './cloudflare'
 import { copyableRecords, lookup, type DnsRecord } from './dns'
-import { FREE_BASE, freeNameProblem, isRootDomain, ownHostname, proofName, proofValue } from './names'
+import { BASE_DOMAIN, isRootDomain, ownHostname, proofName, proofValue } from './names'
 
 // The addresses a workspace's forms are served from. Service-role client, account already authorised.
 
 export class DomainError extends Error {
   constructor(
-    readonly code: 'unavailable' | 'invalid' | 'reserved' | 'taken' | 'not_found' | 'not_ready' | 'provider',
+    readonly code: 'unavailable' | 'invalid' | 'taken' | 'not_found' | 'not_ready' | 'provider',
     readonly status = 400,
   ) {
     super(code)
@@ -19,10 +19,14 @@ export class DomainError extends Error {
   }
 }
 
-export type DomainKind = 'free' | 'subdomain' | 'root'
+export type DomainKind = 'subdomain' | 'root'
 export type DomainStatus = 'verifying' | 'review' | 'pending' | 'active' | 'failed' | 'removed'
 
+/** What the last look found still missing. */
+export type Waiting = 'txt' | 'cname' | 'nameservers' | 'certificate'
+
 export interface DomainDetails {
+  waiting?: Waiting
   nameservers?: string[]
   records?: DnsRecord[]
   /** Records we found but could not copy. */
@@ -47,9 +51,10 @@ export interface DomainRow {
   home_form_id: string | null
   created_at: string
   expires_at: string | null
+  checked_at?: string | null
 }
 
-const COLUMNS = 'id, account_id, hostname, kind, status, verify_token, verified_at, cf_hostname_id, cf_zone_id, details, home_form_id, created_at, expires_at'
+const COLUMNS = 'id, account_id, hostname, kind, status, verify_token, verified_at, cf_hostname_id, cf_zone_id, details, home_form_id, created_at, expires_at, checked_at'
 const WAITING: DomainStatus[] = ['verifying', 'review', 'pending']
 const HOURS_72 = 72 * 3600_000
 
@@ -67,7 +72,7 @@ export async function domainConfig(db: SupabaseClient): Promise<DomainConfig> {
   )
   return {
     enabled: on === 'on',
-    target: target || `domains.${FREE_BASE}`,
+    target: target || `domains.${BASE_DOMAIN}`,
     saas: token && zoneId ? { token, zoneId } : null,
     rootZones: zonesToken && accountId ? { token: zonesToken, accountId } : null,
   }
@@ -102,7 +107,7 @@ async function ownRow(db: SupabaseClient, accountId: string, id: string): Promis
   return data as DomainRow
 }
 
-async function update(db: SupabaseClient, row: DomainRow, patch: Partial<DomainRow> & { checked_at?: string }): Promise<DomainRow> {
+async function update(db: SupabaseClient, row: DomainRow, patch: Partial<DomainRow>): Promise<DomainRow> {
   const { error } = await db.from('account_domains').update(patch).eq('id', row.id)
   if (error) {
     // Another workspace proved this hostname first.
@@ -117,30 +122,11 @@ async function proven(db: SupabaseClient, hostname: string): Promise<DomainRow |
   return (data as DomainRow | null) ?? null
 }
 
-const ownCount = (rows: DomainRow[]) => rows.filter((r) => r.kind !== 'free' && r.status !== 'removed').length
+const ownCount = (rows: DomainRow[]) => rows.filter((r) => r.status !== 'removed').length
 
 export async function domainAllowance(db: SupabaseClient, accountId: string, rows: DomainRow[]) {
   const { limit } = await getLimit(db, accountId, 'custom_domains_max')
   return { limit, used: ownCount(rows) }
-}
-
-/** `acme` → acme.ogadesk.com, live at once. One per workspace; a new name replaces the old. */
-export async function addFreeDomain(db: SupabaseClient, accountId: string, name: string, deps: Deps): Promise<DomainRow> {
-  if (!deps.config.enabled) throw new DomainError('unavailable', 503)
-  const label = name.trim().toLowerCase()
-  const problem = freeNameProblem(label)
-  if (problem) throw new DomainError(problem === 'reserved' ? 'reserved' : 'invalid')
-  const hostname = `${label}.${FREE_BASE}`
-  const holder = await proven(db, hostname)
-  if (holder && holder.account_id !== accountId) throw new DomainError('taken', 409)
-  if (holder) return holder
-  const current = (await listDomains(db, accountId)).find((r) => r.kind === 'free')
-  const values = { hostname, status: 'active' as const, verified_at: nowOf(deps).toISOString() }
-  if (current) return update(db, current, values)
-  const { data, error } = await db.from('account_domains').insert({ account_id: accountId, kind: 'free', ...values }).select(COLUMNS).single()
-  if (error?.code === '23505') throw new DomainError('taken', 409)
-  if (error || !data) throw new Error(`Could not add the address: ${error?.message}`)
-  return data as DomainRow
 }
 
 /** A customer's own hostname. Nothing happens at Cloudflare until the TXT record proves it is theirs. */
@@ -186,7 +172,7 @@ async function prepareZone(db: SupabaseClient, row: DomainRow, deps: Deps): Prom
 
 /** Moves one domain as far along as it can go. */
 export async function checkDomain(db: SupabaseClient, row: DomainRow, deps: Deps): Promise<DomainRow> {
-  if (row.kind === 'free' || row.status === 'active' || row.status === 'removed') return row
+  if (row.status === 'active' || row.status === 'removed') return row
   let current = row
   const checked_at = nowOf(deps).toISOString()
 
@@ -198,7 +184,7 @@ export async function checkDomain(db: SupabaseClient, row: DomainRow, deps: Deps
 
   if (!current.verified_at) {
     const txt = await lookup(proofName(current.hostname), 'TXT', deps.fetcher)
-    if (!txt.some((r) => r.content.trim() === proofValue(current.verify_token))) return update(db, current, { checked_at })
+    if (!txt.some((r) => r.content.trim() === proofValue(current.verify_token))) return update(db, current, { checked_at, details: { ...current.details, waiting: 'txt' } })
     current = await update(db, current, { verified_at: checked_at })
   }
 
@@ -208,7 +194,7 @@ export async function checkDomain(db: SupabaseClient, row: DomainRow, deps: Deps
   }
 
   const api = saasOf(deps)
-  const patch: Partial<DomainRow> & { checked_at: string } = { status: 'pending', checked_at }
+  const patch: Partial<DomainRow> = { status: 'pending', checked_at }
   let hostname: Hostname
   if (current.cf_hostname_id) hostname = await api.get(current.cf_hostname_id)
   else {
@@ -217,14 +203,22 @@ export async function checkDomain(db: SupabaseClient, row: DomainRow, deps: Deps
     if (current.kind === 'root') patch.details = { ...current.details, wwwHostnameId: (await api.add(`www.${current.hostname}`)).id }
   }
 
-  let ready = live(hostname)
+  let waiting: Waiting | undefined
   if (current.kind === 'root' && current.cf_zone_id) {
     const zone = await zonesOf(deps).get(current.cf_zone_id)
     if (zone.status === 'active') patch.details = { ...(patch.details ?? current.details), zoneLive: true }
-    else ready = false
+    else waiting = 'nameservers'
   }
-  if (ready) Object.assign(patch, { status: 'active', expires_at: null })
+  if (!waiting && !live(hostname)) waiting = current.kind === 'subdomain' && !(await pointsAtUs(current.hostname, deps)) ? 'cname' : 'certificate'
+  patch.details = { ...(patch.details ?? current.details), waiting }
+  if (!waiting) Object.assign(patch, { status: 'active', expires_at: null })
   return update(db, current, patch)
+}
+
+/** Whether the CNAME is in place. A lookup that fails says nothing, so it is not reported as missing. */
+async function pointsAtUs(hostname: string, deps: Deps): Promise<boolean> {
+  const found = await lookup(hostname, 'CNAME', deps.fetcher).catch(() => null)
+  return !found || found.some((r) => r.content.toLowerCase() === deps.config.target.toLowerCase())
 }
 
 export async function checkOwnDomain(db: SupabaseClient, accountId: string, id: string, deps: Deps): Promise<DomainRow> {
@@ -299,11 +293,9 @@ export async function servingDomain(db: SupabaseClient, host: string): Promise<S
     row = root?.kind === 'root' ? root : null
   }
   if (!row || row.status !== 'active' || !row.account_id) return null
-  if (row.kind !== 'free') {
-    const [{ limit }, rows] = await Promise.all([getLimit(db, row.account_id, 'custom_domains_max'), listDomains(db, row.account_id)])
-    const position = rows.filter((r) => r.kind !== 'free' && r.status === 'active').findIndex((r) => r.id === row.id)
-    if (limit !== null && position >= limit) return null
-  }
+  const [{ limit }, rows] = await Promise.all([getLimit(db, row.account_id, 'custom_domains_max'), listDomains(db, row.account_id)])
+  const position = rows.filter((r) => r.status === 'active').findIndex((r) => r.id === row.id)
+  if (limit !== null && position >= limit) return null
   return { accountId: row.account_id, homeFormId: row.home_form_id }
 }
 
