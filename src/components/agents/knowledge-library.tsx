@@ -8,6 +8,7 @@ import { formatDistanceToNow } from 'date-fns';
 import {
   AlertCircle,
   BookOpen,
+  CopyCheck,
   CheckCircle2,
   FileText,
   Globe,
@@ -36,6 +37,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { AddSourceDialog, QaEditor, SyncSelect } from './add-source-dialog';
 import { KnowledgeTestSearch } from './knowledge-test-search';
 import { KnowledgeHealth } from './knowledge-health';
+import { KnowledgeDuplicates } from './knowledge-duplicates';
 import type { SourceDetailDto, SourceDocumentDto, SourceDto, SourceStatus } from '@/lib/ai/knowledge-client';
 import { KNOWLEDGE_LIMITS, type SourceType, type SyncInterval } from '@/lib/ai/ingest/limits';
 
@@ -97,6 +99,7 @@ export function KnowledgeLibrary() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [reindexing, setReindexing] = useState(false);
+  const [dedupeOpen, setDedupeOpen] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState<'reindex' | 'delete' | null>(null);
 
@@ -135,6 +138,8 @@ export function KnowledgeLibrary() {
         (!q || s.name.toLowerCase().includes(q) || (sourceDetail(s) ?? '').toLowerCase().includes(q)),
     );
   }, [sources, query, typeFilter]);
+
+  const dedupe = canAdd && isFeatureEnabled('action.knowledgeDedupe', useCases);
 
   // Ticking is for rows the person may change (the server checks the same thing).
   const bulk = isFeatureEnabled('action.knowledgeBulk', useCases);
@@ -222,6 +227,12 @@ export function KnowledgeLibrary() {
             <Button variant="outline" size="sm" onClick={reindexAll} disabled={reindexing}>
               {reindexing ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1.5 h-4 w-4" />}
               {t('reindexAll')}
+            </Button>
+          )}
+          {dedupe && (sources ?? []).length > 0 && (
+            <Button variant="outline" size="sm" onClick={() => setDedupeOpen(true)}>
+              <CopyCheck className="mr-1.5 h-4 w-4" />
+              {t('dupes.button')}
             </Button>
           )}
           {canAdd && (
@@ -368,6 +379,8 @@ export function KnowledgeLibrary() {
           </table>
         </div>
       )}
+
+      {dedupe && <KnowledgeDuplicates open={dedupeOpen} onOpenChange={setDedupeOpen} onChanged={() => void load()} />}
 
       <AddSourceDialog
         open={adding}

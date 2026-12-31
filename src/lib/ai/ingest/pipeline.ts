@@ -333,13 +333,21 @@ export async function runKnowledgeQueue(
       let q = db.from('ai_knowledge_documents').select(DOC_COLUMNS).eq('status', 'queued')
       q = opts.onlySourceId ? q.eq('source_id', opts.onlySourceId) : q.eq('account_id', opts.onlyAccountId as string)
       const { data } = await q.limit(batch)
-      docs = (data ?? []) as DocumentRow[]
-      if (docs.length > 0) {
-        await db
-          .from('ai_knowledge_documents')
-          .update({ status: 'processing', claimed_at: new Date().toISOString() })
-          .in('id', docs.map((d) => d.id))
+      const ids = ((data ?? []) as { id: string }[]).map((d) => d.id)
+      if (ids.length === 0) break
+      // Only the rows still queued become ours: another run may have taken some since the select.
+      const { data: claimed, error } = await db
+        .from('ai_knowledge_documents')
+        .update({ status: 'processing', claimed_at: new Date().toISOString() })
+        .in('id', ids)
+        .eq('status', 'queued')
+        .select(DOC_COLUMNS)
+      if (error) {
+        console.error('[knowledge queue] claim failed:', error)
+        break
       }
+      docs = (claimed ?? []) as DocumentRow[]
+      if (docs.length === 0) continue
     } else {
       const { data, error } = await db.rpc('claim_ai_knowledge_documents', { p_limit: batch })
       if (error) {

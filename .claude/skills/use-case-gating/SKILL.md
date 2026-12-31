@@ -38,6 +38,7 @@ Workspaces pick use cases at onboarding (`accounts.use_cases`, editable in Setti
 | nav.aiAgents | support, sales, marketing (developers don't need it) |
 | nav.integrations | all four (channels, payments, calendar and API tools matter to every use case) |
 | action.faqImport | support, sales, marketing (Import from file / web page / website in the Q&A library source) |
+| action.knowledgeDedupe | support, sales, marketing (Find duplicates in the knowledge library, and the check before adding Q&A) |
 | action.aiAssistant | all four (floating assistant button, Ctrl/Cmd+J) |
 | nav.inbox, nav.flows | support, sales, marketing |
 | widget.replyQueue | support, sales |

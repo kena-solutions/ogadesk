@@ -18,9 +18,6 @@ interface FakeState {
   rpcArgs: Record<string, unknown>[]
   countScopedTo: string[] | null
   inserted: Record<string, unknown>[] | null
-  deletedIds: string[] | null
-  existingChunkIds: string[]
-  events: string[]
   insertError: unknown
 }
 
@@ -33,9 +30,6 @@ function makeDb() {
     rpcArgs: [],
     countScopedTo: null,
     inserted: null,
-    deletedIds: null,
-    existingChunkIds: ['old-1', 'old-2'],
-    events: [],
     insertError: null,
   }
   const db = {
@@ -46,18 +40,19 @@ function makeDb() {
         return Promise.resolve({ data: state.semantic, error: null })
       if (name === 'match_ai_knowledge_fts_v2')
         return Promise.resolve({ data: state.fts, error: null })
+      if (name === 'replace_ai_knowledge_chunks') {
+        if (state.insertError) return Promise.resolve({ error: state.insertError })
+        const rows = args.p_rows as Record<string, unknown>[]
+        state.inserted = rows.length ? rows : null
+        return Promise.resolve({ error: null })
+      }
       return Promise.resolve({ data: null, error: null })
     },
     from: () => ({
       // retrieveKnowledge's empty-KB count guard.
       select: () => ({
         eq: () => {
-          state.events.push('list')
-          const result = Promise.resolve({
-            count: state.chunkCount,
-            data: state.existingChunkIds.map((id) => ({ id })),
-            error: null,
-          })
+          const result = Promise.resolve({ count: state.chunkCount, error: null })
           // retrieveKnowledge narrows the count to the agent's sources.
           return Object.assign(result, {
             in: (_col: string, ids: string[]) => {
@@ -67,19 +62,6 @@ function makeDb() {
           })
         },
       }),
-      delete: () => ({
-        in: (_col: string, ids: string[]) => {
-          state.events.push('delete')
-          state.deletedIds = [...(state.deletedIds ?? []), ...ids]
-          return Promise.resolve({ error: null })
-        },
-      }),
-      insert: (rows: Record<string, unknown>[]) => {
-        state.events.push('insert')
-        if (state.insertError) return Promise.resolve({ error: state.insertError })
-        state.inserted = rows
-        return Promise.resolve({ error: null })
-      },
     }),
   }
   return { db: db as unknown as SupabaseClient, state }
@@ -206,7 +188,6 @@ describe('retrieveKnowledge', () => {
     expect(out).toEqual([])
     expect(h.embedTexts).not.toHaveBeenCalled()
     expect(state.rpcCalls).toEqual([])
-    expect(state.events).toEqual([])
   })
 })
 
@@ -294,10 +275,9 @@ describe('ingestDocument', () => {
     const result = await ingestDocument(db, 'acct', { embeddingsApiKey: 'sk-x' }, 'doc-1', 'hello world')
     expect(result).toEqual({ keywordOnly: false, embedError: null, chunkCount: 1 })
     expect(h.embedTexts).toHaveBeenCalledTimes(1)
-    expect(state.deletedIds).toEqual(['old-1', 'old-2'])
+    expect(state.rpcArgs[0]).toMatchObject({ p_account_id: 'acct', p_document_id: 'doc-1' })
     expect(state.inserted).toHaveLength(1)
     expect(state.inserted![0].embedding).toBe('[0,0]') // literal from mocked embed
-    expect(state.inserted![0].account_id).toBe('acct')
   })
 
   it('stores chunks without embeddings when there is no key', async () => {
@@ -307,10 +287,10 @@ describe('ingestDocument', () => {
     expect(state.inserted![0].embedding).toBeNull()
   })
 
-  it('deletes existing chunks and inserts nothing for empty content', async () => {
+  it('replaces the chunks with nothing for empty content', async () => {
     const { db, state } = makeDb()
     await ingestDocument(db, 'acct', { embeddingsApiKey: 'sk-x' }, 'doc-1', '   ')
-    expect(state.deletedIds).toEqual(['old-1', 'old-2'])
+    expect(state.rpcCalls).toEqual(['replace_ai_knowledge_chunks'])
     expect(state.inserted).toBeNull()
     expect(h.embedTexts).not.toHaveBeenCalled()
   })
@@ -326,31 +306,33 @@ describe('ingestDocument', () => {
     expect(state.inserted![0].embedding).toBeNull()
   })
 
-  it('keeps the existing chunks until the embed has finished', async () => {
+  it('leaves the existing chunks alone until the embed has finished', async () => {
     const { db, state } = makeDb()
     h.embedTexts.mockImplementationOnce(async () => {
-      expect(state.events).toEqual([])
+      expect(state.rpcCalls).toEqual([])
       throw new Error('timeout')
     })
     await ingestDocument(db, 'acct', { embeddingsApiKey: 'sk-x' }, 'doc-1', 'hello world')
-    expect(state.events).toEqual(['list', 'insert', 'delete'])
+    expect(state.rpcCalls).toEqual(['replace_ai_knowledge_chunks'])
   })
 
-  it('keeps the existing chunks when the insert fails', async () => {
+  it('throws when the replace fails', async () => {
     const { db, state } = makeDb()
     state.insertError = new Error('insert failed')
     await expect(
       ingestDocument(db, 'acct', { embeddingsApiKey: null }, 'doc-1', 'hello world'),
     ).rejects.toThrow('insert failed')
-    expect(state.deletedIds).toBeNull()
+  })
+})
+
+describe('fuseRankings and repeated text', () => {
+  const hit = (chunkId: string, content: string) => ({
+    chunkId, sourceId: null, documentId: null, title: null, content, score: 1, matchedBy: 'semantic' as const,
   })
 
-  it('deletes previous chunks in batches', async () => {
-    const { db, state } = makeDb()
-    state.existingChunkIds = Array.from({ length: 250 }, (_, i) => `old-${i}`)
-    await ingestDocument(db, 'acct', { embeddingsApiKey: null }, 'doc-1', 'hello world')
-    expect(state.events.filter((e) => e === 'delete')).toHaveLength(3)
-    expect(state.deletedIds).toHaveLength(250)
+  it('keeps one copy and fills the space with the next result', () => {
+    const list = [hit('a', 'Q: Hours?\nA: 9 to 5'), hit('b', 'q: hours\na: 9 to 5.'), hit('c', 'Q: Hours?\nA: 10 to 4')]
+    expect(fuseRankings(list, [], 2).map((h) => h.chunkId)).toEqual(['a', 'c'])
   })
 })
 

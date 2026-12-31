@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { FaqImport } from '@/components/agents/faq-import';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { UrlInput } from '@/components/ui/url-input';
@@ -79,6 +80,8 @@ export function AddSourceDialog({
   const [sync, setSync] = useState<SyncInterval>('weekly');
   const [busy, setBusy] = useState<null | 'reading' | 'uploading' | 'indexing'>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Pairs the library already has, for the exact list that was checked. `skip` = indexes not to add.
+  const [dupes, setDupes] = useState<{ checked: string; matches: DuplicateMatch[]; skip: Set<number> } | null>(null);
 
   // Opening with a question (a gap from Insights) starts a Q&A source with it filled in.
   useEffect(() => {
@@ -100,6 +103,7 @@ export function AddSourceDialog({
     setInclude('');
     setExclude('');
     setSync('weekly');
+    setDupes(null);
   };
 
   const close = (next: boolean) => {
@@ -137,6 +141,21 @@ export function AddSourceDialog({
         const filled = pairs.filter((p) => p.question.trim() && p.answer.trim());
         if (!name.trim() || filled.length === 0) return void toast.error(t('qaRequired'));
         body.pairs = filled;
+        if (can('action.knowledgeDedupe')) {
+          const checked = JSON.stringify(filled);
+          if (dupes?.checked === checked) {
+            const kept = filled.filter((_, i) => !dupes.skip.has(i));
+            if (kept.length === 0) return void toast.error(t('dupes.allInLibrary'));
+            body.pairs = kept;
+          } else {
+            setBusy('indexing');
+            const matches = await findDuplicates(filled, name.trim(), linkAgentId);
+            // Show them first; the next "Add to library" saves what is left ticked.
+            if (matches.length > 0) {
+              return setDupes({ checked, matches, skip: new Set(matches.filter((m) => m.skip).map((m) => m.index)) });
+            }
+          }
+        }
       } else if (type === 'file') {
         if (!file || !accountId) return void toast.error(t('fileRequired'));
         setBusy('reading');
@@ -262,6 +281,14 @@ export function AddSourceDialog({
                 />
               )}
               <QaEditor pairs={pairs} onChange={setPairs} />
+              {dupes && dupes.checked === JSON.stringify(pairs.filter((p) => p.question.trim() && p.answer.trim())) && (
+                <DuplicateMatches
+                  matches={dupes.matches}
+                  pairs={pairs.filter((p) => p.question.trim() && p.answer.trim())}
+                  skip={dupes.skip}
+                  onSkip={(skip) => setDupes({ ...dupes, skip })}
+                />
+              )}
             </>
           )}
 
@@ -347,6 +374,77 @@ export function AddSourceDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+interface DuplicateMatch {
+  index: number;
+  kind: 'identical' | 'similar';
+  skip: boolean;
+  question: string;
+  answer: string;
+  sourceName: string | null;
+}
+
+/** Best effort: if the check fails, adding goes ahead as usual. */
+async function findDuplicates(pairs: Pair[], name: string, linkAgentId?: string): Promise<DuplicateMatch[]> {
+  try {
+    const res = await fetch('/api/ai/knowledge/duplicates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'check', pairs, name, link_agent_id: linkAgentId }),
+    });
+    if (!res.ok) return [];
+    return ((await res.json()).matches ?? []) as DuplicateMatch[];
+  } catch {
+    return [];
+  }
+}
+
+function DuplicateMatches({
+  matches,
+  pairs,
+  skip,
+  onSkip,
+}: {
+  matches: DuplicateMatch[];
+  pairs: Pair[];
+  skip: Set<number>;
+  onSkip: (skip: Set<number>) => void;
+}) {
+  const t = useTranslations('Agents.library.dupes');
+  const toggle = (index: number, on: boolean) => {
+    const next = new Set(skip);
+    if (on) next.add(index);
+    else next.delete(index);
+    onSkip(next);
+  };
+  return (
+    <div className="space-y-2 rounded-lg border border-amber-500/40 bg-amber-500/5 p-3">
+      <p className="text-sm font-medium text-foreground">{t('found', { count: matches.length })}</p>
+      <p className="text-xs text-muted-foreground">{t('foundHint')}</p>
+      <ul className="space-y-2">
+        {matches.map((m) => (
+          <li key={m.index} className="rounded-md border border-border bg-card p-2 text-xs">
+            <label className="flex items-start gap-2">
+              <Checkbox checked={skip.has(m.index)} onCheckedChange={(on) => toggle(m.index, on === true)} />
+              <span className="min-w-0 space-y-1">
+                <span className="block font-medium text-foreground">
+                  {t('skip')}: {pairs[m.index]?.question}
+                </span>
+                <span className="block text-muted-foreground">{pairs[m.index]?.answer}</span>
+                <span className="block text-muted-foreground">
+                  {t(m.kind)} · {m.sourceName ? t('inSource', { name: m.sourceName }) : t('inList')}
+                </span>
+                <span className="block text-muted-foreground">
+                  {m.question}: {m.answer}
+                </span>
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

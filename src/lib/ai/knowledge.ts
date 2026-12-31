@@ -4,6 +4,7 @@ import { chunkText } from './chunk'
 import { toVectorLiteral } from './embeddings'
 import { isQuietEmbedError, ownKeyEmbedder, type Embedded, type Embedder } from './embedder'
 import { keywordQuery } from './query'
+import { normalizeText } from './ingest/dedupe'
 
 // ============================================================
 // Knowledge base: ingest (chunk + optionally embed) and hybrid
@@ -23,8 +24,6 @@ export interface IngestResult {
   embedError: unknown
   chunkCount: number
 }
-
-const CHUNK_DELETE_BATCH = 100
 
 interface MatchRow {
   id: string
@@ -72,33 +71,18 @@ export async function ingestDocument(
     }
   }
 
-  const { data: previousChunks, error: listErr } = await db
-    .from('ai_knowledge_chunks')
-    .select('id')
-    .eq('document_id', documentId)
-  if (listErr) throw listErr
-
-  if (chunks.length > 0) {
-    const rows = chunks.map((content, i) => ({
-      document_id: documentId,
-      account_id: accountId,
+  // One transaction per document, so two indexing runs can't both leave their chunks behind.
+  const { error: replaceErr } = await db.rpc('replace_ai_knowledge_chunks', {
+    p_account_id: accountId,
+    p_document_id: documentId,
+    p_rows: chunks.map((content, i) => ({
       chunk_index: i,
       content,
       embedding: embeddings ? toVectorLiteral(embeddings.vectors[i]) : null,
       embedding_model: embeddings?.model ?? null,
-    }))
-    const { error: insErr } = await db.from('ai_knowledge_chunks').insert(rows)
-    if (insErr) throw insErr
-  }
-
-  const previousIds = (previousChunks ?? []).map((row: { id: string }) => row.id)
-  for (let i = 0; i < previousIds.length; i += CHUNK_DELETE_BATCH) {
-    const { error: delErr } = await db
-      .from('ai_knowledge_chunks')
-      .delete()
-      .in('id', previousIds.slice(i, i + CHUNK_DELETE_BATCH))
-    if (delErr) throw delErr
-  }
+    })),
+  })
+  if (replaceErr) throw replaceErr
 
   return { keywordOnly: embedError !== null, embedError, chunkCount: chunks.length }
 }
@@ -175,11 +159,20 @@ export function fuseRankings(semantic: KnowledgeHit[], keyword: KnowledgeHit[], 
     })
   add(semantic)
   add(keyword)
-  return [...fused.values()]
+  const ranked = [...fused.values()]
     .map((f) => ({ hit: f.hit, score: f.rrf + rerankScore(f.hit, terms) }))
     .sort((a, b) => b.score - a.score)
-    .slice(0, k)
-    .map((f) => f.hit)
+  // The same text saved twice must not take two places; only the best ranked copy stays.
+  const seen = new Set<string>()
+  const out: KnowledgeHit[] = []
+  for (const { hit } of ranked) {
+    const text = normalizeText(hit.content)
+    if (seen.has(text)) continue
+    seen.add(text)
+    out.push(hit)
+    if (out.length >= k) break
+  }
+  return out
 }
 
 /**
