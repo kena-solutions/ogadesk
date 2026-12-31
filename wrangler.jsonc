@@ -33,6 +33,12 @@
 			// working so existing WhatsApp webhooks and API clients don't break.
 			"pattern": "ogadesk.dataslid.com.ng",
 			"custom_domain": true
+		},
+		{
+			// Customers' own domains (Cloudflare for SaaS, fallback origin domains.ogadesk.com). More specific routes
+			// win, so api. and admin. keep their own Workers. A new proxied ogadesk.com subdomain needs its own route.
+			"pattern": "*/*",
+			"zone_name": "ogadesk.com"
 		}
 	],
 	// Non-secret settings (change here and redeploy). Secrets - BREVO_API_KEY,
@@ -49,6 +55,8 @@
 		"EMAIL_FROM_NAME": "Ogadesk",
 		// Public domain used in links we hand out (form links, embed snippets, SEO).
 		"NEXT_PUBLIC_APP_URL": "https://ogadesk.com",
+		// Hostnames other than ours serve a customer's public forms only. Goes with the */* route above.
+		"CUSTOM_DOMAINS_ROUTING": "on",
 		// Crash + performance monitoring (a DSN is public, not a secret).
 		"SENTRY_DSN": "https://cd13aaa08676d8130925ab75802aff92@o4510754529345536.ingest.de.sentry.io/4512489681846352",
 		"SENTRY_ENVIRONMENT": "production"
