@@ -89,9 +89,20 @@ export async function listMetaPages(accessToken: string, f: Fetcher = fetch): Pr
   })
 }
 
-export async function listMetaPermissions(accessToken: string, f: Fetcher = fetch): Promise<string[]> {
-  const rows = await graphList('me/permissions', { access_token: accessToken }, f)
-  return rows.flatMap((r) => (r.status === 'granted' && str(r.permission) ? [str(r.permission) as string] : []))
+/**
+ * What the sign-in granted. A configuration that issues a System-user token does not report its grants on
+ * `me/permissions`, only on `debug_token` (business permissions under `granular_scopes`), so both are read.
+ */
+export async function listMetaPermissions(accessToken: string, app: { appId: string; appSecret: string }, f: Fetcher = fetch): Promise<string[]> {
+  const [mine, debug] = await Promise.allSettled([
+    graphList('me/permissions', { access_token: accessToken }, f),
+    graph('debug_token', { input_token: accessToken, access_token: `${app.appId}|${app.appSecret}` }, f),
+  ])
+  if (mine.status === 'rejected' && debug.status === 'rejected') throw mine.reason
+  const listed = mine.status === 'fulfilled' ? mine.value.flatMap((r) => (r.status === 'granted' ? [str(r.permission)] : [])) : []
+  const data = (debug.status === 'fulfilled' ? debug.value.data : null) as { scopes?: unknown[]; granular_scopes?: { scope?: unknown }[] } | null
+  const described = [...(data?.scopes ?? []), ...(data?.granular_scopes ?? []).map((g) => g.scope)].map(str)
+  return [...new Set([...listed, ...described].filter((p): p is string => !!p))]
 }
 
 /** The app-scoped id of the person who signed in; Meta's deauthorize and data-deletion callbacks send it. */

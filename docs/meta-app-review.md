@@ -42,7 +42,7 @@ The `data_deletion_requests` table comes from migration `064`.
 ## Meta Ads (same app and secret)
 
 - **Valid OAuth redirect URI:** `https://ogadesk.com/api/integrations/ads/meta/callback` (without it Facebook shows "URL blocked").
-- **Login configuration:** a separate one, **User access token**, with `ads_read`, `business_management`,
+- **Login configuration:** a separate one, **User access token** or **System-user access token** (both work), with `ads_read`, `business_management`,
   `pages_show_list`, `pages_read_engagement`. Save its id in the admin console: Platform settings →
   WhatsApp (Meta) → "Meta Ads configuration id" (`META_ADS_CONFIG_ID`).
 - Until those permissions have Advanced Access, only people with a role on the app can connect.

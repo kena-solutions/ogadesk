@@ -7,6 +7,8 @@ import { buildLinkRows, LinkError } from './links'
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
 
+const app = { appId: '1', appSecret: 's' }
+
 beforeAll(() => {
   process.env.ENCRYPTION_KEY ??= 'a'.repeat(64)
 })
@@ -36,7 +38,21 @@ describe('Meta sign-in', () => {
   })
   it('keeps only granted permissions', async () => {
     const f = vi.fn().mockResolvedValue(json({ data: [{ permission: 'ads_read', status: 'granted' }, { permission: 'pages_show_list', status: 'declined' }] }))
-    expect(await listMetaPermissions('t', f as never)).toEqual(['ads_read'])
+    expect(await listMetaPermissions('t', app, f as never)).toEqual(['ads_read'])
+  })
+  it('reads the grants of a System-user token from debug_token', async () => {
+    const f = vi.fn(async (url: string) =>
+      url.includes('debug_token')
+        ? json({ data: { scopes: ['pages_show_list'], granular_scopes: [{ scope: 'ads_read', target_ids: ['1'] }, { scope: 'pages_show_list' }] } })
+        : json({ data: [] }),
+    )
+    expect(await listMetaPermissions('t', app, f as never)).toEqual(['pages_show_list', 'ads_read'])
+  })
+  it('still answers when one of the two lookups fails, and throws when both do', async () => {
+    const f = vi.fn(async (url: string) => (url.includes('debug_token') ? json({ data: { scopes: ['ads_read'] } }) : json({ error: { message: 'no' } })))
+    expect(await listMetaPermissions('t', app, f as never)).toEqual(['ads_read'])
+    const down = vi.fn(async () => json({ error: { message: 'down' } }))
+    await expect(listMetaPermissions('t', app, down as never)).rejects.toThrow('down')
   })
 })
 

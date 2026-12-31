@@ -51,8 +51,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ netw
       accessToken = t.accessToken
       expiresAt = t.expiresAt
       step = 'accounts'
-      const permissions = await listMetaPermissions(accessToken)
-      if (!permissions.includes('ads_read')) return back('declined')
+      const permissions = await listMetaPermissions(accessToken, { appId, appSecret })
+      if (!permissions.includes('ads_read')) {
+        console.error('[ads callback] meta did not grant ads_read; granted:', permissions.join(',') || 'nothing')
+        return back('declined')
+      }
       accounts = await listMetaAccounts(accessToken)
       // Without the Page permissions the sign-in still saves, and the card says which ones are missing.
       const pages = permissions.includes('pages_show_list') ? await listMetaPages(accessToken) : []
