@@ -26,7 +26,7 @@ function fakeDb(data: Record<string, unknown>, rpcs: Record<string, (args: Recor
       const q: Record<string, unknown> = {}
       for (const m of ['select', 'is', 'like', 'in', 'not', 'order', 'limit', 'neq']) q[m] = () => q
       q.eq = (k: string, v: unknown) => ((ctx.eqs[k] = v), q)
-      for (const m of ['update', 'insert', 'delete']) q[m] = (arg?: unknown) => ((ctx.op = m), (ctx.arg = arg), q)
+      for (const m of ['update', 'insert', 'delete', 'upsert']) q[m] = (arg?: unknown) => ((ctx.op = m), (ctx.arg = arg), q)
       q.maybeSingle = async () => ({ data: (data[table] as unknown[] | undefined)?.[0] ?? data[table] ?? null })
       q.single = async () => (ctx.op !== 'select' && calls.push({ ...ctx }), { data: { id: 'new-campaign' }, error: null })
       q.then = (resolve: (v: unknown) => void) => {
@@ -103,7 +103,7 @@ describe('deliverSmsChunk', () => {
     expect(sent).toHaveLength(1)
     expect(sent[0]!.to).toEqual(['+254700000001'])
     expect(sent[0]!.senderId).toBe('SENDER')
-    expect(sent[0]!.message).toMatch(/^Hi Amina\nStop: https:\/\/site\.test\/api\/unsubscribe\//)
+    expect(sent[0]!.message).toMatch(/^Hi Amina\nStop: site\.test\/u\/[0-9A-Za-z]{10}$/)
     expect(rpcCalls.find((r) => r.name === 'claim_sms_credits_for')!.args).toMatchObject({ p_account: ACC, p_n: 1, p_recipient: 'r1', p_parts: 1 })
     const updates = calls.filter((x) => x.table === 'campaign_recipients' && x.op === 'update')
     // Marked sent before the request, then given the provider id and cost.
@@ -116,7 +116,7 @@ describe('deliverSmsChunk', () => {
     const c = contact(C1, '+254700000001')
     const { db } = fakeDb(base({ campaigns: { id: CAMP, status: 'sending', body: 'Shop https://shop.test/a', sender_id: null, links: ['https://shop.test/a'] }, campaign_recipients: [recipient('11111111-2222-4333-8444-555555555555', c)] }), claim())
     await deliverSmsChunk(db, at(() => [accepted('ATX1')]), row)
-    expect(sent[0]!.message).toMatch(/^Shop https:\/\/site\.test\/api\/s\/[\w-]{22}\.[\w-]{8}\/0\n/)
+    expect(sent[0]!.message).toMatch(/^Shop site\.test\/l\/[0-9A-Za-z]{10}\n/)
     expect(sent[0]!.message).not.toContain('shop.test')
   })
 

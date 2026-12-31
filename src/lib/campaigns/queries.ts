@@ -18,6 +18,9 @@ export interface CampaignSummary {
   template_name?: string | null
   delivered?: number
   opened?: number
+  /** People who clicked a link, and whether there was one to click. */
+  clicked?: number
+  has_links?: boolean
 }
 
 export interface CampaignStats {
@@ -46,10 +49,10 @@ export async function listCampaigns(db: SupabaseClient, accountId: string, chann
   if (list.length === 0) return list
   // Template names and delivery counts for the whole list in one query. Without them the list still works.
   const { data: extra } = await db.rpc('campaign_list_stats', { p_account: accountId, p_ids: list.map((c) => c.id) })
-  const byId = new Map((Array.isArray(extra) ? (extra as { campaign_id: string; template_name: string | null; delivered: number | string; opened: number | string }[]) : []).map((r) => [r.campaign_id, r]))
+  const byId = new Map((Array.isArray(extra) ? (extra as { campaign_id: string; template_name: string | null; delivered: number | string; opened: number | string; clicked?: number | string; has_links?: boolean }[]) : []).map((r) => [r.campaign_id, r]))
   return list.map((c) => {
     const x = byId.get(c.id)
-    return x ? { ...c, template_name: x.template_name, delivered: Number(x.delivered), opened: Number(x.opened) } : c
+    return x ? { ...c, template_name: x.template_name, delivered: Number(x.delivered), opened: Number(x.opened), clicked: Number(x.clicked ?? 0), has_links: x.has_links === true } : c
   })
 }
 

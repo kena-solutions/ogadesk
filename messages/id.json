@@ -2741,7 +2741,15 @@
       "toastResumeStartedCapped": "Mengirim ke {count} penerima di latar belakang. {remaining} lainnya memerlukan proses berikutnya.",
       "toastResumeFailed": "Tidak dapat melanjutkan: {error}",
       "unknownError": "Galat tidak diketahui",
-      "unknownContact": "Tidak diketahui"
+      "unknownContact": "Tidak diketahui",
+      "statHints": {
+        "total": "Semua yang dituju siaran ini.",
+        "sent": "WhatsApp menerima pesan.",
+        "delivered": "Pesan sampai di ponsel penerima.",
+        "read": "Penerima membukanya. Yang mematikan tanda dibaca tidak dihitung.",
+        "replied": "Penerima membalas.",
+        "failed": "Tidak dapat dikirim atau disampaikan."
+      }
     },
     "new": {
       "title": "Siaran baru",
@@ -3103,7 +3111,8 @@
       "col_date": "Tanggal",
       "createTitle": "Buat kampanye",
       "createHint": "Pilih ke mana Anda ingin mengirim.",
-      "createContacts": "Mengirim ke {count, plural, other {# kontak terpilih}}. Pilih ke mana akan dikirim."
+      "createContacts": "Mengirim ke {count, plural, other {# kontak terpilih}}. Pilih ke mana akan dikirim.",
+      "clicked": "mengeklik"
     }
   },
   "Automations": {
@@ -8684,7 +8693,15 @@
     "smsReviewSubtitle": "Beri nama kampanye dan konfirmasi pengiriman.",
     "smsCreditsNeeded": "Kredit per orang",
     "smsConsentNote": "Dengan mengirim, Anda menyatakan orang-orang ini setuju menerima SMS dari Anda.",
-    "smsReturnToCampaign": "Kembali ke kampanye Anda"
+    "smsReturnToCampaign": "Kembali ke kampanye Anda",
+    "hintRecipients": "Seluruh audiens, termasuk yang dilewati.",
+    "hintSentSms": "Penyedia SMS menerima pesan.",
+    "hintSentEmail": "Email diserahkan ke layanan pengiriman.",
+    "hintDelivered": "Server email penerima menerimanya.",
+    "hintClicked": "Orang yang mengeklik tautan, dihitung sekali.",
+    "hintUnsubscribed": "Orang yang berhenti berlangganan dari kampanye ini.",
+    "hintBounced": "Alamat menolak email, atau orangnya menandainya sebagai spam.",
+    "hintFailed": "Tidak dapat dikirim. Alasannya ada di daftar orang."
   },
   "BrandLibrary": {
     "title": "Pustaka merek",

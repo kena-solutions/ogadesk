@@ -1519,7 +1519,15 @@
       "toastResumeStartedCapped": "Enviando a {count} destinatarios en segundo plano. Otros {remaining} necesitarán otra ejecución.",
       "toastResumeFailed": "No se pudo reanudar: {error}",
       "unknownError": "Error desconocido",
-      "unknownContact": "Desconocido"
+      "unknownContact": "Desconocido",
+      "statHints": {
+        "total": "Todas las personas a las que iba dirigida la difusión.",
+        "sent": "WhatsApp aceptó el mensaje.",
+        "delivered": "Llegó al teléfono del destinatario.",
+        "read": "El destinatario lo abrió. No se cuenta a quien tiene desactivadas las confirmaciones de lectura.",
+        "replied": "El destinatario respondió.",
+        "failed": "No se pudo enviar o entregar."
+      }
     },
     "new": {
       "title": "Nueva difusión",
@@ -1881,7 +1889,8 @@
       "col_date": "Fecha",
       "createTitle": "Crear una campaña",
       "createHint": "Elige dónde quieres enviarla.",
-      "createContacts": "Enviando a {count, plural, one {# contacto seleccionado} other {# contactos seleccionados}}. Elige dónde enviar."
+      "createContacts": "Enviando a {count, plural, one {# contacto seleccionado} other {# contactos seleccionados}}. Elige dónde enviar.",
+      "clicked": "hicieron clic"
     }
   },
   "Automations": {
@@ -8684,7 +8693,15 @@
     "smsReviewSubtitle": "Ponle nombre a tu campaña y confirma el envío.",
     "smsCreditsNeeded": "Créditos por persona",
     "smsConsentNote": "Al enviar, confirmas que estas personas aceptaron recibir mensajes de texto tuyos.",
-    "smsReturnToCampaign": "Volver a tu campaña"
+    "smsReturnToCampaign": "Volver a tu campaña",
+    "hintRecipients": "Toda la audiencia, incluidas las personas omitidas.",
+    "hintSentSms": "El proveedor de SMS aceptó el mensaje.",
+    "hintSentEmail": "El correo se entregó al servicio de envío.",
+    "hintDelivered": "El servidor de correo del destinatario lo aceptó.",
+    "hintClicked": "Personas que hicieron clic en un enlace, contadas una vez.",
+    "hintUnsubscribed": "Personas que se dieron de baja desde esta campaña.",
+    "hintBounced": "La dirección rechazó el correo o la persona lo marcó como spam.",
+    "hintFailed": "No se pudo enviar. La razón aparece en la lista de personas."
   },
   "BrandLibrary": {
     "title": "Biblioteca de marca",

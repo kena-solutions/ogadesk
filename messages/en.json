@@ -1519,7 +1519,15 @@
       "toastResumeStartedCapped": "Sending {count} recipients in the background. {remaining} more will need another run.",
       "toastResumeFailed": "Could not resume: {error}",
       "unknownError": "Unknown error",
-      "unknownContact": "Unknown"
+      "unknownContact": "Unknown",
+      "statHints": {
+        "total": "Everyone this broadcast was addressed to.",
+        "sent": "WhatsApp accepted the message.",
+        "delivered": "It reached the recipient's phone.",
+        "read": "The recipient opened it. People with read receipts off are not counted.",
+        "replied": "The recipient wrote back.",
+        "failed": "It could not be sent or delivered."
+      }
     },
     "new": {
       "title": "New Broadcast",
@@ -1881,7 +1889,8 @@
       "col_date": "Date",
       "createTitle": "Create a campaign",
       "createHint": "Choose where you want to send it.",
-      "createContacts": "Sending to {count, plural, one {# selected contact} other {# selected contacts}}. Choose where to send."
+      "createContacts": "Sending to {count, plural, one {# selected contact} other {# selected contacts}}. Choose where to send.",
+      "clicked": "clicked"
     }
   },
   "Automations": {
@@ -8684,7 +8693,15 @@
     "smsReviewSubtitle": "Name your campaign and confirm sending.",
     "smsCreditsNeeded": "Credits per person",
     "smsConsentNote": "By sending, you confirm these people agreed to receive text messages from you.",
-    "smsReturnToCampaign": "Back to your campaign"
+    "smsReturnToCampaign": "Back to your campaign",
+    "hintRecipients": "Everyone in the audience, including people who were skipped.",
+    "hintSentSms": "The SMS provider accepted the text.",
+    "hintSentEmail": "The email was handed to the mail service.",
+    "hintDelivered": "The recipient's mail server accepted it.",
+    "hintClicked": "People who clicked a link, each counted once.",
+    "hintUnsubscribed": "People who opted out from this campaign.",
+    "hintBounced": "The address rejected the email, or the person marked it as spam.",
+    "hintFailed": "It could not be sent. You see why under the people list."
   },
   "BrandLibrary": {
     "title": "Brand library",

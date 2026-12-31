@@ -2741,7 +2741,15 @@
       "toastResumeStartedCapped": "Inatuma kwa wapokeaji {count} chinichini. {remaining} zaidi watahitaji utekelezaji mwingine.",
       "toastResumeFailed": "Imeshindwa kuendelea: {error}",
       "unknownError": "Hitilafu isiyojulikana",
-      "unknownContact": "Haijulikani"
+      "unknownContact": "Haijulikani",
+      "statHints": {
+        "total": "Kila aliyelengwa na tangazo hili.",
+        "sent": "WhatsApp imekubali ujumbe.",
+        "delivered": "Umefika kwenye simu ya mpokeaji.",
+        "read": "Mpokeaji ameufungua. Waliozima risiti za kusomwa hawahesabiwi.",
+        "replied": "Mpokeaji amejibu.",
+        "failed": "Haikuweza kutumwa wala kufikishwa."
+      }
     },
     "new": {
       "title": "Tangazo jipya",
@@ -3103,7 +3111,8 @@
       "col_date": "Tarehe",
       "createTitle": "Unda kampeni",
       "createHint": "Chagua unapotaka kutuma.",
-      "createContacts": "Inatuma kwa {count, plural, one {mawasiliano # yaliyochaguliwa} other {mawasiliano # yaliyochaguliwa}}. Chagua unapotaka kutuma."
+      "createContacts": "Inatuma kwa {count, plural, one {mawasiliano # yaliyochaguliwa} other {mawasiliano # yaliyochaguliwa}}. Chagua unapotaka kutuma.",
+      "clicked": "walibofya"
     }
   },
   "Automations": {
@@ -8684,7 +8693,15 @@
     "smsReviewSubtitle": "Ipe kampeni jina na uthibitishe kutuma.",
     "smsCreditsNeeded": "Mikopo kwa kila mtu",
     "smsConsentNote": "Kwa kutuma, unathibitisha watu hawa walikubali kupokea ujumbe mfupi kutoka kwako.",
-    "smsReturnToCampaign": "Rudi kwenye kampeni yako"
+    "smsReturnToCampaign": "Rudi kwenye kampeni yako",
+    "hintRecipients": "Hadhira yote, pamoja na walioachwa.",
+    "hintSentSms": "Mtoa huduma wa SMS amekubali ujumbe.",
+    "hintSentEmail": "Barua pepe imekabidhiwa kwa huduma ya barua.",
+    "hintDelivered": "Seva ya barua ya mpokeaji imeikubali.",
+    "hintClicked": "Watu waliobofya kiungo, kila mmoja akihesabiwa mara moja.",
+    "hintUnsubscribed": "Watu waliojiondoa kupitia kampeni hii.",
+    "hintBounced": "Anwani imeikataa barua, au mtu ameiweka kama taka.",
+    "hintFailed": "Haikuweza kutumwa. Sababu iko kwenye orodha ya watu."
   },
   "BrandLibrary": {
     "title": "Maktaba ya chapa",

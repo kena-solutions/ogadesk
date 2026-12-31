@@ -46,7 +46,7 @@ function percent(n: number, d: number): number {
   return d ? Math.round((n / d) * 100) : 0;
 }
 
-function RateCell({ value, total, color }: { value: number; total: number; color: string }) {
+function RateCell({ value, total, color, note }: { value: number; total: number; color: string; note?: string }) {
   const pct = percent(value, total);
   return (
     <div className="flex items-center gap-2">
@@ -54,6 +54,7 @@ function RateCell({ value, total, color }: { value: number; total: number; color
       <div className="bg-muted h-1.5 w-20 overflow-hidden rounded-full">
         <div className={`h-1.5 rounded-full ${color}`} style={{ width: `${pct}%` }} />
       </div>
+      {note ? <span className="text-muted-foreground text-xs">{note}</span> : null}
     </div>
   );
 }
@@ -297,7 +298,7 @@ export function BroadcastsTable({ rows, initialFilters, fieldNames, onChanged, o
                         {shows('template') && <TableCell className="text-muted-foreground hidden max-w-48 truncate md:table-cell">{r.template || '-'}</TableCell>}
                         {shows('recipients') && <TableCell className="text-muted-foreground hidden text-right tabular-nums sm:table-cell">{repeat ? '-' : r.recipients}</TableCell>}
                         {shows('delivery') && <TableCell className="hidden lg:table-cell">{repeat ? <span className="text-muted-foreground">-</span> : <RateCell value={r.delivered} total={r.recipients} color="bg-primary" />}</TableCell>}
-                        {shows('read') && <TableCell className="hidden lg:table-cell">{r.read === null ? <span className="text-muted-foreground">-</span> : <RateCell value={r.read} total={r.recipients} color="bg-blue-500" />}</TableCell>}
+                        {shows('read') && <TableCell className="hidden lg:table-cell">{r.read === null ? <span className="text-muted-foreground">-</span> : <RateCell value={r.read} total={r.recipients} color="bg-blue-500" note={r.readIsClick ? t('clicked') : undefined} />}</TableCell>}
                         {shows('status') && (
                           <TableCell>
                             <span className={cn('inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium', STATUS_CLASS[r.status] ?? STATUS_CLASS.draft)}>

@@ -1,5 +1,6 @@
 'use client';
 
+import { InfoHint } from '@/components/ui/info-hint';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -47,6 +48,8 @@ import { handlePlanLimit, parsePlanLimit } from '@/lib/billing/plan-limit';
 import { HeaderBack } from '@/components/layout/header-back';
 
 interface StatCardProps {
+  /** What the number means, behind an (i). */
+  hint: string;
   label: string;
   value: number;
   total: number;
@@ -54,7 +57,7 @@ interface StatCardProps {
   color: string;
 }
 
-function StatCard({ label, value, total, icon, color }: StatCardProps) {
+function StatCard({ label, value, total, icon, color, hint }: StatCardProps) {
   const pct = total > 0 ? Math.round((value / total) * 100) : 0;
   return (
     <div className="rounded-xl border border-border bg-card p-4">
@@ -65,7 +68,10 @@ function StatCard({ label, value, total, icon, color }: StatCardProps) {
         <span className="text-xs text-muted-foreground">{pct}%</span>
       </div>
       <p className="mt-3 text-2xl font-bold text-foreground">{value.toLocaleString()}</p>
-      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+        {label}
+        <InfoHint text={hint} />
+      </p>
     </div>
   );
 }
@@ -494,6 +500,7 @@ export default function BroadcastDetailPage() {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <StatCard
           label={t('stats.totalRecipients')}
+          hint={t('statHints.total')}
           value={broadcast.total_recipients}
           total={broadcast.total_recipients}
           icon={<Users className="h-4 w-4" />}
@@ -501,6 +508,7 @@ export default function BroadcastDetailPage() {
         />
         <StatCard
           label={t('stats.sent')}
+          hint={t('statHints.sent')}
           value={broadcast.sent_count}
           total={broadcast.total_recipients}
           icon={<Send className="h-4 w-4" />}
@@ -508,6 +516,7 @@ export default function BroadcastDetailPage() {
         />
         <StatCard
           label={t('stats.delivered')}
+          hint={t('statHints.delivered')}
           value={broadcast.delivered_count}
           total={broadcast.total_recipients}
           icon={<CheckCheck className="h-4 w-4" />}
@@ -515,6 +524,7 @@ export default function BroadcastDetailPage() {
         />
         <StatCard
           label={t('stats.read')}
+          hint={t('statHints.read')}
           value={broadcast.read_count}
           total={broadcast.total_recipients}
           icon={<Eye className="h-4 w-4" />}
@@ -522,6 +532,7 @@ export default function BroadcastDetailPage() {
         />
         <StatCard
           label={t('stats.replied')}
+          hint={t('statHints.replied')}
           value={broadcast.replied_count}
           total={broadcast.total_recipients}
           icon={<MessageCircle className="h-4 w-4" />}
@@ -529,6 +540,7 @@ export default function BroadcastDetailPage() {
         />
         <StatCard
           label={t('stats.failed')}
+          hint={t('statHints.failed')}
           value={broadcast.failed_count}
           total={broadcast.total_recipients}
           icon={<AlertCircle className="h-4 w-4" />}

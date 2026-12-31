@@ -2741,7 +2741,15 @@
       "toastResumeStartedCapped": "جارٍ الإرسال إلى {count} مستلمين في الخلفية. سيحتاج {remaining} آخرون إلى تشغيل آخر.",
       "toastResumeFailed": "تعذّر الاستئناف: {error}",
       "unknownError": "خطأ غير معروف",
-      "unknownContact": "غير معروف"
+      "unknownContact": "غير معروف",
+      "statHints": {
+        "total": "كل من وُجّه إليهم هذا البث.",
+        "sent": "قبِل واتساب الرسالة.",
+        "delivered": "وصلت إلى هاتف المستلم.",
+        "read": "فتحها المستلم. لا يُحسب من أوقف إشعارات القراءة.",
+        "replied": "ردّ المستلم.",
+        "failed": "تعذّر إرسالها أو تسليمها."
+      }
     },
     "new": {
       "title": "رسالة جماعية جديدة",
@@ -3103,7 +3111,8 @@
       "col_date": "التاريخ",
       "createTitle": "إنشاء حملة",
       "createHint": "اختر أين تريد الإرسال.",
-      "createContacts": "الإرسال إلى {count, plural, one {جهة اتصال محددة} other {# جهات اتصال محددة}}. اختر أين ترسل."
+      "createContacts": "الإرسال إلى {count, plural, one {جهة اتصال محددة} other {# جهات اتصال محددة}}. اختر أين ترسل.",
+      "clicked": "ضغطوا"
     }
   },
   "Automations": {
@@ -8684,7 +8693,15 @@
     "smsReviewSubtitle": "سمِّ حملتك وأكّد الإرسال.",
     "smsCreditsNeeded": "الرصيد لكل شخص",
     "smsConsentNote": "بالإرسال، تؤكد أن هؤلاء الأشخاص وافقوا على تلقي رسائل نصية منك.",
-    "smsReturnToCampaign": "العودة إلى حملتك"
+    "smsReturnToCampaign": "العودة إلى حملتك",
+    "hintRecipients": "كل الجمهور، بمن فيهم من تم تخطيهم.",
+    "hintSentSms": "قبِل مزوّد الرسائل النصية الرسالة.",
+    "hintSentEmail": "سُلِّم البريد إلى خدمة الإرسال.",
+    "hintDelivered": "قبِله خادم بريد المستلم.",
+    "hintClicked": "من ضغطوا على رابط، يُحسب كل شخص مرة.",
+    "hintUnsubscribed": "من ألغوا الاشتراك من هذه الحملة.",
+    "hintBounced": "رفض العنوان البريد أو وسمه الشخص كمزعج.",
+    "hintFailed": "تعذّر الإرسال. السبب ظاهر في قائمة الأشخاص."
   },
   "BrandLibrary": {
     "title": "مكتبة العلامة التجارية",

@@ -6,11 +6,11 @@ import { smsLength } from './segments'
 
 // What one person's text looks like and how many parts it is. Pure, so the campaign form can use it as well.
 
-/** A stop link is about this long (site, path and a 33-character token); the form uses it to count parts. */
-export const STOP_LINK_PLACEHOLDER = 'x'.repeat(58)
+/** A stop link is this long (ogadesk.com/u/ and a 10-character code); the form uses it to count parts. */
+export const STOP_LINK_PLACEHOLDER = 'x'.repeat(24)
 
-/** A tracked link is about this long (site, /api/s/, a 31-character token and the link number). */
-export const SHORT_LINK_PLACEHOLDER = 'x'.repeat(70)
+/** A tracked link is this long (ogadesk.com/l/ and a 10-character code). */
+export const SHORT_LINK_PLACEHOLDER = 'x'.repeat(24)
 
 /** Swaps each of the campaign's links in a text for its tracked short form. `make(i)` gives the short link for link i. */
 export function trackLinks(text: string, links: string[], make: (index: number) => string): string {

@@ -3,11 +3,10 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { AudienceConfig } from '@/lib/broadcast-audience'
 import { findLinks } from '@/lib/campaigns/content'
 import { loadSmartValues } from '@/lib/campaigns/smart-tags'
-import { smsLinkToken } from '@/lib/campaigns/tracking'
-import { skipReason, smsStopToken } from '@/lib/campaigns/unsubscribe'
+import { saveShortCodes, stopLink, trackedLink } from '@/lib/campaigns/short-codes'
+import { skipReason } from '@/lib/campaigns/unsubscribe'
 import { CampaignError, finish } from '@/lib/channels/email/campaign'
 import type { OutboundRow, Outcome } from '@/lib/outbound/queue'
-import { SITE_URL } from '@/lib/seo'
 
 import { buildSms, trackLinks } from './estimate'
 import { preferSender } from './sender-pick'
@@ -128,6 +127,13 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
   const queue = gate ? recipients.slice(0, gate.room) : [...recipients]
   const leftover = gate ? recipients.length - queue.length : 0
   let stop: Outcome | null = null
+  const hasLinks = (campaign.links ?? []).length > 0
+  // Saved before any credits are taken or anything is sent.
+  const unsaved = await saveShortCodes(db, queue.flatMap((r) => [
+    ...(r.contact ? [{ kind: 'stop' as const, refId: r.contact.id }] : []),
+    ...(hasLinks ? [{ kind: 'link' as const, refId: r.id }] : []),
+  ]))
+  if (unsaved) return hold(120_000, unsaved)
   const smart = await loadSmartValues(db, { accountId: row.account_id, campaignId: campaign.id, sources: [campaign.body], contactIds: queue.map((r) => r.contact_id) })
 
   // Tell the workspace's own systems (their webhooks) about a text that never left, like a delivery report does.
@@ -147,8 +153,8 @@ export async function deliverSmsChunk(db: SupabaseClient, at: AtClient, row: Out
     if (!rate?.allowed || (sender!.countries.length > 0 && !sender!.countries.includes(rate.country))) return void (await skip(r, 'country'))
 
     const links = campaign!.links ?? []
-    const built = buildSms(campaign!.body, contact, `${SITE_URL}/api/unsubscribe/${smsStopToken(contact.id)}`, smart(r.contact_id, contact))
-    const text = links.length ? trackLinks(built, links, (i) => `${SITE_URL}/api/s/${smsLinkToken(r.id)}/${i}`) : built
+    const built = buildSms(campaign!.body, contact, stopLink(contact.id), smart(r.contact_id, contact))
+    const text = links.length ? trackLinks(built, links, (i) => trackedLink(r.id, i)) : built
     const { parts } = smsLength(text)
     const credits = parts * rate.credits_per_part
     const { data: got, error } = await db.rpc('claim_sms_credits_for', { p_account: row.account_id, p_n: credits, p_recipient: r.id, p_parts: parts })

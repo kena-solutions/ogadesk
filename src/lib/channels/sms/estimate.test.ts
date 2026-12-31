@@ -24,7 +24,7 @@ describe('estimate', () => {
     expect(long.parts).toBe(2) // 150 + newline + "Stop: " + link is over 160
     expect(long.credits).toBe(2)
     expect(estimate('a'.repeat(150), 3).credits).toBe(6)
-    expect(STOP_LINK_PLACEHOLDER.length).toBeGreaterThan(40)
+    expect(STOP_LINK_PLACEHOLDER.length).toBe('ogadesk.com/u/Ab3dEf9kQ2'.length)
   })
 })
 

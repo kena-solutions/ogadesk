@@ -24,8 +24,10 @@ export interface BroadcastRow {
   status: string
   recipients: number
   delivered: number
-  /** People who read or opened it; null where the channel cannot tell (SMS, repeating rules). */
+  /** People who read or opened it (SMS: who clicked a link); null where nothing can tell. */
   read: number | null
+  /** `read` counts clicks: a text has no read receipt. */
+  readIsClick?: boolean
   /** When it was sent, is due, or runs next (ISO). */
   date: string
   /** Where a click goes; null for repeating rules (their menu edits them). */
@@ -47,7 +49,8 @@ export function fromCampaign(c: CampaignSummary, channel: 'email' | 'sms'): Broa
   const later = c.status === 'scheduled'
   return {
     key: `c:${c.id}`, source: 'campaign', id: c.id, name: c.name, channel, type: later ? 'later' : 'now', template: c.template_name ?? '',
-    status: c.status, recipients: c.total_recipients ?? 0, delivered: c.delivered ?? 0, read: channel === 'email' ? c.opened ?? 0 : null,
+    status: c.status, recipients: c.total_recipients ?? 0, delivered: c.delivered ?? 0, read: channel === 'email' ? c.opened ?? 0 : c.has_links ? c.clicked ?? 0 : null,
+    ...(channel === 'sms' && c.has_links ? { readIsClick: true } : {}),
     date: later && c.scheduled_at ? c.scheduled_at : c.created_at, href: `/broadcasts/${channel}/${c.id}`,
   }
 }

@@ -20,6 +20,7 @@ describe('mapping', () => {
     expect(fromCampaign(camp(), 'sms')).toMatchObject({ channel: 'sms', read: null, href: '/broadcasts/sms/c1' })
     expect(fromCampaign(camp({ status: 'scheduled', scheduled_at: '2027-01-02T00:00:00Z' }), 'sms')).toMatchObject({ type: 'later', date: '2027-01-02T00:00:00Z' })
     expect(fromCampaign(camp({ template_name: undefined }), 'sms').template).toBe('')
+    expect(fromCampaign(camp({ has_links: true, clicked: 3 }), 'sms')).toMatchObject({ read: 3, readIsClick: true })
   })
   it('repeating rules: dated by the next run, ended when nothing is left to run', () => {
     expect(fromSchedule(rep())).toMatchObject({ type: 'repeating', status: 'active', date: '2026-12-20T08:00:00Z', href: null })

@@ -27,8 +27,10 @@ function Stat({ label, value, total, hint, icon, color }: { label: string; value
         <span className="text-muted-foreground text-xs">{pct}%</span>
       </div>
       <p className="text-foreground mt-3 text-2xl font-bold tabular-nums">{value.toLocaleString()}</p>
-      <p className="text-muted-foreground text-xs">{label}</p>
-      {hint ? <p className="text-muted-foreground mt-1 text-xs">{hint}</p> : null}
+      <p className="text-muted-foreground flex items-center gap-1 text-xs">
+        {label}
+        {hint ? <InfoHint text={hint} /> : null}
+      </p>
     </div>
   );
 }
@@ -103,10 +105,14 @@ export function EmailCampaignResults({ id }: { id: string }) {
   const { recipients, events, skipped, links } = campaign.stats;
   const total = campaign.total_recipients;
   const sentCount = (recipients.sent ?? 0) + (recipients.delivered ?? 0);
-  const delivered = events.delivered ?? 0;
+  // Someone who opened or clicked got it, even when no delivery report came.
+  const delivered = Math.max(events.delivered ?? 0, events.open ?? 0, events.click ?? 0);
   const failedCount = (recipients.failed ?? 0) + (events.failed ?? 0);
   const autoClicks = events.click_auto ?? 0;
   const sms = campaign.channel === 'sms';
+  // A text can only be clicked when it carries a link.
+  const clickable = !sms || links.length > 0;
+  const clickedHint = autoClicks ? `${t('hintClicked')} ${t('automaticClicks', { count: autoClicks })}` : t('hintClicked');
 
   return (
     <div className="space-y-6">
@@ -142,14 +148,14 @@ export function EmailCampaignResults({ id }: { id: string }) {
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <Stat label={t('statRecipients')} value={total} total={total} icon={<Users className="size-4" />} color="bg-muted text-muted-foreground" />
-        <Stat label={t('statSent')} value={sentCount} total={total} icon={<Send className="size-4" />} color="bg-primary/10 text-primary" />
-        <Stat label={t('statDelivered')} value={delivered} total={sentCount || undefined} hint={sms ? t('smsDeliveredHint') : undefined} icon={<CheckCheck className="size-4" />} color="bg-teal-500/10 text-teal-400" />
+        <Stat label={t('statRecipients')} value={total} total={total} hint={t('hintRecipients')} icon={<Users className="size-4" />} color="bg-muted text-muted-foreground" />
+        <Stat label={t('statSent')} value={sentCount} total={total} hint={sms ? t('hintSentSms') : t('hintSentEmail')} icon={<Send className="size-4" />} color="bg-primary/10 text-primary" />
+        <Stat label={t('statDelivered')} value={delivered} total={sentCount || undefined} hint={sms ? t('smsDeliveredHint') : t('hintDelivered')} icon={<CheckCheck className="size-4" />} color="bg-teal-500/10 text-teal-400" />
         {sms ? null : <Stat label={t('statOpened')} value={events.open ?? 0} total={sentCount || undefined} hint={t('opensApproximate')} icon={<Eye className="size-4" />} color="bg-blue-500/10 text-blue-400" />}
-        {sms ? null : <Stat label={t('statClicked')} value={events.click ?? 0} total={sentCount || undefined} hint={autoClicks ? t('automaticClicks', { count: autoClicks }) : undefined} icon={<MousePointerClick className="size-4" />} color="bg-indigo-500/10 text-indigo-400" />}
-        <Stat label={t('statUnsubscribed')} value={events.unsubscribe ?? 0} total={sentCount || undefined} icon={<UserMinus className="size-4" />} color="bg-amber-500/10 text-amber-500" />
-        {sms ? null : <Stat label={t('statBounced')} value={(events.bounce ?? 0) + (events.complaint ?? 0)} total={sentCount || undefined} icon={<AlertCircle className="size-4" />} color="bg-orange-500/10 text-orange-500" />}
-        <Stat label={t('statFailed')} value={failedCount} total={total} icon={<AlertCircle className="size-4" />} color="bg-red-500/10 text-red-400" />
+        {clickable ? <Stat label={t('statClicked')} value={events.click ?? 0} total={sentCount || undefined} hint={clickedHint} icon={<MousePointerClick className="size-4" />} color="bg-indigo-500/10 text-indigo-400" /> : null}
+        <Stat label={t('statUnsubscribed')} value={events.unsubscribe ?? 0} total={sentCount || undefined} hint={t('hintUnsubscribed')} icon={<UserMinus className="size-4" />} color="bg-amber-500/10 text-amber-500" />
+        {sms ? null : <Stat label={t('statBounced')} value={(events.bounce ?? 0) + (events.complaint ?? 0)} total={sentCount || undefined} hint={t('hintBounced')} icon={<AlertCircle className="size-4" />} color="bg-orange-500/10 text-orange-500" />}
+        <Stat label={t('statFailed')} value={failedCount} total={total} hint={t('hintFailed')} icon={<AlertCircle className="size-4" />} color="bg-red-500/10 text-red-400" />
       </div>
 
       {campaign.status !== 'draft' && campaign.status !== 'scheduled' ? (
@@ -159,7 +165,7 @@ export function EmailCampaignResults({ id }: { id: string }) {
             { label: t('statSent'), value: sentCount, color: 'bg-primary' },
             { label: t('statDelivered'), value: delivered, color: 'bg-teal-500' },
             ...(sms ? [] : [{ label: t('statOpened'), value: events.open ?? 0, color: 'bg-blue-500' }]),
-            ...(sms ? [] : [{ label: t('statClicked'), value: events.click ?? 0, color: 'bg-indigo-500' }]),
+            ...(clickable ? [{ label: t('statClicked'), value: events.click ?? 0, color: 'bg-indigo-500' }] : []),
           ]}
         />
       ) : null}
