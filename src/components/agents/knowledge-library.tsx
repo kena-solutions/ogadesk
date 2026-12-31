@@ -9,13 +9,11 @@ import {
   AlertCircle,
   BookOpen,
   CheckCircle2,
-  Eye,
   FileText,
   Globe,
   Link2,
   Loader2,
   MessagesSquare,
-  MoreHorizontal,
   Plus,
   RefreshCw,
   Search,
@@ -31,13 +29,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { AddSourceDialog, QaEditor, SyncSelect } from './add-source-dialog';
 import { KnowledgeTestSearch } from './knowledge-test-search';
@@ -92,7 +83,7 @@ function sourceDetail(s: SourceDto): string | null {
 export function KnowledgeLibrary() {
   const t = useTranslations('Agents.library');
   const locale = getDateLocale(useLocale());
-  const { accountId, accountRole, user } = useAuth();
+  const { accountId, accountRole } = useAuth();
   const canAdd = accountRole ? hasMinRole(accountRole, 'agent') : false;
   const isAdmin = accountRole ? hasMinRole(accountRole, 'admin') : false;
 
@@ -131,8 +122,6 @@ export function KnowledgeLibrary() {
     return () => clearInterval(id);
   }, [working, load]);
 
-  const canEdit = (s: SourceDto) => isAdmin || (canAdd && s.created_by === user?.id);
-
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (sources ?? []).filter(
@@ -142,7 +131,7 @@ export function KnowledgeLibrary() {
     );
   }, [sources, query, typeFilter]);
 
-  const resync = async (s: SourceDto) => {
+  const resync = async (s: { id: string }) => {
     setBusyId(s.id);
     try {
       const res = await fetch(`/api/ai/knowledge/sources/${s.id}/sync`, { method: 'POST' });
@@ -244,15 +233,14 @@ export function KnowledgeLibrary() {
         </div>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="w-full text-sm">
             <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 font-medium">{t('colSource')}</th>
-                <th className="px-3 py-2 font-medium">{t('colStatus')}</th>
-                <th className="px-3 py-2 font-medium">{t('colSize')}</th>
-                <th className="px-3 py-2 font-medium">{t('colUsedBy')}</th>
-                <th className="px-3 py-2 font-medium">{t('colSynced')}</th>
-                <th className="w-10 px-3 py-2" />
+                <th className="whitespace-nowrap px-3 py-2 font-medium">{t('colStatus')}</th>
+                <th className="hidden whitespace-nowrap px-3 py-2 font-medium lg:table-cell">{t('colSize')}</th>
+                <th className="hidden whitespace-nowrap px-3 py-2 font-medium xl:table-cell">{t('colUsedBy')}</th>
+                <th className="hidden whitespace-nowrap px-3 py-2 font-medium md:table-cell">{t('colSynced')}</th>
               </tr>
             </thead>
             <tbody>
@@ -263,65 +251,40 @@ export function KnowledgeLibrary() {
                 const viaAll = (s.all_agents ?? []).filter((a) => !linked.some((l) => l.id === a.id));
                 const users = [...linked, ...viaAll];
                 return (
-                  <tr key={s.id} className="border-t border-border hover:bg-muted/20">
-                    <td className="max-w-[280px] px-3 py-2.5">
-                      <button type="button" onClick={() => setOpenId(s.id)} className="flex min-w-0 items-start gap-2 text-left">
+                  <tr key={s.id} onClick={() => setOpenId(s.id)} className="cursor-pointer border-t border-border hover:bg-muted/20">
+                    {/* w-full + max-w-0: takes the leftover width and truncates instead of growing to fit the name. */}
+                    <td className="w-full max-w-0 px-3 py-2.5">
+                      {/* No handler of its own: the click reaches the row. A button so the keyboard can open it. */}
+                      <button type="button" title={s.name} className="flex w-full min-w-0 items-start gap-2 text-left">
                         <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                         <span className="min-w-0">
-                          <span className="block truncate font-medium text-foreground hover:underline">{s.name}</span>
+                          <span className="block truncate font-medium text-foreground">{s.name}</span>
                           {detail && <span className="block truncate text-xs text-muted-foreground">{detail}</span>}
                         </span>
                       </button>
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className="whitespace-nowrap px-3 py-2.5">
                       <StatusPill status={s.status} error={s.error} />
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground">
+                    <td className="hidden whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground lg:table-cell">
                       {s.type === 'website' || s.doc_count > 1
                         ? t('pagesChunks', { pages: s.doc_count, chunks: s.chunk_count })
                         : t('chunks', { count: s.chunk_count })}
                     </td>
-                    <td className="px-3 py-2.5 text-xs text-muted-foreground" title={users.map((u) => u.name).join(', ')}>
+                    <td className="hidden whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground xl:table-cell" title={users.map((u) => u.name).join(', ')}>
                       {users.length === 0 ? t('unused') : t('usedBy', { count: users.length })}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground">
+                    <td className="hidden whitespace-nowrap px-3 py-2.5 text-xs text-muted-foreground md:table-cell">
                       {s.last_synced_at
                         ? formatDistanceToNow(new Date(s.last_synced_at), { addSuffix: true, locale })
                         : '-'}
-                    </td>
-                    <td className="px-3 py-2.5">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-md hover:bg-muted"
-                          aria-label={t('actions')}
-                          disabled={busyId === s.id}
-                        >
-                          {busyId === s.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreHorizontal className="h-4 w-4" />}
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="border-border bg-popover">
-                          <DropdownMenuItem onClick={() => setOpenId(s.id)}>
-                            <Eye className="mr-2 h-4 w-4" /> {t('open')}
-                          </DropdownMenuItem>
-                          {canEdit(s) && (
-                            <>
-                              <DropdownMenuItem onClick={() => resync(s)} disabled={isWorking(s.status)}>
-                                <RefreshCw className="mr-2 h-4 w-4" /> {s.type === 'url' || s.type === 'website' ? t('resyncNow') : t('reindex')}
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator className="bg-border" />
-                              <DropdownMenuItem onClick={() => remove(s)} className="text-destructive">
-                                <Trash2 className="mr-2 h-4 w-4" /> {t('delete')}
-                              </DropdownMenuItem>
-                            </>
-                          )}
-                        </DropdownMenuContent>
-                      </DropdownMenu>
                     </td>
                   </tr>
                 );
               })}
               {visible.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-8 text-center text-sm text-muted-foreground">
+                  <td colSpan={5} className="px-3 py-8 text-center text-sm text-muted-foreground">
                     {t('noMatches')}
                   </td>
                 </tr>
@@ -342,6 +305,8 @@ export function KnowledgeLibrary() {
         onClose={() => setOpenId(null)}
         onChanged={load}
         onDelete={(s) => remove(s)}
+        onResync={resync}
+        busy={openId !== null && busyId === openId}
       />
     </div>
   );
@@ -353,11 +318,15 @@ function SourceSheet({
   onClose,
   onChanged,
   onDelete,
+  onResync,
+  busy,
 }: {
   sourceId: string | null;
   onClose: () => void;
   onChanged: () => void;
   onDelete: (s: SourceDto) => void;
+  onResync: (s: SourceDto) => Promise<void>;
+  busy: boolean;
 }) {
   const t = useTranslations('Agents.library');
   const [source, setSource] = useState<SourceDetailDto | null>(null);
@@ -372,6 +341,8 @@ function SourceSheet({
   const [exclude, setExclude] = useState('');
   const [sync, setSync] = useState<SyncInterval>('none');
   const [preview, setPreview] = useState<{ id: string; text: string } | null>(null);
+  // Set by "Hide", so the default preview does not come back until the panel is reopened.
+  const [previewClosed, setPreviewClosed] = useState(false);
 
   const fetchDetail = useCallback(async (id: string) => {
     const res = await fetch(`/api/ai/knowledge/sources/${id}`, { cache: 'no-store' });
@@ -402,6 +373,7 @@ function SourceSheet({
     setSource(null);
     setDocs([]);
     setPreview(null);
+    setPreviewClosed(false);
     if (!sourceId) return;
     let alive = true;
     void fetchDetail(sourceId).then((d) => alive && d && hydrate(d));
@@ -410,19 +382,28 @@ function SourceSheet({
     };
   }, [sourceId, fetchDetail, hydrate]);
 
+  // Status and pages only: the form fields keep any unsaved edits.
+  const refresh = useCallback(async (id: string) => {
+    const d = await fetchDetail(id);
+    if (!d) return;
+    setSource((prev) => (prev ? { ...prev, ...d.source } : d.source));
+    setDocs(d.documents);
+  }, [fetchDetail]);
+
   // Keep the page list fresh while it indexes.
   const working = source ? isWorking(source.status) : false;
   useEffect(() => {
     if (!working || !sourceId) return;
-    const id = setInterval(async () => {
-      const d = await fetchDetail(sourceId);
-      if (d) {
-        setSource((prev) => (prev ? { ...prev, ...d.source } : d.source));
-        setDocs(d.documents);
-      }
-    }, POLL_MS);
+    const id = setInterval(() => void refresh(sourceId), POLL_MS);
     return () => clearInterval(id);
-  }, [working, sourceId, fetchDetail]);
+  }, [working, sourceId, refresh]);
+
+  const resync = async () => {
+    if (!source) return;
+    await onResync(source);
+    await refresh(source.id);
+    setPreview(null); // the effect below loads the new text, once indexed
+  };
 
   const save = async () => {
     if (!source) return;
@@ -459,12 +440,33 @@ function SourceSheet({
     }
   };
 
-  const showPreview = async (docId: string) => {
-    if (!source) return;
-    if (preview?.id === docId) return setPreview(null);
-    const res = await fetch(`/api/ai/knowledge/sources/${source.id}?document=${docId}`, { cache: 'no-store' });
+  const loadPreview = useCallback(async (id: string, docId: string) => {
+    const res = await fetch(`/api/ai/knowledge/sources/${id}?document=${docId}`, { cache: 'no-store' });
     const data = await res.json().catch(() => ({}));
-    if (res.ok) setPreview({ id: docId, text: data.document?.content || t('noText') });
+    return res.ok ? { id: docId, text: (data.document?.content as string) || t('noText') } : null;
+  }, [t]);
+
+  // Text and Q&A sources already show their content in the form.
+  const hasPages = source?.type === 'url' || source?.type === 'website' || source?.type === 'file';
+  const firstReady = hasPages ? docs.find((d) => d.status === 'ready')?.id : undefined;
+  const shown = preview !== null;
+  useEffect(() => {
+    if (!sourceId || !firstReady || shown || previewClosed || working) return;
+    let alive = true;
+    void loadPreview(sourceId, firstReady).then((p) => alive && p && setPreview(p));
+    return () => {
+      alive = false;
+    };
+  }, [sourceId, firstReady, shown, previewClosed, working, loadPreview]);
+
+  const togglePreview = async (docId: string) => {
+    if (!source) return;
+    if (preview?.id === docId) {
+      setPreviewClosed(true);
+      return setPreview(null);
+    }
+    const p = await loadPreview(source.id, docId);
+    if (p) setPreview(p);
   };
 
   const editable = source?.can_edit ?? false;
@@ -478,13 +480,13 @@ function SourceSheet({
           </div>
         ) : (
           <>
-            <SheetHeader>
-              <SheetTitle className="flex items-center gap-2">
+            <SheetHeader className="pr-12">
+              <SheetTitle className="flex min-w-0 items-center gap-2">
                 {(() => {
                   const Icon = SOURCE_ICON[source.type];
-                  return <Icon className="h-4 w-4 text-muted-foreground" />;
+                  return <Icon className="h-4 w-4 shrink-0 text-muted-foreground" />;
                 })()}
-                <span className="truncate">{source.name}</span>
+                <span className="min-w-0 truncate" title={source.name}>{source.name}</span>
               </SheetTitle>
               <SheetDescription className="flex flex-wrap items-center gap-2">
                 <StatusPill status={source.status} error={source.error} />
@@ -549,19 +551,25 @@ function SourceSheet({
                 )}
 
                 {editable && (
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => onDelete(source)}>
                       <Trash2 className="mr-1.5 h-4 w-4" /> {t('delete')}
                     </Button>
-                    <Button size="sm" onClick={save} disabled={saving}>
-                      {saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
-                      {t('saveChanges')}
-                    </Button>
+                    <div className="ml-auto flex flex-wrap gap-2">
+                      <Button variant="outline" size="sm" onClick={resync} disabled={busy || working}>
+                        {busy || working ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1.5 h-4 w-4" />}
+                        {source.type === 'url' || source.type === 'website' ? t('resyncNow') : t('reindex')}
+                      </Button>
+                      <Button size="sm" onClick={save} disabled={saving}>
+                        {saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+                        {t('saveChanges')}
+                      </Button>
+                    </div>
                   </div>
                 )}
               </div>
 
-              {(source.type === 'url' || source.type === 'website' || source.type === 'file') && (
+              {hasPages && (
                 <div className="space-y-2">
                   <h3 className="text-sm font-medium text-foreground">
                     {source.type === 'website' ? t('pages', { count: docs.length }) : t('extractedText')}
@@ -578,7 +586,7 @@ function SourceSheet({
                           <div className="flex shrink-0 items-center gap-2">
                             <StatusPill status={d.status} />
                             {d.status === 'ready' && (
-                              <button type="button" onClick={() => showPreview(d.id)} className="text-primary hover:underline">
+                              <button type="button" onClick={() => togglePreview(d.id)} className="text-primary hover:underline">
                                 {preview?.id === d.id ? t('hide') : t('preview')}
                               </button>
                             )}
