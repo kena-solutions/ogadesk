@@ -2912,7 +2912,8 @@
       "webhooks": "Webhooks",
       "email": "E-mail",
       "sms": "SMS",
-      "branding": "Image de marque"
+      "branding": "Image de marque",
+      "domains": "Domaines"
     },
     "groups": {
       "account": "Compte",
@@ -4136,7 +4137,7 @@
       "used": "{used} sur {limit} utilisés",
       "add": "Ajouter",
       "ownHint": "Saisissez un domaine ou sous-domaine qui vous appartient, par exemple forms.votreentreprise.com.",
-      "rootWarning": "{domain} affichera votre formulaire OgaDesk : un site web actuellement à cette adresse ne se chargera plus. Pour l’utiliser, vous transférez ses serveurs de noms chez nous. Nous copions les enregistrements (e-mail et autres) que nous trouvons et vous les vérifiez d’abord. Pour garder votre site, ajoutez plutôt un sous-domaine comme forms.{domain}.",
+      "rootWarning": "{domain} affichera vos formulaires : un site web présent à cette adresse ne s’affichera plus. Pour l’utiliser, vous déplacez ses serveurs de noms chez nous. Pour garder votre site, ajoutez plutôt un sous-domaine comme forms.{domain}.",
       "rootUnavailable": "Les domaines racine ne sont pas encore disponibles. Ajoutez un sous-domaine comme forms.votreentreprise.com.",
       "limitReached": "Vous avez utilisé tous les domaines de votre forfait.",
       "upgrade": "Passer au forfait supérieur",
@@ -4147,13 +4148,8 @@
       "remove": "Retirer",
       "removedNote": "Retiré. Son DNS est toujours chez nous : pour le déplacer, changez les serveurs de noms chez votre fournisseur de domaine.",
       "failedNote": "Nous n’avons pas pu confirmer ce domaine en 72 heures. Appuyez sur Vérifier pour réessayer.",
-      "reviewHint": "Voici ce que nous avons trouvé. Nous ne pouvons pas tout voir : comparez avec votre fournisseur DNS actuel et notez ce qui manque avant de continuer.",
-      "noRecords": "Aucun enregistrement à copier.",
       "failedRecords": "Les enregistrements en rouge n’ont pas pu être copiés.",
-      "confirm": "Tout est correct, afficher les serveurs de noms",
-      "nameservers": "Chez votre fournisseur de domaine, remplacez les serveurs de noms par ces deux-ci :",
-      "homeForm": "La page d’accueil affiche",
-      "homeNone": "Rien",
+      "nameservers": "Là où vous avez acheté {zone}, remplacez ses serveurs de noms par ces deux-ci :",
       "removeTitle": "Retirer {domain} ?",
       "removeText": "Les liens utilisant cette adresse ne fonctionneront plus.",
       "removeRoot": "Vos formulaires ne se chargeront plus à cette adresse. Son DNS reste chez nous, l’e-mail continue donc de fonctionner jusqu’au changement des serveurs de noms.",
@@ -4174,15 +4170,13 @@
         "not_ready": "Ce n’est pas encore prêt.",
         "provider": "Notre fournisseur de domaines n’a pas répondu. Réessayez dans un instant.",
         "plan_limit": "Votre forfait ne permet pas un domaine de plus.",
-        "other": "Une erreur est survenue. Réessayez."
+        "other": "Une erreur est survenue. Réessayez.",
+        "path_taken": "Un autre formulaire utilise déjà ce chemin."
       },
       "steps": {
         "records": "Ajoutez deux enregistrements DNS",
-        "certificate": "Nous émettons le certificat de sécurité",
-        "live": "En ligne",
-        "txt": "Prouvez que le domaine est à vous",
-        "review": "Vérifiez vos enregistrements DNS",
-        "nameservers": "Changez vos serveurs de noms"
+        "nameservers": "Changez vos serveurs de noms",
+        "live": "En ligne"
       },
       "recordsIntro": "Chez le fournisseur DNS de {zone}, ajoutez :",
       "recordsNote": "Certains fournisseurs demandent le nom complet, par exemple {full}.",
@@ -4199,7 +4193,14 @@
         "certificate": "Votre DNS est correct. Nous émettons le certificat de sécurité, généralement en quelques minutes."
       },
       "checkedAt": "Dernière vérification à {time}.",
-      "nowLive": "{domain} est en ligne."
+      "nowLive": "{domain} est en ligne.",
+      "preparing": "Nous préparons vos serveurs de noms. Cela peut prendre une minute.",
+      "copiedTitle": "Enregistrements DNS que nous avons copiés",
+      "copiedHint": "Si ce domaine reçoit déjà des e-mails, comparez avec votre fournisseur DNS actuel avant de changer. Nous ne pouvons pas voir tous les enregistrements.",
+      "securing": "Vous n’avez plus rien à faire. Nous sécurisons votre adresse et vous enverrons un e-mail dès qu’elle sera en ligne.",
+      "openHost": "Ouvrir {host}",
+      "download": "Télécharger les enregistrements",
+      "addFormHint": "Pour placer un formulaire ici, ouvrez-le et allez dans son onglet Domaine personnalisé."
     },
     "branding": {
       "title": "Image de marque",
@@ -6066,7 +6067,8 @@
       "previewHint": "Aperçu en direct. Rien n'est envoyé d'ici.",
       "previewHintSupport": "Aperçu en direct sur un site d'exemple. Cliquez sur le bouton ; rien n'est envoyé d'ici.",
       "tabForm": "Formulaire",
-      "tabDesign": "Design"
+      "tabDesign": "Design",
+      "tabDomain": "Domaine personnalisé"
     },
     "edit": {
       "addField": "Ajouter un champ",
@@ -6501,7 +6503,9 @@
         "term": "Pick a term",
         "content": "Pick a content value"
       },
-      "embedTagged": "Ce code porte le suivi \"{name}\" : les leads de cet embed y apparaissent."
+      "embedTagged": "Ce code porte le suivi \"{name}\" : les leads de cet embed y apparaissent.",
+      "changeAddress": "Changer l’adresse",
+      "useDomain": "Utiliser votre domaine"
     },
     "results": {
       "lastDays": "{days} derniers jours",
@@ -6602,6 +6606,22 @@
       "createFailed": "Création impossible",
       "deleteFailed": "Suppression impossible",
       "fieldDeleteWarning": "Les contacts gardent les valeurs déjà enregistrées."
+    },
+    "domain": {
+      "title": "Domaine personnalisé",
+      "description": "Placez ce formulaire sur l’un de vos domaines.",
+      "connect": "Connecter un domaine",
+      "none": "Aucun domaine connecté pour l’instant.",
+      "path": "Chemin",
+      "badPath": "Utilisez des lettres, chiffres, tirets et barres obliques. /f, /embed et /api sont réservés.",
+      "taken": "{path} est utilisé par « {form} ». Choisissez un autre chemin.",
+      "rootTaken": "/ est utilisé par « {form} ».",
+      "save": "Enregistrer l’adresse",
+      "saved": "Adresse enregistrée.",
+      "removed": "Retiré du domaine.",
+      "current": "Ce formulaire est à l’adresse",
+      "open": "Ouvrir",
+      "remove": "Retirer du domaine"
     }
   },
   "StarterForms": {
@@ -7041,6 +7061,33 @@
       "advice": "Répondez vite : la personne risque de partir si elle attend trop.",
       "cta": "Ouvrir le chat",
       "someone": "Un visiteur"
+    },
+    "domainStatus": {
+      "live": {
+        "subject": "{domain} est en ligne",
+        "heading": "Votre domaine est en ligne",
+        "body": "Bonjour {name}, {domain} est connecté et sécurisé. Ouvrez un formulaire, puis placez-le via son onglet Domaine personnalisé.",
+        "cta": "Voir les formulaires"
+      },
+      "waiting": {
+        "subject": "{domain} n’est pas encore connecté",
+        "heading": "Il reste une étape pour votre domaine",
+        "body": "Bonjour {name}, nous attendons {domain} depuis un jour.",
+        "cta": "Voir les étapes"
+      },
+      "failed": {
+        "subject": "Impossible de connecter {domain}",
+        "heading": "Votre domaine n’a pas été connecté",
+        "body": "Bonjour {name}, nous avons cessé de vérifier {domain} après 72 heures. Corrigez le point ci-dessous, puis appuyez sur Vérifier pour réessayer.",
+        "cta": "Réessayer"
+      },
+      "fix": {
+        "txt": "L’enregistrement TXT est absent. Ajoutez-le exactement comme indiqué. Certains fournisseurs ajoutent eux-mêmes le domaine au nom : ne le saisissez pas deux fois.",
+        "cname": "L’enregistrement CNAME est absent ou pointe ailleurs. Faites-le pointer vers {target}. Supprimez tout enregistrement A du même nom et, si votre DNS est chez Cloudflare, désactivez le proxy (nuage gris).",
+        "nameservers": "Les serveurs de noms n’ont pas changé. Là où vous avez acheté le domaine, indiquez : {nameservers}.",
+        "current": "Actuellement : {current}.",
+        "certificate": "Votre DNS est correct mais le certificat n’a pas pu être émis. Si votre domaine a un enregistrement CAA, autorisez letsencrypt.org et pki.goog, ou supprimez-le."
+      }
     }
   },
   "Partner": {
@@ -8036,7 +8083,9 @@
     "popular": "Pages populaires",
     "alt": "Une bulle de discussion perdue qui s’éloigne de sa destination",
     "appTitle": "Introuvable",
-    "appBody": "Cet élément a peut-être été supprimé, ou vous n’y avez pas accès dans cet espace de travail."
+    "appBody": "Cet élément a peut-être été supprimé, ou vous n’y avez pas accès dans cet espace de travail.",
+    "domainTitle": "Aucun formulaire à cette adresse",
+    "domainBody": "Rien n’est publié ici sur {host}. Vérifiez le lien auprès de la personne qui l’a envoyé."
   },
   "Assistant": {
     "title": "Assistant IA",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { allowedOnCustomerHost, customerHost, isRootDomain, ownHostname, registeredDomain, relativeName } from './names'
+import { allowedOnCustomerHost, customerHost, isRootDomain, ownHostname, registeredDomain, relativeName, formPath, suggestPath } from './names'
 
 describe('customerHost', () => {
   it('leaves our own hostnames alone', () => {
@@ -15,8 +15,8 @@ describe('customerHost', () => {
 
 describe('allowedOnCustomerHost', () => {
   it('serves public forms only', () => {
-    for (const p of ['/', '/embed.js', '/f/abc', '/embed/f/abc', '/embed/chat/abc', '/api/public/forms/abc', '/_next/data/x']) expect(allowedOnCustomerHost(p)).toBe(true)
-    for (const p of ['/login', '/signup', '/dashboard', '/settings', '/api/account/domains', '/api/v1/contacts', '/api/whatsapp/webhook', '/f', '/embedded', '/domain-home', '/fr']) expect(allowedOnCustomerHost(p)).toBe(false)
+    for (const p of ['/embed.js', '/f/abc', '/embed/f/abc', '/embed/chat/abc', '/api/public/forms/abc', '/_next/data/x']) expect(allowedOnCustomerHost(p)).toBe(true)
+    for (const p of ['/', '/login', '/signup', '/dashboard', '/settings', '/api/account/domains', '/api/v1/contacts', '/api/whatsapp/webhook', '/f', '/embedded', '/domain-home', '/fr']) expect(allowedOnCustomerHost(p)).toBe(false)
   })
 })
 
@@ -41,5 +41,23 @@ describe('own hostnames', () => {
     expect(isRootDomain('acme.co.ke')).toBe(true)
     expect(isRootDomain('forms.acme.com')).toBe(false)
     expect(isRootDomain('forms.acme.com.ng')).toBe(false)
+  })
+})
+
+describe('form paths', () => {
+  it('tidies what was typed', () => {
+    expect(formPath('')).toBe('/')
+    expect(formPath(' Contact Us/ ')).toBe('/contact-us')
+    expect(formPath('/a//b')).toBe('/a/b')
+    for (const bad of ['/f/x', '/embed', '/api/x', '/a.b', '/é']) expect(formPath(bad), bad).toBeNull()
+    expect(formPath('/f/Ab1', 'Ab1')).toBe('/f/Ab1')
+  })
+
+  it('suggests "/" first, then the form name', () => {
+    expect(suggestPath([], 'Kena Contact form')).toBe('/')
+    expect(suggestPath(['/'], 'Kena Contact form')).toBe('/kena-contact-form')
+    expect(suggestPath(['/', '/kena-contact-form'], 'Kena Contact form')).toBe('/kena-contact-form-2')
+    expect(suggestPath(['/'], 'Api')).toBe('/form')
+    expect(suggestPath(['/'], '!!!')).toBe('/form')
   })
 })

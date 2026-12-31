@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { BookOpen, Calculator, FileText, Home, LifeBuoy, Link2, MessagesSquare, Scale, Tag } from 'lucide-react'
@@ -7,6 +8,7 @@ import { GoBackButton } from '@/components/go-back-button'
 import { NotFoundIllustration } from '@/components/not-found-illustration'
 import { buttonVariants } from '@/components/ui/button'
 import { isLocale } from '@/i18n/locales'
+import { customerHost } from '@/lib/domains/names'
 import { localizedPath } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
@@ -17,6 +19,18 @@ export const metadata: Metadata = {
 
 /** Shown for any URL that does not exist, and when a public page calls notFound(). */
 export default async function NotFound() {
+  // On a customer's own domain: none of our menu, prices or links.
+  const host = process.env.CUSTOM_DOMAINS_ROUTING === 'on' ? customerHost((await headers()).get('host'), process.env.NEXT_PUBLIC_APP_URL) : null
+  if (host) {
+    const t = await getTranslations('NotFound')
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center px-4 text-center">
+        <NotFoundIllustration label={t('alt')} />
+        <h1 className="mt-6 text-2xl font-bold tracking-tight">{t('domainTitle')}</h1>
+        <p className="text-muted-foreground mt-3 max-w-md break-words">{t('domainBody', { host })}</p>
+      </main>
+    )
+  }
   const raw = await getLocale()
   const locale = isLocale(raw) ? raw : 'en'
   const fr = locale === 'fr'

@@ -2912,7 +2912,8 @@
       "webhooks": "Webhooks",
       "email": "Correo",
       "sms": "SMS",
-      "branding": "Marca"
+      "branding": "Marca",
+      "domains": "Dominios"
     },
     "groups": {
       "account": "Cuenta",
@@ -4136,7 +4137,7 @@
       "used": "{used} de {limit} en uso",
       "add": "Añadir",
       "ownHint": "Escribe un dominio o subdominio tuyo, como forms.tunegocio.com.",
-      "rootWarning": "{domain} mostrará tu formulario de OgaDesk, así que el sitio web que haya ahora dejará de cargar. Para usarlo, pasas sus servidores de nombres a nosotros. Copiamos los registros de correo y otros que encontremos y tú los revisas antes. Para conservar tu web, añade un subdominio como forms.{domain}.",
+      "rootWarning": "{domain} mostrará tus formularios, así que un sitio web que esté allí dejará de cargar. Para usarlo, mueves sus servidores de nombres a nosotros. Para conservar tu sitio, añade un subdominio como forms.{domain}.",
       "rootUnavailable": "Los dominios raíz aún no están disponibles. Añade un subdominio como forms.tunegocio.com.",
       "limitReached": "Has usado todos los dominios de tu plan.",
       "upgrade": "Mejorar plan",
@@ -4146,14 +4147,9 @@
       "addAgain": "Añadir de nuevo",
       "remove": "Quitar",
       "removedNote": "Quitado. Su DNS sigue con nosotros: para moverlo, cambia los servidores de nombres en tu proveedor de dominio.",
-      "failedNote": "No pudimos confirmar este dominio en 72 horas. Pulsa Comprobar para reintentarlo.",
-      "reviewHint": "Esto es lo que encontramos. No podemos ver todos los registros: compáralos con tu proveedor DNS actual y anota lo que falte antes de continuar.",
-      "noRecords": "No encontramos registros que copiar.",
+      "failedNote": "No pudimos confirmar este dominio en 72 horas. Pulsa Comprobar ahora para volver a intentarlo.",
       "failedRecords": "Los registros en rojo no se pudieron copiar.",
-      "confirm": "Son correctos, mostrar los servidores de nombres",
-      "nameservers": "En tu proveedor de dominio, sustituye los servidores de nombres por estos dos:",
-      "homeForm": "La portada muestra",
-      "homeNone": "Nada",
+      "nameservers": "Donde compraste {zone}, sustituye sus servidores de nombres por estos dos:",
       "removeTitle": "¿Quitar {domain}?",
       "removeText": "Los enlaces con esta dirección dejarán de funcionar.",
       "removeRoot": "Tus formularios dejarán de cargar en esta dirección. Su DNS sigue con nosotros, así que el correo funciona hasta que cambies los servidores de nombres.",
@@ -4174,15 +4170,13 @@
         "not_ready": "Todavía no está listo.",
         "provider": "Nuestro proveedor de dominios no respondió. Inténtalo en un momento.",
         "plan_limit": "Tu plan no admite otro dominio.",
-        "other": "Algo salió mal. Inténtalo de nuevo."
+        "other": "Algo salió mal. Inténtalo de nuevo.",
+        "path_taken": "Otro formulario ya usa esa ruta."
       },
       "steps": {
         "records": "Añade dos registros DNS",
-        "certificate": "Emitimos el certificado de seguridad",
-        "live": "Activo",
-        "txt": "Demuestra que el dominio es tuyo",
-        "review": "Revisa tus registros DNS",
-        "nameservers": "Cambia tus servidores de nombres"
+        "nameservers": "Cambia tus servidores de nombres",
+        "live": "Activo"
       },
       "recordsIntro": "En el proveedor DNS de {zone}, añade:",
       "recordsNote": "Algunos proveedores piden el nombre completo, como {full}.",
@@ -4199,7 +4193,14 @@
         "certificate": "Tu DNS es correcto. Estamos emitiendo el certificado de seguridad, normalmente en unos minutos."
       },
       "checkedAt": "Última comprobación a las {time}.",
-      "nowLive": "{domain} está activo."
+      "nowLive": "{domain} está activo.",
+      "preparing": "Estamos preparando tus servidores de nombres. Puede tardar un minuto.",
+      "copiedTitle": "Registros DNS que copiamos",
+      "copiedHint": "Si este dominio ya recibe correo, compáralos con tu proveedor DNS actual antes de cambiar. No podemos ver todos los registros.",
+      "securing": "No tienes que hacer nada más. Estamos protegiendo tu dirección y te enviaremos un correo cuando esté activa.",
+      "openHost": "Abrir {host}",
+      "download": "Descargar registros",
+      "addFormHint": "Para poner un formulario aquí, ábrelo y ve a su pestaña Dominio propio."
     },
     "branding": {
       "title": "Marca",
@@ -6066,7 +6067,8 @@
       "previewHint": "Vista previa en vivo. Aquí no se envía nada.",
       "previewHintSupport": "Vista previa en vivo en un sitio de ejemplo. Haz clic en el botón; aquí no se envía nada.",
       "tabForm": "Formulario",
-      "tabDesign": "Diseño"
+      "tabDesign": "Diseño",
+      "tabDomain": "Dominio propio"
     },
     "edit": {
       "addField": "Agregar campo",
@@ -6501,7 +6503,9 @@
         "term": "Pick a term",
         "content": "Pick a content value"
       },
-      "embedTagged": "Este código lleva la etiqueta \"{name}\": los leads de este embed aparecen ahí."
+      "embedTagged": "Este código lleva la etiqueta \"{name}\": los leads de este embed aparecen ahí.",
+      "changeAddress": "Cambiar dirección",
+      "useDomain": "Usar tu dominio"
     },
     "results": {
       "lastDays": "Últimos {days} días",
@@ -6602,6 +6606,22 @@
       "createFailed": "No se pudo crear",
       "deleteFailed": "No se pudo eliminar",
       "fieldDeleteWarning": "Los contactos conservan los valores ya guardados."
+    },
+    "domain": {
+      "title": "Dominio propio",
+      "description": "Pon este formulario en uno de tus dominios.",
+      "connect": "Conectar un dominio",
+      "none": "Aún no hay dominios conectados.",
+      "path": "Ruta",
+      "badPath": "Usa letras, números, guiones y barras. /f, /embed y /api están reservadas.",
+      "taken": "«{form}» ya usa {path}. Elige otra ruta.",
+      "rootTaken": "«{form}» usa /.",
+      "save": "Guardar dirección",
+      "saved": "Dirección guardada.",
+      "removed": "Quitado del dominio.",
+      "current": "Este formulario está en",
+      "open": "Abrir",
+      "remove": "Quitar del dominio"
     }
   },
   "StarterForms": {
@@ -7041,6 +7061,33 @@
       "advice": "Responde pronto: puede irse si espera demasiado.",
       "cta": "Abrir el chat",
       "someone": "Un visitante"
+    },
+    "domainStatus": {
+      "live": {
+        "subject": "{domain} ya está activo",
+        "heading": "Tu dominio está activo",
+        "body": "Hola {name}, {domain} está conectado y protegido. Abre un formulario y ponlo allí desde su pestaña Dominio propio.",
+        "cta": "Ir a formularios"
+      },
+      "waiting": {
+        "subject": "{domain} aún no está conectado",
+        "heading": "A tu dominio le falta un paso",
+        "body": "Hola {name}, llevamos un día esperando a {domain}.",
+        "cta": "Ver los pasos"
+      },
+      "failed": {
+        "subject": "No pudimos conectar {domain}",
+        "heading": "Tu dominio no se conectó",
+        "body": "Hola {name}, dejamos de comprobar {domain} tras 72 horas. Corrige lo siguiente y pulsa Comprobar ahora para reintentar.",
+        "cta": "Reintentar"
+      },
+      "fix": {
+        "txt": "Falta el registro TXT. Añádelo exactamente como aparece. Algunos proveedores añaden tu dominio al nombre, así que no lo escribas dos veces.",
+        "cname": "El registro CNAME falta o apunta a otro sitio. Apúntalo a {target}. Borra cualquier registro A con el mismo nombre y, si tu DNS está en Cloudflare, desactiva el proxy (nube gris).",
+        "nameservers": "Los servidores de nombres no han cambiado. Donde compraste el dominio, pon: {nameservers}.",
+        "current": "Ahora mismo son: {current}.",
+        "certificate": "Tu DNS está bien, pero no se pudo emitir el certificado. Si tu dominio tiene un registro CAA, permite letsencrypt.org y pki.goog, o elimínalo."
+      }
     }
   },
   "Partner": {
@@ -8036,7 +8083,9 @@
     "popular": "Lugares populares",
     "alt": "Una burbuja de chat perdida que se aleja de su destino",
     "appTitle": "No lo encontramos",
-    "appBody": "Puede que se haya eliminado o que no tengas acceso en este espacio de trabajo."
+    "appBody": "Puede que se haya eliminado o que no tengas acceso en este espacio de trabajo.",
+    "domainTitle": "No hay ningún formulario en esta dirección",
+    "domainBody": "No hay nada publicado aquí en {host}. Confirma el enlace con quien te lo envió."
   },
   "Assistant": {
     "title": "Asistente de IA",

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Copy, ExternalLink, Loader2, RefreshCw, Trash2 } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, Loader2, RefreshCw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Badge } from '@/components/ui/badge';
@@ -12,7 +12,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/use-auth';
-import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { SettingsPanelHead } from '@/components/settings/settings-panel-head';
+import { zoneFile, type DnsHost } from '@/lib/channels/email/zone';
 import type { DomainView } from '@/lib/domains/http';
 import { isRootDomain, ownHostname } from '@/lib/domains/names';
 import { cn } from '@/lib/utils';
@@ -23,16 +24,10 @@ interface State {
   domains: DomainView[];
   limit: number | null;
   used: number;
-  forms: { id: string; name: string; kind: string }[];
+  addresses: { formId: string; domainId: string; path: string; formName: string }[];
 }
 
 const ERRORS = ['unavailable', 'invalid', 'taken', 'not_found', 'not_ready', 'provider', 'plan_limit'] as const;
-
-/** Settings → Branding: the business's own domains its forms are served from. */
-export function DomainsCard() {
-  const featureOn = useFeatureGate();
-  return featureOn('settings.domains') ? <Domains /> : null;
-}
 
 /** A value with a copy button, small enough for a table cell. */
 function Copyable({ value }: { value: string }) {
@@ -55,6 +50,50 @@ function Copyable({ value }: { value: string }) {
         {done ? <Check className="size-3" /> : <Copy className="size-3" />}
       </Button>
     </span>
+  );
+}
+
+/** Shortcuts to adding the records: the DNS host's own page, and a file to import there. */
+function DnsHelp({ domain }: { domain: DomainView }) {
+  const t = useTranslations('Settings.domains');
+  const [host, setHost] = useState<DnsHost | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    void fetch(`/api/account/domains/${domain.id}`)
+      .then((r) => (r.ok ? (r.json() as Promise<{ host: DnsHost | null }>) : null))
+      .then((d) => !cancelled && setHost(d?.host ?? null))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [domain.id]);
+
+  function download() {
+    const records = domain.dns.map((r) => ({ type: r.type, name: r.full, value: r.value }));
+    const url = URL.createObjectURL(new Blob([zoneFile(records, domain.zone)], { type: 'text/plain' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${domain.hostname}-dns.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  if (!host && !domain.dns.length) return null;
+  return (
+    <div className="flex flex-wrap gap-2">
+      {host ? (
+        <Button size="sm" variant="outline" render={<a href={host.url} target="_blank" rel="noreferrer" />}>
+          <ExternalLink className="size-3.5" />
+          {t('openHost', { host: host.name })}
+        </Button>
+      ) : null}
+      {domain.dns.length ? (
+        <Button size="sm" variant="outline" onClick={download}>
+          <Download className="size-3.5" />
+          {t('download')}
+        </Button>
+      ) : null}
+    </div>
   );
 }
 
@@ -86,7 +125,8 @@ function Steps({ labels, current, children }: { labels: string[]; current: numbe
   );
 }
 
-function Domains() {
+/** Settings → Domains: the business's own domains its forms are served from. */
+export function DomainsCard() {
   const t = useTranslations('Settings.domains');
   const locale = useLocale();
   const { canEditSettings } = useAuth();
@@ -103,6 +143,22 @@ function Domains() {
     const first = setTimeout(() => void load(), 0);
     return () => clearTimeout(first);
   }, [load]);
+
+  // While something is waiting and the page is in view, look again every 30 seconds.
+  const waitingIds = canEditSettings ? (state?.domains.filter((d) => d.status === 'verifying' || d.status === 'pending').map((d) => d.id).join() ?? '') : '';
+  useEffect(() => {
+    if (!waitingIds) return;
+    const timer = setInterval(async () => {
+      if (document.visibilityState !== 'visible') return;
+      for (const id of waitingIds.split(',')) {
+        const r = await fetch(`/api/account/domains/${id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'check' }) }).catch(() => null);
+        const next = r?.ok ? ((await r.json()) as { domain: DomainView }).domain : null;
+        if (next?.status === 'active') toast.success(t('nowLive', { domain: next.hostname }));
+      }
+      await load();
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [waitingIds, load, t]);
 
   /** One change, then the list again. Returns the domain as it now is, or null when it failed. */
   async function act(key: string, url: string, method: 'POST' | 'DELETE', body?: object): Promise<{ domain?: DomainView } | null> {
@@ -125,12 +181,12 @@ function Domains() {
     const next = (await act(d.id, `/api/account/domains/${d.id}`, 'POST', { action: 'check' }))?.domain;
     if (!next) return;
     if (next.status === 'active') toast.success(t('nowLive', { domain: next.hostname }));
-    else if (next.status === 'review') toast.success(t('steps.review'));
     else toast.info(waitingText(next) ?? t(`status.${next.status}`));
   }
 
-  // Nothing to show until the platform offers domains (and none were added while it did).
-  if (!state || (!state.enabled && state.domains.length === 0)) return null;
+  const head = <SettingsPanelHead title={t('title')} description={t('description')} />;
+  if (!state) return <section className="max-w-2xl">{head}<Loader2 className="text-muted-foreground size-5 animate-spin" /></section>;
+  if (!state.enabled && state.domains.length === 0) return <section className="max-w-2xl">{head}<p className="text-muted-foreground text-sm">{t('error.unavailable')}</p></section>;
 
   const full = state.limit !== null && state.used >= state.limit;
   const typed = ownHostname(hostname);
@@ -170,58 +226,81 @@ function Domains() {
     </div>
   );
 
-  const review = (d: DomainView) => (
+  const nameservers = (d: DomainView) => (
     <div className="space-y-2">
-      <p className="text-muted-foreground text-xs">{t('reviewHint')}</p>
-      <div className="max-h-56 overflow-auto rounded-md border">
-        <table className="w-full text-left text-xs">
-          <tbody>
-            {[...(d.records ?? []), ...(d.failedRecords ?? [])].map((r, i) => (
-              <tr key={i} className={cn('border-b last:border-0', i >= (d.records?.length ?? 0) && 'text-destructive')}>
-                <td className="p-1.5 font-medium">{r.type}</td>
-                <td className="break-all p-1.5">{r.name}</td>
-                <td className="break-all p-1.5">{r.priority !== undefined ? `${r.priority} ` : ''}{r.content}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {d.records?.length === 0 ? <p className="text-muted-foreground text-xs">{t('noRecords')}</p> : null}
-      {d.failedRecords?.length ? <p className="text-destructive text-xs">{t('failedRecords')}</p> : null}
-      <Button size="sm" disabled={locked} onClick={() => void act(d.id, `/api/account/domains/${d.id}`, 'POST', { action: 'confirm' })}>
-        {spinner(d.id)}
-        {t('confirm')}
-      </Button>
+      {d.nameservers?.length ? (
+        <>
+          <p className="text-muted-foreground text-xs">{t('nameservers', { zone: d.zone })}</p>
+          {d.nameservers.map((n) => <Copyable key={n} value={n} />)}
+        </>
+      ) : (
+        <p className="text-muted-foreground text-xs">{t('preparing')}</p>
+      )}
+      {d.records?.length || d.failedRecords?.length ? (
+        <details className="text-xs">
+          <summary className="cursor-pointer font-medium">{t('copiedTitle')}</summary>
+          <p className="text-muted-foreground my-1.5">{t('copiedHint')}</p>
+          <div className="max-h-56 overflow-auto rounded-md border">
+            <table className="w-full text-left">
+              <tbody>
+                {[...(d.records ?? []), ...(d.failedRecords ?? [])].map((r, i) => (
+                  <tr key={i} className={cn('border-b last:border-0', i >= (d.records?.length ?? 0) && 'text-destructive')}>
+                    <td className="p-1.5 font-medium">{r.type}</td>
+                    <td className="break-all p-1.5">{r.name}</td>
+                    <td className="break-all p-1.5">{r.priority !== undefined ? `${r.priority} ` : ''}{r.content}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {d.failedRecords?.length ? <p className="text-destructive mt-1">{t('failedRecords')}</p> : null}
+        </details>
+      ) : null}
     </div>
   );
 
   const progress = (d: DomainView) => {
     const rootDomain = d.kind === 'root';
-    const labels = (rootDomain ? (['txt', 'review', 'nameservers', 'live'] as const) : (['records', 'certificate', 'live'] as const)).map((s) => t(`steps.${s}`));
-    const current = rootDomain ? (d.status === 'review' ? 1 : d.status === 'pending' ? 2 : 0) : d.waiting === 'certificate' ? 1 : 0;
+    const labels = (rootDomain ? (['nameservers', 'live'] as const) : (['records', 'live'] as const)).map((s) => t(`steps.${s}`));
+    // Once the DNS is right there is nothing left to do: the certificate is our job.
+    const securing = d.waiting === 'certificate';
     return (
-      <Steps labels={labels} current={current}>
-        {d.status === 'review' ? review(d) : null}
-        {d.dns.length ? records(d) : null}
-        {rootDomain && d.status === 'pending' && d.nameservers?.length ? (
-          <div className="space-y-1">
-            <p className="text-muted-foreground text-xs">{t('nameservers')}</p>
-            {d.nameservers.map((n) => <Copyable key={n} value={n} />)}
-          </div>
-        ) : null}
-        {waitingText(d) ? (
-          <p className="rounded-md bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-300">
-            {waitingText(d)}
-            {d.checkedAt ? ` ${t('checkedAt', { time: new Date(d.checkedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) })}` : ''}
-          </p>
-        ) : null}
-        {d.status !== 'review' ? (
-          <Button size="sm" variant="outline" disabled={locked} onClick={() => void check(d)}>
-            {busy === d.id ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
-            {t('check')}
-          </Button>
-        ) : null}
+      <Steps labels={labels} current={securing ? 1 : 0}>
+        {securing ? (
+          <p className="text-muted-foreground text-xs">{t('securing')}</p>
+        ) : (
+          <>
+            {rootDomain ? nameservers(d) : records(d)}
+            <DnsHelp domain={d} />
+            {waitingText(d) ? (
+              <p className="rounded-md bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-300">
+                {waitingText(d)}
+                {d.checkedAt ? ` ${t('checkedAt', { time: new Date(d.checkedAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) })}` : ''}
+              </p>
+            ) : null}
+          </>
+        )}
+        <Button size="sm" variant="outline" disabled={locked} onClick={() => void check(d)}>
+          {busy === d.id ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
+          {t('check')}
+        </Button>
       </Steps>
+    );
+  };
+
+  /** The forms put on a live domain, and how to add one. */
+  const onDomain = (d: DomainView) => {
+    const forms = state.addresses.filter((a) => a.domainId === d.id);
+    return (
+      <div className="space-y-1 text-xs">
+        {forms.map((a) => (
+          <p key={a.formId} className="flex flex-wrap items-center gap-2">
+            <a className="text-primary break-all underline" href={`https://${d.hostname}${a.path}`} target="_blank" rel="noopener">{d.hostname}{a.path}</a>
+            <Link className="text-muted-foreground" href={`/forms/${a.formId}`}>{a.formName}</Link>
+          </p>
+        ))}
+        <p className="text-muted-foreground">{t('addFormHint')}</p>
+      </div>
     );
   };
 
@@ -260,26 +339,15 @@ function Domains() {
         </div>
       ) : d.status !== 'active' ? (
         progress(d)
-      ) : state.forms.length > 0 ? (
-        <label className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-muted-foreground">{t('homeForm')}</span>
-          <select className="border-input bg-background h-8 min-w-48 rounded-lg border px-2 text-sm" disabled={locked} value={d.homeFormId ?? ''} onChange={(e) => void act(d.id, `/api/account/domains/${d.id}`, 'POST', { action: 'home', formId: e.target.value || null })}>
-            <option value="">{t('homeNone')}</option>
-            {state.forms.filter((f) => f.kind === 'lead').map((f) => (
-              <option key={f.id} value={f.id}>{f.name}</option>
-            ))}
-          </select>
-        </label>
-      ) : null}
+      ) : (
+        onDomain(d)
+      )}
     </div>
   );
 
   return (
-    <div className="mt-6 space-y-3">
-      <div>
-        <h3 className="text-foreground text-base font-semibold">{t('title')}</h3>
-        <p className="text-muted-foreground text-sm">{t('description')}</p>
-      </div>
+    <section className="animate-in fade-in-50 max-w-2xl duration-200">
+      {head}
       <Card>
         <CardContent className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -334,6 +402,6 @@ function Domains() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </section>
   );
 }

@@ -62,7 +62,7 @@ export function SettingsRail({
     >
       {RAIL_GROUPS.map(({ label, group }) => {
         const items = SETTINGS_SECTIONS.filter(
-          (s) => SECTION_META[s].group === group && sectionShown(s, channels, smsAvailable) && (s !== 'branding' || featureOn('settings.branding')),
+          (s) => SECTION_META[s].group === group && sectionShown(s, channels, smsAvailable) && (s !== 'branding' || featureOn('settings.branding')) && (s !== 'domains' || featureOn('settings.domains')),
         );
         return (
           <div

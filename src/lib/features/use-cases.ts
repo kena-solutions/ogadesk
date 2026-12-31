@@ -92,7 +92,7 @@ export const featureUseCases = {
   'settings.whatsapp': ALL,
   'settings.email': ALL, // developers send transactional email too
   'settings.brandLibrary': ALL, // Brand Library: logo, colours, fonts and social links that emails start from (developers send email too)
-  'settings.domains': ALL, // addresses forms are served from: a free name or the business's own domain
+  'settings.domains': ALL, // the business's own domains: Settings → Domains and a lead form's Custom domain tab
   'settings.branding': ALL, // the "Powered by OgaDesk" switch: emails, forms and chat
   'setup.whatsapp': ALL,
   'widget.whatsappHealth': ALL,

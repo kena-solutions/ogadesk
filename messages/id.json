@@ -4499,7 +4499,8 @@
       "webhooks": "Webhook",
       "email": "Email",
       "sms": "SMS",
-      "branding": "Branding"
+      "branding": "Branding",
+      "domains": "Domain"
     },
     "groups": {
       "account": "Akun",
@@ -5986,7 +5987,7 @@
       "used": "{used} dari {limit} terpakai",
       "add": "Tambah",
       "ownHint": "Masukkan domain atau subdomain milik Anda, misalnya forms.bisnisanda.com.",
-      "rootWarning": "{domain} akan menampilkan formulir OgaDesk, jadi situs web yang ada di sana akan berhenti dimuat. Untuk memakainya, Anda memindahkan nameserver ke kami. Kami menyalin catatan email dan lainnya yang ditemukan, dan Anda memeriksanya dulu. Agar situs tetap jalan, tambahkan subdomain seperti forms.{domain}.",
+      "rootWarning": "{domain} akan menampilkan formulir Anda, jadi situs web di sana tidak akan terbuka lagi. Untuk memakainya, pindahkan nameserver ke kami. Untuk mempertahankan situs, tambahkan subdomain seperti forms.{domain}.",
       "rootUnavailable": "Domain utama belum tersedia. Tambahkan subdomain seperti forms.bisnisanda.com.",
       "limitReached": "Anda sudah memakai semua domain di paket Anda.",
       "upgrade": "Tingkatkan paket",
@@ -5996,14 +5997,9 @@
       "addAgain": "Tambah lagi",
       "remove": "Hapus",
       "removedNote": "Dihapus. DNS-nya masih di kami: untuk memindahkannya, ganti nameserver di penyedia domain Anda.",
-      "failedNote": "Domain ini tidak bisa dikonfirmasi dalam 72 jam. Tekan Periksa sekarang untuk mencoba lagi.",
-      "reviewHint": "Ini yang kami temukan. Kami tidak bisa melihat semua catatan, jadi bandingkan dengan penyedia DNS Anda sebelum melanjutkan.",
-      "noRecords": "Tidak ada catatan untuk disalin.",
+      "failedNote": "Kami tidak dapat mengonfirmasi domain ini dalam 72 jam. Tekan Periksa sekarang untuk mencoba lagi.",
       "failedRecords": "Catatan berwarna merah tidak bisa disalin.",
-      "confirm": "Sudah benar, tampilkan nameserver",
-      "nameservers": "Di penyedia domain, ganti nameserver dengan dua ini:",
-      "homeForm": "Halaman depan menampilkan",
-      "homeNone": "Tidak ada",
+      "nameservers": "Di tempat Anda membeli {zone}, ganti nameserver-nya dengan dua ini:",
       "removeTitle": "Hapus {domain}?",
       "removeText": "Tautan yang memakai alamat ini akan berhenti berfungsi.",
       "removeRoot": "Formulir tidak lagi dimuat di alamat ini. DNS tetap di kami, jadi email tetap jalan sampai nameserver dipindahkan.",
@@ -6024,15 +6020,13 @@
         "not_ready": "Belum siap.",
         "provider": "Penyedia domain kami tidak menjawab. Coba sebentar lagi.",
         "plan_limit": "Paket Anda tidak bisa menambah domain lagi.",
-        "other": "Terjadi kesalahan. Coba lagi."
+        "other": "Terjadi kesalahan. Coba lagi.",
+        "path_taken": "Formulir lain sudah memakai jalur itu."
       },
       "steps": {
-        "records": "Tambahkan dua record DNS",
-        "certificate": "Kami menerbitkan sertifikat keamanan",
-        "live": "Aktif",
-        "txt": "Buktikan domain ini milik Anda",
-        "review": "Periksa record DNS Anda",
-        "nameservers": "Ganti nameserver Anda"
+        "records": "Tambahkan dua catatan DNS",
+        "nameservers": "Ganti nameserver",
+        "live": "Aktif"
       },
       "recordsIntro": "Di penyedia DNS untuk {zone}, tambahkan:",
       "recordsNote": "Sebagian penyedia meminta nama lengkap, misalnya {full}.",
@@ -6049,7 +6043,14 @@
         "certificate": "DNS Anda sudah benar. Kami sedang menerbitkan sertifikat keamanan, biasanya dalam beberapa menit."
       },
       "checkedAt": "Terakhir diperiksa {time}.",
-      "nowLive": "{domain} sudah aktif."
+      "nowLive": "{domain} sudah aktif.",
+      "preparing": "Kami sedang menyiapkan nameserver Anda. Ini bisa memakan waktu satu menit.",
+      "copiedTitle": "Catatan DNS yang kami salin",
+      "copiedHint": "Jika domain ini sudah menerima email, bandingkan dengan penyedia DNS Anda saat ini sebelum beralih. Kami tidak bisa melihat semua catatan.",
+      "securing": "Tidak ada lagi yang perlu dilakukan. Kami sedang mengamankan alamat Anda dan akan mengirim email saat sudah aktif.",
+      "openHost": "Buka {host}",
+      "download": "Unduh catatan",
+      "addFormHint": "Untuk memasang formulir di sini, buka formulirnya lalu ke tab Domain kustom."
     },
     "branding": {
       "title": "Branding",
@@ -6682,6 +6683,33 @@
       "advice": "Segera balas: mereka bisa pergi jika menunggu terlalu lama.",
       "cta": "Buka chat",
       "someone": "Pengunjung"
+    },
+    "domainStatus": {
+      "live": {
+        "subject": "{domain} sudah aktif",
+        "heading": "Domain Anda sudah aktif",
+        "body": "Halo {name}, {domain} sudah terhubung dan aman. Buka formulir, lalu pasang lewat tab Domain kustom.",
+        "cta": "Ke formulir"
+      },
+      "waiting": {
+        "subject": "{domain} belum terhubung",
+        "heading": "Domain Anda masih perlu satu langkah",
+        "body": "Halo {name}, kami sudah sehari menunggu {domain}.",
+        "cta": "Lihat langkahnya"
+      },
+      "failed": {
+        "subject": "Kami tidak dapat menghubungkan {domain}",
+        "heading": "Domain Anda tidak terhubung",
+        "body": "Halo {name}, kami berhenti memeriksa {domain} setelah 72 jam. Perbaiki hal di bawah, lalu tekan Periksa sekarang.",
+        "cta": "Coba lagi"
+      },
+      "fix": {
+        "txt": "Catatan TXT belum ada. Tambahkan persis seperti yang ditampilkan. Sebagian penyedia menambahkan domain ke nama secara otomatis, jadi jangan ketik dua kali.",
+        "cname": "Catatan CNAME belum ada atau mengarah ke tempat lain. Arahkan ke {target}. Hapus catatan A dengan nama yang sama, dan jika DNS Anda di Cloudflare, matikan proxy (awan abu-abu).",
+        "nameservers": "Nameserver belum berubah. Di tempat Anda membeli domain, atur menjadi: {nameservers}.",
+        "current": "Saat ini: {current}.",
+        "certificate": "DNS Anda benar tetapi sertifikat tidak dapat diterbitkan. Jika domain punya catatan CAA, izinkan letsencrypt.org dan pki.goog, atau hapus."
+      }
     }
   },
   "EmailSenderPicker": {
@@ -7187,7 +7215,8 @@
       "previewHint": "Pratinjau langsung. Tidak ada yang dikirim dari sini.",
       "previewHintSupport": "Pratinjau langsung di situs contoh. Klik tombolnya, tidak ada yang dikirim dari sini.",
       "tabForm": "Formulir",
-      "tabDesign": "Desain"
+      "tabDesign": "Desain",
+      "tabDomain": "Domain kustom"
     },
     "edit": {
       "addField": "Tambah kolom",
@@ -7622,7 +7651,9 @@
         "term": "Pick a term",
         "content": "Pick a content value"
       },
-      "embedTagged": "This code is tagged with \"{name}\", so leads from this embed show under it."
+      "embedTagged": "This code is tagged with \"{name}\", so leads from this embed show under it.",
+      "changeAddress": "Ubah alamat",
+      "useDomain": "Pakai domain Anda"
     },
     "results": {
       "lastDays": "{days} hari terakhir",
@@ -7723,6 +7754,22 @@
       "createFailed": "Tidak bisa dibuat",
       "deleteFailed": "Tidak bisa dihapus",
       "fieldDeleteWarning": "Kontak tetap menyimpan nilai yang sudah ada."
+    },
+    "domain": {
+      "title": "Domain kustom",
+      "description": "Pasang formulir ini di salah satu domain Anda.",
+      "connect": "Hubungkan domain baru",
+      "none": "Belum ada domain yang terhubung.",
+      "path": "Jalur",
+      "badPath": "Gunakan huruf, angka, tanda hubung, dan garis miring. /f, /embed, dan /api sudah dipakai sistem.",
+      "taken": "{path} dipakai oleh “{form}”. Pilih jalur lain.",
+      "rootTaken": "/ dipakai oleh “{form}”.",
+      "save": "Simpan alamat",
+      "saved": "Alamat disimpan.",
+      "removed": "Dilepas dari domain.",
+      "current": "Formulir ini ada di",
+      "open": "Buka",
+      "remove": "Lepas dari domain"
     }
   },
   "Api": {
@@ -8036,7 +8083,9 @@
     "popular": "Halaman populer",
     "alt": "Gelembung chat yang tersesat menjauh dari tujuannya",
     "appTitle": "Kami tidak menemukannya",
-    "appBody": "Mungkin sudah dihapus, atau Anda tidak punya akses di ruang kerja ini."
+    "appBody": "Mungkin sudah dihapus, atau Anda tidak punya akses di ruang kerja ini.",
+    "domainTitle": "Tidak ada formulir di alamat ini",
+    "domainBody": "Belum ada yang diterbitkan di sini pada {host}. Periksa tautan dengan pengirimnya."
   },
   "Assistant": {
     "title": "Asisten AI",

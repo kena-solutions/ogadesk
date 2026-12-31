@@ -151,6 +151,7 @@ export function CommandPalette() {
     for (const s of SETTINGS_SECTIONS) {
       if (s === 'overview') continue;
       if (!sectionShown(s, channels, smsAvailable)) continue;
+      if (s === 'domains' && !isFeatureEnabled('settings.domains', useCases, channels)) continue;
       const meta = SECTION_META[s];
       out.push({
         id: `settings:${s}`,

@@ -1,7 +1,7 @@
 // Public DNS lookups over HTTPS, for the ownership proof and for copying a root domain's records before it moves to us.
 
-export type DnsType = 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'CAA'
-const CODES: Record<DnsType, number> = { A: 1, CNAME: 5, MX: 15, TXT: 16, AAAA: 28, CAA: 257 }
+export type DnsType = 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'CAA' | 'NS'
+const CODES: Record<DnsType, number> = { A: 1, CNAME: 5, MX: 15, TXT: 16, AAAA: 28, CAA: 257, NS: 2 }
 
 export interface DnsRecord {
   type: DnsType
@@ -29,7 +29,7 @@ export async function lookup(name: string, type: DnsType, fetcher: Fetch = fetch
     .map((a) => {
       const rec: DnsRecord = { type, name: a.name.replace(/\.$/, '').toLowerCase(), content: a.data }
       if (type === 'TXT') rec.content = unquote(a.data)
-      if (type === 'CNAME') rec.content = a.data.replace(/\.$/, '')
+      if (type === 'CNAME' || type === 'NS') rec.content = a.data.replace(/\.$/, '')
       if (type === 'MX') {
         const [priority, host] = a.data.split(/\s+/)
         rec.priority = Number(priority)

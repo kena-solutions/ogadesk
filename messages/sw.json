@@ -4499,7 +4499,8 @@
       "webhooks": "Webhook",
       "email": "Barua pepe",
       "sms": "SMS",
-      "branding": "Chapa"
+      "branding": "Chapa",
+      "domains": "Vikoa"
     },
     "groups": {
       "account": "Akaunti",
@@ -5986,7 +5987,7 @@
       "used": "{used} kati ya {limit} vimetumika",
       "add": "Ongeza",
       "ownHint": "Weka kikoa au kikoa kidogo unachomiliki, kama forms.biasharayako.com.",
-      "rootWarning": "{domain} itaonyesha fomu yako ya OgaDesk, kwa hiyo tovuti iliyopo sasa itaacha kufunguka. Ili kuitumia, unahamishia nameserver kwetu. Tunanakili rekodi za barua pepe na nyingine tunazopata, na unazikagua kwanza. Ili kubakiza tovuti, ongeza kikoa kidogo kama forms.{domain}.",
+      "rootWarning": "{domain} itaonyesha fomu zako, hivyo tovuti iliyopo hapo itaacha kufunguka. Ili kuitumia, hamisha seva za majina kwetu. Ili kubaki na tovuti yako, ongeza kikoa kidogo kama forms.{domain}.",
       "rootUnavailable": "Vikoa vikuu bado havipatikani. Ongeza kikoa kidogo kama forms.biasharayako.com.",
       "limitReached": "Umetumia vikoa vyote vya mpango wako.",
       "upgrade": "Boresha mpango",
@@ -5996,14 +5997,9 @@
       "addAgain": "Ongeza tena",
       "remove": "Ondoa",
       "removedNote": "Imeondolewa. DNS yake bado iko kwetu: ili kuihamisha, badilisha nameserver kwa mtoa huduma wa kikoa chako.",
-      "failedNote": "Hatukuweza kuthibitisha kikoa hiki ndani ya saa 72. Bonyeza Kagua sasa ujaribu tena.",
-      "reviewHint": "Hizi ndizo tulizopata. Hatuwezi kuona rekodi zote, kwa hiyo linganisha na mtoa huduma wako wa DNS kabla ya kuendelea.",
-      "noRecords": "Hatukupata rekodi za kunakili.",
+      "failedNote": "Hatukuweza kuthibitisha kikoa hiki ndani ya saa 72. Bonyeza Angalia sasa ujaribu tena.",
       "failedRecords": "Rekodi nyekundu hazikunakiliwa.",
-      "confirm": "Ziko sawa, onyesha nameserver",
-      "nameservers": "Kwa mtoa huduma wa kikoa, badilisha nameserver ziwe hizi mbili:",
-      "homeForm": "Ukurasa wa mbele unaonyesha",
-      "homeNone": "Hakuna",
+      "nameservers": "Ulikonunua {zone}, badilisha seva zake za majina kwa hizi mbili:",
       "removeTitle": "Uondoe {domain}?",
       "removeText": "Viungo vinavyotumia anwani hii vitaacha kufanya kazi.",
       "removeRoot": "Fomu zako zitaacha kufunguka kwenye anwani hii. DNS inabaki kwetu, kwa hiyo barua pepe inaendelea hadi uhamishe nameserver.",
@@ -6024,15 +6020,13 @@
         "not_ready": "Bado haiko tayari.",
         "provider": "Mtoa huduma wetu wa vikoa hakujibu. Jaribu tena baada ya muda.",
         "plan_limit": "Mpango wako hauna nafasi ya kikoa kingine.",
-        "other": "Hitilafu imetokea. Jaribu tena."
+        "other": "Hitilafu imetokea. Jaribu tena.",
+        "path_taken": "Fomu nyingine tayari inatumia njia hiyo."
       },
       "steps": {
         "records": "Ongeza rekodi mbili za DNS",
-        "certificate": "Tunatoa cheti cha usalama",
-        "live": "Inafanya kazi",
-        "txt": "Thibitisha kikoa ni chako",
-        "review": "Kagua rekodi zako za DNS",
-        "nameservers": "Badilisha seva zako za majina"
+        "nameservers": "Badilisha seva za majina",
+        "live": "Hewani"
       },
       "recordsIntro": "Kwa mtoa huduma wa DNS wa {zone}, ongeza:",
       "recordsNote": "Watoa huduma wengine huhitaji jina kamili, kama {full}.",
@@ -6049,7 +6043,14 @@
         "certificate": "DNS yako iko sawa. Tunatoa cheti cha usalama, kwa kawaida ndani ya dakika chache."
       },
       "checkedAt": "Ilikaguliwa mwisho {time}.",
-      "nowLive": "{domain} inafanya kazi."
+      "nowLive": "{domain} inafanya kazi.",
+      "preparing": "Tunaandaa seva zako za majina. Inaweza kuchukua dakika moja.",
+      "copiedTitle": "Rekodi za DNS tulizonakili",
+      "copiedHint": "Ikiwa kikoa hiki tayari kinapokea barua pepe, linganisha na mtoa huduma wako wa DNS kabla ya kubadilisha. Hatuwezi kuona kila rekodi.",
+      "securing": "Huna kingine cha kufanya. Tunalinda anwani yako na tutakutumia barua pepe ikiwa hewani.",
+      "openHost": "Fungua {host}",
+      "download": "Pakua rekodi",
+      "addFormHint": "Ili kuweka fomu hapa, fungua fomu kisha nenda kwenye kichupo cha Kikoa maalum."
     },
     "branding": {
       "title": "Chapa",
@@ -6682,6 +6683,33 @@
       "advice": "Jibu hivi karibuni: wanaweza kuondoka wakisubiri kwa muda mrefu.",
       "cta": "Fungua gumzo",
       "someone": "Mgeni"
+    },
+    "domainStatus": {
+      "live": {
+        "subject": "{domain} iko hewani",
+        "heading": "Kikoa chako kiko hewani",
+        "body": "Hujambo {name}, {domain} imeunganishwa na kulindwa. Fungua fomu, kisha iweke kupitia kichupo cha Kikoa maalum.",
+        "cta": "Nenda kwenye fomu"
+      },
+      "waiting": {
+        "subject": "{domain} bado haijaunganishwa",
+        "heading": "Kikoa chako bado kinahitaji hatua",
+        "body": "Hujambo {name}, tumesubiri {domain} kwa siku moja.",
+        "cta": "Ona hatua"
+      },
+      "failed": {
+        "subject": "Hatukuweza kuunganisha {domain}",
+        "heading": "Kikoa chako hakikuunganishwa",
+        "body": "Hujambo {name}, tuliacha kuangalia {domain} baada ya saa 72. Rekebisha jambo lililo hapa chini, kisha bonyeza Angalia sasa.",
+        "cta": "Jaribu tena"
+      },
+      "fix": {
+        "txt": "Rekodi ya TXT haipo. Iongeze kama inavyoonyeshwa. Baadhi ya watoa huduma huongeza kikoa kwenye jina wenyewe, kwa hivyo usiandike mara mbili.",
+        "cname": "Rekodi ya CNAME haipo au inaelekea kwingine. Ielekeze kwa {target}. Futa rekodi yoyote ya A yenye jina hilo, na ikiwa DNS iko Cloudflare, zima proksi (wingu la kijivu).",
+        "nameservers": "Seva za majina hazijabadilika. Ulikonunua kikoa, ziweke kuwa: {nameservers}.",
+        "current": "Kwa sasa ni: {current}.",
+        "certificate": "DNS yako iko sawa lakini cheti hakikuweza kutolewa. Ikiwa kikoa kina rekodi ya CAA, ruhusu letsencrypt.org na pki.goog, au iondoe."
+      }
     }
   },
   "EmailSenderPicker": {
@@ -7187,7 +7215,8 @@
       "previewHint": "Hakikisho la moja kwa moja. Hakuna kinachotumwa kutoka hapa.",
       "previewHintSupport": "Hakikisho la moja kwa moja kwenye tovuti ya mfano. Bofya kitufe, hakuna kinachotumwa kutoka hapa.",
       "tabForm": "Fomu",
-      "tabDesign": "Muundo"
+      "tabDesign": "Muundo",
+      "tabDomain": "Kikoa maalum"
     },
     "edit": {
       "addField": "Ongeza sehemu",
@@ -7622,7 +7651,9 @@
         "term": "Pick a term",
         "content": "Pick a content value"
       },
-      "embedTagged": "This code is tagged with \"{name}\", so leads from this embed show under it."
+      "embedTagged": "This code is tagged with \"{name}\", so leads from this embed show under it.",
+      "changeAddress": "Badilisha anwani",
+      "useDomain": "Tumia kikoa chako"
     },
     "results": {
       "lastDays": "Siku {days} zilizopita",
@@ -7723,6 +7754,22 @@
       "createFailed": "Haikuweza kuundwa",
       "deleteFailed": "Haikuweza kufutwa",
       "fieldDeleteWarning": "Wawasiliani wanabaki na thamani zilizohifadhiwa tayari."
+    },
+    "domain": {
+      "title": "Kikoa maalum",
+      "description": "Weka fomu hii kwenye mojawapo ya vikoa vyako.",
+      "connect": "Unganisha kikoa kipya",
+      "none": "Bado hakuna vikoa vilivyounganishwa.",
+      "path": "Njia",
+      "badPath": "Tumia herufi, namba, vistari na mikwaju. /f, /embed na /api zimehifadhiwa.",
+      "taken": "{path} inatumiwa na “{form}”. Chagua njia nyingine.",
+      "rootTaken": "/ inatumiwa na “{form}”.",
+      "save": "Hifadhi anwani",
+      "saved": "Anwani imehifadhiwa.",
+      "removed": "Imeondolewa kwenye kikoa.",
+      "current": "Fomu hii iko",
+      "open": "Fungua",
+      "remove": "Ondoa kwenye kikoa"
     }
   },
   "Api": {
@@ -8036,7 +8083,9 @@
     "popular": "Sehemu maarufu",
     "alt": "Kiputo cha gumzo kilichopotea kikielea mbali na kinakoenda",
     "appTitle": "Hatukukipata",
-    "appBody": "Huenda kimefutwa, au huna ruhusa ya kukifikia katika eneo hili la kazi."
+    "appBody": "Huenda kimefutwa, au huna ruhusa ya kukifikia katika eneo hili la kazi.",
+    "domainTitle": "Hakuna fomu kwenye anwani hii",
+    "domainBody": "Hakuna kilichochapishwa hapa kwenye {host}. Hakiki kiungo na aliyekutumia."
   },
   "Assistant": {
     "title": "Msaidizi wa AI",

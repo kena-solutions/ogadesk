@@ -75,7 +75,7 @@ export async function middleware(request: NextRequest) {
   return applyPlanIntentCookie(request, applyReferralCookie(request, await handle(request)))
 }
 
-/** Where the front page of a customer's domain is rendered. */
+/** Where the pages of a customer's domain are rendered: the form at that path, or "nothing here". */
 const DOMAIN_HOME = '/domain-home'
 
 /** A customer's own hostname serves public forms and nothing else: no sign-in, no dashboard, no private API. */
@@ -84,10 +84,11 @@ function customerDomain(request: NextRequest): NextResponse | null {
   if (process.env.CUSTOM_DOMAINS_ROUTING !== 'on') return null
   if (!customerHost(request.headers.get('host'), process.env.NEXT_PUBLIC_APP_URL)) return null
   const { pathname } = request.nextUrl
-  if (!allowedOnCustomerHost(pathname)) return new NextResponse('Not found', { status: 404, headers: { 'content-type': 'text/plain' } })
-  if (pathname !== '/') return passThrough(request)
+  if (allowedOnCustomerHost(pathname)) return passThrough(request)
+  if (pathname === '/api' || pathname.startsWith('/api/')) return new NextResponse('Not found', { status: 404, headers: { 'content-type': 'text/plain' } })
+  // Every other path is a form's address or nothing: our own pages are never served here.
   const url = request.nextUrl.clone()
-  url.pathname = DOMAIN_HOME
+  url.pathname = pathname === '/' ? DOMAIN_HOME : `${DOMAIN_HOME}${pathname}`
   return NextResponse.rewrite(url, { request: { headers: publicHeaders(request) } })
 }
 

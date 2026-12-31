@@ -26,7 +26,7 @@ const LOADERS: Record<Locale, () => Promise<{ default: Record<string, unknown> }
   sw: () => import('../../../messages/sw.json'),
 }
 
-export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'ai_handoff' | 'chat_unseen' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected' | 'email_domain_ready' | 'email_mailbox_ready' | 'email_forward_confirm' | 'confirm_code' | 'channel_template' | 'send_results' | 'performance_report'
+export type EmailKind = 'welcome' | 'quota_80' | 'quota_100' | 'form_code' | 'trial_started' | 'trial_ending' | 'trial_ended' | 'template_status' | 'promise_due' | 'ai_handoff' | 'chat_unseen' | 'lead_digest' | 'whatsapp_connected' | 'ads_connected' | 'email_domain_ready' | 'email_mailbox_ready' | 'email_forward_confirm' | 'confirm_code' | 'channel_template' | 'send_results' | 'performance_report' | 'domain_status'
 
 export interface RenderedEmail {
   subject: string
@@ -182,6 +182,18 @@ export interface EmailDomainReadyVars {
   domain: string
 }
 
+export interface DomainStatusVars {
+  name: string
+  domain: string
+  state: 'live' | 'waiting' | 'failed'
+  /** What is still missing, when it is not live. */
+  cause: 'txt' | 'cname' | 'nameservers' | 'certificate'
+  target: string
+  /** The nameservers we asked for, and the ones the domain has now. */
+  nameservers: string
+  current: string
+}
+
 export interface LeadDigestVars {
   name: string
   form: string
@@ -238,6 +250,11 @@ export async function renderEmail(
   kind: 'email_domain_ready',
   locale: string | null | undefined,
   vars: EmailDomainReadyVars,
+): Promise<RenderedEmail>
+export async function renderEmail(
+  kind: 'domain_status',
+  locale: string | null | undefined,
+  vars: DomainStatusVars,
 ): Promise<RenderedEmail>
 export async function renderEmail(
   kind: 'lead_digest',
@@ -377,6 +394,19 @@ export async function renderEmail(
     const paragraphs = [t('emailDomainReady.body', values), t('emailDomainReady.next')]
     const cta = { label: t('emailDomainReady.cta'), url: `${SITE_URL}/settings?tab=email` }
     return { subject: t('emailDomainReady.subject', values), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
+  }
+
+  if (kind === 'domain_status') {
+    const v = vars as DomainStatusVars
+    const values = { name, domain: v.domain, target: v.target, nameservers: v.nameservers, current: v.current }
+    const heading = t(`domainStatus.${v.state}.heading`, values)
+    const paragraphs = [t(`domainStatus.${v.state}.body`, values)]
+    if (v.state !== 'live') {
+      paragraphs.push(t(`domainStatus.fix.${v.cause}`, values))
+      if (v.current) paragraphs.push(t('domainStatus.fix.current', values))
+    }
+    const cta = { label: t(`domainStatus.${v.state}.cta`), url: `${SITE_URL}${v.state === 'live' ? '/forms' : '/settings?tab=domains'}` }
+    return { subject: t(`domainStatus.${v.state}.subject`, values), html: layout({ heading, paragraphs, cta, footer }), text: plain(heading, paragraphs, cta, footer) }
   }
 
   if (kind === 'ads_connected') {

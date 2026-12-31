@@ -4,7 +4,7 @@ import { publicOrigin } from '@/lib/seo';
 import { resolveAuditUserId } from '@/lib/api/v1/contacts';
 import { ok, fail, toApiErrorResponse } from '@/lib/api/v1/respond';
 import { requireApiKey } from '@/lib/auth/api-context';
-import { domainOrigins } from '@/lib/domains/service';
+import { formDomains } from '@/lib/domains/addresses';
 import { serializeForm } from '@/lib/forms/api';
 import { createFormFromTemplate, FormError } from '@/lib/forms/server';
 
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       .order('created_at', { ascending: false });
     if (error) return fail('internal', 'Failed to list forms', 500);
     const origin = publicOrigin(request);
-    const domains = await domainOrigins(ctx.supabase, ctx.accountId);
+    const domains = await formDomains(ctx.supabase, ctx.accountId);
     return ok((data ?? []).map((f) => serializeForm(f, origin, false, domains)));
   } catch (err) {
     return toApiErrorResponse(err);
@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     const name = typeof b?.name === 'string' ? b.name : undefined;
     const userId = await resolveAuditUserId(ctx.supabase, ctx.accountId, ctx.managedBy === "assistant" ? ctx.createdBy : null);
     const form = await createFormFromTemplate(ctx.supabase, ctx.accountId, userId, { template, name });
-    return ok(serializeForm(form, publicOrigin(request), true, await domainOrigins(ctx.supabase, ctx.accountId)), 201);
+    return ok(serializeForm(form, publicOrigin(request), true, await formDomains(ctx.supabase, ctx.accountId)), 201);
   } catch (err) {
     if (err instanceof FormError) return fail(err.status === 400 ? 'bad_request' : 'internal', err.message, err.status);
     return toApiErrorResponse(err);

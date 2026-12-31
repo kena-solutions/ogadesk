@@ -34,7 +34,7 @@ export function customerHost(header: string | null | undefined, appUrl?: string)
 
 /** What a customer's hostname may serve: public forms and what they need. Nothing signed-in. */
 export function allowedOnCustomerHost(pathname: string): boolean {
-  return pathname === '/' || pathname === '/embed.js' || pathname === '/favicon.ico' || /^\/(f|embed|api\/public|_next)\//.test(pathname)
+  return pathname === '/embed.js' || pathname === '/favicon.ico' || /^\/(f|embed|api\/public|_next)\//.test(pathname)
 }
 
 /** A customer's own hostname from what they typed ("https://Forms.Acme.com/x" → "forms.acme.com"), or null. */
@@ -87,3 +87,27 @@ export function relativeName(name: string, host: string): string {
 /** The TXT record that proves a workspace controls a hostname. */
 export const proofName = (hostname: string) => `_ogadesk.${hostname}`
 export const proofValue = (token: string) => `ogadesk-verify=${token}`
+
+/** Paths on a customer's domain that are not a form's to take. */
+const RESERVED_PATHS = new Set(['f', 'embed', 'api', '_next', 'domain-home'])
+
+/** A form's path from what was typed ("Contact Us/" → "/contact-us"), or null. A form may always keep its own /f/ path. */
+export function formPath(input: string, publicId?: string): string | null {
+  const raw = input.trim()
+  if (publicId && raw === `/f/${publicId}`) return raw
+  const parts = raw.toLowerCase().split('/').map((p) => p.trim().replace(/\s+/g, '-')).filter(Boolean)
+  if (!parts.length) return '/'
+  const path = `/${parts.join('/')}`
+  return path.length <= 100 && parts.every((p) => /^[a-z0-9_-]+$/.test(p)) && !RESERVED_PATHS.has(parts[0]!) ? path : null
+}
+
+/** "/" while it is free on the domain, otherwise the form's name (then -2, -3…). */
+export function suggestPath(taken: Iterable<string>, formName: string): string {
+  const used = new Set(taken)
+  if (!used.has('/')) return '/'
+  const slug = formName.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60)
+  const base = formPath(slug) && slug ? slug : 'form'
+  let path = `/${base}`
+  for (let n = 2; used.has(path); n++) path = `/${base}-${n}`
+  return path
+}

@@ -219,8 +219,12 @@ describe("middleware, a customer's own domain", () => {
   it("serves public forms only, with the front page rewritten", async () => {
     process.env.CUSTOM_DOMAINS_ROUTING = "on";
     mockUser = { id: "user-1" };
-    for (const path of ["/login", "/dashboard", "/api/v1/contacts", "/api/account/domains", "/domain-home"]) {
+    for (const path of ["/api/v1/contacts", "/api/account/domains"]) {
       expect((await get(`https://forms.acme.com${path}`)).status, path).toBe(404);
+    }
+    // Our own pages are never served there: every other path is looked up as a form's address.
+    for (const path of ["/login", "/dashboard", "/domain-home"]) {
+      expect((await get(`https://forms.acme.com${path}`)).headers.get("x-middleware-rewrite"), path).toContain(`/domain-home${path}`);
     }
     expect((await get("https://forms.acme.com/f/abc123")).status).toBe(200);
     expect((await get("https://acme.ogadesk.com/api/public/forms/abc123")).status).toBe(200);

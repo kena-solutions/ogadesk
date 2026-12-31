@@ -11,7 +11,7 @@ import { BASE_DOMAIN, isRootDomain, ownHostname, proofName, proofValue } from '.
 
 export class DomainError extends Error {
   constructor(
-    readonly code: 'unavailable' | 'invalid' | 'taken' | 'not_found' | 'not_ready' | 'provider',
+    readonly code: 'unavailable' | 'invalid' | 'taken' | 'not_found' | 'not_ready' | 'provider' | 'path_taken',
     readonly status = 400,
   ) {
     super(code)
@@ -48,13 +48,12 @@ export interface DomainRow {
   cf_hostname_id: string | null
   cf_zone_id: string | null
   details: DomainDetails
-  home_form_id: string | null
   created_at: string
   expires_at: string | null
   checked_at?: string | null
 }
 
-const COLUMNS = 'id, account_id, hostname, kind, status, verify_token, verified_at, cf_hostname_id, cf_zone_id, details, home_form_id, created_at, expires_at, checked_at'
+const COLUMNS = 'id, account_id, hostname, kind, status, verify_token, verified_at, cf_hostname_id, cf_zone_id, details, created_at, expires_at, checked_at'
 const WAITING: DomainStatus[] = ['verifying', 'review', 'pending']
 const HOURS_72 = 72 * 3600_000
 
@@ -83,6 +82,18 @@ export interface Deps {
   config: DomainConfig
   fetcher?: typeof fetch
   now?: () => Date
+  /** Tells the workspace how a domain is getting on. */
+  notify?: (row: DomainRow, event: DomainEvent) => Promise<unknown>
+}
+
+/** 'waiting' is the nudge, sent once a domain has been stuck for a day. */
+export type DomainEvent = 'live' | 'waiting' | 'failed'
+const NUDGE_WHEN_LEFT = 48 * 3600_000
+
+/** An email that cannot be sent never holds a domain back. */
+async function tell(deps: Deps, row: DomainRow, event: DomainEvent): Promise<void> {
+  if (!row.account_id) return
+  await deps.notify?.(row, event).catch((err) => console.error('[domains] notice failed:', row.hostname, err instanceof Error ? err.message : err))
 }
 
 const nowOf = (d: Deps) => (d.now ?? (() => new Date()))()
@@ -129,7 +140,16 @@ export async function domainAllowance(db: SupabaseClient, accountId: string, row
   return { limit, used: ownCount(rows) }
 }
 
-/** A customer's own hostname. Nothing happens at Cloudflare until the TXT record proves it is theirs. */
+/** Another workspace is setting this root domain up. Without a TXT record first, only one at a time may. */
+async function claimedElsewhere(db: SupabaseClient, accountId: string | null, hostname: string): Promise<boolean> {
+  const { data } = await db.from('account_domains').select(COLUMNS).eq('hostname', hostname).eq('kind', 'root').in('status', WAITING)
+  return ((data ?? []) as DomainRow[]).some((r) => r.account_id !== accountId)
+}
+
+/**
+ * A customer's own hostname. A subdomain does nothing at Cloudflare until its TXT record proves it is theirs; a root
+ * domain gets its nameservers straight away, and moving to them is the proof.
+ */
 export async function addOwnDomain(db: SupabaseClient, accountId: string, input: string, deps: Deps): Promise<DomainRow> {
   if (!deps.config.enabled || !deps.config.saas) throw new DomainError('unavailable', 503)
   const hostname = ownHostname(input)
@@ -142,6 +162,7 @@ export async function addOwnDomain(db: SupabaseClient, accountId: string, input:
   if (mine && mine.status !== 'removed') return mine
   const holder = await proven(db, hostname)
   if (holder && holder.account_id !== accountId) throw new DomainError('taken', 409)
+  if (kind === 'root' && (await claimedElsewhere(db, accountId, hostname))) throw new DomainError('taken', 409)
   await assertWithinLimit(db, accountId, 'custom_domains_max', ownCount(rows))
 
   const expires_at = new Date(nowOf(deps).getTime() + HOURS_72).toISOString()
@@ -153,8 +174,21 @@ export async function addOwnDomain(db: SupabaseClient, accountId: string, input:
     .insert({ account_id: accountId, hostname, kind, status: 'verifying', verify_token, expires_at })
     .select(COLUMNS)
     .single()
+  if (error?.code === '23505') throw new DomainError('taken', 409)
   if (error || !data) throw new Error(`Could not add the domain: ${error?.message}`)
-  return data as DomainRow
+  const row = data as DomainRow
+  if (kind !== 'root') return row
+  try {
+    return await prepareZone(db, row, deps)
+  } catch (err) {
+    if (err instanceof DomainError) {
+      await db.from('account_domains').delete().eq('id', row.id)
+      throw err
+    }
+    // Cloudflare did not answer: the row waits, and the cron tries again.
+    console.error('[domains] zone setup failed:', hostname, err instanceof Error ? err.message : err)
+    return row
+  }
 }
 
 const live = (h: Hostname) => h.status === 'active' && h.ssl?.status === 'active'
@@ -164,10 +198,16 @@ async function prepareZone(db: SupabaseClient, row: DomainRow, deps: Deps): Prom
   const api = zonesOf(deps)
   const records = await copyableRecords(row.hostname, deps.fetcher)
   const zone = await api.create(row.hostname)
+  // Already live with us, so it belongs to whoever moved it here: never handed to someone new.
+  if (zone.status === 'active') throw new DomainError('taken', 409)
   const failed: DnsRecord[] = []
   for (const record of records) await api.addRecord(zone.id, record).catch(() => failed.push(record))
   for (const name of [row.hostname, `www.${row.hostname}`]) await api.addRecord(zone.id, { type: 'CNAME', name, content: deps.config.target })
-  return update(db, row, { status: 'review', cf_zone_id: zone.id, details: { nameservers: zone.name_servers, records: records.filter((r) => !failed.includes(r)), failed } })
+  return update(db, row, {
+    status: 'pending',
+    cf_zone_id: zone.id,
+    details: { nameservers: zone.name_servers, records: records.filter((r) => !failed.includes(r)), failed, waiting: 'nameservers' },
+  })
 }
 
 /** Moves one domain as far along as it can go. */
@@ -175,44 +215,47 @@ export async function checkDomain(db: SupabaseClient, row: DomainRow, deps: Deps
   if (row.status === 'active' || row.status === 'removed') return row
   let current = row
   const checked_at = nowOf(deps).toISOString()
+  const root = current.kind === 'root'
+  const later = () => new Date(nowOf(deps).getTime() + HOURS_72).toISOString()
 
   if (current.status === 'failed') {
-    const root = current.kind === 'root'
-    const status: DomainStatus = !current.verified_at || (root && !current.cf_zone_id) ? 'verifying' : root && !current.cf_hostname_id ? 'review' : 'pending'
-    current = await update(db, current, { status, expires_at: new Date(nowOf(deps).getTime() + HOURS_72).toISOString() })
+    if (root && !current.verified_at && (await claimedElsewhere(db, current.account_id, current.hostname))) throw new DomainError('taken', 409)
+    const status: DomainStatus = root ? (current.cf_zone_id ? 'pending' : 'verifying') : current.verified_at ? 'pending' : 'verifying'
+    current = await update(db, current, { status, expires_at: later() })
   }
 
-  if (!current.verified_at) {
+  if (root) {
+    if (!current.cf_zone_id) return prepareZone(db, current, deps)
+    const zone = await zonesOf(deps).get(current.cf_zone_id)
+    if (zone.status !== 'active' && !current.details.zoneLive) {
+      return update(db, current, { status: 'pending', checked_at, details: { ...current.details, waiting: 'nameservers' } })
+    }
+    // The nameservers are ours: that is the proof. The certificate gets its own 72 hours.
+    if (!current.verified_at) current = await update(db, current, { verified_at: checked_at, expires_at: later() })
+    current = { ...current, details: { ...current.details, zoneLive: true } }
+  } else if (!current.verified_at) {
     const txt = await lookup(proofName(current.hostname), 'TXT', deps.fetcher)
     if (!txt.some((r) => r.content.trim() === proofValue(current.verify_token))) return update(db, current, { checked_at, details: { ...current.details, waiting: 'txt' } })
     current = await update(db, current, { verified_at: checked_at })
   }
 
-  if (current.kind === 'root') {
-    if (current.status === 'verifying') return prepareZone(db, current, deps)
-    if (current.status === 'review') return current
-  }
-
   const api = saasOf(deps)
-  const patch: Partial<DomainRow> = { status: 'pending', checked_at }
+  const patch: Partial<DomainRow> = { status: 'pending', checked_at, details: current.details }
   let hostname: Hostname
   if (current.cf_hostname_id) hostname = await api.get(current.cf_hostname_id)
   else {
     hostname = await api.add(current.hostname)
     patch.cf_hostname_id = hostname.id
-    if (current.kind === 'root') patch.details = { ...current.details, wwwHostnameId: (await api.add(`www.${current.hostname}`)).id }
+    if (root) patch.details = { ...current.details, wwwHostnameId: (await api.add(`www.${current.hostname}`)).id }
   }
 
   let waiting: Waiting | undefined
-  if (current.kind === 'root' && current.cf_zone_id) {
-    const zone = await zonesOf(deps).get(current.cf_zone_id)
-    if (zone.status === 'active') patch.details = { ...(patch.details ?? current.details), zoneLive: true }
-    else waiting = 'nameservers'
-  }
-  if (!waiting && !live(hostname)) waiting = current.kind === 'subdomain' && !(await pointsAtUs(current.hostname, deps)) ? 'cname' : 'certificate'
+  if (!live(hostname)) waiting = !root && !(await pointsAtUs(current.hostname, deps)) ? 'cname' : 'certificate'
   patch.details = { ...(patch.details ?? current.details), waiting }
   if (!waiting) Object.assign(patch, { status: 'active', expires_at: null })
-  return update(db, current, patch)
+  const next = await update(db, current, patch)
+  if (next.status === 'active') await tell(deps, next, 'live')
+  return next
 }
 
 /** Whether the CNAME is in place. A lookup that fails says nothing, so it is not reported as missing. */
@@ -225,32 +268,8 @@ export async function checkOwnDomain(db: SupabaseClient, accountId: string, id: 
   return checkDomain(db, await ownRow(db, accountId, id), deps)
 }
 
-/** The customer has looked over the copied records: show the nameservers and start waiting for the move. */
-export async function confirmRecords(db: SupabaseClient, accountId: string, id: string, deps: Deps): Promise<DomainRow> {
-  const row = await ownRow(db, accountId, id)
-  if (row.status !== 'review') throw new DomainError('not_ready', 409)
-  const next = await update(db, row, { status: 'pending', expires_at: new Date(nowOf(deps).getTime() + HOURS_72).toISOString() })
-  return checkDomain(db, next, deps)
-}
-
-/** Which form the domain's front page shows. */
-export async function setHomeForm(db: SupabaseClient, accountId: string, id: string, formId: string | null): Promise<DomainRow> {
-  const row = await ownRow(db, accountId, id)
-  if (formId) {
-    const { data } = await db.from('forms').select('id').eq('account_id', accountId).eq('id', formId).maybeSingle()
-    if (!data) throw new DomainError('not_found', 404)
-  }
-  return update(db, row, { home_form_id: formId })
-}
-
-/** id → https origin of the workspace's live addresses, for the links handed out. Empty if they cannot be read. */
-export async function domainOrigins(db: SupabaseClient, accountId: string): Promise<Map<string, string>> {
-  const rows = await listDomains(db, accountId).catch(() => [])
-  return new Map(rows.filter((r) => r.status === 'active').map((r) => [r.id, `https://${r.hostname}`]))
-}
-
 /** Takes a row out of Cloudflare. Returns 'kept' for a root domain whose DNS lives with us. */
-async function release(row: DomainRow, deps: Deps): Promise<'gone' | 'kept'> {
+async function release(db: SupabaseClient, row: DomainRow, deps: Deps): Promise<'gone' | 'kept'> {
   const ids = [row.cf_hostname_id, row.details.wwwHostnameId].filter((x): x is string => !!x)
   if (ids.length) {
     const api = saasOf(deps)
@@ -262,15 +281,21 @@ async function release(row: DomainRow, deps: Deps): Promise<'gone' | 'kept'> {
   const zone = await api.get(row.cf_zone_id).catch(() => null)
   if (!zone) return 'gone'
   if (row.details.zoneLive || zone.status === 'active') return 'kept'
+  // Another claim on the same domain may be waiting on this zone.
+  {
+    const { data } = await db.from('account_domains').select('id').eq('cf_zone_id', row.cf_zone_id)
+    if (((data ?? []) as { id: string }[]).some((r) => r.id !== row.id)) return 'gone'
+  }
   await api.remove(row.cf_zone_id)
   return 'gone'
 }
 
 export async function removeDomain(db: SupabaseClient, accountId: string, id: string, deps: Deps): Promise<void> {
   const row = await ownRow(db, accountId, id)
-  if ((await release(row, deps)) === 'kept') {
+  if ((await release(db, row, deps)) === 'kept') {
     const details = { ...row.details, wwwHostnameId: undefined }
-    await update(db, row, { status: 'removed', cf_hostname_id: null, home_form_id: null, expires_at: null, details: { ...details, zoneLive: true } })
+    await db.from('form_addresses').delete().eq('domain_id', row.id)
+    await update(db, row, { status: 'removed', cf_hostname_id: null, expires_at: null, details: { ...details, zoneLive: true } })
     return
   }
   const { error } = await db.from('account_domains').delete().eq('id', row.id)
@@ -279,7 +304,7 @@ export async function removeDomain(db: SupabaseClient, accountId: string, id: st
 
 export interface Served {
   accountId: string
-  homeFormId: string | null
+  domainId: string
 }
 
 /**
@@ -296,19 +321,20 @@ export async function servingDomain(db: SupabaseClient, host: string): Promise<S
   const [{ limit }, rows] = await Promise.all([getLimit(db, row.account_id, 'custom_domains_max'), listDomains(db, row.account_id)])
   const position = rows.filter((r) => r.status === 'active').findIndex((r) => r.id === row.id)
   if (limit !== null && position >= limit) return null
-  return { accountId: row.account_id, homeFormId: row.home_form_id }
+  return { accountId: row.account_id, domainId: row.id }
 }
 
 /** Cron: moves waiting domains on, expires the ones nobody finished and clears deleted workspaces out of Cloudflare. */
 export async function sweepDomains(db: SupabaseClient, deps: Deps, max = 20): Promise<{ checked: number; removed: number }> {
   const now = nowOf(deps).toISOString()
-  await db.from('account_domains').update({ status: 'failed' }).in('status', WAITING).lt('expires_at', now)
+  const { data: expired } = await db.from('account_domains').update({ status: 'failed' }).in('status', WAITING).lt('expires_at', now).select(COLUMNS)
+  for (const row of (expired ?? []) as DomainRow[]) await tell(deps, row, 'failed')
 
   let removed = 0
   const { data: orphans } = await db.from('account_domains').select(COLUMNS).is('account_id', null).limit(max)
   for (const row of (orphans ?? []) as DomainRow[]) {
     try {
-      await release(row, deps)
+      await release(db, row, deps)
       await db.from('account_domains').delete().eq('id', row.id)
       removed++
     } catch (err) {
@@ -320,8 +346,11 @@ export async function sweepDomains(db: SupabaseClient, deps: Deps, max = 20): Pr
   const { data } = await db.from('account_domains').select(COLUMNS).in('status', ['verifying', 'pending']).order('checked_at', { nullsFirst: true }).limit(max)
   for (const row of (data ?? []) as DomainRow[]) {
     try {
-      await checkDomain(db, row, deps)
+      const next = await checkDomain(db, row, deps)
       checked++
+      if (next.status === 'pending' || next.status === 'verifying') {
+        if (next.expires_at && Date.parse(next.expires_at) - nowOf(deps).getTime() < NUDGE_WHEN_LEFT) await tell(deps, next, 'waiting')
+      }
     } catch (err) {
       console.error('[domains] check failed:', row.hostname, err instanceof Error ? err.message : err)
       // Still counts as a look, so one broken domain does not hold the queue.

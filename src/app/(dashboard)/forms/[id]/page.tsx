@@ -19,6 +19,8 @@ import { brandAccent } from "@/lib/brand/apply";
 import { Results } from "@/components/forms/results";
 import { SettingsSheet } from "@/components/forms/settings-sheet";
 import { DesignPanel } from "@/components/forms/design-panel";
+import { DomainPanel } from "@/components/forms/domain-panel";
+import { useFeatureGate } from "@/hooks/use-feature-gate";
 import { ShareDialog } from "@/components/forms/share-dialog";
 import { previewEditAction } from "@/lib/forms/preview-edit";
 import type { VerifyAvailability } from "@/lib/forms/verify";
@@ -49,10 +51,11 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
   const router = useRouter();
   const { accountId } = useAuth();
   const canEdit = useCan("manage-forms");
+  const featureOn = useFeatureGate();
   const data = useFormEditorData(accountId);
   const [state, dispatch] = useReducer(editorReducer, undefined, initialState);
   const [meta, setMeta] = useState<FormMeta | null>(null);
-  const [tab, setTab] = useState<"edit" | "design" | "results">("edit");
+  const [tab, setTab] = useState<"edit" | "design" | "results" | "domain">("edit");
   const [saving, setSaving] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -176,14 +179,15 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
 
       {/* Tabs and the preview's device switch share a row. */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Tabs value={tab} onValueChange={(v) => setTab(v as "edit" | "design" | "results")}>
+        <Tabs value={tab} onValueChange={(v) => setTab(v as "edit" | "design" | "results" | "domain")}>
           <TabsList>
             <TabsTrigger value="edit">{isSupport ? t("tabEdit") : t("tabForm")}</TabsTrigger>
             {!isSupport && <TabsTrigger value="design">{t("tabDesign")}</TabsTrigger>}
             <TabsTrigger value="results">{t("tabResults")}</TabsTrigger>
+            {!isSupport && featureOn("settings.domains") && <TabsTrigger value="domain">{t("tabDomain")}</TabsTrigger>}
           </TabsList>
         </Tabs>
-        {!isSupport && tab !== "results" && (
+        {!isSupport && (tab === "edit" || tab === "design") && (
           <div className="ml-auto flex gap-1">
             {(["desktop", "mobile"] as const).map((d) => {
               const Icon = d === "desktop" ? Monitor : Smartphone;
@@ -197,7 +201,9 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
         )}
       </div>
 
-      {tab === "results" ? (
+      {tab === "domain" ? (
+        <DomainPanel formId={meta.id} publicId={meta.public_id} formName={state.name} published={active} botCheck={!!state.settings.rules?.turnstile} canEdit={canEdit} />
+      ) : tab === "results" ? (
         <Results formId={meta.id} fields={state.fields} links={state.settings.shareLinks ?? []} qualification={state.settings.qualification} />
       ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -226,6 +232,7 @@ export default function FormEditorPage({ params }: { params: Promise<{ id: strin
         kind={meta.kind}
         publicId={meta.public_id}
         published={active}
+        onEditAddress={featureOn("settings.domains") ? () => { setShareOpen(false); setTab("domain"); } : undefined}
         settings={state.settings}
         patch={(p) => dispatch({ type: "settings", patch: p })}
         canEdit={canEdit}

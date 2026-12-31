@@ -4,7 +4,8 @@
 import { NextResponse } from 'next/server'
 
 import { cronAuthorized } from '@/lib/crm/secret'
-import { domainConfig, sweepDomains } from '@/lib/domains/service'
+import { domainDeps } from '@/lib/domains/http'
+import { sweepDomains } from '@/lib/domains/service'
 import { supabaseAdmin } from '@/lib/flows/admin-client'
 
 export async function POST(request: Request) {
@@ -12,7 +13,7 @@ export async function POST(request: Request) {
   if (auth === 'unconfigured') return NextResponse.json({ error: 'AUTOMATION_CRON_SECRET is not set' }, { status: 503 })
   if (auth === 'forbidden') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   const db = supabaseAdmin()
-  const config = await domainConfig(db)
-  if (!config.enabled) return NextResponse.json({ checked: 0, removed: 0 })
-  return NextResponse.json(await sweepDomains(db, { config }))
+  const deps = await domainDeps(db)
+  if (!deps.config.enabled) return NextResponse.json({ checked: 0, removed: 0 })
+  return NextResponse.json(await sweepDomains(db, deps))
 }
