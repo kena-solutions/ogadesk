@@ -37,6 +37,9 @@
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { pauseAiForHumanReply } from '@/lib/ai/pause';
+import { findExistingContact } from '@/lib/contacts/dedupe';
+import { isBusinessScopedUserId } from '@/lib/whatsapp/wa-identity';
+import { normalizePhone } from '@/lib/whatsapp/phone-utils';
 
 const COEXISTENCE_WEBHOOK_FIELDS = new Set([
   'smb_app_state_sync',
@@ -71,37 +74,56 @@ async function resolveConnectionForPhoneNumber(
   };
 }
 
-async function findOrCreateContactByPhone(
-  supabase: SupabaseClient,
-  accountId: string,
-  userId: string,
-  phone: string,
-  name: string | undefined
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-): Promise<any | null> {
-  const { data: existing } = await supabase
-    .from('contacts')
-    .select('*')
-    .eq('account_id', accountId)
-    .eq('phone', phone)
-    .maybeSingle();
-  if (existing) return existing;
+interface PersonRef {
+  /** Phone number as Meta sent it; may be empty for a username customer. */
+  phone?: string;
+  /** Business-scoped user id (BSUID), when Meta sent one. */
+  waUserId?: string | null;
+  name?: string;
+}
+
+const bsuid = (v: unknown): string | null =>
+  typeof v === 'string' && isBusinessScopedUserId(v.trim()) ? v.trim() : null;
+
+/**
+ * The contact an echo or a history thread belongs to: by BSUID first, then by the phone with the same normalised
+ * match the inbound path uses, and only then a new contact. A customer Meta identifies by username has no phone,
+ * and one saved as +234... or 0814... is the same person as 234814...: neither may be dropped or duplicated.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function findOrCreateContact(supabase: SupabaseClient, accountId: string, userId: string, who: PersonRef): Promise<any | null> {
+  const phone = normalizePhone(who.phone ?? '');
+  const waUserId = bsuid(who.waUserId);
+  if (!phone && !waUserId) return null;
+
+  const lookup = async () => {
+    if (waUserId) {
+      const { data } = await supabase.from('contacts').select('*').eq('account_id', accountId).eq('wa_user_id', waUserId).maybeSingle();
+      if (data) return data;
+    }
+    return phone ? await findExistingContact(supabase, accountId, phone) : null;
+  };
+
+  const existing = await lookup();
+  if (existing) {
+    // Stamp what Meta just told us, so the next message resolves to this same row.
+    const patch: Record<string, string> = {};
+    if (waUserId && !existing.wa_user_id) patch.wa_user_id = waUserId;
+    if (phone && !normalizePhone(existing.phone ?? '')) patch.phone = phone;
+    if (Object.keys(patch).length) await supabase.from('contacts').update(patch).eq('id', existing.id);
+    return existing;
+  }
 
   const { data: created, error } = await supabase
     .from('contacts')
-    .insert({
-      account_id: accountId,
-      user_id: userId,
-      phone,
-      name: name || phone,
-    })
+    .insert({ account_id: accountId, user_id: userId, phone, name: who.name || phone || waUserId, wa_user_id: waUserId })
     .select()
     .single();
   if (error) {
-    console.error(
-      '[coexistence-webhook] contact create failed:',
-      error.message
-    );
+    // Lost a race with the inbound path: use the row that now exists.
+    const raced = await lookup();
+    if (raced) return raced;
+    console.error('[coexistence-webhook] contact create failed:', error.message);
     return null;
   }
   return created;
@@ -169,26 +191,33 @@ export async function handleCoexistenceWebhookChange(
   }
 }
 
+interface EchoMessage {
+  id?: string;
+  to?: string;
+  recipient_id?: string;
+  // Username customers: Meta sends a business-scoped id instead of a number (field names best-guess, all tried).
+  to_user_id?: string;
+  recipient_user_id?: string;
+  type?: string;
+  text?: { body?: string };
+  image?: { caption?: string };
+  video?: { caption?: string };
+  document?: { caption?: string };
+  timestamp?: string;
+}
+
 interface EchoValue {
   metadata?: { phone_number_id?: string };
-  contacts?: Array<{ wa_id?: string; profile?: { name?: string } }>;
+  contacts?: Array<{ wa_id?: string; user_id?: string; profile?: { name?: string; username?: string } }>;
   // Best-guess key - not confirmed against live Meta docs; `messages`
   // is tried as a fallback shape.
-  message_echoes?: Array<{
-    id?: string;
-    to?: string;
-    recipient_id?: string;
-    text?: { body?: string };
-    timestamp?: string;
-  }>;
-  messages?: Array<{
-    id?: string;
-    to?: string;
-    recipient_id?: string;
-    text?: { body?: string };
-    timestamp?: string;
-  }>;
+  message_echoes?: EchoMessage[];
+  messages?: EchoMessage[];
 }
+
+/** What an echo shows in the thread. Media is not downloaded, so a photo or voice note is a bracketed placeholder. */
+const echoText = (e: EchoMessage): string =>
+  e.text?.body ?? e.image?.caption ?? e.video?.caption ?? e.document?.caption ?? `[${e.type && e.type !== 'text' ? e.type : 'message'}]`;
 
 async function handleMessageEchoes(
   rawValue: unknown,
@@ -209,17 +238,21 @@ async function handleMessageEchoes(
 
   const echoes = value.message_echoes || value.messages || [];
   for (const echo of echoes) {
-    const waTo = echo.to || echo.recipient_id || value.contacts?.[0]?.wa_id;
-    if (!waTo || !echo.id) continue;
-
-    const contact = await findOrCreateContactByPhone(
-      supabase,
-      connection.accountId,
-      connection.userId,
-      waTo,
-      value.contacts?.find((c) => c.wa_id === waTo)?.profile?.name
-    );
-    if (!contact) continue;
+    const first = value.contacts?.[0];
+    const waTo = echo.to || echo.recipient_id || first?.wa_id;
+    const waUserId = bsuid(echo.to_user_id) ?? bsuid(echo.recipient_user_id) ?? bsuid(first?.user_id);
+    if (!echo.id) continue;
+    const profile = value.contacts?.find((c) => (waTo && c.wa_id === waTo) || (waUserId && c.user_id === waUserId))?.profile;
+    const contact = await findOrCreateContact(supabase, connection.accountId, connection.userId, {
+      phone: waTo,
+      waUserId,
+      name: profile?.name ?? profile?.username,
+    });
+    if (!contact) {
+      // Never drop a reply silently: say which message and what the payload carried (no number, no text).
+      console.error('[coexistence-webhook] smb_message_echoes: no customer found for echo', echo.id, 'fields:', Object.keys(echo).join(','));
+      continue;
+    }
 
     const conversation = await findOrCreateConversationForContact(
       supabase,
@@ -245,7 +278,7 @@ async function handleMessageEchoes(
         sender_type: 'agent',
         source: 'whatsapp_app',
         content_type: 'text',
-        content_text: echo.text?.body ?? null,
+        content_text: echoText(echo),
         message_id: echo.id,
         status: 'sent',
         created_at: createdAt,
@@ -256,7 +289,7 @@ async function handleMessageEchoes(
     await supabase
       .from('conversations')
       .update({
-        last_message_text: echo.text?.body ?? '[message]',
+        last_message_text: echoText(echo),
         last_message_at: createdAt,
       })
       .eq('id', conversation.id);
@@ -280,7 +313,7 @@ interface HistoryThread {
 
 interface HistoryValue {
   metadata?: { phone_number_id?: string };
-  contacts?: Array<{ wa_id?: string; profile?: { name?: string } }>;
+  contacts?: Array<{ wa_id?: string; user_id?: string; profile?: { name?: string; username?: string } }>;
   history?: Array<{
     metadata?: { phase?: string; chunk_order?: number; progress?: number };
     threads?: HistoryThread[];
@@ -314,13 +347,13 @@ async function handleHistoryBackfill(
 
   for (const chunk of value.history || []) {
     for (const thread of chunk.threads || []) {
-      const contact = await findOrCreateContactByPhone(
-        supabase,
-        connection.accountId,
-        connection.userId,
-        thread.id,
-        value.contacts?.find((c) => c.wa_id === thread.id)?.profile?.name
-      );
+      const isUserId = bsuid(thread.id) !== null;
+      const known = value.contacts?.find((c) => c.wa_id === thread.id || c.user_id === thread.id);
+      const contact = await findOrCreateContact(supabase, connection.accountId, connection.userId, {
+        phone: isUserId ? known?.wa_id : thread.id,
+        waUserId: isUserId ? thread.id : bsuid(known?.user_id),
+        name: known?.profile?.name ?? known?.profile?.username,
+      });
       if (!contact) continue;
 
       const conversation = await findOrCreateConversationForContact(
