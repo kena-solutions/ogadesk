@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { ChevronRight, ExternalLink, Loader2 } from 'lucide-react';
+import { ChevronRight, ExternalLink, Loader2, Plus, RefreshCw } from 'lucide-react';
 
 import { DeliveryDetailDialog } from '@/components/integrations/delivery-detail-dialog';
 import { Button } from '@/components/ui/button';
@@ -17,6 +17,7 @@ import {
   api,
   AddDialog,
   IntegrationCard,
+  enabledToolCount,
   type Call,
   type Integration,
   type Usage,
@@ -38,6 +39,9 @@ import {
   type WhatsAppConnection,
 } from './catalog-page';
 import { HeaderBack } from '@/components/layout/header-back';
+import { RequireRole } from '@/components/auth/require-role';
+import { useAuth } from '@/hooks/use-auth';
+import { isFeatureEnabled } from '@/lib/features/use-cases';
 
 interface ListResponse {
   integrations: Integration[];
@@ -269,6 +273,7 @@ export function IntegrationDetail({ id }: { id: string }) {
                   whatsapp={whatsapp}
                   googleMissing={googleMissing}
                   usage={usage}
+                  enabledTotal={enabledToolCount(data?.integrations ?? [])}
                   onAdd={() => setAdding(true)}
                   onChange={() => void load()}
                 />
@@ -428,6 +433,7 @@ function ConnectBody({
   whatsapp,
   googleMissing,
   usage,
+  enabledTotal,
   onAdd,
   onChange,
 }: {
@@ -437,10 +443,44 @@ function ConnectBody({
   whatsapp: WhatsAppConnection[];
   googleMissing: boolean;
   usage?: Usage;
+  enabledTotal: number;
   onAdd: () => void;
   onChange: () => void;
 }) {
   const t = useTranslations('Integrations');
+  const { useCases } = useAuth();
+  const [busy, setBusy] = useState<'ogadesk' | 'reconnect' | null>(null);
+
+  const addOgadesk = async () => {
+    setBusy('ogadesk');
+    try {
+      await api('/api/integrations', { method: 'POST', body: JSON.stringify({ kind: 'ogadesk' }) });
+      toast.success(t('connectCard.ogadeskAdded'));
+      onChange();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : t('connectCard.failed'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  // One after another. Paused servers are left alone: reconnecting would switch them back on.
+  const live = rows.filter((r) => r.status !== 'disabled');
+  const reconnectAll = async () => {
+    setBusy('reconnect');
+    const failed: string[] = [];
+    for (const r of live) {
+      try {
+        await api(`/api/integrations/${r.id}/discover`, { method: 'POST' });
+      } catch {
+        failed.push(r.name);
+      }
+    }
+    setBusy(null);
+    if (failed.length > 0) toast.error(t('connectCard.reconnectFailed', { names: failed.join(', ') }));
+    else toast.success(t('connectCard.reconnected', { count: live.length }));
+    onChange();
+  };
 
   if (item.status === 'coming_soon')
     return (
@@ -524,6 +564,7 @@ function ConnectBody({
         </p>
       ) : null}
       {full ? <LimitNotice usage={usage} /> : null}
+      <div className="flex flex-wrap items-center gap-2">
       {canAddMore ? (
         item.kind === 'google_calendar' ? (
           <Button
@@ -542,9 +583,27 @@ function ConnectBody({
           </Button>
         )
       ) : null}
+      {item.kind === 'mcp' ? (
+        <RequireRole min="admin">
+          {isFeatureEnabled('action.ogadeskTools', useCases) && !rows.some((r) => r.config.builtin === 'ogadesk') ? (
+            <Button variant="outline" disabled={full || !!busy} onClick={() => void addOgadesk()}>
+              {busy === 'ogadesk' ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
+              {t('connectCard.addOgadesk')}
+            </Button>
+          ) : null}
+          {live.length > 0 ? (
+            <Button variant="ghost" className="ml-auto" disabled={!!busy} onClick={() => void reconnectAll()}>
+              {busy === 'reconnect' ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
+              {t('connectCard.reconnectAll')}
+            </Button>
+          ) : null}
+        </RequireRole>
+      ) : null}
+      </div>
       {rows.map((r) => (
         <div key={r.id} className="space-y-3">
           <IntegrationCard
+            enabledTotal={enabledTotal}
             integration={r}
             onChange={onChange}
             onRemoved={onChange}

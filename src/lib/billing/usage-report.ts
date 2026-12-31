@@ -31,6 +31,8 @@ async function countLive(db: SupabaseClient, table: string, accountId: string) {
 
 async function countActiveKeys(db: SupabaseClient, accountId: string) {
   const { count: n } = await db.from('api_keys').select('id', { count: 'exact', head: true }).eq('account_id', accountId).is('revoked_at', null)
+    // The built-in OgaDesk integration's own key is not one the business made.
+    .or('managed_by.is.null,managed_by.neq.integration')
   return n ?? 0
 }
 

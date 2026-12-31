@@ -19,12 +19,15 @@ import {
   Search,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
 import { hasMinRole } from '@/lib/auth/roles';
 import { getDateLocale } from '@/i18n/date-locale';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { isFeatureEnabled } from '@/lib/features/use-cases';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -83,7 +86,7 @@ function sourceDetail(s: SourceDto): string | null {
 export function KnowledgeLibrary() {
   const t = useTranslations('Agents.library');
   const locale = getDateLocale(useLocale());
-  const { accountId, accountRole } = useAuth();
+  const { accountId, accountRole, user, useCases } = useAuth();
   const canAdd = accountRole ? hasMinRole(accountRole, 'agent') : false;
   const isAdmin = accountRole ? hasMinRole(accountRole, 'admin') : false;
 
@@ -94,6 +97,8 @@ export function KnowledgeLibrary() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [reindexing, setReindexing] = useState(false);
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState<'reindex' | 'delete' | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -130,6 +135,42 @@ export function KnowledgeLibrary() {
         (!q || s.name.toLowerCase().includes(q) || (sourceDetail(s) ?? '').toLowerCase().includes(q)),
     );
   }, [sources, query, typeFilter]);
+
+  // Ticking is for rows the person may change (the server checks the same thing).
+  const bulk = isFeatureEnabled('action.knowledgeBulk', useCases);
+  const canPick = (s: SourceDto) => bulk && (isAdmin || (canAdd && s.created_by === user?.id));
+  const pickable = visible.filter(canPick).map((s) => s.id);
+  // What is ticked and still there: a search or a delete must not leave hidden rows selected.
+  const pickedIds = pickable.filter((id) => picked.has(id));
+  const allPicked = pickable.length > 0 && pickedIds.length === pickable.length;
+  const toggle = (id: string, on: boolean) =>
+    setPicked((cur) => {
+      const next = new Set(cur);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
+  const runBulk = async (action: 'reindex' | 'delete') => {
+    if (action === 'delete' && !window.confirm(t('confirmDeleteMany', { count: pickedIds.length }))) return;
+    setBulkBusy(action);
+    try {
+      const res = await fetch('/api/ai/knowledge/sources/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action, ids: pickedIds }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return void toast.error(data.error ?? t(action === 'delete' ? 'deleteFailed' : 'syncFailed'));
+      if (data.skipped > 0) toast.error(t('someSkipped', { count: data.skipped }));
+      const count = (data.done ?? []).length;
+      if (count > 0) toast.success(t(action === 'delete' ? 'deletedMany' : 'syncStartedMany', { count }));
+      setPicked(new Set());
+      await load();
+    } finally {
+      setBulkBusy(null);
+    }
+  };
 
   const resync = async (s: { id: string }) => {
     setBusyId(s.id);
@@ -216,6 +257,23 @@ export function KnowledgeLibrary() {
         </div>
       )}
 
+      {pickedIds.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
+          <span className="mr-1 text-sm font-medium text-foreground">{t('selected', { count: pickedIds.length })}</span>
+          <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setPicked(new Set())} disabled={!!bulkBusy}>
+            <X className="mr-1 h-4 w-4" /> {t('clearSelection')}
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => void runBulk('reindex')} disabled={!!bulkBusy}>
+            {bulkBusy === 'reindex' ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-1.5 h-4 w-4" />}
+            {t('reindex')}
+          </Button>
+          <Button size="sm" variant="outline" className="text-destructive hover:text-destructive" onClick={() => void runBulk('delete')} disabled={!!bulkBusy}>
+            {bulkBusy === 'delete' ? <Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> : <Trash2 className="mr-1.5 h-4 w-4" />}
+            {t('delete')}
+          </Button>
+        </div>
+      )}
+
       {sources === null ? (
         <div className="flex items-center justify-center py-16 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" />
@@ -236,6 +294,17 @@ export function KnowledgeLibrary() {
           <table className="w-full text-sm">
             <thead className="bg-muted/40 text-left text-xs text-muted-foreground">
               <tr>
+                {bulk && (
+                  <th className="w-9 py-2 pl-3">
+                    <Checkbox
+                      checked={allPicked}
+                      indeterminate={!allPicked && pickedIds.length > 0}
+                      disabled={pickable.length === 0}
+                      onCheckedChange={(v) => setPicked(new Set(v === true ? pickable : []))}
+                      aria-label={t('selectAll')}
+                    />
+                  </th>
+                )}
                 <th className="px-3 py-2 font-medium">{t('colSource')}</th>
                 <th className="whitespace-nowrap px-3 py-2 font-medium">{t('colStatus')}</th>
                 <th className="hidden whitespace-nowrap px-3 py-2 font-medium lg:table-cell">{t('colSize')}</th>
@@ -252,6 +321,12 @@ export function KnowledgeLibrary() {
                 const users = [...linked, ...viaAll];
                 return (
                   <tr key={s.id} onClick={() => setOpenId(s.id)} className="cursor-pointer border-t border-border hover:bg-muted/20">
+                    {bulk && (
+                      // Ticking must not open the panel.
+                      <td className="w-9 py-2.5 pl-3" onClick={(e) => e.stopPropagation()}>
+                        <Checkbox checked={picked.has(s.id)} disabled={!canPick(s)} onCheckedChange={(v) => toggle(s.id, v === true)} aria-label={s.name} />
+                      </td>
+                    )}
                     {/* w-full + max-w-0: takes the leftover width and truncates instead of growing to fit the name. */}
                     <td className="w-full max-w-0 px-3 py-2.5">
                       {/* No handler of its own: the click reaches the row. A button so the keyboard can open it. */}
@@ -284,7 +359,7 @@ export function KnowledgeLibrary() {
               })}
               {visible.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-3 py-8 text-center text-sm text-muted-foreground">
+                  <td colSpan={bulk ? 6 : 5} className="px-3 py-8 text-center text-sm text-muted-foreground">
                     {t('noMatches')}
                   </td>
                 </tr>

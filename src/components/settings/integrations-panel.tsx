@@ -60,6 +60,7 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { SettingsPanelHead } from './settings-panel-head';
+import { MAX_ENABLED_TOOLS } from '@/lib/integrations/tool-limits';
 
 export type Kind = 'mcp' | 'http' | 'google_calendar' | 'paystack';
 type ToolKind = 'read' | 'action';
@@ -236,6 +237,7 @@ export function IntegrationsPanel() {
             <IntegrationCard
               key={i.id}
               integration={i}
+              enabledTotal={enabledToolCount(items)}
               onChange={(next) => setItems((p) => p.map((x) => (x.id === next.id ? next : x)))}
               onRemoved={() => {
                 setItems((p) => p.filter((x) => x.id !== i.id));
@@ -295,6 +297,11 @@ export function IntegrationsPanel() {
 
 // ---------------------------------------------------------------- one integration
 
+/** Tools switched on across all integrations: what counts towards the limit. */
+export function enabledToolCount(integrations: Integration[]): number {
+  return integrations.reduce((n, i) => n + i.tools.filter((x) => x.enabled).length, 0);
+}
+
 /** Folds its children behind a quiet "AI assistant tools" row when `on`; otherwise renders them as they are. */
 function Fold({ on, title, count, children }: { on: boolean; title: string; count: number; children: React.ReactNode }) {
   if (!on) return <>{children}</>;
@@ -311,7 +318,7 @@ function Fold({ on, title, count, children }: { on: boolean; title: string; coun
   );
 }
 
-export function IntegrationCard({ integration: i, onChange, onRemoved, compact = false, before }: { integration: Integration; onChange: (i: Integration) => void; onRemoved: () => void; /** Detail page of a single-account integration: no repeated name/kind/status chips, AI tools folded away. */ compact?: boolean; /** Shown between the header and the tools (e.g. the calendars list). */ before?: React.ReactNode }) {
+export function IntegrationCard({ integration: i, onChange, onRemoved, compact = false, before, enabledTotal }: { integration: Integration; onChange: (i: Integration) => void; onRemoved: () => void; /** Detail page of a single-account integration: no repeated name/kind/status chips, AI tools folded away. */ compact?: boolean; /** Shown between the header and the tools (e.g. the calendars list). */ before?: React.ReactNode; /** Tools on across all integrations. */ enabledTotal?: number }) {
   const t = useTranslations('Settings.integrations');
   const item = catalogItem(i.kind);
   const [busy, setBusy] = useState(false);
@@ -319,6 +326,10 @@ export function IntegrationCard({ integration: i, onChange, onRemoved, compact =
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [testing, setTesting] = useState<Tool | null>(null);
   const [actionDialog, setActionDialog] = useState<{ tool: Tool | null } | null>(null);
+  const [search, setSearch] = useState('');
+  const builtin = i.config.builtin === 'ogadesk';
+  const needle = search.trim().toLowerCase();
+  const shownTools = needle ? i.tools.filter((x) => `${x.name} ${x.title ?? ''} ${x.description}`.toLowerCase().includes(needle)) : i.tools;
 
   const patchTool = async (tool: Tool, patch: Partial<Pick<Tool, 'enabled' | 'auto_approve' | 'kind'>>) => {
     const optimistic = { ...tool, ...patch, ...(patch.kind === 'read' ? { auto_approve: false } : {}) };
@@ -387,7 +398,9 @@ export function IntegrationCard({ integration: i, onChange, onRemoved, compact =
     );
 
   const detail =
-    i.kind === 'mcp'
+    builtin
+      ? t('ogadeskDetail')
+      : i.kind === 'mcp'
       ? String(i.config.url ?? '')
       : i.kind === 'paystack'
         ? `${String(i.config.currency ?? 'NGN')} · ${i.config.mode === 'test' ? t('testKey') : t('liveKey')} · ${i.secret_hints.secret_key ?? ''}`
@@ -436,7 +449,7 @@ export function IntegrationCard({ integration: i, onChange, onRemoved, compact =
                     {t('addAction')}
                   </DropdownMenuItem>
                 ) : null}
-                <DropdownMenuItem onClick={() => setEditing(true)}>{t('edit')}</DropdownMenuItem>
+                {builtin ? null : <DropdownMenuItem onClick={() => setEditing(true)}>{t('edit')}</DropdownMenuItem>}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem variant="destructive" onClick={() => setConfirmRemove(true)}>
                   {t('remove')}
@@ -453,8 +466,22 @@ export function IntegrationCard({ integration: i, onChange, onRemoved, compact =
           <p className="text-muted-foreground text-xs">{i.kind === 'http' ? t('noActions') : t('noTools')}</p>
         ) : (
           <div className="space-y-2">
+            {builtin ? (
+              <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
+                {t('ogadeskWarning')}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-2">
+              {i.tools.length > 8 ? (
+                <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('searchTools')} aria-label={t('searchTools')} className="min-w-[180px] flex-1" />
+              ) : null}
+              {enabledTotal !== undefined ? (
+                <span className="text-muted-foreground ml-auto text-xs">{t('toolsOnLimit', { count: enabledTotal, max: MAX_ENABLED_TOOLS })}</span>
+              ) : null}
+            </div>
+            {shownTools.length === 0 ? <p className="text-muted-foreground px-1 text-xs">{t('noToolMatch')}</p> : null}
             <ul className="divide-border divide-y rounded-md border">
-              {i.tools.map((tool) => {
+              {shownTools.map((tool) => {
                 const mode = tool.kind === 'read' ? 'read' : tool.auto_approve ? 'auto' : 'ask';
                 return (
                   <li key={tool.id} className="grid items-center gap-x-4 gap-y-2 px-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto]">

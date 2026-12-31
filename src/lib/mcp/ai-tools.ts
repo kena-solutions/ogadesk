@@ -33,7 +33,7 @@ const agentFields = {
   persona_behaviour: z.string().max(1500).nullable().optional(),
   persona_avoid: z.string().max(1500).nullable().optional(),
   persona_never: z.string().max(1500).nullable().optional(),
-  tool_integrations: z.array(z.string()).nullable().optional().describe('Integration ids whose tools it may use; null = all connected.'),
+  tool_integrations: z.array(z.string()).nullable().optional().describe('Integration ids whose tools it may use. Omit on create for none; null = all connected except the built-in OgaDesk one.'),
 }
 
 export function registerAiTools(server: McpServer, api: ApiClient, scopes: string[]) {

@@ -27,6 +27,7 @@ export async function GET(request: Request) {
       .from('api_keys')
       .select(SAFE_COLUMNS)
       .eq('account_id', ctx.accountId)
+      .or('managed_by.is.null,managed_by.neq.integration')
       .order('created_at', { ascending: false });
     if (error) {
       console.error('[api/v1/api-keys] list error:', error);
@@ -62,7 +63,8 @@ export async function POST(request: Request) {
       .from('api_keys')
       .select('id', { count: 'exact', head: true })
       .eq('account_id', ctx.accountId)
-      .is('revoked_at', null);
+      .is('revoked_at', null)
+      .or('managed_by.is.null,managed_by.neq.integration');
     await assertWithinLimit(ctx.supabase, ctx.accountId, 'api_keys', active ?? 0);
 
     const { plaintext, hash, prefix } = generateApiKey();

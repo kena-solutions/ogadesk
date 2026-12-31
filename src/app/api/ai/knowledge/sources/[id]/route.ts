@@ -12,13 +12,12 @@ import {
   SOURCE_LIST_COLUMNS,
   canEditSource,
 } from '@/lib/ai/ingest/route-helpers'
+import { removeSourceFile } from '@/lib/ai/ingest/source-actions'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
 
 type Params = { params: Promise<{ id: string }> }
-
-const KNOWLEDGE_BUCKET = 'knowledge-files'
 
 /**
  * GET /api/ai/knowledge/sources/[id]  (any member)
@@ -251,11 +250,7 @@ export async function DELETE(_request: Request, { params }: Params) {
       return NextResponse.json({ error: t('ai.library.deleteFailed') }, { status: 500 })
     }
 
-    const storagePath = (source.config as { storagePath?: unknown } | null)?.storagePath
-    if (source.type === 'file' && typeof storagePath === 'string' && storagePath.startsWith(`account-${accountId}/`)) {
-      const { error: rmErr } = await supabaseAdmin().storage.from(KNOWLEDGE_BUCKET).remove([storagePath])
-      if (rmErr) console.error('[ai/knowledge/sources/:id DELETE] file removal failed:', rmErr)
-    }
+    await removeSourceFile(supabaseAdmin(), accountId, source)
     return NextResponse.json({ success: true })
   } catch (err) {
     return toErrorResponse(err)

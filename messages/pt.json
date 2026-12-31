@@ -3781,7 +3781,12 @@
       "aiOnlyNote": "Estas configurações são para os assistentes de IA. Sua equipe sempre pode usá-las pela caixa de entrada.",
       "primaryCalendarFull": "Calendário principal",
       "reconnectForCalendars": "Reconecte o Google para escolher entre seus outros calendários",
-      "aiToolsTitle": "Ferramentas do assistente de IA"
+      "aiToolsTitle": "Ferramentas do assistente de IA",
+      "ogadeskDetail": "O seu próprio espaço de trabalho. Sem endereço nem chave.",
+      "ogadeskWarning": "A IA pode contar a quem está a conversar o que estas ferramentas devolvem. Ativar as de contactos ou conversas pode revelar dados de outros clientes.",
+      "searchTools": "Procurar ferramentas",
+      "noToolMatch": "Nenhuma ferramenta corresponde.",
+      "toolsOnLimit": "{count} de {max} ferramentas ativas em todas as integrações"
     },
     "webhooks": {
       "title": "Webhooks",
@@ -4502,10 +4507,7 @@
     },
     "tools": {
       "title": "Integrações que este agente pode usar",
-      "description": "As ferramentas vêm de Configurações → Integrações. Ferramentas de leitura rodam sozinhas; ações seguem a configuração de aprovação de cada ferramenta.",
-      "all": "Todas as conectadas",
-      "selected": "Somente estas",
-      "allHint": "Este agente pode usar as {count} integrações conectadas, inclusive as que você adicionar depois.",
+      "description": "Marque as que este agente pode usar. Abra uma linha para ver as ferramentas.",
       "none": "Nenhuma integração conectada ainda.",
       "connect": "Conectar uma",
       "notInPlan": "Ferramentas de IA não estão incluídas no seu plano.",
@@ -4525,7 +4527,15 @@
       },
       "asksTeammate": "Um colega aprova antes.",
       "anyTag": "Pode usar qualquer uma das suas etiquetas. Escolha algumas para limitar.",
-      "onlyTags": "Somente estas etiquetas:"
+      "onlyTags": "Somente estas etiquetas:",
+      "selectedCount": "{count} selecionadas",
+      "showAll": "Mostrar todas as ferramentas",
+      "hideAll": "Ocultar ferramentas",
+      "manage": "Ative ou desative ferramentas em Integrações",
+      "noneOn": "Nenhuma ferramenta está ativa.",
+      "reads": "Leitura",
+      "asksFirst": "Pede primeiro",
+      "automatic": "Automática"
     },
     "library": {
       "addSource": "Adicionar fonte",
@@ -4658,7 +4668,14 @@
         "none": "Não foram encontradas perguntas.",
         "failed": "Não foi possível importar as perguntas.",
         "hint": "Usa créditos de IA. A importação de um site lê até {pages} páginas."
-      }
+      },
+      "selected": "{count} selecionados",
+      "clearSelection": "Limpar",
+      "selectAll": "Selecionar tudo",
+      "confirmDeleteMany": "Eliminar da biblioteca as {count} fontes selecionadas?",
+      "deletedMany": "Fontes eliminadas: {count}",
+      "syncStartedMany": "A atualizar fontes: {count}",
+      "someSkipped": "Sem alterações: {count}"
     },
     "templates": {
       "title": "Comece com um modelo",
@@ -7244,7 +7261,13 @@
       "signIn": "Entrar com o Google",
       "connectNow": "Conectar {name}",
       "addAnother": "Adicionar outro",
-      "openSettings": "Abrir configurações"
+      "openSettings": "Abrir configurações",
+      "addOgadesk": "Adicionar OgaDesk",
+      "ogadeskAdded": "OgaDesk adicionado. Veja as ferramentas ativas.",
+      "failed": "Não funcionou. Tente novamente.",
+      "reconnectAll": "Religar tudo",
+      "reconnected": "Servidores religados: {count}",
+      "reconnectFailed": "Não foi possível religar: {names}"
     },
     "limit": {
       "tag": "Integrações",

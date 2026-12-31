@@ -470,7 +470,13 @@
       "signIn": "Masuk dengan Google",
       "connectNow": "Hubungkan {name}",
       "addAnother": "Tambah lagi",
-      "openSettings": "Buka pengaturan"
+      "openSettings": "Buka pengaturan",
+      "addOgadesk": "Tambahkan OgaDesk",
+      "ogadeskAdded": "OgaDesk ditambahkan. Periksa alat yang aktif.",
+      "failed": "Gagal. Coba lagi.",
+      "reconnectAll": "Sambungkan ulang semua",
+      "reconnected": "Server tersambung ulang: {count}",
+      "reconnectFailed": "Gagal menyambung ulang: {names}"
     },
     "limit": {
       "tag": "Integrasi",
@@ -3890,10 +3896,7 @@
     },
     "tools": {
       "title": "Integrasi yang boleh dipakai agen ini",
-      "description": "Alat berasal dari Pengaturan → Integrasi. Alat baca berjalan sendiri; tindakan mengikuti pengaturan persetujuan tiap alat.",
-      "all": "Semua yang terhubung",
-      "selected": "Hanya ini",
-      "allHint": "Agen ini bisa memakai semua {count} integrasi yang terhubung, termasuk yang ditambahkan nanti.",
+      "description": "Centang yang boleh dipakai agen ini. Buka baris untuk melihat alatnya.",
       "none": "Belum ada integrasi yang terhubung.",
       "connect": "Hubungkan satu",
       "notInPlan": "Alat AI tidak termasuk dalam paket Anda.",
@@ -3913,7 +3916,15 @@
       },
       "asksTeammate": "Rekan tim menyetujui dulu.",
       "anyTag": "Boleh memakai tag apa saja. Pilih beberapa untuk membatasi.",
-      "onlyTags": "Hanya tag ini:"
+      "onlyTags": "Hanya tag ini:",
+      "selectedCount": "{count} dipilih",
+      "showAll": "Tampilkan semua alat",
+      "hideAll": "Sembunyikan alat",
+      "manage": "Aktifkan atau matikan alat di Integrasi",
+      "noneOn": "Tidak ada alat yang aktif.",
+      "reads": "Membaca",
+      "asksFirst": "Minta izin dulu",
+      "automatic": "Otomatis"
     },
     "library": {
       "addSource": "Tambah sumber",
@@ -4046,7 +4057,14 @@
         "none": "Tidak ada pertanyaan yang ditemukan.",
         "failed": "Tidak dapat mengimpor pertanyaan.",
         "hint": "Memakai kredit AI. Impor situs web membaca hingga {pages} halaman."
-      }
+      },
+      "selected": "{count} dipilih",
+      "clearSelection": "Hapus",
+      "selectAll": "Pilih semua",
+      "confirmDeleteMany": "Hapus {count} sumber yang dipilih dari pustaka?",
+      "deletedMany": "Sumber dihapus: {count}",
+      "syncStartedMany": "Memperbarui sumber: {count}",
+      "someSkipped": "Tidak diubah: {count}"
     },
     "templates": {
       "title": "Mulai dari templat",
@@ -5593,7 +5611,12 @@
       "aiOnlyNote": "Pengaturan ini untuk asisten AI. Tim Anda selalu bisa memakainya dari Kotak Masuk.",
       "primaryCalendarFull": "Kalender utama",
       "reconnectForCalendars": "Hubungkan ulang Google untuk memilih dari kalender Anda yang lain",
-      "aiToolsTitle": "Alat asisten AI"
+      "aiToolsTitle": "Alat asisten AI",
+      "ogadeskDetail": "Ruang kerja Anda sendiri. Tanpa alamat atau kunci.",
+      "ogadeskWarning": "AI dapat memberi tahu lawan bicaranya apa yang dikembalikan alat ini. Mengaktifkan alat kontak atau obrolan dapat membocorkan data pelanggan lain.",
+      "searchTools": "Cari alat",
+      "noToolMatch": "Tidak ada alat yang cocok.",
+      "toolsOnLimit": "{count} dari {max} alat aktif di semua integrasi"
     },
     "webhooks": {
       "title": "Webhook",

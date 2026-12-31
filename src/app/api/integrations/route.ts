@@ -19,10 +19,12 @@ import {
   createSchema,
   firstIssue,
   insertTools,
+  ogadeskToolRows,
   newWebhookToken,
   prepareCreate,
 } from '@/lib/integrations/manage'
 import { ensureIfMissing, ensureSystemTable } from '@/lib/integrations/records'
+import { isOgadesk, listOgadeskTools, OGADESK_BUILTIN, revokeOgadeskKey } from '@/lib/integrations/ogadesk'
 import { APPOINTMENTS_PACK } from '@/lib/field-packs/appointments'
 import { PAYMENTS_PACK } from '@/lib/field-packs/payments'
 import { publicOrigin } from '@/lib/seo'
@@ -123,6 +125,7 @@ export async function POST(request: Request) {
     if (body.kind === 'google_calendar') {
       return NextResponse.json({ error: 'Use "Connect with Google" to add Google Calendar.' }, { status: 400 })
     }
+    if (body.kind === OGADESK_BUILTIN) return await addOgadesk(ctx)
     const parsed = createSchema.safeParse(body)
     if (!parsed.success) return NextResponse.json({ error: firstIssue(parsed.error) }, { status: 400 })
 
@@ -153,4 +156,33 @@ export async function POST(request: Request) {
   } catch (err) {
     return integrationError(err, 'POST /api/integrations')
   }
+}
+
+/** One click: the workspace's own tools. No address or token, one per workspace. */
+async function addOgadesk(ctx: Awaited<ReturnType<typeof requireRole>>) {
+  const db = supabaseAdmin()
+  if (!(await integrationIsLive('mcp', db))) return NextResponse.json({ error: 'This integration is not available.' }, { status: 403 })
+  const { data: mcp } = await db.from('integrations').select('config').eq('account_id', ctx.accountId).eq('kind', 'mcp')
+  if ((mcp ?? []).some(isOgadesk)) return NextResponse.json({ error: 'OgaDesk is already added.' }, { status: 409 })
+  await assertCanAddIntegration(db, ctx.accountId)
+  const tools = ogadeskToolRows(await listOgadeskTools(db, ctx.accountId))
+  const { data: row, error } = await db
+    .from('integrations')
+    .insert({ kind: 'mcp', name: 'OgaDesk', config: { builtin: OGADESK_BUILTIN }, account_id: ctx.accountId, created_by: ctx.userId, status: 'connected', last_ok_at: new Date().toISOString() })
+    .select(INTEGRATION_PUBLIC_COLUMNS)
+    .single()
+  if (error || !row) {
+    if (error?.code === '23505') return NextResponse.json({ error: 'OgaDesk is already added.' }, { status: 409 })
+    console.error('[POST /api/integrations] ogadesk', error)
+    await revokeOgadeskKey(db, ctx.accountId)
+    return NextResponse.json({ error: 'Could not save the integration' }, { status: 500 })
+  }
+  try {
+    await insertTools(db, ctx.accountId, row.id as string, tools)
+  } catch (e) {
+    await db.from('integrations').delete().eq('id', row.id)
+    await revokeOgadeskKey(db, ctx.accountId)
+    throw e
+  }
+  return NextResponse.json({ integration: row }, { status: 201 })
 }

@@ -5,7 +5,7 @@ vi.mock('@/lib/whatsapp/encryption', () => ({ decrypt: (s: string) => s }))
 import { loadToolRuntime } from './registry'
 
 // A chainable stand-in for the few supabase calls the registry makes.
-function fakeDb(tools: Record<string, unknown>[], opts: { feature?: boolean } = {}) {
+function fakeDb(tools: Record<string, unknown>[], opts: { feature?: boolean; integrations?: Record<string, unknown>[] } = {}) {
   const inserted: Record<string, unknown>[] = []
   const q = (table: string) => {
     const chain: Record<string, unknown> = {}
@@ -13,7 +13,7 @@ function fakeDb(tools: Record<string, unknown>[], opts: { feature?: boolean } = 
     const data = () => {
       if (table === 'account_subscriptions') return { plan_id: 'pro', status: 'active', limit_overrides: {}, feature_overrides: {} }
       if (table === 'plans') return { name: 'Pro', limits: {}, features: { ai_tools: opts.feature !== false } }
-      if (table === 'integrations') return [{ id: 'i1', kind: 'paystack', name: 'Paystack', status: 'connected', config: { currency: 'NGN' }, secrets: JSON.stringify({ secret_key: 'sk_test_1' }) }]
+      if (table === 'integrations') return opts.integrations ?? [{ id: 'i1', kind: 'paystack', name: 'Paystack', status: 'connected', config: { currency: 'NGN' }, secrets: JSON.stringify({ secret_key: 'sk_test_1' }) }]
       if (table === 'integration_tools') return tools
       return null
     }
@@ -82,5 +82,14 @@ describe('loadToolRuntime', () => {
   it('no tools without the plan feature, or when the agent is limited to no integrations', async () => {
     expect(await loadToolRuntime(fakeDb([linkTool], { feature: false }).db, ctx('draft'))).toBeNull()
     expect(await loadToolRuntime(fakeDb([linkTool]).db, { ...ctx('draft'), allowedIntegrations: [] })).toBeNull()
+  })
+
+  it('gives an agent OgaDesk only when it was picked, never through "all integrations"', async () => {
+    const ogadesk = { id: 'i1', kind: 'mcp', name: 'OgaDesk', status: 'connected', config: { builtin: 'ogadesk' }, secrets: null }
+    const listForms = { ...checkTool, name: 'list_forms' }
+    const db = () => fakeDb([listForms], { integrations: [ogadesk] }).db
+    expect(await loadToolRuntime(db(), ctx('draft'))).toBeNull()
+    const picked = await loadToolRuntime(db(), { ...ctx('draft'), allowedIntegrations: ['i1'] })
+    expect(picked!.specs.map((x) => x.name)).toEqual(['ogadesk__list_forms'])
   })
 })

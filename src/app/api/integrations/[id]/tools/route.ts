@@ -5,7 +5,7 @@ import { NextResponse } from 'next/server'
 import { requireRole } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { assertPublicHttps } from '@/lib/ai/tools/guarded-fetch'
-import { TOOL_PUBLIC_COLUMNS, firstIssue, httpToolRow, httpToolSchema } from '@/lib/integrations/manage'
+import { TOOL_PUBLIC_COLUMNS, firstIssue, enabledToolRoom, httpToolRow, httpToolSchema } from '@/lib/integrations/manage'
 import { integrationError, readJson } from '@/lib/integrations/http'
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -26,7 +26,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const headerNames = Array.isArray(integration.config?.header_names) ? (integration.config.header_names as string[]) : []
     const { data, error } = await db
       .from('integration_tools')
-      .insert({ ...httpToolRow(parsed.data, headerNames), account_id: ctx.accountId, integration_id: id })
+      .insert({ ...httpToolRow(parsed.data, headerNames), enabled: (await enabledToolRoom(db, ctx.accountId)) > 0, account_id: ctx.accountId, integration_id: id })
       .select(TOOL_PUBLIC_COLUMNS)
       .single()
     if (error) {

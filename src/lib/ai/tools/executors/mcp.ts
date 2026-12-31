@@ -106,7 +106,7 @@ export class McpClient {
     return { serverName: info?.name ?? null }
   }
 
-  async listTools(max = 100): Promise<McpTool[]> {
+  async listTools(max = 250): Promise<McpTool[]> {
     const out: McpTool[] = []
     let cursor: string | undefined
     for (let page = 0; page < 10 && out.length < max; page++) {

@@ -24,7 +24,7 @@ export interface ApiKeyRow {
   expires_at: string | null;
   revoked_at: string | null;
   /** 'assistant' = the in-app assistant's per-user key; 'oauth' = an OAuth-connected app. Null = a normal key. */
-  managed_by?: 'assistant' | 'oauth' | null;
+  managed_by?: 'assistant' | 'oauth' | 'integration' | null;
 }
 
 /**

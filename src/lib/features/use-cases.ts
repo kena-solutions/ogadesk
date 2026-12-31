@@ -69,6 +69,8 @@ export const featureUseCases = {
   'action.aiRouter': NON_DEV, // the Router (classifier) agent on the new-agent screen
   'action.faqImport': NON_DEV, // import FAQs from a file, web page or website into a Q&A source
   'action.aiAgentDraft': NON_DEV, // "Draft with AI" / "Edit with AI" for AI agents
+  'action.knowledgeBulk': NON_DEV, // tick several knowledge sources to re-index or delete them
+  'action.ogadeskTools': NON_DEV, // one-click "Add OgaDesk" tools for AI agents on the MCP server page
   'action.integrationActions': ['support', 'sales'], // Book now / Send payment link in the contact panel
   'action.aiAssistant': ALL, // the floating assistant button and Ctrl/Cmd+J
 

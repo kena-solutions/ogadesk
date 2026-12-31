@@ -96,4 +96,17 @@ describe('followUpInstruction', () => {
     expect(followUpInstruction('Pay', 'https://paystack.com/pay/x', true)).toMatch(/include it exactly/)
     expect(followUpInstruction('Pay', 'HTTP 500', false)).toMatch(/Do not share technical details/)
   })
+
+  it('lets only an admin approve an OgaDesk action', async () => {
+    const call: Row = { id: 'c1', account_id: 'a1', status: 'pending_approval', expires_at: null, arguments: {}, tool_id: 't1', integration_id: 'i1', tool_name: 'OgaDesk · Remove a teammate', conversation_id: null }
+    const db = fakeDb({
+      ai_tool_calls: [call],
+      integrations: [{ id: 'i1', account_id: 'a1', config: { builtin: 'ogadesk' } }],
+      workspace_members: [{ account_id: 'a1', user_id: 'agent1', account_role: 'agent' }],
+    })
+    expect(await decideToolCall(db, { accountId: 'a1', callId: 'c1', userId: 'agent1', decision: 'approve' }, { now: () => NOW })).toEqual({ status: 'forbidden' })
+    expect(call.status).toBe('pending_approval')
+    // Saying no is open to any teammate.
+    expect(await decideToolCall(db, { accountId: 'a1', callId: 'c1', userId: 'agent1', decision: 'reject' }, { now: () => NOW })).toEqual({ status: 'rejected' })
+  })
 })

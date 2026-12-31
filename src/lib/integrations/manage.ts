@@ -6,6 +6,8 @@ import { decrypt, encrypt } from '@/lib/whatsapp/encryption'
 import { assertPublicHttps } from '@/lib/ai/tools/guarded-fetch'
 import { discoverMcpTools, type McpTool } from '@/lib/ai/tools/executors/mcp'
 import { PAYSTACK_TOOLS, verifyPaystackKey } from '@/lib/ai/tools/executors/paystack'
+import { isOgadesk, listOgadeskTools, OGADESK_DEFAULT_ON } from './ogadesk'
+import { MAX_ENABLED_TOOLS, MAX_STORED_TOOLS } from './tool-limits'
 
 // Settings → Integrations: create / update / discover. Used by the /api/integrations routes (admins only, writes with
 // the service-role client because the encrypted `secrets` column is not writable or readable from the browser).
@@ -165,7 +167,7 @@ export function httpToolRow(t: HttpToolInput, headerNames: string[]) {
 export function mcpToolRows(tools: McpTool[]) {
   return tools
     .filter((t) => /^[A-Za-z0-9_.-]{1,64}$/.test(t.name))
-    .slice(0, 64)
+    .slice(0, MAX_STORED_TOOLS)
     .map((t) => ({
       name: t.name,
       title: t.title ?? t.annotations?.title ?? null,
@@ -181,7 +183,7 @@ export function paystackToolRows() {
   return PAYSTACK_TOOLS.map((t) => ({ name: t.name, title: t.title, description: t.description, input_schema: t.inputSchema, kind: t.kind, source: 'builtin' as const, config: {} }))
 }
 
-export type ToolRowInput = { name: string; title: string | null; description: string; input_schema: Record<string, unknown>; kind: 'read' | 'action'; source: 'discovered' | 'defined' | 'builtin'; config: Record<string, unknown> }
+export type ToolRowInput = { name: string; title: string | null; description: string; input_schema: Record<string, unknown>; kind: 'read' | 'action'; source: 'discovered' | 'defined' | 'builtin'; config: Record<string, unknown>; enabled?: boolean }
 
 /** Room for one more connected integration. Every kind counts (AI tools, ad accounts, conversion feeds, Google Contacts), as in the database's insert-time limit. */
 export async function assertIntegrationRoom(db: SupabaseClient, accountId: string) {
@@ -242,10 +244,28 @@ export async function prepareCreate(input: CreateInput, deps: Deps = {}) {
   }
 }
 
+/** How many more tools the workspace may switch on. */
+export async function enabledToolRoom(db: SupabaseClient, accountId: string): Promise<number> {
+  const { count } = await db.from('integration_tools').select('id', { count: 'exact', head: true }).eq('account_id', accountId).eq('enabled', true)
+  return Math.max(0, MAX_ENABLED_TOOLS - (count ?? 0))
+}
+
+/** New tools are switched on unless they say otherwise, and only while there is room. */
 export async function insertTools(db: SupabaseClient, accountId: string, integrationId: string, tools: ToolRowInput[]) {
   if (!tools.length) return
-  const { error } = await db.from('integration_tools').insert(tools.map((t) => ({ ...t, account_id: accountId, integration_id: integrationId })))
+  let room = await enabledToolRoom(db, accountId)
+  const rows = tools.map((t) => {
+    const enabled = t.enabled !== false && room > 0
+    if (enabled) room--
+    return { ...t, enabled, account_id: accountId, integration_id: integrationId }
+  })
+  const { error } = await db.from('integration_tools').insert(rows)
   if (error) throw new Error(error.message)
+}
+
+/** The built-in OgaDesk tools as rows: everything listed, only the harmless ones switched on. */
+export function ogadeskToolRows(tools: McpTool[]): ToolRowInput[] {
+  return (mcpToolRows(tools) as ToolRowInput[]).map((t) => ({ ...t, enabled: OGADESK_DEFAULT_ON.has(t.name) }))
 }
 
 /**
@@ -253,13 +273,17 @@ export async function insertTools(db: SupabaseClient, accountId: string, integra
  * deleted, existing ones keep the business's enabled / auto-approve / kind choices but get the new description + schema.
  */
 export async function rediscoverMcp(db: SupabaseClient, integration: { id: string; account_id: string; config: Record<string, unknown>; secrets: string | null }, deps: Deps = {}) {
+  const builtin = isOgadesk(integration)
   const sec = readSecrets(integration.secrets)
-  const found = await discoverMcpTools(mcpConn(String(integration.config.url ?? ''), sec.token, integration.config.header_name as string | null, deps))
-  const rows = mcpToolRows(found.tools)
+  const found = builtin
+    ? { serverName: 'OgaDesk', tools: await listOgadeskTools(db, integration.account_id) }
+    : await discoverMcpTools(mcpConn(String(integration.config.url ?? ''), sec.token, integration.config.header_name as string | null, deps))
+  const rows = mcpToolRows(found.tools) as ToolRowInput[]
   const { data: existing } = await db.from('integration_tools').select('id, name').eq('integration_id', integration.id)
   const have = new Map((existing ?? []).map((r) => [r.name as string, r.id as string]))
   const next = new Set(rows.map((r) => r.name))
-  const added = rows.filter((r) => !have.has(r.name))
+  // A tool that appears later in OgaDesk stays off until someone switches it on.
+  const added = rows.filter((r) => !have.has(r.name)).map((r) => (builtin ? { ...r, enabled: false } : r))
   for (const r of rows.filter((x) => have.has(x.name))) {
     await db.from('integration_tools').update({ title: r.title, description: r.description, input_schema: r.input_schema }).eq('id', have.get(r.name)!)
   }
@@ -283,7 +307,9 @@ export async function prepareUpdate(
   let secretsChanged = false
   const config = { ...current.config }
 
-  if (current.kind === 'mcp') {
+  if (current.kind === 'mcp' && isOgadesk(current)) {
+    if (input.url !== undefined || input.token !== undefined || input.header_name !== undefined) throw new IntegrationInputError('OgaDesk has no address or token to change.')
+  } else if (current.kind === 'mcp') {
     if (input.url !== undefined) {
       await (deps.check ?? assertPublicHttps)(input.url).catch((e: Error) => { throw new IntegrationInputError(e.message) })
       config.url = input.url

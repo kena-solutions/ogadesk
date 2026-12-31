@@ -1,6 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
+import { hasMinRole, type AccountRole } from '@/lib/auth/roles'
 import { agentNameOf } from '@/lib/integrations/activity'
+import { isOgadesk } from '@/lib/integrations/ogadesk'
 import { capOutput } from './types'
 import { executeIntegrationTool, redact, type IntegrationRow, type ToolRow } from './registry'
 import { CRM_ACTION_IDS, runCrmAction, type CrmActionId } from './crm'
@@ -15,6 +17,8 @@ export type Decision = 'approve' | 'reject'
 export type DecisionOutcome =
   | { status: 'not_found' }
   | { status: 'conflict' }
+  /** OgaDesk actions run with admin rights, so only an admin may approve one. */
+  | { status: 'forbidden' }
   | { status: 'expired' }
   | { status: 'rejected' }
   | { status: 'approved' | 'error'; result: string; toolName: string; conversationId: string | null }
@@ -53,6 +57,15 @@ export async function decideToolCall(
   if (call.expires_at && Date.parse(call.expires_at) <= now()) {
     await db.from('ai_tool_calls').update({ status: 'expired', arguments: safeArgs }).eq('id', call.id).eq('status', 'pending_approval')
     return { status: 'expired' }
+  }
+
+  if (args.decision === 'approve' && !call.builtin && call.integration_id) {
+    const { data: target } = await db.from('integrations').select('config').eq('id', call.integration_id).eq('account_id', args.accountId).maybeSingle()
+    if (target && isOgadesk(target as { config: Record<string, unknown> })) {
+      const { data: me } = await db.from('workspace_members').select('account_role').eq('account_id', args.accountId).eq('user_id', args.userId).maybeSingle()
+      const role = (me as { account_role?: AccountRole } | null)?.account_role
+      if (!role || !hasMinRole(role, 'admin')) return { status: 'forbidden' }
+    }
   }
 
   // Claim: only the first decision wins (two teammates clicking at once).

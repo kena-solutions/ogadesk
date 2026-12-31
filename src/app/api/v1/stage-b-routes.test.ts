@@ -34,6 +34,7 @@ vi.mock('@/lib/auth/api-context', () => ({
             in: (k: string, v: unknown) => (call.filters.push([k, v]), b),
             is: (k: string, v: unknown) => (call.filters.push([k, v]), b),
             order: () => b,
+            or: () => b,
             single: () => Promise.resolve({ data: { id: 'new-key', name: 'n', scopes: [] }, error: null }),
             maybeSingle: () =>
               Promise.resolve({

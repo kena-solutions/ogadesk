@@ -3781,7 +3781,12 @@
       "aiOnlyNote": "이 설정은 AI 어시스턴트용입니다. 팀원은 받은편지함에서 언제든 사용할 수 있습니다.",
       "primaryCalendarFull": "기본 캘린더",
       "reconnectForCalendars": "다른 캘린더 중에서 고르려면 Google을 다시 연결하세요",
-      "aiToolsTitle": "AI 어시스턴트 도구"
+      "aiToolsTitle": "AI 어시스턴트 도구",
+      "ogadeskDetail": "내 워크스페이스입니다. 주소나 키가 필요 없습니다.",
+      "ogadeskWarning": "AI는 이 도구가 반환한 내용을 대화 상대에게 말할 수 있습니다. 연락처나 채팅 도구를 켜면 다른 고객의 정보가 노출될 수 있습니다.",
+      "searchTools": "도구 검색",
+      "noToolMatch": "일치하는 도구가 없습니다.",
+      "toolsOnLimit": "전체 연동에서 도구 {max}개 중 {count}개 켜짐"
     },
     "webhooks": {
       "title": "웹훅",
@@ -4502,10 +4507,7 @@
     },
     "tools": {
       "title": "이 에이전트가 사용할 수 있는 통합",
-      "description": "도구는 설정 → 통합에서 가져옵니다. 조회 도구는 자동으로 실행되고, 작업은 각 도구의 승인 설정을 따릅니다.",
-      "all": "연결된 모든 통합",
-      "selected": "선택한 통합만",
-      "allHint": "이 에이전트는 나중에 추가하는 것을 포함해 연결된 통합 {count}개를 모두 사용할 수 있습니다.",
+      "description": "이 에이전트가 사용할 연동을 선택하세요. 행을 열면 도구가 보입니다.",
       "none": "아직 연결된 통합이 없습니다.",
       "connect": "연결하기",
       "notInPlan": "AI 도구는 요금제에 포함되어 있지 않습니다.",
@@ -4525,7 +4527,15 @@
       },
       "asksTeammate": "팀원이 먼저 승인합니다.",
       "anyTag": "모든 태그를 사용할 수 있습니다. 일부를 선택해 제한하세요.",
-      "onlyTags": "다음 태그만:"
+      "onlyTags": "다음 태그만:",
+      "selectedCount": "{count}개 선택됨",
+      "showAll": "모든 도구 보기",
+      "hideAll": "도구 숨기기",
+      "manage": "연동에서 도구 켜고 끄기",
+      "noneOn": "켜진 도구가 없습니다.",
+      "reads": "읽기",
+      "asksFirst": "먼저 확인",
+      "automatic": "자동"
     },
     "library": {
       "addSource": "출처 추가",
@@ -4658,7 +4668,14 @@
         "none": "질문을 찾지 못했습니다.",
         "failed": "질문을 가져오지 못했습니다.",
         "hint": "AI 크레딧을 사용합니다. 웹사이트는 최대 {pages}페이지까지 읽습니다."
-      }
+      },
+      "selected": "{count}개 선택됨",
+      "clearSelection": "해제",
+      "selectAll": "모두 선택",
+      "confirmDeleteMany": "선택한 소스 {count}개를 라이브러리에서 삭제할까요?",
+      "deletedMany": "삭제한 소스: {count}개",
+      "syncStartedMany": "업데이트 중인 소스: {count}개",
+      "someSkipped": "변경하지 않음: {count}개"
     },
     "templates": {
       "title": "템플릿으로 시작",
@@ -7244,7 +7261,13 @@
       "signIn": "Google로 로그인",
       "connectNow": "{name} 연결",
       "addAnother": "하나 더 추가",
-      "openSettings": "설정 열기"
+      "openSettings": "설정 열기",
+      "addOgadesk": "OgaDesk 추가",
+      "ogadeskAdded": "OgaDesk를 추가했습니다. 켜진 도구를 확인하세요.",
+      "failed": "실패했습니다. 다시 시도하세요.",
+      "reconnectAll": "모두 다시 연결",
+      "reconnected": "다시 연결한 서버: {count}개",
+      "reconnectFailed": "다시 연결하지 못함: {names}"
     },
     "limit": {
       "tag": "연동",

@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server'
 import { requireRole } from '@/lib/auth/account'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { INTEGRATION_PUBLIC_COLUMNS, firstIssue, prepareUpdate, updateSchema, type IntegrationKind } from '@/lib/integrations/manage'
+import { isOgadesk, revokeOgadeskKey } from '@/lib/integrations/ogadesk'
 import { integrationError, readJson } from '@/lib/integrations/http'
 
 type Params = { params: Promise<{ id: string }> }
@@ -39,12 +40,13 @@ export async function DELETE(_request: Request, { params }: Params) {
     const ctx = await requireRole('admin')
     const { id } = await params
     const db = supabaseAdmin()
-    const { data, error } = await db.from('integrations').delete().eq('id', id).eq('account_id', ctx.accountId).select('id')
+    const { data, error } = await db.from('integrations').delete().eq('id', id).eq('account_id', ctx.accountId).select('id, config')
     if (error) {
       console.error('[DELETE /api/integrations/:id]', error)
       return NextResponse.json({ error: 'Could not remove the integration' }, { status: 500 })
     }
     if (!data?.length) return NextResponse.json({ error: 'Integration not found' }, { status: 404 })
+    if (data.some(isOgadesk)) await revokeOgadeskKey(db, ctx.accountId)
     return NextResponse.json({ ok: true })
   } catch (err) {
     return integrationError(err, 'DELETE /api/integrations/:id')

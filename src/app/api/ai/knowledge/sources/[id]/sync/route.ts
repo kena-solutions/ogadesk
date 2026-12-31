@@ -4,7 +4,6 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import {
   SOURCE_COLUMNS,
-  queueSourceSync,
   runKnowledgeQueue,
   type SourceRow,
 } from '@/lib/ai/ingest/pipeline'
@@ -13,6 +12,7 @@ import {
   SOURCE_LIST_COLUMNS,
   canEditSource,
 } from '@/lib/ai/ingest/route-helpers'
+import { queueReindex } from '@/lib/ai/ingest/source-actions'
 import { getT } from '@/lib/i18n/translate'
 
 const t = getT('Api')
@@ -47,16 +47,7 @@ export async function POST(_request: Request, { params }: Params) {
     const source = row as unknown as SourceRow
     const admin = supabaseAdmin()
 
-    if (source.type === 'url' || source.type === 'website') {
-      await queueSourceSync(admin, source)
-    } else {
-      // Clear the hash so unchanged text is still re-embedded.
-      await admin
-        .from('ai_knowledge_documents')
-        .update({ status: 'queued', error: null, content_hash: null })
-        .eq('source_id', id)
-      await admin.from('ai_knowledge_sources').update({ status: 'processing', error: null }).eq('id', id)
-    }
+    await queueReindex(admin, source)
     await runKnowledgeQueue(admin, { deadline: Date.now() + IN_REQUEST_BUDGET_MS, onlySourceId: id })
 
     const { data: fresh } = await supabase

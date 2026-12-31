@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { CRON_JOBS, CRON_ORIGIN, runScheduled, type CronEnv } from './run'
+import { CRON_JOBS, CRON_ORIGIN, JOB_CONCURRENCY, runScheduled, type CronEnv } from './run'
 
 const fetchSelf = vi.fn()
 const env = (over: Partial<CronEnv> = {}): CronEnv => ({
@@ -103,6 +103,20 @@ describe('runScheduled', () => {
       .mockResolvedValueOnce(new Response('{}', { status: 200 }))
     const out = await runScheduled(env())
     expect(out.map((o) => o.result)).toEqual(['error', 503, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200])
+  })
+
+  it('runs only a few jobs at once, and still all of them', async () => {
+    let inFlight = 0
+    let most = 0
+    fetchSelf.mockImplementation(async () => {
+      most = Math.max(most, ++inFlight)
+      await new Promise((resolve) => setTimeout(resolve, 1))
+      inFlight--
+      return new Response('{}', { status: 200 })
+    })
+    const out = await runScheduled(env())
+    expect(most).toBe(JOB_CONCURRENCY)
+    expect(out.map((o) => o.job)).toEqual(CRON_JOBS.map((j) => j.name))
   })
 
   it('lists exactly the jobs the app has endpoints for', () => {

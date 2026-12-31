@@ -3781,7 +3781,12 @@
       "aiOnlyNote": "These settings are for AI assistants. Your team can always use these from the Inbox.",
       "primaryCalendarFull": "Primary calendar",
       "reconnectForCalendars": "Reconnect Google to choose from your other calendars",
-      "aiToolsTitle": "AI assistant tools"
+      "aiToolsTitle": "AI assistant tools",
+      "ogadeskDetail": "Your own workspace. No address or key needed.",
+      "ogadeskWarning": "The AI can tell whoever it is chatting with what these tools return. Switching on contact or chat tools can reveal other customers’ details.",
+      "searchTools": "Search tools",
+      "noToolMatch": "No tool matches.",
+      "toolsOnLimit": "{count} of {max} tools on, across all integrations"
     },
     "webhooks": {
       "title": "Webhooks",
@@ -4502,10 +4507,7 @@
     },
     "tools": {
       "title": "Integrations this agent can use",
-      "description": "Tools come from Settings → Integrations. Read tools run on their own; actions follow each tool’s approval setting.",
-      "all": "All connected",
-      "selected": "Only these",
-      "allHint": "This agent can use all {count} connected integrations, including ones you add later.",
+      "description": "Tick the ones this agent may use. Open a row to see its tools.",
       "none": "No integrations connected yet.",
       "connect": "Connect one",
       "notInPlan": "AI tools aren’t included in your plan.",
@@ -4525,7 +4527,15 @@
       },
       "asksTeammate": "A teammate approves it first.",
       "anyTag": "Can use any of your tags. Pick some to limit it.",
-      "onlyTags": "Only these tags:"
+      "onlyTags": "Only these tags:",
+      "selectedCount": "{count} selected",
+      "showAll": "Show all tools",
+      "hideAll": "Hide tools",
+      "manage": "Turn tools on or off in Integrations",
+      "noneOn": "No tools are switched on.",
+      "reads": "Reads",
+      "asksFirst": "Asks first",
+      "automatic": "Automatic"
     },
     "library": {
       "addSource": "Add source",
@@ -4658,7 +4668,14 @@
         "none": "No questions were found there.",
         "failed": "Couldn't import the questions.",
         "hint": "Uses AI credits. A website import reads up to {pages} pages."
-      }
+      },
+      "selected": "{count} selected",
+      "clearSelection": "Clear",
+      "selectAll": "Select all",
+      "confirmDeleteMany": "Delete the {count} selected sources from the library?",
+      "deletedMany": "Sources deleted: {count}",
+      "syncStartedMany": "Updating sources: {count}",
+      "someSkipped": "Left unchanged: {count}"
     },
     "templates": {
       "title": "Start from a template",
@@ -7244,7 +7261,13 @@
       "signIn": "Sign in with Google",
       "connectNow": "Connect {name}",
       "addAnother": "Add another",
-      "openSettings": "Open settings"
+      "openSettings": "Open settings",
+      "addOgadesk": "Add OgaDesk",
+      "ogadeskAdded": "OgaDesk added. Check which tools are on.",
+      "failed": "That did not work. Please try again.",
+      "reconnectAll": "Reconnect all",
+      "reconnected": "Servers reconnected: {count}",
+      "reconnectFailed": "Could not reconnect: {names}"
     },
     "limit": {
       "tag": "Integrations",

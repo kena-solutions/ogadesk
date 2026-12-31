@@ -470,7 +470,13 @@
       "signIn": "Ingia na Google",
       "connectNow": "Unganisha {name}",
       "addAnother": "Ongeza nyingine",
-      "openSettings": "Fungua mipangilio"
+      "openSettings": "Fungua mipangilio",
+      "addOgadesk": "Ongeza OgaDesk",
+      "ogadeskAdded": "OgaDesk imeongezwa. Angalia zana zilizowashwa.",
+      "failed": "Haikufanikiwa. Jaribu tena.",
+      "reconnectAll": "Unganisha zote tena",
+      "reconnected": "Seva zilizounganishwa tena: {count}",
+      "reconnectFailed": "Imeshindwa kuunganisha tena: {names}"
     },
     "limit": {
       "tag": "Miunganisho",
@@ -3890,10 +3896,7 @@
     },
     "tools": {
       "title": "Miunganisho ambayo wakala huyu anaweza kutumia",
-      "description": "Zana zinatoka Mipangilio → Miunganisho. Zana za kusoma zinaendeshwa zenyewe; vitendo vinafuata mpangilio wa idhini wa kila zana.",
-      "all": "Yote iliyounganishwa",
-      "selected": "Hii tu",
-      "allHint": "Wakala huyu anaweza kutumia miunganisho yote {count}, pamoja na utakayoongeza baadaye.",
+      "description": "Weka alama kwa wakala huyu anavyoweza kutumia. Fungua safu kuona zana zake.",
       "none": "Bado hakuna miunganisho.",
       "connect": "Unganisha mmoja",
       "notInPlan": "Zana za AI hazijajumuishwa kwenye mpango wako.",
@@ -3913,7 +3916,15 @@
       },
       "asksTeammate": "Mwenzako huidhinisha kwanza.",
       "anyTag": "Anaweza kutumia tagi yoyote. Chagua baadhi kuweka kikomo.",
-      "onlyTags": "Tagi hizi pekee:"
+      "onlyTags": "Tagi hizi pekee:",
+      "selectedCount": "{count} imechaguliwa",
+      "showAll": "Onyesha zana zote",
+      "hideAll": "Ficha zana",
+      "manage": "Washa au zima zana kwenye Miunganisho",
+      "noneOn": "Hakuna zana iliyowashwa.",
+      "reads": "Husoma",
+      "asksFirst": "Huuliza kwanza",
+      "automatic": "Kiotomatiki"
     },
     "library": {
       "addSource": "Ongeza chanzo",
@@ -4046,7 +4057,14 @@
         "none": "Hakuna maswali yaliyopatikana.",
         "failed": "Imeshindwa kuleta maswali.",
         "hint": "Inatumia salio la AI. Tovuti husomwa hadi kurasa {pages}."
-      }
+      },
+      "selected": "{count} vimechaguliwa",
+      "clearSelection": "Ondoa",
+      "selectAll": "Chagua zote",
+      "confirmDeleteMany": "Futa vyanzo {count} vilivyochaguliwa kwenye maktaba?",
+      "deletedMany": "Vyanzo vilivyofutwa: {count}",
+      "syncStartedMany": "Vyanzo vinavyosasishwa: {count}",
+      "someSkipped": "Hazikubadilishwa: {count}"
     },
     "templates": {
       "title": "Anza na kiolezo",
@@ -5593,7 +5611,12 @@
       "aiOnlyNote": "Mipangilio hii ni ya wasaidizi wa AI. Timu yako inaweza kuzitumia kila wakati kutoka Kikasha.",
       "primaryCalendarFull": "Kalenda kuu",
       "reconnectForCalendars": "Unganisha Google tena ili kuchagua kati ya kalenda zako nyingine",
-      "aiToolsTitle": "Zana za msaidizi wa AI"
+      "aiToolsTitle": "Zana za msaidizi wa AI",
+      "ogadeskDetail": "Eneo lako la kazi. Hakuna anwani wala ufunguo.",
+      "ogadeskWarning": "AI inaweza kumwambia anayezungumza naye kile zana hizi zinarudisha. Kuwasha zana za anwani au mazungumzo kunaweza kufichua taarifa za wateja wengine.",
+      "searchTools": "Tafuta zana",
+      "noToolMatch": "Hakuna zana inayolingana.",
+      "toolsOnLimit": "Zana {count} kati ya {max} zimewashwa kwa miunganisho yote"
     },
     "webhooks": {
       "title": "Webhook",

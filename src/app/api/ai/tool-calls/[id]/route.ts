@@ -31,6 +31,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const out = await decideToolCall(db, { accountId: ctx.accountId, callId: id, userId: ctx.userId, decision })
     if (out.status === 'not_found') return NextResponse.json({ error: 'Not found' }, { status: 404 })
     if (out.status === 'conflict') return NextResponse.json({ error: 'Someone already decided on this action.' }, { status: 409 })
+    if (out.status === 'forbidden') return NextResponse.json({ error: 'Only an admin can approve this action.' }, { status: 403 })
     if (out.status === 'expired') return NextResponse.json({ error: 'This request expired.', status: 'expired' }, { status: 410 })
     if (out.status === 'rejected') return NextResponse.json({ status: 'rejected' })
 

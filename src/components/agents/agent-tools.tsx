@@ -1,12 +1,12 @@
 'use client';
 
-// Which integrations (Settings → Integrations) this agent's AI may use. All connected ones by default.
+// What this agent's AI may do in a chat, and which integrations it may use: a list to tick, each showing its tools.
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
+import { ChevronDown, Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -18,7 +18,6 @@ import { useAuth } from '@/hooks/use-auth';
 import { isFeatureEnabled } from '@/lib/features/use-cases';
 import { CRM_ACTIONS, CRM_ACTION_IDS, type AgentActions, type CrmActionId } from '@/lib/ai/tools/crm-actions';
 import type { Tag } from '@/types';
-import { SegmentedControl } from '@/components/ui/segmented-control';
 import type { AgentDto } from '@/lib/ai/agents-client';
 
 interface IntegrationLite {
@@ -26,7 +25,8 @@ interface IntegrationLite {
   name: string;
   kind: string;
   status: string;
-  tools: { enabled: boolean }[];
+  config?: { builtin?: string };
+  tools: { id: string; name: string; title: string | null; kind: 'read' | 'action'; enabled: boolean; auto_approve: boolean }[];
 }
 
 export function AgentTools({ agent, canEdit, onSaved }: { agent: AgentDto; canEdit: boolean; onSaved: (a: AgentDto) => void }) {
@@ -36,16 +36,20 @@ export function AgentTools({ agent, canEdit, onSaved }: { agent: AgentDto; canEd
   const [tags, setTags] = useState<Tag[]>([]);
   const [items, setItems] = useState<IntegrationLite[] | null>(null);
   const [enabled, setEnabled] = useState(true);
-  const [mode, setMode] = useState<'all' | 'selected'>(agent.tool_integrations ? 'selected' : 'all');
-  const [selected, setSelected] = useState<Set<string>>(new Set(agent.tool_integrations ?? []));
+  // null until the list has loaded: an agent still on "all integrations" shows every one of them ticked.
+  const [selected, setSelected] = useState<Set<string> | null>(agent.tool_integrations ? new Set(agent.tool_integrations) : null);
+  const [open, setOpen] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     fetch('/api/integrations', { cache: 'no-store' })
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error())))
       .then((j: { integrations?: IntegrationLite[]; usage?: { enabled: boolean } }) => {
-        setItems(j.integrations ?? []);
+        const list = j.integrations ?? [];
+        setItems(list);
         setEnabled(j.usage?.enabled !== false);
+        // "All" never included OgaDesk, so it starts unticked.
+        setSelected((cur) => cur ?? new Set(list.filter((i) => i.config?.builtin !== 'ogadesk').map((i) => i.id)));
       })
       .catch(() => setItems([]));
   }, []);
@@ -79,7 +83,8 @@ export function AgentTools({ agent, canEdit, onSaved }: { agent: AgentDto; canEd
 
   const save = async () => {
     setSaving(true);
-    const tool_integrations = mode === 'all' ? null : [...selected];
+    // Unchanged if the list never loaded: saving must not wipe what the agent had.
+    const tool_integrations = selected && enabled ? [...selected] : (agent.tool_integrations ?? null);
     try {
       const res = await fetch(`/api/ai/agents/${agent.id}`, {
         method: 'PATCH',
@@ -96,18 +101,28 @@ export function AgentTools({ agent, canEdit, onSaved }: { agent: AgentDto; canEd
     }
   };
 
+  // Ad accounts, contact sync and the like give the AI nothing to call, so they are not offered.
+  const withTools = (items ?? []).filter((i) => i.tools.length > 0);
+  const allOpen = withTools.length > 0 && withTools.every((i) => open.has(i.id));
+  const flip = (set: Set<string>, id: string, on: boolean) => {
+    const next = new Set(set);
+    if (on) next.add(id);
+    else next.delete(id);
+    return next;
+  };
+
   const integrations = (
     <Card>
       <CardHeader>
         <CardTitle className="text-base">{t('title')}</CardTitle>
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className="space-y-3">
         {!items ? (
           <Loader2 className="text-primary size-5 animate-spin" />
         ) : !enabled ? (
           <p className="text-muted-foreground text-sm">{t('notInPlan')}</p>
-        ) : items.length === 0 ? (
+        ) : withTools.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             {t('none')}{' '}
             <Link href="/integrations" className="text-primary underline-offset-4 hover:underline">
@@ -116,45 +131,61 @@ export function AgentTools({ agent, canEdit, onSaved }: { agent: AgentDto; canEd
           </p>
         ) : (
           <>
-            <SegmentedControl
-              value={mode}
-              onChange={setMode}
-              disabled={!canEdit}
-              options={[
-                { value: 'all', label: t('all') },
-                { value: 'selected', label: t('selected') },
-              ]}
-              className="w-fit"
-            />
-            {mode === 'selected' ? (
-              <ul className="space-y-2">
-                {items.map((i) => (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground text-xs">
+                {t('selectedCount', { count: withTools.filter((i) => selected?.has(i.id)).length })}
+              </span>
+              <Button variant="ghost" size="sm" onClick={() => setOpen(new Set(allOpen ? [] : withTools.map((i) => i.id)))}>
+                {allOpen ? t('hideAll') : t('showAll')}
+              </Button>
+            </div>
+            <ul className="divide-y divide-border rounded-md border border-border">
+              {withTools.map((i) => {
+                const on = i.tools.filter((x) => x.enabled);
+                const expanded = open.has(i.id);
+                return (
                   <li key={i.id}>
-                    <label className="flex items-center gap-2 text-sm">
+                    <div className="flex items-center gap-3 px-3">
                       <Checkbox
-                        checked={selected.has(i.id)}
+                        checked={selected?.has(i.id) ?? false}
                         disabled={!canEdit}
-                        onCheckedChange={(v) =>
-                          setSelected((s) => {
-                            const n = new Set(s);
-                            if (v === true) n.add(i.id);
-                            else n.delete(i.id);
-                            return n;
-                          })
-                        }
+                        onCheckedChange={(v) => setSelected((s) => flip(s ?? new Set(), i.id, v === true))}
+                        aria-label={i.name}
                       />
-                      <span>{i.name}</span>
-                      <span className="text-muted-foreground text-xs">
-                        {t('toolCount', { count: i.tools.filter((x) => x.enabled).length })}
-                        {i.status !== 'connected' ? ` · ${t('paused')}` : ''}
-                      </span>
-                    </label>
+                      <button
+                        type="button"
+                        onClick={() => setOpen((s) => flip(s, i.id, !expanded))}
+                        aria-expanded={expanded}
+                        className="flex min-w-0 flex-1 items-center gap-2 py-3 text-left text-sm"
+                      >
+                        <span className="min-w-0 truncate font-medium text-foreground">{i.name}</span>
+                        <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                          {t('toolCount', { count: on.length })}
+                          {i.status !== 'connected' ? ` · ${t('paused')}` : ''}
+                        </span>
+                        <ChevronDown className={cn('size-4 shrink-0 text-muted-foreground transition-transform', expanded && 'rotate-180')} />
+                      </button>
+                    </div>
+                    {expanded && (
+                      <ul className="space-y-1 pb-3 pl-10 pr-3">
+                        {on.length === 0 && <li className="text-xs text-muted-foreground">{t('noneOn')}</li>}
+                        {on.map((x) => (
+                          <li key={x.id} className="flex items-center justify-between gap-3 text-xs">
+                            <span className="min-w-0 truncate text-foreground">{x.title || x.name}</span>
+                            <span className="shrink-0 text-muted-foreground">
+                              {x.kind === 'read' ? t('reads') : x.auto_approve ? t('automatic') : t('asksFirst')}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted-foreground text-xs">{t('allHint', { count: items.filter((i) => i.status === 'connected').length })}</p>
-            )}
+                );
+              })}
+            </ul>
+            <Link href="/integrations" className="inline-block text-xs text-primary underline-offset-4 hover:underline">
+              {t('manage')}
+            </Link>
             <p className="text-muted-foreground text-xs">{t('safetyHint')}</p>
           </>
         )}

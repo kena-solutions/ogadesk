@@ -32,6 +32,8 @@ export const MINUTE_CRON = '* * * * *'
 /** The host the self-call is addressed to; the binding routes it to this Worker. */
 export const CRON_ORIGIN = 'https://ogadesk.com'
 const JOB_TIMEOUT_MS = 50_000
+/** Every job is a full app request in this Worker's 128 MB, so only a few run at once. */
+export const JOB_CONCURRENCY = 3
 
 export const CRON_JOBS: readonly CronJob[] = [
   // Drain the CRM / email outbox (retries after a provider outage).
@@ -82,30 +84,39 @@ export const CRON_JOBS: readonly CronJob[] = [
 
 export type CronOutcome = { job: string; result: number | 'skipped' | 'error' }
 
-/** Run every job independently: one failing never stops the others. */
+/** Run every job independently, a few at a time: one failing never stops the others. */
 export async function runScheduled(env: CronEnv, cron?: string): Promise<CronOutcome[]> {
   const jobs = cron ? CRON_JOBS.filter((j) => !!j.everyMinute === (cron === MINUTE_CRON)) : CRON_JOBS
-  return Promise.all(
-    jobs.map(async (job): Promise<CronOutcome> => {
-      const secret = env[job.secret]
-      if (!secret) {
-        console.warn(`[cron] ${job.name} skipped: ${job.secret} is not set`)
-        return { job: job.name, result: 'skipped' }
-      }
-      try {
-        const res = await env.WORKER_SELF_REFERENCE.fetch(
-          new Request(`${CRON_ORIGIN}${job.path}`, {
-            method: job.method,
-            headers: { 'x-cron-secret': secret },
-            signal: AbortSignal.timeout(JOB_TIMEOUT_MS),
-          }),
-        )
-        if (!res.ok) console.error(`[cron] ${job.name} answered ${res.status}`)
-        return { job: job.name, result: res.status }
-      } catch (err) {
-        console.error(`[cron] ${job.name} failed:`, err instanceof Error ? err.message : err)
-        return { job: job.name, result: 'error' }
-      }
-    }),
-  )
+  const run = async (job: CronJob): Promise<CronOutcome> => {
+    const secret = env[job.secret]
+    if (!secret) {
+      console.warn(`[cron] ${job.name} skipped: ${job.secret} is not set`)
+      return { job: job.name, result: 'skipped' }
+    }
+    try {
+      const res = await env.WORKER_SELF_REFERENCE.fetch(
+        new Request(`${CRON_ORIGIN}${job.path}`, {
+          method: job.method,
+          headers: { 'x-cron-secret': secret },
+          signal: AbortSignal.timeout(JOB_TIMEOUT_MS),
+        }),
+      )
+      if (!res.ok) console.error(`[cron] ${job.name} answered ${res.status}`)
+      return { job: job.name, result: res.status }
+    } catch (err) {
+      console.error(`[cron] ${job.name} failed:`, err instanceof Error ? err.message : err)
+      return { job: job.name, result: 'error' }
+    }
+  }
+
+  const outcomes = new Array<CronOutcome>(jobs.length)
+  let next = 0
+  const worker = async () => {
+    while (next < jobs.length) {
+      const i = next++
+      outcomes[i] = await run(jobs[i])
+    }
+  }
+  await Promise.all(Array.from({ length: JOB_CONCURRENCY }, worker))
+  return outcomes
 }

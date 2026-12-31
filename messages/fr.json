@@ -3781,7 +3781,12 @@
       "aiOnlyNote": "Ces réglages concernent les assistants IA. Votre équipe peut toujours les utiliser depuis la boîte de réception.",
       "primaryCalendarFull": "Agenda principal",
       "reconnectForCalendars": "Reconnectez Google pour choisir parmi vos autres agendas",
-      "aiToolsTitle": "Outils de l'assistant IA"
+      "aiToolsTitle": "Outils de l'assistant IA",
+      "ogadeskDetail": "Votre propre espace de travail. Ni adresse ni clé.",
+      "ogadeskWarning": "L’IA peut répéter à son interlocuteur ce que ces outils renvoient. Activer les outils de contacts ou de discussions peut révéler les données d’autres clients.",
+      "searchTools": "Rechercher un outil",
+      "noToolMatch": "Aucun outil ne correspond.",
+      "toolsOnLimit": "{count} outils activés sur {max}, toutes intégrations confondues"
     },
     "webhooks": {
       "title": "Webhooks",
@@ -4502,10 +4507,7 @@
     },
     "tools": {
       "title": "Intégrations que cet agent peut utiliser",
-      "description": "Les outils viennent de Paramètres → Intégrations. Les outils de lecture s’exécutent seuls ; les actions suivent le réglage d’approbation de chaque outil.",
-      "all": "Toutes les connectées",
-      "selected": "Seulement celles-ci",
-      "allHint": "Cet agent peut utiliser les {count} intégrations connectées, y compris celles ajoutées plus tard.",
+      "description": "Cochez celles que cet agent peut utiliser. Ouvrez une ligne pour voir ses outils.",
       "none": "Aucune intégration connectée.",
       "connect": "En connecter une",
       "notInPlan": "Les outils IA ne sont pas inclus dans votre forfait.",
@@ -4525,7 +4527,15 @@
       },
       "asksTeammate": "Un collègue l’approuve d’abord.",
       "anyTag": "Peut utiliser n’importe lequel de vos tags. Choisissez-en pour limiter.",
-      "onlyTags": "Seulement ces tags :"
+      "onlyTags": "Seulement ces tags :",
+      "selectedCount": "{count} sélectionnées",
+      "showAll": "Afficher tous les outils",
+      "hideAll": "Masquer les outils",
+      "manage": "Activer ou désactiver des outils dans Intégrations",
+      "noneOn": "Aucun outil n’est activé.",
+      "reads": "Lecture",
+      "asksFirst": "Demande d’abord",
+      "automatic": "Automatique"
     },
     "library": {
       "addSource": "Ajouter une source",
@@ -4658,7 +4668,14 @@
         "none": "Aucune question n'a été trouvée.",
         "failed": "Impossible d'importer les questions.",
         "hint": "Utilise des crédits IA. L'import d'un site lit jusqu'à {pages} pages."
-      }
+      },
+      "selected": "{count} sélectionnés",
+      "clearSelection": "Effacer",
+      "selectAll": "Tout sélectionner",
+      "confirmDeleteMany": "Supprimer les {count} sources sélectionnées de la bibliothèque ?",
+      "deletedMany": "Sources supprimées : {count}",
+      "syncStartedMany": "Mise à jour des sources : {count}",
+      "someSkipped": "Laissées inchangées : {count}"
     },
     "templates": {
       "title": "Partir d'un modèle",
@@ -7244,7 +7261,13 @@
       "signIn": "Se connecter avec Google",
       "connectNow": "Connecter {name}",
       "addAnother": "Ajouter un autre",
-      "openSettings": "Ouvrir les paramètres"
+      "openSettings": "Ouvrir les paramètres",
+      "addOgadesk": "Ajouter OgaDesk",
+      "ogadeskAdded": "OgaDesk ajouté. Vérifiez les outils activés.",
+      "failed": "Cela n’a pas fonctionné. Réessayez.",
+      "reconnectAll": "Tout reconnecter",
+      "reconnected": "Serveurs reconnectés : {count}",
+      "reconnectFailed": "Reconnexion impossible : {names}"
     },
     "limit": {
       "tag": "Intégrations",

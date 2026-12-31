@@ -11,6 +11,8 @@ import { capOutput } from './types'
 import { loadCrmRuntime, type AgentActions } from './crm'
 import { agentNameOf } from '@/lib/integrations/activity'
 import type { ExecContext, ToolResult } from '@/lib/integrations/context'
+import { callOgadeskTool, isOgadesk } from '@/lib/integrations/ogadesk'
+import { MAX_ENABLED_TOOLS } from '@/lib/integrations/tool-limits'
 
 // Which tools the AI may use for one reply, and how a call is executed and recorded.
 //   - plan feature `ai_tools` must be on (else no tools at all)
@@ -111,6 +113,12 @@ export async function executeIntegrationTool(
   const sec = secretsOf(integration)
   switch (integration.kind) {
     case 'mcp': {
+      if (isOgadesk(integration)) {
+        // The workspace comes from the stored row, never from anything the caller or the model sent.
+        const { data: row } = await db.from('integrations').select('account_id').eq('id', integration.id).single()
+        if (!row) return { text: 'This integration no longer exists.', isError: true }
+        return callOgadeskTool(db, row.account_id as string, tool.name, args)
+      }
       const url = String(integration.config.url ?? '')
       const headerName = typeof integration.config.header_name === 'string' && integration.config.header_name ? integration.config.header_name : null
       return callMcpTool({ url, token: headerName ? undefined : sec.token, headers: headerName && sec.token ? { [headerName]: sec.token } : {}, fetch: deps.fetch }, tool.name, args)
@@ -176,11 +184,13 @@ async function loadIntegrationRuntime(db: SupabaseClient, ctx: ToolContext, deps
       if (ctx.allowedIntegrations.length === 0) return null
       q = q.in('id', ctx.allowedIntegrations)
     }
-    const { data: integrations } = await q
-    if (!integrations || integrations.length === 0) return null
-    const byId = new Map((integrations as IntegrationRow[]).map((i) => [i.id, i]))
+    const { data: connected } = await q
+    // "All integrations" never includes OgaDesk: it reaches the workspace's own data, so an agent must be given it.
+    const integrations = ((connected ?? []) as IntegrationRow[]).filter((i) => ctx.allowedIntegrations || !isOgadesk(i))
+    if (integrations.length === 0) return null
+    const byId = new Map(integrations.map((i) => [i.id, i]))
     const { data: tools } = await db.from('integration_tools').select('id, integration_id, name, title, description, input_schema, kind, enabled, auto_approve, config')
-      .eq('account_id', ctx.accountId).eq('enabled', true).in('integration_id', [...byId.keys()]).limit(64)
+      .eq('account_id', ctx.accountId).eq('enabled', true).in('integration_id', [...byId.keys()]).limit(MAX_ENABLED_TOOLS)
     if (!tools || tools.length === 0) return null
 
     const taken = new Set<string>()
