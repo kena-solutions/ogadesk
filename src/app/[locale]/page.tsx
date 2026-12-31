@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { CalendarClock, Check, MessageSquareText, MousePointerClick, Repeat, Send, ShieldCheck, Wallet, X } from 'lucide-react'
+import { CalendarClock, Check, Gift, MessageSquareText, MousePointerClick, Repeat, Send, ShieldCheck, Wallet, X } from 'lucide-react'
 import { notFound } from 'next/navigation'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { buttonVariants } from '@/components/ui/button'
@@ -77,6 +77,17 @@ function money(amount: number, currency: string, locale: string, free: string, f
     maximumFractionDigits: 2,
   }).format(shown.amount)
   return shown.converted ? `≈ ${text}` : text
+}
+
+// One text can cost a fraction of the currency's unit, so more decimals than a plan price.
+function textPrice(price: { amount: number; currency: string; converted: boolean }, locale: string) {
+  const text = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency: price.currency,
+    minimumFractionDigits: Number.isInteger(price.amount) ? 0 : 2,
+    maximumFractionDigits: 3,
+  }).format(price.amount)
+  return price.converted ? `≈ ${text}` : text
 }
 
 function limitText(v: number | null | undefined, locale: string, unlimited: string) {
@@ -204,14 +215,15 @@ export default async function LandingPage({
     .then(({ data }) => !!data.user)
     .catch(() => false)
 
+  const fxLoad = getDisplayCurrency()
   const [plans, rawLocale, t, tSales, tb, fx, sms] = await Promise.all([
     getPublicPlans(),
     getLocale(),
     getTranslations('Landing'),
     getTranslations('TalkToSales'),
     getTranslations('Settings.billing'),
-    getDisplayCurrency(),
-    smsPublicOffer(),
+    fxLoad,
+    fxLoad.then((c) => smsPublicOffer(c.current)),
   ])
   const locale = isLocale(rawLocale) ? rawLocale : 'en'
   const periodLabel: Record<Period, string> = { monthly: t('pricing.monthly'), quarterly: t('pricing.quarterly'), annual: t('pricing.annually') }
@@ -320,13 +332,17 @@ export default async function LandingPage({
                 </div>
               ))}
             </div>
-            <div className="mx-auto mt-6 flex max-w-2xl flex-col items-center gap-1 text-center text-sm text-muted-foreground">
-              <p className="flex items-center gap-2"><MessageSquareText className="size-4 text-primary" aria-hidden />{t('sms.countries', { countries: countryNames(sms.countries, locale) })}</p>
-              <p>{t('sms.price', { price: (() => { const p = toDisplay(fx, sms.usdPerText, 'USD'); return new Intl.NumberFormat(locale, { style: 'currency', currency: p.currency, minimumFractionDigits: 0, maximumFractionDigits: 3 }).format(p.amount) })() })}</p>
-              {sms.freeOnSignup > 0 && <p>{t('sms.free', { count: sms.freeOnSignup.toLocaleString(locale) })}</p>}
-            </div>
-            <div className="mt-6 text-center">
-              <Link href={signedIn ? '/broadcasts?channel=sms' : '/signup'} className={buttonVariants({ variant: 'outline' })}>
+            <div className="mt-4 flex flex-col items-center gap-5 rounded-2xl border bg-card p-6 text-center sm:flex-row sm:justify-between sm:text-left">
+              <div>
+                <p className="text-2xl font-bold">{t('sms.price', { price: textPrice(sms.price, locale) })}</p>
+                <ul className="mt-2 flex flex-col items-center gap-x-5 gap-y-1 text-sm text-muted-foreground sm:flex-row sm:flex-wrap">
+                  <li className="flex items-center gap-2"><MessageSquareText className="size-4 shrink-0 text-primary" aria-hidden />{t('sms.countries', { countries: countryNames(sms.countries, locale) })}</li>
+                  {sms.freeOnSignup > 0 && (
+                    <li className="flex items-center gap-2"><Gift className="size-4 shrink-0 text-primary" aria-hidden />{t('sms.free', { count: sms.freeOnSignup.toLocaleString(locale) })}</li>
+                  )}
+                </ul>
+              </div>
+              <Link href={signedIn ? '/broadcasts?channel=sms' : '/signup'} className={cn(buttonVariants({ size: 'lg' }), 'shrink-0')}>
                 {signedIn ? t('sms.open') : t('sms.cta')}
               </Link>
             </div>
