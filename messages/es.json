@@ -3217,7 +3217,7 @@
       "testNetworkError": "No se pudo conectar con el proveedor.",
       "embeddingsKey": "Clave de embeddings",
       "optionalSemanticSearch": "(opcional: habilita la búsqueda semántica en la base de conocimiento)",
-      "embeddingsHint": "Una clave de OpenAI que se usa solo para generar embeddings de tu base de conocimiento (text-embedding-3-small){sameKeyText}. Déjala en blanco para usar búsqueda por palabras clave. Bórrala para desactivar la búsqueda semántica.",
+      "embeddingsHint": "Una clave de OpenAI de respaldo para buscar por significado en tu conocimiento (text-embedding-3-small){sameKeyText}, usada cuando OgaDesk AI no puede. Déjala en blanco para recurrir a la búsqueda por palabras clave.",
       "sameKeyText": ": puede ser la misma clave de arriba",
       "behaviour": "Comportamiento",
       "enableAssistant": "Activar asistente de IA",
@@ -4646,6 +4646,18 @@
         "failed": "{count, plural, =1 {# fuente falló al sincronizar} other {# fuentes fallaron al sincronizar}}.",
         "stale": "{count, plural, =1 {# fuente está} other {# fuentes están}} desactualizada(s). Vuelve a sincronizarlas para refrescar las respuestas.",
         "fixNow": "Actualizar ahora"
+      },
+      "faqImport": {
+        "label": "Importar desde",
+        "run": "Importar",
+        "reading": "Leyendo…",
+        "part": "Leyendo la parte {part} de {parts}…",
+        "page": "Leyendo la página {page} de {pages}…",
+        "stop": "Detener",
+        "done": "{count, plural, =1 {# pregunta añadida} other {# preguntas añadidas}}. Revísalas antes de guardar.",
+        "none": "No se encontraron preguntas.",
+        "failed": "No se pudieron importar las preguntas.",
+        "hint": "Usa créditos de IA. La importación de un sitio lee hasta {pages} páginas."
       }
     },
     "templates": {
@@ -5458,7 +5470,8 @@
         "urlInvalid": "Escribe una dirección web http(s) válida",
         "fileInvalid": "El archivo subido no es válido",
         "fileEmpty": "No se encontró texto en el archivo",
-        "queryRequired": "la consulta es obligatoria"
+        "queryRequired": "la consulta es obligatoria",
+        "faqPaused": "La IA está en pausa por ahora."
       },
       "platformNotInPlan": "La IA de OgaDesk no está incluida en tu plan. Mejora tu plan o usa tu propia clave API.",
       "insightsFailed": "No se pudo cargar el análisis de IA",

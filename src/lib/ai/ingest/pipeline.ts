@@ -15,7 +15,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { chunkText } from '../chunk'
 import { ingestDocument } from '../knowledge'
-import { EMBED_UNAVAILABLE, loadEmbedder, type Embedder } from '../embedder'
+import { isQuietEmbedError, loadEmbedder, type Embedder } from '../embedder'
 import { htmlToText } from './html'
 import { qaChunks } from './qa'
 import { capText, KNOWLEDGE_LIMITS, nextSyncAt, type SourceType, type SyncInterval } from './limits'
@@ -123,9 +123,9 @@ export async function indexDocument(
         // Keyword-only (embedding failed) keeps no hash, so the next sync retries the embed.
         content_hash: result.keywordOnly ? null : hash,
         status: 'ready',
-        // 'No embeddings provider' is a normal state (no key / platform has none): not worth a warning on every document.
+        // 'No embeddings provider' is a normal state (no key / platform has none / no AI in the plan): not worth a warning on every document.
         error:
-          result.keywordOnly && (result.embedError as { code?: string } | null)?.code !== EMBED_UNAVAILABLE
+          result.keywordOnly && !isQuietEmbedError(result.embedError)
             ? `Indexed for keyword search only: ${errorMessage(result.embedError)}`
             : null,
         chunk_count: result.chunkCount,

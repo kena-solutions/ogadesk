@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     const { embed, source } = await loadEmbedder(supabase, accountId)
     const hits = await retrieveKnowledge(supabase, accountId, { embeddingsApiKey: null, embedder: embed }, query, { sourceIds })
     return NextResponse.json({
-      semantic: source === 'own' || hits.some((h) => h.matchedBy !== 'keyword'),
+      semantic: source !== 'none' || hits.some((h) => h.matchedBy !== 'keyword'),
       min_similarity: minSimilarity(),
       hits: hits.map((h) => ({
         source_id: h.sourceId,

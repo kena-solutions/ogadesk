@@ -4034,6 +4034,18 @@
         "failed": "{count} sumber gagal disinkronkan.",
         "stale": "{count} sumber sudah usang. Sinkronkan ulang untuk menyegarkan jawaban.",
         "fixNow": "Tingkatkan sekarang"
+      },
+      "faqImport": {
+        "label": "Impor dari",
+        "run": "Impor",
+        "reading": "Membaca…",
+        "part": "Membaca bagian {part} dari {parts}…",
+        "page": "Membaca halaman {page} dari {pages}…",
+        "stop": "Berhenti",
+        "done": "{count} pertanyaan ditambahkan. Periksa sebelum menyimpan.",
+        "none": "Tidak ada pertanyaan yang ditemukan.",
+        "failed": "Tidak dapat mengimpor pertanyaan.",
+        "hint": "Memakai kredit AI. Impor situs web membaca hingga {pages} halaman."
       }
     },
     "templates": {
@@ -5071,7 +5083,7 @@
       "testNetworkError": "Tidak dapat menjangkau penyedia.",
       "embeddingsKey": "Kunci embedding",
       "optionalSemanticSearch": "(opsional, mengaktifkan pencarian semantik pada basis pengetahuan)",
-      "embeddingsHint": "Kunci OpenAI yang hanya dipakai untuk meng-embed basis pengetahuan Anda (text-embedding-3-small){sameKeyText}. Kosongkan untuk memakai pencarian kata kunci. Hapus untuk mematikan pencarian semantik.",
+      "embeddingsHint": "Kunci OpenAI cadangan untuk mencari pengetahuan Anda berdasarkan makna (text-embedding-3-small){sameKeyText}, dipakai saat OgaDesk AI tidak bisa. Kosongkan untuk kembali ke pencarian kata kunci.",
       "sameKeyText": ", bisa sama dengan kunci di atas",
       "behaviour": "Perilaku",
       "enableAssistant": "Aktifkan asisten AI",
@@ -7804,7 +7816,8 @@
         "urlInvalid": "Masukkan alamat web http(s) yang valid",
         "fileInvalid": "Berkas yang diunggah tidak valid",
         "fileEmpty": "Tidak ada teks di berkas",
-        "queryRequired": "query wajib diisi"
+        "queryRequired": "query wajib diisi",
+        "faqPaused": "AI sedang dijeda."
       },
       "platformNotInPlan": "AI OgaDesk tidak termasuk dalam paket Anda. Upgrade, atau gunakan kunci API Anda sendiri.",
       "insightsFailed": "Gagal memuat wawasan AI",

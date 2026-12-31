@@ -147,6 +147,8 @@ export const RATE_LIMITS = {
   chatConversations: { limit: 30, windowMs: 60_000 },
   /** Form view/start beacons, per IP + form. */
   formEvent: { limit: 60, windowMs: 60_000 },
+  /** FAQ import steps: a 20-page website is a read and at least one model call per page. */
+  aiFaqImport: { limit: 100, windowMs: 60_000 },
   /** Individual message send. 60/min per user = one per second
    *  sustained, comfortable for a live human typing. */
   send: { limit: 60, windowMs: 60_000 },

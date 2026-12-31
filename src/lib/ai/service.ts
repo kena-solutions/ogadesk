@@ -460,7 +460,7 @@ export async function searchKnowledge(db: SupabaseClient, accountId: string, bod
   const { embed, source } = await loadEmbedder(db, accountId)
   const hits = await retrieveKnowledge(db, accountId, { embeddingsApiKey: null, embedder: embed }, query, { sourceIds })
   return ok({
-    semantic: source === 'own' || hits.some((h) => h.matchedBy !== 'keyword'),
+    semantic: source !== 'none' || hits.some((h) => h.matchedBy !== 'keyword'),
     min_similarity: minSimilarity(),
     hits: hits.map((h) => ({ source_id: h.sourceId, title: h.title, snippet: h.content.slice(0, 400), score: h.score, matched_by: h.matchedBy })),
   })

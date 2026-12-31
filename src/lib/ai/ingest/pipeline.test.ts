@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 const h = vi.hoisted(() => ({ ingest: vi.fn() }))
 vi.mock('../knowledge', () => ({ ingestDocument: h.ingest }))
-vi.mock('../embedder', () => ({ loadEmbedder: async () => ({ embed: null, source: 'none', corrupt: false }), EMBED_UNAVAILABLE: 'embed_unavailable' }))
+vi.mock('../embedder', () => ({ loadEmbedder: async () => ({ embed: null, source: 'none', corrupt: false }), isQuietEmbedError: () => false }))
 
 import { chunksFor, indexDocument, rollupStatus, sha256, type DocumentRow } from './pipeline'
 import { FetchPageError, type PageFetcher } from './fetch'
@@ -34,7 +34,7 @@ const doc = (over: Partial<DocumentRow> = {}): DocumentRow => ({
   ...over,
 })
 
-const emb = async (inputs: string[]) => inputs.map(() => [0])
+const emb = async (inputs: string[]) => ({ vectors: inputs.map(() => [1]), model: 'm' })
 const page = (body: string): PageFetcher => async (url) => ({ url, contentType: 'text/html', body })
 
 beforeEach(() => {

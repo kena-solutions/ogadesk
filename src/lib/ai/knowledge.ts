@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { AiConfig, KnowledgeHit } from './types'
 import { chunkText } from './chunk'
 import { toVectorLiteral } from './embeddings'
-import { EMBED_UNAVAILABLE, ownKeyEmbedder, type Embedder } from './embedder'
+import { isQuietEmbedError, ownKeyEmbedder, type Embedded, type Embedder } from './embedder'
 import { keywordQuery } from './query'
 
 // ============================================================
@@ -11,7 +11,7 @@ import { keywordQuery } from './query'
 // lexical full-text search).
 // ============================================================
 
-/** What meaning-based search can use: the business's own key, or an embedder (platform AI). */
+/** What meaning-based search can use: an embedder (platform first), or just the business's own key. */
 export type EmbedConfig = Pick<AiConfig, 'embeddingsApiKey'> & { embedder?: Embedder | null }
 
 export function embedderOf(config: EmbedConfig): Embedder | null {
@@ -60,7 +60,7 @@ export async function ingestDocument(
   // Embed if a key is set, but DON'T let an embedding failure stop the
   // chunks from being stored: a failed embed must still leave the
   // document searchable lexically.
-  let embeddings: number[][] | null = null
+  let embeddings: Embedded | null = null
   let embedError: unknown = null
   const embed = embedderOf(config)
   if (embed && chunks.length > 0) {
@@ -84,7 +84,8 @@ export async function ingestDocument(
       account_id: accountId,
       chunk_index: i,
       content,
-      embedding: embeddings ? toVectorLiteral(embeddings[i]) : null,
+      embedding: embeddings ? toVectorLiteral(embeddings.vectors[i]) : null,
+      embedding_model: embeddings?.model ?? null,
     }))
     const { error: insErr } = await db.from('ai_knowledge_chunks').insert(rows)
     if (insErr) throw insErr
@@ -229,20 +230,29 @@ export async function retrieveKnowledge(
   const semanticSearch = async (): Promise<KnowledgeHit[]> => {
     const embed = embedderOf(config)
     if (!embed) return []
-    try {
-      const [queryEmbedding] = await embed([query])
+    const search = async ({ vectors: [queryEmbedding], model }: Embedded) => {
       if (!queryEmbedding) return []
-      const { data, error } = await db.rpc('match_ai_knowledge_semantic_v2', {
+      const { data, error } = await db.rpc('match_ai_knowledge_semantic_v3', {
         p_account_id: accountId,
         p_query_embedding: toVectorLiteral(queryEmbedding),
         p_match_count: candidates,
+        p_model: model,
         p_source_ids: sourceIds,
       })
-      if (error || !Array.isArray(data)) return []
-      return (data as MatchRow[]).map((r) => toHit(r, 'semantic')).filter((h) => h.score >= floor)
+      return error || !Array.isArray(data) ? [] : (data as MatchRow[])
+    }
+    try {
+      const first = await embed([query])
+      let rows = await search(first)
+      // Nothing indexed with that model: the content may have been indexed with the backup's.
+      if (rows.length === 0 && embed.backup) {
+        const second = await embed.backup([query])
+        if (second.model !== first.model) rows = await search(second)
+      }
+      return rows.map((r) => toHit(r, 'semantic')).filter((h) => h.score >= floor)
     } catch (err) {
       // No embeddings provider on the platform is a normal state, not worth a log line per reply.
-      if ((err as { code?: string })?.code !== EMBED_UNAVAILABLE) {
+      if (!isQuietEmbedError(err)) {
         console.error('[ai knowledge] semantic retrieval failed, using keywords only:', err)
       }
       return []

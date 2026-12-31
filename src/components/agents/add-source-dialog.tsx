@@ -6,6 +6,8 @@ import { useTranslations } from 'next-intl';
 import { FileText, Globe, Link2, Loader2, MessagesSquare, Plus, Trash2, Upload } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/hooks/use-auth';
+import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { FaqImport } from '@/components/agents/faq-import';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { UrlInput } from '@/components/ui/url-input';
@@ -63,6 +65,8 @@ export function AddSourceDialog({
 }) {
   const t = useTranslations('Agents.library');
   const { accountId } = useAuth();
+  const can = useFeatureGate();
+  const [importing, setImporting] = useState(false);
   const [type, setType] = useState<SourceType>('text');
   const [name, setName] = useState('');
   const [content, setContent] = useState('');
@@ -99,7 +103,8 @@ export function AddSourceDialog({
   };
 
   const close = (next: boolean) => {
-    if (busy) return;
+    // Closing during an import would lose the pairs found so far; Stop ends it first.
+    if (busy || importing) return;
     if (!next) reset();
     onOpenChange(next);
   };
@@ -202,7 +207,7 @@ export function AddSourceDialog({
               key={value}
               type="button"
               onClick={() => setType(value)}
-              disabled={!!busy}
+              disabled={!!busy || importing}
               className={cn(
                 'flex flex-col items-center gap-1 rounded-lg border p-2.5 text-xs transition-colors',
                 type === value
@@ -248,7 +253,16 @@ export function AddSourceDialog({
           )}
 
           {type === 'qa' && (
-            <QaEditor pairs={pairs} onChange={setPairs} />
+            <>
+              {can('action.faqImport') && (
+                <FaqImport
+                  setPairs={setPairs}
+                  onName={(found) => setName((current) => current.trim() || found.slice(0, 200))}
+                  onBusyChange={setImporting}
+                />
+              )}
+              <QaEditor pairs={pairs} onChange={setPairs} />
+            </>
           )}
 
           {type === 'file' && (
@@ -323,10 +337,10 @@ export function AddSourceDialog({
         </div>
 
         <DialogFooter>
-          <Button variant="ghost" onClick={() => close(false)} disabled={!!busy}>
+          <Button variant="ghost" onClick={() => close(false)} disabled={!!busy || importing}>
             {t('cancel')}
           </Button>
-          <Button onClick={submit} disabled={!!busy}>
+          <Button onClick={submit} disabled={!!busy || importing}>
             {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {busy ? t(`busy.${busy}`) : t('add')}
           </Button>

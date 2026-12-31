@@ -9,7 +9,7 @@ vi.mock('./run', () => ({
 }))
 vi.mock('./admin-client', () => ({ supabaseAdmin: () => ({}) }))
 
-import { __resetEmbedderCacheForTests, embeddingsUrl, EMBED_UNAVAILABLE, platformEmbedder, type EmbedDeps } from './embedder'
+import { __resetEmbedderCacheForTests, embeddingsUrl, EMBED_UNAVAILABLE, platformEmbedder, withBackup, type Embedder, type EmbedDeps } from './embedder'
 
 interface Instance { id: string; kind: string; model: string; secrets: string | null; reason?: string | null; config?: Record<string, unknown> }
 
@@ -63,7 +63,7 @@ describe('platformEmbedder', () => {
   it('embeds with the first eligible instance, logging tokens as platform embed usage', async () => {
     const s = setup([{ id: 'i1', kind: 'openai', model: 'text-embedding-3-small', secrets: 's1' }])
     const out = await platformEmbedder('acct', s.deps)(['a', 'b'])
-    expect(out).toEqual([[1], [1]])
+    expect(out).toEqual({ vectors: [[1], [1]], model: 'text-embedding-3-small' })
     expect(s.embedCalls[0]).toEqual({ url: 'https://api.openai.com/v1/embeddings', model: 'text-embedding-3-small', key: 'key:s1', dims: 1536 })
     expect(s.logs[0]).toMatchObject({
       accountId: 'acct', mode: 'embed', source: 'platform', instanceId: 'i1',
@@ -84,7 +84,7 @@ describe('platformEmbedder', () => {
         return { vectors: inputs.map(() => [2]), tokens: 5 }
       },
     )
-    expect(await platformEmbedder('acct', s.deps)(['a'])).toEqual([[2]])
+    expect(await platformEmbedder('acct', s.deps)(['a'])).toEqual({ vectors: [[2]], model: 'm2' })
     expect(s.reports).toEqual([{ id: 'i1', ok: false }, { id: 'i2', ok: true }])
   })
 
@@ -115,7 +115,7 @@ describe('platformEmbedder', () => {
 
   it('does nothing for no input', async () => {
     const s = setup([])
-    expect(await platformEmbedder('acct', s.deps)([])).toEqual([])
+    expect(await platformEmbedder('acct', s.deps)([])).toEqual({ vectors: [], model: '' })
     expect(s.rpcCalls).toEqual([])
   })
 
@@ -124,5 +124,20 @@ describe('platformEmbedder', () => {
       throw new Error('down')
     })
     await expect(platformEmbedder('acct', s.deps)(['a'])).rejects.toMatchObject({ code: 'provider_error' })
+  })
+})
+
+describe('withBackup', () => {
+  const ok = (model: string): Embedder => async (inputs) => ({ vectors: inputs.map(() => [1]), model })
+  const down: Embedder = async () => {
+    throw Object.assign(new Error('down'), { code: EMBED_UNAVAILABLE })
+  }
+
+  it('uses the primary while it answers', async () => {
+    expect((await withBackup(ok('platform'), ok('own'))(['a'])).model).toBe('platform')
+  })
+
+  it('uses the backup, and names its model, when the primary cannot', async () => {
+    expect((await withBackup(down, ok('own'))(['a'])).model).toBe('own')
   })
 })

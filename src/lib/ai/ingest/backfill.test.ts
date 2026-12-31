@@ -8,7 +8,7 @@ const h = vi.hoisted(() => ({
 }))
 
 vi.mock('../embedder', () => ({
-  loadEmbedder: async (_db: unknown, account: string) => ({ embed: h.embedders[account] ? async () => [] : null, source: 'own', corrupt: false }),
+  loadEmbedder: async (_db: unknown, account: string) => ({ embed: h.embedders[account] ? async () => [] : null, source: h.embedders[account] ? 'own' : 'none', corrupt: false }),
 }))
 
 import { requeueKeywordOnly } from './backfill'

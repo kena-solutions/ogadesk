@@ -23,6 +23,9 @@ export const KNOWLEDGE_LIMITS = {
   maxRedirects: 5,
 } as const
 
+/** Website pages read by one FAQ import (each page is at least one model call). */
+export const FAQ_IMPORT_MAX_PAGES = 20
+
 export const SOURCE_TYPES = ['text', 'qa', 'file', 'url', 'website'] as const
 export type SourceType = (typeof SOURCE_TYPES)[number]
 

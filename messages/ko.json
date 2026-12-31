@@ -3217,7 +3217,7 @@
       "testNetworkError": "공급자에 연결할 수 없습니다.",
       "embeddingsKey": "임베딩 키",
       "optionalSemanticSearch": "(선택, 의미 기반 지식베이스 검색을 활성화합니다)",
-      "embeddingsHint": "지식베이스를 임베딩하는 데만 사용되는 OpenAI 키입니다(text-embedding-3-small){sameKeyText}. 비워두면 키워드 검색을 사용합니다. 비우면 의미 기반 검색이 꺼집니다.",
+      "embeddingsHint": "의미 기반 지식 검색을 위한 예비 OpenAI 키입니다(text-embedding-3-small){sameKeyText}. OgaDesk AI를 사용할 수 없을 때 쓰입니다. 비워두면 키워드 검색을 사용합니다.",
       "sameKeyText": ", 위와 동일한 키를 사용할 수 있습니다",
       "behaviour": "동작 방식",
       "enableAssistant": "AI 어시스턴트 활성화",
@@ -4646,6 +4646,18 @@
         "failed": "소스 {count}개 동기화 실패.",
         "stale": "소스 {count}개가 오래되었습니다. 다시 동기화하여 답변을 새로 고치세요.",
         "fixNow": "지금 업그레이드"
+      },
+      "faqImport": {
+        "label": "가져올 곳",
+        "run": "가져오기",
+        "reading": "읽는 중…",
+        "part": "{parts}개 중 {part}번째 부분을 읽는 중…",
+        "page": "{pages}개 중 {page}번째 페이지를 읽는 중…",
+        "stop": "중지",
+        "done": "질문 {count}개를 추가했습니다. 저장하기 전에 확인하세요.",
+        "none": "질문을 찾지 못했습니다.",
+        "failed": "질문을 가져오지 못했습니다.",
+        "hint": "AI 크레딧을 사용합니다. 웹사이트는 최대 {pages}페이지까지 읽습니다."
       }
     },
     "templates": {
@@ -5458,7 +5470,8 @@
         "urlInvalid": "올바른 http(s) 웹 주소를 입력하세요",
         "fileInvalid": "업로드한 파일이 올바르지 않습니다",
         "fileEmpty": "파일에서 텍스트를 찾지 못했습니다",
-        "queryRequired": "검색어는 필수입니다"
+        "queryRequired": "검색어는 필수입니다",
+        "faqPaused": "지금은 AI가 일시 중지되어 있습니다."
       },
       "platformNotInPlan": "OgaDesk AI는 현재 요금제에 포함되어 있지 않습니다. 업그레이드하거나 내 API 키를 사용하세요.",
       "insightsFailed": "AI 인사이트를 불러오지 못했습니다",

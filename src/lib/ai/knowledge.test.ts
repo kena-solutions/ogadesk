@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 const h = vi.hoisted(() => ({ embedTexts: vi.fn() }))
 vi.mock('./embeddings', () => ({
   embedTexts: h.embedTexts,
+  EMBEDDING_MODEL: 'text-embedding-3-small',
   toVectorLiteral: (v: number[]) => `[${v.join(',')}]`,
 }))
 
@@ -41,7 +42,7 @@ function makeDb() {
     rpc: (name: string, args: Record<string, unknown>) => {
       state.rpcCalls.push(name)
       state.rpcArgs.push(args)
-      if (name === 'match_ai_knowledge_semantic_v2')
+      if (name === 'match_ai_knowledge_semantic_v3')
         return Promise.resolve({ data: state.semantic, error: null })
       if (name === 'match_ai_knowledge_fts_v2')
         return Promise.resolve({ data: state.fts, error: null })
@@ -143,7 +144,7 @@ describe('retrieveKnowledge', () => {
     ])
     // The semantic similarity is kept as the shown score.
     expect(out[0].score).toBe(0.5)
-    expect(state.rpcCalls.sort()).toEqual(['match_ai_knowledge_fts_v2', 'match_ai_knowledge_semantic_v2'])
+    expect(state.rpcCalls.sort()).toEqual(['match_ai_knowledge_fts_v2', 'match_ai_knowledge_semantic_v3'])
   })
 
   it('drops semantic matches below the similarity floor', async () => {
@@ -213,7 +214,7 @@ describe('retrieveKnowledge with a platform embedder', () => {
   it('searches by meaning through the given embedder, without an own key', async () => {
     const { db, state } = makeDb()
     state.semantic = [{ id: 's1', content: 'S1', score: 0.7 }] as Row[]
-    const embedder = vi.fn(async (inputs: string[]) => inputs.map(() => [0.5]))
+    const embedder = vi.fn(async (inputs: string[]) => ({ vectors: inputs.map(() => [0.5]), model: 'm' }))
     const out = await retrieveKnowledge(db, 'acct', { embeddingsApiKey: null, embedder }, 'delivery time')
     expect(embedder).toHaveBeenCalledWith(['delivery time'])
     expect(out.map((h) => h.matchedBy)).toEqual(['semantic'])
@@ -235,7 +236,7 @@ describe('retrieveKnowledge with a platform embedder', () => {
 
   it('embeds new chunks through the embedder at ingest', async () => {
     const { db, state } = makeDb()
-    const embedder = vi.fn(async (inputs: string[]) => inputs.map(() => [1, 2]))
+    const embedder = vi.fn(async (inputs: string[]) => ({ vectors: inputs.map(() => [1, 2]), model: 'm' }))
     const result = await ingestDocument(db, 'acct', { embeddingsApiKey: null, embedder }, 'doc-1', 'hello world', { title: 'FAQ' })
     expect(embedder).toHaveBeenCalledWith(['FAQ\n\nhello world'])
     expect(result.keywordOnly).toBe(false)
@@ -350,5 +351,23 @@ describe('ingestDocument', () => {
     await ingestDocument(db, 'acct', { embeddingsApiKey: null }, 'doc-1', 'hello world')
     expect(state.events.filter((e) => e === 'delete')).toHaveLength(3)
     expect(state.deletedIds).toHaveLength(250)
+  })
+})
+
+describe('retrieveKnowledge and embedding models', () => {
+  const embedderFor = (model: string) => async (inputs: string[]) => ({ vectors: inputs.map(() => [0.5]), model })
+
+  it('searches the backup model when nothing was indexed with the primary', async () => {
+    const { db, state } = makeDb()
+    const embedder = Object.assign(embedderFor('platform'), { backup: embedderFor('own') })
+    await retrieveKnowledge(db, 'acct', { embeddingsApiKey: null, embedder }, 'delivery time')
+    const models = state.rpcArgs.filter((a) => 'p_model' in a).map((a) => a.p_model)
+    expect(models).toEqual(['platform', 'own'])
+  })
+
+  it('stores the model with each chunk', async () => {
+    const { db, state } = makeDb()
+    await ingestDocument(db, 'acct', { embeddingsApiKey: null, embedder: embedderFor('m1') }, 'doc-1', 'hello world')
+    expect((state.inserted as { embedding_model: string }[])[0].embedding_model).toBe('m1')
   })
 })

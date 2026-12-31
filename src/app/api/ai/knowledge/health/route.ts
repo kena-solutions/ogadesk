@@ -27,7 +27,7 @@ export async function GET() {
     }
     return NextResponse.json({
       ...(health.data as Record<string, unknown>),
-      embedder: embedder.corrupt ? 'broken' : embedder.embed ? embedder.source : 'none',
+      embedder: embedder.corrupt && embedder.source === 'none' ? 'broken' : embedder.source,
     })
   } catch (err) {
     return toErrorResponse(err)

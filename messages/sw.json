@@ -4034,6 +4034,18 @@
         "failed": "Vyanzo {count} vimeshindwa kusawazisha.",
         "stale": "Vyanzo {count} vimepitwa na wakati. Visawazishe upya ili kusasisha majibu.",
         "fixNow": "Boresha sasa"
+      },
+      "faqImport": {
+        "label": "Leta kutoka",
+        "run": "Leta",
+        "reading": "Inasoma…",
+        "part": "Inasoma sehemu ya {part} kati ya {parts}…",
+        "page": "Inasoma ukurasa wa {page} kati ya {pages}…",
+        "stop": "Simamisha",
+        "done": "Maswali {count} yameongezwa. Yakague kabla ya kuhifadhi.",
+        "none": "Hakuna maswali yaliyopatikana.",
+        "failed": "Imeshindwa kuleta maswali.",
+        "hint": "Inatumia salio la AI. Tovuti husomwa hadi kurasa {pages}."
       }
     },
     "templates": {
@@ -5071,7 +5083,7 @@
       "testNetworkError": "Imeshindwa kumfikia mtoa huduma.",
       "embeddingsKey": "Ufunguo wa embeddings",
       "optionalSemanticSearch": "(si lazima, huwasha utafutaji wa kimaana kwenye msingi wa maarifa)",
-      "embeddingsHint": "Ufunguo wa OpenAI unaotumika tu kuweka embeddings za msingi wako wa maarifa (text-embedding-3-small){sameKeyText}. Uache tupu kutumia utafutaji wa maneno muhimu. Ufute kuzima utafutaji wa kimaana.",
+      "embeddingsHint": "Ufunguo wa akiba wa OpenAI wa kutafuta maarifa yako kwa maana (text-embedding-3-small){sameKeyText}, unaotumika wakati OgaDesk AI haiwezi. Uache tupu kurudi kwenye utafutaji wa maneno muhimu.",
       "sameKeyText": ", unaweza kuwa ufunguo ule ule wa juu",
       "behaviour": "Tabia",
       "enableAssistant": "Washa msaidizi wa AI",
@@ -7804,7 +7816,8 @@
         "urlInvalid": "Weka anwani halali ya wavuti ya http(s)",
         "fileInvalid": "Faili iliyopakiwa si halali",
         "fileEmpty": "Hakuna maandishi yaliyopatikana kwenye faili",
-        "queryRequired": "swali linahitajika"
+        "queryRequired": "swali linahitajika",
+        "faqPaused": "AI imesitishwa kwa sasa."
       },
       "platformNotInPlan": "AI ya OgaDesk haimo kwenye mpango wako. Pandisha mpango au tumia ufunguo wako wa API.",
       "insightsFailed": "Imeshindwa kupakia maarifa ya AI",

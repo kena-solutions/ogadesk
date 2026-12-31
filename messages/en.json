@@ -3217,7 +3217,7 @@
       "testNetworkError": "Could not reach the provider.",
       "embeddingsKey": "Embeddings key",
       "optionalSemanticSearch": "(optional, enables semantic knowledge-base search)",
-      "embeddingsHint": "An OpenAI key used only to embed your knowledge base (text-embedding-3-small){sameKeyText}. Leave blank to use keyword search instead. Clear it to turn semantic search off.",
+      "embeddingsHint": "An OpenAI key kept as a backup for searching your knowledge by meaning (text-embedding-3-small){sameKeyText}, used when OgaDesk AI can't. Leave blank to fall back to keyword search.",
       "sameKeyText": ", can be the same key as above",
       "behaviour": "Behaviour",
       "enableAssistant": "Enable AI assistant",
@@ -4646,6 +4646,18 @@
         "failed": "{count, plural, =1 {# source failed to sync} other {# sources failed to sync}}.",
         "stale": "{count, plural, =1 {# source is} other {# sources are}} out of date. Resync them to refresh the answers.",
         "fixNow": "Upgrade now"
+      },
+      "faqImport": {
+        "label": "Import from",
+        "run": "Import",
+        "reading": "Reading…",
+        "part": "Reading part {part} of {parts}…",
+        "page": "Reading page {page} of {pages}…",
+        "stop": "Stop",
+        "done": "Added {count, plural, =1 {# question} other {# questions}}. Check them before saving.",
+        "none": "No questions were found there.",
+        "failed": "Couldn't import the questions.",
+        "hint": "Uses AI credits. A website import reads up to {pages} pages."
       }
     },
     "templates": {
@@ -5458,7 +5470,8 @@
         "urlInvalid": "Enter a valid http(s) web address",
         "fileInvalid": "The uploaded file is not valid",
         "fileEmpty": "No text was found in the file",
-        "queryRequired": "query is required"
+        "queryRequired": "query is required",
+        "faqPaused": "AI is paused for now."
       },
       "platformNotInPlan": "OgaDesk AI isn't included in your plan. Upgrade, or use your own API key.",
       "insightsFailed": "Failed to load AI insights",

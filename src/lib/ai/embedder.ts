@@ -4,27 +4,58 @@ import { decryptSecretsObject } from '@/lib/payments/secrets'
 import { decrypt } from '@/lib/whatsapp/encryption'
 import { supabaseAdmin } from './admin-client'
 import { aiBaseUrl, aiType, estimateCostUsd } from './catalogue'
-import { EMBEDDING_DIMENSIONS, embedTexts, embedTextsWith, type EmbedResult, type EmbedTarget } from './embeddings'
+import { EMBEDDING_DIMENSIONS, EMBEDDING_MODEL, embedTexts, embedTextsWith, type EmbedResult, type EmbedTarget } from './embeddings'
 import { creditError, platformCredits } from './run'
 import { AiError } from './types'
 import { logAiUsage, type LogAiUsageArgs } from './usage'
 
 // ============================================================
-// Who pays for embeddings (the vectors behind meaning-based knowledge search):
-//   - the business, with its own OpenAI key (ai_configs.embeddings_api_key); or
-//   - the platform, for businesses on OgaDesk AI: the admin-configured provider instances that list the 'embed'
-//     purpose, in priority order with failover, counted against the plan's AI credits like chat tokens.
-// No embeddings available (no key, no platform instance, out of credits) is not an error for the callers: search
-// falls back to keywords and ingest stores the chunks keyword-only.
+// Embeddings (the vectors behind meaning-based knowledge search), tried in this order for every business:
+//   1. the platform: the admin-configured provider instances that list the 'embed' purpose, in priority order with
+//      failover, counted against the plan's AI credits like chat tokens;
+//   2. the business's own OpenAI key (ai_configs.embeddings_api_key), when it has one.
+// Neither available is not an error for the callers: search falls back to keywords and ingest stores the chunks
+// keyword-only. Vectors from different models cannot be compared, so every result names its model.
 // ============================================================
 
-export type Embedder = (inputs: string[]) => Promise<number[][]>
+export interface Embedded {
+  vectors: number[][]
+  model: string
+}
+
+export type Embedder = ((inputs: string[]) => Promise<Embedded>) & {
+  /** The next in line, for searching content that was indexed with its model. */
+  backup?: Embedder
+}
 
 export const EMBED_PURPOSE = 'embed'
 /** Thrown (quietly) when the platform has no usable embeddings instance: callers just use keywords. */
 export const EMBED_UNAVAILABLE = 'embed_unavailable'
 
-export const ownKeyEmbedder = (apiKey: string): Embedder => (inputs) => embedTexts(apiKey, inputs)
+/** OpenRouter names OpenAI's models "openai/...": the same model, so the same vectors. */
+export const embeddingModelId = (model: string) => model.replace(/^openai\//, '')
+
+/** Expected states, not faults: the platform has no embeddings provider, or the plan has no AI. */
+export function isQuietEmbedError(e: unknown): boolean {
+  const code = (e as { code?: string } | null)?.code
+  return code === EMBED_UNAVAILABLE || code === 'ai_plan_feature'
+}
+
+export const ownKeyEmbedder = (apiKey: string): Embedder => async (inputs) => ({ vectors: await embedTexts(apiKey, inputs), model: EMBEDDING_MODEL })
+
+/** `primary`, and `backup` whenever it cannot answer. */
+export function withBackup(primary: Embedder, backup: Embedder): Embedder {
+  const embed: Embedder = async (inputs) => {
+    try {
+      return await primary(inputs)
+    } catch (e) {
+      if (!isQuietEmbedError(e)) console.warn('[ai embedder] platform embeddings failed, using the own key:', e instanceof Error ? e.message : e)
+      return backup(inputs)
+    }
+  }
+  embed.backup = backup
+  return embed
+}
 
 type RouteEntry = { id: string; kind: string; name: string; model: string; reason: string | null }
 
@@ -69,7 +100,7 @@ async function rpc<T>(db: SupabaseClient, fn: string, args: Record<string, unkno
 
 export function platformEmbedder(accountId: string, deps: EmbedDeps = defaultDeps): Embedder {
   return async (inputs) => {
-    if (inputs.length === 0) return []
+    if (inputs.length === 0) return { vectors: [], model: '' }
     if (deps.now() < noRouteUntil) throw new AiError('No embeddings provider.', { code: EMBED_UNAVAILABLE, status: 503 })
     const admin = deps.admin()
 
@@ -99,7 +130,7 @@ export function platformEmbedder(accountId: string, deps: EmbedDeps = defaultDep
           usage: { promptTokens: result.tokens, completionTokens: 0, totalTokens: result.tokens },
           source: 'platform', instanceId: inst.id, costUsd: estimateCostUsd(result.tokens, 0, Number(row.priceIn), 0),
         })
-        return result.vectors
+        return { vectors: result.vectors, model: embeddingModelId(row.model) }
       } catch (e) {
         last = e
         void admin.rpc('ai_instance_report', { p_id: inst.id, p_ok: false, p_error: e instanceof Error ? e.message.slice(0, 300) : 'failed' })
@@ -109,27 +140,45 @@ export function platformEmbedder(accountId: string, deps: EmbedDeps = defaultDep
   }
 }
 
+/** The platform first, then the business's own key when there is one. */
+export function workspaceEmbedder(accountId: string, ownKey: string | null, deps: EmbedDeps = defaultDeps): Embedder {
+  const platform = platformEmbedder(accountId, deps)
+  return ownKey ? withBackup(platform, ownKeyEmbedder(ownKey)) : platform
+}
+
+/** Whether the platform would serve this business right now (a provider is eligible and the plan allows it). */
+export async function platformEmbeddingsAvailable(accountId: string, deps: EmbedDeps = defaultDeps): Promise<boolean> {
+  try {
+    const admin = deps.admin()
+    const route = (await rpc<RouteEntry[]>(admin, 'ai_route', { p_purpose: EMBED_PURPOSE })) ?? []
+    return route.some((r) => !r.reason) && (await platformCredits(admin, accountId)).allowed
+  } catch {
+    return false
+  }
+}
+
 export interface LoadedEmbedder {
   embed: Embedder | null
-  /** Which key pays: the business's own, the platform's instances, or nobody. */
+  /** Who would pay right now: the platform, the business's own key, or nobody. */
   source: 'own' | 'platform' | 'none'
   /** A key is stored but can't be decrypted (rotated ENCRYPTION_KEY): the caller should say so. */
   corrupt: boolean
 }
 
 /** The embedder for a workspace, from its ai_configs row. Works with any client that can read that row. */
-export async function loadEmbedder(db: SupabaseClient, accountId: string): Promise<LoadedEmbedder> {
-  const { data, error } = await db.from('ai_configs').select('api_key, embeddings_api_key').eq('account_id', accountId).maybeSingle()
+export async function loadEmbedder(db: SupabaseClient, accountId: string, deps: EmbedDeps = defaultDeps): Promise<LoadedEmbedder> {
+  const { data, error } = await db.from('ai_configs').select('embeddings_api_key').eq('account_id', accountId).maybeSingle()
   if (error || !data) return { embed: null, source: 'none', corrupt: false }
+  let ownKey: string | null = null
+  let corrupt = false
   if (data.embeddings_api_key) {
     try {
-      return { embed: ownKeyEmbedder(decrypt(data.embeddings_api_key as string)), source: 'own', corrupt: false }
+      ownKey = decrypt(data.embeddings_api_key as string)
     } catch {
       console.error(`[ai embedder] embeddings key for account ${accountId} could not be decrypted, check ENCRYPTION_KEY.`)
-      return { embed: null, source: 'none', corrupt: true }
+      corrupt = true
     }
   }
-  // A NULL chat key means the business uses the platform's AI (same rule as loadAiConfig).
-  if (data.api_key === null) return { embed: platformEmbedder(accountId), source: 'platform', corrupt: false }
-  return { embed: null, source: 'none', corrupt: false }
+  const platform = await platformEmbeddingsAvailable(accountId, deps)
+  return { embed: workspaceEmbedder(accountId, ownKey, deps), source: platform ? 'platform' : ownKey ? 'own' : 'none', corrupt }
 }

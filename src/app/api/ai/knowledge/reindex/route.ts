@@ -24,11 +24,11 @@ export async function POST() {
     const limit = checkRateLimit(`ai-kb-reindex:${userId}`, RATE_LIMITS.adminAction)
     if (!limit.success) return rateLimitResponse(limit)
 
-    const { embed, corrupt } = await loadEmbedder(supabase, accountId)
+    const { source, corrupt } = await loadEmbedder(supabase, accountId)
     // The whole point of Reindex is usually to backfill embeddings - so
     // if a key is configured but can't be decrypted, don't quietly do a
     // keyword-only pass and report success. Stop and tell the admin.
-    if (corrupt) {
+    if (corrupt && source === 'none') {
       return NextResponse.json(
         { success: false, queued: 0, error: t('ai.knowledge.reindexKeyCorrupt') },
         { status: 200 },
@@ -59,7 +59,7 @@ export async function POST() {
     const done = stats.indexed + stats.unchanged + stats.failed
     return NextResponse.json({
       success: stats.failed === 0,
-      semantic: Boolean(embed),
+      semantic: source !== 'none',
       total,
       indexed: stats.indexed + stats.unchanged,
       failed: stats.failed,

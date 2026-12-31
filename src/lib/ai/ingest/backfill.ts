@@ -21,8 +21,8 @@ export async function requeueKeywordOnly(db: SupabaseClient, opts: { limit?: num
 
   let requeued = 0
   for (const [accountId, ids] of [...byAccount].slice(0, ACCOUNTS_PER_RUN)) {
-    const { embed } = await loadEmbedder(db, accountId)
-    if (!embed) continue
+    const { source } = await loadEmbedder(db, accountId)
+    if (source === 'none') continue
     const { error: upErr } = await db
       .from('ai_knowledge_documents')
       .update({ status: 'queued', error: null, content_hash: null })
