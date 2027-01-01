@@ -12,15 +12,17 @@ import { customerHost } from '@/lib/domains/names'
 import { localizedPath } from '@/lib/seo'
 import { cn } from '@/lib/utils'
 
-export const metadata: Metadata = {
-  title: 'Page not found',
-  robots: { index: false, follow: true },
+/** The hostname when this is a customer's own domain, where none of our menu, prices or name belong. */
+const domainHost = async () => (process.env.CUSTOM_DOMAINS_ROUTING === 'on' ? customerHost((await headers()).get('host'), process.env.NEXT_PUBLIC_APP_URL) : null)
+
+export async function generateMetadata(): Promise<Metadata> {
+  const title = (await domainHost()) ? { absolute: (await getTranslations('NotFound'))('domainTitle') } : 'Page not found'
+  return { title, robots: { index: false, follow: true } }
 }
 
 /** Shown for any URL that does not exist, and when a public page calls notFound(). */
 export default async function NotFound() {
-  // On a customer's own domain: none of our menu, prices or links.
-  const host = process.env.CUSTOM_DOMAINS_ROUTING === 'on' ? customerHost((await headers()).get('host'), process.env.NEXT_PUBLIC_APP_URL) : null
+  const host = await domainHost()
   if (host) {
     const t = await getTranslations('NotFound')
     return (

@@ -7,7 +7,7 @@ describe('domain_status email', () => {
   it('renders every state and cause in every language without leftover placeholders', async () => {
     for (const locale of ['en', 'fr', 'es', 'pt', 'ko', 'ar', 'hi', 'id', 'sw']) {
       for (const state of ['live', 'waiting', 'failed'] as const) {
-        for (const cause of ['txt', 'cname', 'nameservers', 'certificate'] as const) {
+        for (const cause of ['txt', 'cname', 'nameservers', 'certificate', 'ours'] as const) {
           const e = await renderEmail('domain_status', locale, { ...vars, state, cause })
           expect(e.subject, locale).toContain('acme.com')
           expect(e.text, `${locale} ${state} ${cause}`).not.toMatch(/\{\w+\}|domainStatus\./)

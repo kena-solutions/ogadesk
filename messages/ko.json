@@ -4200,7 +4200,8 @@
       "securing": "더 하실 일은 없습니다. 주소에 보안을 적용하는 중이며, 준비되면 이메일로 알려 드립니다.",
       "openHost": "{host} 열기",
       "download": "레코드 내려받기",
-      "addFormHint": "양식을 여기에 연결하려면 양식을 열고 ‘맞춤 도메인’ 탭으로 이동하세요."
+      "addFormHint": "양식을 여기에 연결하려면 양식을 열고 ‘맞춤 도메인’ 탭으로 이동하세요.",
+      "stuck": "네임서버를 준비하지 못했습니다. 저희 쪽 문제이며 계속 다시 시도합니다."
     },
     "branding": {
       "title": "브랜딩",
@@ -7086,7 +7087,8 @@
         "cname": "CNAME 레코드가 없거나 다른 곳을 가리킵니다. {target}(으)로 지정하세요. 같은 이름의 A 레코드는 삭제하고, DNS가 Cloudflare라면 프록시를 끄세요(회색 구름).",
         "nameservers": "네임서버가 바뀌지 않았습니다. 도메인을 구입한 곳에서 다음으로 설정하세요: {nameservers}.",
         "current": "현재 네임서버: {current}.",
-        "certificate": "DNS는 올바르지만 인증서를 발급하지 못했습니다. CAA 레코드가 있다면 letsencrypt.org와 pki.goog를 허용하거나 삭제하세요."
+        "certificate": "DNS는 올바르지만 인증서를 발급하지 못했습니다. CAA 레코드가 있다면 letsencrypt.org와 pki.goog를 허용하거나 삭제하세요.",
+        "ours": "네임서버를 준비하지 못했습니다. 설정이 아니라 저희 쪽 문제입니다."
       }
     }
   },

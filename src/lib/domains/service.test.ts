@@ -210,6 +210,24 @@ describe('root domain', () => {
     expect(told).toEqual(['live acme.com'])
   })
 
+  it('says so when Cloudflare refuses the zone, and recovers once it is allowed', async () => {
+    const allowed = w.fetcher
+    w.fetcher = (async (input: string | URL, init?: RequestInit) =>
+      String(input).endsWith('/zones') && init?.method === 'POST'
+        ? Response.json({ success: false, errors: [{ code: 1, message: 'Requires permission' }] }, { status: 403 })
+        : allowed(input, init)) as typeof fetch
+    const d = await addOwnDomain(store.db, 'a1', 'acme.com', deps())
+    expect(d.details.error).toBe('zone')
+    await expect(checkOwnDomain(store.db, 'a1', d.id, deps())).rejects.toThrow('Requires permission')
+    now = new Date('2026-12-30T01:00:00Z')
+    await sweepDomains(store.db, deps())
+    expect(told).toEqual([])
+    w.fetcher = allowed
+    const next = await checkOwnDomain(store.db, 'a1', d.id, deps())
+    expect(next.details).toMatchObject({ nameservers: ['a.ns', 'b.ns'] })
+    expect(next.details.error).toBeUndefined()
+  })
+
   it('lets only one workspace set it up at a time', async () => {
     await addOwnDomain(store.db, 'a1', 'acme.com', deps())
     await expect(addOwnDomain(store.db, 'a2', 'acme.com', deps())).rejects.toMatchObject({ code: 'taken' })

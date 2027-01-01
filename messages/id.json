@@ -6050,7 +6050,8 @@
       "securing": "Tidak ada lagi yang perlu dilakukan. Kami sedang mengamankan alamat Anda dan akan mengirim email saat sudah aktif.",
       "openHost": "Buka {host}",
       "download": "Unduh catatan",
-      "addFormHint": "Untuk memasang formulir di sini, buka formulirnya lalu ke tab Domain kustom."
+      "addFormHint": "Untuk memasang formulir di sini, buka formulirnya lalu ke tab Domain kustom.",
+      "stuck": "Kami tidak dapat menyiapkan nameserver Anda. Ini masalah di pihak kami; kami terus mencoba."
     },
     "branding": {
       "title": "Branding",
@@ -6708,7 +6709,8 @@
         "cname": "Catatan CNAME belum ada atau mengarah ke tempat lain. Arahkan ke {target}. Hapus catatan A dengan nama yang sama, dan jika DNS Anda di Cloudflare, matikan proxy (awan abu-abu).",
         "nameservers": "Nameserver belum berubah. Di tempat Anda membeli domain, atur menjadi: {nameservers}.",
         "current": "Saat ini: {current}.",
-        "certificate": "DNS Anda benar tetapi sertifikat tidak dapat diterbitkan. Jika domain punya catatan CAA, izinkan letsencrypt.org dan pki.goog, atau hapus."
+        "certificate": "DNS Anda benar tetapi sertifikat tidak dapat diterbitkan. Jika domain punya catatan CAA, izinkan letsencrypt.org dan pki.goog, atau hapus.",
+        "ours": "Kami tidak dapat menyiapkan nameserver. Ini masalah di pihak kami, bukan pengaturan Anda."
       }
     }
   },

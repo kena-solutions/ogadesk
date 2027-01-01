@@ -187,7 +187,7 @@ export interface DomainStatusVars {
   domain: string
   state: 'live' | 'waiting' | 'failed'
   /** What is still missing, when it is not live. */
-  cause: 'txt' | 'cname' | 'nameservers' | 'certificate'
+  cause: 'txt' | 'cname' | 'nameservers' | 'certificate' | 'ours'
   target: string
   /** The nameservers we asked for, and the ones the domain has now. */
   nameservers: string

@@ -6050,7 +6050,8 @@
       "securing": "Huna kingine cha kufanya. Tunalinda anwani yako na tutakutumia barua pepe ikiwa hewani.",
       "openHost": "Fungua {host}",
       "download": "Pakua rekodi",
-      "addFormHint": "Ili kuweka fomu hapa, fungua fomu kisha nenda kwenye kichupo cha Kikoa maalum."
+      "addFormHint": "Ili kuweka fomu hapa, fungua fomu kisha nenda kwenye kichupo cha Kikoa maalum.",
+      "stuck": "Hatukuweza kuandaa seva zako za majina. Tatizo liko upande wetu; tunaendelea kujaribu."
     },
     "branding": {
       "title": "Chapa",
@@ -6708,7 +6709,8 @@
         "cname": "Rekodi ya CNAME haipo au inaelekea kwingine. Ielekeze kwa {target}. Futa rekodi yoyote ya A yenye jina hilo, na ikiwa DNS iko Cloudflare, zima proksi (wingu la kijivu).",
         "nameservers": "Seva za majina hazijabadilika. Ulikonunua kikoa, ziweke kuwa: {nameservers}.",
         "current": "Kwa sasa ni: {current}.",
-        "certificate": "DNS yako iko sawa lakini cheti hakikuweza kutolewa. Ikiwa kikoa kina rekodi ya CAA, ruhusu letsencrypt.org na pki.goog, au iondoe."
+        "certificate": "DNS yako iko sawa lakini cheti hakikuweza kutolewa. Ikiwa kikoa kina rekodi ya CAA, ruhusu letsencrypt.org na pki.goog, au iondoe.",
+        "ours": "Hatukuweza kuandaa seva za majina. Tatizo liko upande wetu, si kwenye mipangilio yako."
       }
     }
   },

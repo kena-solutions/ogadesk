@@ -30,6 +30,8 @@ export function domainView(row: DomainRow, target: string) {
     dns,
     waiting: row.status === 'verifying' || row.status === 'pending' ? row.details.waiting ?? null : null,
     checkedAt: row.checked_at ?? null,
+    // Our side failed to prepare the nameservers; it is retried.
+    stuck: row.kind === 'root' && !row.cf_zone_id && !!row.details.error,
     nameservers: moving ? row.details.nameservers ?? [] : null,
     records: moving ? row.details.records ?? [] : null,
     failedRecords: moving ? row.details.failed ?? [] : null,

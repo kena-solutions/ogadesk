@@ -14,7 +14,11 @@ import { registeredDomain } from './names'
 export async function emailDomainNotice(db: SupabaseClient, config: DomainConfig, row: DomainRow, event: DomainEvent): Promise<number> {
   const from = await sender()
   if (!row.account_id || !(await isEmailEnabled()) || !from) return 0
-  const cause = row.details.waiting ?? (row.verified_at ? 'certificate' : row.kind === 'root' ? 'nameservers' : 'txt')
+  // A root domain we never got nameservers for is our failure, not something the owner can fix.
+  const cause =
+    row.kind === 'root' && !row.details.nameservers?.length
+      ? 'ours'
+      : (row.details.waiting ?? (row.verified_at ? 'certificate' : row.kind === 'root' ? 'nameservers' : 'txt'))
   const current =
     event !== 'live' && cause === 'nameservers'
       ? (await lookup(registeredDomain(row.hostname), 'NS').catch(() => [])).map((r) => r.content).join(', ')

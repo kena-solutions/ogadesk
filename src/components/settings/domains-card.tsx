@@ -234,7 +234,7 @@ export function DomainsCard() {
           {d.nameservers.map((n) => <Copyable key={n} value={n} />)}
         </>
       ) : (
-        <p className="text-muted-foreground text-xs">{t('preparing')}</p>
+        <p className={cn('text-xs', d.stuck ? 'text-destructive' : 'text-muted-foreground')}>{d.stuck ? t('stuck') : t('preparing')}</p>
       )}
       {d.records?.length || d.failedRecords?.length ? (
         <details className="text-xs">

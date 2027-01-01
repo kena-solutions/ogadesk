@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { ClosedNotice } from '@/components/public-form/closed-notice';
 import { PublicForm } from '@/components/public-form/public-form';
 import { supabaseAdmin } from '@/lib/automations/admin-client';
+import { customerHost } from '@/lib/domains/names';
 import { formAllowedOnHost } from '@/lib/domains/request';
 import { buildPublicConfig, loadFormByPublicId } from '@/lib/forms/public-config';
 import { openState } from '@/lib/forms/submit';
@@ -24,8 +25,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = parseFormSettings(form.settings);
   const title = s.ogTitle || s.title || form.name;
   const description = s.ogDescription || s.description;
+  // On a customer's own domain the tab carries the form's title alone, without our name after it.
+  const own = customerHost((await headers()).get('host'), process.env.NEXT_PUBLIC_APP_URL);
   return {
-    title,
+    title: own ? { absolute: title } : title,
     description,
     robots: s.noindex === false ? undefined : { index: false, follow: false },
     openGraph: { title, description, images: s.ogImage ? [s.ogImage] : undefined },

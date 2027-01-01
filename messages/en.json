@@ -4200,7 +4200,8 @@
       "securing": "Nothing else to do. We are securing your address and will email you when it is live.",
       "openHost": "Open {host}",
       "download": "Download records",
-      "addFormHint": "To put a form here, open the form and go to its Custom domain tab."
+      "addFormHint": "To put a form here, open the form and go to its Custom domain tab.",
+      "stuck": "We couldn't prepare your nameservers. This is on our side; we keep trying."
     },
     "branding": {
       "title": "Branding",
@@ -7086,7 +7087,8 @@
         "cname": "The CNAME record is missing or points elsewhere. Point it to {target}. Delete any A record with the same name, and if your DNS is at Cloudflare, turn the proxy off (grey cloud).",
         "nameservers": "The nameservers have not changed. Where you bought the domain, set them to: {nameservers}.",
         "current": "They are currently: {current}.",
-        "certificate": "Your DNS is right but the certificate could not be issued. If your domain has a CAA record, allow letsencrypt.org and pki.goog, or remove it."
+        "certificate": "Your DNS is right but the certificate could not be issued. If your domain has a CAA record, allow letsencrypt.org and pki.goog, or remove it.",
+        "ours": "We could not prepare the nameservers. This is a problem on our side, not with your settings."
       }
     }
   },

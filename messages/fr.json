@@ -4200,7 +4200,8 @@
       "securing": "Vous n’avez plus rien à faire. Nous sécurisons votre adresse et vous enverrons un e-mail dès qu’elle sera en ligne.",
       "openHost": "Ouvrir {host}",
       "download": "Télécharger les enregistrements",
-      "addFormHint": "Pour placer un formulaire ici, ouvrez-le et allez dans son onglet Domaine personnalisé."
+      "addFormHint": "Pour placer un formulaire ici, ouvrez-le et allez dans son onglet Domaine personnalisé.",
+      "stuck": "Nous n’avons pas pu préparer vos serveurs de noms. Le problème vient de chez nous ; nous continuons d’essayer."
     },
     "branding": {
       "title": "Image de marque",
@@ -7086,7 +7087,8 @@
         "cname": "L’enregistrement CNAME est absent ou pointe ailleurs. Faites-le pointer vers {target}. Supprimez tout enregistrement A du même nom et, si votre DNS est chez Cloudflare, désactivez le proxy (nuage gris).",
         "nameservers": "Les serveurs de noms n’ont pas changé. Là où vous avez acheté le domaine, indiquez : {nameservers}.",
         "current": "Actuellement : {current}.",
-        "certificate": "Votre DNS est correct mais le certificat n’a pas pu être émis. Si votre domaine a un enregistrement CAA, autorisez letsencrypt.org et pki.goog, ou supprimez-le."
+        "certificate": "Votre DNS est correct mais le certificat n’a pas pu être émis. Si votre domaine a un enregistrement CAA, autorisez letsencrypt.org et pki.goog, ou supprimez-le.",
+        "ours": "Nous n’avons pas pu préparer les serveurs de noms. Le problème vient de chez nous, pas de vos réglages."
       }
     }
   },

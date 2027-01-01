@@ -179,7 +179,7 @@ export async function addOwnDomain(db: SupabaseClient, accountId: string, input:
   const row = data as DomainRow
   if (kind !== 'root') return row
   try {
-    return await prepareZone(db, row, deps)
+    return await setUpZone(db, row, deps)
   } catch (err) {
     if (err instanceof DomainError) {
       await db.from('account_domains').delete().eq('id', row.id)
@@ -187,7 +187,17 @@ export async function addOwnDomain(db: SupabaseClient, accountId: string, input:
     }
     // Cloudflare did not answer: the row waits, and the cron tries again.
     console.error('[domains] zone setup failed:', hostname, err instanceof Error ? err.message : err)
-    return row
+    return { ...row, details: { error: 'zone' } }
+  }
+}
+
+/** prepareZone, noting on the row when it is Cloudflare that refused, so the screen does not just say "preparing". */
+async function setUpZone(db: SupabaseClient, row: DomainRow, deps: Deps): Promise<DomainRow> {
+  try {
+    return await prepareZone(db, row, deps)
+  } catch (err) {
+    if (!(err instanceof DomainError)) await update(db, row, { checked_at: nowOf(deps).toISOString(), details: { ...row.details, error: 'zone' } })
+    throw err
   }
 }
 
@@ -225,7 +235,7 @@ export async function checkDomain(db: SupabaseClient, row: DomainRow, deps: Deps
   }
 
   if (root) {
-    if (!current.cf_zone_id) return prepareZone(db, current, deps)
+    if (!current.cf_zone_id) return setUpZone(db, current, deps)
     const zone = await zonesOf(deps).get(current.cf_zone_id)
     if (zone.status !== 'active' && !current.details.zoneLive) {
       return update(db, current, { status: 'pending', checked_at, details: { ...current.details, waiting: 'nameservers' } })

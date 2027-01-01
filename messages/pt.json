@@ -4200,7 +4200,8 @@
       "securing": "Não precisa de fazer mais nada. Estamos a proteger o seu endereço e enviamos um e-mail quando estiver ativo.",
       "openHost": "Abrir {host}",
       "download": "Descarregar registos",
-      "addFormHint": "Para colocar um formulário aqui, abra-o e vá ao separador Domínio próprio."
+      "addFormHint": "Para colocar um formulário aqui, abra-o e vá ao separador Domínio próprio.",
+      "stuck": "Não conseguimos preparar os seus servidores de nomes. O problema é nosso; continuamos a tentar."
     },
     "branding": {
       "title": "Marca",
@@ -7086,7 +7087,8 @@
         "cname": "O registo CNAME falta ou aponta para outro lado. Aponte-o para {target}. Apague qualquer registo A com o mesmo nome e, se o DNS estiver no Cloudflare, desligue o proxy (nuvem cinzenta).",
         "nameservers": "Os servidores de nomes não mudaram. Onde comprou o domínio, defina: {nameservers}.",
         "current": "Atualmente são: {current}.",
-        "certificate": "O DNS está certo mas não foi possível emitir o certificado. Se o domínio tiver um registo CAA, permita letsencrypt.org e pki.goog, ou remova-o."
+        "certificate": "O DNS está certo mas não foi possível emitir o certificado. Se o domínio tiver um registo CAA, permita letsencrypt.org e pki.goog, ou remova-o.",
+        "ours": "Não conseguimos preparar os servidores de nomes. O problema é nosso, não das suas definições."
       }
     }
   },
