@@ -3,8 +3,8 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { decrypt, encrypt } from '@/lib/whatsapp/encryption'
 import type { AdAccount } from './connect'
 
-// The Page → ad account pairs of one Meta Ads connection (meta_ad_links). A Page has one ad account; several Pages
-// may share one. Only Pages and ad accounts the sign-in granted can be paired.
+// The Page → ad account pairs of one Meta Ads connection (meta_ad_links). A Page may report on several ad accounts,
+// and several Pages may share one. Only Pages and ad accounts the sign-in granted can be paired.
 
 export interface LinkInput {
   page_id: string
@@ -47,6 +47,12 @@ function pageTokens(secrets: string | null): Record<string, string> {
   }
 }
 
+async function removePairs(db: SupabaseClient, integrationId: string, pairs: LinkInput[]) {
+  for (const { page_id, ad_account_id } of pairs) {
+    await db.from('meta_ad_links').delete().eq('integration_id', integrationId).eq('page_id', page_id).eq('ad_account_id', ad_account_id)
+  }
+}
+
 /** Checks the pairs against what was granted and turns them into rows. Throws LinkError. */
 export function buildLinkRows(conn: Connection, input: LinkInput[]) {
   const tokens = pageTokens(conn.secrets)
@@ -55,8 +61,8 @@ export function buildLinkRows(conn: Connection, input: LinkInput[]) {
     const page = conn.config.pages?.find((p) => p.id === page_id)
     const account = conn.config.accounts?.find((a) => a.id === ad_account_id)
     if (!page || !account) throw new LinkError('That Page or ad account was not shared with us.')
-    if (seen.has(page_id)) throw new LinkError('Each Page can be connected once.')
-    seen.add(page_id)
+    if (seen.has(pairKey({ page_id, ad_account_id }))) throw new LinkError('That Page and ad account are listed twice.')
+    seen.add(pairKey({ page_id, ad_account_id }))
     return {
       account_id: conn.account_id,
       integration_id: conn.id,
@@ -79,15 +85,12 @@ export async function saveLinks(db: SupabaseClient, conn: Connection, input: Lin
   const rows = buildLinkRows(conn, input)
   const before = await listLinks(db, conn.id)
 
-  // Removals first: a Page that switches ad account must free its old row before the new one goes in.
-  const kept = new Set(rows.map(pairKey))
-  for (const l of before.filter((l) => !kept.has(pairKey(l)))) {
-    await db.from('meta_ad_links').delete().eq('integration_id', conn.id).eq('page_id', l.page_id).eq('ad_account_id', l.ad_account_id)
-  }
   if (rows.length) {
     const { error } = await db.from('meta_ad_links').upsert(rows, { onConflict: PAIR_COLUMNS })
     if (error) throw new Error(`Could not save the Pages: ${error.message}`)
   }
+  const kept = new Set(rows.map(pairKey))
+  await removePairs(db, conn.id, before.filter((l) => !kept.has(pairKey(l))))
 
   const used = new Set(rows.map((r) => r.ad_account_id))
   // A connection made before pairs existed reported on one account; its rows carry no ad_account_id.
@@ -105,8 +108,7 @@ export async function saveLinks(db: SupabaseClient, conn: Connection, input: Lin
 export async function refreshLinks(db: SupabaseClient, conn: Connection): Promise<number> {
   const links = await listLinks(db, conn.id)
   const granted = links.filter((l) => conn.config.pages?.some((p) => p.id === l.page_id) && conn.config.accounts?.some((a) => a.id === l.ad_account_id))
-  const gone = links.filter((l) => !granted.includes(l)).map((l) => l.page_id)
-  if (gone.length) await db.from('meta_ad_links').delete().eq('integration_id', conn.id).in('page_id', gone)
+  await removePairs(db, conn.id, links.filter((l) => !granted.includes(l)))
   if (granted.length) await db.from('meta_ad_links').upsert(buildLinkRows(conn, granted), { onConflict: PAIR_COLUMNS })
   return granted.length
 }

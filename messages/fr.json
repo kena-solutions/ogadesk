@@ -7462,12 +7462,12 @@
         "none": "Aucune Page connectée pour le moment.",
         "addPage": "Ajouter une Page",
         "editPages": "Ajouter ou modifier des Pages",
-        "remove": "Retirer {page}",
+        "remove": "Retirer {account} de {page}",
         "permissions": "Autorisations accordées",
         "chooseTitle": "Choisissez vos Pages",
-        "chooseHelp": "Cochez chaque Page à connecter, puis choisissez le compte publicitaire qu'elle utilise.",
-        "accountFor": "Compte publicitaire pour {page}",
-        "pickAccount": "Choisir un compte publicitaire",
+        "chooseHelp": "Cochez chaque Page à connecter, puis les comptes publicitaires qu'elle utilise.",
+        "accountFor": "Comptes publicitaires pour {page}",
+        "pickAccount": "Cochez au moins un compte publicitaire.",
         "cancel": "Annuler",
         "save": "Enregistrer"
       }

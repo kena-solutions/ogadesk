@@ -595,12 +595,12 @@
         "none": "Belum ada Halaman yang terhubung.",
         "addPage": "Tambah Halaman",
         "editPages": "Tambah atau ubah Halaman",
-        "remove": "Hapus {page}",
+        "remove": "Hapus {account} dari {page}",
         "permissions": "Izin yang diberikan",
         "chooseTitle": "Pilih Halaman Anda",
-        "chooseHelp": "Centang setiap Halaman yang ingin dihubungkan, lalu pilih akun iklannya.",
+        "chooseHelp": "Centang setiap Halaman yang ingin dihubungkan, lalu centang akun iklannya.",
         "accountFor": "Akun iklan untuk {page}",
-        "pickAccount": "Pilih akun iklan",
+        "pickAccount": "Centang minimal satu akun iklan.",
         "cancel": "Batal",
         "save": "Simpan"
       }

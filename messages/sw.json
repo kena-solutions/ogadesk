@@ -595,12 +595,12 @@
         "none": "Bado hakuna Ukurasa uliounganishwa.",
         "addPage": "Ongeza Ukurasa",
         "editPages": "Ongeza au badilisha Kurasa",
-        "remove": "Ondoa {page}",
+        "remove": "Ondoa {account} kwenye {page}",
         "permissions": "Ruhusa zilizotolewa",
         "chooseTitle": "Chagua Kurasa zako",
-        "chooseHelp": "Weka alama kwenye kila Ukurasa unaotaka kuunganisha, kisha chagua akaunti yake ya matangazo.",
-        "accountFor": "Akaunti ya matangazo ya {page}",
-        "pickAccount": "Chagua akaunti ya matangazo",
+        "chooseHelp": "Weka alama kwenye kila Ukurasa unaotaka kuunganisha, kisha kwenye akaunti zake za matangazo.",
+        "accountFor": "Akaunti za matangazo za {page}",
+        "pickAccount": "Weka alama angalau kwenye akaunti moja ya matangazo.",
         "cancel": "Ghairi",
         "save": "Hifadhi"
       }

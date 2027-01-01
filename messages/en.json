@@ -7462,12 +7462,12 @@
         "none": "No Pages connected yet.",
         "addPage": "Add a Page",
         "editPages": "Add or change Pages",
-        "remove": "Remove {page}",
+        "remove": "Remove {account} from {page}",
         "permissions": "Permissions granted",
         "chooseTitle": "Choose your Pages",
-        "chooseHelp": "Tick each Page you want to connect, then pick the ad account it uses.",
-        "accountFor": "Ad account for {page}",
-        "pickAccount": "Choose an ad account",
+        "chooseHelp": "Tick each Page you want to connect, then tick the ad accounts it uses.",
+        "accountFor": "Ad accounts for {page}",
+        "pickAccount": "Tick at least one ad account.",
         "cancel": "Cancel",
         "save": "Save"
       }

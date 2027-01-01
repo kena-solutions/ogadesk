@@ -1,6 +1,6 @@
 'use client'
 
-// The Meta Ads card once signed in: the Page → ad account pairs, and the dialog to choose them.
+// The Meta Ads card once signed in: the Page → ad account pairs, and the dialog to choose them (a Page may have several).
 
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
@@ -76,8 +76,8 @@ export function MetaPages({ row, onReconnect, onChange }: { row: Integration; on
     }
   }
 
-  const remove = (pageId: string) =>
-    void post({ action: 'links', links: (links ?? []).filter((l) => l.page_id !== pageId).map(({ page_id, ad_account_id }) => ({ page_id, ad_account_id })) })
+  const remove = (gone: AdLink) =>
+    void post({ action: 'links', links: (links ?? []).filter((l) => l !== gone).map(({ page_id, ad_account_id }) => ({ page_id, ad_account_id })) })
 
   return (
     <div className="space-y-4">
@@ -99,13 +99,13 @@ export function MetaPages({ row, onReconnect, onChange }: { row: Integration; on
       ) : (
         <ul className="divide-border divide-y rounded-lg border text-sm">
           {links.map((l) => (
-            <li key={l.page_id} className="flex items-center gap-3 px-3 py-2">
+            <li key={`${l.page_id}:${l.ad_account_id}`} className="flex items-center gap-3 px-3 py-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{l.page_name}</p>
                 <p className="text-muted-foreground truncate text-xs">{accountLabel({ name: l.ad_account_name, currency: l.currency })}</p>
                 {l.last_error ? <p className="text-destructive mt-0.5 text-xs">{l.last_error}</p> : null}
               </div>
-              <Button size="icon" variant="ghost" disabled={busy} aria-label={t('remove', { page: l.page_name })} onClick={() => remove(l.page_id)}>
+              <Button size="icon" variant="ghost" disabled={busy} aria-label={t('remove', { page: l.page_name, account: l.ad_account_name })} onClick={() => remove(l)}>
                 <X className="size-4" />
               </Button>
             </li>
@@ -176,18 +176,24 @@ function ChoosePages({
   onSave: (links: { page_id: string; ad_account_id: string }[]) => void
 }) {
   const t = useTranslations('Integrations.ads.meta')
-  // Page id -> chosen ad account ('' = ticked, not chosen yet). A missing key = not ticked.
-  const [picked, setPicked] = useState<Record<string, string>>(() => Object.fromEntries(links.map((l) => [l.page_id, l.ad_account_id])))
+  // Page id -> its ticked ad accounts (empty = Page ticked, no account yet). A missing key = Page not ticked.
+  const [picked, setPicked] = useState<Record<string, string[]>>(() =>
+    links.reduce<Record<string, string[]>>((m, l) => ({ ...m, [l.page_id]: [...(m[l.page_id] ?? []), l.ad_account_id] }), {}),
+  )
   const chosen = Object.entries(picked)
-  const incomplete = chosen.some(([, account]) => !account)
+  const incomplete = chosen.some(([, ids]) => ids.length === 0)
+  const pairs = chosen.flatMap(([page_id, ids]) => ids.map((ad_account_id) => ({ page_id, ad_account_id })))
 
   const toggle = (pageId: string, on: boolean) =>
     setPicked((p) => {
       const next = { ...p }
-      if (on) next[pageId] = accounts.length === 1 ? accounts[0].id : ''
+      if (on) next[pageId] = accounts.length === 1 ? [accounts[0].id] : []
       else delete next[pageId]
       return next
     })
+
+  const toggleAccount = (pageId: string, accountId: string, on: boolean) =>
+    setPicked((p) => ({ ...p, [pageId]: on ? [...(p[pageId] ?? []), accountId] : (p[pageId] ?? []).filter((id) => id !== accountId) }))
 
   return (
     <Dialog open onOpenChange={(o) => !o && !busy && onClose()}>
@@ -206,20 +212,18 @@ function ChoosePages({
                   <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
                 </label>
                 {on ? (
-                  <select
-                    aria-label={t('accountFor', { page: p.name })}
-                    disabled={busy}
-                    value={picked[p.id]}
-                    onChange={(e) => setPicked((x) => ({ ...x, [p.id]: e.target.value }))}
-                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
-                  >
-                    <option value="">{t('pickAccount')}</option>
-                    {accounts.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {accountLabel(a)}
-                      </option>
-                    ))}
-                  </select>
+                  <fieldset className="space-y-1.5 pl-7">
+                    <legend className="sr-only">{t('accountFor', { page: p.name })}</legend>
+                    <div className="max-h-40 space-y-1.5 overflow-y-auto">
+                      {accounts.map((a) => (
+                        <label key={a.id} className="flex cursor-pointer items-center gap-2.5">
+                          <Checkbox checked={picked[p.id].includes(a.id)} disabled={busy} onCheckedChange={(v) => toggleAccount(p.id, a.id, Boolean(v))} />
+                          <span className="min-w-0 flex-1 truncate">{accountLabel(a)}</span>
+                        </label>
+                      ))}
+                    </div>
+                    {picked[p.id].length === 0 ? <p className="text-muted-foreground text-xs">{t('pickAccount')}</p> : null}
+                  </fieldset>
                 ) : null}
               </li>
             )
@@ -229,7 +233,7 @@ function ChoosePages({
           <Button variant="outline" disabled={busy} onClick={onClose}>
             {t('cancel')}
           </Button>
-          <Button disabled={busy || incomplete || (chosen.length === 0 && links.length === 0)} onClick={() => onSave(chosen.map(([page_id, ad_account_id]) => ({ page_id, ad_account_id })))}>
+          <Button disabled={busy || incomplete || (chosen.length === 0 && links.length === 0)} onClick={() => onSave(pairs)}>
             {busy ? <Loader2 className="size-4 animate-spin" /> : null}
             {t('save')}
           </Button>

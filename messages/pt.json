@@ -7462,12 +7462,12 @@
         "none": "Nenhuma Página conectada ainda.",
         "addPage": "Adicionar uma Página",
         "editPages": "Adicionar ou mudar Páginas",
-        "remove": "Remover {page}",
+        "remove": "Remover {account} de {page}",
         "permissions": "Permissões concedidas",
         "chooseTitle": "Escolha suas Páginas",
-        "chooseHelp": "Marque cada Página que quer conectar e escolha a conta de anúncios que ela usa.",
-        "accountFor": "Conta de anúncios de {page}",
-        "pickAccount": "Escolha uma conta de anúncios",
+        "chooseHelp": "Marque cada Página que quer conectar e depois as contas de anúncios que ela usa.",
+        "accountFor": "Contas de anúncios de {page}",
+        "pickAccount": "Marque pelo menos uma conta de anúncios.",
         "cancel": "Cancelar",
         "save": "Salvar"
       }

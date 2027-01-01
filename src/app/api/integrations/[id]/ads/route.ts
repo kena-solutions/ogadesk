@@ -17,7 +17,7 @@ import { queueAdsConnectedEmails } from '@/lib/email/queue'
 
 type Params = { params: Promise<{ id: string }> }
 
-const MAX_LINKS = 100
+const MAX_LINKS = 500
 
 function parseLinks(v: unknown): LinkInput[] | null {
   if (!Array.isArray(v) || v.length > MAX_LINKS) return null

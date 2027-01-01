@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { isFeatureEnabled } from '@/lib/features/use-cases'
 import { encrypt } from '@/lib/whatsapp/encryption'
 import { META_SCOPES, listMetaPages, listMetaPermissions, metaAuthUrl } from './connect'
-import { buildLinkRows, LinkError } from './links'
+import { buildLinkRows, LinkError, saveLinks } from './links'
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } })
 
@@ -69,10 +69,39 @@ describe('Page → ad account pairs', () => {
     expect(rows[0].page_token).not.toContain('tok1')
     expect(rows[1].page_token).toBeNull()
   })
-  it('refuses a Page or account that was not shared, and the same Page twice', () => {
+  it('refuses a Page or account that was not shared, and the same pair twice', () => {
     expect(() => buildLinkRows(conn(), [{ page_id: 'p9', ad_account_id: 'act_1' }])).toThrow(LinkError)
     expect(() => buildLinkRows(conn(), [{ page_id: 'p1', ad_account_id: 'act_9' }])).toThrow(LinkError)
     expect(() => buildLinkRows(conn(), [{ page_id: 'p1', ad_account_id: 'act_1' }, { page_id: 'p1', ad_account_id: 'act_1' }])).toThrow(LinkError)
+  })
+  it('lets one Page report on several ad accounts', () => {
+    const two = { ...conn(), config: { ...conn().config, accounts: [...conn().config.accounts, { id: 'act_2', name: 'Dollar', currency: 'USD' }] } }
+    expect(buildLinkRows(two, [{ page_id: 'p1', ad_account_id: 'act_1' }, { page_id: 'p1', ad_account_id: 'act_2' }]).map((r) => r.ad_account_id)).toEqual(['act_1', 'act_2'])
+  })
+  it('removes only the unticked pair, and the spend of the account no Page uses', async () => {
+    const before = [
+      { page_id: 'p1', ad_account_id: 'act_1' },
+      { page_id: 'p1', ad_account_id: 'act_2' },
+    ]
+    const deletes: { table: string; filters: Record<string, unknown> }[] = []
+    const db = {
+      from: (table: string) => ({
+        select: () => ({ eq: () => ({ order: async () => ({ data: before }) }) }),
+        upsert: async () => ({ error: null }),
+        delete: () => {
+          const filters: Record<string, unknown> = {}
+          deletes.push({ table, filters })
+          const chain = { eq: (k: string, v: unknown) => ((filters[k] = v), chain), in: (k: string, v: unknown) => ((filters[k] = v), chain), is: () => chain }
+          return chain
+        },
+      }),
+    }
+    const { added } = await saveLinks(db as never, conn(), [{ page_id: 'p1', ad_account_id: 'act_1' }])
+    expect(added).toEqual([])
+    expect(deletes).toEqual([
+      { table: 'meta_ad_links', filters: { integration_id: 'i', page_id: 'p1', ad_account_id: 'act_2' } },
+      { table: 'ad_spend_daily', filters: { integration_id: 'i', ad_account_id: ['act_2'] } },
+    ])
   })
 })
 
