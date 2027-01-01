@@ -3787,7 +3787,8 @@
       "ogadeskWarning": "La IA puede contar a quien esté chateando lo que devuelven estas herramientas. Activar las de contactos o chats puede revelar datos de otros clientes.",
       "searchTools": "Buscar herramientas",
       "noToolMatch": "Ninguna herramienta coincide.",
-      "toolsOnLimit": "{count} de {max} herramientas activas entre todas las integraciones"
+      "toolsOnLimit": "{count} de {max} herramientas activas entre todas las integraciones",
+      "toolsSummary": "{on} de {total} activadas"
     },
     "webhooks": {
       "title": "Webhooks",

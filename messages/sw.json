@@ -5643,7 +5643,8 @@
       "ogadeskWarning": "AI inaweza kumwambia anayezungumza naye kile zana hizi zinarudisha. Kuwasha zana za anwani au mazungumzo kunaweza kufichua taarifa za wateja wengine.",
       "searchTools": "Tafuta zana",
       "noToolMatch": "Hakuna zana inayolingana.",
-      "toolsOnLimit": "Zana {count} kati ya {max} zimewashwa kwa miunganisho yote"
+      "toolsOnLimit": "Zana {count} kati ya {max} zimewashwa kwa miunganisho yote",
+      "toolsSummary": "{on} kati ya {total} zimewashwa"
     },
     "webhooks": {
       "title": "Webhook",

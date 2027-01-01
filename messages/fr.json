@@ -3787,7 +3787,8 @@
       "ogadeskWarning": "L’IA peut répéter à son interlocuteur ce que ces outils renvoient. Activer les outils de contacts ou de discussions peut révéler les données d’autres clients.",
       "searchTools": "Rechercher un outil",
       "noToolMatch": "Aucun outil ne correspond.",
-      "toolsOnLimit": "{count} outils activés sur {max}, toutes intégrations confondues"
+      "toolsOnLimit": "{count} outils activés sur {max}, toutes intégrations confondues",
+      "toolsSummary": "{on} sur {total} activés"
     },
     "webhooks": {
       "title": "Webhooks",

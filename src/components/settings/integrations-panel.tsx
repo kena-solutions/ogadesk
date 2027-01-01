@@ -302,14 +302,14 @@ export function enabledToolCount(integrations: Integration[]): number {
   return integrations.reduce((n, i) => n + i.tools.filter((x) => x.enabled).length, 0);
 }
 
-/** Folds its children behind a quiet "AI assistant tools" row when `on`; otherwise renders them as they are. */
-function Fold({ on, title, count, children }: { on: boolean; title: string; count: number; children: React.ReactNode }) {
+/** Folds its children behind a quiet "AI assistant tools" row, closed to begin with, when `on`; otherwise renders them as they are. */
+function Fold({ on, title, summary, children }: { on: boolean; title: string; summary: string; children: React.ReactNode }) {
   if (!on) return <>{children}</>;
   return (
     <details className="group border-t pt-3">
       <summary className="text-muted-foreground hover:text-foreground flex cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
         <span>
-          {title} <span className="font-normal">· {count}</span>
+          {title} <span className="font-normal">· {summary}</span>
         </span>
         <ChevronDown className="size-4 transition-transform group-open:rotate-180" />
       </summary>
@@ -318,7 +318,7 @@ function Fold({ on, title, count, children }: { on: boolean; title: string; coun
   );
 }
 
-export function IntegrationCard({ integration: i, onChange, onRemoved, compact = false, before, enabledTotal }: { integration: Integration; onChange: (i: Integration) => void; onRemoved: () => void; /** Detail page of a single-account integration: no repeated name/kind/status chips, AI tools folded away. */ compact?: boolean; /** Shown between the header and the tools (e.g. the calendars list). */ before?: React.ReactNode; /** Tools on across all integrations. */ enabledTotal?: number }) {
+export function IntegrationCard({ integration: i, onChange, onRemoved, compact = false, before, enabledTotal }: { integration: Integration; onChange: (i: Integration) => void; onRemoved: () => void; /** Detail page of a single-account integration: no repeated name/kind/status chips. */ compact?: boolean; /** Shown between the header and the tools (e.g. the calendars list). */ before?: React.ReactNode; /** Tools on across all integrations. */ enabledTotal?: number }) {
   const t = useTranslations('Settings.integrations');
   const item = catalogItem(i.kind);
   const [busy, setBusy] = useState(false);
@@ -461,7 +461,7 @@ export function IntegrationCard({ integration: i, onChange, onRemoved, compact =
 
         {before}
 
-        <Fold on={compact && i.tools.length > 0} title={t('aiToolsTitle')} count={i.tools.length}>
+        <Fold on={i.tools.length > 0} title={t('aiToolsTitle')} summary={t('toolsSummary', { on: i.tools.filter((x) => x.enabled).length, total: i.tools.length })}>
         {i.tools.length === 0 ? (
           <p className="text-muted-foreground text-xs">{i.kind === 'http' ? t('noActions') : t('noTools')}</p>
         ) : (

@@ -3787,7 +3787,8 @@
       "ogadeskWarning": "The AI can tell whoever it is chatting with what these tools return. Switching on contact or chat tools can reveal other customers’ details.",
       "searchTools": "Search tools",
       "noToolMatch": "No tool matches.",
-      "toolsOnLimit": "{count} of {max} tools on, across all integrations"
+      "toolsOnLimit": "{count} of {max} tools on, across all integrations",
+      "toolsSummary": "{on} of {total} on"
     },
     "webhooks": {
       "title": "Webhooks",

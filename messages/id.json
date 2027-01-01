@@ -5643,7 +5643,8 @@
       "ogadeskWarning": "AI dapat memberi tahu lawan bicaranya apa yang dikembalikan alat ini. Mengaktifkan alat kontak atau obrolan dapat membocorkan data pelanggan lain.",
       "searchTools": "Cari alat",
       "noToolMatch": "Tidak ada alat yang cocok.",
-      "toolsOnLimit": "{count} dari {max} alat aktif di semua integrasi"
+      "toolsOnLimit": "{count} dari {max} alat aktif di semua integrasi",
+      "toolsSummary": "{on} dari {total} aktif"
     },
     "webhooks": {
       "title": "Webhook",
