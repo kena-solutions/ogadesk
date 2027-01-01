@@ -136,6 +136,8 @@ export const RATE_LIMITS = {
    *  and retry typos, while bounding a script. (Per isolate on Workers, so the
    *  submit pipeline also caps by DB.) */
   formSubmit: { limit: 12, windowMs: 60_000 },
+  /** Ads tab campaign and ad pages, per user: each one asks the ad network live. */
+  adsLive: { limit: 40, windowMs: 60_000 },
   /** Verification code send / confirm on public forms, per IP + form (each send messages a real person). */
   formVerify: { limit: 8, windowMs: 60_000 },
   /** Website live chat. Starting a chat is per IP + widget (it creates a contact and a thread);

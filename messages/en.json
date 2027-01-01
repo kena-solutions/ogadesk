@@ -64,7 +64,8 @@
     "cancel": "Cancel",
     "assistant": "AI assistant",
     "integrations": "Integrations",
-    "templates": "Templates"
+    "templates": "Templates",
+    "ads": "Ads"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -8903,5 +8904,85 @@
     "pointDemo": "A walkthrough built around your business",
     "pointPlan": "Help choosing the right plan",
     "pointReply": "We reply to you on WhatsApp"
+  },
+  "Ads": {
+    "title": "Ads",
+    "subtitle": "What your ads cost, and the leads and sales they brought.",
+    "sync": "Sync now",
+    "synced": "Ads updated.",
+    "syncFailed": "Could not update the ads.",
+    "lastSynced": "Last updated {time}.",
+    "loadError": "Could not load your ads",
+    "retry": "Try again",
+    "search": "Search campaigns",
+    "rangeLabel": "Date range",
+    "filterAll": "All",
+    "returnValue": "{value}×",
+    "attribution": "Leads are people who messaged you from a Click-to-WhatsApp ad. Sales are their deals marked won.",
+    "tabs": {
+      "overview": "Overview",
+      "connections": "Connections"
+    },
+    "range": {
+      "all": "All time",
+      "30d": "Last 30 days"
+    },
+    "status": {
+      "live": "Live",
+      "paused": "Paused",
+      "ended": "Ended",
+      "issue": "Needs attention"
+    },
+    "cols": {
+      "campaign": "Campaign",
+      "channel": "Channel",
+      "status": "Status",
+      "spent": "Spent",
+      "leads": "Leads",
+      "sales": "Sales",
+      "costPerLead": "Cost per lead",
+      "return": "Return",
+      "ad": "Ad",
+      "clicks": "Clicks",
+      "person": "Person",
+      "cameOn": "Came on"
+    },
+    "stats": {
+      "revenue": "Sales value",
+      "impressions": "Impressions",
+      "ctr": "Click rate",
+      "cpc": "Cost per click"
+    },
+    "empty": {
+      "notConnected": "Connect Meta Ads or TikTok Ads to see your campaigns here.",
+      "connect": "Connect an ad account",
+      "notReady": "Choose which ad account to report on.",
+      "choose": "Choose ad account",
+      "none": "No campaigns in your ad accounts yet.",
+      "noMatch": "No campaign matches these filters."
+    },
+    "connections": {
+      "connected": "Connected",
+      "notConnected": "Not connected",
+      "needsReconnect": "Sign in again",
+      "manage": "Manage",
+      "connect": "Connect"
+    },
+    "detail": {
+      "started": "Started {date}",
+      "ends": "Ends {date}",
+      "ended": "Ended {date}",
+      "adsTitle": "Ads in this campaign",
+      "noAds": "This campaign has no ads.",
+      "adsFailed": "Could not read the ads: {reason}"
+    },
+    "ad": {
+      "daily": "Spend per day",
+      "noDaily": "This ad has not spent anything yet.",
+      "people": "People who came from this ad",
+      "noPeople": "Nobody has messaged you from this ad yet.",
+      "noPreview": "No preview for this ad.",
+      "created": "Created {date}"
+    }
   }
 }

@@ -17,9 +17,14 @@ export async function GET() {
   try {
     const ctx = await getCurrentAccount()
     const db = supabaseAdmin()
-    // `sms` rides along with the channels: SMS is not a channel, but it is the same kind of "what can this workspace use" fact.
-    const [state, sms] = await Promise.all([channelState(db, ctx.accountId), smsAccess(db, ctx.accountId)])
-    return NextResponse.json({ ...state, sms: sms.enabled })
+    // `sms` and `ads` ride along with the channels: neither is a channel, but they are the same kind of "what can this
+    // workspace use" fact. `ads` = an ad account is connected, which is what shows the Ads tab.
+    const [state, sms, ads] = await Promise.all([
+      channelState(db, ctx.accountId),
+      smsAccess(db, ctx.accountId),
+      db.from('integrations').select('id', { count: 'exact', head: true }).eq('account_id', ctx.accountId).in('kind', ['meta_ads', 'tiktok_ads']),
+    ])
+    return NextResponse.json({ ...state, sms: sms.enabled, ads: (ads.count ?? 0) > 0 })
   } catch (err) {
     return toErrorResponse(err)
   }

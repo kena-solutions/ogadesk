@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { decrypt, encrypt } from '@/lib/whatsapp/encryption'
+import { dropCampaigns } from './campaigns'
 import type { AdAccount } from './connect'
 
 // The Page → ad account pairs of one Meta Ads connection (meta_ad_links). A Page may report on several ad accounts,
@@ -78,7 +79,7 @@ export function buildLinkRows(conn: Connection, input: LinkInput[]) {
 }
 
 /**
- * Makes `input` the connection's whole list of pairs. Spend of ad accounts no longer paired is deleted.
+ * Makes `input` the connection's whole list of pairs. Spend and campaigns of ad accounts no longer paired are deleted.
  * Returns the pairs that are new (for the "connected" email).
  */
 export async function saveLinks(db: SupabaseClient, conn: Connection, input: LinkInput[]): Promise<{ added: AdLink[] }> {
@@ -97,6 +98,7 @@ export async function saveLinks(db: SupabaseClient, conn: Connection, input: Lin
   const legacy = before.length === 0 ? conn.config.ad_account_id : null
   const dropped = [...new Set(before.map((l) => l.ad_account_id))].filter((id) => !used.has(id))
   if (dropped.length) await db.from('ad_spend_daily').delete().eq('integration_id', conn.id).in('ad_account_id', dropped)
+  await dropCampaigns(db, conn.id, dropped)
   if (legacy && !used.has(legacy)) await db.from('ad_spend_daily').delete().eq('integration_id', conn.id).is('ad_account_id', null)
   if (conn.config.ad_account_id) await db.from('integrations').update({ config: { ...conn.config, ad_account_id: null } }).eq('id', conn.id)
 

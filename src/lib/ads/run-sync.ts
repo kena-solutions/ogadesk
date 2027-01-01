@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { syncCampaigns } from './campaigns'
 import { ADS_NETWORK, selectedAdAccounts } from './connection'
 import type { AdAccount } from './connect'
 import { fetchMetaSpend } from './meta'
@@ -30,7 +31,7 @@ async function adAccountsOf(db: SupabaseClient, i: AdsIntegration): Promise<stri
 }
 
 /**
- * Pulls the last 30 days of spend for one connected ads integration. One ad account failing is noted on its pairs and
+ * Pulls the last 30 days of spend and the campaign list of one connected ads integration. One ad account failing is noted on its pairs and
  * does not stop the others. Returns rows written, or an error message.
  */
 export async function syncAdsIntegration(db: SupabaseClient, i: AdsIntegration, f: Fetcher = fetch): Promise<{ rows: number } | { error: string }> {
@@ -51,7 +52,7 @@ export async function syncAdsIntegration(db: SupabaseClient, i: AdsIntegration, 
   const win = syncWindow(30)
   const rows: AdSpendRow[] = []
   const failed: string[] = []
-  let pulled = 0
+  const pulled: string[] = []
   for (const adAccountId of adAccountIds) {
     const account = i.config.accounts?.find((a) => a.id === adAccountId)
     try {
@@ -60,7 +61,7 @@ export async function syncAdsIntegration(db: SupabaseClient, i: AdsIntegration, 
           ? (await fetchMetaSpend(token, adAccountId, win, f)).map((r) => ({ ...r, ad_account_id: adAccountId }))
           : (await fetchTiktokSpend(token, adAccountId, win, account?.currency ?? null, f)).map((r) => ({ ...r, ad_account_id: adAccountId }))
       rows.push(...got)
-      pulled++
+      pulled.push(adAccountId)
       if (network === 'meta') await db.from('meta_ad_links').update({ last_error: null }).eq('integration_id', i.id).eq('ad_account_id', adAccountId)
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Sync failed'
@@ -74,7 +75,9 @@ export async function syncAdsIntegration(db: SupabaseClient, i: AdsIntegration, 
     }
   }
   try {
-    const written = pulled ? await recordSpend(db, { ...target, network }, rows) : 0
+    const written = pulled.length ? await recordSpend(db, { ...target, network }, rows) : 0
+    // The campaign list (status, all-time totals) of the accounts that answered.
+    failed.push(...(await syncCampaigns(db, i, network as 'meta' | 'tiktok', token, pulled, f)))
     if (!failed.length) return { rows: written }
     await recordSyncFailure(db, target, failed.join('; '), false)
     return { error: failed.join('; ') }

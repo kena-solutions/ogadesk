@@ -157,7 +157,8 @@
     "cancel": "Batal",
     "assistant": "Asisten AI",
     "integrations": "Integrasi",
-    "templates": "Templat"
+    "templates": "Templat",
+    "ads": "Iklan"
   },
   "Header": {
     "dashboard": "Dasbor",
@@ -8903,5 +8904,85 @@
     "pointDemo": "Panduan yang disesuaikan dengan bisnis Anda",
     "pointPlan": "Bantuan memilih paket yang tepat",
     "pointReply": "Kami membalas Anda lewat WhatsApp"
+  },
+  "Ads": {
+    "title": "Iklan",
+    "subtitle": "Biaya iklan Anda, serta prospek dan penjualan yang dihasilkannya.",
+    "sync": "Sinkronkan",
+    "synced": "Iklan diperbarui.",
+    "syncFailed": "Iklan tidak dapat diperbarui.",
+    "lastSynced": "Terakhir diperbarui {time}.",
+    "loadError": "Iklan Anda tidak dapat dimuat",
+    "retry": "Coba lagi",
+    "search": "Cari kampanye",
+    "rangeLabel": "Rentang waktu",
+    "filterAll": "Semua",
+    "returnValue": "{value}×",
+    "attribution": "Prospek adalah orang yang mengirimi Anda pesan dari iklan Klik-ke-WhatsApp. Penjualan adalah transaksi mereka yang ditandai berhasil.",
+    "tabs": {
+      "overview": "Ringkasan",
+      "connections": "Koneksi"
+    },
+    "range": {
+      "all": "Sepanjang waktu",
+      "30d": "30 hari terakhir"
+    },
+    "status": {
+      "live": "Aktif",
+      "paused": "Dijeda",
+      "ended": "Selesai",
+      "issue": "Perlu perhatian"
+    },
+    "cols": {
+      "campaign": "Kampanye",
+      "channel": "Saluran",
+      "status": "Status",
+      "spent": "Pengeluaran",
+      "leads": "Prospek",
+      "sales": "Penjualan",
+      "costPerLead": "Biaya per prospek",
+      "return": "Imbal hasil",
+      "ad": "Iklan",
+      "clicks": "Klik",
+      "person": "Orang",
+      "cameOn": "Masuk pada"
+    },
+    "stats": {
+      "revenue": "Nilai penjualan",
+      "impressions": "Tayangan",
+      "ctr": "Rasio klik",
+      "cpc": "Biaya per klik"
+    },
+    "empty": {
+      "notConnected": "Hubungkan Meta Ads atau TikTok Ads untuk melihat kampanye Anda di sini.",
+      "connect": "Hubungkan akun iklan",
+      "notReady": "Pilih akun iklan yang ingin dilaporkan.",
+      "choose": "Pilih akun iklan",
+      "none": "Belum ada kampanye di akun iklan Anda.",
+      "noMatch": "Tidak ada kampanye yang cocok dengan filter ini."
+    },
+    "connections": {
+      "connected": "Terhubung",
+      "notConnected": "Belum terhubung",
+      "needsReconnect": "Masuk lagi",
+      "manage": "Kelola",
+      "connect": "Hubungkan"
+    },
+    "detail": {
+      "started": "Mulai {date}",
+      "ends": "Berakhir {date}",
+      "ended": "Selesai {date}",
+      "adsTitle": "Iklan dalam kampanye ini",
+      "noAds": "Kampanye ini tidak punya iklan.",
+      "adsFailed": "Iklan tidak dapat dibaca: {reason}"
+    },
+    "ad": {
+      "daily": "Pengeluaran per hari",
+      "noDaily": "Iklan ini belum mengeluarkan biaya.",
+      "people": "Orang yang datang dari iklan ini",
+      "noPeople": "Belum ada yang mengirim pesan dari iklan ini.",
+      "noPreview": "Tidak ada pratinjau untuk iklan ini.",
+      "created": "Dibuat {date}"
+    }
   }
 }

@@ -157,7 +157,8 @@
     "cancel": "Ghairi",
     "assistant": "Msaidizi wa AI",
     "integrations": "Miunganisho",
-    "templates": "Violezo"
+    "templates": "Violezo",
+    "ads": "Matangazo"
   },
   "Header": {
     "dashboard": "Dashibodi",
@@ -8903,5 +8904,85 @@
     "pointDemo": "Maelezo yanayolingana na biashara yako",
     "pointPlan": "Msaada wa kuchagua mpango sahihi",
     "pointReply": "Tunakujibu kupitia WhatsApp"
+  },
+  "Ads": {
+    "title": "Matangazo",
+    "subtitle": "Gharama za matangazo yako, na wateja watarajiwa na mauzo yaliyoleta.",
+    "sync": "Sawazisha sasa",
+    "synced": "Matangazo yamesasishwa.",
+    "syncFailed": "Imeshindikana kusasisha matangazo.",
+    "lastSynced": "Ilisasishwa mwisho {time}.",
+    "loadError": "Imeshindikana kupakia matangazo yako",
+    "retry": "Jaribu tena",
+    "search": "Tafuta kampeni",
+    "rangeLabel": "Kipindi",
+    "filterAll": "Zote",
+    "returnValue": "{value}×",
+    "attribution": "Wateja watarajiwa ni watu waliokutumia ujumbe kutoka tangazo la Bofya-hadi-WhatsApp. Mauzo ni dili zao zilizowekwa kuwa zimefanikiwa.",
+    "tabs": {
+      "overview": "Muhtasari",
+      "connections": "Miunganisho"
+    },
+    "range": {
+      "all": "Wakati wote",
+      "30d": "Siku 30 zilizopita"
+    },
+    "status": {
+      "live": "Inaendelea",
+      "paused": "Imesitishwa",
+      "ended": "Imekwisha",
+      "issue": "Inahitaji uangalizi"
+    },
+    "cols": {
+      "campaign": "Kampeni",
+      "channel": "Kituo",
+      "status": "Hali",
+      "spent": "Matumizi",
+      "leads": "Wateja watarajiwa",
+      "sales": "Mauzo",
+      "costPerLead": "Gharama kwa mteja",
+      "return": "Faida",
+      "ad": "Tangazo",
+      "clicks": "Mibofyo",
+      "person": "Mtu",
+      "cameOn": "Alifika"
+    },
+    "stats": {
+      "revenue": "Thamani ya mauzo",
+      "impressions": "Maonyesho",
+      "ctr": "Kiwango cha kubofya",
+      "cpc": "Gharama kwa kubofya"
+    },
+    "empty": {
+      "notConnected": "Unganisha Meta Ads au TikTok Ads kuona kampeni zako hapa.",
+      "connect": "Unganisha akaunti ya matangazo",
+      "notReady": "Chagua akaunti ya matangazo ya kuripoti.",
+      "choose": "Chagua akaunti ya matangazo",
+      "none": "Bado hakuna kampeni kwenye akaunti zako za matangazo.",
+      "noMatch": "Hakuna kampeni inayolingana na vichujio hivi."
+    },
+    "connections": {
+      "connected": "Imeunganishwa",
+      "notConnected": "Haijaunganishwa",
+      "needsReconnect": "Ingia tena",
+      "manage": "Simamia",
+      "connect": "Unganisha"
+    },
+    "detail": {
+      "started": "Ilianza {date}",
+      "ends": "Inaisha {date}",
+      "ended": "Iliisha {date}",
+      "adsTitle": "Matangazo katika kampeni hii",
+      "noAds": "Kampeni hii haina matangazo.",
+      "adsFailed": "Imeshindikana kusoma matangazo: {reason}"
+    },
+    "ad": {
+      "daily": "Matumizi kwa siku",
+      "noDaily": "Tangazo hili bado halijatumia chochote.",
+      "people": "Watu waliotoka kwenye tangazo hili",
+      "noPeople": "Bado hakuna aliyekutumia ujumbe kutoka tangazo hili.",
+      "noPreview": "Hakuna onyesho la awali la tangazo hili.",
+      "created": "Liliundwa {date}"
+    }
   }
 }

@@ -73,7 +73,7 @@ export function CommandPalette() {
   const tNav = useTranslations('Sidebar');
   const tSettings = useTranslations('Settings');
   const router = useRouter();
-  const { accountId, user, useCases, channels, smsAvailable } = useAuth();
+  const { accountId, user, useCases, channels, smsAvailable, adsConnected } = useAuth();
   // The workspaces this person belongs to (their own memberships), loaded when the palette opens.
   const [workspaces, setWorkspaces] = useState<{ id: string; name: string; role: string }[]>([]);
   const canSend = useCan('send-messages');
@@ -142,7 +142,7 @@ export function CommandPalette() {
         href: a.href,
       });
     }
-    for (const n of [...navItems, ...bottomNavItems].filter((i) => isFeatureEnabled(i.feature, useCases, channels))) {
+    for (const n of [...navItems, ...bottomNavItems].filter((i) => isFeatureEnabled(i.feature, useCases, channels) && (i.requires !== 'ads' || adsConnected))) {
       out.push({ id: `page:${n.href}`, group: 'pages', label: tNav(n.labelKey), icon: n.icon, href: n.href });
     }
     for (const p of EXTRA_PAGES) {
@@ -194,7 +194,7 @@ export function CommandPalette() {
       run: () => window.dispatchEvent(new Event(NEW_WORKSPACE_EVENT)),
     });
     return out;
-  }, [t, tNav, tSettings, can, workspaces, accountId, useCases, channels, smsAvailable]);
+  }, [t, tNav, tSettings, can, workspaces, accountId, useCases, channels, smsAvailable, adsConnected]);
 
   useEffect(() => {
     if (!open || !user?.id) return;

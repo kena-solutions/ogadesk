@@ -6,6 +6,7 @@ import {
   Gift,
   GitBranch,
   LayoutDashboard,
+  Megaphone,
   MessageSquare,
   MessageSquareText,
   Radio,
@@ -30,6 +31,8 @@ export interface NavItem {
   beta?: boolean;
   /** Use-case gate (src/lib/features/use-cases.ts). Omitted = always shown. */
   feature?: FeatureId;
+  /** Only once the workspace has connected this. */
+  requires?: "ads";
   /** Shown as a sub-link under the item with this href instead of in the main list. */
   parent?: string;
 }
@@ -41,6 +44,7 @@ export const navItems: NavItem[] = [
   { href: "/forms", labelKey: "forms", icon: ClipboardList, feature: "nav.forms" },
   { href: "/message-templates", labelKey: "templates", icon: MessageSquareText, feature: "nav.templates" },
   { href: "/pipelines", labelKey: "pipelines", icon: GitBranch, feature: "nav.pipelines" },
+  { href: "/ads", labelKey: "ads", icon: Megaphone, feature: "nav.ads", requires: "ads" },
   { href: "/broadcasts", labelKey: "broadcasts", icon: Radio, feature: "nav.broadcasts" },
   { href: "/automations", labelKey: "automations", icon: Zap, feature: "nav.automations" },
   { href: "/flows", labelKey: "flows", icon: Workflow, beta: true, feature: "nav.flows", parent: "/automations" },

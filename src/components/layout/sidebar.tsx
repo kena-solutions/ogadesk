@@ -115,7 +115,7 @@ import { useTranslations } from "next-intl";
 export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps) {
   const t = useTranslations("Sidebar");
   const pathname = usePathname();
-  const { profileLoading, accountRole, useCases, channels, accountId, smsAvailable } = useAuth();
+  const { profileLoading, accountRole, useCases, channels, accountId, smsAvailable, adsConnected } = useAuth();
   // Start loading the email and SMS template lists when the Templates link is approached, so the page opens with them.
   const warmTemplates = () => prefetchTemplates(accountId, { email: Boolean(channels?.includes("email")), sms: smsAvailable === true });
 
@@ -209,7 +209,7 @@ export function Sidebar({ open = false, onClose, totalUnread = 0 }: SidebarProps
         {/* Main navigation */}
         <nav className="flex-1 overflow-y-auto px-3 py-4">
           <ul className="flex flex-col gap-1">
-            {navItems.filter((item) => !item.parent && isFeatureEnabled(item.feature, useCases, channels)).map((item) => {
+            {navItems.filter((item) => !item.parent && isFeatureEnabled(item.feature, useCases, channels) && (item.requires !== "ads" || adsConnected)).map((item) => {
               const children = navItems.filter((c) => c.parent === item.href && isFeatureEnabled(c.feature, useCases, channels));
               const hasSub = item.href === "/pipelines" || children.length > 0;
               const isActive =

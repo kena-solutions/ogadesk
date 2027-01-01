@@ -101,6 +101,7 @@ describe('Page → ad account pairs', () => {
     expect(deletes).toEqual([
       { table: 'meta_ad_links', filters: { integration_id: 'i', page_id: 'p1', ad_account_id: 'act_2' } },
       { table: 'ad_spend_daily', filters: { integration_id: 'i', ad_account_id: ['act_2'] } },
+      { table: 'ad_campaigns', filters: { integration_id: 'i', ad_account_id: ['act_2'] } },
     ])
   })
 })

@@ -4,6 +4,7 @@ import { sealSecrets } from '@/lib/integrations/manage'
 import { encrypt } from '@/lib/whatsapp/encryption'
 import type { AdAccount, MetaPage } from './connect'
 import { selectedAdAccounts } from './connection-shared'
+import { dropCampaigns } from './campaigns'
 
 export { selectedAdAccounts }
 
@@ -77,6 +78,7 @@ export async function selectAdAccounts(db: SupabaseClient, accountId: string, in
   void _legacy
   await db.from('integrations').update({ config: { ...rest, ad_account_ids: ids } }).eq('id', integrationId)
   if (dropped.length) await db.from('ad_spend_daily').delete().eq('integration_id', integrationId).in('ad_account_id', dropped)
+  await dropCampaigns(db, integrationId, dropped)
   // A connection made before accounts were tagged reported on one account: its rows carry no ad_account_id.
   if (cfg.ad_account_id && !ids.includes(cfg.ad_account_id)) await db.from('ad_spend_daily').delete().eq('integration_id', integrationId).is('ad_account_id', null)
   return true

@@ -1,0 +1,16 @@
+---
+title: Voir ce que vos publicités rapportent
+summary: Chaque campagne avec ses dépenses, prospects et ventes.
+order: 3
+---
+L'onglet **Publicités** apparaît dès que vous connectez **Meta Ads** ou **TikTok Ads** dans **Intégrations**. Il liste toutes les campagnes des comptes publicitaires choisis, y compris les terminées.
+
+## Ce que vous voyez
+- **Statut** : En cours, En pause, Terminée ou À vérifier. Une campagne dont la date de fin est passée apparaît Terminée, même si elle est encore activée.
+- **Dépenses**, **Prospects**, **Ventes**, **Coût par prospect** et **Retour**, depuis le début ou sur les 30 derniers jours.
+- Ouvrez une campagne pour voir ses publicités. Ouvrez une publicité pour voir son image et son texte, la dépense par jour et les personnes qu'elle a amenées.
+
+## Comment sont comptés les prospects et les ventes
+Un prospect est une personne qui vous a écrit sur WhatsApp depuis une publicité « Click-to-WhatsApp ». Une vente est son affaire marquée **gagnée**. Pour TikTok, mettez le nom de la campagne dans le paramètre `utm_campaign` du lien de la publicité vers un formulaire OgaDesk.
+
+Les chiffres se mettent à jour toutes les heures. Les administrateurs peuvent cliquer sur **Synchroniser**.

@@ -64,7 +64,8 @@
     "cancel": "Cancelar",
     "assistant": "Asistente de IA",
     "integrations": "Integraciones",
-    "templates": "Plantillas"
+    "templates": "Plantillas",
+    "ads": "Anuncios"
   },
   "Header": {
     "dashboard": "Panel",
@@ -8903,5 +8904,85 @@
     "pointDemo": "Una demostración pensada para tu negocio",
     "pointPlan": "Ayuda para elegir el plan adecuado",
     "pointReply": "Te respondemos por WhatsApp"
+  },
+  "Ads": {
+    "title": "Anuncios",
+    "subtitle": "Lo que costaron tus anuncios, y los clientes potenciales y ventas que trajeron.",
+    "sync": "Sincronizar",
+    "synced": "Anuncios actualizados.",
+    "syncFailed": "No se pudieron actualizar los anuncios.",
+    "lastSynced": "Última actualización: {time}.",
+    "loadError": "No se pudieron cargar tus anuncios",
+    "retry": "Reintentar",
+    "search": "Buscar campañas",
+    "rangeLabel": "Periodo",
+    "filterAll": "Todas",
+    "returnValue": "{value}×",
+    "attribution": "Los clientes potenciales son quienes te escribieron desde un anuncio de clic a WhatsApp. Las ventas son sus tratos marcados como ganados.",
+    "tabs": {
+      "overview": "Resumen",
+      "connections": "Conexiones"
+    },
+    "range": {
+      "all": "Todo el tiempo",
+      "30d": "Últimos 30 días"
+    },
+    "status": {
+      "live": "Activa",
+      "paused": "En pausa",
+      "ended": "Finalizada",
+      "issue": "Requiere atención"
+    },
+    "cols": {
+      "campaign": "Campaña",
+      "channel": "Canal",
+      "status": "Estado",
+      "spent": "Gasto",
+      "leads": "Clientes potenciales",
+      "sales": "Ventas",
+      "costPerLead": "Coste por cliente potencial",
+      "return": "Retorno",
+      "ad": "Anuncio",
+      "clicks": "Clics",
+      "person": "Persona",
+      "cameOn": "Llegó el"
+    },
+    "stats": {
+      "revenue": "Valor de ventas",
+      "impressions": "Impresiones",
+      "ctr": "Porcentaje de clics",
+      "cpc": "Coste por clic"
+    },
+    "empty": {
+      "notConnected": "Conecta Meta Ads o TikTok Ads para ver tus campañas aquí.",
+      "connect": "Conectar una cuenta publicitaria",
+      "notReady": "Elige la cuenta publicitaria que quieres seguir.",
+      "choose": "Elegir cuenta publicitaria",
+      "none": "Aún no hay campañas en tus cuentas publicitarias.",
+      "noMatch": "Ninguna campaña coincide con estos filtros."
+    },
+    "connections": {
+      "connected": "Conectado",
+      "notConnected": "Sin conectar",
+      "needsReconnect": "Vuelve a iniciar sesión",
+      "manage": "Gestionar",
+      "connect": "Conectar"
+    },
+    "detail": {
+      "started": "Empezó el {date}",
+      "ends": "Termina el {date}",
+      "ended": "Terminó el {date}",
+      "adsTitle": "Anuncios de esta campaña",
+      "noAds": "Esta campaña no tiene anuncios.",
+      "adsFailed": "No se pudieron leer los anuncios: {reason}"
+    },
+    "ad": {
+      "daily": "Gasto por día",
+      "noDaily": "Este anuncio aún no ha gastado nada.",
+      "people": "Personas que llegaron por este anuncio",
+      "noPeople": "Nadie te ha escrito todavía desde este anuncio.",
+      "noPreview": "No hay vista previa de este anuncio.",
+      "created": "Creado el {date}"
+    }
   }
 }

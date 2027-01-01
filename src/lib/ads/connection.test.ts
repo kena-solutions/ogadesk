@@ -47,7 +47,11 @@ describe('selectAdAccounts', () => {
     const cfg = (writes.find((w) => w.op === 'update')!.value as { config: Record<string, unknown> }).config
     expect(cfg.ad_account_ids).toEqual(['2'])
     expect('ad_account_id' in cfg).toBe(false)
-    expect(writes.filter((w) => w.op === 'delete').map((w) => w.filters)).toEqual([['in:ad_account_id=1'], ['is:ad_account_id=null']])
+    expect(writes.filter((w) => w.op === 'delete').map((w) => [w.table, ...w.filters])).toEqual([
+      ['ad_spend_daily', 'in:ad_account_id=1'],
+      ['ad_campaigns', 'in:ad_account_id=1'],
+      ['ad_spend_daily', 'is:ad_account_id=null'],
+    ])
   })
   it('allows an empty list and refuses an account that was not granted', async () => {
     const { db } = fakeDb({ id: 'i', kind: 'tiktok_ads', config: { accounts } })

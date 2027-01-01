@@ -64,7 +64,8 @@
     "cancel": "취소",
     "assistant": "AI 어시스턴트",
     "integrations": "통합",
-    "templates": "템플릿"
+    "templates": "템플릿",
+    "ads": "광고"
   },
   "Header": {
     "dashboard": "대시보드",
@@ -8903,5 +8904,85 @@
     "pointDemo": "비즈니스에 맞춘 안내",
     "pointPlan": "알맞은 요금제 선택 지원",
     "pointReply": "WhatsApp으로 답변드립니다"
+  },
+  "Ads": {
+    "title": "광고",
+    "subtitle": "광고에 쓴 비용과 광고로 얻은 잠재 고객 및 판매를 확인합니다.",
+    "sync": "지금 동기화",
+    "synced": "광고를 업데이트했습니다.",
+    "syncFailed": "광고를 업데이트하지 못했습니다.",
+    "lastSynced": "마지막 업데이트: {time}.",
+    "loadError": "광고를 불러오지 못했습니다",
+    "retry": "다시 시도",
+    "search": "캠페인 검색",
+    "rangeLabel": "기간",
+    "filterAll": "전체",
+    "returnValue": "{value}배",
+    "attribution": "잠재 고객은 WhatsApp 클릭 광고를 통해 메시지를 보낸 사람입니다. 판매는 그들의 성사된 거래입니다.",
+    "tabs": {
+      "overview": "개요",
+      "connections": "연결"
+    },
+    "range": {
+      "all": "전체 기간",
+      "30d": "최근 30일"
+    },
+    "status": {
+      "live": "진행 중",
+      "paused": "일시중지",
+      "ended": "종료",
+      "issue": "확인 필요"
+    },
+    "cols": {
+      "campaign": "캠페인",
+      "channel": "채널",
+      "status": "상태",
+      "spent": "지출",
+      "leads": "잠재 고객",
+      "sales": "판매",
+      "costPerLead": "잠재 고객당 비용",
+      "return": "수익률",
+      "ad": "광고",
+      "clicks": "클릭",
+      "person": "고객",
+      "cameOn": "유입일"
+    },
+    "stats": {
+      "revenue": "판매 금액",
+      "impressions": "노출수",
+      "ctr": "클릭률",
+      "cpc": "클릭당 비용"
+    },
+    "empty": {
+      "notConnected": "Meta Ads 또는 TikTok Ads를 연결하면 여기에 캠페인이 표시됩니다.",
+      "connect": "광고 계정 연결",
+      "notReady": "보고서를 볼 광고 계정을 선택하세요.",
+      "choose": "광고 계정 선택",
+      "none": "광고 계정에 아직 캠페인이 없습니다.",
+      "noMatch": "조건에 맞는 캠페인이 없습니다."
+    },
+    "connections": {
+      "connected": "연결됨",
+      "notConnected": "연결 안 됨",
+      "needsReconnect": "다시 로그인하세요",
+      "manage": "관리",
+      "connect": "연결"
+    },
+    "detail": {
+      "started": "{date} 시작",
+      "ends": "{date} 종료 예정",
+      "ended": "{date} 종료",
+      "adsTitle": "이 캠페인의 광고",
+      "noAds": "이 캠페인에는 광고가 없습니다.",
+      "adsFailed": "광고를 읽지 못했습니다: {reason}"
+    },
+    "ad": {
+      "daily": "일별 지출",
+      "noDaily": "이 광고는 아직 지출이 없습니다.",
+      "people": "이 광고로 들어온 사람",
+      "noPeople": "아직 이 광고로 메시지를 보낸 사람이 없습니다.",
+      "noPreview": "이 광고는 미리보기가 없습니다.",
+      "created": "{date} 생성"
+    }
   }
 }

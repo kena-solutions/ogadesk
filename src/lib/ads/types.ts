@@ -16,6 +16,46 @@ export interface AdSpendRow {
   ad_account_id?: string | null
 }
 
+/** issue = the network reports a problem with it (rejected, billing...). */
+export type CampaignStatus = 'live' | 'paused' | 'ended' | 'issue'
+
+interface OnNetwork {
+  name: string
+  status: CampaignStatus
+  /** The on/off switch at the network. An ended campaign can still be switched on. */
+  switched_on: boolean
+  platform_status: string | null
+  /** All-time totals, in the ad account's currency. */
+  spend: number
+  impressions: number
+  clicks: number
+}
+
+export interface PlatformCampaign extends OnNetwork {
+  campaign_id: string
+  objective: string | null
+  starts_at: string | null
+  ends_at: string | null
+  /** Ads that ever delivered. */
+  ad_ids: string[]
+}
+
+export interface PlatformAd extends OnNetwork {
+  ad_id: string
+  campaign_id: string | null
+  image: string | null
+  title: string | null
+  text: string | null
+  created_at: string | null
+}
+
+export interface AdDay {
+  day: string
+  spend: number
+  impressions: number
+  clicks: number
+}
+
 export interface FetchWindow {
   since: string // YYYY-MM-DD, inclusive
   until: string // YYYY-MM-DD, inclusive
@@ -34,3 +74,10 @@ export const num = (v: unknown): number => {
   return Number.isFinite(n) ? n : 0
 }
 export const str = (v: unknown): string | null => (v === undefined || v === null || v === '' ? null : String(v))
+
+/** One status from what every network tells us. */
+export function adStatus(x: { gone?: boolean; endsAt?: string | null; problem?: boolean; switchedOn: boolean }, now: number = Date.now()): CampaignStatus {
+  if (x.gone || (x.endsAt && Date.parse(x.endsAt) < now)) return 'ended'
+  if (x.problem) return 'issue'
+  return x.switchedOn ? 'live' : 'paused'
+}

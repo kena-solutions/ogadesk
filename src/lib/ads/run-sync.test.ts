@@ -14,7 +14,7 @@ beforeAll(() => {
 function fakeDb(links: { ad_account_id: string }[]) {
   const writes: { table: string; op: string; value: unknown }[] = []
   const chain = (result: unknown) => {
-    const q = { eq: () => q, then: (ok: (v: unknown) => unknown) => Promise.resolve(result).then(ok) }
+    const q = { eq: () => q, lt: () => q, in: () => q, then: (ok: (v: unknown) => unknown) => Promise.resolve(result).then(ok) }
     return q
   }
   const db = {
@@ -23,10 +23,14 @@ function fakeDb(links: { ad_account_id: string }[]) {
       update: (value: unknown) => (writes.push({ table, op: 'update', value }), chain({ error: null })),
       insert: (value: unknown) => (writes.push({ table, op: 'insert', value }), Promise.resolve({ error: null })),
       upsert: (value: unknown) => (writes.push({ table, op: 'upsert', value }), Promise.resolve({ error: null })),
+      delete: () => chain({ error: null }),
     }),
   }
   return { db: db as never, writes }
 }
+
+/** Requests for the daily spend rows (the campaign list is asked for separately). */
+const spendCalls = (f: { mock: { calls: unknown[][] } }) => f.mock.calls.filter((c) => /time_increment|stat_time_day/.test(String(c[0]))).length
 
 const integration = () => ({
   id: 'i',
@@ -43,7 +47,9 @@ describe('syncing several ad accounts', () => {
     const f = vi.fn(async (url: string) => (url.includes('act_1') ? json({ data: [row] }) : json({ error: { message: 'No permission', code: 200 } }, 403)))
     const r = await syncAdsIntegration(db, integration(), f as never)
     expect(r).toEqual({ error: 'Dollar: Meta: No permission' })
-    expect(f).toHaveBeenCalledTimes(2)
+    expect(spendCalls(f)).toBe(2)
+    // The account that failed is not asked for its campaigns as well.
+    expect(f.mock.calls.filter((c) => String(c[0]).includes('/campaigns')).map((c) => String(c[0]).match(/act_\d+/)![0])).toEqual(['act_1'])
     const saved = writes.find((w) => w.table === 'ad_spend_daily')!.value as { ad_account_id: string }[]
     expect(saved).toHaveLength(1)
     expect(saved[0].ad_account_id).toBe('act_1')
@@ -74,7 +80,7 @@ describe('syncing several TikTok ad accounts', () => {
     const f = vi.fn(async (url: string) => json(report(url.includes('advertiser_id=111') ? 'ad1' : 'ad2')))
     const r = await syncAdsIntegration(db, tiktok(['111', '222']), f as never)
     expect(r).toEqual({ rows: 2 })
-    expect(f).toHaveBeenCalledTimes(2)
+    expect(spendCalls(f)).toBe(2)
     const saved = writes.find((w) => w.table === 'ad_spend_daily')!.value as { ad_id: string; ad_account_id: string; currency: string }[]
     expect(saved.map((x) => [x.ad_id, x.ad_account_id, x.currency])).toEqual([['ad1', '111', 'NGN'], ['ad2', '222', 'USD']])
   })
@@ -97,3 +103,12 @@ describe('syncing several TikTok ad accounts', () => {
   })
 })
 
+
+describe('a campaign list that cannot be read', () => {
+  it('keeps the spend and says so', async () => {
+    const { db, writes } = fakeDb([{ ad_account_id: 'act_1' }])
+    const f = vi.fn(async (url: string) => (url.includes('/campaigns') ? json({ error: { message: 'Too much data', code: 1 } }, 500) : json({ data: [row] })))
+    expect(await syncAdsIntegration(db, integration(), f as never)).toEqual({ error: 'Campaign list: Meta: Too much data' })
+    expect(writes.some((w) => w.table === 'ad_spend_daily')).toBe(true)
+  })
+})

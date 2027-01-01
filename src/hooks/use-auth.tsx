@@ -134,6 +134,8 @@ interface AuthContextValue {
   channels: string[] | null;
   /** SMS campaigns can be used here (the platform offers SMS in the owner's country); null while loading. */
   smsAvailable: boolean | null;
+  /** A Meta or TikTok ad account is connected (shows the Ads tab). False while loading. */
+  adsConnected: boolean;
   /** True if `accountRole === 'owner'`. */
   isOwner: boolean;
   /** True if `accountRole === 'admin'` (does NOT include owner - use canManageMembers for "admin or above"). */
@@ -446,7 +448,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Which channels the workspace sees (opt-in, plan and platform rules are applied server-side).
   // null until known, so nothing flickers away while loading.
-  const [channelsFor, setChannelsFor] = useState<{ accountId: string; visible: string[]; sms: boolean } | null>(null);
+  const [channelsFor, setChannelsFor] = useState<{ accountId: string; visible: string[]; sms: boolean; ads: boolean } | null>(null);
   const [channelsVersion, setChannelsVersion] = useState(0);
   const channelsAccountId = profile?.account_id ?? null;
   useEffect(() => {
@@ -454,8 +456,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     void fetch("/api/account/channels", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { visible?: string[]; sms?: boolean } | null) => {
-        if (!cancelled && d?.visible) setChannelsFor({ accountId: channelsAccountId, visible: d.visible, sms: d.sms === true });
+      .then((d: { visible?: string[]; sms?: boolean; ads?: boolean } | null) => {
+        if (!cancelled && d?.visible) setChannelsFor({ accountId: channelsAccountId, visible: d.visible, sms: d.sms === true, ads: d.ads === true });
       })
       .catch(() => undefined);
     return () => {
@@ -464,6 +466,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [channelsAccountId, channelsVersion]);
   const channels = channelsFor && channelsFor.accountId === channelsAccountId ? channelsFor.visible : null;
   const smsAvailable = channelsFor && channelsFor.accountId === channelsAccountId ? channelsFor.sms : null;
+  const adsConnected = Boolean(channelsFor && channelsFor.accountId === channelsAccountId && channelsFor.ads);
 
   const refreshProfile = useCallback(async () => {
     if (!user?.id) return;
@@ -517,6 +520,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         useCases: account?.use_cases ?? EMPTY_USE_CASES,
         channels,
         smsAvailable,
+        adsConnected,
         accountStatus,
         accountStatusDetail: statusDetail,
         ...derived,
@@ -553,6 +557,7 @@ export function useAuth(): AuthContextValue {
       useCases: EMPTY_USE_CASES,
       channels: null,
       smsAvailable: null,
+      adsConnected: false,
       // Outside the provider there is nothing to resolve yet - 'loading'
       // keeps the access alert from firing on, say, the login page.
       accountStatus: "loading",
