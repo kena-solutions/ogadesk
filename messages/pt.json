@@ -8983,6 +8983,27 @@
       "noPeople": "Ninguém escreveu para você a partir deste anúncio ainda.",
       "noPreview": "Sem prévia para este anúncio.",
       "created": "Criado em {date}"
+    },
+    "actions": {
+      "select": "Selecionar {name}",
+      "selectAll": "Selecionar tudo",
+      "selected": "Selecionadas: {count}",
+      "pause": "Pausar",
+      "resume": "Ativar",
+      "pauseCount": "Pausar ({count})",
+      "resumeCount": "Ativar ({count})",
+      "pauseTitle": "Pausar agora?",
+      "resumeTitle": "Ativar agora?",
+      "pauseBody": "Param de gastar até você ativar de novo.",
+      "resumeBody": "Podem voltar a gastar dinheiro.",
+      "cancel": "Cancelar",
+      "done": "Atualizadas: {count}",
+      "failed": "Não foi possível fazer a alteração.",
+      "reasons": {
+        "ended": "A data final já passou. Altere primeiro no Gerenciador de Anúncios.",
+        "reconnect": "Para pausar ou ativar por aqui, entre novamente e permita gerenciar anúncios:",
+        "not_found": "Não está mais na conta de anúncios."
+      }
     }
   }
 }

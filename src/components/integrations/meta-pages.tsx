@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { api, type Integration } from '@/components/settings/integrations-panel'
-import { META_SCOPES, type AdAccount } from '@/lib/ads/connect'
+import { META_MANAGE_SCOPE, META_SCOPES, type AdAccount } from '@/lib/ads/connect'
 import type { AdLink } from '@/lib/ads/links'
 
 interface MetaConfig {
@@ -136,7 +136,7 @@ export function MetaPages({ row, onReconnect, onChange }: { row: Integration; on
           <p className="text-muted-foreground text-xs font-medium">{t('permissions')}</p>
           <div className="flex flex-wrap gap-1.5">
             {cfg.permissions
-              .filter((p) => META_SCOPES.includes(p))
+              .filter((p) => META_SCOPES.includes(p) || p === META_MANAGE_SCOPE)
               .map((p) => (
                 <Badge key={p} variant="secondary" className="font-mono">
                   {p}

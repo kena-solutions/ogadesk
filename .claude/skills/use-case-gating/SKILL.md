@@ -56,6 +56,7 @@ Workspaces pick use cases at onboarding (`accounts.use_cases`, editable in Setti
 | card.notificationPrefs | support, sales, marketing (Your profile → Notifications: AI handoff and promise alerts) |
 | card.conversions | marketing, sales (Meta / TikTok conversion feeds) |
 | nav.ads | marketing, sales (Ads tab; also needs a connected Meta or TikTok ad account) |
+| action.adsPause | marketing, sales (pause / turn on campaigns and ads from the Ads tab) |
 | action.createTicket | support |
 | action.sendTemplate | marketing, sales |
 | action.createFlow | support, sales, marketing |

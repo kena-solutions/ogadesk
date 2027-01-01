@@ -8983,6 +8983,27 @@
       "noPeople": "Nobody has messaged you from this ad yet.",
       "noPreview": "No preview for this ad.",
       "created": "Created {date}"
+    },
+    "actions": {
+      "select": "Select {name}",
+      "selectAll": "Select all",
+      "selected": "{count} selected",
+      "pause": "Pause",
+      "resume": "Turn on",
+      "pauseCount": "Pause ({count})",
+      "resumeCount": "Turn on ({count})",
+      "pauseTitle": "Pause now?",
+      "resumeTitle": "Turn on now?",
+      "pauseBody": "These stop spending until you turn them on again.",
+      "resumeBody": "These can start spending money again.",
+      "cancel": "Cancel",
+      "done": "Updated: {count}",
+      "failed": "Could not make the change.",
+      "reasons": {
+        "ended": "It is past its end date. Change the date in Ads Manager first.",
+        "reconnect": "To pause or turn on from here, sign in again and allow managing ads:",
+        "not_found": "It is no longer in the ad account."
+      }
     }
   }
 }

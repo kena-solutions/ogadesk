@@ -8983,6 +8983,27 @@
       "noPeople": "Personne ne vous a encore écrit depuis cette publicité.",
       "noPreview": "Aucun aperçu pour cette publicité.",
       "created": "Créée le {date}"
+    },
+    "actions": {
+      "select": "Sélectionner {name}",
+      "selectAll": "Tout sélectionner",
+      "selected": "Sélection : {count}",
+      "pause": "Mettre en pause",
+      "resume": "Activer",
+      "pauseCount": "Mettre en pause ({count})",
+      "resumeCount": "Activer ({count})",
+      "pauseTitle": "Mettre en pause maintenant ?",
+      "resumeTitle": "Activer maintenant ?",
+      "pauseBody": "Les dépenses s'arrêtent jusqu'à ce que vous les réactiviez.",
+      "resumeBody": "Les dépenses peuvent reprendre.",
+      "cancel": "Annuler",
+      "done": "Mis à jour : {count}",
+      "failed": "La modification a échoué.",
+      "reasons": {
+        "ended": "La date de fin est passée. Changez-la d'abord dans le Gestionnaire de publicités.",
+        "reconnect": "Pour mettre en pause ou activer d'ici, reconnectez-vous en autorisant la gestion des publicités :",
+        "not_found": "Elle n'est plus dans le compte publicitaire."
+      }
     }
   }
 }

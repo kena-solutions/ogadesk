@@ -8983,6 +8983,27 @@
       "noPeople": "Bado hakuna aliyekutumia ujumbe kutoka tangazo hili.",
       "noPreview": "Hakuna onyesho la awali la tangazo hili.",
       "created": "Liliundwa {date}"
+    },
+    "actions": {
+      "select": "Chagua {name}",
+      "selectAll": "Chagua zote",
+      "selected": "Zilizochaguliwa: {count}",
+      "pause": "Sitisha",
+      "resume": "Washa",
+      "pauseCount": "Sitisha ({count})",
+      "resumeCount": "Washa ({count})",
+      "pauseTitle": "Sitisha sasa?",
+      "resumeTitle": "Washa sasa?",
+      "pauseBody": "Zitaacha kutumia pesa hadi uziwashe tena.",
+      "resumeBody": "Zinaweza kuanza kutumia pesa tena.",
+      "cancel": "Ghairi",
+      "done": "Zilizosasishwa: {count}",
+      "failed": "Imeshindikana kufanya mabadiliko.",
+      "reasons": {
+        "ended": "Tarehe yake ya mwisho imepita. Badilisha tarehe kwenye Ads Manager kwanza.",
+        "reconnect": "Ili kusitisha au kuwasha kutoka hapa, ingia tena na uruhusu kusimamia matangazo:",
+        "not_found": "Haipo tena kwenye akaunti ya matangazo."
+      }
     }
   }
 }

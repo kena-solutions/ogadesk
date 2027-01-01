@@ -8983,6 +8983,27 @@
       "noPeople": "아직 이 광고로 메시지를 보낸 사람이 없습니다.",
       "noPreview": "이 광고는 미리보기가 없습니다.",
       "created": "{date} 생성"
+    },
+    "actions": {
+      "select": "{name} 선택",
+      "selectAll": "모두 선택",
+      "selected": "{count}개 선택됨",
+      "pause": "일시중지",
+      "resume": "켜기",
+      "pauseCount": "일시중지 ({count})",
+      "resumeCount": "켜기 ({count})",
+      "pauseTitle": "지금 일시중지할까요?",
+      "resumeTitle": "지금 켤까요?",
+      "pauseBody": "다시 켤 때까지 지출이 중단됩니다.",
+      "resumeBody": "다시 비용이 지출될 수 있습니다.",
+      "cancel": "취소",
+      "done": "업데이트됨: {count}",
+      "failed": "변경하지 못했습니다.",
+      "reasons": {
+        "ended": "종료일이 지났습니다. 광고 관리자에서 날짜를 먼저 변경하세요.",
+        "reconnect": "여기에서 일시중지하거나 켜려면 다시 로그인해 광고 관리를 허용하세요:",
+        "not_found": "광고 계정에 더 이상 없습니다."
+      }
     }
   }
 }

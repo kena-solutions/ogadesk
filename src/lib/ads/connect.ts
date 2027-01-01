@@ -12,6 +12,8 @@ export interface AdAccount {
 }
 
 export const META_SCOPES = ['ads_read', 'business_management', 'pages_show_list', 'pages_read_engagement']
+/** Only for switching campaigns and ads on or off. Asked for at sign-in, but a connection without it still reports. */
+export const META_MANAGE_SCOPE = 'ads_management'
 const TIKTOK_API = 'https://business-api.tiktok.com/open_api/v1.3'
 
 /** With a Login for Business configuration id, Meta takes the permissions from the configuration instead of `scope`. */
@@ -25,7 +27,7 @@ export function metaAuthUrl(appId: string, redirectUri: string, state: string, c
     u.searchParams.set('config_id', configId)
     u.searchParams.set('override_default_response_type', 'true')
   } else {
-    u.searchParams.set('scope', META_SCOPES.join(','))
+    u.searchParams.set('scope', [...META_SCOPES, META_MANAGE_SCOPE].join(','))
   }
   return u.toString()
 }

@@ -14,3 +14,6 @@ Kichupo cha **Matangazo** huonekana unapounganisha **Meta Ads** au **TikTok Ads*
 Mteja mtarajiwa ni mtu aliyekutumia ujumbe wa WhatsApp kutoka tangazo la Bofya-hadi-WhatsApp. Mauzo ni dili lake lililowekwa **limefanikiwa**. Kwa TikTok, weka jina la kampeni kwenye `utm_campaign` ya kiungo cha tangazo kwenda fomu ya OgaDesk.
 
 Takwimu husasishwa kila saa. Wasimamizi wanaweza kubonyeza **Sawazisha sasa**.
+
+## Kusitisha na kuwasha
+Wasimamizi wanaweza kuweka alama kwenye kampeni na kubonyeza **Sitisha** au **Washa**, au kutumia kitufe kwenye kampeni au tangazo. Kwa Meta, vitufe vikiwa vimefifia, ingia tena na uruhusu kusimamia matangazo. Kampeni iliyopita tarehe yake ya mwisho haiwezi kuwashwa hadi ubadilishe tarehe kwenye Ads Manager.

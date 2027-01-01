@@ -8983,6 +8983,27 @@
       "noPeople": "Nadie te ha escrito todavía desde este anuncio.",
       "noPreview": "No hay vista previa de este anuncio.",
       "created": "Creado el {date}"
+    },
+    "actions": {
+      "select": "Seleccionar {name}",
+      "selectAll": "Seleccionar todo",
+      "selected": "Seleccionadas: {count}",
+      "pause": "Pausar",
+      "resume": "Activar",
+      "pauseCount": "Pausar ({count})",
+      "resumeCount": "Activar ({count})",
+      "pauseTitle": "¿Pausar ahora?",
+      "resumeTitle": "¿Activar ahora?",
+      "pauseBody": "Dejan de gastar hasta que las actives de nuevo.",
+      "resumeBody": "Pueden volver a gastar dinero.",
+      "cancel": "Cancelar",
+      "done": "Actualizadas: {count}",
+      "failed": "No se pudo hacer el cambio.",
+      "reasons": {
+        "ended": "Su fecha de fin ya pasó. Cámbiala primero en el Administrador de anuncios.",
+        "reconnect": "Para pausar o activar desde aquí, vuelve a iniciar sesión y permite gestionar anuncios:",
+        "not_found": "Ya no está en la cuenta publicitaria."
+      }
     }
   }
 }

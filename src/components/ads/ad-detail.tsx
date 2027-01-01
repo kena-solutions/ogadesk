@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { AdsConnectionState } from '@/lib/ads/queries'
 import type { Results } from '@/lib/ads/report'
 import type { AdDay, PlatformAd } from '@/lib/ads/types'
+import { SwitchControls } from './switch-controls'
 import { day, LoadError, money, NetworkBadge, optionalMoney, Spinner, Stat, StatusBadge, useAdsData } from './shared'
 
 interface AdResponse {
@@ -36,18 +37,21 @@ export function AdDetail({ campaignId, adId }: { campaignId: string; adId: strin
   return (
     <div className="space-y-6">
       <HeaderBack href={`/ads/${campaign.id}`} label={campaign.name} />
-      <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold">{ad.name}</h1>
-          <NetworkBadge network={campaign.network} />
-          <StatusBadge status={ad.status} />
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-bold">{ad.name}</h1>
+            <NetworkBadge network={campaign.network} />
+            <StatusBadge status={ad.status} />
+          </div>
+          <p className="text-muted-foreground mt-1 text-sm">
+            <Link href={`/ads/${campaign.id}`} className="hover:underline">
+              {campaign.name}
+            </Link>
+            {ad.created_at ? ` · ${t('ad.created', { date: day(ad.created_at) })}` : ''}
+          </p>
         </div>
-        <p className="text-muted-foreground mt-1 text-sm">
-          <Link href={`/ads/${campaign.id}`} className="hover:underline">
-            {campaign.name}
-          </Link>
-          {ad.created_at ? ` · ${t('ad.created', { date: day(ad.created_at) })}` : ''}
-        </p>
+        <SwitchControls items={[{ id: campaign.id, name: ad.name, network: campaign.network, switchedOn: ad.switched_on, status: ad.status }]} adId={ad.ad_id} connections={data.connections} onDone={() => void reload()} />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">

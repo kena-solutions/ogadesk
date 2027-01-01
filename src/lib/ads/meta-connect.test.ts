@@ -16,7 +16,7 @@ beforeAll(() => {
 describe('Meta sign-in', () => {
   it('asks for the permissions when there is no configuration id', () => {
     const u = new URL(metaAuthUrl('123', 'https://x.test/cb', 'st'))
-    expect(u.searchParams.get('scope')).toBe(META_SCOPES.join(','))
+    expect(u.searchParams.get('scope')).toBe([...META_SCOPES, 'ads_management'].join(','))
     expect(u.searchParams.get('config_id')).toBeNull()
   })
   it('sends the configuration id instead of the permissions', () => {

@@ -14,3 +14,6 @@ A aba **Anúncios** aparece quando você conecta o **Meta Ads** ou o **TikTok Ad
 Um lead é quem escreveu para você no WhatsApp a partir de um anúncio de clique para o WhatsApp. Uma venda é o negócio dele marcado como **ganho**. No TikTok, coloque o nome da campanha na parte `utm_campaign` do link do anúncio para um formulário do OgaDesk.
 
 Os números são atualizados a cada hora. Administradores podem tocar em **Sincronizar**.
+
+## Pausar e ativar
+Administradores podem marcar campanhas e tocar em **Pausar** ou **Ativar**, ou usar o botão de uma campanha ou anúncio. No Meta, se os botões estiverem desativados, entre novamente e permita gerenciar anúncios. Uma campanha que passou da data final só pode ser ativada depois de mudar a data no Gerenciador de Anúncios.

@@ -14,3 +14,6 @@ L'onglet **Publicités** apparaît dès que vous connectez **Meta Ads** ou **Tik
 Un prospect est une personne qui vous a écrit sur WhatsApp depuis une publicité « Click-to-WhatsApp ». Une vente est son affaire marquée **gagnée**. Pour TikTok, mettez le nom de la campagne dans le paramètre `utm_campaign` du lien de la publicité vers un formulaire OgaDesk.
 
 Les chiffres se mettent à jour toutes les heures. Les administrateurs peuvent cliquer sur **Synchroniser**.
+
+## Mettre en pause et activer
+Les administrateurs peuvent cocher des campagnes puis cliquer sur **Mettre en pause** ou **Activer**, ou utiliser le bouton d'une campagne ou d'une publicité. Pour Meta, si les boutons sont grisés, reconnectez-vous en autorisant la gestion des publicités. Une campagne dont la date de fin est passée ne peut être activée qu'après avoir changé la date dans le Gestionnaire de publicités.

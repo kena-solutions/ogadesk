@@ -13,6 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { AdsConnectionState } from '@/lib/ads/queries'
 import type { CampaignItem, Results } from '@/lib/ads/report'
 import type { PlatformAd } from '@/lib/ads/types'
+import { SwitchControls } from './switch-controls'
 import { day, LoadError, money, NetworkBadge, optionalMoney, Spinner, Stat, StatusBadge, useAdsData } from './shared'
 
 interface DetailResponse {
@@ -36,13 +37,16 @@ export function CampaignDetail({ id }: { id: string }) {
   return (
     <div className="space-y-6">
       <HeaderBack href="/ads" label={t('title')} />
-      <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold">{c.name}</h1>
-          <NetworkBadge network={c.network} />
-          <StatusBadge status={c.status} />
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-2xl font-bold">{c.name}</h1>
+            <NetworkBadge network={c.network} />
+            <StatusBadge status={c.status} />
+          </div>
+          {dates ? <p className="text-muted-foreground mt-1 text-sm">{dates}</p> : null}
         </div>
-        {dates ? <p className="text-muted-foreground mt-1 text-sm">{dates}</p> : null}
+        <SwitchControls items={[c]} connections={data.connections} onDone={() => void reload()} />
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

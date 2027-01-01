@@ -14,3 +14,6 @@ Tab **Iklan** muncul setelah Anda menghubungkan **Meta Ads** atau **TikTok Ads**
 Prospek adalah orang yang mengirimi Anda pesan WhatsApp dari iklan Klik-ke-WhatsApp. Penjualan adalah transaksinya yang ditandai **berhasil**. Untuk TikTok, isi nama kampanye di bagian `utm_campaign` pada tautan iklan ke formulir OgaDesk.
 
 Angka diperbarui setiap jam. Admin bisa menekan **Sinkronkan**.
+
+## Menjeda dan mengaktifkan
+Admin bisa mencentang kampanye lalu menekan **Jeda** atau **Aktifkan**, atau memakai tombol di halaman kampanye atau iklan. Untuk Meta, jika tombolnya nonaktif, masuk lagi dan izinkan pengelolaan iklan. Kampanye yang lewat tanggal akhir baru bisa diaktifkan setelah tanggalnya diubah di Pengelola Iklan.

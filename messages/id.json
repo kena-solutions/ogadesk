@@ -8983,6 +8983,27 @@
       "noPeople": "Belum ada yang mengirim pesan dari iklan ini.",
       "noPreview": "Tidak ada pratinjau untuk iklan ini.",
       "created": "Dibuat {date}"
+    },
+    "actions": {
+      "select": "Pilih {name}",
+      "selectAll": "Pilih semua",
+      "selected": "{count} dipilih",
+      "pause": "Jeda",
+      "resume": "Aktifkan",
+      "pauseCount": "Jeda ({count})",
+      "resumeCount": "Aktifkan ({count})",
+      "pauseTitle": "Jeda sekarang?",
+      "resumeTitle": "Aktifkan sekarang?",
+      "pauseBody": "Berhenti mengeluarkan biaya sampai Anda aktifkan lagi.",
+      "resumeBody": "Bisa mulai mengeluarkan biaya lagi.",
+      "cancel": "Batal",
+      "done": "Diperbarui: {count}",
+      "failed": "Perubahan tidak dapat dilakukan.",
+      "reasons": {
+        "ended": "Tanggal akhirnya sudah lewat. Ubah dulu tanggalnya di Pengelola Iklan.",
+        "reconnect": "Untuk menjeda atau mengaktifkan dari sini, masuk lagi dan izinkan pengelolaan iklan:",
+        "not_found": "Sudah tidak ada di akun iklan."
+      }
     }
   }
 }

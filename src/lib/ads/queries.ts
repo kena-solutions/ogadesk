@@ -3,6 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabaseAdmin } from '@/lib/ai/admin-client'
 import { fetchAllInChunks, fetchAllPages } from '@/lib/supabase/paged-query'
 import { decrypt } from '@/lib/whatsapp/encryption'
+import { META_MANAGE_SCOPE } from './connect'
 import { selectedAdAccounts } from './connection'
 import { attribute, buildCampaignList, campaignKeys, isAdLead, NO_OUTCOME, outcomes, results, type CampaignItem, type CampaignRecord, type LeadContact, type WonDeal } from './report'
 import { fetchMetaAd, fetchMetaCampaignAds } from './meta'
@@ -46,7 +47,7 @@ export async function adsConnections(accountId: string, db: SupabaseClient = sup
     error: i.last_error,
     ready: paired.has(i.id) || selectedAdAccounts(i.config).length > 0,
     // TikTok does not report its scopes, so its own answer decides when a switch is tried.
-    canManage: i.kind === 'tiktok_ads' || Boolean(i.config?.permissions?.includes('ads_management')),
+    canManage: i.kind === 'tiktok_ads' || Boolean(i.config?.permissions?.includes(META_MANAGE_SCOPE)),
   }))
 }
 
