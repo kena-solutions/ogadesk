@@ -9004,6 +9004,39 @@
         "reconnect": "Ili kusitisha au kuwasha kutoka hapa, ingia tena na uruhusu kusimamia matangazo:",
         "not_found": "Haipo tena kwenye akaunti ya matangazo."
       }
+    },
+    "rating": {
+      "scale": "Ongeza",
+      "keep": "Endelea",
+      "watch": "Fuatilia",
+      "stop": "Simamisha",
+      "unknown": "Data haitoshi"
+    },
+    "reasons": {
+      "fewViews": "Bado imetazamwa chini ya mara 1,000.",
+      "returnHigh": "Imeingiza mara {value} ya gharama yake.",
+      "returnOk": "Imerudisha gharama yake (mara {value}).",
+      "returnLow": "Hadi sasa imeingiza chini ya gharama yake (mara {value}).",
+      "leadsCheap": "Wateja watarajiwa wanagharimu chini kwa {percent}% kuliko kawaida yako.",
+      "leadsUsual": "Wateja watarajiwa wanagharimu kama kawaida yako.",
+      "leadsDear": "Wateja watarajiwa wanagharimu zaidi kwa {percent}% kuliko kawaida yako.",
+      "leadsOnly": "Imeleta {count, plural, one {mteja mtarajiwa #} other {wateja watarajiwa #}}. Bado hakuna cha kulinganisha.",
+      "noLeadsSpent": "Imetumia {spend} bila mteja mtarajiwa. Kwa kawaida mmoja hukugharimu {usual}.",
+      "noLeadsYet": "Bado hakuna wateja watarajiwa.",
+      "noClicks": "Imeonekana mara {count, number} na hakuna aliyebofya.",
+      "clicksCheap": "Mibofyo inagharimu chini kwa {percent}% kuliko kawaida yako.",
+      "clicksUsual": "Mibofyo inagharimu kama kawaida yako.",
+      "clicksDear": "Mibofyo inagharimu zaidi kwa {percent}% kuliko kawaida yako.",
+      "clickRateLow": "Wachache wanabofya: {rate}% ya mitazamo.",
+      "clickRateOk": "{rate}% ya mitazamo ilibofywa."
+    },
+    "advice": {
+      "button": "Uliza AI",
+      "title": "Ushauri wa AI",
+      "note": "Umeandikwa kutoka majina na takwimu za kampeni pekee. Unatumia mikopo ya AI.",
+      "onlyFirst": "Unahusu kampeni {count} za kwanza ulizochagua. Unatumia mikopo ya AI.",
+      "thinking": "Inasoma takwimu zako…",
+      "failed": "Imeshindwa kupata ushauri. Jaribu tena."
     }
   }
 }

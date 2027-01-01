@@ -9004,6 +9004,39 @@
         "reconnect": "여기에서 일시중지하거나 켜려면 다시 로그인해 광고 관리를 허용하세요:",
         "not_found": "광고 계정에 더 이상 없습니다."
       }
+    },
+    "rating": {
+      "scale": "확대",
+      "keep": "유지",
+      "watch": "주시",
+      "stop": "중단",
+      "unknown": "데이터 부족"
+    },
+    "reasons": {
+      "fewViews": "아직 노출이 1,000회 미만입니다.",
+      "returnHigh": "비용의 {value}배를 벌었습니다.",
+      "returnOk": "비용을 회수했습니다({value}배).",
+      "returnLow": "아직 비용보다 적게 벌었습니다({value}배).",
+      "leadsCheap": "리드 비용이 평소보다 {percent}% 낮습니다.",
+      "leadsUsual": "리드 비용이 평소와 비슷합니다.",
+      "leadsDear": "리드 비용이 평소보다 {percent}% 높습니다.",
+      "leadsOnly": "리드 {count}건을 가져왔습니다. 아직 비교할 대상이 없습니다.",
+      "noLeadsSpent": "{spend}를 썼지만 리드가 없습니다. 평소 리드 한 건에 {usual}가 듭니다.",
+      "noLeadsYet": "아직 리드가 없습니다.",
+      "noClicks": "{count, number}회 노출됐지만 클릭이 없습니다.",
+      "clicksCheap": "클릭 비용이 평소보다 {percent}% 낮습니다.",
+      "clicksUsual": "클릭 비용이 평소와 비슷합니다.",
+      "clicksDear": "클릭 비용이 평소보다 {percent}% 높습니다.",
+      "clickRateLow": "클릭이 적습니다: 노출의 {rate}%.",
+      "clickRateOk": "노출의 {rate}%가 클릭됐습니다."
+    },
+    "advice": {
+      "button": "AI에게 묻기",
+      "title": "AI 조언",
+      "note": "캠페인 이름과 수치만으로 작성합니다. AI 크레딧을 사용합니다.",
+      "onlyFirst": "선택한 캠페인 중 처음 {count}개를 다룹니다. AI 크레딧을 사용합니다.",
+      "thinking": "수치를 읽는 중…",
+      "failed": "조언을 가져오지 못했습니다. 다시 시도하세요."
     }
   }
 }

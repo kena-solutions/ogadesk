@@ -19,8 +19,9 @@ import { useAuth } from '@/hooks/use-auth'
 import type { AdsConnectionState, AdsRange } from '@/lib/ads/queries'
 import type { AdsTotals, CampaignItem } from '@/lib/ads/report'
 import type { CampaignStatus } from '@/lib/ads/types'
+import { AskAi, useCanAskAi } from './ask-ai'
 import { SwitchControls, useCanSwitch } from './switch-controls'
-import { day, LoadError, money, NetworkBadge, optionalMoney, Spinner, Stat, StatusBadge, useAdsData } from './shared'
+import { day, LoadError, money, NetworkBadge, optionalMoney, RatingBadge, RatingReason, Spinner, Stat, StatusBadge, useAdsData } from './shared'
 
 interface ListResponse {
   campaigns: CampaignItem[]
@@ -42,6 +43,8 @@ export function AdsOverview() {
   const { data, error, reload } = useAdsData<ListResponse>(`/api/ads/campaigns?range=${range}`)
   const [syncing, setSyncing] = useState(false)
   const canSwitch = useCanSwitch()
+  const canAsk = useCanAskAi()
+  const canTick = canSwitch || canAsk
   const [ticked, setTicked] = useState<Set<string>>(() => new Set())
 
   const ready = useMemo(() => (data?.connections ?? []).filter((c) => c.ready), [data])
@@ -159,6 +162,7 @@ export function AdsOverview() {
           {chosen.length > 0 ? (
             <div className="bg-muted/40 flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2">
               <span className="text-sm font-medium">{t('actions.selected', { count: chosen.length })}</span>
+              <AskAi ids={chosen.map((c) => c.id)} range={range} />
               <SwitchControls
                 items={chosen}
                 connections={data.connections}
@@ -177,7 +181,7 @@ export function AdsOverview() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    {canSwitch ? (
+                    {canTick ? (
                       <TableHead className="w-10">
                         <Checkbox aria-label={t('actions.selectAll')} checked={chosen.length === shown.length} onCheckedChange={(v) => tick(shown.map((c) => c.id), Boolean(v))} />
                       </TableHead>
@@ -194,7 +198,7 @@ export function AdsOverview() {
                 <TableBody>
                   {shown.map((c) => (
                     <TableRow key={c.id} className="cursor-pointer" onClick={() => router.push(`/ads/${c.id}`)}>
-                      {canSwitch ? (
+                      {canTick ? (
                         <TableCell onClick={(e) => e.stopPropagation()}>
                           <Checkbox aria-label={t('actions.select', { name: c.name })} checked={ticked.has(c.id)} onCheckedChange={(v) => tick([c.id], Boolean(v))} />
                         </TableCell>
@@ -205,8 +209,10 @@ export function AdsOverview() {
                         </Link>
                         <div className="mt-1 flex flex-wrap items-center gap-2">
                           <StatusBadge status={c.status} />
+                          <RatingBadge rating={c.rated.rating} />
                           {c.endsAt ? <span className="text-muted-foreground text-xs">{day(c.endsAt)}</span> : null}
                         </div>
+                        <RatingReason rated={c.rated} currency={c.currency} className="mt-1 max-w-sm whitespace-normal" />
                       </TableCell>
                       <TableCell>
                         <NetworkBadge network={c.network} />

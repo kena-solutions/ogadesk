@@ -89,6 +89,7 @@ export const featureUseCases = {
   'card.metaAds': ['marketing', 'sales'], // Meta Ads connection (Pages and ad accounts) on the Integrations page
   'nav.ads': ['marketing', 'sales'], // the Ads tab (campaigns, ads and their leads), once an ad account is connected
   'action.adsPause': ['marketing', 'sales'], // tick and pause / turn on campaigns, and the button on an ad's page
+  'action.adsAi': ['marketing', 'sales'], // "Ask AI" about campaigns
 
   // Channel-specific surfaces; featureChannels below narrows them to workspaces on that channel
   'settings.whatsapp': ALL,

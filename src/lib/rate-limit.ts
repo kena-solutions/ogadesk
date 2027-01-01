@@ -218,6 +218,9 @@ export const RATE_LIMITS = {
   aiWhatsappTemplateAccount: { limit: 30, windowMs: 60_000 },
   aiSmsTemplate: { limit: 10, windowMs: 60_000 },
   aiSmsTemplateAccount: { limit: 30, windowMs: 60_000 },
+  // "Ask AI" about ad campaigns.
+  aiAdAdvice: { limit: 10, windowMs: 60_000 },
+  aiAdAdviceAccount: { limit: 30, windowMs: 60_000 },
   /** In-app assistant messages, per person and per workspace (each can fan out into many tool calls). */
   /** Anonymous OAuth endpoints (client registration, token exchange), per address. */
   oauthPublic: { limit: 30, windowMs: 60_000 },

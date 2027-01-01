@@ -17,3 +17,9 @@ Takwimu husasishwa kila saa. Wasimamizi wanaweza kubonyeza **Sawazisha sasa**.
 
 ## Kusitisha na kuwasha
 Wasimamizi wanaweza kuweka alama kwenye kampeni na kubonyeza **Sitisha** au **Washa**, au kutumia kitufe kwenye kampeni au tangazo. Kwa Meta, vitufe vikiwa vimefifia, ingia tena na uruhusu kusimamia matangazo. Kampeni iliyopita tarehe yake ya mwisho haiwezi kuwashwa hadi ubadilishe tarehe kwenye Ads Manager.
+
+## Tathmini na ushauri wa AI
+
+Kila kampeni hupewa **Ongeza**, **Endelea**, **Fuatilia**, **Simamisha** au **Data haitoshi**, na sababu chini ya jina lake. Hupimwa kwanza kwa mauzo iliyoleta, kisha gharama ya mteja mtarajiwa, kisha mibofyo, ikilinganishwa na kampeni zako nyingine za sarafu ile ile. Tathmini ni bure.
+
+Kwa ushauri ulioandikwa, chagua hadi kampeni 20 (au fungua moja) kisha bonyeza **Uliza AI**. Majina na takwimu za kampeni pekee ndizo hutumwa, si anwani zako. Unatumia mikopo ya AI na unahitaji msimamizi.

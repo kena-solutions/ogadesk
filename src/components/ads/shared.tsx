@@ -9,6 +9,7 @@ import { api } from '@/components/settings/integrations-panel'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { AdsConnectionState } from '@/lib/ads/queries'
+import type { Rated, Rating } from '@/lib/ads/rate'
 import type { CampaignStatus } from '@/lib/ads/types'
 
 export const money = (v: number, currency: string) => {
@@ -68,6 +69,27 @@ const STATUS_STYLE: Record<CampaignStatus, string> = {
 export function StatusBadge({ status }: { status: CampaignStatus }) {
   const t = useTranslations('Ads.status')
   return <span className={cn(pill, STATUS_STYLE[status])}>{t(status)}</span>
+}
+
+const RATING_STYLE: Record<Rating, string> = {
+  scale: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+  keep: 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-300',
+  watch: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300',
+  stop: 'border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300',
+  unknown: 'border-border text-muted-foreground',
+}
+
+export function RatingBadge({ rating }: { rating: Rating }) {
+  const t = useTranslations('Ads.rating')
+  return <span className={cn(pill, RATING_STYLE[rating])}>{t(rating)}</span>
+}
+
+/** Why a campaign got its rating, in one sentence. */
+export function RatingReason({ rated, currency, className }: { rated: Rated; currency: string; className?: string }) {
+  const t = useTranslations('Ads.reasons')
+  const values = { ...rated.values } as Record<string, string | number>
+  for (const k of ['spend', 'usual']) if (k in rated.values) values[k] = money(rated.values[k], currency)
+  return <p className={cn('text-muted-foreground text-xs', className)}>{t(rated.reason, values)}</p>
 }
 
 export function NetworkBadge({ network }: { network: AdsConnectionState['network'] }) {

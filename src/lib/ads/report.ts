@@ -1,3 +1,4 @@
+import { rateCampaigns, type Rated } from './rate'
 import type { CampaignStatus } from './types'
 
 // Ads report: spend per campaign beside the conversations those ads started. A "conversation" here is a contact whose
@@ -139,6 +140,7 @@ export interface CampaignItem extends Results {
   startsAt: string | null
   endsAt: string | null
   currency: string
+  rated: Rated
 }
 
 export interface AdsTotals extends Results {
@@ -214,7 +216,7 @@ export function buildCampaignList(
 ): { campaigns: CampaignItem[]; totals: AdsTotals[] } {
   const currency = new Map(campaigns.map((c) => [c.id, c.currency]))
   const byCampaign = outcomes(attribute(contacts, campaignKeys(campaigns)), deals, (id) => currency.get(id) ?? null)
-  const items = campaigns.map((c): CampaignItem => {
+  const items = campaigns.map((c): Omit<CampaignItem, 'rated'> => {
     const money = period ? (period.get(`${c.integration_id}:${c.campaign_id}`) ?? { spend: 0, impressions: 0, clicks: 0 }) : { spend: n(c.spend), impressions: n(c.impressions), clicks: n(c.clicks) }
     return {
       id: c.id,
@@ -237,5 +239,5 @@ export function buildCampaignList(
     const t = sums.get(i.currency) ?? { spend: 0, impressions: 0, clicks: 0, ...NO_OUTCOME }
     sums.set(i.currency, { spend: t.spend + i.spend, impressions: t.impressions + i.impressions, clicks: t.clicks + i.clicks, leads: t.leads + i.leads, sales: t.sales + i.sales, revenue: t.revenue + i.revenue })
   }
-  return { campaigns: items, totals: [...sums].map(([c, t]) => ({ currency: c, ...results(t) })).sort((a, b) => b.spend - a.spend) }
+  return { campaigns: rateCampaigns(items), totals: [...sums].map(([c, t]) => ({ currency: c, ...results(t) })).sort((a, b) => b.spend - a.spend) }
 }

@@ -9004,6 +9004,39 @@
         "reconnect": "Para pausar ou ativar por aqui, entre novamente e permita gerenciar anúncios:",
         "not_found": "Não está mais na conta de anúncios."
       }
+    },
+    "rating": {
+      "scale": "Aumentar",
+      "keep": "Manter",
+      "watch": "Observar",
+      "stop": "Parar",
+      "unknown": "Dados insuficientes"
+    },
+    "reasons": {
+      "fewViews": "Menos de 1.000 visualizações até agora.",
+      "returnHigh": "Faturou {value}× o que custou.",
+      "returnOk": "Já pagou o que custou ({value}×).",
+      "returnLow": "Até agora faturou menos do que custou ({value}×).",
+      "leadsCheap": "Os leads custam {percent}% menos que o normal.",
+      "leadsUsual": "Os leads custam mais ou menos o normal.",
+      "leadsDear": "Os leads custam {percent}% mais que o normal.",
+      "leadsOnly": "Trouxe {count, plural, one {# lead} other {# leads}}. Ainda não há com o que comparar.",
+      "noLeadsSpent": "Gastou {spend} sem nenhum lead. Um lead costuma custar {usual}.",
+      "noLeadsYet": "Nenhum lead ainda.",
+      "noClicks": "Visto {count, number} vezes e ninguém clicou.",
+      "clicksCheap": "Os cliques custam {percent}% menos que o normal.",
+      "clicksUsual": "Os cliques custam mais ou menos o normal.",
+      "clicksDear": "Os cliques custam {percent}% mais que o normal.",
+      "clickRateLow": "Pouca gente clica: {rate}% das visualizações.",
+      "clickRateOk": "{rate}% das visualizações viraram clique."
+    },
+    "advice": {
+      "button": "Perguntar à IA",
+      "title": "Conselhos da IA",
+      "note": "Escritos apenas com os nomes e números das campanhas. Usa créditos de IA.",
+      "onlyFirst": "Cobre as primeiras {count} campanhas marcadas. Usa créditos de IA.",
+      "thinking": "Lendo seus números…",
+      "failed": "Não foi possível obter o conselho. Tente de novo."
     }
   }
 }

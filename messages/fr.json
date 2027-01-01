@@ -9004,6 +9004,39 @@
         "reconnect": "Pour mettre en pause ou activer d'ici, reconnectez-vous en autorisant la gestion des publicités :",
         "not_found": "Elle n'est plus dans le compte publicitaire."
       }
+    },
+    "rating": {
+      "scale": "Augmenter",
+      "keep": "Garder",
+      "watch": "Surveiller",
+      "stop": "Arrêter",
+      "unknown": "Pas assez de données"
+    },
+    "reasons": {
+      "fewViews": "Moins de 1 000 vues pour l'instant.",
+      "returnHigh": "A rapporté {value}× son coût.",
+      "returnOk": "A remboursé son coût ({value}×).",
+      "returnLow": "A rapporté moins que son coût pour l'instant ({value}×).",
+      "leadsCheap": "Les prospects coûtent {percent} % de moins que d'habitude.",
+      "leadsUsual": "Les prospects coûtent à peu près comme d'habitude.",
+      "leadsDear": "Les prospects coûtent {percent} % de plus que d'habitude.",
+      "leadsOnly": "A apporté {count, plural, one {# prospect} other {# prospects}}. Rien à comparer pour l'instant.",
+      "noLeadsSpent": "{spend} dépensés sans aucun prospect. Un prospect vous coûte habituellement {usual}.",
+      "noLeadsYet": "Aucun prospect pour l'instant.",
+      "noClicks": "Vue {count, number} fois et personne n'a cliqué.",
+      "clicksCheap": "Les clics coûtent {percent} % de moins que d'habitude.",
+      "clicksUsual": "Les clics coûtent à peu près comme d'habitude.",
+      "clicksDear": "Les clics coûtent {percent} % de plus que d'habitude.",
+      "clickRateLow": "Peu de gens cliquent : {rate} % des vues.",
+      "clickRateOk": "{rate} % des vues ont donné un clic."
+    },
+    "advice": {
+      "button": "Demander à l'IA",
+      "title": "Conseils de l'IA",
+      "note": "Rédigés à partir des noms et des chiffres des campagnes uniquement. Utilise des crédits IA.",
+      "onlyFirst": "Porte sur les {count} premières campagnes cochées. Utilise des crédits IA.",
+      "thinking": "Lecture de vos chiffres…",
+      "failed": "Impossible d'obtenir des conseils. Réessayez."
     }
   }
 }

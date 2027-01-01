@@ -13,8 +13,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import type { AdsConnectionState } from '@/lib/ads/queries'
 import type { CampaignItem, Results } from '@/lib/ads/report'
 import type { PlatformAd } from '@/lib/ads/types'
+import { AskAi } from './ask-ai'
 import { SwitchControls } from './switch-controls'
-import { day, LoadError, money, NetworkBadge, optionalMoney, Spinner, Stat, StatusBadge, useAdsData } from './shared'
+import { day, LoadError, money, NetworkBadge, optionalMoney, RatingBadge, RatingReason, Spinner, Stat, StatusBadge, useAdsData } from './shared'
 
 interface DetailResponse {
   campaign: CampaignItem
@@ -43,9 +44,12 @@ export function CampaignDetail({ id }: { id: string }) {
             <h1 className="text-2xl font-bold">{c.name}</h1>
             <NetworkBadge network={c.network} />
             <StatusBadge status={c.status} />
+            <RatingBadge rating={c.rated.rating} />
           </div>
           {dates ? <p className="text-muted-foreground mt-1 text-sm">{dates}</p> : null}
+          <RatingReason rated={c.rated} currency={c.currency} className="mt-1" />
         </div>
+        <AskAi ids={[c.id]} range="all" />
         <SwitchControls items={[c]} connections={data.connections} onDone={() => void reload()} />
       </div>
 

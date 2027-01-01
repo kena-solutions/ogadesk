@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { checkAiAdminGate } from '@/lib/ai/admin-gate'
 import { loadAiConfig } from '@/lib/ai/config'
-import { runGeneration } from '@/lib/ai/run'
+import { runGeneration, type RunMode } from '@/lib/ai/run'
 import { AiError, type AiConfig } from '@/lib/ai/types'
 
 import { kindOf, MAX_PROMPT, type EmailKind } from './ai-email-kinds'
@@ -172,11 +172,11 @@ const platformConfig: AiConfig = {
 
 export type Ask = (system: string, user: string) => Promise<string>
 
-/** The model call for template writing (credits are logged under the email-template mode for every channel). */
-export async function ask(db: SupabaseClient, accountId: string): Promise<Ask> {
+/** One model call for a writing task. Template writing logs its credits under the email-template mode for every channel. */
+export async function ask(db: SupabaseClient, accountId: string, mode: RunMode = 'email_template'): Promise<Ask> {
   if (!(await checkAiAdminGate(db, accountId)).allowed) throw new AiError('AI is paused for now.', { code: 'ai_unavailable', status: 503 })
   const config = (await loadAiConfig(db, accountId)) ?? platformConfig
-  return async (system, user) => (await runGeneration(db, { config, systemPrompt: system, accountId, conversationId: null, mode: 'email_template', messages: [{ role: 'user', content: user }] })).text
+  return async (system, user) => (await runGeneration(db, { config, systemPrompt: system, accountId, conversationId: null, mode, messages: [{ role: 'user', content: user }] })).text
 }
 
 /** Calls the model, and once more when the answer is not a usable email. */

@@ -9004,6 +9004,39 @@
         "reconnect": "To pause or turn on from here, sign in again and allow managing ads:",
         "not_found": "It is no longer in the ad account."
       }
+    },
+    "rating": {
+      "scale": "Scale",
+      "keep": "Keep",
+      "watch": "Watch",
+      "stop": "Stop",
+      "unknown": "Not enough data"
+    },
+    "reasons": {
+      "fewViews": "Fewer than 1,000 views so far.",
+      "returnHigh": "Earned {value}× what it cost.",
+      "returnOk": "Has earned back what it cost ({value}×).",
+      "returnLow": "Has earned less than it cost so far ({value}×).",
+      "leadsCheap": "Leads cost {percent}% less than your usual.",
+      "leadsUsual": "Leads cost about your usual.",
+      "leadsDear": "Leads cost {percent}% more than your usual.",
+      "leadsOnly": "Brought {count, plural, one {# lead} other {# leads}}. Nothing to compare with yet.",
+      "noLeadsSpent": "Spent {spend} with no leads. A lead usually costs you {usual}.",
+      "noLeadsYet": "No leads yet.",
+      "noClicks": "Seen {count, number} times and nobody clicked.",
+      "clicksCheap": "Clicks cost {percent}% less than your usual.",
+      "clicksUsual": "Clicks cost about your usual.",
+      "clicksDear": "Clicks cost {percent}% more than your usual.",
+      "clickRateLow": "Few people click: {rate}% of views.",
+      "clickRateOk": "{rate}% of views were clicked."
+    },
+    "advice": {
+      "button": "Ask AI",
+      "title": "AI advice",
+      "note": "Written from campaign names and numbers only. It uses AI credits.",
+      "onlyFirst": "Covers the first {count} ticked campaigns. It uses AI credits.",
+      "thinking": "Reading your numbers…",
+      "failed": "Could not get advice. Try again."
     }
   }
 }

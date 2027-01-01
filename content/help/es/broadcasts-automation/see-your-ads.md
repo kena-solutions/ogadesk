@@ -17,3 +17,9 @@ Las cifras se actualizan cada hora. Los administradores pueden pulsar **Sincroni
 
 ## Pausar y activar
 Los administradores pueden marcar campañas y pulsar **Pausar** o **Activar**, o usar el botón de una campaña o anuncio. En Meta, si los botones están desactivados, vuelve a iniciar sesión y permite gestionar anuncios. Una campaña pasada de fecha no se puede activar hasta cambiar la fecha en el Administrador de anuncios.
+
+## Valoraciones y consejos de la IA
+
+Cada campaña recibe **Ampliar**, **Mantener**, **Vigilar**, **Detener** o **Faltan datos**, con el motivo debajo del nombre. Se juzga primero por las ventas que trajo, luego por lo que costó cada cliente potencial y luego por los clics, comparada con tus otras campañas en la misma moneda. Las valoraciones son gratis.
+
+Para un consejo escrito, marca hasta 20 campañas (o abre una) y pulsa **Preguntar a la IA**. Solo se envían los nombres y las cifras de las campañas, nunca tus contactos. Usa créditos de IA y requiere un administrador.

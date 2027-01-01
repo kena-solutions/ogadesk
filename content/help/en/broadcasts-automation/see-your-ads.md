@@ -17,3 +17,9 @@ Numbers refresh every hour. Admins can press **Sync now**.
 
 ## Pause and turn on
 Admins can tick campaigns and press **Pause** or **Turn on**, or use the button on a campaign or ad. For Meta, sign in again and allow managing ads if the buttons are greyed out. A campaign past its end date cannot be turned on until you change the date in Ads Manager.
+
+## Ratings and AI advice
+
+Each campaign is rated **Scale**, **Keep**, **Watch**, **Stop** or **Not enough data**, with the reason under its name. It is judged first on the sales it brought, then on what a lead cost, then on clicks, compared with your other campaigns in the same currency. Ratings are free.
+
+For written advice, tick up to 20 campaigns (or open one) and press **Ask AI**. Only campaign names and numbers are sent, never your contacts. It uses AI credits and needs an admin.

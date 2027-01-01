@@ -9004,6 +9004,39 @@
         "reconnect": "Untuk menjeda atau mengaktifkan dari sini, masuk lagi dan izinkan pengelolaan iklan:",
         "not_found": "Sudah tidak ada di akun iklan."
       }
+    },
+    "rating": {
+      "scale": "Perbesar",
+      "keep": "Pertahankan",
+      "watch": "Pantau",
+      "stop": "Hentikan",
+      "unknown": "Data belum cukup"
+    },
+    "reasons": {
+      "fewViews": "Tayangan masih di bawah 1.000.",
+      "returnHigh": "Menghasilkan {value}× dari biayanya.",
+      "returnOk": "Sudah balik modal ({value}×).",
+      "returnLow": "Sejauh ini menghasilkan lebih sedikit dari biayanya ({value}×).",
+      "leadsCheap": "Biaya per prospek {percent}% lebih murah dari biasanya.",
+      "leadsUsual": "Biaya per prospek kira-kira seperti biasa.",
+      "leadsDear": "Biaya per prospek {percent}% lebih mahal dari biasanya.",
+      "leadsOnly": "Membawa {count, plural, other {# prospek}}. Belum ada pembanding.",
+      "noLeadsSpent": "Sudah habis {spend} tanpa prospek. Biasanya satu prospek Anda {usual}.",
+      "noLeadsYet": "Belum ada prospek.",
+      "noClicks": "Dilihat {count, number} kali dan tidak ada yang mengeklik.",
+      "clicksCheap": "Biaya klik {percent}% lebih murah dari biasanya.",
+      "clicksUsual": "Biaya klik kira-kira seperti biasa.",
+      "clicksDear": "Biaya klik {percent}% lebih mahal dari biasanya.",
+      "clickRateLow": "Sedikit yang mengeklik: {rate}% dari tayangan.",
+      "clickRateOk": "{rate}% tayangan diklik."
+    },
+    "advice": {
+      "button": "Tanya AI",
+      "title": "Saran AI",
+      "note": "Ditulis hanya dari nama dan angka kampanye. Memakai kredit AI.",
+      "onlyFirst": "Mencakup {count} kampanye pertama yang dicentang. Memakai kredit AI.",
+      "thinking": "Membaca angka Anda…",
+      "failed": "Saran tidak bisa diambil. Coba lagi."
     }
   }
 }

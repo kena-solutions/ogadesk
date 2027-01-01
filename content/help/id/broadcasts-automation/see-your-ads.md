@@ -17,3 +17,9 @@ Angka diperbarui setiap jam. Admin bisa menekan **Sinkronkan**.
 
 ## Menjeda dan mengaktifkan
 Admin bisa mencentang kampanye lalu menekan **Jeda** atau **Aktifkan**, atau memakai tombol di halaman kampanye atau iklan. Untuk Meta, jika tombolnya nonaktif, masuk lagi dan izinkan pengelolaan iklan. Kampanye yang lewat tanggal akhir baru bisa diaktifkan setelah tanggalnya diubah di Pengelola Iklan.
+
+## Penilaian dan saran AI
+
+Setiap kampanye dinilai **Perbesar**, **Pertahankan**, **Pantau**, **Hentikan**, atau **Data belum cukup**, dengan alasannya di bawah nama. Yang dinilai pertama adalah penjualan yang dihasilkan, lalu biaya per prospek, lalu klik, dibandingkan dengan kampanye Anda yang lain dalam mata uang yang sama. Penilaian ini gratis.
+
+Untuk saran tertulis, centang hingga 20 kampanye (atau buka satu) lalu tekan **Tanya AI**. Hanya nama dan angka kampanye yang dikirim, tidak pernah kontak Anda. Fitur ini memakai kredit AI dan hanya untuk admin.

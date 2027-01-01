@@ -9004,6 +9004,39 @@
         "reconnect": "Para pausar o activar desde aquí, vuelve a iniciar sesión y permite gestionar anuncios:",
         "not_found": "Ya no está en la cuenta publicitaria."
       }
+    },
+    "rating": {
+      "scale": "Ampliar",
+      "keep": "Mantener",
+      "watch": "Vigilar",
+      "stop": "Detener",
+      "unknown": "Faltan datos"
+    },
+    "reasons": {
+      "fewViews": "Menos de 1.000 vistas por ahora.",
+      "returnHigh": "Ganó {value}× lo que costó.",
+      "returnOk": "Ha recuperado lo que costó ({value}×).",
+      "returnLow": "Por ahora ha ganado menos de lo que costó ({value}×).",
+      "leadsCheap": "Los clientes potenciales cuestan un {percent}% menos de lo habitual.",
+      "leadsUsual": "Los clientes potenciales cuestan más o menos lo habitual.",
+      "leadsDear": "Los clientes potenciales cuestan un {percent}% más de lo habitual.",
+      "leadsOnly": "Trajo {count, plural, one {# cliente potencial} other {# clientes potenciales}}. Aún no hay con qué comparar.",
+      "noLeadsSpent": "Gastó {spend} sin clientes potenciales. Uno suele costarte {usual}.",
+      "noLeadsYet": "Aún no hay clientes potenciales.",
+      "noClicks": "Se vio {count, number} veces y nadie hizo clic.",
+      "clicksCheap": "Los clics cuestan un {percent}% menos de lo habitual.",
+      "clicksUsual": "Los clics cuestan más o menos lo habitual.",
+      "clicksDear": "Los clics cuestan un {percent}% más de lo habitual.",
+      "clickRateLow": "Poca gente hace clic: {rate}% de las vistas.",
+      "clickRateOk": "El {rate}% de las vistas terminó en clic."
+    },
+    "advice": {
+      "button": "Preguntar a la IA",
+      "title": "Consejos de la IA",
+      "note": "Escritos solo con los nombres y las cifras de las campañas. Usa créditos de IA.",
+      "onlyFirst": "Cubre las primeras {count} campañas marcadas. Usa créditos de IA.",
+      "thinking": "Leyendo tus cifras…",
+      "failed": "No se pudo obtener el consejo. Inténtalo de nuevo."
     }
   }
 }

@@ -17,3 +17,9 @@ Os números são atualizados a cada hora. Administradores podem tocar em **Sincr
 
 ## Pausar e ativar
 Administradores podem marcar campanhas e tocar em **Pausar** ou **Ativar**, ou usar o botão de uma campanha ou anúncio. No Meta, se os botões estiverem desativados, entre novamente e permita gerenciar anúncios. Uma campanha que passou da data final só pode ser ativada depois de mudar a data no Gerenciador de Anúncios.
+
+## Avaliações e conselhos da IA
+
+Cada campanha recebe **Aumentar**, **Manter**, **Observar**, **Parar** ou **Dados insuficientes**, com o motivo abaixo do nome. Ela é julgada primeiro pelas vendas que trouxe, depois pelo custo de cada lead e depois pelos cliques, comparada com suas outras campanhas na mesma moeda. As avaliações são grátis.
+
+Para um conselho escrito, marque até 20 campanhas (ou abra uma) e toque em **Perguntar à IA**. Só são enviados os nomes e números das campanhas, nunca seus contatos. Usa créditos de IA e exige um administrador.

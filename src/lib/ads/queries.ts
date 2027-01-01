@@ -75,10 +75,13 @@ async function periodTotals(db: SupabaseClient, accountId: string, since: string
   return out
 }
 
+const allCampaigns = (db: SupabaseClient, accountId: string) =>
+  fetchAllPages<CampaignRow>((from, to) => db.from('ad_campaigns').select(COLUMNS).eq('account_id', accountId).order('id').range(from, to))
+
 export async function loadCampaignList(db: SupabaseClient, accountId: string, range: AdsRange) {
   const since = range === '30d' ? syncWindow(30).since : null
   const [campaigns, contacts, period] = await Promise.all([
-    fetchAllPages<CampaignRow>((from, to) => db.from('ad_campaigns').select(COLUMNS).eq('account_id', accountId).order('id').range(from, to)),
+    allCampaigns(db, accountId),
     leadContacts(db, accountId, since),
     since ? periodTotals(db, accountId, since) : null,
   ])
@@ -117,10 +120,11 @@ const within = (row: CampaignRow, ad: PlatformAd): PlatformAd => (row.status ===
 
 export async function loadCampaignDetail(db: SupabaseClient, accountId: string, id: string) {
   const { row, token } = await openCampaign(db, accountId, id)
-  const contacts = await leadContacts(db, accountId, null)
-  const attributed = attribute(contacts, campaignKeys([row]))
+  // The whole list: a rating compares this campaign with the others.
+  const [all, contacts] = await Promise.all([allCampaigns(db, accountId), leadContacts(db, accountId, null)])
+  const attributed = attribute(contacts, campaignKeys(all))
   const deals = await wonDeals(db, accountId, [...attributed.keys()])
-  const campaign: CampaignItem = buildCampaignList([row], contacts, deals).campaigns[0]
+  const campaign: CampaignItem = buildCampaignList(all, contacts, deals).campaigns.find((c) => c.id === row.id)!
 
   let ads: PlatformAd[] = []
   let adsError: string | null = null
